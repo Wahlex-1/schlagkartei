@@ -1,0 +1,88 @@
+# Schlagkartei – Docker Compose
+# Start:  docker compose -f infra/docker-compose.yml up -d
+# Tunnel: docker compose -f infra/docker-compose.yml --profile tunnel up -d
+#         Adresse anzeigen: docker compose -f infra/docker-compose.yml logs tunnel | grep trycloudflare
+
+name: schlagkartei
+
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      # Ab PostgreSQL 18 liegt das Volume auf /var/lib/postgresql (Daten in einem Versions-Unterordner)
+      - db-data:/var/lib/postgresql
+    networks: [internal]
+    # Kein Port nach außen (ADR-004)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [internal]
+    # Nur lokal auf dem Host erreichbar, von außen ausschließlich über den Tunnel
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: &default-logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  tunnel:
+    # Quick Tunnel für Phase 0 (ADR-015); vor dem Echtbetrieb auf benannten Tunnel mit eigener Domain umstellen
+    image: cloudflare/cloudflared:2026.9.3
+    profiles: [tunnel]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --url http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [internal]
+    logging: *default-logging
+
+  backup:
+    # Platzhalter: nächtlicher pg_dump; restic folgt später (SPEC §11)
+    image: postgis/postgis:18-3.6
+    profiles: [backup]
+    entrypoint: ["/bin/sh", "/backup/backup.sh"]
+    environment:
+      PGHOST: db
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - ./backup:/backup:ro
+      - ../backups:/dumps
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [internal]
+
+volumes:
+  db-data:
+
+networks:
+  internal:
