@@ -40,9 +40,10 @@ docs/       SPEC.md, DECISIONS.md
 Befehle anpassen, sobald das Gerüst steht.
 
 ```bash
-# Backend
+# Backend (Tests starten PostGIS per Testcontainers, Docker muss laufen)
 cd backend && uv sync
 uv run alembic upgrade head
+uv run uvicorn app.main:create_app --factory --reload
 uv run pytest
 uv run ruff check . && uv run ruff format .
 uv run mypy app
@@ -55,7 +56,10 @@ flutter analyze
 flutter test
 
 # Infrastruktur (lokal)
-docker compose -f infra/docker-compose.yml up -d
+cp .env.example infra/.env        # einmalig, Werte setzen
+docker compose -f infra/docker-compose.yml up -d --build
+docker compose -f infra/docker-compose.yml --profile tunnel up -d   # Quick Tunnel, Adresse in den Logs
+docker compose -f infra/docker-compose.yml --profile backup run --rm backup
 ```
 
 ## Verbindliche Regeln
