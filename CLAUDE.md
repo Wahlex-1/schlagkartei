@@ -1,0 +1,105 @@
+# Schlagkartei – Projektkontext für Claude Code
+
+## Projekt
+
+Selbst gehostete Weinbau-Schlagkartei für einen einzelnen Familienbetrieb (Musterbetrieb GbR, Südpfalz, ca. 50 ha Weinbau und Ackerbau). Vorbild für den Funktionsumfang ist Moosle; es wird **kein** Code, Design oder API von Moosle übernommen – alles ist eine eigenständige Neuentwicklung.
+
+Nutzer sind ausschließlich Personen des eigenen Betriebs:
+
+- **Betriebsleitung** (`admin`): Stammdaten, Planung, Auswertungen, Benutzerverwaltung
+- **Feste Mitarbeiter** (`staff`): Arbeitserfassung, Pflanzenschutz-Anwendungen, Meldungen
+- **Saisonkräfte** (`seasonal`): Arbeitserfassung und Meldungen, teils auf privaten Handys, mehrsprachig
+
+Ausführliche Anforderungen: `docs/SPEC.md`. Architekturentscheidungen: `docs/DECISIONS.md`. Vor der Umsetzung eines Features immer den passenden Abschnitt der SPEC lesen.
+
+## Aktuelle Phase
+
+**Phase 0 – Gerüst** (danach Phase 1: Schlagkartei, Pflanzenschutz-Dokumentation, Lager).
+Diese Zeile beim Phasenwechsel aktualisieren. Phasenplan und Abnahmekriterien: `docs/SPEC.md` §3.
+
+## Stack
+
+- **App:** Flutter (Android, iOS, Web) · Riverpod · Drift (SQLite, offline) · go_router · flutter_map (WMS-Layer) · flutter_secure_storage · Lokalisierung über ARB + `flutter gen-l10n`
+- **Backend:** Python 3.12 · FastAPI · SQLAlchemy 2 · Alembic · Pydantic v2 · GeoAlchemy2/Shapely · Paketverwaltung mit `uv`
+- **Datenbank:** PostgreSQL mit PostGIS
+- **Infrastruktur:** Docker Compose · Cloudflare Tunnel (ADR-015) · Backups mit `pg_dump` + restic (extern)
+
+Versionen in `pubspec.yaml` bzw. `pyproject.toml` pinnen; Container-Images mit festem Tag.
+
+## Repository-Struktur
+
+```
+app/        Flutter-App (Mobil + Web)
+backend/    FastAPI-Anwendung, Alembic-Migrationen, Tests
+infra/      docker-compose.yml, Proxy-/Tunnel-Konfiguration, Backup-Skripte
+docs/       SPEC.md, DECISIONS.md
+```
+
+## Befehle
+
+Befehle anpassen, sobald das Gerüst steht.
+
+```bash
+# Backend
+cd backend && uv sync
+uv run alembic upgrade head
+uv run pytest
+uv run ruff check . && uv run ruff format .
+uv run mypy app
+
+# App
+cd app && flutter pub get
+dart run build_runner build --delete-conflicting-outputs
+flutter gen-l10n
+flutter analyze
+flutter test
+
+# Infrastruktur (lokal)
+docker compose -f infra/docker-compose.yml up -d
+```
+
+## Verbindliche Regeln
+
+Diese Regeln nicht ohne Rückfrage brechen. Wenn eine Aufgabe sie zu verletzen scheint: stoppen und nachfragen.
+
+1. **Offline-first.** Die App liest und schreibt immer in die lokale Drift-Datenbank. Die Synchronisation läuft entkoppelt im Hintergrund. Keine Erfassungsmaske darf auf das Netzwerk warten. Ausnahmen: Anmeldung/Enrollment und Stammdatenpflege durch `admin`. Der Web-Client ist ein reiner Online-Client ohne lokale Datenbank (ADR-013); Offline-first gilt für Android und iOS.
+2. **Bewegungsdaten sind append-only.** `work_records`, `spray_applications` (inkl. Unterpositionen), `stock_movements`, `alerts`, `task_events`, `machine_events` werden nie fachlich geändert oder gelöscht. Korrekturen erfolgen als Storno plus Neuanlage mit Verweis über `corrects_id`. Änderbar sind nur technische Felder (z. B. Sync-Status auf dem Client).
+3. **IDs sind UUIDv7 und werden auf dem Client erzeugt.** Der Server verarbeitet Uploads idempotent: gleiche ID mit gleichem Inhalt ist ein No-op, gleiche ID mit anderem Inhalt ist ein Konflikt (ablehnen und protokollieren).
+4. **Stammdaten verwaltet nur `admin`, und zwar online.** Für `plots`, `products`, `machines`, `work_types`, `users` ist der Server maßgeblich. Versionierung über `version` und `updated_at`.
+5. **Keine hartkodierten UI-Texte.** Alle Texte über ARB-Dateien in `app/lib/l10n/`. Deutsch ist Referenzsprache; fehlende Übersetzungen fallen auf Deutsch zurück.
+6. **GPS nur im aktiven Arbeitsmodus.** Kein Standort-Tracking außerhalb einer gestarteten Arbeitssitzung. Rohpunkte unterliegen der Löschfrist aus `docs/SPEC.md` §12.
+7. **Einheiten und Koordinaten.** Zeiten in UTC speichern, in `Europe/Berlin` anzeigen. Flächen intern in m², Anzeige in ha bzw. a. Geometrien in EPSG:4326 speichern; Flächen und Abstände in EPSG:25832 (ETRS89 / UTM 32N) berechnen.
+8. **Pflanzenschutz-Pflichtfelder** aus `docs/SPEC.md` §8 sind nie optional, weder in der UI noch in der API noch im Export.
+9. **Keine Secrets im Repository.** Konfiguration über `.env`, Vorlage in `.env.example`.
+10. **Sprache im Code.** Bezeichner, Datenbank, API und Commit-Nachrichten auf Englisch; Dokumentation auf Deutsch. Fachbegriffe über das Glossar unten übersetzen und konsistent verwenden.
+
+## Arbeitsweise
+
+- Bei Aufgaben, die mehr als eine Datei betreffen: erst einen kurzen Plan vorschlagen, dann umsetzen.
+- Jede fachliche Funktion bekommt Tests. Backend: pytest gegen eine echte PostGIS-Instanz (Testcontainer). App: Unit-Tests für Logik, vor allem Sync, Tankrechner und GPS-Zuordnung.
+- Datenbankänderungen nur über Alembic-Migrationen. In der App bei Schemaänderungen die Drift-`schemaVersion` erhöhen und eine Migration schreiben.
+- Neue Architekturentscheidungen als Eintrag in `docs/DECISIONS.md` festhalten.
+- Kleine, thematisch abgegrenzte Commits im Format Conventional Commits.
+- Bei fachlichen Fragen zu Weinbau oder Pflanzenschutzrecht nicht raten, sondern nachfragen.
+
+## Glossar (Deutsch → Code)
+
+| Fachbegriff | Bezeichner |
+|---|---|
+| Schlag | `plot` |
+| Flurstück / Gemarkung / Flur | `cadastral_parcel` / `district` / `flur` |
+| Rebsorte, Unterlage | `variety`, `rootstock` |
+| Arbeitsart | `work_type` |
+| Arbeitssitzung (Arbeitsmodus) | `work_session` |
+| Arbeitsgang (Buchung je Schlag) | `work_record` |
+| Feldzeit / Wegzeit | `field_time_s` / `transit_time_s` |
+| Bearbeitete Fläche | `worked_area_m2` |
+| Aufgabe | `task` |
+| Pflanzenschutzmittel | `product` mit `kind = 'ppp'` |
+| Zulassungsnummer | `registration_number` |
+| Aufwandmenge | `dose_per_ha` |
+| Spritzplan / Anwendung | `spray_plan` / `spray_application` |
+| Lagerbuchung | `stock_movement` |
+| Meldung (Schaden, Befall, Bonitur) | `alert` |
+| Maschine / Anbaugerät | `machine` mit `kind` (`tractor`, `implement`, `sprayer`, …) |
+| Betriebsleitung / fester Mitarbeiter / Saisonkraft | `admin` / `staff` / `seasonal` |

@@ -1,0 +1,285 @@
+# Schlagkartei – Spezifikation
+
+Stand: 25.10.2026 · Status: Entwurf v0.1
+
+## 1. Ziel und Rahmen
+
+Eine selbst gehostete Schlagkartei für einen Weinbaubetrieb, die Arbeiten im Weinberg mit möglichst wenig manueller Eingabe dokumentiert, die gesetzlich geforderte Pflanzenschutz-Dokumentation erfüllt und belastbare betriebliche Kennzahlen (Arbeitszeit und Kosten je Schlag) liefert.
+
+Rahmenbedingungen:
+
+- Nutzung ausschließlich durch den eigenen Betrieb (kein Mandantenbetrieb).
+- Clients: Android, iOS, Web (PC für Planung und Auswertung).
+- Server zunächst auf einem Heimserver, später Umzug in ein Rechenzentrum in Deutschland.
+- Geräte gemischt: Betriebshandys und private Handys der Mitarbeiter und Saisonkräfte.
+- Im Weinberg ist mit schlechter oder fehlender Netzabdeckung zu rechnen; die App muss vollständig offline erfassen können.
+
+Nicht im Umfang: digitale Stempeluhr (arbeitsrechtliche Arbeitszeiterfassung), Telemetrie-Hardware, Beacons, Kundenabrechnung (Vollernter/Maischwagen läuft als separates Projekt).
+
+## 2. Rollen und Berechtigungen
+
+| Funktion | admin | staff | seasonal |
+|---|---|---|---|
+| Stammdaten (Schläge, Mittel, Maschinen, Arbeitsarten) pflegen | ✔ | – | – |
+| Benutzer anlegen, QR-Codes erzeugen, Geräte sperren | ✔ | – | – |
+| Aufgaben planen und zuweisen | ✔ | – | – |
+| Arbeitsmodus nutzen, Arbeitsgänge erfassen | ✔ | ✔ | ✔ |
+| Eigene Arbeitsgänge sehen | ✔ | ✔ | ✔ |
+| Arbeitsgänge aller Personen sehen | ✔ | ✔ | – |
+| Pflanzenschutz-Anwendung erfassen | ✔ | ✔ | – |
+| Spritzplan anlegen, Lager buchen | ✔ | – | – |
+| Meldungen (Alerts) erfassen | ✔ | ✔ | ✔ |
+| Auswertungen und Kosten | ✔ | – | – |
+| GPS-Rohspuren einsehen | ✔ | – | – |
+
+Saisonkräfte erhalten beim Sync nur die Daten, die sie zum Arbeiten brauchen: Schläge (Geometrie, Name), Arbeitsarten, Maschinen, eigene Aufgaben und eigene Arbeitsgänge. Keine Kosten, keine Lagerbestände, keine Daten anderer Personen.
+
+## 3. Phasen und Abnahmekriterien
+
+### Phase 0 – Gerüst
+
+Umfang: Repository, Docker Compose, Backend-Grundgerüst, Flutter-App mit Lokalisierung, Authentifizierung (QR-Enrollment und Admin-Login), Sync-Mechanismus mit einer Testtabelle, CI (Lint und Tests).
+
+Abnahme:
+- Ein iPhone und ein Android-Gerät lassen sich per QR-Code anmelden.
+- Ein offline angelegter Testdatensatz wird nach Wiederverbindung synchronisiert, ein doppelter Upload erzeugt keinen Duplikatdatensatz.
+- Ein gesperrtes Gerät verliert den Zugriff und löscht seine lokalen Daten.
+
+### Phase 1 – Schlagkartei, Pflanzenschutz, Lager
+
+Umfang:
+- Schläge anlegen, bearbeiten, importieren (GeoJSON, Shapefile als ZIP, KML) und auf der Karte anzeigen, inkl. Flurstückszuordnung.
+- Mittelstamm aus der BVL-Zulassungsdatenbank plus manuelle Mittel (Dünger, sonstige Betriebsmittel).
+- Lager: Zugänge, Verbrauch, Inventurkorrektur, Bestandsanzeige.
+- Spritzplan mit Tankrechner.
+- Erfassung von Pflanzenschutz-Anwendungen (mobil und Web), Verbrauch wird automatisch aus dem Lager gebucht.
+- Export der Pflanzenschutz-Aufzeichnungen (CSV, JSON, PDF).
+
+Abnahme:
+- Eine komplette Spritzsaison lässt sich mit Testdaten durchspielen.
+- Der Export enthält für jede Anwendung alle Pflichtfelder aus §8.
+- Der Lagerbestand stimmt nach Anwendungen, Zugängen und einer Inventurkorrektur.
+
+### Phase 2 – Arbeitsmodus, Aufgaben, Auswertungen
+
+Umfang:
+- GPS-Arbeitsmodus mit automatischer Zuordnung zu Schlägen (§7).
+- Manuelle Nacherfassung und Korrektur von Arbeitsgängen.
+- Aufgaben mit Zuweisung, Fortschritt je Schlag.
+- Auswertungen und Kostenrechnung (§9).
+
+Abnahme:
+- Kalibrierung gegen Stoppuhr-Referenzmessungen: kein proportionaler Bias in der Bland-Altman-Analyse, ICC(A,1) ≥ 0,90 für die Feldzeit je Schlag.
+- Aufgabenfortschritt ist für die Betriebsleitung in Echtzeit (bei Netz) bzw. nach Sync sichtbar.
+
+### Phase 3 – Meldungen, Maschinen, Sprachen
+
+Umfang:
+- Alerts mit Foto, Position, Kategorie und Befallsstärke; Kartenansicht; Status (offen, gesehen, erledigt).
+- Maschinen: Betriebsstunden aus Arbeitsgängen, Wartungsintervalle, Defektmeldungen.
+- Weitere UI-Sprachen für Saisonkräfte.
+
+## 4. Datenmodell
+
+Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (bigint, vom Server vergeben, für Sync). Stammdaten zusätzlich `updated_at`, `version`, `active`. Bewegungsdaten zusätzlich `created_by` (User), `device_id`, `corrects_id` (optional, verweist auf den stornierten Datensatz) und `is_reversal` (bool).
+
+### Benutzer und Geräte
+
+| Tabelle | Wichtige Felder |
+|---|---|
+| `users` | `display_name`, `role` (`admin`/`staff`/`seasonal`), `language`, `password_hash` (nur für Web-Login, argon2id) |
+| `devices` | `user_id`, `name`, `platform`, `refresh_token_hash`, `last_seen_at`, `revoked_at` |
+| `enrollment_tokens` | `user_id`, `token_hash`, `expires_at`, `used_at`, `created_by` |
+
+### Stammdaten
+
+| Tabelle | Wichtige Felder |
+|---|---|
+| `plots` | `name`, `geometry` (MultiPolygon, 4326), `area_m2_calc`, `area_m2_official`, `variety_id`, `rootstock`, `planting_year`, `row_spacing_m`, `vine_spacing_m`, `row_count`, `row_azimuth_deg`, `training_system`, `crop_eppo_code` (Standard `VITVI`), `status` (`active`/`cleared`), `valid_from`, `valid_to`, `notes` |
+| `plot_parcels` | `plot_id`, `district` (Gemarkung), `flur`, `parcel_number`, `share_m2` |
+| `varieties` | `name`, `color` |
+| `work_types` | `key`, `name_l10n` (JSON je Sprache), `category` (`manual`/`machine`/`spray`/`harvest`/`other`), `counts_area` |
+| `machines` | `name`, `kind` (`tractor`/`implement`/`sprayer`/`harvester`/`vehicle`/`other`), `hour_meter_start`, `notes` |
+| `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `active_substances` (JSON), `restrictions` (JSON, Auflagen), `waiting_period_days`, `authorized_until`, `source` (`bvl`/`manual`), `bvl_synced_at` |
+| `cost_rates` | `subject_type` (`role`/`user`/`machine`), `subject_id`, `rate_per_hour`, `valid_from` |
+
+Schläge werden nie gelöscht. Geänderte Geometrien oder Bewirtschaftungsdaten (z. B. nach Neuanlage) bilden einen neuen Gültigkeitszeitraum (`valid_from`/`valid_to`), damit alte Arbeitsgänge auswertbar bleiben.
+
+### Arbeitserfassung
+
+| Tabelle | Wichtige Felder |
+|---|---|
+| `work_sessions` | `user_id`, `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `source` (`gps`/`manual`) |
+| `work_records` | `session_id`, `user_id`, `plot_id`, `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `field_time_s`, `transit_time_s`, `worked_area_m2`, `source`, `note` |
+| `track_points` | `session_id`, `ts`, `lat`, `lon`, `accuracy_m`, `speed_mps` (unterliegt Löschfrist, §12) |
+| `tasks` | `title`, `work_type_id`, `plot_ids`, `due_date`, `priority`, `assigned_user_ids`, `notes` (Stammdaten-Charakter, nur `admin`) |
+| `task_events` | `task_id`, `user_id`, `kind` (`started`/`plot_done`/`done`/`comment`/`cancelled`), `plot_id`, `ts`, `text` |
+
+Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeichert.
+
+### Pflanzenschutz und Lager
+
+| Tabelle | Wichtige Felder |
+|---|---|
+| `spray_plans` | `planned_date`, `plot_ids`, `water_l_per_ha`, `tank_volume_l`, `notes`, `status` (`draft`/`released`/`done`) |
+| `spray_plan_items` | `plan_id`, `product_id`, `dose_per_ha` |
+| `spray_applications` | `plan_id`, `applicator_user_id`, `machine_id`, `started_at`, `ended_at`, `bbch_stage`, `water_l_per_ha`, `target` (Schaderreger, optional), `weather_note` |
+| `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code` |
+| `spray_application_items` | `application_id`, `product_id`, `dose_per_ha`, `total_quantity` |
+| `stock_movements` | `product_id`, `kind` (`purchase`/`consumption`/`inventory_correction`/`return`/`disposal`), `quantity` (mit Vorzeichen), `unit_price`, `ts`, `spray_application_id` |
+
+### Meldungen und Maschinen
+
+| Tabelle | Wichtige Felder |
+|---|---|
+| `alerts` | `user_id`, `ts`, `location` (Point), `plot_id`, `category` (`disease`/`pest`/`damage`/`infrastructure`/`other`), `subtype`, `severity` (0–5), `incidence_pct`, `description` |
+| `alert_events` | `alert_id`, `user_id`, `kind` (`seen`/`resolved`/`comment`), `ts`, `text` |
+| `alert_photos` | `alert_id`, `file_key`, `sha256`, `width`, `height` |
+| `maintenance_items` | `machine_id`, `title`, `interval_hours`, `interval_days` |
+| `machine_events` | `machine_id`, `kind` (`hour_meter_reading`/`maintenance_done`/`defect`/`defect_resolved`), `ts`, `hours`, `maintenance_item_id`, `text` |
+
+## 5. Synchronisation
+
+Grundprinzip: Der Client hält eine vollständige lokale Datenbank für seinen Berechtigungsumfang. Schreibvorgänge landen sofort lokal und zusätzlich in einer Outbox-Tabelle.
+
+**Push:** `POST /api/v1/sync/push` mit einem Stapel von Änderungen `{table, id, payload}` aus der Outbox. Der Server prüft Berechtigung und Pflichtfelder, legt neue Datensätze an und quittiert jede ID einzeln (`accepted`, `duplicate`, `conflict`, `rejected` mit Grund). Bestätigte Einträge werden aus der Outbox entfernt; abgelehnte werden dem Nutzer angezeigt.
+
+**Pull:** `GET /api/v1/sync/pull?cursor=<server_seq>` liefert alle für den Nutzer sichtbaren Datensätze mit `server_seq > cursor`, seitenweise (z. B. 500 Datensätze). Der Client speichert den letzten Cursor.
+
+**Konfliktregeln:**
+- Bewegungsdaten sind append-only und haben clientseitig erzeugte IDs. Konflikte entstehen nur bei gleicher ID mit abweichendem Inhalt (Fehlerfall, wird protokolliert).
+- Stammdaten werden ausschließlich online durch `admin` geändert; der Client übernimmt den Serverstand beim Pull.
+- Korrekturen von Bewegungsdaten: Storno-Datensatz (`is_reversal = true`, `corrects_id` = Original) plus neuer Datensatz mit `corrects_id` = Original. Auswertungen ignorieren stornierte Originale.
+
+**Fotos:** Nach erfolgreichem Push des zugehörigen Datensatzes separat per Multipart-Upload, mit SHA-256 zur Deduplizierung. Upload bevorzugt im WLAN (einstellbar).
+
+**Auslöser:** App-Start, Rückkehr in den Vordergrund, Ende einer Arbeitssitzung, Netz wieder verfügbar, manueller Button, periodisch während die App aktiv ist.
+
+## 6. Authentifizierung
+
+**QR-Enrollment (alle Rollen auf Mobilgeräten):**
+
+1. `admin` wählt in der App oder im Web eine Person und erzeugt einen Anmeldecode.
+2. Der Server erzeugt ein zufälliges Token (32 Byte), speichert nur den Hash, gültig 10 Minuten, nur einmal verwendbar.
+3. Der QR-Code enthält `schlagkartei://enroll?server=<URL>&token=<Token>`.
+4. Die App sendet `POST /api/v1/auth/enroll` mit Token, Gerätename und Plattform.
+5. Antwort: gerätegebundenes Refresh-Token (in `flutter_secure_storage`) und ein kurzlebiges Access-Token (JWT, 15 Minuten).
+
+**Web-Login (admin, optional staff):** Benutzername und Passwort (argon2id), später optional Passkeys. Der Web-Client arbeitet nur online (ADR-013).
+
+**Sperren:** `admin` setzt `revoked_at` am Gerät oder deaktiviert die Person. Beim nächsten Refresh antwortet der Server mit einem eindeutigen Sperr-Code; die App löscht daraufhin lokale Datenbank, Fotos und Tokens.
+
+**Abmelden:** löscht ebenfalls alle lokalen Daten, sofern keine ungesendeten Einträge in der Outbox sind. Andernfalls erst synchronisieren oder ausdrücklich bestätigen.
+
+**Schutz:** Rate-Limiting auf allen `/auth`-Endpunkten, Protokollierung von Enrollments und Sperrungen.
+
+## 7. GPS-Arbeitsmodus
+
+**Ablauf:** Person startet eine Sitzung, wählt Arbeitsart und optional Maschine, Anbaugerät und Aufgabe. Die App erfasst Standortpunkte, ordnet sie Schlägen zu und erzeugt daraus `work_records`. Am Sitzungsende sieht die Person eine Zusammenfassung je Schlag und kann bestätigen oder korrigieren.
+
+**Erfassung:**
+- Android: Foreground Service mit sichtbarer Benachrichtigung.
+- iOS: Standortupdates im Hintergrund für eine im Vordergrund gestartete Sitzung, möglichst mit der Berechtigung „Beim Verwenden“ und sichtbarem Hintergrund-Indikator statt „Immer“ (vor Umsetzung verifizieren).
+- Intervall etwa 5 s oder 3 m Bewegung (konfigurierbar).
+- Punkte mit `accuracy_m` über einem Schwellwert (Start: 15 m) werden verworfen.
+
+**Zuordnung (Zustandsautomat je Sitzung):**
+- Schlagpolygone werden um einen Puffer erweitert (Start: 3 m, deckt Vorgewende ab) und lokal räumlich indexiert.
+- `OUTSIDE → INSIDE(Schlag X)`, wenn `n` aufeinanderfolgende gültige Punkte (Start: 3) in X liegen. Startzeit ist der erste dieser Punkte.
+- `INSIDE(X) → OUTSIDE`, wenn länger als `T_exit` (Start: 30 s) kein Punkt mehr in X liegt. Endzeit ist der letzte Punkt in X.
+- Direkter Wechsel zwischen benachbarten Schlägen: Wechsel, sobald `n` Punkte im neuen Schlag liegen.
+- Zeit zwischen zwei Schlägen wird als Wegzeit (`transit_time_s`) dem folgenden Arbeitsgang zugeordnet.
+
+**Bearbeitete Fläche:** Standard ist die volle Schlagfläche. Die Person kann am Sitzungsende „teilweise“ wählen und Zeilenanzahl oder Prozent angeben. Eine automatische Zeilenabdeckung aus der Spur ist ein späterer Ausbau.
+
+**Kalibrierung:** Alle Parameter sind serverseitig konfigurierbar und werden an die Clients synchronisiert. Validierung gegen Stoppuhr-Referenzmessungen mit Bland-Altman-Analyse und ICC(A,1) (siehe Abnahmekriterium Phase 2). Ein konstanter Bias darf über einen konfigurierbaren Offset korrigiert werden; ein proportionaler Bias muss über die Erkennungslogik behoben werden.
+
+**Offen:** Wahl des Hintergrund-Standortpakets (kommerzielles Komplettpaket oder eigene Lösung mit freien Paketen), siehe `DECISIONS.md`.
+
+## 8. Pflanzenschutz-Dokumentation
+
+Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsverordnung (EU) 2023/564 in der Fassung der DVO (EU) 2025/2203.
+
+**Pflichtangaben je Anwendung** (nach Unterlagen der Pflanzenschutzdienste; vor der Umsetzung gegen den Anhang der DVO und das Infoblatt auf ISIP abgleichen):
+
+| Angabe | Umsetzung |
+|---|---|
+| Name des Anwenders | `applicator_user_id` → `display_name` |
+| Pflanzenschutzmittel: voller Name und Zulassungsnummer | `products.name`, `products.registration_number` |
+| Anwendungszeitpunkt (Datum, bei Bedarf Uhrzeit) | `started_at`, `ended_at` |
+| Aufwandmenge (l/ha bzw. kg/ha) | `spray_application_items.dose_per_ha` |
+| Anwendungsfläche | `spray_application_plots` mit Schlagname, Flurstücken und behandelter Fläche |
+| Kulturpflanze mit EPPO-Code, ggf. BBCH-Stadium | `crop_eppo_code`, `bbch_stage` |
+
+**Fristen und Pflichten:**
+- Aufzeichnung unverzüglich, in der Regel innerhalb von 14 Tagen nach der Anwendung.
+- Ab 01.01.2027 elektronisch in einem maschinenlesbaren Format.
+- Die Betriebsleitung führt die Aufzeichnungen aller Anwender zusammen; Dienstleister müssen ihre Angaben bereitstellen (Import von Fremdanwendungen vorsehen).
+- Aufbewahrung mindestens drei Jahre (Frist im PflSchG prüfen). Pflanzenschutzdaten sind von automatischen Löschfristen ausgenommen.
+
+**Export:** Zeitraum und Schläge wählbar. CSV und JSON (maschinenlesbar, eine Zeile je Anwendung, Schlag und Mittel) sowie PDF für Kontrollen. Prüfen, ob ein Format kompatibel zu PSM-DOK (Angebot des amtlichen Pflanzenschutzdienstes, in Rheinland-Pfalz entwickelt) sinnvoll ist.
+
+**Tankrechner:**
+- Gesamtfläche = Summe der behandelten Flächen in ha.
+- Mittelmenge gesamt = `dose_per_ha` × Fläche.
+- Wassermenge gesamt = `water_l_per_ha` × Fläche.
+- Tankfüllungen = aufrunden(Wassermenge / `tank_volume_l`); Mittelmengen je Füllung anteilig, letzte Füllung als Restfüllung ausweisen.
+
+**Plausibilitätsprüfungen (Warnungen, keine Sperren):**
+- Mittel nicht zugelassen oder Zulassung abgelaufen (`authorized_until`).
+- Aufwandmenge über der zugelassenen Höchstmenge, sofern aus den BVL-Daten verfügbar.
+- Lagerbestand würde negativ.
+- Wartezeit bis zum geplanten Lesetermin unterschritten (ab Phase 2, wenn Lesetermine erfasst sind).
+
+## 9. Auswertungen und Kosten
+
+**Kennzahlen:**
+- Arbeitsintensität in AKh/ha = Feldzeit / bearbeitete Fläche, je Schlag, Sorte, Arbeitsart und Zeitraum.
+- Wegzeitanteil je Arbeitsart.
+- Maschinenstunden je Maschine und Arbeitsart.
+- Mittelverbrauch und Mittelkosten je Schlag und ha.
+
+**Kosten:**
+- Arbeitskosten = Σ Feldzeit (optional inkl. Wegzeit) × Stundensatz (Person vor Rolle, gültig am Datum).
+- Maschinenkosten = Σ Einsatzzeit × Maschinensatz (z. B. aus KTBL-Daten).
+- Materialkosten = Σ Verbrauch × gleitender Durchschnittspreis zum Verbrauchszeitpunkt.
+
+**Filter:** Zeitraum, Schlag, Sorte, Person, Maschine, Arbeitsart, Aufgabe. Export als CSV.
+
+## 10. Karten und Stammdatenquellen
+
+- **Hintergrundkarte:** Digitale Orthophotos Rheinland-Pfalz als WMS, ergänzend OpenStreetMap. Lizenz und Nutzungsbedingungen beider Quellen prüfen, insbesondere für das Offline-Caching von Kacheln.
+- **Offline-Karten:** Kacheln für das Betriebsgebiet vorab laden (nur wenn die Lizenz es erlaubt).
+- **Flurstücke:** Prüfen, ob ALKIS-Daten Rheinland-Pfalz als Open Data verfügbar sind; sonst manuelle Erfassung.
+- **Schlaggeometrien:** Import aus GeoJSON, Shapefile (ZIP), KML; Flächenberechnung in EPSG:25832.
+- **Pflanzenschutzmittel:** BVL-Zulassungsdaten (Bereitstellungsweg und Aktualisierungsrhythmus prüfen), nächtlicher Abgleich auf dem Server.
+
+## 11. Infrastruktur und Betrieb
+
+- Docker Compose mit den Diensten `db` (PostGIS), `api` (FastAPI/Uvicorn), `tunnel` (cloudflared, ADR-015), `backup`.
+- Von außen erreichbar sind nur API und Web-Oberfläche über HTTPS. Keine Portfreigaben für Datenbank oder andere Heimnetzdienste.
+- Backups: nächtlich `pg_dump` und Fotoverzeichnis, verschlüsselt mit restic an einen externen Speicherort. Wiederherstellung mindestens einmal pro Quartal testen.
+- Monitoring: Healthcheck-Endpunkt, externer Uptime-Ping, Log-Rotation.
+- Updates: automatische Sicherheitsupdates auf dem Host, Container mit festen Versionen, Updates bewusst einspielen.
+- Umzug: dieselbe Compose-Konfiguration auf einem Server in Deutschland starten, Datenbank und Fotos zurückspielen, DNS umstellen. Die App kennt nur die Server-URL; Geräte müssen nicht neu angemeldet werden, solange die URL gleich bleibt.
+
+## 12. Datenschutz
+
+Hinweis: Dies ist ein technisches Konzept und keine Rechtsberatung. Vor dem Echtbetrieb mit Beschäftigten fachlich prüfen lassen.
+
+- **Zweck:** Dokumentation von Arbeiten und Pflanzenschutzanwendungen, betriebliche Kostenrechnung. Keine Leistungs- oder Verhaltenskontrolle außerhalb dieses Zwecks.
+- **Standortdaten:** nur während einer aktiv gestarteten Arbeitssitzung, mit sichtbarer Anzeige auf dem Gerät. Keine Erfassung von Pausen oder Fahrten außerhalb einer Sitzung.
+- **Information:** Merkblatt für Mitarbeiter und Saisonkräfte in ihrer Sprache, vor der ersten Nutzung.
+- **Löschfristen (Vorschlag):** GPS-Rohpunkte 90 Tage, danach nur noch die aggregierten Arbeitsgänge. Konten von Saisonkräften nach Saisonende deaktivieren. Pflanzenschutz-Aufzeichnungen gemäß gesetzlicher Aufbewahrungsfrist.
+- **Zugriff:** Rohspuren nur für `admin`.
+- **Private Geräte:** keine Geräteverwaltung; beim Abmelden oder Sperren werden alle lokalen Daten gelöscht.
+
+## 13. Offene Punkte
+
+- Hintergrund-Standortpaket für Flutter festlegen (vor Phase 2).
+- Lizenzbedingungen für Orthophotos und ALKIS Rheinland-Pfalz klären.
+- Bereitstellungsweg der BVL-Zulassungsdaten klären.
+- Pflichtfeldliste gegen den Verordnungstext abgleichen; Kompatibilität mit PSM-DOK prüfen.
+- Sprachen für Saisonkräfte festlegen.
+- Domain für den externen Zugriff registrieren (Variante: Cloudflare Tunnel, ADR-015).
+- Ablauf für die nicht gelistete Verteilung im App Store prüfen und beantragen.
