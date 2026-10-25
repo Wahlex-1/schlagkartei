@@ -20,6 +20,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, declared_attr, mapped_column
 
+from app.ids import uuid7
+
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",
     "uq": "uq_%(table_name)s_%(column_0_name)s",
@@ -42,7 +44,8 @@ server_seq = Sequence("server_seq", metadata=Base.metadata)
 
 
 class SyncedMixin:
-    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    # Clients send their own UUIDv7; the default only covers rows created on the server.
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     server_seq: Mapped[int] = mapped_column(
         BigInteger,

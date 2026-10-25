@@ -1,0 +1,43 @@
+"""In-memory sliding-window rate limit for /auth/* (one api instance, docs/SPEC.md §6)."""
+
+import time
+from collections import defaultdict, deque
+
+from fastapi import Request, status
+
+from app.errors import ApiError
+
+
+class RateLimiter:
+    def __init__(self, limit: int, window_s: float = 60.0) -> None:
+        self.limit = limit
+        self.window_s = window_s
+        self._hits: defaultdict[str, deque[float]] = defaultdict(deque)
+
+    def allow(self, key: str, now: float | None = None) -> bool:
+        now = time.monotonic() if now is None else now
+        hits = self._hits[key]
+        while hits and hits[0] <= now - self.window_s:
+            hits.popleft()
+        if len(hits) >= self.limit:
+            return False
+        hits.append(now)
+        return True
+
+
+def client_ip(request: Request) -> str:
+    """Behind cloudflared the real client address is in CF-Connecting-IP.
+
+    The api is only reachable through the tunnel or from localhost (ADR-004),
+    so the header cannot be set by arbitrary clients.
+    """
+    forwarded = request.headers.get("cf-connecting-ip")
+    if forwarded:
+        return forwarded
+    return request.client.host if request.client else "unknown"
+
+
+async def limit_auth_requests(request: Request) -> None:
+    limiter: RateLimiter = request.app.state.auth_rate_limiter
+    if not limiter.allow(f"{client_ip(request)}:{request.url.path}"):
+        raise ApiError(status.HTTP_429_TOO_MANY_REQUESTS, "rate_limited")

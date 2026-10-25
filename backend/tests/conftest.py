@@ -1,7 +1,9 @@
 """Test fixtures: a real PostGIS instance via Testcontainers, migrated with Alembic."""
 
 import os
+import uuid
 from collections.abc import AsyncIterator, Iterator
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -9,10 +11,13 @@ from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from testcontainers.community.postgres import PostgresContainer
 
+from app.auth.security import hash_password
 from app.config import Settings
 from app.main import create_app
+from app.models import User, UserRole
 
 POSTGIS_IMAGE = "postgis/postgis:18-3.6"  # keep in sync with infra/docker-compose.yml
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -62,3 +67,52 @@ async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         yield client
+
+
+@pytest.fixture
+def sessionmaker(app: FastAPI) -> async_sessionmaker[AsyncSession]:
+    maker: async_sessionmaker[AsyncSession] = app.state.sessionmaker
+    return maker
+
+
+@dataclass
+class AdminLogin:
+    user_id: uuid.UUID
+    username: str
+    password: str
+    access_token: str
+
+    @property
+    def headers(self) -> dict[str, str]:
+        return {"Authorization": f"Bearer {self.access_token}"}
+
+
+async def create_user(
+    sessionmaker: async_sessionmaker[AsyncSession],
+    role: UserRole,
+    *,
+    password: str | None = None,
+) -> User:
+    username = f"{role.value}-{uuid.uuid4().hex[:8]}"
+    async with sessionmaker() as session:
+        user = User(
+            username=username,
+            display_name=username.title(),
+            role=role,
+            password_hash=hash_password(password) if password else None,
+        )
+        session.add(user)
+        await session.commit()
+        return user
+
+
+@pytest.fixture
+async def admin(client: AsyncClient, sessionmaker: async_sessionmaker[AsyncSession]) -> AdminLogin:
+    password = "admin-password-123"
+    user = await create_user(sessionmaker, UserRole.admin, password=password)
+    assert user.username is not None
+    response = await client.post(
+        "/api/v1/auth/login", json={"username": user.username, "password": password}
+    )
+    assert response.status_code == 200, response.text
+    return AdminLogin(user.id, user.username, password, response.json()["access_token"])

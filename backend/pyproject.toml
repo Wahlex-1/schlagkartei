@@ -5,11 +5,13 @@ description = "Schlagkartei API"
 requires-python = "==3.12.*"
 dependencies = [
     "alembic==1.20.1",
+    "argon2-cffi==25.1.0",
     "asyncpg==0.32.0",
     "fastapi==0.162.0",
     "geoalchemy2==0.20.0",
     "pydantic==2.14.1",
     "pydantic-settings==2.16.1",
+    "pyjwt==2.15.1",
     "shapely==2.2.0",
     "sqlalchemy[asyncio]==2.1.6",
     "uvicorn[standard]==0.54.0",
@@ -39,6 +41,8 @@ ignore = []
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106"]
 "migrations/**" = ["S608"]
+# Enum values of audit event kinds, not credentials
+"app/models/auth.py" = ["S105"]
 
 [tool.mypy]
 strict = true
@@ -54,3 +58,7 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
+filterwarnings = [
+    # Reflection of PostGIS extension tables in test_models_match_migrations
+    "ignore:Did not recognize type 'geometry':sqlalchemy.exc.SAWarning",
+]
