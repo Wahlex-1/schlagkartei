@@ -103,8 +103,8 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 ## ADR-017 · Token-Prüfung und Rotation (25.10.2026)
 
 **Kontext:** Mit Prüfung der Sperre nur beim Refresh hätte ein gesperrtes Gerät bis zu 15 Minuten weiter Zugriff. Gestohlene Refresh-Tokens sollen erkennbar sein.
-**Entscheidung:** Jede Anfrage prüft `devices.revoked_at` und den Status der Person. Refresh-Tokens werden bei jedem Refresh rotiert; die Wiederverwendung eines alten Tokens sperrt das Gerät. Antwort bei Sperre: HTTP 401 mit `{"code": "device_revoked"}`.
-**Folgen:** Eine zusätzliche, einfache Abfrage pro Anfrage. Sperren wirkt sofort.
+**Entscheidung:** Jede Anfrage prüft `devices.revoked_at` und den Status der Person. Refresh-Tokens werden bei jedem Refresh rotiert. Das unmittelbar vorherige Token bleibt gültig, bis das neue benutzt wurde, und seine Verwendung wird als `refresh_previous_token_used` in `auth_events` protokolliert; ältere Tokens werden abgelehnt (`invalid_token`), sperren das Gerät aber nicht. Das Deaktivieren einer Person sperrt alle ihre Geräte. Antwort bei Sperre: HTTP 401 mit `{"code": "device_revoked"}`.
+**Folgen:** Eine zusätzliche, einfache Abfrage pro Anfrage. Sperren wirkt sofort. Ursprünglich war vorgesehen, das Gerät bei Wiederverwendung eines alten Tokens zu sperren. Das wurde verworfen: Geht im Funkloch die Antwort auf einen Refresh verloren, schickt die App beim nächsten Versuch berechtigt das alte Token – eine Sperre würde dann die lokalen Daten samt ungesendeter Outbox löschen. Ein gestohlenes Token wird über das Protokoll erkennbar, nicht automatisch gesperrt.
 
 ## ADR-018 · iOS-Verteilung in der Entwicklungsphase (25.10.2026)
 

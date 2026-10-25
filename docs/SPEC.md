@@ -87,8 +87,9 @@ Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (big
 
 | Tabelle | Wichtige Felder |
 |---|---|
-| `users` | `display_name`, `role` (`admin`/`staff`/`seasonal`), `language`, `password_hash` (nur für Web-Login, argon2id) |
-| `devices` | `user_id`, `name`, `platform`, `refresh_token_hash`, `last_seen_at`, `revoked_at` |
+| `users` | `username` (nur für Web-Login), `display_name`, `role` (`admin`/`staff`/`seasonal`), `language`, `password_hash` (nur für Web-Login, argon2id) |
+| `auth_events` | `ts`, `kind`, `user_id`, `device_id`, `actor_user_id`, `ip`, `detail` (Protokoll für Anmeldungen und Sperrungen) |
+| `devices` | `user_id`, `name`, `platform` (`android`/`ios`/`web`), `refresh_token_hash`, `previous_refresh_token_hash`, `last_seen_at`, `revoked_at` |
 | `enrollment_tokens` | `user_id`, `token_hash`, `expires_at`, `used_at`, `created_by` |
 
 ### Stammdaten
