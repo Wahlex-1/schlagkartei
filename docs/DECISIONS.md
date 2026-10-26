@@ -97,8 +97,8 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 ## ADR-016 · Lückenlose Vergabe von `server_seq` (25.10.2026)
 
 **Kontext:** Werte einer Postgres-Sequenz werden vor dem Commit vergeben. Committen zwei Transaktionen in anderer Reihenfolge, kann ein Client beim Pull einen Datensatz mit kleinerer `server_seq` überspringen, weil sein Cursor schon dahinter steht.
-**Entscheidung:** Eine globale Sequenz für alle synchronisierten Tabellen. Schreibende Transaktionen, die `server_seq` vergeben, werden über `pg_advisory_xact_lock` serialisiert.
-**Folgen:** Pull ist mit einem einzigen Cursor korrekt. Schreibvorgänge laufen nacheinander; für einen Betrieb mit wenigen Geräten unkritisch.
+**Entscheidung:** Eine globale Sequenz für alle synchronisierten Tabellen. Schreibende Transaktionen, die `server_seq` vergeben, werden über `pg_advisory_xact_lock` serialisiert (automatisch per `before_flush`, beim Push explizit zu Beginn, damit auch die Prüfung auf vorhandene IDs geschützt ist). Der Pull liest alle Tabellen in einer einzigen `REPEATABLE READ`-Transaktion, damit ein Commit zwischen zwei Tabellenabfragen keinen Datensatz am Cursor vorbeischiebt.
+**Folgen:** Pull ist mit einem einzigen Cursor korrekt. Schreibvorgänge laufen nacheinander; für einen Betrieb mit wenigen Geräten unkritisch. Schreibzugriffe per Roh-SQL auf synchronisierte Tabellen müssen den Lock selbst nehmen.
 
 ## ADR-017 · Token-Prüfung und Rotation (25.10.2026)
 
@@ -111,6 +111,12 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 **Kontext:** Ergänzt ADR-008. Für Tests während der Entwicklung ist noch kein Apple-Entwicklerkonto vorhanden.
 **Entscheidung:** In Phase 0 kostenlose Signierung über Xcode auf eigenen Geräten. Das kostenpflichtige Konto wird vor der Verteilung an Mitarbeiter angeschafft (spätestens vor dem Echtbetrieb); dann gilt ADR-008.
 **Folgen:** Test-Builds laufen nach 7 Tagen ab und funktionieren nur auf am eigenen Mac registrierten Geräten.
+
+## ADR-019 · Append-only zusätzlich per Datenbank-Trigger (26.10.2026)
+
+**Kontext:** Regel 2 (Bewegungsdaten append-only) ist bisher nur im Code abgesichert. Ein Fehler oder ein manueller Eingriff könnte Pflanzenschutz-Aufzeichnungen ändern.
+**Entscheidung:** Jede Tabelle mit Bewegungsdaten bekommt einen Trigger `BEFORE UPDATE OR DELETE`, der die Funktion `forbid_movement_change()` aufruft und mit einem Fehler abbricht.
+**Folgen:** Änderungen sind auch per SQL-Konsole nicht möglich, nur durch bewusstes Entfernen des Triggers in einer Migration. Jede neue Bewegungsdaten-Tabelle braucht den Trigger in ihrer Migration. GPS-Rohpunkte (`track_points`) sind keine Bewegungsdaten in diesem Sinn und bleiben für die Löschfrist löschbar.
 
 ---
 
