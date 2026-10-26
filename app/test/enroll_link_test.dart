@@ -1,0 +1,37 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:schlagkartei/auth/enroll_link.dart';
+
+void main() {
+  const token = 'abcdefghijklmnopqrstuvwxyz012345';
+
+  test('parses the link from the QR code', () {
+    final link = EnrollLink.tryParse(
+      'schlagkartei://enroll?server=https%3A%2F%2Fapi.example.de&token=$token',
+    );
+
+    expect(link, isNotNull);
+    expect(link!.server, Uri.parse('https://api.example.de'));
+    expect(link.token, token);
+  });
+
+  test('rejects other schemes, missing parts and short tokens', () {
+    for (final raw in [
+      null,
+      '',
+      'https://example.de',
+      'schlagkartei://other?server=https://x.de&token=$token',
+      'schlagkartei://enroll?token=$token',
+      'schlagkartei://enroll?server=https://x.de&token=short',
+      'schlagkartei://enroll?server=ftp://x.de&token=$token',
+    ]) {
+      expect(EnrollLink.tryParse(raw), isNull, reason: raw);
+    }
+  });
+
+  test('plain http only when explicitly allowed', () {
+    const raw = 'schlagkartei://enroll?server=http://192.168.1.10:8000&token=$token';
+
+    expect(EnrollLink.tryParse(raw), isNull);
+    expect(EnrollLink.tryParse(raw, allowHttp: true), isNotNull);
+  });
+}

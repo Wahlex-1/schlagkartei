@@ -1,0 +1,89 @@
+import 'package:flutter/foundation.dart';
+
+import '../api/admin_api.dart';
+import '../api/api_client.dart';
+import '../data/database.dart';
+import '../data/database_files.dart';
+import '../data/probe_repository.dart';
+import '../sync/sync_api.dart';
+import '../sync/sync_scheduler.dart';
+import '../sync/sync_service.dart';
+import 'session.dart';
+import 'token_store.dart';
+
+/// Everything that belongs to one signed-in session. Created on sign-in and
+/// disposed on logout or revocation.
+class AppServices {
+  AppServices._({
+    required this.session,
+    required this.api,
+    required this.admin,
+    required this.probes,
+    this.db,
+    this.sync,
+    this.scheduler,
+  });
+
+  final Session session;
+  final ApiClient api;
+  final AdminApi admin;
+  final ProbeRepository probes;
+
+  /// Only on mobile; the web client has no local database (ADR-013).
+  final AppDatabase? db;
+  final SyncService? sync;
+  final SyncScheduler? scheduler;
+
+  static Future<AppServices> create({
+    required Session session,
+    required TokenStore tokens,
+    required RevokedHandler onRevoked,
+    String? accessToken,
+    int? expiresIn,
+  }) async {
+    final api = ApiClient(
+      server: session.server,
+      tokens: tokens,
+      onRevoked: onRevoked,
+      useRefreshCookie: kIsWeb,
+    );
+    if (accessToken != null && expiresIn != null) api.setAccessToken(accessToken, expiresIn);
+    final admin = AdminApi(api);
+
+    if (kIsWeb) {
+      return AppServices._(
+        session: session,
+        api: api,
+        admin: admin,
+        probes: RemoteProbeRepository(api: api, userId: session.user.id),
+      );
+    }
+
+    final db = await openAppDatabase();
+    final sync = SyncService(db: db, api: HttpSyncApi(api));
+    final scheduler = SyncScheduler(sync);
+    final probes = LocalProbeRepository(
+      db: db,
+      userId: session.user.id,
+      deviceId: session.deviceId,
+      onWritten: scheduler.requestSoon,
+    );
+    scheduler.start();
+    return AppServices._(
+      session: session,
+      api: api,
+      admin: admin,
+      probes: probes,
+      db: db,
+      sync: sync,
+      scheduler: scheduler,
+    );
+  }
+
+  Future<void> dispose() async {
+    scheduler?.dispose();
+    await sync?.dispose();
+    await db?.close();
+    api.close();
+  }
+}

@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../api/admin_api.dart';
+import '../../auth/auth_controller.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../messages.dart';
+
+/// Online-only, admin manages master data on the server (rule 4).
+final adminUsersProvider = FutureProvider.autoDispose<List<AdminUser>>((ref) async {
+  final services = ref.watch(servicesProvider);
+  return services == null ? const [] : services.admin.users();
+});
+
+String roleLabel(AppLocalizations l10n, String role) => switch (role) {
+  'admin' => l10n.roleAdmin,
+  'staff' => l10n.roleStaff,
+  _ => l10n.roleSeasonal,
+};
+
+class UsersScreen extends ConsumerWidget {
+  const UsersScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final users = ref.watch(adminUsersProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.adminUsersTitle)),
+      body: users.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, _) => Center(child: Text(errorText(l10n, e))),
+        data: (items) => RefreshIndicator(
+          onRefresh: () => ref.refresh(adminUsersProvider.future),
+          child: ListView(
+            children: [
+              for (final u in items)
+                ListTile(
+                  leading: const Icon(Icons.person_outline),
+                  title: Text(u.displayName),
+                  subtitle: Text(
+                    [roleLabel(l10n, u.role), if (!u.active) l10n.adminInactive].join(' · '),
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/admin/users/${u.id}'),
+                ),
+            ],
+          ),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _create(context, ref),
+        icon: const Icon(Icons.person_add_alt),
+        label: Text(l10n.adminAddUser),
+      ),
+    );
+  }
+
+  Future<void> _create(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await showDialog<(String, String, String)>(
+      context: context,
+      builder: (_) => const _CreateUserDialog(),
+    );
+    if (result == null) return;
+    final (name, role, language) = result;
+    try {
+      final user = await ref
+          .read(servicesProvider)!
+          .admin
+          .createUser(displayName: name, role: role, language: language);
+      ref.invalidate(adminUsersProvider);
+      if (context.mounted) await context.push('/admin/users/${user.id}');
+    } on Object catch (e) {
+      if (context.mounted) showSnack(context, errorText(l10n, e));
+    }
+  }
+}
+
+class _CreateUserDialog extends StatefulWidget {
+  const _CreateUserDialog();
+
+  @override
+  State<_CreateUserDialog> createState() => _CreateUserDialogState();
+}
+
+class _CreateUserDialogState extends State<_CreateUserDialog> {
+  final _name = TextEditingController();
+  String _role = 'seasonal';
+  String _language = 'de';
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.adminAddUser),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _name,
+            autofocus: true,
+            decoration: InputDecoration(labelText: l10n.adminDisplayName),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: _role,
+            decoration: InputDecoration(labelText: l10n.adminRole),
+            items: [
+              for (final r in const ['seasonal', 'staff', 'admin'])
+                DropdownMenuItem(value: r, child: Text(roleLabel(l10n, r))),
+            ],
+            onChanged: (v) => setState(() => _role = v ?? _role),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: _language,
+            decoration: InputDecoration(labelText: l10n.adminLanguage),
+            // Language names are shown in their own language, not translated.
+            items: const [
+              DropdownMenuItem(value: 'de', child: Text('Deutsch')),
+              DropdownMenuItem(value: 'en', child: Text('English')),
+            ],
+            onChanged: (v) => setState(() => _language = v ?? _language),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(
+          onPressed: () {
+            final name = _name.text.trim();
+            if (name.isNotEmpty) Navigator.pop(context, (name, _role, _language));
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}

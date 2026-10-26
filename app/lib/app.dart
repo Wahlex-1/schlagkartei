@@ -1,0 +1,124 @@
+import 'dart:async';
+
+import 'package:app_links/app_links.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'auth/auth_controller.dart';
+import 'auth/enroll_link.dart';
+import 'l10n/gen/app_localizations.dart';
+import 'ui/admin/user_detail_screen.dart';
+import 'ui/admin/users_screen.dart';
+import 'ui/enroll_screen.dart';
+import 'ui/home_screen.dart';
+import 'ui/login_screen.dart';
+import 'ui/splash_screen.dart';
+
+/// An enrollment link opened from outside the app (camera app, deep link).
+final pendingEnrollLinkProvider = NotifierProvider<PendingEnrollLink, EnrollLink?>(
+  PendingEnrollLink.new,
+);
+
+class PendingEnrollLink extends Notifier<EnrollLink?> {
+  @override
+  EnrollLink? build() => null;
+
+  void set(EnrollLink? link) => state = link;
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = ValueNotifier<int>(0);
+  ref
+    ..listen(authControllerProvider, (_, _) => refresh.value++)
+    ..onDispose(refresh.dispose);
+
+  return GoRouter(
+    refreshListenable: refresh,
+    redirect: (context, state) {
+      final auth = ref.read(authControllerProvider);
+      final path = state.matchedLocation;
+      final signInPath = kIsWeb ? '/login' : '/enroll';
+      return switch (auth) {
+        AuthLoading() => path == '/splash' ? null : '/splash',
+        SignedOut() => path == signInPath ? null : signInPath,
+        SignedIn(:final session) when path.startsWith('/admin') && !session.isAdmin => '/',
+        SignedIn() when path == '/splash' || path == signInPath => '/',
+        SignedIn() => null,
+      };
+    },
+    routes: [
+      GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
+      GoRoute(path: '/enroll', builder: (_, _) => const EnrollScreen()),
+      GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+      GoRoute(
+        path: '/admin',
+        builder: (_, _) => const UsersScreen(),
+        routes: [
+          GoRoute(
+            path: 'users/:id',
+            builder: (_, state) => UserDetailScreen(userId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+    ],
+  );
+});
+
+class SchlagkarteiApp extends ConsumerStatefulWidget {
+  const SchlagkarteiApp({super.key});
+
+  @override
+  ConsumerState<SchlagkarteiApp> createState() => _SchlagkarteiAppState();
+}
+
+class _SchlagkarteiAppState extends ConsumerState<SchlagkarteiApp> {
+  StreamSubscription<Uri>? _links;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!kIsWeb) {
+      // Also delivers the link the app was started with.
+      _links = AppLinks().uriLinkStream.listen((uri) {
+        final link = EnrollLink.tryParse(uri.toString(), allowHttp: kDebugMode);
+        if (link != null) ref.read(pendingEnrollLinkProvider.notifier).set(link);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_links?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = ref.watch(authControllerProvider);
+    final language = auth is SignedIn ? auth.session.user.language : null;
+    final supported = AppLocalizations.supportedLocales;
+    final userLocale = supported.where((l) => l.languageCode == language).firstOrNull;
+
+    return MaterialApp.router(
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      theme: ThemeData(colorSchemeSeed: const Color(0xFF5B7F2B), useMaterial3: true),
+      locale: userLocale,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: supported,
+      // German is the reference language and the fallback (CLAUDE.md rule 5).
+      localeResolutionCallback: (device, supported) =>
+          supported.where((l) => l.languageCode == device?.languageCode).firstOrNull ??
+          const Locale('de'),
+      routerConfig: ref.watch(routerProvider),
+    );
+  }
+}

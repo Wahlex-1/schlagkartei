@@ -1,0 +1,107 @@
+import 'api_client.dart';
+
+/// Online-only user and device management for `admin` (rule 4).
+class AdminUser {
+  const AdminUser({
+    required this.id,
+    required this.displayName,
+    required this.role,
+    required this.language,
+    required this.active,
+    required this.version,
+    this.username,
+  });
+
+  factory AdminUser.fromJson(Map<String, dynamic> json) => AdminUser(
+    id: json['id'] as String,
+    username: json['username'] as String?,
+    displayName: json['display_name'] as String,
+    role: json['role'] as String,
+    language: json['language'] as String,
+    active: json['active'] as bool,
+    version: json['version'] as int,
+  );
+
+  final String id;
+  final String? username;
+  final String displayName;
+  final String role;
+  final String language;
+  final bool active;
+  final int version;
+}
+
+class AdminDevice {
+  const AdminDevice({
+    required this.id,
+    required this.name,
+    required this.platform,
+    required this.createdAt,
+    this.lastSeenAt,
+    this.revokedAt,
+  });
+
+  factory AdminDevice.fromJson(Map<String, dynamic> json) => AdminDevice(
+    id: json['id'] as String,
+    name: json['name'] as String,
+    platform: json['platform'] as String,
+    createdAt: DateTime.parse(json['created_at'] as String),
+    lastSeenAt: _date(json['last_seen_at']),
+    revokedAt: _date(json['revoked_at']),
+  );
+
+  final String id;
+  final String name;
+  final String platform;
+  final DateTime createdAt;
+  final DateTime? lastSeenAt;
+  final DateTime? revokedAt;
+}
+
+class EnrollmentCode {
+  const EnrollmentCode({required this.url, required this.expiresAt});
+
+  final String url;
+  final DateTime expiresAt;
+}
+
+DateTime? _date(Object? value) => value == null ? null : DateTime.parse(value as String);
+
+class AdminApi {
+  AdminApi(this._api);
+
+  final ApiClient _api;
+
+  Future<List<AdminUser>> users() async => [
+    for (final u in await _api.get('/api/v1/admin/users') as List<dynamic>)
+      AdminUser.fromJson(u as Map<String, dynamic>),
+  ];
+
+  Future<AdminUser> createUser({
+    required String displayName,
+    required String role,
+    required String language,
+  }) async => AdminUser.fromJson(
+    await _api.post(
+      '/api/v1/admin/users',
+      body: {'display_name': displayName, 'role': role, 'language': language},
+    ) as Map<String, dynamic>,
+  );
+
+  Future<EnrollmentCode> createEnrollmentCode(String userId) async {
+    final json =
+        await _api.post('/api/v1/admin/users/$userId/enrollment-tokens') as Map<String, dynamic>;
+    return EnrollmentCode(
+      url: json['enroll_url'] as String,
+      expiresAt: DateTime.parse(json['expires_at'] as String),
+    );
+  }
+
+  Future<List<AdminDevice>> devices(String userId) async => [
+    for (final d
+        in await _api.get('/api/v1/admin/devices', query: {'user_id': userId}) as List<dynamic>)
+      AdminDevice.fromJson(d as Map<String, dynamic>),
+  ];
+
+  Future<void> revokeDevice(String deviceId) => _api.post('/api/v1/admin/devices/$deviceId/revoke');
+}
