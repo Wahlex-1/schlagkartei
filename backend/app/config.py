@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     auth_rate_limit_per_minute: int = 20
     # Web refresh cookie; disable `Secure` only for local development over plain HTTP
     refresh_cookie_secure: bool = True
+    # Flutter web build served under / (same origin as the api, ADR-013)
+    web_dir: str | None = None
 
 
 @lru_cache

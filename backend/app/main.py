@@ -1,8 +1,10 @@
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1 import router as v1_router
 from app.auth.rate_limit import RateLimiter
@@ -27,4 +29,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.auth_rate_limiter = RateLimiter(settings.auth_rate_limit_per_minute)
     register_error_handlers(app)
     app.include_router(v1_router)
+    if settings.web_dir and Path(settings.web_dir).is_dir():
+        # Mounted last, so /api/* keeps precedence.
+        app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")
     return app
