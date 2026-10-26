@@ -1,7 +1,6 @@
 """Enrollment, login, refresh and revocation (docs/SPEC.md §6, Phase 0 acceptance)."""
 
 from datetime import UTC, datetime, timedelta
-from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from httpx import AsyncClient
@@ -9,39 +8,14 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.models import AuthEvent, AuthEventKind, EnrollmentToken, UserRole
-from tests.conftest import AdminLogin, create_user
-
-
-def bearer(token: str) -> dict[str, str]:
-    return {"Authorization": f"Bearer {token}"}
-
-
-async def enrollment_token(client: AsyncClient, admin: AdminLogin, user_id: object) -> str:
-    response = await client.post(
-        f"/api/v1/admin/users/{user_id}/enrollment-tokens", headers=admin.headers
-    )
-    assert response.status_code == 201, response.text
-    return str(response.json()["token"])
-
-
-async def enroll(client: AsyncClient, token: str, platform: str = "android") -> Any:
-    return await client.post(
-        "/api/v1/auth/enroll",
-        json={"token": token, "device_name": "Pixel 7", "platform": platform},
-    )
-
-
-async def enrolled_device(
-    client: AsyncClient,
-    admin: AdminLogin,
-    sessionmaker: async_sessionmaker[AsyncSession],
-    role: UserRole = UserRole.seasonal,
-) -> dict[str, Any]:
-    user = await create_user(sessionmaker, role)
-    response = await enroll(client, await enrollment_token(client, admin, user.id))
-    assert response.status_code == 200, response.text
-    body: dict[str, Any] = response.json()
-    return body
+from tests.conftest import (
+    AdminLogin,
+    bearer,
+    create_user,
+    enroll,
+    enrolled_device,
+    enrollment_token,
+)
 
 
 async def test_enrollment_url_contains_server_and_token(

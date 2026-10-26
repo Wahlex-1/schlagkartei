@@ -10,6 +10,7 @@ from app.models.auth import (
     UserRole,
 )
 from app.models.base import Base, MasterDataMixin, MovementMixin, SyncedMixin
+from app.models.sync import SyncConflict, SyncProbe
 
 __all__ = [
     "AuthEvent",
@@ -20,6 +21,8 @@ __all__ = [
     "MasterDataMixin",
     "MovementMixin",
     "Platform",
+    "SyncConflict",
+    "SyncProbe",
     "SyncedMixin",
     "User",
     "UserRole",
