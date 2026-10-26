@@ -50,10 +50,12 @@ uv run mypy app
 
 # App
 cd app && flutter pub get
-dart run build_runner build --delete-conflicting-outputs
+dart run build_runner build --delete-conflicting-outputs   # Drift-Code, nach Tabellenänderungen
 flutter gen-l10n
 flutter analyze
 flutter test
+flutter build web --release                               # wird von der API unter / ausgeliefert
+flutter run -d <gerät>                                    # Android-Tablet per USB, iOS per Xcode-Signierung
 
 # Infrastruktur (lokal)
 cp .env.example infra/.env        # einmalig, Werte setzen

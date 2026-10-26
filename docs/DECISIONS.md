@@ -80,7 +80,7 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 
 **Kontext:** Das Web wird von der Betriebsleitung am PC für Planung, Stammdaten und Auswertungen genutzt, mit stabilem Netz. Drift im Browser (SQLite/WASM) wäre möglich, bringt aber Aufwand bei Speicherung, Tokens und Sync.
 **Entscheidung:** Der Web-Client liest und schreibt direkt über die API, ohne lokale Datenbank und ohne Outbox. Offline-first (Regel 1 in `CLAUDE.md`) gilt nur für Android und iOS. Im Web liegt das Refresh-Token in einem httpOnly-Cookie (`Secure`, `SameSite=Strict`), Web-Oberfläche und API laufen unter demselben Origin.
-**Folgen:** Die App kapselt den Datenzugriff hinter Repository-Schnittstellen mit zwei Implementierungen (Drift auf Mobilgeräten, API im Web). Erfassung im Web ist ohne Netz nicht möglich.
+**Folgen:** Die App kapselt den Datenzugriff hinter Repository-Schnittstellen mit zwei Implementierungen (Drift auf Mobilgeräten, API im Web). Erfassung im Web ist ohne Netz nicht möglich. Die API liefert den Web-Build unter `/` aus (`WEB_DIR`), damit Web-Oberfläche und API denselben Origin haben; in Phase 0 per Volume aus `app/build/web`, später im Image.
 
 ## ADR-014 · Mindestversionen iOS 15 und Android 8 (25.10.2026)
 
