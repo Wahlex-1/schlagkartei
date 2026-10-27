@@ -15,6 +15,7 @@ async def test_health_reports_database_ok(client: AsyncClient) -> None:
 
 async def test_web_build_is_served_next_to_api(settings: Settings, tmp_path: Path) -> None:
     (tmp_path / "index.html").write_text("<title>Schlagkartei</title>")
+    (tmp_path / "main.dart.js").write_text("var x = 1;\n" * 2000)
     app = create_app(settings.model_copy(update={"web_dir": str(tmp_path)}))
 
     async with (
@@ -23,6 +24,8 @@ async def test_web_build_is_served_next_to_api(settings: Settings, tmp_path: Pat
     ):
         page = await client.get("/")
         health = await client.get("/api/v1/health")
+        script = await client.get("/main.dart.js", headers={"Accept-Encoding": "gzip"})
 
     assert "Schlagkartei" in page.text
     assert health.json()["status"] == "ok"
+    assert script.headers["content-encoding"] == "gzip"

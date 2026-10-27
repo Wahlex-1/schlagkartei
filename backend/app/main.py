@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api.v1 import router as v1_router
@@ -27,6 +28,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="Schlagkartei", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.auth_rate_limiter = RateLimiter(settings.auth_rate_limit_per_minute)
+    # The home upload is the bottleneck behind the tunnel; compress web build and sync JSON.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     register_error_handlers(app)
     app.include_router(v1_router)
     if settings.web_dir and Path(settings.web_dir).is_dir():
