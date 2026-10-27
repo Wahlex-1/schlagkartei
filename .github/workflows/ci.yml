@@ -61,15 +61,14 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # Generated code is committed; fail if it is out of date.
-      - name: Generate code
+      # Generated code is committed and formatted like the rest (page_width 100).
+      # Fails if codegen or formatting would change anything.
+      - name: Generate code and check formatting
         run: |
           flutter gen-l10n
           dart run build_runner build --delete-conflicting-outputs
-          git diff --exit-code -- lib
-
-      - name: Format
-        run: dart format --output=none --set-exit-if-changed lib test
+          dart format lib test
+          git diff --exit-code -- lib test
 
       - name: Analyze
         run: flutter analyze
