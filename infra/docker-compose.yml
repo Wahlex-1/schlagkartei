@@ -1,7 +1,7 @@
 # Schlagkartei – Docker Compose
 # Start:  docker compose -f infra/docker-compose.yml up -d
 # Tunnel: docker compose -f infra/docker-compose.yml --profile tunnel up -d
-#         Adresse anzeigen: docker compose -f infra/docker-compose.yml logs tunnel | grep trycloudflare
+#         Benannter Tunnel, Token und Public Hostname im Cloudflare-Dashboard (ADR-015)
 
 name: schlagkartei
 
@@ -57,11 +57,13 @@ services:
         max-file: "5"
 
   tunnel:
-    # Quick Tunnel für Phase 0 (ADR-015); vor dem Echtbetrieb auf benannten Tunnel mit eigener Domain umstellen
+    # Benannter Tunnel (ADR-015); Public Hostname im Dashboard zeigt auf http://api:8000
     image: cloudflare/cloudflared:2026.9.3
     profiles: [tunnel]
     restart: unless-stopped
-    command: tunnel --no-autoupdate --url http://api:8000
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
     depends_on:
       api:
         condition: service_healthy

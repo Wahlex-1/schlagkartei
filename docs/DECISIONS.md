@@ -93,6 +93,7 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 **Kontext:** Heimserver ohne Portfreigaben (ADR-004), noch keine eigene Domain. Ein benannter Tunnel mit fester Adresse setzt eine bei Cloudflare verwaltete Domain voraus.
 **Entscheidung:** Zugriff über `cloudflared`. In Phase 0 ein Quick Tunnel (`*.trycloudflare.com`) zum Testen; vor dem Echtbetrieb eine eigene Domain registrieren und auf einen benannten Tunnel umstellen.
 **Folgen:** Die Quick-Tunnel-Adresse ändert sich bei jedem Neustart, Testgeräte müssen danach neu angemeldet werden. Mit eigener Domain bleibt die URL auch beim Umzug ins Rechenzentrum gleich. Caddy entfällt vorerst.
+**Nachtrag (28.10.2026):** Domain `schlagkartei.example.de` mit DNS bei Cloudflare, Umstellung auf einen benannten Tunnel. `cloudflared` läuft mit `tunnel run` und dem Token aus `infra/.env` (`TUNNEL_TOKEN`); Public Hostname und Ziel (`http://api:8000`) werden im Cloudflare-Dashboard gepflegt. Die Adresse bleibt über Neustarts gleich, Geräte müssen nur einmal neu angemeldet werden.
 
 ## ADR-016 · Lückenlose Vergabe von `server_seq` (25.10.2026)
 

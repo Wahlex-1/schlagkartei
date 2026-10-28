@@ -60,7 +60,7 @@ flutter run -d <gerät>                                    # Android-Tablet per 
 # Infrastruktur (lokal)
 cp .env.example infra/.env        # einmalig, Werte setzen
 docker compose -f infra/docker-compose.yml up -d --build
-docker compose -f infra/docker-compose.yml --profile tunnel up -d   # Quick Tunnel, Adresse in den Logs
+docker compose -f infra/docker-compose.yml --profile tunnel up -d   # benannter Tunnel, TUNNEL_TOKEN in infra/.env
 docker compose -f infra/docker-compose.yml --profile backup run --rm backup
 ```
 
