@@ -103,7 +103,8 @@ Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (big
 | `varieties` | `name`, `color` |
 | `work_types` | `key`, `name_l10n` (JSON je Sprache), `category` (`manual`/`machine`/`spray`/`harvest`/`other`), `counts_area` |
 | `machines` | `name`, `kind` (`tractor`/`implement`/`sprayer`/`harvester`/`vehicle`/`other`), `hour_meter_start`, `notes` |
-| `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `active_substances` (JSON), `restrictions` (JSON, Auflagen), `waiting_period_days`, `authorized_until`, `source` (`bvl`/`manual`), `bvl_synced_at` |
+| `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `source` (`bvl`/`manual`), `approval_status` (`authorized`/`expired`/`unknown`), `authorized_until`, `use_by` (Aufbrauchfrist), `active_substances` (JSON), `restrictions` (JSON, Auflagen zum Mittel), `uses` (JSON, Anwendungen für die Kulturen des Betriebs mit Aufwand, BBCH, Wartezeit, Auflagen), `bvl_synced_at`, `notes` (ADR-024) |
+| `bvl_products`, `bvl_crops`, `bvl_restrictions` | Zulassungsdaten des BVL, nur auf dem Server (ADR-024) |
 | `cost_rates` | `subject_type` (`role`/`user`/`machine`), `subject_id`, `rate_per_hour`, `valid_from` |
 
 Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geänderte Fläche bilden einen neuen Gültigkeitszeitraum (`valid_from`/`valid_to`, Nachfolger über `predecessor_id`), damit alte Arbeitsgänge auswertbar bleiben. Korrekturen des Umrisses oder der Flurstücksliste ändern den laufenden Zeitraum (ADR-021).
@@ -255,7 +256,7 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 - **Offline-Karten:** Geladene Kacheln werden auf dem Gerät zwischengespeichert; Vorladen für das Betriebsgebiet folgt mit dem Arbeitsmodus. Beide Lizenzen erlauben das mit Quellenangabe.
 - **Flurstücke:** INSPIRE-Flurstücke des LVermGeo RLP (dl-de/by-2.0) für die Kreise SÜW, Landau und Germersheim, auf dem Server importiert (ADR-020).
 - **Schlaggeometrien:** aus den Flurstücken abgeleitet oder im Umriss-Editor gezeichnet; Flächenberechnung in EPSG:25832. Kein Dateiimport (entfallen am 29.10.2026).
-- **Pflanzenschutzmittel:** BVL-Zulassungsdaten (Bereitstellungsweg und Aktualisierungsrhythmus prüfen), nächtlicher Abgleich auf dem Server.
+- **Pflanzenschutzmittel:** BVL-Zulassungsdaten über die PSM-API des BVL (`psm-api.bvl.bund.de`, dieselben Daten wie der monatliche Datenbank-Export). Der Server prüft nachts den Datenstand und lädt nur bei neuem Stand neu (ADR-024).
 
 ## 11. Infrastruktur und Betrieb
 
@@ -280,7 +281,6 @@ Hinweis: Dies ist ein technisches Konzept und keine Rechtsberatung. Vor dem Echt
 ## 13. Offene Punkte
 
 - Hintergrund-Standortpaket für Flutter festlegen (vor Phase 2).
-- Bereitstellungsweg der BVL-Zulassungsdaten klären.
 - Pflichtfeldliste gegen den Verordnungstext abgleichen; Kompatibilität mit PSM-DOK prüfen.
 - Sprachen für Saisonkräfte festlegen.
 - Ablauf für die nicht gelistete Verteilung im App Store prüfen und beantragen.

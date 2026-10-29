@@ -149,6 +149,17 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 **Entscheidung:** Grundkarte basemap.de Web Raster mit Schummerung (BKG, CC BY 4.0) als WMTS; Luftbild DOP20 des LVermGeo RLP (dl-de/by-2.0) als WMS in Kacheln; Ortsnamen aus GN250 (BKG, dl-de/by-2.0) als Datei in der App (`assets/place_names.json`, erzeugt mit `app/tool/fetch_place_names.py`). Auf Android und iOS werden geladene Kacheln im App-Datenordner zwischengespeichert und beim Abmelden mit gelöscht; im Web übernimmt das der Browser-Cache. Die Quellenvermerke stehen auf jeder Karte.
 **Folgen:** Beide Lizenzen erlauben Speicherung und Weitergabe mit Quellenangabe; das Vorladen ganzer Gebiete ist damit möglich und folgt mit dem Arbeitsmodus. OpenStreetMap wird vorerst nicht gebraucht.
 
+## ADR-024 · Mittelstamm aus der BVL-PSM-API (29.10.2026)
+
+**Kontext:** Für Spritzplan und Pflanzenschutz-Aufzeichnungen braucht der Betrieb Name, Zulassungsnummer, Zulassungsende und die zugelassenen Anwendungen der eingesetzten Mittel. Das BVL stellt die Zulassungsdatenbank als frei zugängliche REST-Schnittstelle bereit (`psm-api.bvl.bund.de`, Oracle ORDS, Stand monatlich). Rund 2 200 zugelassene und 3 400 abgelaufene Mittel, über 30 000 Anwendungen, 130 000 Auflagen.
+**Entscheidung:**
+- Der Server lädt die Tabellen in `bvl_products` (je Mittel ein Dokument mit allen Anwendungen, Codes in deutsche Texte aufgelöst), `bvl_crops` (EPPO-Codes mit Kulturgruppen) und `bvl_restrictions` (Auflagentexte). Diese Tabellen liegen nur auf dem Server und werden bei jedem neuen Stand vollständig ersetzt.
+- Der API-Prozess prüft jede Nacht um 3 Uhr (Europe/Berlin) die Tabelle STAND und lädt nur bei geändertem Stand neu (etwa 6 Minuten). Ohne geladene Daten läuft der erste Abgleich kurz nach dem Start. Von Hand: `python -m app.cli sync-bvl`.
+- Die Betriebsliste `products` enthält nur Mittel, die die Betriebsleitung aufnimmt, und wird auf die Geräte synchronisiert (nicht an Saisonkräfte). Mittel aus dem BVL tragen eine Kopie der Anwendungen für die Kulturen des Betriebs: Weinrebe (`VITVI`) plus die Kulturen der Ackerschläge ab dem laufenden Erntejahr. Eine Anwendung passt, wenn die Kultur selbst oder eine ihrer Kulturgruppen genannt und nicht ausgenommen ist (z. B. Winterweichweizen über Weichweizen).
+- Nach jedem Abgleich werden Zulassungsstatus, Zulassungsende, Aufbrauchfrist, Wirkstoffe, Auflagen und Anwendungen der Betriebsliste nachgezogen; nur tatsächlich geänderte Zeilen bekommen eine neue Version. Name und Einheit legt die Betriebsleitung fest.
+- Eigene Mittel (Dünger, Sonstiges) werden von Hand angelegt; ein eigenes Pflanzenschutzmittel braucht eine Zulassungsnummer (§8).
+**Folgen:** Die Geräte haben alle Angaben für Warnungen zu Zulassung, Aufwand und Wartezeit offline. Für abgelaufene Mittel liefert das BVL keine Anwendungen mehr. Eine neu eingetragene Ackerkultur wirkt sich beim nächsten nächtlichen Abgleich aus. Quellenangabe BVL in der App.
+
 ---
 
 ## Offen

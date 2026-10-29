@@ -63,6 +63,9 @@ docker compose -f infra/docker-compose.yml up -d --build
 docker compose -f infra/docker-compose.yml --profile tunnel up -d   # benannter Tunnel, TUNNEL_TOKEN in infra/.env
 docker compose -f infra/docker-compose.yml --profile backup run --rm backup
 
+# BVL-Zulassungsdaten sofort abgleichen (sonst nachts automatisch, ADR-024)
+docker compose -f infra/docker-compose.yml exec api python -m app.cli sync-bvl [--force]
+
 # Kataster einspielen (GeoJSON je Gemarkung, ADR-020), wiederholbar
 docker compose -f infra/docker-compose.yml run --rm --no-deps \
   -v ~/Projekte/Bonitur/daten/flurstuecke:/import:ro api python -m app.cli import-cadastre --source /import
