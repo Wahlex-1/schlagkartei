@@ -1,0 +1,49 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../auth/auth_controller.dart';
+import '../l10n/gen/app_localizations.dart';
+
+/// Overflow menu of the main screens: administration, test entries, logout.
+class AppMenu extends ConsumerWidget {
+  const AppMenu({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final services = ref.watch(servicesProvider);
+    return PopupMenuButton<String>(
+      onSelected: (value) => switch (value) {
+        'admin' => context.push('/admin'),
+        'probes' => context.push('/probes'),
+        'logout' => _logout(context, ref),
+        _ => null,
+      },
+      itemBuilder: (context) => [
+        if (services?.session.isAdmin ?? false)
+          PopupMenuItem(value: 'admin', child: Text(l10n.menuAdmin)),
+        PopupMenuItem(value: 'probes', child: Text(l10n.menuProbes)),
+        PopupMenuItem(value: 'logout', child: Text(l10n.menuLogout)),
+      ],
+    );
+  }
+
+  Future<void> _logout(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final pending = await ref.read(servicesProvider)?.db?.pendingCount() ?? 0;
+    if (!context.mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.logoutConfirmTitle),
+        content: Text(pending > 0 ? l10n.logoutPendingBody(pending) : l10n.logoutConfirmBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.menuLogout)),
+        ],
+      ),
+    );
+    if (confirmed ?? false) await ref.read(authControllerProvider.notifier).logout();
+  }
+}

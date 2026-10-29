@@ -37,6 +37,90 @@ class LocalUsers extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Grape variety (master data).
+class LocalVarieties extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get color => text()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// One validity period of a plot (master data, ADR-021). Geometry as GeoJSON in EPSG:4326.
+class LocalPlots extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get kind => text()();
+  TextColumn get geometry => text()();
+  RealColumn get areaM2Calc => real()();
+  RealColumn get areaM2Official => real().nullable()();
+  TextColumn get varietyId => text().nullable()();
+  TextColumn get rootstock => text().nullable()();
+  IntColumn get plantingYear => integer().nullable()();
+  RealColumn get rowSpacingM => real().nullable()();
+  RealColumn get vineSpacingM => real().nullable()();
+  IntColumn get rowCount => integer().nullable()();
+  RealColumn get rowAzimuthDeg => real().nullable()();
+  TextColumn get trainingSystem => text().nullable()();
+  TextColumn get cropEppoCode => text().nullable()();
+  TextColumn get status => text()();
+  DateTimeColumn get validFrom => dateTime()();
+  DateTimeColumn get validTo => dateTime().nullable()();
+  TextColumn get predecessorId => text().nullable()();
+  BoolColumn get geometryNeedsReview => boolean()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Part of a cadastral parcel belonging to a plot (Flurstücksebene).
+class LocalPlotParcels extends Table {
+  TextColumn get id => text()();
+  TextColumn get plotId => text()();
+  TextColumn get cadastralParcelId => text().nullable()();
+  TextColumn get districtNumber => text()();
+  TextColumn get district => text()();
+  IntColumn get flur => integer()();
+  TextColumn get parcelNumber => text()();
+  RealColumn get parcelAreaM2 => real().nullable()();
+  RealColumn get shareM2 => real()();
+  TextColumn get siteName => text().nullable()();
+  TextColumn get siteNumber => text().nullable()();
+  BoolColumn get owned => boolean().nullable()();
+  BoolColumn get cooperativeDelivery => boolean().nullable()();
+  TextColumn get geometry => text().nullable()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Crop of an arable plot per season.
+class LocalPlotCrops extends Table {
+  TextColumn get id => text()();
+  TextColumn get plotId => text()();
+  IntColumn get season => integer()();
+  TextColumn get cropEppoCode => text()();
+  TextColumn get cropName => text()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 enum OutboxStatus { pending, rejected }
 
 /// Local writes waiting for push (docs/SPEC.md §5).
@@ -59,13 +143,39 @@ class SyncKeyValues extends Table {
   Set<Column<Object>> get primaryKey => {key};
 }
 
-@DriftDatabase(tables: [SyncProbes, LocalUsers, Outbox, SyncKeyValues])
+@DriftDatabase(
+  tables: [
+    SyncProbes,
+    LocalUsers,
+    LocalVarieties,
+    LocalPlots,
+    LocalPlotParcels,
+    LocalPlotCrops,
+    Outbox,
+    SyncKeyValues,
+  ],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(localVarieties);
+        await m.createTable(localPlots);
+        await m.createTable(localPlotParcels);
+        await m.createTable(localPlotCrops);
+      }
+      // New tables start empty, but the server already sent their rows before the
+      // update and the cursor has moved on: pull everything again (idempotent).
+      await setPullCursor(0);
+    },
+  );
 
   static const pullCursorKey = 'pull_cursor';
 

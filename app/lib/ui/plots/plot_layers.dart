@@ -1,0 +1,172 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+
+import '../../map/place_names.dart';
+import '../../plots/geometry.dart';
+import '../../plots/plot.dart';
+
+const _whiteVariety = Color(0xFFC6D63F);
+const _redVariety = Color(0xFF9B3D74);
+const _vineyard = Color(0xFF6E9E2E);
+const _arable = Color(0xFFD9A441);
+const _review = Color(0xFFFF6D00);
+
+Color plotColor(PlotInfo plot) => switch (plot.kind) {
+  PlotKind.arable => _arable,
+  PlotKind.vineyard when plot.varietyIsRed == true => _redVariety,
+  PlotKind.vineyard when plot.varietyName != null => _whiteVariety,
+  PlotKind.vineyard => _vineyard,
+};
+
+Polygon<T> _polygon<T extends Object>(
+  PolygonRings rings, {
+  required Color color,
+  required Color border,
+  required double width,
+  T? hitValue,
+  bool dashed = false,
+  double fillOpacity = 0.35,
+}) => Polygon<T>(
+  points: rings.outer,
+  holePointsList: rings.holes,
+  color: color.withValues(alpha: fillOpacity),
+  borderColor: border,
+  borderStrokeWidth: width,
+  pattern: dashed ? StrokePattern.dashed(segments: const [8, 5]) : const StrokePattern.solid(),
+  hitValue: hitValue,
+);
+
+/// Plots as coloured areas; tapping one reports its id via [hits].
+List<Widget> plotLayers(
+  List<PlotInfo> plots, {
+  LayerHitNotifier<String>? hits,
+  String? selectedId,
+  bool showParcels = false,
+  bool showLabels = true,
+}) {
+  final polygons = <Polygon<String>>[
+    for (final plot in plots)
+      for (final rings in plot.polygons)
+        _polygon(
+          rings,
+          color: plotColor(plot),
+          border: plot.id == selectedId
+              ? Colors.white
+              : plot.needsReview
+              ? _review
+              : plotColor(plot),
+          width: plot.id == selectedId ? 4 : 2,
+          dashed: plot.needsReview,
+          hitValue: plot.id,
+        ),
+  ];
+  final parcels = <Polygon<String>>[
+    if (showParcels)
+      for (final plot in plots)
+        for (final parcel in plot.parcels)
+          for (final rings in parcel.polygons)
+            _polygon(
+              rings,
+              color: Colors.transparent,
+              border: Colors.white70,
+              width: 1,
+              fillOpacity: 0,
+            ),
+  ];
+  return [
+    PolygonLayer<String>(polygons: polygons, hitNotifier: hits, simplificationTolerance: 0.3),
+    if (parcels.isNotEmpty) IgnorePointer(child: PolygonLayer<String>(polygons: parcels)),
+    if (showLabels) _PlotLabels(plots, showParcels: showParcels),
+  ];
+}
+
+/// Parcels of one plot at Flurstücksebene, each with its number.
+List<Widget> parcelLayers(PlotInfo plot) => [
+  PolygonLayer(
+    polygons: [
+      for (final rings in plot.polygons)
+        _polygon<Object>(rings, color: plotColor(plot), border: plotColor(plot), width: 3),
+      for (final parcel in plot.parcels)
+        for (final rings in parcel.polygons)
+          _polygon<Object>(
+            rings,
+            color: Colors.transparent,
+            border: Colors.white,
+            width: 1.5,
+            fillOpacity: 0,
+          ),
+    ],
+  ),
+  MarkerLayer(
+    markers: [
+      for (final parcel in plot.parcels)
+        if (labelPoint(parcel.polygons) case final LatLng point)
+          Marker(
+            point: point,
+            width: 120,
+            height: 24,
+            child: Center(child: OutlinedLabel(parcel.parcelNumber, fontSize: 13)),
+          ),
+    ],
+  ),
+];
+
+const _labelsFromZoom = 15.0;
+const _parcelLabelsFromZoom = 17.0;
+
+class _PlotLabels extends StatelessWidget {
+  const _PlotLabels(this.plots, {required this.showParcels});
+
+  final List<PlotInfo> plots;
+  final bool showParcels;
+
+  @override
+  Widget build(BuildContext context) {
+    final camera = MapCamera.of(context);
+    if (camera.zoom < _labelsFromZoom) return const SizedBox.shrink();
+    final visible = camera.visibleBounds;
+    // Zoomed in far with parcels shown, parcel numbers replace the plot names.
+    final parcelLabels = showParcels && camera.zoom >= _parcelLabelsFromZoom;
+    final markers = <Marker>[];
+    for (final plot in plots) {
+      final point = labelPoint(plot.polygons);
+      if (point == null || !visible.contains(point)) continue;
+      if (!parcelLabels) {
+        markers.add(
+          Marker(
+            point: point,
+            width: 180,
+            height: 24,
+            child: Center(child: OutlinedLabel(plot.name, fontSize: 13)),
+          ),
+        );
+        continue;
+      }
+      for (final parcel in plot.parcels) {
+        final parcelPoint = labelPoint(parcel.polygons);
+        if (parcelPoint == null) continue;
+        markers.add(
+          Marker(
+            point: parcelPoint,
+            width: 120,
+            height: 22,
+            child: Center(child: OutlinedLabel(parcel.parcelNumber, fontSize: 12)),
+          ),
+        );
+      }
+    }
+    return IgnorePointer(child: MarkerLayer(markers: markers));
+  }
+}
+
+/// Camera fit for [plots], or null if they have no geometry.
+CameraFit? fitPlots(Iterable<PlotInfo> plots, {double padding = 40}) {
+  final bounds = boundsOf(plots.expand((p) => p.polygons));
+  if (bounds == null) return null;
+  return CameraFit.bounds(
+    bounds: LatLngBounds(bounds.$1, bounds.$2),
+    padding: EdgeInsets.all(padding),
+    maxZoom: 18,
+  );
+}

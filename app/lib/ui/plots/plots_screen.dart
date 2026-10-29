@@ -1,0 +1,321 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../auth/auth_controller.dart';
+import '../../core/units.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../map/base_map.dart';
+import '../../plots/plot.dart';
+import '../app_menu.dart';
+import '../home_screen.dart';
+import '../messages.dart';
+import 'plot_layers.dart';
+import 'plot_texts.dart';
+
+final plotsProvider = StreamProvider<List<PlotInfo>>((ref) {
+  final plots = ref.watch(servicesProvider)?.plots;
+  return plots?.watchCurrent() ?? Stream.value(const []);
+});
+
+final plotKindFilterProvider = NotifierProvider<PlotKindFilter, PlotKind?>(PlotKindFilter.new);
+
+/// Vineyard and arable plots can be looked at separately; null shows both.
+class PlotKindFilter extends Notifier<PlotKind?> {
+  @override
+  PlotKind? build() => null;
+
+  void set(PlotKind? kind) => state = kind;
+}
+
+/// Overview of all current plots on the map and as a list (docs/SPEC.md §3 Phase 1).
+class PlotsScreen extends ConsumerStatefulWidget {
+  const PlotsScreen({super.key});
+
+  @override
+  ConsumerState<PlotsScreen> createState() => _PlotsScreenState();
+}
+
+class _PlotsScreenState extends ConsumerState<PlotsScreen> {
+  var _showMap = true;
+  var _query = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final services = ref.watch(servicesProvider);
+    final plots = ref.watch(plotsProvider);
+    final kind = ref.watch(plotKindFilterProvider);
+    final isAdmin = services?.session.isAdmin ?? false;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.plotsTitle),
+        actions: [
+          if (services?.scheduler != null)
+            IconButton(
+              tooltip: l10n.syncNow,
+              icon: const Icon(Icons.sync),
+              onPressed: () => unawaited(services!.scheduler!.runNow()),
+            ),
+          const AppMenu(),
+        ],
+      ),
+      body: Column(
+        children: [
+          if (services?.sync != null) const SyncStatusBar(),
+          _FilterBar(
+            kind: kind,
+            showMap: _showMap,
+            onShowMap: (v) => setState(() => _showMap = v),
+            onQuery: (q) => setState(() => _query = q.trim().toLowerCase()),
+          ),
+          Expanded(
+            child: plots.when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (e, _) => Center(child: Text(errorText(l10n, e))),
+              data: (all) {
+                final shown = [
+                  for (final p in all)
+                    if ((kind == null || p.kind == kind) &&
+                        (_query.isEmpty || p.name.toLowerCase().contains(_query)))
+                      p,
+                ];
+                return LayoutBuilder(
+                  builder: (context, size) {
+                    final wide = size.maxWidth >= 900;
+                    final list = _PlotList(plots: shown);
+                    final map = _PlotMap(plots: shown, all: all);
+                    if (wide) {
+                      return Row(
+                        children: [
+                          SizedBox(width: 380, child: list),
+                          const VerticalDivider(width: 1),
+                          Expanded(child: map),
+                        ],
+                      );
+                    }
+                    return _showMap ? map : list;
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: isAdmin
+          ? FloatingActionButton.extended(
+              onPressed: () => context.push('/plots/new'),
+              icon: const Icon(Icons.add),
+              label: Text(l10n.plotAdd),
+            )
+          : null,
+    );
+  }
+}
+
+class _FilterBar extends ConsumerWidget {
+  const _FilterBar({
+    required this.kind,
+    required this.showMap,
+    required this.onShowMap,
+    required this.onQuery,
+  });
+
+  final PlotKind? kind;
+  final bool showMap;
+  final ValueChanged<bool> onShowMap;
+  final ValueChanged<String> onQuery;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final wide = MediaQuery.sizeOf(context).width >= 900;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          SegmentedButton<PlotKind?>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: null, label: Text(l10n.plotsFilterAll)),
+              ButtonSegment(value: PlotKind.vineyard, label: Text(l10n.plotKindVineyard)),
+              ButtonSegment(value: PlotKind.arable, label: Text(l10n.plotKindArable)),
+            ],
+            selected: {kind},
+            onSelectionChanged: (s) => ref.read(plotKindFilterProvider.notifier).set(s.first),
+          ),
+          if (!wide)
+            SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(
+                  value: true,
+                  icon: const Icon(Icons.map_outlined),
+                  label: Text(l10n.plotsViewMap),
+                ),
+                ButtonSegment(
+                  value: false,
+                  icon: const Icon(Icons.list),
+                  label: Text(l10n.plotsViewList),
+                ),
+              ],
+              selected: {showMap},
+              onSelectionChanged: (s) => onShowMap(s.first),
+            ),
+          SizedBox(
+            width: 220,
+            child: TextField(
+              decoration: InputDecoration(
+                isDense: true,
+                prefixIcon: const Icon(Icons.search),
+                hintText: l10n.plotsSearch,
+                border: const OutlineInputBorder(),
+              ),
+              onChanged: onQuery,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlotList extends StatelessWidget {
+  const _PlotList({required this.plots});
+
+  final List<PlotInfo> plots;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    if (plots.isEmpty) return Center(child: Text(l10n.plotsEmpty));
+    final total = plots.fold<double>(0, (sum, p) => sum + p.areaM2Calc);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(8),
+          child: Text(
+            l10n.plotsSummary(plots.length, Units.hectares(total, locale)),
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+        ),
+        Expanded(
+          child: ListView.separated(
+            itemCount: plots.length,
+            separatorBuilder: (_, _) => const Divider(height: 1),
+            itemBuilder: (context, i) {
+              final plot = plots[i];
+              return ListTile(
+                leading: CircleAvatar(backgroundColor: plotColor(plot), radius: 10),
+                title: Text(plot.name),
+                subtitle: Text(plotSubtitle(l10n, plot, locale)),
+                trailing: plot.needsReview
+                    ? Tooltip(
+                        message: l10n.plotNeedsReview,
+                        child: const Icon(Icons.edit_location_alt_outlined, color: Colors.orange),
+                      )
+                    : null,
+                onTap: () => context.push('/plots/${plot.id}'),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PlotMap extends StatefulWidget {
+  const _PlotMap({required this.plots, required this.all});
+
+  final List<PlotInfo> plots;
+
+  /// The initial view covers all plots, independent of the filter.
+  final List<PlotInfo> all;
+
+  @override
+  State<_PlotMap> createState() => _PlotMapState();
+}
+
+class _PlotMapState extends State<_PlotMap> {
+  final _controller = MapController();
+  final _hits = LayerHitNotifier<String>(null);
+  String? _selected;
+  var _showParcels = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _hits.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final selected = widget.plots.where((p) => p.id == _selected).firstOrNull;
+    return BaseMap(
+      controller: _controller,
+      initialFit: fitPlots(widget.all),
+      onTap: (_, _) => setState(() => _selected = null),
+      layers: [
+        GestureDetector(
+          onTap: () {
+            final hit = _hits.value?.hitValues.firstOrNull;
+            setState(() => _selected = hit);
+          },
+          child: Stack(
+            children: plotLayers(
+              widget.plots,
+              hits: _hits,
+              selectedId: _selected,
+              showParcels: _showParcels,
+            ),
+          ),
+        ),
+      ],
+      overlays: [
+        Align(
+          alignment: Alignment.topLeft,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Material(
+              elevation: 3,
+              borderRadius: BorderRadius.circular(24),
+              child: FilterChip(
+                label: Text(l10n.plotsShowParcels),
+                selected: _showParcels,
+                onSelected: (v) => setState(() => _showParcels = v),
+              ),
+            ),
+          ),
+        ),
+        if (selected != null)
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 36),
+              child: Card(
+                child: ListTile(
+                  leading: CircleAvatar(backgroundColor: plotColor(selected), radius: 10),
+                  title: Text(selected.name),
+                  subtitle: Text(plotSubtitle(l10n, selected, locale)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/plots/${selected.id}'),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}

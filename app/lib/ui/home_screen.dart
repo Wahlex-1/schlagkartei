@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../auth/auth_controller.dart';
 import '../core/time.dart';
 import '../data/database.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../sync/sync_service.dart';
+import 'app_menu.dart';
 import 'messages.dart';
 import 'text_input_dialog.dart';
 
@@ -36,7 +36,7 @@ final userNamesProvider = StreamProvider<Map<String, String>>((ref) {
       .map((users) => {for (final u in users) u.id: u.displayName});
 });
 
-/// Phase 0: list and create sync test records.
+/// Phase 0 sync test records; kept for checking the sync on a device.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -58,23 +58,12 @@ class HomeScreen extends ConsumerWidget {
               icon: const Icon(Icons.sync),
               onPressed: () => unawaited(services!.scheduler!.runNow()),
             ),
-          PopupMenuButton<String>(
-            onSelected: (value) => switch (value) {
-              'admin' => context.push('/admin'),
-              'logout' => _logout(context, ref),
-              _ => null,
-            },
-            itemBuilder: (context) => [
-              if (services?.session.isAdmin ?? false)
-                PopupMenuItem(value: 'admin', child: Text(l10n.menuAdmin)),
-              PopupMenuItem(value: 'logout', child: Text(l10n.menuLogout)),
-            ],
-          ),
+          const AppMenu(),
         ],
       ),
       body: Column(
         children: [
-          if (services?.sync != null) const _SyncStatusBar(),
+          if (services?.sync != null) const SyncStatusBar(),
           Expanded(
             child: probes.when(
               loading: () => const Center(child: CircularProgressIndicator()),
@@ -128,24 +117,6 @@ class HomeScreen extends ConsumerWidget {
       if (context.mounted) showSnack(context, errorText(l10n, e));
     }
   }
-
-  Future<void> _logout(BuildContext context, WidgetRef ref) async {
-    final l10n = AppLocalizations.of(context);
-    final pending = await ref.read(servicesProvider)?.db?.pendingCount() ?? 0;
-    if (!context.mounted) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.logoutConfirmTitle),
-        content: Text(pending > 0 ? l10n.logoutPendingBody(pending) : l10n.logoutConfirmBody),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.menuLogout)),
-        ],
-      ),
-    );
-    if (confirmed ?? false) await ref.read(authControllerProvider.notifier).logout();
-  }
 }
 
 class _SyncIcon extends StatelessWidget {
@@ -171,8 +142,9 @@ class _SyncIcon extends StatelessWidget {
   }
 }
 
-class _SyncStatusBar extends ConsumerWidget {
-  const _SyncStatusBar();
+/// Pending changes and the outcome of the last sync (mobile only).
+class SyncStatusBar extends ConsumerWidget {
+  const SyncStatusBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

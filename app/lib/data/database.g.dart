@@ -1054,6 +1054,3006 @@ class LocalUsersCompanion extends UpdateCompanion<LocalUser> {
   }
 }
 
+class $LocalVarietiesTable extends LocalVarieties
+    with TableInfo<$LocalVarietiesTable, LocalVariety> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalVarietiesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, color, active, version, serverSeq];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_varieties';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalVariety> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('color')) {
+      context.handle(_colorMeta, color.isAcceptableOrUnknown(data['color']!, _colorMeta));
+    } else if (isInserting) {
+      context.missing(_colorMeta);
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalVariety map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalVariety(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalVarietiesTable createAlias(String alias) {
+    return $LocalVarietiesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalVariety extends DataClass implements Insertable<LocalVariety> {
+  final String id;
+  final String name;
+  final String color;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalVariety({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['color'] = Variable<String>(color);
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalVarietiesCompanion toCompanion(bool nullToAbsent) {
+    return LocalVarietiesCompanion(
+      id: Value(id),
+      name: Value(name),
+      color: Value(color),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalVariety.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalVariety(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      color: serializer.fromJson<String>(json['color']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'color': serializer.toJson<String>(color),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalVariety copyWith({
+    String? id,
+    String? name,
+    String? color,
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalVariety(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    color: color ?? this.color,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalVariety copyWithCompanion(LocalVarietiesCompanion data) {
+    return LocalVariety(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      color: data.color.present ? data.color.value : this.color,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalVariety(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, color, active, version, serverSeq);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalVariety &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.color == this.color &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalVarietiesCompanion extends UpdateCompanion<LocalVariety> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> color;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalVarietiesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.color = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalVarietiesCompanion.insert({
+    required String id,
+    required String name,
+    required String color,
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       color = Value(color),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalVariety> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? color,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (color != null) 'color': color,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalVarietiesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? color,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalVarietiesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      color: color ?? this.color,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalVarietiesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, LocalPlot> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalPlotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _geometryMeta = const VerificationMeta('geometry');
+  @override
+  late final GeneratedColumn<String> geometry = GeneratedColumn<String>(
+    'geometry',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _areaM2CalcMeta = const VerificationMeta('areaM2Calc');
+  @override
+  late final GeneratedColumn<double> areaM2Calc = GeneratedColumn<double>(
+    'area_m2_calc',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _areaM2OfficialMeta = const VerificationMeta('areaM2Official');
+  @override
+  late final GeneratedColumn<double> areaM2Official = GeneratedColumn<double>(
+    'area_m2_official',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _varietyIdMeta = const VerificationMeta('varietyId');
+  @override
+  late final GeneratedColumn<String> varietyId = GeneratedColumn<String>(
+    'variety_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rootstockMeta = const VerificationMeta('rootstock');
+  @override
+  late final GeneratedColumn<String> rootstock = GeneratedColumn<String>(
+    'rootstock',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _plantingYearMeta = const VerificationMeta('plantingYear');
+  @override
+  late final GeneratedColumn<int> plantingYear = GeneratedColumn<int>(
+    'planting_year',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rowSpacingMMeta = const VerificationMeta('rowSpacingM');
+  @override
+  late final GeneratedColumn<double> rowSpacingM = GeneratedColumn<double>(
+    'row_spacing_m',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vineSpacingMMeta = const VerificationMeta('vineSpacingM');
+  @override
+  late final GeneratedColumn<double> vineSpacingM = GeneratedColumn<double>(
+    'vine_spacing_m',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rowCountMeta = const VerificationMeta('rowCount');
+  @override
+  late final GeneratedColumn<int> rowCount = GeneratedColumn<int>(
+    'row_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rowAzimuthDegMeta = const VerificationMeta('rowAzimuthDeg');
+  @override
+  late final GeneratedColumn<double> rowAzimuthDeg = GeneratedColumn<double>(
+    'row_azimuth_deg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trainingSystemMeta = const VerificationMeta('trainingSystem');
+  @override
+  late final GeneratedColumn<String> trainingSystem = GeneratedColumn<String>(
+    'training_system',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _cropEppoCodeMeta = const VerificationMeta('cropEppoCode');
+  @override
+  late final GeneratedColumn<String> cropEppoCode = GeneratedColumn<String>(
+    'crop_eppo_code',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _validFromMeta = const VerificationMeta('validFrom');
+  @override
+  late final GeneratedColumn<DateTime> validFrom = GeneratedColumn<DateTime>(
+    'valid_from',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _validToMeta = const VerificationMeta('validTo');
+  @override
+  late final GeneratedColumn<DateTime> validTo = GeneratedColumn<DateTime>(
+    'valid_to',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _predecessorIdMeta = const VerificationMeta('predecessorId');
+  @override
+  late final GeneratedColumn<String> predecessorId = GeneratedColumn<String>(
+    'predecessor_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _geometryNeedsReviewMeta = const VerificationMeta(
+    'geometryNeedsReview',
+  );
+  @override
+  late final GeneratedColumn<bool> geometryNeedsReview = GeneratedColumn<bool>(
+    'geometry_needs_review',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("geometry_needs_review" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    kind,
+    geometry,
+    areaM2Calc,
+    areaM2Official,
+    varietyId,
+    rootstock,
+    plantingYear,
+    rowSpacingM,
+    vineSpacingM,
+    rowCount,
+    rowAzimuthDeg,
+    trainingSystem,
+    cropEppoCode,
+    status,
+    validFrom,
+    validTo,
+    predecessorId,
+    geometryNeedsReview,
+    notes,
+    active,
+    version,
+    serverSeq,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_plots';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalPlot> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('geometry')) {
+      context.handle(
+        _geometryMeta,
+        geometry.isAcceptableOrUnknown(data['geometry']!, _geometryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_geometryMeta);
+    }
+    if (data.containsKey('area_m2_calc')) {
+      context.handle(
+        _areaM2CalcMeta,
+        areaM2Calc.isAcceptableOrUnknown(data['area_m2_calc']!, _areaM2CalcMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_areaM2CalcMeta);
+    }
+    if (data.containsKey('area_m2_official')) {
+      context.handle(
+        _areaM2OfficialMeta,
+        areaM2Official.isAcceptableOrUnknown(data['area_m2_official']!, _areaM2OfficialMeta),
+      );
+    }
+    if (data.containsKey('variety_id')) {
+      context.handle(
+        _varietyIdMeta,
+        varietyId.isAcceptableOrUnknown(data['variety_id']!, _varietyIdMeta),
+      );
+    }
+    if (data.containsKey('rootstock')) {
+      context.handle(
+        _rootstockMeta,
+        rootstock.isAcceptableOrUnknown(data['rootstock']!, _rootstockMeta),
+      );
+    }
+    if (data.containsKey('planting_year')) {
+      context.handle(
+        _plantingYearMeta,
+        plantingYear.isAcceptableOrUnknown(data['planting_year']!, _plantingYearMeta),
+      );
+    }
+    if (data.containsKey('row_spacing_m')) {
+      context.handle(
+        _rowSpacingMMeta,
+        rowSpacingM.isAcceptableOrUnknown(data['row_spacing_m']!, _rowSpacingMMeta),
+      );
+    }
+    if (data.containsKey('vine_spacing_m')) {
+      context.handle(
+        _vineSpacingMMeta,
+        vineSpacingM.isAcceptableOrUnknown(data['vine_spacing_m']!, _vineSpacingMMeta),
+      );
+    }
+    if (data.containsKey('row_count')) {
+      context.handle(
+        _rowCountMeta,
+        rowCount.isAcceptableOrUnknown(data['row_count']!, _rowCountMeta),
+      );
+    }
+    if (data.containsKey('row_azimuth_deg')) {
+      context.handle(
+        _rowAzimuthDegMeta,
+        rowAzimuthDeg.isAcceptableOrUnknown(data['row_azimuth_deg']!, _rowAzimuthDegMeta),
+      );
+    }
+    if (data.containsKey('training_system')) {
+      context.handle(
+        _trainingSystemMeta,
+        trainingSystem.isAcceptableOrUnknown(data['training_system']!, _trainingSystemMeta),
+      );
+    }
+    if (data.containsKey('crop_eppo_code')) {
+      context.handle(
+        _cropEppoCodeMeta,
+        cropEppoCode.isAcceptableOrUnknown(data['crop_eppo_code']!, _cropEppoCodeMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('valid_from')) {
+      context.handle(
+        _validFromMeta,
+        validFrom.isAcceptableOrUnknown(data['valid_from']!, _validFromMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_validFromMeta);
+    }
+    if (data.containsKey('valid_to')) {
+      context.handle(_validToMeta, validTo.isAcceptableOrUnknown(data['valid_to']!, _validToMeta));
+    }
+    if (data.containsKey('predecessor_id')) {
+      context.handle(
+        _predecessorIdMeta,
+        predecessorId.isAcceptableOrUnknown(data['predecessor_id']!, _predecessorIdMeta),
+      );
+    }
+    if (data.containsKey('geometry_needs_review')) {
+      context.handle(
+        _geometryNeedsReviewMeta,
+        geometryNeedsReview.isAcceptableOrUnknown(
+          data['geometry_needs_review']!,
+          _geometryNeedsReviewMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_geometryNeedsReviewMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalPlot map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalPlot(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      geometry: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}geometry'],
+      )!,
+      areaM2Calc: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}area_m2_calc'],
+      )!,
+      areaM2Official: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}area_m2_official'],
+      ),
+      varietyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}variety_id'],
+      ),
+      rootstock: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rootstock'],
+      ),
+      plantingYear: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}planting_year'],
+      ),
+      rowSpacingM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}row_spacing_m'],
+      ),
+      vineSpacingM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vine_spacing_m'],
+      ),
+      rowCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}row_count'],
+      ),
+      rowAzimuthDeg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}row_azimuth_deg'],
+      ),
+      trainingSystem: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}training_system'],
+      ),
+      cropEppoCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}crop_eppo_code'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      validFrom: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}valid_from'],
+      )!,
+      validTo: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}valid_to'],
+      ),
+      predecessorId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}predecessor_id'],
+      ),
+      geometryNeedsReview: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}geometry_needs_review'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalPlotsTable createAlias(String alias) {
+    return $LocalPlotsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalPlot extends DataClass implements Insertable<LocalPlot> {
+  final String id;
+  final String name;
+  final String kind;
+  final String geometry;
+  final double areaM2Calc;
+  final double? areaM2Official;
+  final String? varietyId;
+  final String? rootstock;
+  final int? plantingYear;
+  final double? rowSpacingM;
+  final double? vineSpacingM;
+  final int? rowCount;
+  final double? rowAzimuthDeg;
+  final String? trainingSystem;
+  final String? cropEppoCode;
+  final String status;
+  final DateTime validFrom;
+  final DateTime? validTo;
+  final String? predecessorId;
+  final bool geometryNeedsReview;
+  final String? notes;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalPlot({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.geometry,
+    required this.areaM2Calc,
+    this.areaM2Official,
+    this.varietyId,
+    this.rootstock,
+    this.plantingYear,
+    this.rowSpacingM,
+    this.vineSpacingM,
+    this.rowCount,
+    this.rowAzimuthDeg,
+    this.trainingSystem,
+    this.cropEppoCode,
+    required this.status,
+    required this.validFrom,
+    this.validTo,
+    this.predecessorId,
+    required this.geometryNeedsReview,
+    this.notes,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['kind'] = Variable<String>(kind);
+    map['geometry'] = Variable<String>(geometry);
+    map['area_m2_calc'] = Variable<double>(areaM2Calc);
+    if (!nullToAbsent || areaM2Official != null) {
+      map['area_m2_official'] = Variable<double>(areaM2Official);
+    }
+    if (!nullToAbsent || varietyId != null) {
+      map['variety_id'] = Variable<String>(varietyId);
+    }
+    if (!nullToAbsent || rootstock != null) {
+      map['rootstock'] = Variable<String>(rootstock);
+    }
+    if (!nullToAbsent || plantingYear != null) {
+      map['planting_year'] = Variable<int>(plantingYear);
+    }
+    if (!nullToAbsent || rowSpacingM != null) {
+      map['row_spacing_m'] = Variable<double>(rowSpacingM);
+    }
+    if (!nullToAbsent || vineSpacingM != null) {
+      map['vine_spacing_m'] = Variable<double>(vineSpacingM);
+    }
+    if (!nullToAbsent || rowCount != null) {
+      map['row_count'] = Variable<int>(rowCount);
+    }
+    if (!nullToAbsent || rowAzimuthDeg != null) {
+      map['row_azimuth_deg'] = Variable<double>(rowAzimuthDeg);
+    }
+    if (!nullToAbsent || trainingSystem != null) {
+      map['training_system'] = Variable<String>(trainingSystem);
+    }
+    if (!nullToAbsent || cropEppoCode != null) {
+      map['crop_eppo_code'] = Variable<String>(cropEppoCode);
+    }
+    map['status'] = Variable<String>(status);
+    map['valid_from'] = Variable<DateTime>(validFrom);
+    if (!nullToAbsent || validTo != null) {
+      map['valid_to'] = Variable<DateTime>(validTo);
+    }
+    if (!nullToAbsent || predecessorId != null) {
+      map['predecessor_id'] = Variable<String>(predecessorId);
+    }
+    map['geometry_needs_review'] = Variable<bool>(geometryNeedsReview);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalPlotsCompanion toCompanion(bool nullToAbsent) {
+    return LocalPlotsCompanion(
+      id: Value(id),
+      name: Value(name),
+      kind: Value(kind),
+      geometry: Value(geometry),
+      areaM2Calc: Value(areaM2Calc),
+      areaM2Official: areaM2Official == null && nullToAbsent
+          ? const Value.absent()
+          : Value(areaM2Official),
+      varietyId: varietyId == null && nullToAbsent ? const Value.absent() : Value(varietyId),
+      rootstock: rootstock == null && nullToAbsent ? const Value.absent() : Value(rootstock),
+      plantingYear: plantingYear == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plantingYear),
+      rowSpacingM: rowSpacingM == null && nullToAbsent ? const Value.absent() : Value(rowSpacingM),
+      vineSpacingM: vineSpacingM == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vineSpacingM),
+      rowCount: rowCount == null && nullToAbsent ? const Value.absent() : Value(rowCount),
+      rowAzimuthDeg: rowAzimuthDeg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rowAzimuthDeg),
+      trainingSystem: trainingSystem == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trainingSystem),
+      cropEppoCode: cropEppoCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cropEppoCode),
+      status: Value(status),
+      validFrom: Value(validFrom),
+      validTo: validTo == null && nullToAbsent ? const Value.absent() : Value(validTo),
+      predecessorId: predecessorId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(predecessorId),
+      geometryNeedsReview: Value(geometryNeedsReview),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalPlot.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalPlot(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      kind: serializer.fromJson<String>(json['kind']),
+      geometry: serializer.fromJson<String>(json['geometry']),
+      areaM2Calc: serializer.fromJson<double>(json['areaM2Calc']),
+      areaM2Official: serializer.fromJson<double?>(json['areaM2Official']),
+      varietyId: serializer.fromJson<String?>(json['varietyId']),
+      rootstock: serializer.fromJson<String?>(json['rootstock']),
+      plantingYear: serializer.fromJson<int?>(json['plantingYear']),
+      rowSpacingM: serializer.fromJson<double?>(json['rowSpacingM']),
+      vineSpacingM: serializer.fromJson<double?>(json['vineSpacingM']),
+      rowCount: serializer.fromJson<int?>(json['rowCount']),
+      rowAzimuthDeg: serializer.fromJson<double?>(json['rowAzimuthDeg']),
+      trainingSystem: serializer.fromJson<String?>(json['trainingSystem']),
+      cropEppoCode: serializer.fromJson<String?>(json['cropEppoCode']),
+      status: serializer.fromJson<String>(json['status']),
+      validFrom: serializer.fromJson<DateTime>(json['validFrom']),
+      validTo: serializer.fromJson<DateTime?>(json['validTo']),
+      predecessorId: serializer.fromJson<String?>(json['predecessorId']),
+      geometryNeedsReview: serializer.fromJson<bool>(json['geometryNeedsReview']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'kind': serializer.toJson<String>(kind),
+      'geometry': serializer.toJson<String>(geometry),
+      'areaM2Calc': serializer.toJson<double>(areaM2Calc),
+      'areaM2Official': serializer.toJson<double?>(areaM2Official),
+      'varietyId': serializer.toJson<String?>(varietyId),
+      'rootstock': serializer.toJson<String?>(rootstock),
+      'plantingYear': serializer.toJson<int?>(plantingYear),
+      'rowSpacingM': serializer.toJson<double?>(rowSpacingM),
+      'vineSpacingM': serializer.toJson<double?>(vineSpacingM),
+      'rowCount': serializer.toJson<int?>(rowCount),
+      'rowAzimuthDeg': serializer.toJson<double?>(rowAzimuthDeg),
+      'trainingSystem': serializer.toJson<String?>(trainingSystem),
+      'cropEppoCode': serializer.toJson<String?>(cropEppoCode),
+      'status': serializer.toJson<String>(status),
+      'validFrom': serializer.toJson<DateTime>(validFrom),
+      'validTo': serializer.toJson<DateTime?>(validTo),
+      'predecessorId': serializer.toJson<String?>(predecessorId),
+      'geometryNeedsReview': serializer.toJson<bool>(geometryNeedsReview),
+      'notes': serializer.toJson<String?>(notes),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalPlot copyWith({
+    String? id,
+    String? name,
+    String? kind,
+    String? geometry,
+    double? areaM2Calc,
+    Value<double?> areaM2Official = const Value.absent(),
+    Value<String?> varietyId = const Value.absent(),
+    Value<String?> rootstock = const Value.absent(),
+    Value<int?> plantingYear = const Value.absent(),
+    Value<double?> rowSpacingM = const Value.absent(),
+    Value<double?> vineSpacingM = const Value.absent(),
+    Value<int?> rowCount = const Value.absent(),
+    Value<double?> rowAzimuthDeg = const Value.absent(),
+    Value<String?> trainingSystem = const Value.absent(),
+    Value<String?> cropEppoCode = const Value.absent(),
+    String? status,
+    DateTime? validFrom,
+    Value<DateTime?> validTo = const Value.absent(),
+    Value<String?> predecessorId = const Value.absent(),
+    bool? geometryNeedsReview,
+    Value<String?> notes = const Value.absent(),
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalPlot(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    kind: kind ?? this.kind,
+    geometry: geometry ?? this.geometry,
+    areaM2Calc: areaM2Calc ?? this.areaM2Calc,
+    areaM2Official: areaM2Official.present ? areaM2Official.value : this.areaM2Official,
+    varietyId: varietyId.present ? varietyId.value : this.varietyId,
+    rootstock: rootstock.present ? rootstock.value : this.rootstock,
+    plantingYear: plantingYear.present ? plantingYear.value : this.plantingYear,
+    rowSpacingM: rowSpacingM.present ? rowSpacingM.value : this.rowSpacingM,
+    vineSpacingM: vineSpacingM.present ? vineSpacingM.value : this.vineSpacingM,
+    rowCount: rowCount.present ? rowCount.value : this.rowCount,
+    rowAzimuthDeg: rowAzimuthDeg.present ? rowAzimuthDeg.value : this.rowAzimuthDeg,
+    trainingSystem: trainingSystem.present ? trainingSystem.value : this.trainingSystem,
+    cropEppoCode: cropEppoCode.present ? cropEppoCode.value : this.cropEppoCode,
+    status: status ?? this.status,
+    validFrom: validFrom ?? this.validFrom,
+    validTo: validTo.present ? validTo.value : this.validTo,
+    predecessorId: predecessorId.present ? predecessorId.value : this.predecessorId,
+    geometryNeedsReview: geometryNeedsReview ?? this.geometryNeedsReview,
+    notes: notes.present ? notes.value : this.notes,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalPlot copyWithCompanion(LocalPlotsCompanion data) {
+    return LocalPlot(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      geometry: data.geometry.present ? data.geometry.value : this.geometry,
+      areaM2Calc: data.areaM2Calc.present ? data.areaM2Calc.value : this.areaM2Calc,
+      areaM2Official: data.areaM2Official.present ? data.areaM2Official.value : this.areaM2Official,
+      varietyId: data.varietyId.present ? data.varietyId.value : this.varietyId,
+      rootstock: data.rootstock.present ? data.rootstock.value : this.rootstock,
+      plantingYear: data.plantingYear.present ? data.plantingYear.value : this.plantingYear,
+      rowSpacingM: data.rowSpacingM.present ? data.rowSpacingM.value : this.rowSpacingM,
+      vineSpacingM: data.vineSpacingM.present ? data.vineSpacingM.value : this.vineSpacingM,
+      rowCount: data.rowCount.present ? data.rowCount.value : this.rowCount,
+      rowAzimuthDeg: data.rowAzimuthDeg.present ? data.rowAzimuthDeg.value : this.rowAzimuthDeg,
+      trainingSystem: data.trainingSystem.present ? data.trainingSystem.value : this.trainingSystem,
+      cropEppoCode: data.cropEppoCode.present ? data.cropEppoCode.value : this.cropEppoCode,
+      status: data.status.present ? data.status.value : this.status,
+      validFrom: data.validFrom.present ? data.validFrom.value : this.validFrom,
+      validTo: data.validTo.present ? data.validTo.value : this.validTo,
+      predecessorId: data.predecessorId.present ? data.predecessorId.value : this.predecessorId,
+      geometryNeedsReview: data.geometryNeedsReview.present
+          ? data.geometryNeedsReview.value
+          : this.geometryNeedsReview,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPlot(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('kind: $kind, ')
+          ..write('geometry: $geometry, ')
+          ..write('areaM2Calc: $areaM2Calc, ')
+          ..write('areaM2Official: $areaM2Official, ')
+          ..write('varietyId: $varietyId, ')
+          ..write('rootstock: $rootstock, ')
+          ..write('plantingYear: $plantingYear, ')
+          ..write('rowSpacingM: $rowSpacingM, ')
+          ..write('vineSpacingM: $vineSpacingM, ')
+          ..write('rowCount: $rowCount, ')
+          ..write('rowAzimuthDeg: $rowAzimuthDeg, ')
+          ..write('trainingSystem: $trainingSystem, ')
+          ..write('cropEppoCode: $cropEppoCode, ')
+          ..write('status: $status, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('validTo: $validTo, ')
+          ..write('predecessorId: $predecessorId, ')
+          ..write('geometryNeedsReview: $geometryNeedsReview, ')
+          ..write('notes: $notes, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    name,
+    kind,
+    geometry,
+    areaM2Calc,
+    areaM2Official,
+    varietyId,
+    rootstock,
+    plantingYear,
+    rowSpacingM,
+    vineSpacingM,
+    rowCount,
+    rowAzimuthDeg,
+    trainingSystem,
+    cropEppoCode,
+    status,
+    validFrom,
+    validTo,
+    predecessorId,
+    geometryNeedsReview,
+    notes,
+    active,
+    version,
+    serverSeq,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalPlot &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.kind == this.kind &&
+          other.geometry == this.geometry &&
+          other.areaM2Calc == this.areaM2Calc &&
+          other.areaM2Official == this.areaM2Official &&
+          other.varietyId == this.varietyId &&
+          other.rootstock == this.rootstock &&
+          other.plantingYear == this.plantingYear &&
+          other.rowSpacingM == this.rowSpacingM &&
+          other.vineSpacingM == this.vineSpacingM &&
+          other.rowCount == this.rowCount &&
+          other.rowAzimuthDeg == this.rowAzimuthDeg &&
+          other.trainingSystem == this.trainingSystem &&
+          other.cropEppoCode == this.cropEppoCode &&
+          other.status == this.status &&
+          other.validFrom == this.validFrom &&
+          other.validTo == this.validTo &&
+          other.predecessorId == this.predecessorId &&
+          other.geometryNeedsReview == this.geometryNeedsReview &&
+          other.notes == this.notes &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalPlotsCompanion extends UpdateCompanion<LocalPlot> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> kind;
+  final Value<String> geometry;
+  final Value<double> areaM2Calc;
+  final Value<double?> areaM2Official;
+  final Value<String?> varietyId;
+  final Value<String?> rootstock;
+  final Value<int?> plantingYear;
+  final Value<double?> rowSpacingM;
+  final Value<double?> vineSpacingM;
+  final Value<int?> rowCount;
+  final Value<double?> rowAzimuthDeg;
+  final Value<String?> trainingSystem;
+  final Value<String?> cropEppoCode;
+  final Value<String> status;
+  final Value<DateTime> validFrom;
+  final Value<DateTime?> validTo;
+  final Value<String?> predecessorId;
+  final Value<bool> geometryNeedsReview;
+  final Value<String?> notes;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalPlotsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.geometry = const Value.absent(),
+    this.areaM2Calc = const Value.absent(),
+    this.areaM2Official = const Value.absent(),
+    this.varietyId = const Value.absent(),
+    this.rootstock = const Value.absent(),
+    this.plantingYear = const Value.absent(),
+    this.rowSpacingM = const Value.absent(),
+    this.vineSpacingM = const Value.absent(),
+    this.rowCount = const Value.absent(),
+    this.rowAzimuthDeg = const Value.absent(),
+    this.trainingSystem = const Value.absent(),
+    this.cropEppoCode = const Value.absent(),
+    this.status = const Value.absent(),
+    this.validFrom = const Value.absent(),
+    this.validTo = const Value.absent(),
+    this.predecessorId = const Value.absent(),
+    this.geometryNeedsReview = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalPlotsCompanion.insert({
+    required String id,
+    required String name,
+    required String kind,
+    required String geometry,
+    required double areaM2Calc,
+    this.areaM2Official = const Value.absent(),
+    this.varietyId = const Value.absent(),
+    this.rootstock = const Value.absent(),
+    this.plantingYear = const Value.absent(),
+    this.rowSpacingM = const Value.absent(),
+    this.vineSpacingM = const Value.absent(),
+    this.rowCount = const Value.absent(),
+    this.rowAzimuthDeg = const Value.absent(),
+    this.trainingSystem = const Value.absent(),
+    this.cropEppoCode = const Value.absent(),
+    required String status,
+    required DateTime validFrom,
+    this.validTo = const Value.absent(),
+    this.predecessorId = const Value.absent(),
+    required bool geometryNeedsReview,
+    this.notes = const Value.absent(),
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       kind = Value(kind),
+       geometry = Value(geometry),
+       areaM2Calc = Value(areaM2Calc),
+       status = Value(status),
+       validFrom = Value(validFrom),
+       geometryNeedsReview = Value(geometryNeedsReview),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalPlot> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? kind,
+    Expression<String>? geometry,
+    Expression<double>? areaM2Calc,
+    Expression<double>? areaM2Official,
+    Expression<String>? varietyId,
+    Expression<String>? rootstock,
+    Expression<int>? plantingYear,
+    Expression<double>? rowSpacingM,
+    Expression<double>? vineSpacingM,
+    Expression<int>? rowCount,
+    Expression<double>? rowAzimuthDeg,
+    Expression<String>? trainingSystem,
+    Expression<String>? cropEppoCode,
+    Expression<String>? status,
+    Expression<DateTime>? validFrom,
+    Expression<DateTime>? validTo,
+    Expression<String>? predecessorId,
+    Expression<bool>? geometryNeedsReview,
+    Expression<String>? notes,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (kind != null) 'kind': kind,
+      if (geometry != null) 'geometry': geometry,
+      if (areaM2Calc != null) 'area_m2_calc': areaM2Calc,
+      if (areaM2Official != null) 'area_m2_official': areaM2Official,
+      if (varietyId != null) 'variety_id': varietyId,
+      if (rootstock != null) 'rootstock': rootstock,
+      if (plantingYear != null) 'planting_year': plantingYear,
+      if (rowSpacingM != null) 'row_spacing_m': rowSpacingM,
+      if (vineSpacingM != null) 'vine_spacing_m': vineSpacingM,
+      if (rowCount != null) 'row_count': rowCount,
+      if (rowAzimuthDeg != null) 'row_azimuth_deg': rowAzimuthDeg,
+      if (trainingSystem != null) 'training_system': trainingSystem,
+      if (cropEppoCode != null) 'crop_eppo_code': cropEppoCode,
+      if (status != null) 'status': status,
+      if (validFrom != null) 'valid_from': validFrom,
+      if (validTo != null) 'valid_to': validTo,
+      if (predecessorId != null) 'predecessor_id': predecessorId,
+      if (geometryNeedsReview != null) 'geometry_needs_review': geometryNeedsReview,
+      if (notes != null) 'notes': notes,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalPlotsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? kind,
+    Value<String>? geometry,
+    Value<double>? areaM2Calc,
+    Value<double?>? areaM2Official,
+    Value<String?>? varietyId,
+    Value<String?>? rootstock,
+    Value<int?>? plantingYear,
+    Value<double?>? rowSpacingM,
+    Value<double?>? vineSpacingM,
+    Value<int?>? rowCount,
+    Value<double?>? rowAzimuthDeg,
+    Value<String?>? trainingSystem,
+    Value<String?>? cropEppoCode,
+    Value<String>? status,
+    Value<DateTime>? validFrom,
+    Value<DateTime?>? validTo,
+    Value<String?>? predecessorId,
+    Value<bool>? geometryNeedsReview,
+    Value<String?>? notes,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalPlotsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      kind: kind ?? this.kind,
+      geometry: geometry ?? this.geometry,
+      areaM2Calc: areaM2Calc ?? this.areaM2Calc,
+      areaM2Official: areaM2Official ?? this.areaM2Official,
+      varietyId: varietyId ?? this.varietyId,
+      rootstock: rootstock ?? this.rootstock,
+      plantingYear: plantingYear ?? this.plantingYear,
+      rowSpacingM: rowSpacingM ?? this.rowSpacingM,
+      vineSpacingM: vineSpacingM ?? this.vineSpacingM,
+      rowCount: rowCount ?? this.rowCount,
+      rowAzimuthDeg: rowAzimuthDeg ?? this.rowAzimuthDeg,
+      trainingSystem: trainingSystem ?? this.trainingSystem,
+      cropEppoCode: cropEppoCode ?? this.cropEppoCode,
+      status: status ?? this.status,
+      validFrom: validFrom ?? this.validFrom,
+      validTo: validTo ?? this.validTo,
+      predecessorId: predecessorId ?? this.predecessorId,
+      geometryNeedsReview: geometryNeedsReview ?? this.geometryNeedsReview,
+      notes: notes ?? this.notes,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (geometry.present) {
+      map['geometry'] = Variable<String>(geometry.value);
+    }
+    if (areaM2Calc.present) {
+      map['area_m2_calc'] = Variable<double>(areaM2Calc.value);
+    }
+    if (areaM2Official.present) {
+      map['area_m2_official'] = Variable<double>(areaM2Official.value);
+    }
+    if (varietyId.present) {
+      map['variety_id'] = Variable<String>(varietyId.value);
+    }
+    if (rootstock.present) {
+      map['rootstock'] = Variable<String>(rootstock.value);
+    }
+    if (plantingYear.present) {
+      map['planting_year'] = Variable<int>(plantingYear.value);
+    }
+    if (rowSpacingM.present) {
+      map['row_spacing_m'] = Variable<double>(rowSpacingM.value);
+    }
+    if (vineSpacingM.present) {
+      map['vine_spacing_m'] = Variable<double>(vineSpacingM.value);
+    }
+    if (rowCount.present) {
+      map['row_count'] = Variable<int>(rowCount.value);
+    }
+    if (rowAzimuthDeg.present) {
+      map['row_azimuth_deg'] = Variable<double>(rowAzimuthDeg.value);
+    }
+    if (trainingSystem.present) {
+      map['training_system'] = Variable<String>(trainingSystem.value);
+    }
+    if (cropEppoCode.present) {
+      map['crop_eppo_code'] = Variable<String>(cropEppoCode.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (validFrom.present) {
+      map['valid_from'] = Variable<DateTime>(validFrom.value);
+    }
+    if (validTo.present) {
+      map['valid_to'] = Variable<DateTime>(validTo.value);
+    }
+    if (predecessorId.present) {
+      map['predecessor_id'] = Variable<String>(predecessorId.value);
+    }
+    if (geometryNeedsReview.present) {
+      map['geometry_needs_review'] = Variable<bool>(geometryNeedsReview.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPlotsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('kind: $kind, ')
+          ..write('geometry: $geometry, ')
+          ..write('areaM2Calc: $areaM2Calc, ')
+          ..write('areaM2Official: $areaM2Official, ')
+          ..write('varietyId: $varietyId, ')
+          ..write('rootstock: $rootstock, ')
+          ..write('plantingYear: $plantingYear, ')
+          ..write('rowSpacingM: $rowSpacingM, ')
+          ..write('vineSpacingM: $vineSpacingM, ')
+          ..write('rowCount: $rowCount, ')
+          ..write('rowAzimuthDeg: $rowAzimuthDeg, ')
+          ..write('trainingSystem: $trainingSystem, ')
+          ..write('cropEppoCode: $cropEppoCode, ')
+          ..write('status: $status, ')
+          ..write('validFrom: $validFrom, ')
+          ..write('validTo: $validTo, ')
+          ..write('predecessorId: $predecessorId, ')
+          ..write('geometryNeedsReview: $geometryNeedsReview, ')
+          ..write('notes: $notes, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalPlotParcelsTable extends LocalPlotParcels
+    with TableInfo<$LocalPlotParcelsTable, LocalPlotParcel> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalPlotParcelsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plotIdMeta = const VerificationMeta('plotId');
+  @override
+  late final GeneratedColumn<String> plotId = GeneratedColumn<String>(
+    'plot_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cadastralParcelIdMeta = const VerificationMeta(
+    'cadastralParcelId',
+  );
+  @override
+  late final GeneratedColumn<String> cadastralParcelId = GeneratedColumn<String>(
+    'cadastral_parcel_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _districtNumberMeta = const VerificationMeta('districtNumber');
+  @override
+  late final GeneratedColumn<String> districtNumber = GeneratedColumn<String>(
+    'district_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _districtMeta = const VerificationMeta('district');
+  @override
+  late final GeneratedColumn<String> district = GeneratedColumn<String>(
+    'district',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _flurMeta = const VerificationMeta('flur');
+  @override
+  late final GeneratedColumn<int> flur = GeneratedColumn<int>(
+    'flur',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _parcelNumberMeta = const VerificationMeta('parcelNumber');
+  @override
+  late final GeneratedColumn<String> parcelNumber = GeneratedColumn<String>(
+    'parcel_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _parcelAreaM2Meta = const VerificationMeta('parcelAreaM2');
+  @override
+  late final GeneratedColumn<double> parcelAreaM2 = GeneratedColumn<double>(
+    'parcel_area_m2',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _shareM2Meta = const VerificationMeta('shareM2');
+  @override
+  late final GeneratedColumn<double> shareM2 = GeneratedColumn<double>(
+    'share_m2',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteNameMeta = const VerificationMeta('siteName');
+  @override
+  late final GeneratedColumn<String> siteName = GeneratedColumn<String>(
+    'site_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _siteNumberMeta = const VerificationMeta('siteNumber');
+  @override
+  late final GeneratedColumn<String> siteNumber = GeneratedColumn<String>(
+    'site_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ownedMeta = const VerificationMeta('owned');
+  @override
+  late final GeneratedColumn<bool> owned = GeneratedColumn<bool>(
+    'owned',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("owned" IN (0, 1))'),
+  );
+  static const VerificationMeta _cooperativeDeliveryMeta = const VerificationMeta(
+    'cooperativeDelivery',
+  );
+  @override
+  late final GeneratedColumn<bool> cooperativeDelivery = GeneratedColumn<bool>(
+    'cooperative_delivery',
+    aliasedName,
+    true,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("cooperative_delivery" IN (0, 1))',
+    ),
+  );
+  static const VerificationMeta _geometryMeta = const VerificationMeta('geometry');
+  @override
+  late final GeneratedColumn<String> geometry = GeneratedColumn<String>(
+    'geometry',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    plotId,
+    cadastralParcelId,
+    districtNumber,
+    district,
+    flur,
+    parcelNumber,
+    parcelAreaM2,
+    shareM2,
+    siteName,
+    siteNumber,
+    owned,
+    cooperativeDelivery,
+    geometry,
+    active,
+    version,
+    serverSeq,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_plot_parcels';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalPlotParcel> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('plot_id')) {
+      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+    } else if (isInserting) {
+      context.missing(_plotIdMeta);
+    }
+    if (data.containsKey('cadastral_parcel_id')) {
+      context.handle(
+        _cadastralParcelIdMeta,
+        cadastralParcelId.isAcceptableOrUnknown(
+          data['cadastral_parcel_id']!,
+          _cadastralParcelIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('district_number')) {
+      context.handle(
+        _districtNumberMeta,
+        districtNumber.isAcceptableOrUnknown(data['district_number']!, _districtNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_districtNumberMeta);
+    }
+    if (data.containsKey('district')) {
+      context.handle(
+        _districtMeta,
+        district.isAcceptableOrUnknown(data['district']!, _districtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_districtMeta);
+    }
+    if (data.containsKey('flur')) {
+      context.handle(_flurMeta, flur.isAcceptableOrUnknown(data['flur']!, _flurMeta));
+    } else if (isInserting) {
+      context.missing(_flurMeta);
+    }
+    if (data.containsKey('parcel_number')) {
+      context.handle(
+        _parcelNumberMeta,
+        parcelNumber.isAcceptableOrUnknown(data['parcel_number']!, _parcelNumberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_parcelNumberMeta);
+    }
+    if (data.containsKey('parcel_area_m2')) {
+      context.handle(
+        _parcelAreaM2Meta,
+        parcelAreaM2.isAcceptableOrUnknown(data['parcel_area_m2']!, _parcelAreaM2Meta),
+      );
+    }
+    if (data.containsKey('share_m2')) {
+      context.handle(_shareM2Meta, shareM2.isAcceptableOrUnknown(data['share_m2']!, _shareM2Meta));
+    } else if (isInserting) {
+      context.missing(_shareM2Meta);
+    }
+    if (data.containsKey('site_name')) {
+      context.handle(
+        _siteNameMeta,
+        siteName.isAcceptableOrUnknown(data['site_name']!, _siteNameMeta),
+      );
+    }
+    if (data.containsKey('site_number')) {
+      context.handle(
+        _siteNumberMeta,
+        siteNumber.isAcceptableOrUnknown(data['site_number']!, _siteNumberMeta),
+      );
+    }
+    if (data.containsKey('owned')) {
+      context.handle(_ownedMeta, owned.isAcceptableOrUnknown(data['owned']!, _ownedMeta));
+    }
+    if (data.containsKey('cooperative_delivery')) {
+      context.handle(
+        _cooperativeDeliveryMeta,
+        cooperativeDelivery.isAcceptableOrUnknown(
+          data['cooperative_delivery']!,
+          _cooperativeDeliveryMeta,
+        ),
+      );
+    }
+    if (data.containsKey('geometry')) {
+      context.handle(
+        _geometryMeta,
+        geometry.isAcceptableOrUnknown(data['geometry']!, _geometryMeta),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalPlotParcel map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalPlotParcel(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      plotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot_id'],
+      )!,
+      cadastralParcelId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cadastral_parcel_id'],
+      ),
+      districtNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}district_number'],
+      )!,
+      district: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}district'],
+      )!,
+      flur: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}flur'])!,
+      parcelNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parcel_number'],
+      )!,
+      parcelAreaM2: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}parcel_area_m2'],
+      ),
+      shareM2: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}share_m2'],
+      )!,
+      siteName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_name'],
+      ),
+      siteNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_number'],
+      ),
+      owned: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}owned']),
+      cooperativeDelivery: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}cooperative_delivery'],
+      ),
+      geometry: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}geometry'],
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalPlotParcelsTable createAlias(String alias) {
+    return $LocalPlotParcelsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalPlotParcel extends DataClass implements Insertable<LocalPlotParcel> {
+  final String id;
+  final String plotId;
+  final String? cadastralParcelId;
+  final String districtNumber;
+  final String district;
+  final int flur;
+  final String parcelNumber;
+  final double? parcelAreaM2;
+  final double shareM2;
+  final String? siteName;
+  final String? siteNumber;
+  final bool? owned;
+  final bool? cooperativeDelivery;
+  final String? geometry;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalPlotParcel({
+    required this.id,
+    required this.plotId,
+    this.cadastralParcelId,
+    required this.districtNumber,
+    required this.district,
+    required this.flur,
+    required this.parcelNumber,
+    this.parcelAreaM2,
+    required this.shareM2,
+    this.siteName,
+    this.siteNumber,
+    this.owned,
+    this.cooperativeDelivery,
+    this.geometry,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['plot_id'] = Variable<String>(plotId);
+    if (!nullToAbsent || cadastralParcelId != null) {
+      map['cadastral_parcel_id'] = Variable<String>(cadastralParcelId);
+    }
+    map['district_number'] = Variable<String>(districtNumber);
+    map['district'] = Variable<String>(district);
+    map['flur'] = Variable<int>(flur);
+    map['parcel_number'] = Variable<String>(parcelNumber);
+    if (!nullToAbsent || parcelAreaM2 != null) {
+      map['parcel_area_m2'] = Variable<double>(parcelAreaM2);
+    }
+    map['share_m2'] = Variable<double>(shareM2);
+    if (!nullToAbsent || siteName != null) {
+      map['site_name'] = Variable<String>(siteName);
+    }
+    if (!nullToAbsent || siteNumber != null) {
+      map['site_number'] = Variable<String>(siteNumber);
+    }
+    if (!nullToAbsent || owned != null) {
+      map['owned'] = Variable<bool>(owned);
+    }
+    if (!nullToAbsent || cooperativeDelivery != null) {
+      map['cooperative_delivery'] = Variable<bool>(cooperativeDelivery);
+    }
+    if (!nullToAbsent || geometry != null) {
+      map['geometry'] = Variable<String>(geometry);
+    }
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalPlotParcelsCompanion toCompanion(bool nullToAbsent) {
+    return LocalPlotParcelsCompanion(
+      id: Value(id),
+      plotId: Value(plotId),
+      cadastralParcelId: cadastralParcelId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cadastralParcelId),
+      districtNumber: Value(districtNumber),
+      district: Value(district),
+      flur: Value(flur),
+      parcelNumber: Value(parcelNumber),
+      parcelAreaM2: parcelAreaM2 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parcelAreaM2),
+      shareM2: Value(shareM2),
+      siteName: siteName == null && nullToAbsent ? const Value.absent() : Value(siteName),
+      siteNumber: siteNumber == null && nullToAbsent ? const Value.absent() : Value(siteNumber),
+      owned: owned == null && nullToAbsent ? const Value.absent() : Value(owned),
+      cooperativeDelivery: cooperativeDelivery == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cooperativeDelivery),
+      geometry: geometry == null && nullToAbsent ? const Value.absent() : Value(geometry),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalPlotParcel.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalPlotParcel(
+      id: serializer.fromJson<String>(json['id']),
+      plotId: serializer.fromJson<String>(json['plotId']),
+      cadastralParcelId: serializer.fromJson<String?>(json['cadastralParcelId']),
+      districtNumber: serializer.fromJson<String>(json['districtNumber']),
+      district: serializer.fromJson<String>(json['district']),
+      flur: serializer.fromJson<int>(json['flur']),
+      parcelNumber: serializer.fromJson<String>(json['parcelNumber']),
+      parcelAreaM2: serializer.fromJson<double?>(json['parcelAreaM2']),
+      shareM2: serializer.fromJson<double>(json['shareM2']),
+      siteName: serializer.fromJson<String?>(json['siteName']),
+      siteNumber: serializer.fromJson<String?>(json['siteNumber']),
+      owned: serializer.fromJson<bool?>(json['owned']),
+      cooperativeDelivery: serializer.fromJson<bool?>(json['cooperativeDelivery']),
+      geometry: serializer.fromJson<String?>(json['geometry']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'plotId': serializer.toJson<String>(plotId),
+      'cadastralParcelId': serializer.toJson<String?>(cadastralParcelId),
+      'districtNumber': serializer.toJson<String>(districtNumber),
+      'district': serializer.toJson<String>(district),
+      'flur': serializer.toJson<int>(flur),
+      'parcelNumber': serializer.toJson<String>(parcelNumber),
+      'parcelAreaM2': serializer.toJson<double?>(parcelAreaM2),
+      'shareM2': serializer.toJson<double>(shareM2),
+      'siteName': serializer.toJson<String?>(siteName),
+      'siteNumber': serializer.toJson<String?>(siteNumber),
+      'owned': serializer.toJson<bool?>(owned),
+      'cooperativeDelivery': serializer.toJson<bool?>(cooperativeDelivery),
+      'geometry': serializer.toJson<String?>(geometry),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalPlotParcel copyWith({
+    String? id,
+    String? plotId,
+    Value<String?> cadastralParcelId = const Value.absent(),
+    String? districtNumber,
+    String? district,
+    int? flur,
+    String? parcelNumber,
+    Value<double?> parcelAreaM2 = const Value.absent(),
+    double? shareM2,
+    Value<String?> siteName = const Value.absent(),
+    Value<String?> siteNumber = const Value.absent(),
+    Value<bool?> owned = const Value.absent(),
+    Value<bool?> cooperativeDelivery = const Value.absent(),
+    Value<String?> geometry = const Value.absent(),
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalPlotParcel(
+    id: id ?? this.id,
+    plotId: plotId ?? this.plotId,
+    cadastralParcelId: cadastralParcelId.present ? cadastralParcelId.value : this.cadastralParcelId,
+    districtNumber: districtNumber ?? this.districtNumber,
+    district: district ?? this.district,
+    flur: flur ?? this.flur,
+    parcelNumber: parcelNumber ?? this.parcelNumber,
+    parcelAreaM2: parcelAreaM2.present ? parcelAreaM2.value : this.parcelAreaM2,
+    shareM2: shareM2 ?? this.shareM2,
+    siteName: siteName.present ? siteName.value : this.siteName,
+    siteNumber: siteNumber.present ? siteNumber.value : this.siteNumber,
+    owned: owned.present ? owned.value : this.owned,
+    cooperativeDelivery: cooperativeDelivery.present
+        ? cooperativeDelivery.value
+        : this.cooperativeDelivery,
+    geometry: geometry.present ? geometry.value : this.geometry,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalPlotParcel copyWithCompanion(LocalPlotParcelsCompanion data) {
+    return LocalPlotParcel(
+      id: data.id.present ? data.id.value : this.id,
+      plotId: data.plotId.present ? data.plotId.value : this.plotId,
+      cadastralParcelId: data.cadastralParcelId.present
+          ? data.cadastralParcelId.value
+          : this.cadastralParcelId,
+      districtNumber: data.districtNumber.present ? data.districtNumber.value : this.districtNumber,
+      district: data.district.present ? data.district.value : this.district,
+      flur: data.flur.present ? data.flur.value : this.flur,
+      parcelNumber: data.parcelNumber.present ? data.parcelNumber.value : this.parcelNumber,
+      parcelAreaM2: data.parcelAreaM2.present ? data.parcelAreaM2.value : this.parcelAreaM2,
+      shareM2: data.shareM2.present ? data.shareM2.value : this.shareM2,
+      siteName: data.siteName.present ? data.siteName.value : this.siteName,
+      siteNumber: data.siteNumber.present ? data.siteNumber.value : this.siteNumber,
+      owned: data.owned.present ? data.owned.value : this.owned,
+      cooperativeDelivery: data.cooperativeDelivery.present
+          ? data.cooperativeDelivery.value
+          : this.cooperativeDelivery,
+      geometry: data.geometry.present ? data.geometry.value : this.geometry,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPlotParcel(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('cadastralParcelId: $cadastralParcelId, ')
+          ..write('districtNumber: $districtNumber, ')
+          ..write('district: $district, ')
+          ..write('flur: $flur, ')
+          ..write('parcelNumber: $parcelNumber, ')
+          ..write('parcelAreaM2: $parcelAreaM2, ')
+          ..write('shareM2: $shareM2, ')
+          ..write('siteName: $siteName, ')
+          ..write('siteNumber: $siteNumber, ')
+          ..write('owned: $owned, ')
+          ..write('cooperativeDelivery: $cooperativeDelivery, ')
+          ..write('geometry: $geometry, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    plotId,
+    cadastralParcelId,
+    districtNumber,
+    district,
+    flur,
+    parcelNumber,
+    parcelAreaM2,
+    shareM2,
+    siteName,
+    siteNumber,
+    owned,
+    cooperativeDelivery,
+    geometry,
+    active,
+    version,
+    serverSeq,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalPlotParcel &&
+          other.id == this.id &&
+          other.plotId == this.plotId &&
+          other.cadastralParcelId == this.cadastralParcelId &&
+          other.districtNumber == this.districtNumber &&
+          other.district == this.district &&
+          other.flur == this.flur &&
+          other.parcelNumber == this.parcelNumber &&
+          other.parcelAreaM2 == this.parcelAreaM2 &&
+          other.shareM2 == this.shareM2 &&
+          other.siteName == this.siteName &&
+          other.siteNumber == this.siteNumber &&
+          other.owned == this.owned &&
+          other.cooperativeDelivery == this.cooperativeDelivery &&
+          other.geometry == this.geometry &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalPlotParcelsCompanion extends UpdateCompanion<LocalPlotParcel> {
+  final Value<String> id;
+  final Value<String> plotId;
+  final Value<String?> cadastralParcelId;
+  final Value<String> districtNumber;
+  final Value<String> district;
+  final Value<int> flur;
+  final Value<String> parcelNumber;
+  final Value<double?> parcelAreaM2;
+  final Value<double> shareM2;
+  final Value<String?> siteName;
+  final Value<String?> siteNumber;
+  final Value<bool?> owned;
+  final Value<bool?> cooperativeDelivery;
+  final Value<String?> geometry;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalPlotParcelsCompanion({
+    this.id = const Value.absent(),
+    this.plotId = const Value.absent(),
+    this.cadastralParcelId = const Value.absent(),
+    this.districtNumber = const Value.absent(),
+    this.district = const Value.absent(),
+    this.flur = const Value.absent(),
+    this.parcelNumber = const Value.absent(),
+    this.parcelAreaM2 = const Value.absent(),
+    this.shareM2 = const Value.absent(),
+    this.siteName = const Value.absent(),
+    this.siteNumber = const Value.absent(),
+    this.owned = const Value.absent(),
+    this.cooperativeDelivery = const Value.absent(),
+    this.geometry = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalPlotParcelsCompanion.insert({
+    required String id,
+    required String plotId,
+    this.cadastralParcelId = const Value.absent(),
+    required String districtNumber,
+    required String district,
+    required int flur,
+    required String parcelNumber,
+    this.parcelAreaM2 = const Value.absent(),
+    required double shareM2,
+    this.siteName = const Value.absent(),
+    this.siteNumber = const Value.absent(),
+    this.owned = const Value.absent(),
+    this.cooperativeDelivery = const Value.absent(),
+    this.geometry = const Value.absent(),
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       plotId = Value(plotId),
+       districtNumber = Value(districtNumber),
+       district = Value(district),
+       flur = Value(flur),
+       parcelNumber = Value(parcelNumber),
+       shareM2 = Value(shareM2),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalPlotParcel> custom({
+    Expression<String>? id,
+    Expression<String>? plotId,
+    Expression<String>? cadastralParcelId,
+    Expression<String>? districtNumber,
+    Expression<String>? district,
+    Expression<int>? flur,
+    Expression<String>? parcelNumber,
+    Expression<double>? parcelAreaM2,
+    Expression<double>? shareM2,
+    Expression<String>? siteName,
+    Expression<String>? siteNumber,
+    Expression<bool>? owned,
+    Expression<bool>? cooperativeDelivery,
+    Expression<String>? geometry,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (plotId != null) 'plot_id': plotId,
+      if (cadastralParcelId != null) 'cadastral_parcel_id': cadastralParcelId,
+      if (districtNumber != null) 'district_number': districtNumber,
+      if (district != null) 'district': district,
+      if (flur != null) 'flur': flur,
+      if (parcelNumber != null) 'parcel_number': parcelNumber,
+      if (parcelAreaM2 != null) 'parcel_area_m2': parcelAreaM2,
+      if (shareM2 != null) 'share_m2': shareM2,
+      if (siteName != null) 'site_name': siteName,
+      if (siteNumber != null) 'site_number': siteNumber,
+      if (owned != null) 'owned': owned,
+      if (cooperativeDelivery != null) 'cooperative_delivery': cooperativeDelivery,
+      if (geometry != null) 'geometry': geometry,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalPlotParcelsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? plotId,
+    Value<String?>? cadastralParcelId,
+    Value<String>? districtNumber,
+    Value<String>? district,
+    Value<int>? flur,
+    Value<String>? parcelNumber,
+    Value<double?>? parcelAreaM2,
+    Value<double>? shareM2,
+    Value<String?>? siteName,
+    Value<String?>? siteNumber,
+    Value<bool?>? owned,
+    Value<bool?>? cooperativeDelivery,
+    Value<String?>? geometry,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalPlotParcelsCompanion(
+      id: id ?? this.id,
+      plotId: plotId ?? this.plotId,
+      cadastralParcelId: cadastralParcelId ?? this.cadastralParcelId,
+      districtNumber: districtNumber ?? this.districtNumber,
+      district: district ?? this.district,
+      flur: flur ?? this.flur,
+      parcelNumber: parcelNumber ?? this.parcelNumber,
+      parcelAreaM2: parcelAreaM2 ?? this.parcelAreaM2,
+      shareM2: shareM2 ?? this.shareM2,
+      siteName: siteName ?? this.siteName,
+      siteNumber: siteNumber ?? this.siteNumber,
+      owned: owned ?? this.owned,
+      cooperativeDelivery: cooperativeDelivery ?? this.cooperativeDelivery,
+      geometry: geometry ?? this.geometry,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (plotId.present) {
+      map['plot_id'] = Variable<String>(plotId.value);
+    }
+    if (cadastralParcelId.present) {
+      map['cadastral_parcel_id'] = Variable<String>(cadastralParcelId.value);
+    }
+    if (districtNumber.present) {
+      map['district_number'] = Variable<String>(districtNumber.value);
+    }
+    if (district.present) {
+      map['district'] = Variable<String>(district.value);
+    }
+    if (flur.present) {
+      map['flur'] = Variable<int>(flur.value);
+    }
+    if (parcelNumber.present) {
+      map['parcel_number'] = Variable<String>(parcelNumber.value);
+    }
+    if (parcelAreaM2.present) {
+      map['parcel_area_m2'] = Variable<double>(parcelAreaM2.value);
+    }
+    if (shareM2.present) {
+      map['share_m2'] = Variable<double>(shareM2.value);
+    }
+    if (siteName.present) {
+      map['site_name'] = Variable<String>(siteName.value);
+    }
+    if (siteNumber.present) {
+      map['site_number'] = Variable<String>(siteNumber.value);
+    }
+    if (owned.present) {
+      map['owned'] = Variable<bool>(owned.value);
+    }
+    if (cooperativeDelivery.present) {
+      map['cooperative_delivery'] = Variable<bool>(cooperativeDelivery.value);
+    }
+    if (geometry.present) {
+      map['geometry'] = Variable<String>(geometry.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPlotParcelsCompanion(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('cadastralParcelId: $cadastralParcelId, ')
+          ..write('districtNumber: $districtNumber, ')
+          ..write('district: $district, ')
+          ..write('flur: $flur, ')
+          ..write('parcelNumber: $parcelNumber, ')
+          ..write('parcelAreaM2: $parcelAreaM2, ')
+          ..write('shareM2: $shareM2, ')
+          ..write('siteName: $siteName, ')
+          ..write('siteNumber: $siteNumber, ')
+          ..write('owned: $owned, ')
+          ..write('cooperativeDelivery: $cooperativeDelivery, ')
+          ..write('geometry: $geometry, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalPlotCropsTable extends LocalPlotCrops
+    with TableInfo<$LocalPlotCropsTable, LocalPlotCrop> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalPlotCropsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plotIdMeta = const VerificationMeta('plotId');
+  @override
+  late final GeneratedColumn<String> plotId = GeneratedColumn<String>(
+    'plot_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seasonMeta = const VerificationMeta('season');
+  @override
+  late final GeneratedColumn<int> season = GeneratedColumn<int>(
+    'season',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cropEppoCodeMeta = const VerificationMeta('cropEppoCode');
+  @override
+  late final GeneratedColumn<String> cropEppoCode = GeneratedColumn<String>(
+    'crop_eppo_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cropNameMeta = const VerificationMeta('cropName');
+  @override
+  late final GeneratedColumn<String> cropName = GeneratedColumn<String>(
+    'crop_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    plotId,
+    season,
+    cropEppoCode,
+    cropName,
+    notes,
+    active,
+    version,
+    serverSeq,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_plot_crops';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalPlotCrop> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('plot_id')) {
+      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+    } else if (isInserting) {
+      context.missing(_plotIdMeta);
+    }
+    if (data.containsKey('season')) {
+      context.handle(_seasonMeta, season.isAcceptableOrUnknown(data['season']!, _seasonMeta));
+    } else if (isInserting) {
+      context.missing(_seasonMeta);
+    }
+    if (data.containsKey('crop_eppo_code')) {
+      context.handle(
+        _cropEppoCodeMeta,
+        cropEppoCode.isAcceptableOrUnknown(data['crop_eppo_code']!, _cropEppoCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cropEppoCodeMeta);
+    }
+    if (data.containsKey('crop_name')) {
+      context.handle(
+        _cropNameMeta,
+        cropName.isAcceptableOrUnknown(data['crop_name']!, _cropNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cropNameMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalPlotCrop map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalPlotCrop(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      plotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot_id'],
+      )!,
+      season: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season'],
+      )!,
+      cropEppoCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}crop_eppo_code'],
+      )!,
+      cropName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}crop_name'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalPlotCropsTable createAlias(String alias) {
+    return $LocalPlotCropsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
+  final String id;
+  final String plotId;
+  final int season;
+  final String cropEppoCode;
+  final String cropName;
+  final String? notes;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalPlotCrop({
+    required this.id,
+    required this.plotId,
+    required this.season,
+    required this.cropEppoCode,
+    required this.cropName,
+    this.notes,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['plot_id'] = Variable<String>(plotId);
+    map['season'] = Variable<int>(season);
+    map['crop_eppo_code'] = Variable<String>(cropEppoCode);
+    map['crop_name'] = Variable<String>(cropName);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalPlotCropsCompanion toCompanion(bool nullToAbsent) {
+    return LocalPlotCropsCompanion(
+      id: Value(id),
+      plotId: Value(plotId),
+      season: Value(season),
+      cropEppoCode: Value(cropEppoCode),
+      cropName: Value(cropName),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalPlotCrop.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalPlotCrop(
+      id: serializer.fromJson<String>(json['id']),
+      plotId: serializer.fromJson<String>(json['plotId']),
+      season: serializer.fromJson<int>(json['season']),
+      cropEppoCode: serializer.fromJson<String>(json['cropEppoCode']),
+      cropName: serializer.fromJson<String>(json['cropName']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'plotId': serializer.toJson<String>(plotId),
+      'season': serializer.toJson<int>(season),
+      'cropEppoCode': serializer.toJson<String>(cropEppoCode),
+      'cropName': serializer.toJson<String>(cropName),
+      'notes': serializer.toJson<String?>(notes),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalPlotCrop copyWith({
+    String? id,
+    String? plotId,
+    int? season,
+    String? cropEppoCode,
+    String? cropName,
+    Value<String?> notes = const Value.absent(),
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalPlotCrop(
+    id: id ?? this.id,
+    plotId: plotId ?? this.plotId,
+    season: season ?? this.season,
+    cropEppoCode: cropEppoCode ?? this.cropEppoCode,
+    cropName: cropName ?? this.cropName,
+    notes: notes.present ? notes.value : this.notes,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalPlotCrop copyWithCompanion(LocalPlotCropsCompanion data) {
+    return LocalPlotCrop(
+      id: data.id.present ? data.id.value : this.id,
+      plotId: data.plotId.present ? data.plotId.value : this.plotId,
+      season: data.season.present ? data.season.value : this.season,
+      cropEppoCode: data.cropEppoCode.present ? data.cropEppoCode.value : this.cropEppoCode,
+      cropName: data.cropName.present ? data.cropName.value : this.cropName,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPlotCrop(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('season: $season, ')
+          ..write('cropEppoCode: $cropEppoCode, ')
+          ..write('cropName: $cropName, ')
+          ..write('notes: $notes, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, plotId, season, cropEppoCode, cropName, notes, active, version, serverSeq);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalPlotCrop &&
+          other.id == this.id &&
+          other.plotId == this.plotId &&
+          other.season == this.season &&
+          other.cropEppoCode == this.cropEppoCode &&
+          other.cropName == this.cropName &&
+          other.notes == this.notes &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
+  final Value<String> id;
+  final Value<String> plotId;
+  final Value<int> season;
+  final Value<String> cropEppoCode;
+  final Value<String> cropName;
+  final Value<String?> notes;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalPlotCropsCompanion({
+    this.id = const Value.absent(),
+    this.plotId = const Value.absent(),
+    this.season = const Value.absent(),
+    this.cropEppoCode = const Value.absent(),
+    this.cropName = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalPlotCropsCompanion.insert({
+    required String id,
+    required String plotId,
+    required int season,
+    required String cropEppoCode,
+    required String cropName,
+    this.notes = const Value.absent(),
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       plotId = Value(plotId),
+       season = Value(season),
+       cropEppoCode = Value(cropEppoCode),
+       cropName = Value(cropName),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalPlotCrop> custom({
+    Expression<String>? id,
+    Expression<String>? plotId,
+    Expression<int>? season,
+    Expression<String>? cropEppoCode,
+    Expression<String>? cropName,
+    Expression<String>? notes,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (plotId != null) 'plot_id': plotId,
+      if (season != null) 'season': season,
+      if (cropEppoCode != null) 'crop_eppo_code': cropEppoCode,
+      if (cropName != null) 'crop_name': cropName,
+      if (notes != null) 'notes': notes,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalPlotCropsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? plotId,
+    Value<int>? season,
+    Value<String>? cropEppoCode,
+    Value<String>? cropName,
+    Value<String?>? notes,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalPlotCropsCompanion(
+      id: id ?? this.id,
+      plotId: plotId ?? this.plotId,
+      season: season ?? this.season,
+      cropEppoCode: cropEppoCode ?? this.cropEppoCode,
+      cropName: cropName ?? this.cropName,
+      notes: notes ?? this.notes,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (plotId.present) {
+      map['plot_id'] = Variable<String>(plotId.value);
+    }
+    if (season.present) {
+      map['season'] = Variable<int>(season.value);
+    }
+    if (cropEppoCode.present) {
+      map['crop_eppo_code'] = Variable<String>(cropEppoCode.value);
+    }
+    if (cropName.present) {
+      map['crop_name'] = Variable<String>(cropName.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPlotCropsCompanion(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('season: $season, ')
+          ..write('cropEppoCode: $cropEppoCode, ')
+          ..write('cropName: $cropName, ')
+          ..write('notes: $notes, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -1703,6 +4703,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $SyncProbesTable syncProbes = $SyncProbesTable(this);
   late final $LocalUsersTable localUsers = $LocalUsersTable(this);
+  late final $LocalVarietiesTable localVarieties = $LocalVarietiesTable(this);
+  late final $LocalPlotsTable localPlots = $LocalPlotsTable(this);
+  late final $LocalPlotParcelsTable localPlotParcels = $LocalPlotParcelsTable(this);
+  late final $LocalPlotCropsTable localPlotCrops = $LocalPlotCropsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncKeyValuesTable syncKeyValues = $SyncKeyValuesTable(this);
   @override
@@ -1712,6 +4716,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     syncProbes,
     localUsers,
+    localVarieties,
+    localPlots,
+    localPlotParcels,
+    localPlotCrops,
     outbox,
     syncKeyValues,
   ];
@@ -2186,6 +5194,1271 @@ typedef $$LocalUsersTableProcessedTableManager =
       LocalUser,
       PrefetchHooks Function()
     >;
+typedef $$LocalVarietiesTableCreateCompanionBuilder = LocalVarietiesCompanion Function({
+  required String id,
+  required String name,
+  required String color,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalVarietiesTableUpdateCompanionBuilder = LocalVarietiesCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> color,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalVarietiesTableFilterComposer extends Composer<_$AppDatabase, $LocalVarietiesTable> {
+  $$LocalVarietiesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalVarietiesTableOrderingComposer extends Composer<_$AppDatabase, $LocalVarietiesTable> {
+  $$LocalVarietiesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalVarietiesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalVarietiesTable> {
+  $$LocalVarietiesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalVarietiesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalVarietiesTable,
+          LocalVariety,
+          $$LocalVarietiesTableFilterComposer,
+          $$LocalVarietiesTableOrderingComposer,
+          $$LocalVarietiesTableAnnotationComposer,
+          $$LocalVarietiesTableCreateCompanionBuilder,
+          $$LocalVarietiesTableUpdateCompanionBuilder,
+          (LocalVariety, BaseReferences<_$AppDatabase, $LocalVarietiesTable, LocalVariety>),
+          LocalVariety,
+          PrefetchHooks Function()
+        > {
+  $$LocalVarietiesTableTableManager(_$AppDatabase db, $LocalVarietiesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalVarietiesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalVarietiesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalVarietiesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> color = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalVarietiesCompanion(
+                id: id,
+                name: name,
+                color: color,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String color,
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalVarietiesCompanion.insert(
+                id: id,
+                name: name,
+                color: color,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalVarietiesTable, LocalVariety>(table),
+                  BaseReferences<_$AppDatabase, $LocalVarietiesTable, LocalVariety>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalVarietiesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalVarietiesTable,
+      LocalVariety,
+      $$LocalVarietiesTableFilterComposer,
+      $$LocalVarietiesTableOrderingComposer,
+      $$LocalVarietiesTableAnnotationComposer,
+      $$LocalVarietiesTableCreateCompanionBuilder,
+      $$LocalVarietiesTableUpdateCompanionBuilder,
+      (LocalVariety, BaseReferences<_$AppDatabase, $LocalVarietiesTable, LocalVariety>),
+      LocalVariety,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalPlotsTableCreateCompanionBuilder = LocalPlotsCompanion Function({
+  required String id,
+  required String name,
+  required String kind,
+  required String geometry,
+  required double areaM2Calc,
+  Value<double?> areaM2Official,
+  Value<String?> varietyId,
+  Value<String?> rootstock,
+  Value<int?> plantingYear,
+  Value<double?> rowSpacingM,
+  Value<double?> vineSpacingM,
+  Value<int?> rowCount,
+  Value<double?> rowAzimuthDeg,
+  Value<String?> trainingSystem,
+  Value<String?> cropEppoCode,
+  required String status,
+  required DateTime validFrom,
+  Value<DateTime?> validTo,
+  Value<String?> predecessorId,
+  required bool geometryNeedsReview,
+  Value<String?> notes,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalPlotsTableUpdateCompanionBuilder = LocalPlotsCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> kind,
+  Value<String> geometry,
+  Value<double> areaM2Calc,
+  Value<double?> areaM2Official,
+  Value<String?> varietyId,
+  Value<String?> rootstock,
+  Value<int?> plantingYear,
+  Value<double?> rowSpacingM,
+  Value<double?> vineSpacingM,
+  Value<int?> rowCount,
+  Value<double?> rowAzimuthDeg,
+  Value<String?> trainingSystem,
+  Value<String?> cropEppoCode,
+  Value<String> status,
+  Value<DateTime> validFrom,
+  Value<DateTime?> validTo,
+  Value<String?> predecessorId,
+  Value<bool> geometryNeedsReview,
+  Value<String?> notes,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalPlotsTableFilterComposer extends Composer<_$AppDatabase, $LocalPlotsTable> {
+  $$LocalPlotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get geometry =>
+      $composableBuilder(column: $table.geometry, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get areaM2Calc =>
+      $composableBuilder(column: $table.areaM2Calc, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get areaM2Official =>
+      $composableBuilder(column: $table.areaM2Official, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get varietyId =>
+      $composableBuilder(column: $table.varietyId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get rootstock =>
+      $composableBuilder(column: $table.rootstock, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get plantingYear =>
+      $composableBuilder(column: $table.plantingYear, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get rowSpacingM =>
+      $composableBuilder(column: $table.rowSpacingM, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get vineSpacingM =>
+      $composableBuilder(column: $table.vineSpacingM, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get rowCount =>
+      $composableBuilder(column: $table.rowCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get rowAzimuthDeg =>
+      $composableBuilder(column: $table.rowAzimuthDeg, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get trainingSystem =>
+      $composableBuilder(column: $table.trainingSystem, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cropEppoCode =>
+      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get validFrom =>
+      $composableBuilder(column: $table.validFrom, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get validTo =>
+      $composableBuilder(column: $table.validTo, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get predecessorId =>
+      $composableBuilder(column: $table.predecessorId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get geometryNeedsReview => $composableBuilder(
+    column: $table.geometryNeedsReview,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalPlotsTableOrderingComposer extends Composer<_$AppDatabase, $LocalPlotsTable> {
+  $$LocalPlotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get geometry =>
+      $composableBuilder(column: $table.geometry, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get areaM2Calc =>
+      $composableBuilder(column: $table.areaM2Calc, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get areaM2Official => $composableBuilder(
+    column: $table.areaM2Official,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get varietyId =>
+      $composableBuilder(column: $table.varietyId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rootstock =>
+      $composableBuilder(column: $table.rootstock, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get plantingYear =>
+      $composableBuilder(column: $table.plantingYear, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get rowSpacingM =>
+      $composableBuilder(column: $table.rowSpacingM, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get vineSpacingM =>
+      $composableBuilder(column: $table.vineSpacingM, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get rowCount =>
+      $composableBuilder(column: $table.rowCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get rowAzimuthDeg => $composableBuilder(
+    column: $table.rowAzimuthDeg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get trainingSystem => $composableBuilder(
+    column: $table.trainingSystem,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cropEppoCode =>
+      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get validFrom =>
+      $composableBuilder(column: $table.validFrom, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get validTo =>
+      $composableBuilder(column: $table.validTo, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get predecessorId => $composableBuilder(
+    column: $table.predecessorId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get geometryNeedsReview => $composableBuilder(
+    column: $table.geometryNeedsReview,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalPlotsTableAnnotationComposer extends Composer<_$AppDatabase, $LocalPlotsTable> {
+  $$LocalPlotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get geometry =>
+      $composableBuilder(column: $table.geometry, builder: (column) => column);
+
+  GeneratedColumn<double> get areaM2Calc =>
+      $composableBuilder(column: $table.areaM2Calc, builder: (column) => column);
+
+  GeneratedColumn<double> get areaM2Official =>
+      $composableBuilder(column: $table.areaM2Official, builder: (column) => column);
+
+  GeneratedColumn<String> get varietyId =>
+      $composableBuilder(column: $table.varietyId, builder: (column) => column);
+
+  GeneratedColumn<String> get rootstock =>
+      $composableBuilder(column: $table.rootstock, builder: (column) => column);
+
+  GeneratedColumn<int> get plantingYear =>
+      $composableBuilder(column: $table.plantingYear, builder: (column) => column);
+
+  GeneratedColumn<double> get rowSpacingM =>
+      $composableBuilder(column: $table.rowSpacingM, builder: (column) => column);
+
+  GeneratedColumn<double> get vineSpacingM =>
+      $composableBuilder(column: $table.vineSpacingM, builder: (column) => column);
+
+  GeneratedColumn<int> get rowCount =>
+      $composableBuilder(column: $table.rowCount, builder: (column) => column);
+
+  GeneratedColumn<double> get rowAzimuthDeg =>
+      $composableBuilder(column: $table.rowAzimuthDeg, builder: (column) => column);
+
+  GeneratedColumn<String> get trainingSystem =>
+      $composableBuilder(column: $table.trainingSystem, builder: (column) => column);
+
+  GeneratedColumn<String> get cropEppoCode =>
+      $composableBuilder(column: $table.cropEppoCode, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get validFrom =>
+      $composableBuilder(column: $table.validFrom, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get validTo =>
+      $composableBuilder(column: $table.validTo, builder: (column) => column);
+
+  GeneratedColumn<String> get predecessorId =>
+      $composableBuilder(column: $table.predecessorId, builder: (column) => column);
+
+  GeneratedColumn<bool> get geometryNeedsReview =>
+      $composableBuilder(column: $table.geometryNeedsReview, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalPlotsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalPlotsTable,
+          LocalPlot,
+          $$LocalPlotsTableFilterComposer,
+          $$LocalPlotsTableOrderingComposer,
+          $$LocalPlotsTableAnnotationComposer,
+          $$LocalPlotsTableCreateCompanionBuilder,
+          $$LocalPlotsTableUpdateCompanionBuilder,
+          (LocalPlot, BaseReferences<_$AppDatabase, $LocalPlotsTable, LocalPlot>),
+          LocalPlot,
+          PrefetchHooks Function()
+        > {
+  $$LocalPlotsTableTableManager(_$AppDatabase db, $LocalPlotsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LocalPlotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LocalPlotsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalPlotsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> geometry = const Value.absent(),
+                Value<double> areaM2Calc = const Value.absent(),
+                Value<double?> areaM2Official = const Value.absent(),
+                Value<String?> varietyId = const Value.absent(),
+                Value<String?> rootstock = const Value.absent(),
+                Value<int?> plantingYear = const Value.absent(),
+                Value<double?> rowSpacingM = const Value.absent(),
+                Value<double?> vineSpacingM = const Value.absent(),
+                Value<int?> rowCount = const Value.absent(),
+                Value<double?> rowAzimuthDeg = const Value.absent(),
+                Value<String?> trainingSystem = const Value.absent(),
+                Value<String?> cropEppoCode = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> validFrom = const Value.absent(),
+                Value<DateTime?> validTo = const Value.absent(),
+                Value<String?> predecessorId = const Value.absent(),
+                Value<bool> geometryNeedsReview = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPlotsCompanion(
+                id: id,
+                name: name,
+                kind: kind,
+                geometry: geometry,
+                areaM2Calc: areaM2Calc,
+                areaM2Official: areaM2Official,
+                varietyId: varietyId,
+                rootstock: rootstock,
+                plantingYear: plantingYear,
+                rowSpacingM: rowSpacingM,
+                vineSpacingM: vineSpacingM,
+                rowCount: rowCount,
+                rowAzimuthDeg: rowAzimuthDeg,
+                trainingSystem: trainingSystem,
+                cropEppoCode: cropEppoCode,
+                status: status,
+                validFrom: validFrom,
+                validTo: validTo,
+                predecessorId: predecessorId,
+                geometryNeedsReview: geometryNeedsReview,
+                notes: notes,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String kind,
+                required String geometry,
+                required double areaM2Calc,
+                Value<double?> areaM2Official = const Value.absent(),
+                Value<String?> varietyId = const Value.absent(),
+                Value<String?> rootstock = const Value.absent(),
+                Value<int?> plantingYear = const Value.absent(),
+                Value<double?> rowSpacingM = const Value.absent(),
+                Value<double?> vineSpacingM = const Value.absent(),
+                Value<int?> rowCount = const Value.absent(),
+                Value<double?> rowAzimuthDeg = const Value.absent(),
+                Value<String?> trainingSystem = const Value.absent(),
+                Value<String?> cropEppoCode = const Value.absent(),
+                required String status,
+                required DateTime validFrom,
+                Value<DateTime?> validTo = const Value.absent(),
+                Value<String?> predecessorId = const Value.absent(),
+                required bool geometryNeedsReview,
+                Value<String?> notes = const Value.absent(),
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPlotsCompanion.insert(
+                id: id,
+                name: name,
+                kind: kind,
+                geometry: geometry,
+                areaM2Calc: areaM2Calc,
+                areaM2Official: areaM2Official,
+                varietyId: varietyId,
+                rootstock: rootstock,
+                plantingYear: plantingYear,
+                rowSpacingM: rowSpacingM,
+                vineSpacingM: vineSpacingM,
+                rowCount: rowCount,
+                rowAzimuthDeg: rowAzimuthDeg,
+                trainingSystem: trainingSystem,
+                cropEppoCode: cropEppoCode,
+                status: status,
+                validFrom: validFrom,
+                validTo: validTo,
+                predecessorId: predecessorId,
+                geometryNeedsReview: geometryNeedsReview,
+                notes: notes,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalPlotsTable, LocalPlot>(table),
+                  BaseReferences<_$AppDatabase, $LocalPlotsTable, LocalPlot>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalPlotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalPlotsTable,
+      LocalPlot,
+      $$LocalPlotsTableFilterComposer,
+      $$LocalPlotsTableOrderingComposer,
+      $$LocalPlotsTableAnnotationComposer,
+      $$LocalPlotsTableCreateCompanionBuilder,
+      $$LocalPlotsTableUpdateCompanionBuilder,
+      (LocalPlot, BaseReferences<_$AppDatabase, $LocalPlotsTable, LocalPlot>),
+      LocalPlot,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalPlotParcelsTableCreateCompanionBuilder = LocalPlotParcelsCompanion Function({
+  required String id,
+  required String plotId,
+  Value<String?> cadastralParcelId,
+  required String districtNumber,
+  required String district,
+  required int flur,
+  required String parcelNumber,
+  Value<double?> parcelAreaM2,
+  required double shareM2,
+  Value<String?> siteName,
+  Value<String?> siteNumber,
+  Value<bool?> owned,
+  Value<bool?> cooperativeDelivery,
+  Value<String?> geometry,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalPlotParcelsTableUpdateCompanionBuilder = LocalPlotParcelsCompanion Function({
+  Value<String> id,
+  Value<String> plotId,
+  Value<String?> cadastralParcelId,
+  Value<String> districtNumber,
+  Value<String> district,
+  Value<int> flur,
+  Value<String> parcelNumber,
+  Value<double?> parcelAreaM2,
+  Value<double> shareM2,
+  Value<String?> siteName,
+  Value<String?> siteNumber,
+  Value<bool?> owned,
+  Value<bool?> cooperativeDelivery,
+  Value<String?> geometry,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalPlotParcelsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalPlotParcelsTable> {
+  $$LocalPlotParcelsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cadastralParcelId => $composableBuilder(
+    column: $table.cadastralParcelId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get districtNumber =>
+      $composableBuilder(column: $table.districtNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get district =>
+      $composableBuilder(column: $table.district, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get flur =>
+      $composableBuilder(column: $table.flur, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get parcelNumber =>
+      $composableBuilder(column: $table.parcelNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get parcelAreaM2 =>
+      $composableBuilder(column: $table.parcelAreaM2, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get shareM2 =>
+      $composableBuilder(column: $table.shareM2, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get siteName =>
+      $composableBuilder(column: $table.siteName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get siteNumber =>
+      $composableBuilder(column: $table.siteNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get owned =>
+      $composableBuilder(column: $table.owned, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get cooperativeDelivery => $composableBuilder(
+    column: $table.cooperativeDelivery,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get geometry =>
+      $composableBuilder(column: $table.geometry, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalPlotParcelsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalPlotParcelsTable> {
+  $$LocalPlotParcelsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get cadastralParcelId => $composableBuilder(
+    column: $table.cadastralParcelId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get districtNumber => $composableBuilder(
+    column: $table.districtNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get district =>
+      $composableBuilder(column: $table.district, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get flur =>
+      $composableBuilder(column: $table.flur, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get parcelNumber =>
+      $composableBuilder(column: $table.parcelNumber, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get parcelAreaM2 =>
+      $composableBuilder(column: $table.parcelAreaM2, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get shareM2 =>
+      $composableBuilder(column: $table.shareM2, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get siteName =>
+      $composableBuilder(column: $table.siteName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get siteNumber =>
+      $composableBuilder(column: $table.siteNumber, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get owned =>
+      $composableBuilder(column: $table.owned, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get cooperativeDelivery => $composableBuilder(
+    column: $table.cooperativeDelivery,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get geometry =>
+      $composableBuilder(column: $table.geometry, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalPlotParcelsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalPlotParcelsTable> {
+  $$LocalPlotParcelsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => column);
+
+  GeneratedColumn<String> get cadastralParcelId =>
+      $composableBuilder(column: $table.cadastralParcelId, builder: (column) => column);
+
+  GeneratedColumn<String> get districtNumber =>
+      $composableBuilder(column: $table.districtNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get district =>
+      $composableBuilder(column: $table.district, builder: (column) => column);
+
+  GeneratedColumn<int> get flur =>
+      $composableBuilder(column: $table.flur, builder: (column) => column);
+
+  GeneratedColumn<String> get parcelNumber =>
+      $composableBuilder(column: $table.parcelNumber, builder: (column) => column);
+
+  GeneratedColumn<double> get parcelAreaM2 =>
+      $composableBuilder(column: $table.parcelAreaM2, builder: (column) => column);
+
+  GeneratedColumn<double> get shareM2 =>
+      $composableBuilder(column: $table.shareM2, builder: (column) => column);
+
+  GeneratedColumn<String> get siteName =>
+      $composableBuilder(column: $table.siteName, builder: (column) => column);
+
+  GeneratedColumn<String> get siteNumber =>
+      $composableBuilder(column: $table.siteNumber, builder: (column) => column);
+
+  GeneratedColumn<bool> get owned =>
+      $composableBuilder(column: $table.owned, builder: (column) => column);
+
+  GeneratedColumn<bool> get cooperativeDelivery =>
+      $composableBuilder(column: $table.cooperativeDelivery, builder: (column) => column);
+
+  GeneratedColumn<String> get geometry =>
+      $composableBuilder(column: $table.geometry, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalPlotParcelsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalPlotParcelsTable,
+          LocalPlotParcel,
+          $$LocalPlotParcelsTableFilterComposer,
+          $$LocalPlotParcelsTableOrderingComposer,
+          $$LocalPlotParcelsTableAnnotationComposer,
+          $$LocalPlotParcelsTableCreateCompanionBuilder,
+          $$LocalPlotParcelsTableUpdateCompanionBuilder,
+          (LocalPlotParcel, BaseReferences<_$AppDatabase, $LocalPlotParcelsTable, LocalPlotParcel>),
+          LocalPlotParcel,
+          PrefetchHooks Function()
+        > {
+  $$LocalPlotParcelsTableTableManager(_$AppDatabase db, $LocalPlotParcelsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalPlotParcelsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalPlotParcelsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalPlotParcelsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> plotId = const Value.absent(),
+                Value<String?> cadastralParcelId = const Value.absent(),
+                Value<String> districtNumber = const Value.absent(),
+                Value<String> district = const Value.absent(),
+                Value<int> flur = const Value.absent(),
+                Value<String> parcelNumber = const Value.absent(),
+                Value<double?> parcelAreaM2 = const Value.absent(),
+                Value<double> shareM2 = const Value.absent(),
+                Value<String?> siteName = const Value.absent(),
+                Value<String?> siteNumber = const Value.absent(),
+                Value<bool?> owned = const Value.absent(),
+                Value<bool?> cooperativeDelivery = const Value.absent(),
+                Value<String?> geometry = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPlotParcelsCompanion(
+                id: id,
+                plotId: plotId,
+                cadastralParcelId: cadastralParcelId,
+                districtNumber: districtNumber,
+                district: district,
+                flur: flur,
+                parcelNumber: parcelNumber,
+                parcelAreaM2: parcelAreaM2,
+                shareM2: shareM2,
+                siteName: siteName,
+                siteNumber: siteNumber,
+                owned: owned,
+                cooperativeDelivery: cooperativeDelivery,
+                geometry: geometry,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String plotId,
+                Value<String?> cadastralParcelId = const Value.absent(),
+                required String districtNumber,
+                required String district,
+                required int flur,
+                required String parcelNumber,
+                Value<double?> parcelAreaM2 = const Value.absent(),
+                required double shareM2,
+                Value<String?> siteName = const Value.absent(),
+                Value<String?> siteNumber = const Value.absent(),
+                Value<bool?> owned = const Value.absent(),
+                Value<bool?> cooperativeDelivery = const Value.absent(),
+                Value<String?> geometry = const Value.absent(),
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPlotParcelsCompanion.insert(
+                id: id,
+                plotId: plotId,
+                cadastralParcelId: cadastralParcelId,
+                districtNumber: districtNumber,
+                district: district,
+                flur: flur,
+                parcelNumber: parcelNumber,
+                parcelAreaM2: parcelAreaM2,
+                shareM2: shareM2,
+                siteName: siteName,
+                siteNumber: siteNumber,
+                owned: owned,
+                cooperativeDelivery: cooperativeDelivery,
+                geometry: geometry,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalPlotParcelsTable, LocalPlotParcel>(table),
+                  BaseReferences<_$AppDatabase, $LocalPlotParcelsTable, LocalPlotParcel>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalPlotParcelsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalPlotParcelsTable,
+      LocalPlotParcel,
+      $$LocalPlotParcelsTableFilterComposer,
+      $$LocalPlotParcelsTableOrderingComposer,
+      $$LocalPlotParcelsTableAnnotationComposer,
+      $$LocalPlotParcelsTableCreateCompanionBuilder,
+      $$LocalPlotParcelsTableUpdateCompanionBuilder,
+      (LocalPlotParcel, BaseReferences<_$AppDatabase, $LocalPlotParcelsTable, LocalPlotParcel>),
+      LocalPlotParcel,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalPlotCropsTableCreateCompanionBuilder = LocalPlotCropsCompanion Function({
+  required String id,
+  required String plotId,
+  required int season,
+  required String cropEppoCode,
+  required String cropName,
+  Value<String?> notes,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalPlotCropsTableUpdateCompanionBuilder = LocalPlotCropsCompanion Function({
+  Value<String> id,
+  Value<String> plotId,
+  Value<int> season,
+  Value<String> cropEppoCode,
+  Value<String> cropName,
+  Value<String?> notes,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalPlotCropsTableFilterComposer extends Composer<_$AppDatabase, $LocalPlotCropsTable> {
+  $$LocalPlotCropsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cropEppoCode =>
+      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cropName =>
+      $composableBuilder(column: $table.cropName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalPlotCropsTableOrderingComposer extends Composer<_$AppDatabase, $LocalPlotCropsTable> {
+  $$LocalPlotCropsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get cropEppoCode =>
+      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get cropName =>
+      $composableBuilder(column: $table.cropName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalPlotCropsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalPlotCropsTable> {
+  $$LocalPlotCropsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => column);
+
+  GeneratedColumn<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => column);
+
+  GeneratedColumn<String> get cropEppoCode =>
+      $composableBuilder(column: $table.cropEppoCode, builder: (column) => column);
+
+  GeneratedColumn<String> get cropName =>
+      $composableBuilder(column: $table.cropName, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalPlotCropsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalPlotCropsTable,
+          LocalPlotCrop,
+          $$LocalPlotCropsTableFilterComposer,
+          $$LocalPlotCropsTableOrderingComposer,
+          $$LocalPlotCropsTableAnnotationComposer,
+          $$LocalPlotCropsTableCreateCompanionBuilder,
+          $$LocalPlotCropsTableUpdateCompanionBuilder,
+          (LocalPlotCrop, BaseReferences<_$AppDatabase, $LocalPlotCropsTable, LocalPlotCrop>),
+          LocalPlotCrop,
+          PrefetchHooks Function()
+        > {
+  $$LocalPlotCropsTableTableManager(_$AppDatabase db, $LocalPlotCropsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalPlotCropsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalPlotCropsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalPlotCropsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> plotId = const Value.absent(),
+                Value<int> season = const Value.absent(),
+                Value<String> cropEppoCode = const Value.absent(),
+                Value<String> cropName = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPlotCropsCompanion(
+                id: id,
+                plotId: plotId,
+                season: season,
+                cropEppoCode: cropEppoCode,
+                cropName: cropName,
+                notes: notes,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String plotId,
+                required int season,
+                required String cropEppoCode,
+                required String cropName,
+                Value<String?> notes = const Value.absent(),
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPlotCropsCompanion.insert(
+                id: id,
+                plotId: plotId,
+                season: season,
+                cropEppoCode: cropEppoCode,
+                cropName: cropName,
+                notes: notes,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalPlotCropsTable, LocalPlotCrop>(table),
+                  BaseReferences<_$AppDatabase, $LocalPlotCropsTable, LocalPlotCrop>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalPlotCropsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalPlotCropsTable,
+      LocalPlotCrop,
+      $$LocalPlotCropsTableFilterComposer,
+      $$LocalPlotCropsTableOrderingComposer,
+      $$LocalPlotCropsTableAnnotationComposer,
+      $$LocalPlotCropsTableCreateCompanionBuilder,
+      $$LocalPlotCropsTableUpdateCompanionBuilder,
+      (LocalPlotCrop, BaseReferences<_$AppDatabase, $LocalPlotCropsTable, LocalPlotCrop>),
+      LocalPlotCrop,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String targetTable,
@@ -2525,6 +6798,14 @@ class $AppDatabaseManager {
       $$SyncProbesTableTableManager(_db, _db.syncProbes);
   $$LocalUsersTableTableManager get localUsers =>
       $$LocalUsersTableTableManager(_db, _db.localUsers);
+  $$LocalVarietiesTableTableManager get localVarieties =>
+      $$LocalVarietiesTableTableManager(_db, _db.localVarieties);
+  $$LocalPlotsTableTableManager get localPlots =>
+      $$LocalPlotsTableTableManager(_db, _db.localPlots);
+  $$LocalPlotParcelsTableTableManager get localPlotParcels =>
+      $$LocalPlotParcelsTableTableManager(_db, _db.localPlotParcels);
+  $$LocalPlotCropsTableTableManager get localPlotCrops =>
+      $$LocalPlotCropsTableTableManager(_db, _db.localPlotCrops);
   $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncKeyValuesTableTableManager get syncKeyValues =>
       $$SyncKeyValuesTableTableManager(_db, _db.syncKeyValues);

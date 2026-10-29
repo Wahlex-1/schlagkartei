@@ -15,6 +15,10 @@ import 'ui/admin/users_screen.dart';
 import 'ui/enroll_screen.dart';
 import 'ui/home_screen.dart';
 import 'ui/login_screen.dart';
+import 'ui/plots/outline_editor_screen.dart';
+import 'ui/plots/plot_detail_screen.dart';
+import 'ui/plots/plot_edit_screens.dart';
+import 'ui/plots/plots_screen.dart';
 import 'ui/splash_screen.dart';
 
 /// An enrollment link opened from outside the app (camera app, deep link).
@@ -28,6 +32,13 @@ class PendingEnrollLink extends Notifier<EnrollLink?> {
 
   void set(EnrollLink? link) => state = link;
 }
+
+/// Master data is maintained by `admin` only (CLAUDE.md rule 4).
+bool _adminOnly(String path) =>
+    path.startsWith('/admin') ||
+    path == '/plots/new' ||
+    path.endsWith('/parcels') ||
+    path.endsWith('/outline');
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -44,7 +55,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       return switch (auth) {
         AuthLoading() => path == '/splash' ? null : '/splash',
         SignedOut() => path == signInPath ? null : signInPath,
-        SignedIn(:final session) when path.startsWith('/admin') && !session.isAdmin => '/',
+        SignedIn(:final session) when _adminOnly(path) && !session.isAdmin => '/',
         SignedIn() when path == '/splash' || path == signInPath => '/',
         SignedIn() => null,
       };
@@ -53,7 +64,23 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/enroll', builder: (_, _) => const EnrollScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/', builder: (_, _) => const PlotsScreen()),
+      GoRoute(path: '/probes', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/plots/new', builder: (_, _) => const PlotCreateScreen()),
+      GoRoute(
+        path: '/plots/:id',
+        builder: (_, state) => PlotDetailScreen(plotId: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'parcels',
+            builder: (_, state) => PlotParcelsScreen(plotId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'outline',
+            builder: (_, state) => OutlineEditorScreen(plotId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
       GoRoute(
         path: '/admin',
         builder: (_, _) => const UsersScreen(),

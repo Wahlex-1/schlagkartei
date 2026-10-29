@@ -225,4 +225,247 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get adminNeverSeen => 'Noch nicht aktiv';
+
+  @override
+  String get mapStyleMap => 'Karte';
+
+  @override
+  String get mapStyleAerial => 'Luftbild';
+
+  @override
+  String get menuProbes => 'Testeinträge';
+
+  @override
+  String get plotsTitle => 'Schläge';
+
+  @override
+  String get plotsEmpty => 'Noch keine Schläge.';
+
+  @override
+  String plotsSummary(int count, String area) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schläge',
+      one: '1 Schlag',
+    );
+    return '$_temp0 · $area';
+  }
+
+  @override
+  String get plotsFilterAll => 'Alle';
+
+  @override
+  String get plotKindVineyard => 'Weinbau';
+
+  @override
+  String get plotKindArable => 'Ackerbau';
+
+  @override
+  String get plotsViewMap => 'Karte';
+
+  @override
+  String get plotsViewList => 'Liste';
+
+  @override
+  String get plotsShowParcels => 'Flurstücke anzeigen';
+
+  @override
+  String get plotsSearch => 'Schlag suchen';
+
+  @override
+  String get plotAdd => 'Schlag anlegen';
+
+  @override
+  String get plotNeedsReview => 'Umriss prüfen';
+
+  @override
+  String get plotNeedsReviewHint =>
+      'Nur ein Teil eines Flurstücks gehört zu diesem Schlag. Bitte den Umriss auf der Karte nachzeichnen.';
+
+  @override
+  String get plotStatusCleared => 'gerodet';
+
+  @override
+  String get plotName => 'Name';
+
+  @override
+  String get plotKind => 'Nutzung';
+
+  @override
+  String get plotVariety => 'Rebsorte';
+
+  @override
+  String get plotVarietyNone => 'keine';
+
+  @override
+  String get plotRootstock => 'Unterlage';
+
+  @override
+  String get plotPlantingYear => 'Pflanzjahr';
+
+  @override
+  String get plotRowCount => 'Zeilen';
+
+  @override
+  String get plotRowSpacing => 'Zeilenbreite (m)';
+
+  @override
+  String get plotVineSpacing => 'Stockabstand (m)';
+
+  @override
+  String get plotRowAzimuth => 'Zeilenrichtung (°)';
+
+  @override
+  String get plotTrainingSystem => 'Erziehung';
+
+  @override
+  String get plotCrop => 'Kultur';
+
+  @override
+  String plotCropIn(int season) {
+    return 'Kultur $season';
+  }
+
+  @override
+  String get plotCropNone => 'nicht eingetragen';
+
+  @override
+  String get plotNotes => 'Notizen';
+
+  @override
+  String get plotStatus => 'Status';
+
+  @override
+  String get plotAreaCalc => 'Fläche (gemessen)';
+
+  @override
+  String get plotAreaOfficial => 'Fläche (Kataster)';
+
+  @override
+  String get plotValidFrom => 'Gültig seit';
+
+  @override
+  String get plotParcels => 'Flurstücke';
+
+  @override
+  String get plotNoParcels => 'Keine Flurstücke zugeordnet.';
+
+  @override
+  String get plotCrops => 'Kulturen je Jahr';
+
+  @override
+  String get plotAddCrop => 'Kultur eintragen';
+
+  @override
+  String get plotCropSeason => 'Erntejahr';
+
+  @override
+  String get plotCropEppo => 'EPPO-Code';
+
+  @override
+  String get plotCropName => 'Kultur';
+
+  @override
+  String get plotEdit => 'Angaben bearbeiten';
+
+  @override
+  String get plotEditParcels => 'Flurstücke bearbeiten';
+
+  @override
+  String get plotEditOutline => 'Umriss bearbeiten';
+
+  @override
+  String get plotNewPeriod => 'Neuer Zeitraum';
+
+  @override
+  String get plotNewPeriodHint =>
+      'Für Rodung, Neupflanzung oder eine geänderte Fläche. Der bisherige Stand bleibt für alte Buchungen erhalten.';
+
+  @override
+  String get plotNewPeriodFrom => 'Neuer Zeitraum ab';
+
+  @override
+  String get parcelDistrict => 'Gemarkung';
+
+  @override
+  String get parcelDistrictSearch => 'Gemarkung suchen';
+
+  @override
+  String get parcelNumber => 'Flurstück';
+
+  @override
+  String get parcelNumbers => 'Flurstücksnummern';
+
+  @override
+  String get parcelNumbersHint => 'z. B. 447, 448, 1230/2';
+
+  @override
+  String get parcelLookup => 'Flurstücke suchen';
+
+  @override
+  String parcelNotFound(String numbers) {
+    return 'Nicht im Kataster gefunden: $numbers';
+  }
+
+  @override
+  String get parcelShare => 'Anteil (m²)';
+
+  @override
+  String get parcelArea => 'Flurstück (m²)';
+
+  @override
+  String get parcelSite => 'Lage';
+
+  @override
+  String get parcelOwned => 'Eigentum';
+
+  @override
+  String get parcelLeased => 'Pacht';
+
+  @override
+  String get parcelCooperative => 'ZGM';
+
+  @override
+  String get parcelPartial => 'Teilfläche';
+
+  @override
+  String get parcelRemove => 'Entfernen';
+
+  @override
+  String get outlineTitle => 'Umriss bearbeiten';
+
+  @override
+  String get outlineHelpEdit =>
+      'Punkte verschieben. Antippen eines Zwischenpunkts fügt einen Punkt ein, langes Drücken löscht ihn.';
+
+  @override
+  String get outlineHelpDraw => 'Punkte des neuen Umrisses nacheinander auf die Karte tippen.';
+
+  @override
+  String get outlineDraw => 'Neu zeichnen';
+
+  @override
+  String get outlineUndo => 'Letzten Punkt entfernen';
+
+  @override
+  String get outlineReset => 'Auf Flurstücke zurücksetzen';
+
+  @override
+  String get outlineTooFewPoints => 'Ein Umriss braucht mindestens drei Punkte.';
+
+  @override
+  String get saved => 'Gespeichert.';
+
+  @override
+  String get add => 'Hinzufügen';
+
+  @override
+  String get versionConflict => 'Jemand hat den Schlag inzwischen geändert. Bitte neu laden.';
+
+  @override
+  String get yes => 'ja';
+
+  @override
+  String get no => 'nein';
 }

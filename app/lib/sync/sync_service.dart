@@ -158,6 +158,91 @@ class SyncService {
                 syncState: RowSyncState.synced,
               ),
             );
+      case 'varieties':
+        await db
+            .into(db.localVarieties)
+            .insertOnConflictUpdate(
+              LocalVarietiesCompanion.insert(
+                id: change.id,
+                name: d['name'] as String,
+                color: d['color'] as String,
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
+      case 'plots':
+        await db
+            .into(db.localPlots)
+            .insertOnConflictUpdate(
+              LocalPlotsCompanion.insert(
+                id: change.id,
+                name: d['name'] as String,
+                kind: d['kind'] as String,
+                geometry: jsonEncode(d['geometry']),
+                areaM2Calc: (d['area_m2_calc'] as num).toDouble(),
+                areaM2Official: Value(_double(d['area_m2_official'])),
+                varietyId: Value(d['variety_id'] as String?),
+                rootstock: Value(d['rootstock'] as String?),
+                plantingYear: Value(d['planting_year'] as int?),
+                rowSpacingM: Value(_double(d['row_spacing_m'])),
+                vineSpacingM: Value(_double(d['vine_spacing_m'])),
+                rowCount: Value(d['row_count'] as int?),
+                rowAzimuthDeg: Value(_double(d['row_azimuth_deg'])),
+                trainingSystem: Value(d['training_system'] as String?),
+                cropEppoCode: Value(d['crop_eppo_code'] as String?),
+                status: d['status'] as String,
+                validFrom: _date(d['valid_from'])!,
+                validTo: Value(_date(d['valid_to'])),
+                predecessorId: Value(d['predecessor_id'] as String?),
+                geometryNeedsReview: d['geometry_needs_review'] as bool,
+                notes: Value(d['notes'] as String?),
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
+      case 'plot_parcels':
+        final geometry = d['geometry'];
+        await db
+            .into(db.localPlotParcels)
+            .insertOnConflictUpdate(
+              LocalPlotParcelsCompanion.insert(
+                id: change.id,
+                plotId: d['plot_id'] as String,
+                cadastralParcelId: Value(d['cadastral_parcel_id'] as String?),
+                districtNumber: d['district_number'] as String,
+                district: d['district'] as String,
+                flur: d['flur'] as int,
+                parcelNumber: d['parcel_number'] as String,
+                parcelAreaM2: Value(_double(d['parcel_area_m2'])),
+                shareM2: (d['share_m2'] as num).toDouble(),
+                siteName: Value(d['site_name'] as String?),
+                siteNumber: Value(d['site_number'] as String?),
+                owned: Value(d['owned'] as bool?),
+                cooperativeDelivery: Value(d['cooperative_delivery'] as bool?),
+                geometry: Value(geometry == null ? null : jsonEncode(geometry)),
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
+      case 'plot_crops':
+        await db
+            .into(db.localPlotCrops)
+            .insertOnConflictUpdate(
+              LocalPlotCropsCompanion.insert(
+                id: change.id,
+                plotId: d['plot_id'] as String,
+                season: d['season'] as int,
+                cropEppoCode: d['crop_eppo_code'] as String,
+                cropName: d['crop_name'] as String,
+                notes: Value(d['notes'] as String?),
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
       default:
         // Table from a newer server. The cursor still advances, so an app update
         // that adds a table must reset the cursor in its Drift migration.
@@ -166,4 +251,13 @@ class SyncService {
   }
 
   Future<void> dispose() => _reports.close();
+}
+
+double? _double(Object? value) => (value as num?)?.toDouble();
+
+/// Calendar dates ("2026-03-01") are kept as UTC midnight, so they never shift a day.
+DateTime? _date(Object? value) {
+  if (value == null) return null;
+  final d = DateTime.parse(value as String);
+  return DateTime.utc(d.year, d.month, d.day);
 }

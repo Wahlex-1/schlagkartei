@@ -2,9 +2,11 @@ import 'package:flutter/foundation.dart';
 
 import '../api/admin_api.dart';
 import '../api/api_client.dart';
+import '../api/plot_admin_api.dart';
 import '../data/database.dart';
 import '../data/database_files.dart';
 import '../data/probe_repository.dart';
+import '../plots/plot_repository.dart';
 import '../sync/sync_api.dart';
 import '../sync/sync_scheduler.dart';
 import '../sync/sync_service.dart';
@@ -19,6 +21,8 @@ class AppServices {
     required this.api,
     required this.admin,
     required this.probes,
+    required this.plotAdmin,
+    required this.plots,
     this.db,
     this.sync,
     this.scheduler,
@@ -28,6 +32,8 @@ class AppServices {
   final ApiClient api;
   final AdminApi admin;
   final ProbeRepository probes;
+  final PlotAdminApi plotAdmin;
+  final PlotRepository plots;
 
   /// Only on mobile; the web client has no local database (ADR-013).
   final AppDatabase? db;
@@ -49,6 +55,7 @@ class AppServices {
     );
     if (accessToken != null && expiresIn != null) api.setAccessToken(accessToken, expiresIn);
     final admin = AdminApi(api);
+    final plotAdmin = PlotAdminApi(api);
 
     if (kIsWeb) {
       return AppServices._(
@@ -56,6 +63,8 @@ class AppServices {
         api: api,
         admin: admin,
         probes: RemoteProbeRepository(api: api, userId: session.user.id),
+        plotAdmin: plotAdmin,
+        plots: RemotePlotRepository(plotAdmin, enabled: session.isAdmin),
       );
     }
 
@@ -74,6 +83,8 @@ class AppServices {
       api: api,
       admin: admin,
       probes: probes,
+      plotAdmin: plotAdmin,
+      plots: LocalPlotRepository(db),
       db: db,
       sync: sync,
       scheduler: scheduler,
@@ -82,6 +93,7 @@ class AppServices {
 
   Future<void> dispose() async {
     scheduler?.dispose();
+    plots.dispose();
     await sync?.dispose();
     await db?.close();
     api.close();

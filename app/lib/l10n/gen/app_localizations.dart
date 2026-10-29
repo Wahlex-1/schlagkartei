@@ -458,6 +458,462 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Noch nicht aktiv'**
   String get adminNeverSeen;
+
+  /// No description provided for @mapStyleMap.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte'**
+  String get mapStyleMap;
+
+  /// No description provided for @mapStyleAerial.
+  ///
+  /// In de, this message translates to:
+  /// **'Luftbild'**
+  String get mapStyleAerial;
+
+  /// No description provided for @menuProbes.
+  ///
+  /// In de, this message translates to:
+  /// **'Testeinträge'**
+  String get menuProbes;
+
+  /// No description provided for @plotsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge'**
+  String get plotsTitle;
+
+  /// No description provided for @plotsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Schläge.'**
+  String get plotsEmpty;
+
+  /// No description provided for @plotsSummary.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Schlag} other{{count} Schläge}} · {area}'**
+  String plotsSummary(int count, String area);
+
+  /// No description provided for @plotsFilterAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get plotsFilterAll;
+
+  /// No description provided for @plotKindVineyard.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinbau'**
+  String get plotKindVineyard;
+
+  /// No description provided for @plotKindArable.
+  ///
+  /// In de, this message translates to:
+  /// **'Ackerbau'**
+  String get plotKindArable;
+
+  /// No description provided for @plotsViewMap.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte'**
+  String get plotsViewMap;
+
+  /// No description provided for @plotsViewList.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste'**
+  String get plotsViewList;
+
+  /// No description provided for @plotsShowParcels.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücke anzeigen'**
+  String get plotsShowParcels;
+
+  /// No description provided for @plotsSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlag suchen'**
+  String get plotsSearch;
+
+  /// No description provided for @plotAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlag anlegen'**
+  String get plotAdd;
+
+  /// No description provided for @plotNeedsReview.
+  ///
+  /// In de, this message translates to:
+  /// **'Umriss prüfen'**
+  String get plotNeedsReview;
+
+  /// No description provided for @plotNeedsReviewHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur ein Teil eines Flurstücks gehört zu diesem Schlag. Bitte den Umriss auf der Karte nachzeichnen.'**
+  String get plotNeedsReviewHint;
+
+  /// No description provided for @plotStatusCleared.
+  ///
+  /// In de, this message translates to:
+  /// **'gerodet'**
+  String get plotStatusCleared;
+
+  /// No description provided for @plotName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get plotName;
+
+  /// No description provided for @plotKind.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzung'**
+  String get plotKind;
+
+  /// No description provided for @plotVariety.
+  ///
+  /// In de, this message translates to:
+  /// **'Rebsorte'**
+  String get plotVariety;
+
+  /// No description provided for @plotVarietyNone.
+  ///
+  /// In de, this message translates to:
+  /// **'keine'**
+  String get plotVarietyNone;
+
+  /// No description provided for @plotRootstock.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterlage'**
+  String get plotRootstock;
+
+  /// No description provided for @plotPlantingYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzjahr'**
+  String get plotPlantingYear;
+
+  /// No description provided for @plotRowCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilen'**
+  String get plotRowCount;
+
+  /// No description provided for @plotRowSpacing.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilenbreite (m)'**
+  String get plotRowSpacing;
+
+  /// No description provided for @plotVineSpacing.
+  ///
+  /// In de, this message translates to:
+  /// **'Stockabstand (m)'**
+  String get plotVineSpacing;
+
+  /// No description provided for @plotRowAzimuth.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilenrichtung (°)'**
+  String get plotRowAzimuth;
+
+  /// No description provided for @plotTrainingSystem.
+  ///
+  /// In de, this message translates to:
+  /// **'Erziehung'**
+  String get plotTrainingSystem;
+
+  /// No description provided for @plotCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Kultur'**
+  String get plotCrop;
+
+  /// No description provided for @plotCropIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Kultur {season}'**
+  String plotCropIn(int season);
+
+  /// No description provided for @plotCropNone.
+  ///
+  /// In de, this message translates to:
+  /// **'nicht eingetragen'**
+  String get plotCropNone;
+
+  /// No description provided for @plotNotes.
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen'**
+  String get plotNotes;
+
+  /// No description provided for @plotStatus.
+  ///
+  /// In de, this message translates to:
+  /// **'Status'**
+  String get plotStatus;
+
+  /// No description provided for @plotAreaCalc.
+  ///
+  /// In de, this message translates to:
+  /// **'Fläche (gemessen)'**
+  String get plotAreaCalc;
+
+  /// No description provided for @plotAreaOfficial.
+  ///
+  /// In de, this message translates to:
+  /// **'Fläche (Kataster)'**
+  String get plotAreaOfficial;
+
+  /// No description provided for @plotValidFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Gültig seit'**
+  String get plotValidFrom;
+
+  /// No description provided for @plotParcels.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücke'**
+  String get plotParcels;
+
+  /// No description provided for @plotNoParcels.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Flurstücke zugeordnet.'**
+  String get plotNoParcels;
+
+  /// No description provided for @plotCrops.
+  ///
+  /// In de, this message translates to:
+  /// **'Kulturen je Jahr'**
+  String get plotCrops;
+
+  /// No description provided for @plotAddCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Kultur eintragen'**
+  String get plotAddCrop;
+
+  /// No description provided for @plotCropSeason.
+  ///
+  /// In de, this message translates to:
+  /// **'Erntejahr'**
+  String get plotCropSeason;
+
+  /// No description provided for @plotCropEppo.
+  ///
+  /// In de, this message translates to:
+  /// **'EPPO-Code'**
+  String get plotCropEppo;
+
+  /// No description provided for @plotCropName.
+  ///
+  /// In de, this message translates to:
+  /// **'Kultur'**
+  String get plotCropName;
+
+  /// No description provided for @plotEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Angaben bearbeiten'**
+  String get plotEdit;
+
+  /// No description provided for @plotEditParcels.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücke bearbeiten'**
+  String get plotEditParcels;
+
+  /// No description provided for @plotEditOutline.
+  ///
+  /// In de, this message translates to:
+  /// **'Umriss bearbeiten'**
+  String get plotEditOutline;
+
+  /// No description provided for @plotNewPeriod.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Zeitraum'**
+  String get plotNewPeriod;
+
+  /// No description provided for @plotNewPeriodHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Rodung, Neupflanzung oder eine geänderte Fläche. Der bisherige Stand bleibt für alte Buchungen erhalten.'**
+  String get plotNewPeriodHint;
+
+  /// No description provided for @plotNewPeriodFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Zeitraum ab'**
+  String get plotNewPeriodFrom;
+
+  /// No description provided for @parcelDistrict.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemarkung'**
+  String get parcelDistrict;
+
+  /// No description provided for @parcelDistrictSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemarkung suchen'**
+  String get parcelDistrictSearch;
+
+  /// No description provided for @parcelNumber.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstück'**
+  String get parcelNumber;
+
+  /// No description provided for @parcelNumbers.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücksnummern'**
+  String get parcelNumbers;
+
+  /// No description provided for @parcelNumbersHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. 447, 448, 1230/2'**
+  String get parcelNumbersHint;
+
+  /// No description provided for @parcelLookup.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücke suchen'**
+  String get parcelLookup;
+
+  /// No description provided for @parcelNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht im Kataster gefunden: {numbers}'**
+  String parcelNotFound(String numbers);
+
+  /// No description provided for @parcelShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil (m²)'**
+  String get parcelShare;
+
+  /// No description provided for @parcelArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstück (m²)'**
+  String get parcelArea;
+
+  /// No description provided for @parcelSite.
+  ///
+  /// In de, this message translates to:
+  /// **'Lage'**
+  String get parcelSite;
+
+  /// No description provided for @parcelOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigentum'**
+  String get parcelOwned;
+
+  /// No description provided for @parcelLeased.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht'**
+  String get parcelLeased;
+
+  /// No description provided for @parcelCooperative.
+  ///
+  /// In de, this message translates to:
+  /// **'ZGM'**
+  String get parcelCooperative;
+
+  /// No description provided for @parcelPartial.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilfläche'**
+  String get parcelPartial;
+
+  /// No description provided for @parcelRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get parcelRemove;
+
+  /// No description provided for @outlineTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Umriss bearbeiten'**
+  String get outlineTitle;
+
+  /// No description provided for @outlineHelpEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Punkte verschieben. Antippen eines Zwischenpunkts fügt einen Punkt ein, langes Drücken löscht ihn.'**
+  String get outlineHelpEdit;
+
+  /// No description provided for @outlineHelpDraw.
+  ///
+  /// In de, this message translates to:
+  /// **'Punkte des neuen Umrisses nacheinander auf die Karte tippen.'**
+  String get outlineHelpDraw;
+
+  /// No description provided for @outlineDraw.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu zeichnen'**
+  String get outlineDraw;
+
+  /// No description provided for @outlineUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Letzten Punkt entfernen'**
+  String get outlineUndo;
+
+  /// No description provided for @outlineReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf Flurstücke zurücksetzen'**
+  String get outlineReset;
+
+  /// No description provided for @outlineTooFewPoints.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Umriss braucht mindestens drei Punkte.'**
+  String get outlineTooFewPoints;
+
+  /// No description provided for @saved.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert.'**
+  String get saved;
+
+  /// No description provided for @add.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzufügen'**
+  String get add;
+
+  /// No description provided for @versionConflict.
+  ///
+  /// In de, this message translates to:
+  /// **'Jemand hat den Schlag inzwischen geändert. Bitte neu laden.'**
+  String get versionConflict;
+
+  /// No description provided for @yes.
+  ///
+  /// In de, this message translates to:
+  /// **'ja'**
+  String get yes;
+
+  /// No description provided for @no.
+  ///
+  /// In de, this message translates to:
+  /// **'nein'**
+  String get no;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
