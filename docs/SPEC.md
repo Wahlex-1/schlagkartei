@@ -96,15 +96,17 @@ Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (big
 
 | Tabelle | Wichtige Felder |
 |---|---|
-| `plots` | `name`, `geometry` (MultiPolygon, 4326), `area_m2_calc`, `area_m2_official`, `variety_id`, `rootstock`, `planting_year`, `row_spacing_m`, `vine_spacing_m`, `row_count`, `row_azimuth_deg`, `training_system`, `crop_eppo_code` (Standard `VITVI`), `status` (`active`/`cleared`), `valid_from`, `valid_to`, `notes` |
-| `plot_parcels` | `plot_id`, `district` (Gemarkung), `flur`, `parcel_number`, `share_m2` |
+| `plots` | `name`, `kind` (`vineyard`/`arable`), `geometry` (MultiPolygon, 4326), `area_m2_calc`, `area_m2_official`, `variety_id`, `rootstock`, `planting_year`, `row_spacing_m`, `vine_spacing_m`, `row_count`, `row_azimuth_deg`, `training_system`, `crop_eppo_code` (Standard `VITVI`), `status` (`active`/`cleared`), `valid_from`, `valid_to`, `predecessor_id`, `geometry_needs_review`, `notes` |
+| `plot_parcels` | `plot_id`, `cadastral_parcel_id` (Flurstückskennzeichen), `district_number`, `district` (Gemarkung), `flur`, `parcel_number`, `parcel_area_m2`, `share_m2`, `site_name`/`site_number` (Lage), `owned` (Eigentum/Pacht), `cooperative_delivery` (ZGM), `geometry` (Teil des Schlags im Flurstück) |
+| `plot_crops` | `plot_id`, `season` (Erntejahr), `crop_eppo_code`, `crop_name` (nur Ackerbau, ADR-021) |
+| `districts`, `cadastral_parcels` | Gemarkungen und Flurstücke aus dem Kataster, nur auf dem Server (ADR-020) |
 | `varieties` | `name`, `color` |
 | `work_types` | `key`, `name_l10n` (JSON je Sprache), `category` (`manual`/`machine`/`spray`/`harvest`/`other`), `counts_area` |
 | `machines` | `name`, `kind` (`tractor`/`implement`/`sprayer`/`harvester`/`vehicle`/`other`), `hour_meter_start`, `notes` |
 | `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `active_substances` (JSON), `restrictions` (JSON, Auflagen), `waiting_period_days`, `authorized_until`, `source` (`bvl`/`manual`), `bvl_synced_at` |
 | `cost_rates` | `subject_type` (`role`/`user`/`machine`), `subject_id`, `rate_per_hour`, `valid_from` |
 
-Schläge werden nie gelöscht. Geänderte Geometrien oder Bewirtschaftungsdaten (z. B. nach Neuanlage) bilden einen neuen Gültigkeitszeitraum (`valid_from`/`valid_to`), damit alte Arbeitsgänge auswertbar bleiben.
+Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geänderte Fläche bilden einen neuen Gültigkeitszeitraum (`valid_from`/`valid_to`, Nachfolger über `predecessor_id`), damit alte Arbeitsgänge auswertbar bleiben. Korrekturen des Umrisses oder der Flurstücksliste ändern den laufenden Zeitraum (ADR-021).
 
 ### Arbeitserfassung
 
@@ -249,9 +251,9 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 
 ## 10. Karten und Stammdatenquellen
 
-- **Hintergrundkarte:** Digitale Orthophotos Rheinland-Pfalz als WMS, ergänzend OpenStreetMap. Lizenz und Nutzungsbedingungen beider Quellen prüfen, insbesondere für das Offline-Caching von Kacheln.
-- **Offline-Karten:** Kacheln für das Betriebsgebiet vorab laden (nur wenn die Lizenz es erlaubt).
-- **Flurstücke:** Prüfen, ob ALKIS-Daten Rheinland-Pfalz als Open Data verfügbar sind; sonst manuelle Erfassung.
+- **Hintergrundkarte:** basemap.de mit Schummerung (BKG, CC BY 4.0), umschaltbar auf die Digitalen Orthophotos DOP20 Rheinland-Pfalz (dl-de/by-2.0) mit Ortsnamen aus GN250 (ADR-023).
+- **Offline-Karten:** Geladene Kacheln werden auf dem Gerät zwischengespeichert; Vorladen für das Betriebsgebiet folgt mit dem Arbeitsmodus. Beide Lizenzen erlauben das mit Quellenangabe.
+- **Flurstücke:** INSPIRE-Flurstücke des LVermGeo RLP (dl-de/by-2.0) für die Kreise SÜW, Landau und Germersheim, auf dem Server importiert (ADR-020).
 - **Schlaggeometrien:** Import aus GeoJSON, Shapefile (ZIP), KML; Flächenberechnung in EPSG:25832.
 - **Pflanzenschutzmittel:** BVL-Zulassungsdaten (Bereitstellungsweg und Aktualisierungsrhythmus prüfen), nächtlicher Abgleich auf dem Server.
 
@@ -278,9 +280,7 @@ Hinweis: Dies ist ein technisches Konzept und keine Rechtsberatung. Vor dem Echt
 ## 13. Offene Punkte
 
 - Hintergrund-Standortpaket für Flutter festlegen (vor Phase 2).
-- Lizenzbedingungen für Orthophotos und ALKIS Rheinland-Pfalz klären.
 - Bereitstellungsweg der BVL-Zulassungsdaten klären.
 - Pflichtfeldliste gegen den Verordnungstext abgleichen; Kompatibilität mit PSM-DOK prüfen.
 - Sprachen für Saisonkräfte festlegen.
-- Domain für den externen Zugriff registrieren (Variante: Cloudflare Tunnel, ADR-015).
 - Ablauf für die nicht gelistete Verteilung im App Store prüfen und beantragen.

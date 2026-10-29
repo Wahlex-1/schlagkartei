@@ -119,6 +119,36 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 **Entscheidung:** Jede Tabelle mit Bewegungsdaten bekommt einen Trigger `BEFORE UPDATE OR DELETE`, der die Funktion `forbid_movement_change()` aufruft und mit einem Fehler abbricht.
 **Folgen:** Änderungen sind auch per SQL-Konsole nicht möglich, nur durch bewusstes Entfernen des Triggers in einer Migration. Jede neue Bewegungsdaten-Tabelle braucht den Trigger in ihrer Migration. GPS-Rohpunkte (`track_points`) sind keine Bewegungsdaten in diesem Sinn und bleiben für die Löschfrist löschbar.
 
+## ADR-020 · Flurstücke aus dem amtlichen Kataster, nur auf dem Server (29.10.2026)
+
+**Kontext:** Schläge sollen sich über Gemarkung und Flurstücksnummer anlegen lassen. Das LVermGeo RLP stellt die Flurstücke als INSPIRE-Datensatz (`dlkm_cp.gml`, dl-de/by-2.0) bereit; für die Bonitur-App wurden daraus bereits GeoJSON-Dateien je Gemarkung für die Kreise SÜW, Landau und Germersheim erzeugt (159 Gemarkungen, rund 480 000 Flurstücke).
+**Entscheidung:** Tabellen `districts` und `cadastral_parcels` als reine Referenzdaten auf dem Server, befüllt mit `python -m app.cli import-cadastre` aus diesen GeoJSON-Dateien. Der Import ist wiederholbar; weggefallene Flurstücke einer importierten Gemarkung werden gelöscht. Die Koordinaten (ETRS89, EPSG:4258) werden als EPSG:4326 gespeichert, die Abweichung liegt weit unter der Messgenauigkeit. Die Flurstücke werden nicht auf die Geräte synchronisiert; die Betriebsleitung sucht sie online (Regel 4). Schläge verweisen per Flurstückskennzeichen ohne Fremdschlüssel und behalten eine eigene Kopie von Nummer, Gemarkung und Fläche.
+**Folgen:** Neue Katasterstände lassen sich jederzeit einspielen, ohne Schläge zu verändern. Flurstücke außerhalb der drei Kreise können nur mit von Hand eingetragener Fläche zugeordnet werden. Quellenvermerk „© GeoBasis-DE / LVermGeoRP“ in der App.
+
+## ADR-021 · Schläge mit Flurstücksebene, Gültigkeitszeiträumen und Nutzung (29.10.2026)
+
+**Kontext:** Ein Schlag (Bewirtschaftungseinheit) besteht aus ganzen Flurstücken oder Teilen davon. Weinbau und Ackerbau sollen gemeinsam, aber getrennt auswertbar geführt werden; beim Ackerbau wechselt die Kultur jährlich.
+**Entscheidung:**
+- `plots.kind` (`vineyard`/`arable`). Weinberge haben die feste Kultur `VITVI`; Ackerflächen bekommen die Kultur je Erntejahr in `plot_crops` (`season`, `crop_eppo_code`, `crop_name`).
+- `plot_parcels` hält je Flurstück den Anteil (`share_m2`), Lage, Eigentum/Pacht (`owned`), ZGM-Lieferung (`cooperative_delivery`) und die Schnittgeometrie von Schlag und Flurstück. So lässt sich jeder Schlag auf Flurstücksebene anzeigen.
+- Ohne gezeichneten Umriss deckt ein neuer Schlag seine Flurstücke ganz ab. Gehört nur ein Teil eines Flurstücks dazu, wird `geometry_needs_review` gesetzt, bis der Umriss nachgezeichnet ist.
+- Umriss-Korrekturen und Änderungen der Flurstücksliste ändern den aktuellen Zeitraum. Rodung, Neupflanzung oder eine tatsächlich geänderte Fläche starten über „Neuer Zeitraum“ einen Nachfolger (`predecessor_id`); der Vorgänger erhält `valid_to` am Vortag.
+- Flächen werden vom Server in EPSG:25832 berechnet. Entfernte Flurstücke werden deaktiviert (`active = false`), damit die Geräte sie beim Pull verwerfen.
+- Saisonkräfte erhalten Schläge, aber keine Flurstücksdaten (§2).
+**Folgen:** Alte Buchungen bleiben dem Zeitraum zugeordnet, in dem sie entstanden. Überlappende Schläge sind bis zur Korrektur möglich und werden markiert.
+
+## ADR-022 · Einmalige Übernahme aus Weingut.db (29.10.2026)
+
+**Kontext:** Die bisherigen Schlagdaten liegen in einer SQLite-Datenbank (`Weingut.db`): Einheiten, Flurstücke mit Anteilen, Rebsorten und Zeilendaten. Die Flurstücksnummern sind dort nicht immer amtlich: „5400/0“ steht für 5400, „1230/1“ bis „1230/5“ sind Anteile des Flurstücks 1230.
+**Entscheidung:** `python -m app.cli import-weingut` legt Rebsorten und je Einheit einen Weinbau-Schlag an und läuft nur bei leerer Schlagliste. Flurstücke werden über Nummer und amtliche Fläche (2 % Toleranz, bei mehreren Kandidaten der nächstliegende) zugeordnet; mehrere Anteile desselben Flurstücks werden zusammengefasst. Übernommen werden Rebsorte, Unterlage (Schreibweise vereinheitlicht), Pflanzjahr, Zeilenzahl, Stockabstand, Lage, Eigentum und ZGM. Abgelöste Einheiten ohne Flurstücke, Pacht und Verpächter sowie Länge/Breite der Einheiten werden nicht übernommen. Der Zeitraum beginnt mit dem Pflanzjahr.
+**Folgen:** Am 29.10.2026 übernommen: 15 Rebsorten, 103 Schläge, 158 Flurstücke, 17 Schläge mit „Umriss prüfen“. Die Weingut.db bleibt unverändert.
+
+## ADR-023 · Karten aus basemap.de, DOP20 und GN250 (29.10.2026)
+
+**Kontext:** Die Karte soll Wege, Straßen und Ortsnamen zeigen und im Weinberg ohne Netz funktionieren. Die Bonitur-App nutzt dieselben Quellen bereits.
+**Entscheidung:** Grundkarte basemap.de Web Raster mit Schummerung (BKG, CC BY 4.0) als WMTS; Luftbild DOP20 des LVermGeo RLP (dl-de/by-2.0) als WMS in Kacheln; Ortsnamen aus GN250 (BKG, dl-de/by-2.0) als Datei in der App (`assets/place_names.json`, erzeugt mit `app/tool/fetch_place_names.py`). Auf Android und iOS werden geladene Kacheln im App-Datenordner zwischengespeichert und beim Abmelden mit gelöscht; im Web übernimmt das der Browser-Cache. Die Quellenvermerke stehen auf jeder Karte.
+**Folgen:** Beide Lizenzen erlauben Speicherung und Weitergabe mit Quellenangabe; das Vorladen ganzer Gebiete ist damit möglich und folgt mit dem Arbeitsmodus. OpenStreetMap wird vorerst nicht gebraucht.
+
 ---
 
 ## Offen
