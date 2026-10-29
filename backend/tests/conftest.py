@@ -56,6 +56,7 @@ def settings(database_url: str) -> Settings:
         database_url=database_url,
         jwt_secret="test-secret-" + "x" * 32,
         public_base_url="https://schlagkartei.test",
+        bvl_sync_enabled=False,
     )
 
 

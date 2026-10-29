@@ -22,6 +22,10 @@ class Settings(BaseSettings):
     refresh_cookie_secure: bool = True
     # Flutter web build served under / (same origin as the api, ADR-013)
     web_dir: str | None = None
+    # BVL authorisation data (ADR-024): nightly check at this hour, Europe/Berlin
+    bvl_api_url: str = "https://psm-api.bvl.bund.de/ords/psm/api-v1"
+    bvl_sync_enabled: bool = True
+    bvl_sync_hour: int = Field(default=3, ge=0, le=23)
 
 
 @lru_cache

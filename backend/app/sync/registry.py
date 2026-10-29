@@ -21,6 +21,7 @@ from app.models import (
     Plot,
     PlotCrop,
     PlotParcel,
+    Product,
     SyncProbe,
     User,
     UserRole,
@@ -106,7 +107,7 @@ def _users_visible(principal: Principal) -> ColumnElement[bool] | None:
 
 
 def _not_for_seasonal(principal: Principal) -> ColumnElement[bool] | None:
-    """Seasonal workers get plot outline and name, but no land register details (§2)."""
+    """Tables seasonal workers do not get, e.g. land register details or products (§2)."""
     if principal.user.role == UserRole.seasonal:
         return false()
     return None
@@ -188,6 +189,28 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "crop_name",
                 "notes",
             ),
+        ),
+        SyncTable(
+            name="products",
+            model=Product,
+            pull_fields=(
+                *MASTER_FIELDS,
+                "kind",
+                "name",
+                "registration_number",
+                "manufacturer",
+                "unit",
+                "source",
+                "approval_status",
+                "authorized_until",
+                "use_by",
+                "active_substances",
+                "restrictions",
+                "uses",
+                "notes",
+            ),
+            # Seasonal workers record no plant protection (§2).
+            visible=_not_for_seasonal,
         ),
         SyncTable(
             name="sync_probes",

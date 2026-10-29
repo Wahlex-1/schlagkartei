@@ -1,3 +1,5 @@
+import asyncio
+import contextlib
 import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -9,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.api.v1 import router as v1_router
 from app.auth.rate_limit import RateLimiter
+from app.bvl.scheduler import run_nightly
 from app.config import Settings, get_settings
 from app.db import create_engine, create_sessionmaker
 from app.errors import register_error_handlers
@@ -22,7 +25,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = create_engine(settings.database_url)
         app.state.sessionmaker = create_sessionmaker(engine)
+        bvl_task = (
+            asyncio.create_task(run_nightly(app.state.sessionmaker, settings))
+            if settings.bvl_sync_enabled
+            else None
+        )
         yield
+        if bvl_task is not None:
+            bvl_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await bvl_task
         await engine.dispose()
 
     app = FastAPI(title="Schlagkartei", version="0.1.0", lifespan=lifespan)

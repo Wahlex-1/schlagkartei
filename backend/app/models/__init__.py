@@ -20,12 +20,28 @@ from app.models.plots import (
     Variety,
     VarietyColor,
 )
+from app.models.products import (
+    ApprovalStatus,
+    BvlCrop,
+    BvlProduct,
+    BvlRestriction,
+    BvlState,
+    Product,
+    ProductKind,
+    ProductSource,
+    ProductUnit,
+)
 from app.models.sync import SyncConflict, SyncProbe
 
 __all__ = [
+    "ApprovalStatus",
     "AuthEvent",
     "AuthEventKind",
     "Base",
+    "BvlCrop",
+    "BvlProduct",
+    "BvlRestriction",
+    "BvlState",
     "CadastralParcel",
     "Device",
     "District",
@@ -38,6 +54,10 @@ __all__ = [
     "PlotKind",
     "PlotParcel",
     "PlotStatus",
+    "Product",
+    "ProductKind",
+    "ProductSource",
+    "ProductUnit",
     "SyncConflict",
     "SyncProbe",
     "SyncedMixin",

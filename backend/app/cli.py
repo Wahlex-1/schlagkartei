@@ -6,6 +6,8 @@ docker compose -f infra/docker-compose.yml exec api python -m app.cli create-adm
 Cadastre (ADR-020), with the GeoJSON directory mounted into the container:
 docker compose -f infra/docker-compose.yml run --rm -v <dir>:/import:ro api \
     python -m app.cli import-cadastre --source /import
+BVL authorisation data (ADR-024), otherwise refreshed nightly by the api:
+    python -m app.cli sync-bvl [--force]
 Takeover from Weingut.db (ADR-022), same way with the file's folder mounted:
     python -m app.cli import-weingut --source /import/Weingut.db --dry-run
 """
@@ -21,6 +23,8 @@ from sqlalchemy import select
 
 from app.api.v1.admin import PASSWORD_MIN_LENGTH
 from app.auth.security import hash_password
+from app.bvl.client import HttpBvlFetcher
+from app.bvl.service import sync_bvl
 from app.cadastre.importer import import_cadastre
 from app.config import get_settings
 from app.db import create_engine, create_sessionmaker
@@ -97,6 +101,21 @@ async def run_import_weingut(source: Path, dry_run: bool) -> None:
         print("Probelauf: nichts gespeichert.")
 
 
+async def run_sync_bvl(force: bool) -> None:
+    settings = get_settings()
+    engine = create_engine(settings.database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            result = await sync_bvl(session, HttpBvlFetcher(settings.bvl_api_url), force=force)
+    finally:
+        await engine.dispose()
+    print(
+        f"BVL-Stand {result.data_as_of:%d.%m.%Y}: "
+        f"{'neu geladen' if result.reloaded else 'unverändert'}, {result.products} Mittel, "
+        f"{result.updated_products} Mittel der Betriebsliste aktualisiert."
+    )
+
+
 def _read_password() -> str:
     password = getpass.getpass("Passwort: ")
     if len(password) < PASSWORD_MIN_LENGTH:
@@ -124,6 +143,8 @@ def main() -> None:
     weingut = commands.add_parser("import-weingut", help="Schläge aus Weingut.db übernehmen")
     weingut.add_argument("--source", type=Path, required=True, help="Pfad zur Weingut.db")
     weingut.add_argument("--dry-run", action="store_true", help="nur prüfen, nichts speichern")
+    bvl = commands.add_parser("sync-bvl", help="BVL-Zulassungsdaten abgleichen")
+    bvl.add_argument("--force", action="store_true", help="auch bei unverändertem Stand laden")
     args = parser.parse_args()
 
     if args.command == "create-admin":
@@ -133,6 +154,9 @@ def main() -> None:
         asyncio.run(run_import_cadastre(args.source, args.district))
     elif args.command == "import-weingut":
         asyncio.run(run_import_weingut(args.source, args.dry_run))
+    elif args.command == "sync-bvl":
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        asyncio.run(run_sync_bvl(args.force))
 
 
 if __name__ == "__main__":
