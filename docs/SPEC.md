@@ -48,7 +48,7 @@ Abnahme:
 ### Phase 1 – Schlagkartei, Pflanzenschutz, Lager
 
 Umfang:
-- Schläge anlegen, bearbeiten, importieren (GeoJSON, Shapefile als ZIP, KML) und auf der Karte anzeigen, inkl. Flurstückszuordnung.
+- Schläge anlegen, bearbeiten und auf der Karte anzeigen, inkl. Flurstückszuordnung. Der Bestand wurde einmalig aus der bisherigen Weingut.db übernommen; ein Dateiimport (GeoJSON, Shapefile, KML) ist auf Wunsch der Betriebsleitung entfallen.
 - Mittelstamm aus der BVL-Zulassungsdatenbank plus manuelle Mittel (Dünger, sonstige Betriebsmittel).
 - Lager: Zugänge, Verbrauch, Inventurkorrektur, Bestandsanzeige.
 - Spritzplan mit Tankrechner.
@@ -254,7 +254,7 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 - **Hintergrundkarte:** basemap.de mit Schummerung (BKG, CC BY 4.0), umschaltbar auf die Digitalen Orthophotos DOP20 Rheinland-Pfalz (dl-de/by-2.0) mit Ortsnamen aus GN250 (ADR-023).
 - **Offline-Karten:** Geladene Kacheln werden auf dem Gerät zwischengespeichert; Vorladen für das Betriebsgebiet folgt mit dem Arbeitsmodus. Beide Lizenzen erlauben das mit Quellenangabe.
 - **Flurstücke:** INSPIRE-Flurstücke des LVermGeo RLP (dl-de/by-2.0) für die Kreise SÜW, Landau und Germersheim, auf dem Server importiert (ADR-020).
-- **Schlaggeometrien:** Import aus GeoJSON, Shapefile (ZIP), KML; Flächenberechnung in EPSG:25832.
+- **Schlaggeometrien:** aus den Flurstücken abgeleitet oder im Umriss-Editor gezeichnet; Flächenberechnung in EPSG:25832. Kein Dateiimport (entfallen am 29.10.2026).
 - **Pflanzenschutzmittel:** BVL-Zulassungsdaten (Bereitstellungsweg und Aktualisierungsrhythmus prüfen), nächtlicher Abgleich auf dem Server.
 
 ## 11. Infrastruktur und Betrieb
