@@ -19,6 +19,9 @@ import 'ui/plots/outline_editor_screen.dart';
 import 'ui/plots/plot_detail_screen.dart';
 import 'ui/plots/plot_edit_screens.dart';
 import 'ui/plots/plots_screen.dart';
+import 'ui/products/bvl_search_screen.dart';
+import 'ui/products/product_detail_screen.dart';
+import 'ui/products/products_screen.dart';
 import 'ui/splash_screen.dart';
 
 /// An enrollment link opened from outside the app (camera app, deep link).
@@ -37,6 +40,7 @@ class PendingEnrollLink extends Notifier<EnrollLink?> {
 bool _adminOnly(String path) =>
     path.startsWith('/admin') ||
     path == '/plots/new' ||
+    path == '/products/bvl' ||
     path.endsWith('/parcels') ||
     path.endsWith('/outline');
 
@@ -78,6 +82,17 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: 'outline',
             builder: (_, state) => OutlineEditorScreen(plotId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/products',
+        builder: (_, _) => const ProductsScreen(),
+        routes: [
+          GoRoute(path: 'bvl', builder: (_, _) => const BvlSearchScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => ProductDetailScreen(productId: state.pathParameters['id']!),
           ),
         ],
       ),

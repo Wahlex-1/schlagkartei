@@ -121,6 +121,26 @@ class LocalPlotCrops extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Product of the farm's list (master data, ADR-024). Uses, restrictions and active
+/// substances stay in [data], the pulled row as JSON.
+class LocalProducts extends Table {
+  TextColumn get id => text()();
+  TextColumn get kind => text()();
+  TextColumn get name => text()();
+  TextColumn get registrationNumber => text().nullable()();
+  TextColumn get unit => text()();
+  TextColumn get approvalStatus => text().nullable()();
+  DateTimeColumn get authorizedUntil => dateTime().nullable()();
+  DateTimeColumn get useBy => dateTime().nullable()();
+  TextColumn get data => text()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 enum OutboxStatus { pending, rejected }
 
 /// Local writes waiting for push (docs/SPEC.md §5).
@@ -151,6 +171,7 @@ class SyncKeyValues extends Table {
     LocalPlots,
     LocalPlotParcels,
     LocalPlotCrops,
+    LocalProducts,
     Outbox,
     SyncKeyValues,
   ],
@@ -160,7 +181,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -171,6 +192,7 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(localPlotParcels);
         await m.createTable(localPlotCrops);
       }
+      if (from < 3) await m.createTable(localProducts);
       // New tables start empty, but the server already sent their rows before the
       // update and the cursor has moved on: pull everything again (idempotent).
       await setPullCursor(0);

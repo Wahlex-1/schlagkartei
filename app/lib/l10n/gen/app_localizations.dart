@@ -914,6 +914,336 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'nein'**
   String get no;
+
+  /// No description provided for @menuProducts.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel'**
+  String get menuProducts;
+
+  /// No description provided for @productsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel'**
+  String get productsTitle;
+
+  /// No description provided for @productsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Mittel in der Liste.'**
+  String get productsEmpty;
+
+  /// No description provided for @productsSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel suchen'**
+  String get productsSearch;
+
+  /// No description provided for @productKind.
+  ///
+  /// In de, this message translates to:
+  /// **'Art'**
+  String get productKind;
+
+  /// No description provided for @productKindPpp.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenschutz'**
+  String get productKindPpp;
+
+  /// No description provided for @productKindFertilizer.
+  ///
+  /// In de, this message translates to:
+  /// **'Dünger'**
+  String get productKindFertilizer;
+
+  /// No description provided for @productKindOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges'**
+  String get productKindOther;
+
+  /// No description provided for @productUnit.
+  ///
+  /// In de, this message translates to:
+  /// **'Einheit'**
+  String get productUnit;
+
+  /// No description provided for @productUnitL.
+  ///
+  /// In de, this message translates to:
+  /// **'l'**
+  String get productUnitL;
+
+  /// No description provided for @productUnitKg.
+  ///
+  /// In de, this message translates to:
+  /// **'kg'**
+  String get productUnitKg;
+
+  /// No description provided for @productUnitPcs.
+  ///
+  /// In de, this message translates to:
+  /// **'Stück'**
+  String get productUnitPcs;
+
+  /// No description provided for @productName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get productName;
+
+  /// No description provided for @productRegistrationNumber.
+  ///
+  /// In de, this message translates to:
+  /// **'Zulassungsnummer'**
+  String get productRegistrationNumber;
+
+  /// No description provided for @productManufacturer.
+  ///
+  /// In de, this message translates to:
+  /// **'Hersteller'**
+  String get productManufacturer;
+
+  /// No description provided for @productNotes.
+  ///
+  /// In de, this message translates to:
+  /// **'Notizen'**
+  String get productNotes;
+
+  /// No description provided for @productActiveSubstances.
+  ///
+  /// In de, this message translates to:
+  /// **'Wirkstoffe'**
+  String get productActiveSubstances;
+
+  /// No description provided for @productAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel hinzufügen'**
+  String get productAdd;
+
+  /// No description provided for @productAddFromBvl.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der BVL-Datenbank'**
+  String get productAddFromBvl;
+
+  /// No description provided for @productAddManual.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenes Mittel anlegen'**
+  String get productAddManual;
+
+  /// No description provided for @productEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeiten'**
+  String get productEdit;
+
+  /// No description provided for @productDeactivate.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Liste entfernen'**
+  String get productDeactivate;
+
+  /// No description provided for @productDeactivateConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ aus der Liste entfernen? Bisherige Buchungen bleiben erhalten.'**
+  String productDeactivateConfirm(String name);
+
+  /// No description provided for @productAuthorizedUntil.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugelassen bis {date}'**
+  String productAuthorizedUntil(String date);
+
+  /// No description provided for @productUseBy.
+  ///
+  /// In de, this message translates to:
+  /// **'Zulassung beendet, Aufbrauchfrist bis {date}'**
+  String productUseBy(String date);
+
+  /// No description provided for @productNotUsable.
+  ///
+  /// In de, this message translates to:
+  /// **'Darf nicht mehr angewendet werden'**
+  String get productNotUsable;
+
+  /// No description provided for @productUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht mehr in der BVL-Datenbank'**
+  String get productUnknown;
+
+  /// No description provided for @productOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenes Mittel'**
+  String get productOwn;
+
+  /// No description provided for @productUses.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendungen für eure Kulturen'**
+  String get productUses;
+
+  /// No description provided for @productNoUses.
+  ///
+  /// In de, this message translates to:
+  /// **'Für eure Kulturen ist keine Anwendung zugelassen.'**
+  String get productNoUses;
+
+  /// No description provided for @productRestrictions.
+  ///
+  /// In de, this message translates to:
+  /// **'Auflagen zum Mittel'**
+  String get productRestrictions;
+
+  /// No description provided for @productExists.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Mittel ist schon in der Liste.'**
+  String get productExists;
+
+  /// No description provided for @productRegistrationRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Pflanzenschutzmittel ist die Zulassungsnummer Pflicht.'**
+  String get productRegistrationRequired;
+
+  /// No description provided for @productNameRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen eingeben.'**
+  String get productNameRequired;
+
+  /// No description provided for @productVersionConflict.
+  ///
+  /// In de, this message translates to:
+  /// **'Jemand hat das Mittel inzwischen geändert. Bitte neu laden.'**
+  String get productVersionConflict;
+
+  /// No description provided for @useStage.
+  ///
+  /// In de, this message translates to:
+  /// **'BBCH {from} bis {to}'**
+  String useStage(String from, String to);
+
+  /// No description provided for @useDose.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufwand'**
+  String get useDose;
+
+  /// No description provided for @useWater.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasser {range}'**
+  String useWater(String range);
+
+  /// No description provided for @useApplications.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{höchstens 1 Anwendung je Jahr} other{höchstens {count} Anwendungen je Jahr}}'**
+  String useApplications(int count);
+
+  /// No description provided for @useInterval.
+  ///
+  /// In de, this message translates to:
+  /// **'Abstand {range}'**
+  String useInterval(String range);
+
+  /// No description provided for @useWaitingPeriod.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartezeit'**
+  String get useWaitingPeriod;
+
+  /// No description provided for @useWaitingDays.
+  ///
+  /// In de, this message translates to:
+  /// **'{days, plural, =1{1 Tag} other{{days} Tage}}'**
+  String useWaitingDays(int days);
+
+  /// No description provided for @useExcluded.
+  ///
+  /// In de, this message translates to:
+  /// **'ohne {name}'**
+  String useExcluded(String name);
+
+  /// No description provided for @usePests.
+  ///
+  /// In de, this message translates to:
+  /// **'Schaderreger'**
+  String get usePests;
+
+  /// No description provided for @useRestrictions.
+  ///
+  /// In de, this message translates to:
+  /// **'Auflagen'**
+  String get useRestrictions;
+
+  /// No description provided for @useDistance.
+  ///
+  /// In de, this message translates to:
+  /// **'{distance} m'**
+  String useDistance(String distance);
+
+  /// No description provided for @bvlSearchTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'BVL-Datenbank'**
+  String get bvlSearchTitle;
+
+  /// No description provided for @bvlSearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name oder Zulassungsnummer'**
+  String get bvlSearchHint;
+
+  /// No description provided for @bvlStatus.
+  ///
+  /// In de, this message translates to:
+  /// **'BVL-Stand vom {date}'**
+  String bvlStatus(String date);
+
+  /// No description provided for @bvlNotLoaded.
+  ///
+  /// In de, this message translates to:
+  /// **'Die BVL-Daten sind noch nicht geladen. Der Server holt sie in den nächsten Minuten.'**
+  String get bvlNotLoaded;
+
+  /// No description provided for @bvlFarmUses.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{keine Anwendung für eure Kulturen} =1{1 Anwendung für eure Kulturen} other{{count} Anwendungen für eure Kulturen}}'**
+  String bvlFarmUses(int count);
+
+  /// No description provided for @bvlInList.
+  ///
+  /// In de, this message translates to:
+  /// **'In der Liste'**
+  String get bvlInList;
+
+  /// No description provided for @bvlAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Liste hinzufügen'**
+  String get bvlAdd;
+
+  /// No description provided for @bvlNoResults.
+  ///
+  /// In de, this message translates to:
+  /// **'Nichts gefunden.'**
+  String get bvlNoResults;
+
+  /// No description provided for @bvlSource.
+  ///
+  /// In de, this message translates to:
+  /// **'Daten: Bundesamt für Verbraucherschutz und Lebensmittelsicherheit (BVL)'**
+  String get bvlSource;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

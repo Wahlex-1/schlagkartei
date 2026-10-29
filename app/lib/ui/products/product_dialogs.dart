@@ -1,0 +1,177 @@
+import 'package:flutter/material.dart';
+
+import '../../api/api_exception.dart';
+import '../../api/product_admin_api.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../products/product.dart';
+import '../messages.dart';
+import 'product_texts.dart';
+
+String productErrorText(AppLocalizations l10n, Object error) => switch (error) {
+  ApiException(code: 'product_exists') => l10n.productExists,
+  ApiException(code: 'version_conflict') => l10n.productVersionConflict,
+  _ => errorText(l10n, error),
+};
+
+/// Creates an own product (fertiliser, other, or plant protection outside the BVL data).
+/// Returns the new product, or null if cancelled.
+Future<ProductInfo?> showManualProductDialog(BuildContext context, ProductAdminApi api) =>
+    showDialog<ProductInfo>(
+      context: context,
+      builder: (context) => _ProductDialog(api: api),
+    );
+
+/// Edits name, unit, manufacturer and notes; returns true if saved.
+Future<bool?> showProductEditDialog(
+  BuildContext context,
+  ProductAdminApi api,
+  ProductInfo product,
+) async {
+  final result = await showDialog<ProductInfo>(
+    context: context,
+    builder: (context) => _ProductDialog(api: api, product: product),
+  );
+  return result != null;
+}
+
+class _ProductDialog extends StatefulWidget {
+  const _ProductDialog({required this.api, this.product});
+
+  final ProductAdminApi api;
+  final ProductInfo? product;
+
+  @override
+  State<_ProductDialog> createState() => _ProductDialogState();
+}
+
+class _ProductDialogState extends State<_ProductDialog> {
+  final _form = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.product?.name);
+  late final _registration = TextEditingController(text: widget.product?.registrationNumber);
+  late final _manufacturer = TextEditingController(text: widget.product?.manufacturer);
+  late final _notes = TextEditingController(text: widget.product?.notes);
+  late var _kind = widget.product?.kind ?? ProductKind.fertilizer;
+  late var _unit = widget.product?.unit ?? ProductUnit.kg;
+  var _busy = false;
+
+  bool get _editing => widget.product != null;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _registration.dispose();
+    _manufacturer.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  String? _trimmed(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
+
+  Future<void> _save() async {
+    if (!(_form.currentState?.validate() ?? false)) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _busy = true);
+    try {
+      final product = widget.product;
+      final saved = product == null
+          ? await widget.api.create(
+              kind: _kind,
+              name: _name.text.trim(),
+              unit: _unit,
+              registrationNumber: _trimmed(_registration),
+              manufacturer: _trimmed(_manufacturer),
+              notes: _trimmed(_notes),
+            )
+          : await widget.api.update(product.id, product.version, {
+              'name': _name.text.trim(),
+              'unit': _unit.name,
+              'manufacturer': _trimmed(_manufacturer),
+              'notes': _trimmed(_notes),
+            });
+      if (mounted) Navigator.pop(context, saved);
+    } on Object catch (e) {
+      if (mounted) showSnack(context, productErrorText(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final fromBvl = widget.product?.isFromBvl ?? false;
+    return AlertDialog(
+      title: Text(_editing ? l10n.productEdit : l10n.productAddManual),
+      content: SizedBox(
+        width: 480,
+        child: Form(
+          key: _form,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (!_editing) ...[
+                  Text(l10n.productKind, style: Theme.of(context).textTheme.bodySmall),
+                  const SizedBox(height: 4),
+                  SegmentedButton<ProductKind>(
+                    segments: [
+                      for (final k in ProductKind.values)
+                        ButtonSegment(value: k, label: Text(productKindText(l10n, k))),
+                    ],
+                    selected: {_kind},
+                    onSelectionChanged: (v) => setState(() => _kind = v.single),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                TextFormField(
+                  controller: _name,
+                  decoration: InputDecoration(labelText: l10n.productName),
+                  maxLength: 200,
+                  validator: (v) => (v ?? '').trim().isEmpty ? l10n.productNameRequired : null,
+                ),
+                if (!_editing && _kind == ProductKind.ppp)
+                  TextFormField(
+                    controller: _registration,
+                    decoration: InputDecoration(labelText: l10n.productRegistrationNumber),
+                    maxLength: 16,
+                    // Mandatory record field (docs/SPEC.md §8, CLAUDE.md rule 8).
+                    validator: (v) =>
+                        (v ?? '').trim().isEmpty ? l10n.productRegistrationRequired : null,
+                  ),
+                if (!fromBvl)
+                  TextFormField(
+                    controller: _manufacturer,
+                    decoration: InputDecoration(labelText: l10n.productManufacturer),
+                    maxLength: 200,
+                  ),
+                const SizedBox(height: 8),
+                Text(l10n.productUnit, style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 4),
+                SegmentedButton<ProductUnit>(
+                  segments: [
+                    for (final u in ProductUnit.values)
+                      ButtonSegment(value: u, label: Text(productUnitText(l10n, u))),
+                  ],
+                  selected: {_unit},
+                  onSelectionChanged: (v) => setState(() => _unit = v.single),
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: _notes,
+                  decoration: InputDecoration(labelText: l10n.productNotes),
+                  minLines: 1,
+                  maxLines: 4,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(onPressed: _busy ? null : _save, child: Text(l10n.save)),
+      ],
+    );
+  }
+}

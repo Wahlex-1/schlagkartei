@@ -3,10 +3,12 @@ import 'package:flutter/foundation.dart';
 import '../api/admin_api.dart';
 import '../api/api_client.dart';
 import '../api/plot_admin_api.dart';
+import '../api/product_admin_api.dart';
 import '../data/database.dart';
 import '../data/database_files.dart';
 import '../data/probe_repository.dart';
 import '../plots/plot_repository.dart';
+import '../products/product_repository.dart';
 import '../sync/sync_api.dart';
 import '../sync/sync_scheduler.dart';
 import '../sync/sync_service.dart';
@@ -23,6 +25,8 @@ class AppServices {
     required this.probes,
     required this.plotAdmin,
     required this.plots,
+    required this.productAdmin,
+    required this.products,
     this.db,
     this.sync,
     this.scheduler,
@@ -34,6 +38,8 @@ class AppServices {
   final ProbeRepository probes;
   final PlotAdminApi plotAdmin;
   final PlotRepository plots;
+  final ProductAdminApi productAdmin;
+  final ProductRepository products;
 
   /// Only on mobile; the web client has no local database (ADR-013).
   final AppDatabase? db;
@@ -56,6 +62,7 @@ class AppServices {
     if (accessToken != null && expiresIn != null) api.setAccessToken(accessToken, expiresIn);
     final admin = AdminApi(api);
     final plotAdmin = PlotAdminApi(api);
+    final productAdmin = ProductAdminApi(api);
 
     if (kIsWeb) {
       return AppServices._(
@@ -65,6 +72,8 @@ class AppServices {
         probes: RemoteProbeRepository(api: api, userId: session.user.id),
         plotAdmin: plotAdmin,
         plots: RemotePlotRepository(plotAdmin, enabled: session.isAdmin),
+        productAdmin: productAdmin,
+        products: RemoteProductRepository(productAdmin, enabled: session.isAdmin),
       );
     }
 
@@ -85,6 +94,8 @@ class AppServices {
       probes: probes,
       plotAdmin: plotAdmin,
       plots: LocalPlotRepository(db),
+      productAdmin: productAdmin,
+      products: LocalProductRepository(db),
       db: db,
       sync: sync,
       scheduler: scheduler,
@@ -94,6 +105,7 @@ class AppServices {
   Future<void> dispose() async {
     scheduler?.dispose();
     plots.dispose();
+    products.dispose();
     await sync?.dispose();
     await db?.close();
     api.close();

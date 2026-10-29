@@ -468,4 +468,214 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get no => 'no';
+
+  @override
+  String get menuProducts => 'Products';
+
+  @override
+  String get productsTitle => 'Products';
+
+  @override
+  String get productsEmpty => 'No products in the list yet.';
+
+  @override
+  String get productsSearch => 'Search products';
+
+  @override
+  String get productKind => 'Type';
+
+  @override
+  String get productKindPpp => 'Plant protection';
+
+  @override
+  String get productKindFertilizer => 'Fertiliser';
+
+  @override
+  String get productKindOther => 'Other';
+
+  @override
+  String get productUnit => 'Unit';
+
+  @override
+  String get productUnitL => 'l';
+
+  @override
+  String get productUnitKg => 'kg';
+
+  @override
+  String get productUnitPcs => 'pcs';
+
+  @override
+  String get productName => 'Name';
+
+  @override
+  String get productRegistrationNumber => 'Registration number';
+
+  @override
+  String get productManufacturer => 'Manufacturer';
+
+  @override
+  String get productNotes => 'Notes';
+
+  @override
+  String get productActiveSubstances => 'Active substances';
+
+  @override
+  String get productAdd => 'Add product';
+
+  @override
+  String get productAddFromBvl => 'From the BVL database';
+
+  @override
+  String get productAddManual => 'Create own product';
+
+  @override
+  String get productEdit => 'Edit';
+
+  @override
+  String get productDeactivate => 'Remove from list';
+
+  @override
+  String productDeactivateConfirm(String name) {
+    return 'Remove “$name” from the list? Existing records are kept.';
+  }
+
+  @override
+  String productAuthorizedUntil(String date) {
+    return 'Authorised until $date';
+  }
+
+  @override
+  String productUseBy(String date) {
+    return 'Authorisation ended, use by $date';
+  }
+
+  @override
+  String get productNotUsable => 'Must no longer be applied';
+
+  @override
+  String get productUnknown => 'No longer in the BVL database';
+
+  @override
+  String get productOwn => 'Own product';
+
+  @override
+  String get productUses => 'Uses for your crops';
+
+  @override
+  String get productNoUses => 'No use is authorised for your crops.';
+
+  @override
+  String get productRestrictions => 'Conditions of the product';
+
+  @override
+  String get productExists => 'The product is already in the list.';
+
+  @override
+  String get productRegistrationRequired => 'Plant protection products need a registration number.';
+
+  @override
+  String get productNameRequired => 'Please enter a name.';
+
+  @override
+  String get productVersionConflict =>
+      'Someone changed the product in the meantime. Please reload.';
+
+  @override
+  String useStage(String from, String to) {
+    return 'BBCH $from to $to';
+  }
+
+  @override
+  String get useDose => 'Dose';
+
+  @override
+  String useWater(String range) {
+    return 'Water $range';
+  }
+
+  @override
+  String useApplications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'at most $count applications per year',
+      one: 'at most 1 application per year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String useInterval(String range) {
+    return 'Interval $range';
+  }
+
+  @override
+  String get useWaitingPeriod => 'Pre-harvest interval';
+
+  @override
+  String useWaitingDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String useExcluded(String name) {
+    return 'except $name';
+  }
+
+  @override
+  String get usePests => 'Pests';
+
+  @override
+  String get useRestrictions => 'Conditions';
+
+  @override
+  String useDistance(String distance) {
+    return '$distance m';
+  }
+
+  @override
+  String get bvlSearchTitle => 'BVL database';
+
+  @override
+  String get bvlSearchHint => 'Name or registration number';
+
+  @override
+  String bvlStatus(String date) {
+    return 'BVL data of $date';
+  }
+
+  @override
+  String get bvlNotLoaded =>
+      'The BVL data is not loaded yet. The server fetches it within the next minutes.';
+
+  @override
+  String bvlFarmUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uses for your crops',
+      one: '1 use for your crops',
+      zero: 'no use for your crops',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvlInList => 'In the list';
+
+  @override
+  String get bvlAdd => 'Add to list';
+
+  @override
+  String get bvlNoResults => 'Nothing found.';
+
+  @override
+  String get bvlSource => 'Data: Federal Office of Consumer Protection and Food Safety (BVL)';
 }

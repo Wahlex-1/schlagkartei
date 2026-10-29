@@ -4054,6 +4054,662 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
   }
 }
 
+class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTable, LocalProduct> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalProductsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _registrationNumberMeta = const VerificationMeta(
+    'registrationNumber',
+  );
+  @override
+  late final GeneratedColumn<String> registrationNumber = GeneratedColumn<String>(
+    'registration_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unitMeta = const VerificationMeta('unit');
+  @override
+  late final GeneratedColumn<String> unit = GeneratedColumn<String>(
+    'unit',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _approvalStatusMeta = const VerificationMeta('approvalStatus');
+  @override
+  late final GeneratedColumn<String> approvalStatus = GeneratedColumn<String>(
+    'approval_status',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _authorizedUntilMeta = const VerificationMeta('authorizedUntil');
+  @override
+  late final GeneratedColumn<DateTime> authorizedUntil = GeneratedColumn<DateTime>(
+    'authorized_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _useByMeta = const VerificationMeta('useBy');
+  @override
+  late final GeneratedColumn<DateTime> useBy = GeneratedColumn<DateTime>(
+    'use_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _dataMeta = const VerificationMeta('data');
+  @override
+  late final GeneratedColumn<String> data = GeneratedColumn<String>(
+    'data',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    kind,
+    name,
+    registrationNumber,
+    unit,
+    approvalStatus,
+    authorizedUntil,
+    useBy,
+    data,
+    active,
+    version,
+    serverSeq,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_products';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalProduct> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('registration_number')) {
+      context.handle(
+        _registrationNumberMeta,
+        registrationNumber.isAcceptableOrUnknown(
+          data['registration_number']!,
+          _registrationNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('unit')) {
+      context.handle(_unitMeta, unit.isAcceptableOrUnknown(data['unit']!, _unitMeta));
+    } else if (isInserting) {
+      context.missing(_unitMeta);
+    }
+    if (data.containsKey('approval_status')) {
+      context.handle(
+        _approvalStatusMeta,
+        approvalStatus.isAcceptableOrUnknown(data['approval_status']!, _approvalStatusMeta),
+      );
+    }
+    if (data.containsKey('authorized_until')) {
+      context.handle(
+        _authorizedUntilMeta,
+        authorizedUntil.isAcceptableOrUnknown(data['authorized_until']!, _authorizedUntilMeta),
+      );
+    }
+    if (data.containsKey('use_by')) {
+      context.handle(_useByMeta, useBy.isAcceptableOrUnknown(data['use_by']!, _useByMeta));
+    }
+    if (data.containsKey('data')) {
+      context.handle(_dataMeta, this.data.isAcceptableOrUnknown(data['data']!, _dataMeta));
+    } else if (isInserting) {
+      context.missing(_dataMeta);
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalProduct map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalProduct(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      registrationNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}registration_number'],
+      ),
+      unit: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unit'])!,
+      approvalStatus: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}approval_status'],
+      ),
+      authorizedUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}authorized_until'],
+      ),
+      useBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}use_by'],
+      ),
+      data: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}data'])!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalProductsTable createAlias(String alias) {
+    return $LocalProductsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalProduct extends DataClass implements Insertable<LocalProduct> {
+  final String id;
+  final String kind;
+  final String name;
+  final String? registrationNumber;
+  final String unit;
+  final String? approvalStatus;
+  final DateTime? authorizedUntil;
+  final DateTime? useBy;
+  final String data;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalProduct({
+    required this.id,
+    required this.kind,
+    required this.name,
+    this.registrationNumber,
+    required this.unit,
+    this.approvalStatus,
+    this.authorizedUntil,
+    this.useBy,
+    required this.data,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['kind'] = Variable<String>(kind);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || registrationNumber != null) {
+      map['registration_number'] = Variable<String>(registrationNumber);
+    }
+    map['unit'] = Variable<String>(unit);
+    if (!nullToAbsent || approvalStatus != null) {
+      map['approval_status'] = Variable<String>(approvalStatus);
+    }
+    if (!nullToAbsent || authorizedUntil != null) {
+      map['authorized_until'] = Variable<DateTime>(authorizedUntil);
+    }
+    if (!nullToAbsent || useBy != null) {
+      map['use_by'] = Variable<DateTime>(useBy);
+    }
+    map['data'] = Variable<String>(data);
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalProductsCompanion toCompanion(bool nullToAbsent) {
+    return LocalProductsCompanion(
+      id: Value(id),
+      kind: Value(kind),
+      name: Value(name),
+      registrationNumber: registrationNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(registrationNumber),
+      unit: Value(unit),
+      approvalStatus: approvalStatus == null && nullToAbsent
+          ? const Value.absent()
+          : Value(approvalStatus),
+      authorizedUntil: authorizedUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(authorizedUntil),
+      useBy: useBy == null && nullToAbsent ? const Value.absent() : Value(useBy),
+      data: Value(data),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalProduct.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalProduct(
+      id: serializer.fromJson<String>(json['id']),
+      kind: serializer.fromJson<String>(json['kind']),
+      name: serializer.fromJson<String>(json['name']),
+      registrationNumber: serializer.fromJson<String?>(json['registrationNumber']),
+      unit: serializer.fromJson<String>(json['unit']),
+      approvalStatus: serializer.fromJson<String?>(json['approvalStatus']),
+      authorizedUntil: serializer.fromJson<DateTime?>(json['authorizedUntil']),
+      useBy: serializer.fromJson<DateTime?>(json['useBy']),
+      data: serializer.fromJson<String>(json['data']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'kind': serializer.toJson<String>(kind),
+      'name': serializer.toJson<String>(name),
+      'registrationNumber': serializer.toJson<String?>(registrationNumber),
+      'unit': serializer.toJson<String>(unit),
+      'approvalStatus': serializer.toJson<String?>(approvalStatus),
+      'authorizedUntil': serializer.toJson<DateTime?>(authorizedUntil),
+      'useBy': serializer.toJson<DateTime?>(useBy),
+      'data': serializer.toJson<String>(data),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalProduct copyWith({
+    String? id,
+    String? kind,
+    String? name,
+    Value<String?> registrationNumber = const Value.absent(),
+    String? unit,
+    Value<String?> approvalStatus = const Value.absent(),
+    Value<DateTime?> authorizedUntil = const Value.absent(),
+    Value<DateTime?> useBy = const Value.absent(),
+    String? data,
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalProduct(
+    id: id ?? this.id,
+    kind: kind ?? this.kind,
+    name: name ?? this.name,
+    registrationNumber: registrationNumber.present
+        ? registrationNumber.value
+        : this.registrationNumber,
+    unit: unit ?? this.unit,
+    approvalStatus: approvalStatus.present ? approvalStatus.value : this.approvalStatus,
+    authorizedUntil: authorizedUntil.present ? authorizedUntil.value : this.authorizedUntil,
+    useBy: useBy.present ? useBy.value : this.useBy,
+    data: data ?? this.data,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalProduct copyWithCompanion(LocalProductsCompanion data) {
+    return LocalProduct(
+      id: data.id.present ? data.id.value : this.id,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      name: data.name.present ? data.name.value : this.name,
+      registrationNumber: data.registrationNumber.present
+          ? data.registrationNumber.value
+          : this.registrationNumber,
+      unit: data.unit.present ? data.unit.value : this.unit,
+      approvalStatus: data.approvalStatus.present ? data.approvalStatus.value : this.approvalStatus,
+      authorizedUntil: data.authorizedUntil.present
+          ? data.authorizedUntil.value
+          : this.authorizedUntil,
+      useBy: data.useBy.present ? data.useBy.value : this.useBy,
+      data: data.data.present ? data.data.value : this.data,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalProduct(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('name: $name, ')
+          ..write('registrationNumber: $registrationNumber, ')
+          ..write('unit: $unit, ')
+          ..write('approvalStatus: $approvalStatus, ')
+          ..write('authorizedUntil: $authorizedUntil, ')
+          ..write('useBy: $useBy, ')
+          ..write('data: $data, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    kind,
+    name,
+    registrationNumber,
+    unit,
+    approvalStatus,
+    authorizedUntil,
+    useBy,
+    data,
+    active,
+    version,
+    serverSeq,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalProduct &&
+          other.id == this.id &&
+          other.kind == this.kind &&
+          other.name == this.name &&
+          other.registrationNumber == this.registrationNumber &&
+          other.unit == this.unit &&
+          other.approvalStatus == this.approvalStatus &&
+          other.authorizedUntil == this.authorizedUntil &&
+          other.useBy == this.useBy &&
+          other.data == this.data &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
+  final Value<String> id;
+  final Value<String> kind;
+  final Value<String> name;
+  final Value<String?> registrationNumber;
+  final Value<String> unit;
+  final Value<String?> approvalStatus;
+  final Value<DateTime?> authorizedUntil;
+  final Value<DateTime?> useBy;
+  final Value<String> data;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalProductsCompanion({
+    this.id = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.name = const Value.absent(),
+    this.registrationNumber = const Value.absent(),
+    this.unit = const Value.absent(),
+    this.approvalStatus = const Value.absent(),
+    this.authorizedUntil = const Value.absent(),
+    this.useBy = const Value.absent(),
+    this.data = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalProductsCompanion.insert({
+    required String id,
+    required String kind,
+    required String name,
+    this.registrationNumber = const Value.absent(),
+    required String unit,
+    this.approvalStatus = const Value.absent(),
+    this.authorizedUntil = const Value.absent(),
+    this.useBy = const Value.absent(),
+    required String data,
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       kind = Value(kind),
+       name = Value(name),
+       unit = Value(unit),
+       data = Value(data),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalProduct> custom({
+    Expression<String>? id,
+    Expression<String>? kind,
+    Expression<String>? name,
+    Expression<String>? registrationNumber,
+    Expression<String>? unit,
+    Expression<String>? approvalStatus,
+    Expression<DateTime>? authorizedUntil,
+    Expression<DateTime>? useBy,
+    Expression<String>? data,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (kind != null) 'kind': kind,
+      if (name != null) 'name': name,
+      if (registrationNumber != null) 'registration_number': registrationNumber,
+      if (unit != null) 'unit': unit,
+      if (approvalStatus != null) 'approval_status': approvalStatus,
+      if (authorizedUntil != null) 'authorized_until': authorizedUntil,
+      if (useBy != null) 'use_by': useBy,
+      if (data != null) 'data': data,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalProductsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? kind,
+    Value<String>? name,
+    Value<String?>? registrationNumber,
+    Value<String>? unit,
+    Value<String?>? approvalStatus,
+    Value<DateTime?>? authorizedUntil,
+    Value<DateTime?>? useBy,
+    Value<String>? data,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalProductsCompanion(
+      id: id ?? this.id,
+      kind: kind ?? this.kind,
+      name: name ?? this.name,
+      registrationNumber: registrationNumber ?? this.registrationNumber,
+      unit: unit ?? this.unit,
+      approvalStatus: approvalStatus ?? this.approvalStatus,
+      authorizedUntil: authorizedUntil ?? this.authorizedUntil,
+      useBy: useBy ?? this.useBy,
+      data: data ?? this.data,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (registrationNumber.present) {
+      map['registration_number'] = Variable<String>(registrationNumber.value);
+    }
+    if (unit.present) {
+      map['unit'] = Variable<String>(unit.value);
+    }
+    if (approvalStatus.present) {
+      map['approval_status'] = Variable<String>(approvalStatus.value);
+    }
+    if (authorizedUntil.present) {
+      map['authorized_until'] = Variable<DateTime>(authorizedUntil.value);
+    }
+    if (useBy.present) {
+      map['use_by'] = Variable<DateTime>(useBy.value);
+    }
+    if (data.present) {
+      map['data'] = Variable<String>(data.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalProductsCompanion(')
+          ..write('id: $id, ')
+          ..write('kind: $kind, ')
+          ..write('name: $name, ')
+          ..write('registrationNumber: $registrationNumber, ')
+          ..write('unit: $unit, ')
+          ..write('approvalStatus: $approvalStatus, ')
+          ..write('authorizedUntil: $authorizedUntil, ')
+          ..write('useBy: $useBy, ')
+          ..write('data: $data, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -4707,6 +5363,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalPlotsTable localPlots = $LocalPlotsTable(this);
   late final $LocalPlotParcelsTable localPlotParcels = $LocalPlotParcelsTable(this);
   late final $LocalPlotCropsTable localPlotCrops = $LocalPlotCropsTable(this);
+  late final $LocalProductsTable localProducts = $LocalProductsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncKeyValuesTable syncKeyValues = $SyncKeyValuesTable(this);
   @override
@@ -4720,6 +5377,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localPlots,
     localPlotParcels,
     localPlotCrops,
+    localProducts,
     outbox,
     syncKeyValues,
   ];
@@ -6459,6 +7117,294 @@ typedef $$LocalPlotCropsTableProcessedTableManager =
       LocalPlotCrop,
       PrefetchHooks Function()
     >;
+typedef $$LocalProductsTableCreateCompanionBuilder = LocalProductsCompanion Function({
+  required String id,
+  required String kind,
+  required String name,
+  Value<String?> registrationNumber,
+  required String unit,
+  Value<String?> approvalStatus,
+  Value<DateTime?> authorizedUntil,
+  Value<DateTime?> useBy,
+  required String data,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalProductsTableUpdateCompanionBuilder = LocalProductsCompanion Function({
+  Value<String> id,
+  Value<String> kind,
+  Value<String> name,
+  Value<String?> registrationNumber,
+  Value<String> unit,
+  Value<String?> approvalStatus,
+  Value<DateTime?> authorizedUntil,
+  Value<DateTime?> useBy,
+  Value<String> data,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalProductsTableFilterComposer extends Composer<_$AppDatabase, $LocalProductsTable> {
+  $$LocalProductsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get registrationNumber => $composableBuilder(
+    column: $table.registrationNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get approvalStatus =>
+      $composableBuilder(column: $table.approvalStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get authorizedUntil => $composableBuilder(
+    column: $table.authorizedUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get useBy =>
+      $composableBuilder(column: $table.useBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalProductsTableOrderingComposer extends Composer<_$AppDatabase, $LocalProductsTable> {
+  $$LocalProductsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get registrationNumber => $composableBuilder(
+    column: $table.registrationNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get approvalStatus => $composableBuilder(
+    column: $table.approvalStatus,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get authorizedUntil => $composableBuilder(
+    column: $table.authorizedUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get useBy =>
+      $composableBuilder(column: $table.useBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalProductsTableAnnotationComposer extends Composer<_$AppDatabase, $LocalProductsTable> {
+  $$LocalProductsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get registrationNumber =>
+      $composableBuilder(column: $table.registrationNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get unit =>
+      $composableBuilder(column: $table.unit, builder: (column) => column);
+
+  GeneratedColumn<String> get approvalStatus =>
+      $composableBuilder(column: $table.approvalStatus, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get authorizedUntil =>
+      $composableBuilder(column: $table.authorizedUntil, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get useBy =>
+      $composableBuilder(column: $table.useBy, builder: (column) => column);
+
+  GeneratedColumn<String> get data =>
+      $composableBuilder(column: $table.data, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalProductsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalProductsTable,
+          LocalProduct,
+          $$LocalProductsTableFilterComposer,
+          $$LocalProductsTableOrderingComposer,
+          $$LocalProductsTableAnnotationComposer,
+          $$LocalProductsTableCreateCompanionBuilder,
+          $$LocalProductsTableUpdateCompanionBuilder,
+          (LocalProduct, BaseReferences<_$AppDatabase, $LocalProductsTable, LocalProduct>),
+          LocalProduct,
+          PrefetchHooks Function()
+        > {
+  $$LocalProductsTableTableManager(_$AppDatabase db, $LocalProductsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LocalProductsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalProductsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalProductsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> registrationNumber = const Value.absent(),
+                Value<String> unit = const Value.absent(),
+                Value<String?> approvalStatus = const Value.absent(),
+                Value<DateTime?> authorizedUntil = const Value.absent(),
+                Value<DateTime?> useBy = const Value.absent(),
+                Value<String> data = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalProductsCompanion(
+                id: id,
+                kind: kind,
+                name: name,
+                registrationNumber: registrationNumber,
+                unit: unit,
+                approvalStatus: approvalStatus,
+                authorizedUntil: authorizedUntil,
+                useBy: useBy,
+                data: data,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String kind,
+                required String name,
+                Value<String?> registrationNumber = const Value.absent(),
+                required String unit,
+                Value<String?> approvalStatus = const Value.absent(),
+                Value<DateTime?> authorizedUntil = const Value.absent(),
+                Value<DateTime?> useBy = const Value.absent(),
+                required String data,
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalProductsCompanion.insert(
+                id: id,
+                kind: kind,
+                name: name,
+                registrationNumber: registrationNumber,
+                unit: unit,
+                approvalStatus: approvalStatus,
+                authorizedUntil: authorizedUntil,
+                useBy: useBy,
+                data: data,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalProductsTable, LocalProduct>(table),
+                  BaseReferences<_$AppDatabase, $LocalProductsTable, LocalProduct>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalProductsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalProductsTable,
+      LocalProduct,
+      $$LocalProductsTableFilterComposer,
+      $$LocalProductsTableOrderingComposer,
+      $$LocalProductsTableAnnotationComposer,
+      $$LocalProductsTableCreateCompanionBuilder,
+      $$LocalProductsTableUpdateCompanionBuilder,
+      (LocalProduct, BaseReferences<_$AppDatabase, $LocalProductsTable, LocalProduct>),
+      LocalProduct,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String targetTable,
@@ -6806,6 +7752,8 @@ class $AppDatabaseManager {
       $$LocalPlotParcelsTableTableManager(_db, _db.localPlotParcels);
   $$LocalPlotCropsTableTableManager get localPlotCrops =>
       $$LocalPlotCropsTableTableManager(_db, _db.localPlotCrops);
+  $$LocalProductsTableTableManager get localProducts =>
+      $$LocalProductsTableTableManager(_db, _db.localProducts);
   $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncKeyValuesTableTableManager get syncKeyValues =>
       $$SyncKeyValuesTableTableManager(_db, _db.syncKeyValues);
