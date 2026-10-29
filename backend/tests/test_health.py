@@ -29,3 +29,5 @@ async def test_web_build_is_served_next_to_api(settings: Settings, tmp_path: Pat
     assert "Schlagkartei" in page.text
     assert health.json()["status"] == "ok"
     assert script.headers["content-encoding"] == "gzip"
+    assert page.headers["cache-control"] == "no-cache"
+    assert script.headers["cache-control"] == "no-cache"

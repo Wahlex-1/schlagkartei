@@ -8,6 +8,8 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.responses import Response
+from starlette.types import Scope
 
 from app.api.v1 import router as v1_router
 from app.auth.rate_limit import RateLimiter
@@ -15,6 +17,16 @@ from app.bvl.scheduler import run_nightly
 from app.config import Settings, get_settings
 from app.db import create_engine, create_sessionmaker
 from app.errors import register_error_handlers
+
+
+class WebFiles(StaticFiles):
+    """Flutter web build. File names carry no hash, so caches must revalidate every time;
+    otherwise Cloudflare keeps serving an old app for hours after an update."""
+
+    async def get_response(self, path: str, scope: Scope) -> Response:
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -46,5 +58,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(v1_router)
     if settings.web_dir and Path(settings.web_dir).is_dir():
         # Mounted last, so /api/* keeps precedence.
-        app.mount("/", StaticFiles(directory=settings.web_dir, html=True), name="web")
+        app.mount("/", WebFiles(directory=settings.web_dir, html=True), name="web")
     return app
