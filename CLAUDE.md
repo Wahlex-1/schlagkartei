@@ -62,6 +62,10 @@ cp .env.example infra/.env        # einmalig, Werte setzen
 docker compose -f infra/docker-compose.yml up -d --build
 docker compose -f infra/docker-compose.yml --profile tunnel up -d   # benannter Tunnel, TUNNEL_TOKEN in infra/.env
 docker compose -f infra/docker-compose.yml --profile backup run --rm backup
+
+# Kataster einspielen (GeoJSON je Gemarkung, ADR-020), wiederholbar
+docker compose -f infra/docker-compose.yml run --rm --no-deps \
+  -v ~/Projekte/Bonitur/daten/flurstuecke:/import:ro api python -m app.cli import-cadastre --source /import
 ```
 
 ## Verbindliche Regeln
