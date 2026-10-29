@@ -6,14 +6,26 @@ New tables in later phases are added to `SYNC_TABLES`; push and pull pick them u
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
+from decimal import Decimal
 from typing import Any
 
+from geoalchemy2 import WKBElement
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import ColumnElement
+from sqlalchemy import ColumnElement, false
 
+from app import geo
 from app.auth.deps import Principal
-from app.models import Base, SyncProbe, User, UserRole
+from app.models import (
+    Base,
+    Plot,
+    PlotCrop,
+    PlotParcel,
+    SyncProbe,
+    User,
+    UserRole,
+    Variety,
+)
 
 
 class PushPayload(BaseModel):
@@ -56,8 +68,12 @@ class SyncTable:
             value = getattr(row, name)
             if isinstance(value, uuid.UUID):
                 value = str(value)
-            elif isinstance(value, datetime):
+            elif isinstance(value, datetime | date):
                 value = value.isoformat()
+            elif isinstance(value, Decimal):
+                value = float(value)
+            elif isinstance(value, WKBElement):
+                value = geo.geojson_of(value)
             data[name] = value
         return data
 
@@ -86,6 +102,16 @@ def _users_visible(principal: Principal) -> ColumnElement[bool] | None:
     return None
 
 
+# --- plots (master data, read-only for clients) -------------------------------
+
+
+def _not_for_seasonal(principal: Principal) -> ColumnElement[bool] | None:
+    """Seasonal workers get plot outline and name, but no land register details (§2)."""
+    if principal.user.role == UserRole.seasonal:
+        return false()
+    return None
+
+
 MOVEMENT_FIELDS = ("created_at", "created_by", "device_id", "corrects_id", "is_reversal")
 MASTER_FIELDS = ("created_at", "updated_at", "version", "active")
 
@@ -97,6 +123,71 @@ SYNC_TABLES: dict[str, SyncTable] = {
             model=User,
             pull_fields=(*MASTER_FIELDS, "display_name", "role", "language"),
             visible=_users_visible,
+        ),
+        SyncTable(
+            name="varieties",
+            model=Variety,
+            pull_fields=(*MASTER_FIELDS, "name", "color"),
+        ),
+        SyncTable(
+            name="plots",
+            model=Plot,
+            pull_fields=(
+                *MASTER_FIELDS,
+                "name",
+                "kind",
+                "geometry",
+                "area_m2_calc",
+                "area_m2_official",
+                "variety_id",
+                "rootstock",
+                "planting_year",
+                "row_spacing_m",
+                "vine_spacing_m",
+                "row_count",
+                "row_azimuth_deg",
+                "training_system",
+                "crop_eppo_code",
+                "status",
+                "valid_from",
+                "valid_to",
+                "predecessor_id",
+                "geometry_needs_review",
+                "notes",
+            ),
+        ),
+        SyncTable(
+            name="plot_parcels",
+            model=PlotParcel,
+            pull_fields=(
+                *MASTER_FIELDS,
+                "plot_id",
+                "cadastral_parcel_id",
+                "district_number",
+                "district",
+                "flur",
+                "parcel_number",
+                "parcel_area_m2",
+                "share_m2",
+                "site_name",
+                "site_number",
+                "owned",
+                "cooperative_delivery",
+                "geometry",
+            ),
+            visible=_not_for_seasonal,
+        ),
+        SyncTable(
+            name="plot_crops",
+            model=PlotCrop,
+            pull_fields=(
+                *MASTER_FIELDS,
+                "plot_id",
+                "season",
+                "crop_eppo_code",
+                "crop_name",
+                "notes",
+            ),
         ),
         SyncTable(
             name="sync_probes",

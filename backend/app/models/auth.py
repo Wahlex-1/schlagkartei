@@ -5,12 +5,12 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import Enum, ForeignKey, String, func, text
+from sqlalchemy import ForeignKey, String, func, text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.ids import uuid7
-from app.models.base import Base, MasterDataMixin
+from app.models.base import Base, MasterDataMixin, str_enum
 
 
 class UserRole(StrEnum):
@@ -25,23 +25,13 @@ class Platform(StrEnum):
     web = "web"
 
 
-def _str_enum(enum: type[StrEnum], name: str) -> Enum:
-    return Enum(
-        enum,
-        name=name,
-        native_enum=False,
-        create_constraint=True,
-        values_callable=lambda e: [m.value for m in e],
-    )
-
-
 class User(MasterDataMixin, Base):
     __tablename__ = "users"
 
     # Login name for the web; users who only enroll via QR code have none.
     username: Mapped[str | None] = mapped_column(String(64), unique=True)
     display_name: Mapped[str] = mapped_column(String(200))
-    role: Mapped[UserRole] = mapped_column(_str_enum(UserRole, "role"))
+    role: Mapped[UserRole] = mapped_column(str_enum(UserRole, "role"))
     language: Mapped[str] = mapped_column(String(8), server_default=text("'de'"))
     password_hash: Mapped[str | None] = mapped_column(String(255))
 
@@ -54,7 +44,7 @@ class Device(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
     name: Mapped[str] = mapped_column(String(200))
-    platform: Mapped[Platform] = mapped_column(_str_enum(Platform, "platform"))
+    platform: Mapped[Platform] = mapped_column(str_enum(Platform, "platform"))
     refresh_token_hash: Mapped[str] = mapped_column(String(64))
     # Kept so a client that missed the response to a refresh can retry (ADR-017).
     previous_refresh_token_hash: Mapped[str | None] = mapped_column(String(64))
@@ -97,7 +87,7 @@ class AuthEvent(Base):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid7)
     ts: Mapped[datetime] = mapped_column(server_default=func.now(), index=True)
-    kind: Mapped[AuthEventKind] = mapped_column(_str_enum(AuthEventKind, "kind"))
+    kind: Mapped[AuthEventKind] = mapped_column(str_enum(AuthEventKind, "kind"))
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     device_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("devices.id"))
     actor_user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))

@@ -7,10 +7,12 @@ Every synced table gets `id`, `created_at` and `server_seq`. Master data adds
 
 import uuid
 from datetime import datetime
+from enum import StrEnum
 
 from sqlalchemy import (
     BigInteger,
     DateTime,
+    Enum,
     ForeignKey,
     MetaData,
     Sequence,
@@ -41,6 +43,17 @@ class Base(DeclarativeBase):
 
 # One global sequence for all synced tables; created in the initial migration.
 server_seq = Sequence("server_seq", metadata=Base.metadata)
+
+
+def str_enum(enum: type[StrEnum], name: str) -> Enum:
+    """Enum stored as text with a CHECK constraint, so new values need no type migration."""
+    return Enum(
+        enum,
+        name=name,
+        native_enum=False,
+        create_constraint=True,
+        values_callable=lambda e: [m.value for m in e],
+    )
 
 
 class SyncedMixin:
