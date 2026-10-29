@@ -198,4 +198,9 @@ class PlotInfo {
   PlotCropInfo? cropIn(int season) => crops.where((c) => c.season == season).firstOrNull;
 }
 
-double? _num(Object? value) => (value as num?)?.toDouble();
+/// Accepts numbers and numeric strings (decimals may arrive as "1.20").
+double? _num(Object? value) => switch (value) {
+  final num v => v.toDouble(),
+  final String v => double.tryParse(v),
+  _ => null,
+};

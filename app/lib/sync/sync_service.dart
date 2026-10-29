@@ -253,7 +253,12 @@ class SyncService {
   Future<void> dispose() => _reports.close();
 }
 
-double? _double(Object? value) => (value as num?)?.toDouble();
+/// Accepts numbers and numeric strings (decimals may arrive as "1.20").
+double? _double(Object? value) => switch (value) {
+  final num v => v.toDouble(),
+  final String v => double.tryParse(v),
+  _ => null,
+};
 
 /// Calendar dates ("2026-03-01") are kept as UTC midnight, so they never shift a day.
 DateTime? _date(Object? value) {

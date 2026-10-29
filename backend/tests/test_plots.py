@@ -117,6 +117,17 @@ async def test_plot_from_parcels_covers_them_and_measures_in_utm(
 
 
 @pytest.mark.usefixtures("cadastre")
+async def test_vine_layout_is_returned_as_numbers(client: AsyncClient, admin: AdminLogin) -> None:
+    plot = await create_plot(
+        client, admin, "100", row_spacing_m="1.80", vine_spacing_m=1.2, row_azimuth_deg=12.5
+    )
+
+    assert plot["row_spacing_m"] == 1.8
+    assert plot["vine_spacing_m"] == 1.2
+    assert plot["row_azimuth_deg"] == 12.5
+
+
+@pytest.mark.usefixtures("cadastre")
 async def test_partial_parcel_needs_review_until_redrawn(
     client: AsyncClient, admin: AdminLogin
 ) -> None:

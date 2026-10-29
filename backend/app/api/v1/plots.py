@@ -301,6 +301,10 @@ class CropOut(BaseModel):
 
 
 class PlotOut(PlotFields):
+    # Numbers go out as JSON numbers; Decimal would be serialised as a string.
+    row_spacing_m: float | None = None  # type: ignore[assignment]
+    vine_spacing_m: float | None = None  # type: ignore[assignment]
+    row_azimuth_deg: float | None = None  # type: ignore[assignment]
     id: uuid.UUID
     geometry: GeoJson
     area_m2_calc: float
