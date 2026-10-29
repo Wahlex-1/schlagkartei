@@ -7,6 +7,8 @@ from typing import Any
 import httpx
 
 logger = logging.getLogger(__name__)
+# One line per page request would flood the log during the nightly refresh.
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 PAGE_SIZE = 10_000
 RETRIES = 3
