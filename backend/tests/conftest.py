@@ -16,9 +16,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from testcontainers.community.postgres import PostgresContainer
 
 from app.auth.security import hash_password
+from app.cadastre.importer import import_cadastre
 from app.config import Settings
+from app.db import create_engine
 from app.main import create_app
 from app.models import User, UserRole
+from tests.cadastre_data import parcel, write_cadastre
 
 POSTGIS_IMAGE = "postgis/postgis:18-3.6"  # keep in sync with infra/docker-compose.yml
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -149,3 +152,35 @@ async def enrolled_device(
     assert response.status_code == 200, response.text
     body: dict[str, Any] = response.json()
     return body
+
+
+# --- cadastre ------------------------------------------------------------------
+
+DISTRICT = "9001"
+
+
+async def import_cadastre_dir(
+    settings: Settings, source: Path, wanted: tuple[str, ...] = ()
+) -> Any:
+    engine = create_engine(settings.database_url)
+    try:
+        async with engine.begin() as conn:
+            return await import_cadastre(conn, source, wanted)
+    finally:
+        await engine.dispose()
+
+
+@pytest.fixture(scope="module")
+async def cadastre(settings: Settings, tmp_path_factory: pytest.TempPathFactory) -> None:
+    source = write_cadastre(
+        tmp_path_factory.mktemp("cadastre"),
+        DISTRICT,
+        "Testdorf",
+        [
+            parcel(DISTRICT, 100, None, 0),
+            parcel(DISTRICT, 101, None, 1),
+            parcel(DISTRICT, 102, 1, 2),
+            parcel(DISTRICT, 103, None, 3),
+        ],
+    )
+    await import_cadastre_dir(settings, source)

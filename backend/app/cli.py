@@ -6,6 +6,8 @@ docker compose -f infra/docker-compose.yml exec api python -m app.cli create-adm
 Cadastre (ADR-020), with the GeoJSON directory mounted into the container:
 docker compose -f infra/docker-compose.yml run --rm -v <dir>:/import:ro api \
     python -m app.cli import-cadastre --source /import
+Takeover from Weingut.db (ADR-022), same way with the file's folder mounted:
+    python -m app.cli import-weingut --source /import/Weingut.db --dry-run
 """
 
 import argparse
@@ -22,6 +24,7 @@ from app.auth.security import hash_password
 from app.cadastre.importer import import_cadastre
 from app.config import get_settings
 from app.db import create_engine, create_sessionmaker
+from app.importers.weingut import WeingutReport, import_weingut
 from app.models import User, UserRole
 
 
@@ -60,6 +63,40 @@ async def run_import_cadastre(source: Path, districts: list[str]) -> None:
     )
 
 
+def _print_weingut_report(report: WeingutReport) -> None:
+    print(
+        f"{report.varieties_created} Rebsorten und {report.plots_created} Schläge angelegt, "
+        f"{report.parcels_matched} Flurstücke zugeordnet."
+    )
+    for plot, old, new in report.renumbered:
+        print(f"  Flurstück {old} -> amtlich {new} ({plot})")
+    for plot, number in report.unmatched:
+        print(f"  Flurstück {number} nicht im Kataster, nur Fläche übernommen ({plot})")
+    for plot in report.needs_review:
+        print(f"  Geometrie prüfen: {plot}")
+    for plot in report.skipped:
+        print(f"  Übersprungen (keine Flurstücke): {plot}")
+
+
+async def run_import_weingut(source: Path, dry_run: bool) -> None:
+    engine = create_engine(get_settings().database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            try:
+                report = await import_weingut(session, source)
+            except ValueError as exc:
+                sys.exit(str(exc))
+            if dry_run:
+                await session.rollback()
+            else:
+                await session.commit()
+    finally:
+        await engine.dispose()
+    _print_weingut_report(report)
+    if dry_run:
+        print("Probelauf: nichts gespeichert.")
+
+
 def _read_password() -> str:
     password = getpass.getpass("Passwort: ")
     if len(password) < PASSWORD_MIN_LENGTH:
@@ -84,6 +121,9 @@ def main() -> None:
     cadastre.add_argument(
         "--district", action="append", default=[], help="Nummer oder Name, mehrfach möglich"
     )
+    weingut = commands.add_parser("import-weingut", help="Schläge aus Weingut.db übernehmen")
+    weingut.add_argument("--source", type=Path, required=True, help="Pfad zur Weingut.db")
+    weingut.add_argument("--dry-run", action="store_true", help="nur prüfen, nichts speichern")
     args = parser.parse_args()
 
     if args.command == "create-admin":
@@ -91,6 +131,8 @@ def main() -> None:
     elif args.command == "import-cadastre":
         logging.basicConfig(level=logging.INFO, format="%(message)s")
         asyncio.run(run_import_cadastre(args.source, args.district))
+    elif args.command == "import-weingut":
+        asyncio.run(run_import_weingut(args.source, args.dry_run))
 
 
 if __name__ == "__main__":

@@ -8,42 +8,14 @@ from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.cadastre.importer import import_cadastre
 from app.config import Settings
-from app.db import create_engine
 from app.models import CadastralParcel, UserRole
 from app.plots.service import normalise_parcel_number
 from tests.cadastre_data import parcel, square, write_cadastre
-from tests.conftest import AdminLogin, bearer, enrolled_device
+from tests.conftest import DISTRICT, AdminLogin, bearer, enrolled_device, import_cadastre_dir
 from tests.test_sync import pull_all
 
-DISTRICT = "9001"
 PARCEL_AREA = 8100.0
-
-
-async def _import(settings: Settings, source: Path, wanted: tuple[str, ...] = ()) -> Any:
-    engine = create_engine(settings.database_url)
-    try:
-        async with engine.begin() as conn:
-            return await import_cadastre(conn, source, wanted)
-    finally:
-        await engine.dispose()
-
-
-@pytest.fixture(scope="module")
-async def cadastre(settings: Settings, tmp_path_factory: pytest.TempPathFactory) -> None:
-    source = write_cadastre(
-        tmp_path_factory.mktemp("cadastre"),
-        DISTRICT,
-        "Testdorf",
-        [
-            parcel(DISTRICT, 100, None, 0),
-            parcel(DISTRICT, 101, None, 1),
-            parcel(DISTRICT, 102, 1, 2),
-            parcel(DISTRICT, 103, None, 3),
-        ],
-    )
-    await _import(settings, source)
 
 
 def parcel_ref(number: str, **extra: Any) -> dict[str, Any]:
@@ -79,8 +51,8 @@ async def test_reimport_updates_and_removes_parcels(
     )
     second = write_cadastre(tmp_path / "b", district, "Altdorf", [parcel(district, 1, None, 0)])
 
-    result = await _import(settings, first, ("altdorf",))
-    again = await _import(settings, second, (district,))
+    result = await import_cadastre_dir(settings, first, ("altdorf",))
+    again = await import_cadastre_dir(settings, second, (district,))
 
     assert (result.districts, result.parcels, result.removed) == (1, 2, 0)
     assert (again.parcels, again.removed) == (1, 1)
@@ -96,7 +68,7 @@ async def test_unknown_district_in_import_filter_is_reported(
 ) -> None:
     source = write_cadastre(tmp_path, "9003", "Neudorf", [])
     with pytest.raises(ValueError, match="unknown districts: gibtsnicht"):
-        await _import(settings, source, ("gibtsnicht",))
+        await import_cadastre_dir(settings, source, ("gibtsnicht",))
 
 
 @pytest.mark.usefixtures("cadastre")
