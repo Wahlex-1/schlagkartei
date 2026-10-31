@@ -102,8 +102,8 @@ Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (big
 | `districts`, `cadastral_parcels` | Gemarkungen und Flurstücke aus dem Kataster, nur auf dem Server (ADR-020) |
 | `varieties` | `name`, `color` |
 | `plot_groups` | `name`, `color` (`#RRGGBB`), `plot_ids` (ein Schlag kann in mehreren Gruppen sein; Nachfolge-Zeiträume werden übernommen, ADR-027) |
-| `work_types` | `key`, `name_l10n` (JSON je Sprache), `category` (`manual`/`machine`/`spray`/`harvest`/`other`), `counts_area` |
-| `machines` | `name`, `kind` (`tractor`/`implement`/`sprayer`/`harvester`/`vehicle`/`other`), `hour_meter_start`, `notes` |
+| `work_types` | `key` (optional, fest für vom Code genutzte Arten), `name_l10n` (JSON je Sprache, Deutsch Pflicht), `category` (`manual`/`machine`/`spray`/`harvest`/`other`), `counts_area` (ADR-030) |
+| `machines` | `name`, `kind` (`tractor`/`implement`/`sprayer`/`harvester`/`vehicle`/`other`, leer bis gesetzt), `hour_meter_start`, `purchase_date`, `purchase_price`, `service_life_years` (Kaufdaten nur auf dem Server), `notes` (ADR-030) |
 | `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `package_size` (übliche Gebindegröße in `unit`), `source` (`bvl`/`manual`), `approval_status` (`authorized`/`expired`/`unknown`), `authorized_until`, `use_by` (Aufbrauchfrist), `active_substances` (JSON), `restrictions` (JSON, Auflagen zum Mittel), `uses` (JSON, Anwendungen für die Kulturen des Betriebs mit Aufwand, BBCH, Wartezeit, Auflagen), `bvl_synced_at`, `notes` (ADR-024) |
 | `bvl_products`, `bvl_crops`, `bvl_restrictions` | Zulassungsdaten des BVL, nur auf dem Server (ADR-024) |
 | `cost_rates` | `subject_type` (`role`/`user`/`machine`), `subject_id`, `rate_per_hour`, `valid_from` |

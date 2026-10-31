@@ -219,6 +219,16 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Im Browser wird die Datei heruntergeladen, auf Android und iOS über „Teilen“ weitergegeben (share_plus).
 **Folgen:** Export geht nur mit Netz. Der Kulturname kommt aus `plot_crops`, für Weinberge fest „Weinrebe“.
 
+## ADR-030 · Arbeitsarten und Maschinen als Stammdaten (31.10.2026)
+
+**Kontext:** Arbeitsgänge, Aufgaben und der GPS-Arbeitsmodus (Phase 2) brauchen Arbeitsarten und Maschinen auf allen Geräten, auch offline. Die Weingut.db enthält 17 Maschinen mit Kaufdaten, aber keine Arbeitsarten.
+**Entscheidung:**
+- `work_types` und `machines` sind Stammdaten (Regel 4): nur `admin`, nur online, Deaktivieren statt Löschen. Beide gehen per Pull an alle Rollen, auch an Saisonkräfte, die Arbeit erfassen.
+- Arbeitsarten haben Namen je Sprache (`name_l10n`, Deutsch Pflicht) und optional einen festen `key` für Arten, auf die der Code verweist (z. B. `plant_protection` für die Aufgabe aus dem Spritzplan). Die Startliste der Betriebsleitung (24 Arten in fünf Bereichen) legt die Migration an; danach ist sie frei änderbar. „Zählt Fläche“ ist aus für Arbeiten ohne Schlagfläche (Werkstatt, Transport).
+- Maschinen haben Kaufdatum, Kaufpreis und Nutzungsdauer für die Maschinenkosten (§9). Diese Felder bleiben auf dem Server und gehen nicht an die Geräte.
+- Die Maschinen aus der Weingut.db werden einmalig übernommen (`import-machines`, wiederholbar ohne Dubletten). Der Typ fehlt dort und wird nicht geraten: er bleibt leer, bis die Betriebsleitung ihn setzt; die Liste hebt solche Maschinen hervor.
+**Folgen:** Wartung und Betriebsstundenstände (`maintenance_items`, `machine_events`) kommen in Phase 3 dazu.
+
 ---
 
 ## Offen
