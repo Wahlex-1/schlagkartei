@@ -37,6 +37,12 @@ class AppTime {
     return tz.TZDateTime(_berlin, day.year, day.month, day.day, 12).toUtc();
   }
 
+  /// Wall-clock time in Berlin, as UTC.
+  static DateTime fromBerlin(int year, int month, int day, int hour, int minute) {
+    init();
+    return tz.TZDateTime(_berlin, year, month, day, hour, minute).toUtc();
+  }
+
   static String formatTime(DateTime utc, String locale) =>
       DateFormat.Hm(locale).format(toBerlin(utc));
 }

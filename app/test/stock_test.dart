@@ -138,6 +138,7 @@ void main() {
       'notes': null,
       'is_reversal': false,
       'corrects_id': null,
+      'spray_application_id': null,
     });
     final movements = await repo.watchMovements(_product).first;
     final rejected = movements.firstWhere((m) => m.id == bad.id);

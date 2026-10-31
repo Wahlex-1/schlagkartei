@@ -35,6 +35,7 @@ class StockMovement {
     this.notes,
     this.isReversal = false,
     this.correctsId,
+    this.sprayApplicationId,
     this.createdByName,
     this.syncState = RowSyncState.synced,
     this.rejectReason,
@@ -53,6 +54,7 @@ class StockMovement {
     notes: j['notes'] as String?,
     isReversal: j['is_reversal'] as bool? ?? false,
     correctsId: j['corrects_id'] as String?,
+    sprayApplicationId: j['spray_application_id'] as String?,
     createdBy: j['created_by'] as String,
     createdByName: j['created_by_name'] as String?,
   );
@@ -75,6 +77,9 @@ class StockMovement {
   final String? notes;
   final bool isReversal;
   final String? correctsId;
+
+  /// Consumption booked for this spray application (ADR-028).
+  final String? sprayApplicationId;
   final String createdBy;
   final String? createdByName;
   final RowSyncState syncState;
@@ -93,6 +98,7 @@ class StockMovement {
     'notes': notes,
     'is_reversal': isReversal,
     'corrects_id': correctsId,
+    'spray_application_id': sprayApplicationId,
   };
 }
 
@@ -130,6 +136,7 @@ class StockBookings {
     String? notes,
     bool isReversal = false,
     String? correctsId,
+    String? sprayApplicationId,
   }) => StockMovement(
     id: newId(),
     productId: productId,
@@ -143,6 +150,7 @@ class StockBookings {
     notes: notes,
     isReversal: isReversal,
     correctsId: correctsId,
+    sprayApplicationId: sprayApplicationId,
     createdBy: userId,
     syncState: RowSyncState.pending,
   );
@@ -206,14 +214,31 @@ class StockBookings {
     );
   }
 
-  /// Cancels [original]; the stock returns to what it was without it.
-  StockMovement reversal(StockMovement original, {String? notes}) => _new(
-    productId: original.productId,
-    kind: original.kind,
-    quantity: -original.quantity,
-    ts: AppTime.nowUtc(),
-    notes: notes,
-    isReversal: true,
-    correctsId: original.id,
+  /// Consumption of [quantity] units by a spray application.
+  StockMovement consumption({
+    required String productId,
+    required double quantity,
+    required DateTime ts,
+    required String sprayApplicationId,
+  }) => _new(
+    productId: productId,
+    kind: StockMovementKind.consumption,
+    quantity: -quantity,
+    ts: ts,
+    sprayApplicationId: sprayApplicationId,
   );
+
+  /// Cancels [original]; the stock returns to what it was without it.
+  /// Consumption is reversed for the reversing application [sprayApplicationId].
+  StockMovement reversal(StockMovement original, {String? notes, String? sprayApplicationId}) =>
+      _new(
+        productId: original.productId,
+        kind: original.kind,
+        quantity: -original.quantity,
+        ts: AppTime.nowUtc(),
+        notes: notes,
+        isReversal: true,
+        correctsId: original.id,
+        sprayApplicationId: sprayApplicationId ?? original.sprayApplicationId,
+      );
 }

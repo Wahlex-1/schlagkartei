@@ -11,6 +11,7 @@ import '../data/probe_repository.dart';
 import '../plots/plot_group_repository.dart';
 import '../plots/plot_repository.dart';
 import '../products/product_repository.dart';
+import '../spray/spray_application_repository.dart';
 import '../spray/spray_plan_repository.dart';
 import '../stock/stock_repository.dart';
 import '../sync/sync_api.dart';
@@ -35,6 +36,7 @@ class AppServices {
     required this.stock,
     required this.sprayPlanAdmin,
     required this.sprayPlans,
+    required this.sprayApplications,
     this.db,
     this.sync,
     this.scheduler,
@@ -52,6 +54,7 @@ class AppServices {
   final StockRepository stock;
   final SprayPlanAdminApi sprayPlanAdmin;
   final SprayPlanRepository sprayPlans;
+  final SprayApplicationRepository sprayApplications;
 
   /// Only on mobile; the web client has no local database (ADR-013).
   final AppDatabase? db;
@@ -91,6 +94,7 @@ class AppServices {
         stock: RemoteStockRepository(api, enabled: session.isAdmin),
         sprayPlanAdmin: sprayPlanAdmin,
         sprayPlans: RemoteSprayPlanRepository(sprayPlanAdmin, enabled: session.isAdmin),
+        sprayApplications: RemoteSprayApplicationRepository(api, enabled: session.isAdmin),
       );
     }
 
@@ -100,6 +104,11 @@ class AppServices {
     final probes = LocalProbeRepository(
       db: db,
       userId: session.user.id,
+      deviceId: session.deviceId,
+      onWritten: scheduler.requestSoon,
+    );
+    final stock = LocalStockRepository(
+      db: db,
       deviceId: session.deviceId,
       onWritten: scheduler.requestSoon,
     );
@@ -114,13 +123,15 @@ class AppServices {
       plotGroups: LocalPlotGroupRepository(db),
       productAdmin: productAdmin,
       products: LocalProductRepository(db),
-      stock: LocalStockRepository(
-        db: db,
-        deviceId: session.deviceId,
-        onWritten: scheduler.requestSoon,
-      ),
+      stock: stock,
       sprayPlanAdmin: sprayPlanAdmin,
       sprayPlans: LocalSprayPlanRepository(db),
+      sprayApplications: LocalSprayApplicationRepository(
+        db: db,
+        deviceId: session.deviceId,
+        stock: stock,
+        onWritten: scheduler.requestSoon,
+      ),
       db: db,
       sync: sync,
       scheduler: scheduler,
@@ -134,6 +145,7 @@ class AppServices {
     products.dispose();
     stock.dispose();
     sprayPlans.dispose();
+    sprayApplications.dispose();
     await sync?.dispose();
     await db?.close();
     api.close();

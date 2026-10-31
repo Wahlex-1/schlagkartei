@@ -196,6 +196,7 @@ class LocalStockMovements extends Table {
   RealColumn get countedQuantity => real().nullable()();
   DateTimeColumn get ts => dateTime()();
   TextColumn get notes => text().nullable()();
+  TextColumn get sprayApplicationId => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   TextColumn get createdBy => text()();
   TextColumn get deviceId => text().nullable()();
@@ -204,6 +205,56 @@ class LocalStockMovements extends Table {
   IntColumn get serverSeq => integer().nullable()();
   TextColumn get syncState => textEnum<RowSyncState>()();
   TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Plant protection application (movement data, append-only except the sync
+/// fields; ADR-028). Plots and products are kept in the two tables below.
+class LocalSprayApplications extends Table {
+  TextColumn get id => text()();
+  TextColumn get planId => text().nullable()();
+  TextColumn get applicatorUserId => text()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime().nullable()();
+  TextColumn get bbchStage => text()();
+  RealColumn get waterLPerHa => real().nullable()();
+  TextColumn get target => text().nullable()();
+  TextColumn get weatherNote => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  TextColumn get deviceId => text().nullable()();
+  TextColumn get correctsId => text().nullable()();
+  BoolColumn get isReversal => boolean().withDefault(const Constant(false))();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class LocalSprayApplicationPlots extends Table {
+  TextColumn get id => text()();
+  TextColumn get applicationId => text()();
+  TextColumn get plotId => text()();
+  RealColumn get treatedAreaM2 => real()();
+  TextColumn get cropEppoCode => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class LocalSprayApplicationItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get applicationId => text()();
+  TextColumn get productId => text()();
+  RealColumn get dosePerHa => real()();
+  RealColumn get totalQuantity => real()();
+  TextColumn get productName => text().nullable()();
+  TextColumn get registrationNumber => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -244,6 +295,9 @@ class SyncKeyValues extends Table {
     LocalStockMovements,
     LocalSprayPlans,
     LocalSprayPlanItems,
+    LocalSprayApplications,
+    LocalSprayApplicationPlots,
+    LocalSprayApplicationItems,
     Outbox,
     SyncKeyValues,
   ],
@@ -253,7 +307,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -274,11 +328,26 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(localSprayPlanItems);
       }
       if (from < 6) await m.createTable(localPlotGroups);
+      if (from >= 4 &&
+          from < 7 &&
+          !await _hasColumn('local_stock_movements', 'spray_application_id')) {
+        await m.addColumn(localStockMovements, localStockMovements.sprayApplicationId);
+      }
+      if (from < 7) {
+        await m.createTable(localSprayApplications);
+        await m.createTable(localSprayApplicationPlots);
+        await m.createTable(localSprayApplicationItems);
+      }
       // New tables start empty, but the server already sent their rows before the
       // update and the cursor has moved on: pull everything again (idempotent).
       await setPullCursor(0);
     },
   );
+
+  Future<bool> _hasColumn(String table, String column) async {
+    final rows = await customSelect('PRAGMA table_info($table)').get();
+    return rows.any((r) => r.read<String>('name') == column);
+  }
 
   static const pullCursorKey = 'pull_cursor';
 

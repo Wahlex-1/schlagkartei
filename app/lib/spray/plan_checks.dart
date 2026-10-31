@@ -96,3 +96,81 @@ List<PlanWarning> checkPlan({
   }
   return warnings;
 }
+
+/// BBCH stage outside every authorised range for the crops (ADR-028).
+class BbchOutsideWarning extends PlanWarning {
+  const BbchOutsideWarning(super.product, {required this.stage, required this.ranges});
+
+  final String stage;
+
+  /// Authorised ranges such as "61–79".
+  final List<String> ranges;
+}
+
+/// Checks an application like a plan, plus the BBCH stage of the authorised uses.
+List<PlanWarning> checkApplication({
+  required DateTime day,
+  required String bbchStage,
+  required List<PlotInfo> plots,
+  required List<(ProductInfo, double)> items,
+  required Map<String, double> totals,
+  required Map<String, double> stock,
+}) {
+  final warnings = checkPlan(day: day, plots: plots, items: items, totals: totals, stock: stock);
+  final stage = int.tryParse(bbchStage);
+  if (stage == null) return warnings;
+  final crops = {for (final p in plots) ?cropOf(p, day)};
+  for (final (product, _) in items) {
+    if (product.kind != ProductKind.ppp || !product.isFromBvl) continue;
+    final uses = [
+      for (final u in product.uses)
+        if (u.farmCrops.any(crops.contains)) u,
+    ];
+    // A use without a stage range allows every stage.
+    if (uses.isEmpty || uses.any((u) => _bbchAllows(u, stage))) continue;
+    warnings.add(
+      BbchOutsideWarning(
+        product,
+        stage: bbchStage,
+        ranges: {for (final u in uses) '${u.bbchFrom ?? ''}–${u.bbchTo ?? ''}'}.toList(),
+      ),
+    );
+  }
+  return warnings;
+}
+
+bool _bbchAllows(ProductUse use, int stage) {
+  final from = int.tryParse(use.bbchFrom ?? '');
+  final to = int.tryParse(use.bbchTo ?? '');
+  return (from == null || stage >= from) && (to == null || stage <= to);
+}
+
+/// Reasons an application cannot be recorded (mandatory fields, §8 and rule 8).
+sealed class ApplicationBlocker {
+  const ApplicationBlocker();
+}
+
+/// An arable plot without a crop for the season.
+class NoCropBlocker extends ApplicationBlocker {
+  const NoCropBlocker(this.plot);
+
+  final PlotInfo plot;
+}
+
+/// A plant protection product without registration number.
+class NoRegistrationBlocker extends ApplicationBlocker {
+  const NoRegistrationBlocker(this.product);
+
+  final ProductInfo product;
+}
+
+List<ApplicationBlocker> applicationBlockers({
+  required DateTime day,
+  required List<PlotInfo> plots,
+  required List<ProductInfo> products,
+}) => [
+  for (final p in plots)
+    if (cropOf(p, day) == null) NoCropBlocker(p),
+  for (final p in products)
+    if (p.kind == ProductKind.ppp && (p.registrationNumber ?? '').isEmpty) NoRegistrationBlocker(p),
+];

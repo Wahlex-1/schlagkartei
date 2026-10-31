@@ -68,6 +68,7 @@ class LocalStockRepository implements StockRepository {
     notes: r.notes,
     isReversal: r.isReversal,
     correctsId: r.correctsId,
+    sprayApplicationId: r.sprayApplicationId,
     createdBy: r.createdBy,
     createdByName: author,
     syncState: r.syncState,
@@ -76,43 +77,46 @@ class LocalStockRepository implements StockRepository {
 
   @override
   Future<void> book(StockMovement movement) async {
-    final m = movement;
-    await db.transaction(() async {
-      await db
-          .into(db.localStockMovements)
-          .insert(
-            LocalStockMovementsCompanion.insert(
-              id: m.id,
-              productId: m.productId,
-              kind: m.kind.wire,
-              quantity: m.quantity,
-              packageCount: Value(m.packageCount),
-              packageSize: Value(m.packageSize),
-              unitPrice: Value(m.unitPrice),
-              countedQuantity: Value(m.countedQuantity),
-              ts: m.ts,
-              notes: Value(m.notes),
-              createdAt: DateTime.now().toUtc(),
-              createdBy: m.createdBy,
-              deviceId: Value(deviceId),
-              correctsId: Value(m.correctsId),
-              isReversal: Value(m.isReversal),
-              syncState: RowSyncState.pending,
-            ),
-          );
-      await db
-          .into(db.outbox)
-          .insert(
-            OutboxCompanion.insert(
-              targetTable: 'stock_movements',
-              rowId: m.id,
-              payload: jsonEncode(m.toPayload()),
-              createdAt: DateTime.now().toUtc(),
-              status: OutboxStatus.pending,
-            ),
-          );
-    });
+    await db.transaction(() => insert(movement));
     onWritten();
+  }
+
+  /// Stores [m] with its outbox entry; the caller provides the transaction.
+  Future<void> insert(StockMovement m) async {
+    await db
+        .into(db.localStockMovements)
+        .insert(
+          LocalStockMovementsCompanion.insert(
+            id: m.id,
+            productId: m.productId,
+            kind: m.kind.wire,
+            quantity: m.quantity,
+            packageCount: Value(m.packageCount),
+            packageSize: Value(m.packageSize),
+            unitPrice: Value(m.unitPrice),
+            countedQuantity: Value(m.countedQuantity),
+            ts: m.ts,
+            notes: Value(m.notes),
+            sprayApplicationId: Value(m.sprayApplicationId),
+            createdAt: DateTime.now().toUtc(),
+            createdBy: m.createdBy,
+            deviceId: Value(deviceId),
+            correctsId: Value(m.correctsId),
+            isReversal: Value(m.isReversal),
+            syncState: RowSyncState.pending,
+          ),
+        );
+    await db
+        .into(db.outbox)
+        .insert(
+          OutboxCompanion.insert(
+            targetTable: 'stock_movements',
+            rowId: m.id,
+            payload: jsonEncode(m.toPayload()),
+            createdAt: DateTime.now().toUtc(),
+            status: OutboxStatus.pending,
+          ),
+        );
   }
 
   @override

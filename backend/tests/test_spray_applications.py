@@ -237,6 +237,48 @@ async def test_staff_book_the_consumption_of_their_own_application_only(
     ]
 
 
+async def test_application_and_consumption_in_one_push_and_reversed_together(
+    client: AsyncClient, admin: AdminLogin, refs: dict[str, Any], staff: dict[str, Any]
+) -> None:
+    """As the app sends them: application first, then its bookings (ADR-028)."""
+    token = staff["access_token"]
+    product = refs["products"][0]["id"]
+    original = application(refs, staff["user"]["id"])
+    app_id, use_id = uuid7(), uuid7()
+    use = {
+        "product_id": product,
+        "kind": "consumption",
+        "quantity": -1.6,
+        "ts": STARTED,
+        "spray_application_id": str(app_id),
+    }
+    results = await push(
+        client, token, ("spray_applications", app_id, original), ("stock_movements", use_id, use)
+    )
+    assert [r["status"] for r in results] == ["accepted", "accepted"]
+
+    reversal_id = uuid7()
+    results = await push(
+        client,
+        token,
+        ("spray_applications", reversal_id, mirror(original, app_id)),
+        (
+            "stock_movements",
+            uuid7(),
+            {
+                **use,
+                "quantity": 1.6,
+                "is_reversal": True,
+                "corrects_id": str(use_id),
+                "spray_application_id": str(reversal_id),
+            },
+        ),
+    )
+    assert [r["status"] for r in results] == ["accepted", "accepted"]
+    stock = (await client.get("/api/v1/admin/stock", headers=admin.headers)).json()
+    assert {s["product_id"]: s["quantity"] for s in stock}.get(product, 0) == 0
+
+
 async def test_application_rows_cannot_be_changed_in_database(
     client: AsyncClient,
     admin: AdminLogin,

@@ -5219,6 +5219,17 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _sprayApplicationIdMeta = const VerificationMeta(
+    'sprayApplicationId',
+  );
+  @override
+  late final GeneratedColumn<String> sprayApplicationId = GeneratedColumn<String>(
+    'spray_application_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
@@ -5305,6 +5316,7 @@ class $LocalStockMovementsTable extends LocalStockMovements
     countedQuantity,
     ts,
     notes,
+    sprayApplicationId,
     createdAt,
     createdBy,
     deviceId,
@@ -5383,6 +5395,15 @@ class $LocalStockMovementsTable extends LocalStockMovements
     }
     if (data.containsKey('notes')) {
       context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('spray_application_id')) {
+      context.handle(
+        _sprayApplicationIdMeta,
+        sprayApplicationId.isAcceptableOrUnknown(
+          data['spray_application_id']!,
+          _sprayApplicationIdMeta,
+        ),
+      );
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -5470,6 +5491,10 @@ class $LocalStockMovementsTable extends LocalStockMovements
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       ),
+      sprayApplicationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}spray_application_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -5527,6 +5552,7 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
   final double? countedQuantity;
   final DateTime ts;
   final String? notes;
+  final String? sprayApplicationId;
   final DateTime createdAt;
   final String createdBy;
   final String? deviceId;
@@ -5546,6 +5572,7 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
     this.countedQuantity,
     required this.ts,
     this.notes,
+    this.sprayApplicationId,
     required this.createdAt,
     required this.createdBy,
     this.deviceId,
@@ -5577,6 +5604,9 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
     map['ts'] = Variable<DateTime>(ts);
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || sprayApplicationId != null) {
+      map['spray_application_id'] = Variable<String>(sprayApplicationId);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['created_by'] = Variable<String>(createdBy);
@@ -5617,6 +5647,9 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
           : Value(countedQuantity),
       ts: Value(ts),
       notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      sprayApplicationId: sprayApplicationId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sprayApplicationId),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
       deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
@@ -5643,6 +5676,7 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
       countedQuantity: serializer.fromJson<double?>(json['countedQuantity']),
       ts: serializer.fromJson<DateTime>(json['ts']),
       notes: serializer.fromJson<String?>(json['notes']),
+      sprayApplicationId: serializer.fromJson<String?>(json['sprayApplicationId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       createdBy: serializer.fromJson<String>(json['createdBy']),
       deviceId: serializer.fromJson<String?>(json['deviceId']),
@@ -5669,6 +5703,7 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
       'countedQuantity': serializer.toJson<double?>(countedQuantity),
       'ts': serializer.toJson<DateTime>(ts),
       'notes': serializer.toJson<String?>(notes),
+      'sprayApplicationId': serializer.toJson<String?>(sprayApplicationId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'createdBy': serializer.toJson<String>(createdBy),
       'deviceId': serializer.toJson<String?>(deviceId),
@@ -5693,6 +5728,7 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
     Value<double?> countedQuantity = const Value.absent(),
     DateTime? ts,
     Value<String?> notes = const Value.absent(),
+    Value<String?> sprayApplicationId = const Value.absent(),
     DateTime? createdAt,
     String? createdBy,
     Value<String?> deviceId = const Value.absent(),
@@ -5712,6 +5748,9 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
     countedQuantity: countedQuantity.present ? countedQuantity.value : this.countedQuantity,
     ts: ts ?? this.ts,
     notes: notes.present ? notes.value : this.notes,
+    sprayApplicationId: sprayApplicationId.present
+        ? sprayApplicationId.value
+        : this.sprayApplicationId,
     createdAt: createdAt ?? this.createdAt,
     createdBy: createdBy ?? this.createdBy,
     deviceId: deviceId.present ? deviceId.value : this.deviceId,
@@ -5735,6 +5774,9 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
           : this.countedQuantity,
       ts: data.ts.present ? data.ts.value : this.ts,
       notes: data.notes.present ? data.notes.value : this.notes,
+      sprayApplicationId: data.sprayApplicationId.present
+          ? data.sprayApplicationId.value
+          : this.sprayApplicationId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
@@ -5759,6 +5801,7 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
           ..write('countedQuantity: $countedQuantity, ')
           ..write('ts: $ts, ')
           ..write('notes: $notes, ')
+          ..write('sprayApplicationId: $sprayApplicationId, ')
           ..write('createdAt: $createdAt, ')
           ..write('createdBy: $createdBy, ')
           ..write('deviceId: $deviceId, ')
@@ -5783,6 +5826,7 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
     countedQuantity,
     ts,
     notes,
+    sprayApplicationId,
     createdAt,
     createdBy,
     deviceId,
@@ -5806,6 +5850,7 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
           other.countedQuantity == this.countedQuantity &&
           other.ts == this.ts &&
           other.notes == this.notes &&
+          other.sprayApplicationId == this.sprayApplicationId &&
           other.createdAt == this.createdAt &&
           other.createdBy == this.createdBy &&
           other.deviceId == this.deviceId &&
@@ -5827,6 +5872,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
   final Value<double?> countedQuantity;
   final Value<DateTime> ts;
   final Value<String?> notes;
+  final Value<String?> sprayApplicationId;
   final Value<DateTime> createdAt;
   final Value<String> createdBy;
   final Value<String?> deviceId;
@@ -5847,6 +5893,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
     this.countedQuantity = const Value.absent(),
     this.ts = const Value.absent(),
     this.notes = const Value.absent(),
+    this.sprayApplicationId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.createdBy = const Value.absent(),
     this.deviceId = const Value.absent(),
@@ -5868,6 +5915,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
     this.countedQuantity = const Value.absent(),
     required DateTime ts,
     this.notes = const Value.absent(),
+    this.sprayApplicationId = const Value.absent(),
     required DateTime createdAt,
     required String createdBy,
     this.deviceId = const Value.absent(),
@@ -5896,6 +5944,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
     Expression<double>? countedQuantity,
     Expression<DateTime>? ts,
     Expression<String>? notes,
+    Expression<String>? sprayApplicationId,
     Expression<DateTime>? createdAt,
     Expression<String>? createdBy,
     Expression<String>? deviceId,
@@ -5917,6 +5966,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
       if (countedQuantity != null) 'counted_quantity': countedQuantity,
       if (ts != null) 'ts': ts,
       if (notes != null) 'notes': notes,
+      if (sprayApplicationId != null) 'spray_application_id': sprayApplicationId,
       if (createdAt != null) 'created_at': createdAt,
       if (createdBy != null) 'created_by': createdBy,
       if (deviceId != null) 'device_id': deviceId,
@@ -5940,6 +5990,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
     Value<double?>? countedQuantity,
     Value<DateTime>? ts,
     Value<String?>? notes,
+    Value<String?>? sprayApplicationId,
     Value<DateTime>? createdAt,
     Value<String>? createdBy,
     Value<String?>? deviceId,
@@ -5961,6 +6012,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
       countedQuantity: countedQuantity ?? this.countedQuantity,
       ts: ts ?? this.ts,
       notes: notes ?? this.notes,
+      sprayApplicationId: sprayApplicationId ?? this.sprayApplicationId,
       createdAt: createdAt ?? this.createdAt,
       createdBy: createdBy ?? this.createdBy,
       deviceId: deviceId ?? this.deviceId,
@@ -6005,6 +6057,9 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
+    }
+    if (sprayApplicationId.present) {
+      map['spray_application_id'] = Variable<String>(sprayApplicationId.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -6051,6 +6106,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
           ..write('countedQuantity: $countedQuantity, ')
           ..write('ts: $ts, ')
           ..write('notes: $notes, ')
+          ..write('sprayApplicationId: $sprayApplicationId, ')
           ..write('createdAt: $createdAt, ')
           ..write('createdBy: $createdBy, ')
           ..write('deviceId: $deviceId, ')
@@ -6957,6 +7013,1746 @@ class LocalSprayPlanItemsCompanion extends UpdateCompanion<LocalSprayPlanItem> {
   }
 }
 
+class $LocalSprayApplicationsTable extends LocalSprayApplications
+    with TableInfo<$LocalSprayApplicationsTable, LocalSprayApplication> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalSprayApplicationsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _planIdMeta = const VerificationMeta('planId');
+  @override
+  late final GeneratedColumn<String> planId = GeneratedColumn<String>(
+    'plan_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _applicatorUserIdMeta = const VerificationMeta('applicatorUserId');
+  @override
+  late final GeneratedColumn<String> applicatorUserId = GeneratedColumn<String>(
+    'applicator_user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta('startedAt');
+  @override
+  late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta('endedAt');
+  @override
+  late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bbchStageMeta = const VerificationMeta('bbchStage');
+  @override
+  late final GeneratedColumn<String> bbchStage = GeneratedColumn<String>(
+    'bbch_stage',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _waterLPerHaMeta = const VerificationMeta('waterLPerHa');
+  @override
+  late final GeneratedColumn<double> waterLPerHa = GeneratedColumn<double>(
+    'water_l_per_ha',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<String> target = GeneratedColumn<String>(
+    'target',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _weatherNoteMeta = const VerificationMeta('weatherNote');
+  @override
+  late final GeneratedColumn<String> weatherNote = GeneratedColumn<String>(
+    'weather_note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  @override
+  late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
+    'corrects_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  @override
+  late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
+    'is_reversal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RowSyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RowSyncState>($LocalSprayApplicationsTable.$convertersyncState);
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  @override
+  late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
+    'reject_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    planId,
+    applicatorUserId,
+    startedAt,
+    endedAt,
+    bbchStage,
+    waterLPerHa,
+    target,
+    weatherNote,
+    notes,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_spray_applications';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalSprayApplication> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('plan_id')) {
+      context.handle(_planIdMeta, planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta));
+    }
+    if (data.containsKey('applicator_user_id')) {
+      context.handle(
+        _applicatorUserIdMeta,
+        applicatorUserId.isAcceptableOrUnknown(data['applicator_user_id']!, _applicatorUserIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_applicatorUserIdMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(_endedAtMeta, endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta));
+    }
+    if (data.containsKey('bbch_stage')) {
+      context.handle(
+        _bbchStageMeta,
+        bbchStage.isAcceptableOrUnknown(data['bbch_stage']!, _bbchStageMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bbchStageMeta);
+    }
+    if (data.containsKey('water_l_per_ha')) {
+      context.handle(
+        _waterLPerHaMeta,
+        waterLPerHa.isAcceptableOrUnknown(data['water_l_per_ha']!, _waterLPerHaMeta),
+      );
+    }
+    if (data.containsKey('target')) {
+      context.handle(_targetMeta, target.isAcceptableOrUnknown(data['target']!, _targetMeta));
+    }
+    if (data.containsKey('weather_note')) {
+      context.handle(
+        _weatherNoteMeta,
+        weatherNote.isAcceptableOrUnknown(data['weather_note']!, _weatherNoteMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('corrects_id')) {
+      context.handle(
+        _correctsIdMeta,
+        correctsId.isAcceptableOrUnknown(data['corrects_id']!, _correctsIdMeta),
+      );
+    }
+    if (data.containsKey('is_reversal')) {
+      context.handle(
+        _isReversalMeta,
+        isReversal.isAcceptableOrUnknown(data['is_reversal']!, _isReversalMeta),
+      );
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('reject_reason')) {
+      context.handle(
+        _rejectReasonMeta,
+        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalSprayApplication map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalSprayApplication(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      planId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plan_id'],
+      ),
+      applicatorUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}applicator_user_id'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ended_at'],
+      ),
+      bbchStage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bbch_stage'],
+      )!,
+      waterLPerHa: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}water_l_per_ha'],
+      ),
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}target'],
+      ),
+      weatherNote: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}weather_note'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      correctsId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}corrects_id'],
+      ),
+      isReversal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_reversal'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      syncState: $LocalSprayApplicationsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      rejectReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reject_reason'],
+      ),
+    );
+  }
+
+  @override
+  $LocalSprayApplicationsTable createAlias(String alias) {
+    return $LocalSprayApplicationsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<RowSyncState, String, String> $convertersyncState =
+      const EnumNameConverter<RowSyncState>(RowSyncState.values);
+}
+
+class LocalSprayApplication extends DataClass implements Insertable<LocalSprayApplication> {
+  final String id;
+  final String? planId;
+  final String applicatorUserId;
+  final DateTime startedAt;
+  final DateTime? endedAt;
+  final String bbchStage;
+  final double? waterLPerHa;
+  final String? target;
+  final String? weatherNote;
+  final String? notes;
+  final DateTime createdAt;
+  final String createdBy;
+  final String? deviceId;
+  final String? correctsId;
+  final bool isReversal;
+  final int? serverSeq;
+  final RowSyncState syncState;
+  final String? rejectReason;
+  const LocalSprayApplication({
+    required this.id,
+    this.planId,
+    required this.applicatorUserId,
+    required this.startedAt,
+    this.endedAt,
+    required this.bbchStage,
+    this.waterLPerHa,
+    this.target,
+    this.weatherNote,
+    this.notes,
+    required this.createdAt,
+    required this.createdBy,
+    this.deviceId,
+    this.correctsId,
+    required this.isReversal,
+    this.serverSeq,
+    required this.syncState,
+    this.rejectReason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || planId != null) {
+      map['plan_id'] = Variable<String>(planId);
+    }
+    map['applicator_user_id'] = Variable<String>(applicatorUserId);
+    map['started_at'] = Variable<DateTime>(startedAt);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<DateTime>(endedAt);
+    }
+    map['bbch_stage'] = Variable<String>(bbchStage);
+    if (!nullToAbsent || waterLPerHa != null) {
+      map['water_l_per_ha'] = Variable<double>(waterLPerHa);
+    }
+    if (!nullToAbsent || target != null) {
+      map['target'] = Variable<String>(target);
+    }
+    if (!nullToAbsent || weatherNote != null) {
+      map['weather_note'] = Variable<String>(weatherNote);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    if (!nullToAbsent || correctsId != null) {
+      map['corrects_id'] = Variable<String>(correctsId);
+    }
+    map['is_reversal'] = Variable<bool>(isReversal);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $LocalSprayApplicationsTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    if (!nullToAbsent || rejectReason != null) {
+      map['reject_reason'] = Variable<String>(rejectReason);
+    }
+    return map;
+  }
+
+  LocalSprayApplicationsCompanion toCompanion(bool nullToAbsent) {
+    return LocalSprayApplicationsCompanion(
+      id: Value(id),
+      planId: planId == null && nullToAbsent ? const Value.absent() : Value(planId),
+      applicatorUserId: Value(applicatorUserId),
+      startedAt: Value(startedAt),
+      endedAt: endedAt == null && nullToAbsent ? const Value.absent() : Value(endedAt),
+      bbchStage: Value(bbchStage),
+      waterLPerHa: waterLPerHa == null && nullToAbsent ? const Value.absent() : Value(waterLPerHa),
+      target: target == null && nullToAbsent ? const Value.absent() : Value(target),
+      weatherNote: weatherNote == null && nullToAbsent ? const Value.absent() : Value(weatherNote),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      createdAt: Value(createdAt),
+      createdBy: Value(createdBy),
+      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      isReversal: Value(isReversal),
+      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      syncState: Value(syncState),
+      rejectReason: rejectReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectReason),
+    );
+  }
+
+  factory LocalSprayApplication.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalSprayApplication(
+      id: serializer.fromJson<String>(json['id']),
+      planId: serializer.fromJson<String?>(json['planId']),
+      applicatorUserId: serializer.fromJson<String>(json['applicatorUserId']),
+      startedAt: serializer.fromJson<DateTime>(json['startedAt']),
+      endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
+      bbchStage: serializer.fromJson<String>(json['bbchStage']),
+      waterLPerHa: serializer.fromJson<double?>(json['waterLPerHa']),
+      target: serializer.fromJson<String?>(json['target']),
+      weatherNote: serializer.fromJson<String?>(json['weatherNote']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      correctsId: serializer.fromJson<String?>(json['correctsId']),
+      isReversal: serializer.fromJson<bool>(json['isReversal']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      syncState: $LocalSprayApplicationsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      rejectReason: serializer.fromJson<String?>(json['rejectReason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'planId': serializer.toJson<String?>(planId),
+      'applicatorUserId': serializer.toJson<String>(applicatorUserId),
+      'startedAt': serializer.toJson<DateTime>(startedAt),
+      'endedAt': serializer.toJson<DateTime?>(endedAt),
+      'bbchStage': serializer.toJson<String>(bbchStage),
+      'waterLPerHa': serializer.toJson<double?>(waterLPerHa),
+      'target': serializer.toJson<String?>(target),
+      'weatherNote': serializer.toJson<String?>(weatherNote),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'correctsId': serializer.toJson<String?>(correctsId),
+      'isReversal': serializer.toJson<bool>(isReversal),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'syncState': serializer.toJson<String>(
+        $LocalSprayApplicationsTable.$convertersyncState.toJson(syncState),
+      ),
+      'rejectReason': serializer.toJson<String?>(rejectReason),
+    };
+  }
+
+  LocalSprayApplication copyWith({
+    String? id,
+    Value<String?> planId = const Value.absent(),
+    String? applicatorUserId,
+    DateTime? startedAt,
+    Value<DateTime?> endedAt = const Value.absent(),
+    String? bbchStage,
+    Value<double?> waterLPerHa = const Value.absent(),
+    Value<String?> target = const Value.absent(),
+    Value<String?> weatherNote = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+    String? createdBy,
+    Value<String?> deviceId = const Value.absent(),
+    Value<String?> correctsId = const Value.absent(),
+    bool? isReversal,
+    Value<int?> serverSeq = const Value.absent(),
+    RowSyncState? syncState,
+    Value<String?> rejectReason = const Value.absent(),
+  }) => LocalSprayApplication(
+    id: id ?? this.id,
+    planId: planId.present ? planId.value : this.planId,
+    applicatorUserId: applicatorUserId ?? this.applicatorUserId,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+    bbchStage: bbchStage ?? this.bbchStage,
+    waterLPerHa: waterLPerHa.present ? waterLPerHa.value : this.waterLPerHa,
+    target: target.present ? target.value : this.target,
+    weatherNote: weatherNote.present ? weatherNote.value : this.weatherNote,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy ?? this.createdBy,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    correctsId: correctsId.present ? correctsId.value : this.correctsId,
+    isReversal: isReversal ?? this.isReversal,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    syncState: syncState ?? this.syncState,
+    rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
+  );
+  LocalSprayApplication copyWithCompanion(LocalSprayApplicationsCompanion data) {
+    return LocalSprayApplication(
+      id: data.id.present ? data.id.value : this.id,
+      planId: data.planId.present ? data.planId.value : this.planId,
+      applicatorUserId: data.applicatorUserId.present
+          ? data.applicatorUserId.value
+          : this.applicatorUserId,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      bbchStage: data.bbchStage.present ? data.bbchStage.value : this.bbchStage,
+      waterLPerHa: data.waterLPerHa.present ? data.waterLPerHa.value : this.waterLPerHa,
+      target: data.target.present ? data.target.value : this.target,
+      weatherNote: data.weatherNote.present ? data.weatherNote.value : this.weatherNote,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
+      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSprayApplication(')
+          ..write('id: $id, ')
+          ..write('planId: $planId, ')
+          ..write('applicatorUserId: $applicatorUserId, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('bbchStage: $bbchStage, ')
+          ..write('waterLPerHa: $waterLPerHa, ')
+          ..write('target: $target, ')
+          ..write('weatherNote: $weatherNote, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    planId,
+    applicatorUserId,
+    startedAt,
+    endedAt,
+    bbchStage,
+    waterLPerHa,
+    target,
+    weatherNote,
+    notes,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalSprayApplication &&
+          other.id == this.id &&
+          other.planId == this.planId &&
+          other.applicatorUserId == this.applicatorUserId &&
+          other.startedAt == this.startedAt &&
+          other.endedAt == this.endedAt &&
+          other.bbchStage == this.bbchStage &&
+          other.waterLPerHa == this.waterLPerHa &&
+          other.target == this.target &&
+          other.weatherNote == this.weatherNote &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.deviceId == this.deviceId &&
+          other.correctsId == this.correctsId &&
+          other.isReversal == this.isReversal &&
+          other.serverSeq == this.serverSeq &&
+          other.syncState == this.syncState &&
+          other.rejectReason == this.rejectReason);
+}
+
+class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplication> {
+  final Value<String> id;
+  final Value<String?> planId;
+  final Value<String> applicatorUserId;
+  final Value<DateTime> startedAt;
+  final Value<DateTime?> endedAt;
+  final Value<String> bbchStage;
+  final Value<double?> waterLPerHa;
+  final Value<String?> target;
+  final Value<String?> weatherNote;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<String> createdBy;
+  final Value<String?> deviceId;
+  final Value<String?> correctsId;
+  final Value<bool> isReversal;
+  final Value<int?> serverSeq;
+  final Value<RowSyncState> syncState;
+  final Value<String?> rejectReason;
+  final Value<int> rowid;
+  const LocalSprayApplicationsCompanion({
+    this.id = const Value.absent(),
+    this.planId = const Value.absent(),
+    this.applicatorUserId = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.bbchStage = const Value.absent(),
+    this.waterLPerHa = const Value.absent(),
+    this.target = const Value.absent(),
+    this.weatherNote = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalSprayApplicationsCompanion.insert({
+    required String id,
+    this.planId = const Value.absent(),
+    required String applicatorUserId,
+    required DateTime startedAt,
+    this.endedAt = const Value.absent(),
+    required String bbchStage,
+    this.waterLPerHa = const Value.absent(),
+    this.target = const Value.absent(),
+    this.weatherNote = const Value.absent(),
+    this.notes = const Value.absent(),
+    required DateTime createdAt,
+    required String createdBy,
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    required RowSyncState syncState,
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       applicatorUserId = Value(applicatorUserId),
+       startedAt = Value(startedAt),
+       bbchStage = Value(bbchStage),
+       createdAt = Value(createdAt),
+       createdBy = Value(createdBy),
+       syncState = Value(syncState);
+  static Insertable<LocalSprayApplication> custom({
+    Expression<String>? id,
+    Expression<String>? planId,
+    Expression<String>? applicatorUserId,
+    Expression<DateTime>? startedAt,
+    Expression<DateTime>? endedAt,
+    Expression<String>? bbchStage,
+    Expression<double>? waterLPerHa,
+    Expression<String>? target,
+    Expression<String>? weatherNote,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? deviceId,
+    Expression<String>? correctsId,
+    Expression<bool>? isReversal,
+    Expression<int>? serverSeq,
+    Expression<String>? syncState,
+    Expression<String>? rejectReason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (planId != null) 'plan_id': planId,
+      if (applicatorUserId != null) 'applicator_user_id': applicatorUserId,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endedAt != null) 'ended_at': endedAt,
+      if (bbchStage != null) 'bbch_stage': bbchStage,
+      if (waterLPerHa != null) 'water_l_per_ha': waterLPerHa,
+      if (target != null) 'target': target,
+      if (weatherNote != null) 'weather_note': weatherNote,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (deviceId != null) 'device_id': deviceId,
+      if (correctsId != null) 'corrects_id': correctsId,
+      if (isReversal != null) 'is_reversal': isReversal,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (syncState != null) 'sync_state': syncState,
+      if (rejectReason != null) 'reject_reason': rejectReason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalSprayApplicationsCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? planId,
+    Value<String>? applicatorUserId,
+    Value<DateTime>? startedAt,
+    Value<DateTime?>? endedAt,
+    Value<String>? bbchStage,
+    Value<double?>? waterLPerHa,
+    Value<String?>? target,
+    Value<String?>? weatherNote,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+    Value<String>? createdBy,
+    Value<String?>? deviceId,
+    Value<String?>? correctsId,
+    Value<bool>? isReversal,
+    Value<int?>? serverSeq,
+    Value<RowSyncState>? syncState,
+    Value<String?>? rejectReason,
+    Value<int>? rowid,
+  }) {
+    return LocalSprayApplicationsCompanion(
+      id: id ?? this.id,
+      planId: planId ?? this.planId,
+      applicatorUserId: applicatorUserId ?? this.applicatorUserId,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+      bbchStage: bbchStage ?? this.bbchStage,
+      waterLPerHa: waterLPerHa ?? this.waterLPerHa,
+      target: target ?? this.target,
+      weatherNote: weatherNote ?? this.weatherNote,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      deviceId: deviceId ?? this.deviceId,
+      correctsId: correctsId ?? this.correctsId,
+      isReversal: isReversal ?? this.isReversal,
+      serverSeq: serverSeq ?? this.serverSeq,
+      syncState: syncState ?? this.syncState,
+      rejectReason: rejectReason ?? this.rejectReason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (planId.present) {
+      map['plan_id'] = Variable<String>(planId.value);
+    }
+    if (applicatorUserId.present) {
+      map['applicator_user_id'] = Variable<String>(applicatorUserId.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<DateTime>(startedAt.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<DateTime>(endedAt.value);
+    }
+    if (bbchStage.present) {
+      map['bbch_stage'] = Variable<String>(bbchStage.value);
+    }
+    if (waterLPerHa.present) {
+      map['water_l_per_ha'] = Variable<double>(waterLPerHa.value);
+    }
+    if (target.present) {
+      map['target'] = Variable<String>(target.value);
+    }
+    if (weatherNote.present) {
+      map['weather_note'] = Variable<String>(weatherNote.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (correctsId.present) {
+      map['corrects_id'] = Variable<String>(correctsId.value);
+    }
+    if (isReversal.present) {
+      map['is_reversal'] = Variable<bool>(isReversal.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $LocalSprayApplicationsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (rejectReason.present) {
+      map['reject_reason'] = Variable<String>(rejectReason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSprayApplicationsCompanion(')
+          ..write('id: $id, ')
+          ..write('planId: $planId, ')
+          ..write('applicatorUserId: $applicatorUserId, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('bbchStage: $bbchStage, ')
+          ..write('waterLPerHa: $waterLPerHa, ')
+          ..write('target: $target, ')
+          ..write('weatherNote: $weatherNote, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
+    with TableInfo<$LocalSprayApplicationPlotsTable, LocalSprayApplicationPlot> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalSprayApplicationPlotsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _applicationIdMeta = const VerificationMeta('applicationId');
+  @override
+  late final GeneratedColumn<String> applicationId = GeneratedColumn<String>(
+    'application_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plotIdMeta = const VerificationMeta('plotId');
+  @override
+  late final GeneratedColumn<String> plotId = GeneratedColumn<String>(
+    'plot_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _treatedAreaM2Meta = const VerificationMeta('treatedAreaM2');
+  @override
+  late final GeneratedColumn<double> treatedAreaM2 = GeneratedColumn<double>(
+    'treated_area_m2',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cropEppoCodeMeta = const VerificationMeta('cropEppoCode');
+  @override
+  late final GeneratedColumn<String> cropEppoCode = GeneratedColumn<String>(
+    'crop_eppo_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, applicationId, plotId, treatedAreaM2, cropEppoCode];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_spray_application_plots';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalSprayApplicationPlot> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('application_id')) {
+      context.handle(
+        _applicationIdMeta,
+        applicationId.isAcceptableOrUnknown(data['application_id']!, _applicationIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_applicationIdMeta);
+    }
+    if (data.containsKey('plot_id')) {
+      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+    } else if (isInserting) {
+      context.missing(_plotIdMeta);
+    }
+    if (data.containsKey('treated_area_m2')) {
+      context.handle(
+        _treatedAreaM2Meta,
+        treatedAreaM2.isAcceptableOrUnknown(data['treated_area_m2']!, _treatedAreaM2Meta),
+      );
+    } else if (isInserting) {
+      context.missing(_treatedAreaM2Meta);
+    }
+    if (data.containsKey('crop_eppo_code')) {
+      context.handle(
+        _cropEppoCodeMeta,
+        cropEppoCode.isAcceptableOrUnknown(data['crop_eppo_code']!, _cropEppoCodeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cropEppoCodeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalSprayApplicationPlot map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalSprayApplicationPlot(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      applicationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}application_id'],
+      )!,
+      plotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot_id'],
+      )!,
+      treatedAreaM2: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}treated_area_m2'],
+      )!,
+      cropEppoCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}crop_eppo_code'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalSprayApplicationPlotsTable createAlias(String alias) {
+    return $LocalSprayApplicationPlotsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalSprayApplicationPlot extends DataClass implements Insertable<LocalSprayApplicationPlot> {
+  final String id;
+  final String applicationId;
+  final String plotId;
+  final double treatedAreaM2;
+  final String cropEppoCode;
+  const LocalSprayApplicationPlot({
+    required this.id,
+    required this.applicationId,
+    required this.plotId,
+    required this.treatedAreaM2,
+    required this.cropEppoCode,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['application_id'] = Variable<String>(applicationId);
+    map['plot_id'] = Variable<String>(plotId);
+    map['treated_area_m2'] = Variable<double>(treatedAreaM2);
+    map['crop_eppo_code'] = Variable<String>(cropEppoCode);
+    return map;
+  }
+
+  LocalSprayApplicationPlotsCompanion toCompanion(bool nullToAbsent) {
+    return LocalSprayApplicationPlotsCompanion(
+      id: Value(id),
+      applicationId: Value(applicationId),
+      plotId: Value(plotId),
+      treatedAreaM2: Value(treatedAreaM2),
+      cropEppoCode: Value(cropEppoCode),
+    );
+  }
+
+  factory LocalSprayApplicationPlot.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalSprayApplicationPlot(
+      id: serializer.fromJson<String>(json['id']),
+      applicationId: serializer.fromJson<String>(json['applicationId']),
+      plotId: serializer.fromJson<String>(json['plotId']),
+      treatedAreaM2: serializer.fromJson<double>(json['treatedAreaM2']),
+      cropEppoCode: serializer.fromJson<String>(json['cropEppoCode']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'applicationId': serializer.toJson<String>(applicationId),
+      'plotId': serializer.toJson<String>(plotId),
+      'treatedAreaM2': serializer.toJson<double>(treatedAreaM2),
+      'cropEppoCode': serializer.toJson<String>(cropEppoCode),
+    };
+  }
+
+  LocalSprayApplicationPlot copyWith({
+    String? id,
+    String? applicationId,
+    String? plotId,
+    double? treatedAreaM2,
+    String? cropEppoCode,
+  }) => LocalSprayApplicationPlot(
+    id: id ?? this.id,
+    applicationId: applicationId ?? this.applicationId,
+    plotId: plotId ?? this.plotId,
+    treatedAreaM2: treatedAreaM2 ?? this.treatedAreaM2,
+    cropEppoCode: cropEppoCode ?? this.cropEppoCode,
+  );
+  LocalSprayApplicationPlot copyWithCompanion(LocalSprayApplicationPlotsCompanion data) {
+    return LocalSprayApplicationPlot(
+      id: data.id.present ? data.id.value : this.id,
+      applicationId: data.applicationId.present ? data.applicationId.value : this.applicationId,
+      plotId: data.plotId.present ? data.plotId.value : this.plotId,
+      treatedAreaM2: data.treatedAreaM2.present ? data.treatedAreaM2.value : this.treatedAreaM2,
+      cropEppoCode: data.cropEppoCode.present ? data.cropEppoCode.value : this.cropEppoCode,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSprayApplicationPlot(')
+          ..write('id: $id, ')
+          ..write('applicationId: $applicationId, ')
+          ..write('plotId: $plotId, ')
+          ..write('treatedAreaM2: $treatedAreaM2, ')
+          ..write('cropEppoCode: $cropEppoCode')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, applicationId, plotId, treatedAreaM2, cropEppoCode);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalSprayApplicationPlot &&
+          other.id == this.id &&
+          other.applicationId == this.applicationId &&
+          other.plotId == this.plotId &&
+          other.treatedAreaM2 == this.treatedAreaM2 &&
+          other.cropEppoCode == this.cropEppoCode);
+}
+
+class LocalSprayApplicationPlotsCompanion extends UpdateCompanion<LocalSprayApplicationPlot> {
+  final Value<String> id;
+  final Value<String> applicationId;
+  final Value<String> plotId;
+  final Value<double> treatedAreaM2;
+  final Value<String> cropEppoCode;
+  final Value<int> rowid;
+  const LocalSprayApplicationPlotsCompanion({
+    this.id = const Value.absent(),
+    this.applicationId = const Value.absent(),
+    this.plotId = const Value.absent(),
+    this.treatedAreaM2 = const Value.absent(),
+    this.cropEppoCode = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalSprayApplicationPlotsCompanion.insert({
+    required String id,
+    required String applicationId,
+    required String plotId,
+    required double treatedAreaM2,
+    required String cropEppoCode,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       applicationId = Value(applicationId),
+       plotId = Value(plotId),
+       treatedAreaM2 = Value(treatedAreaM2),
+       cropEppoCode = Value(cropEppoCode);
+  static Insertable<LocalSprayApplicationPlot> custom({
+    Expression<String>? id,
+    Expression<String>? applicationId,
+    Expression<String>? plotId,
+    Expression<double>? treatedAreaM2,
+    Expression<String>? cropEppoCode,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (applicationId != null) 'application_id': applicationId,
+      if (plotId != null) 'plot_id': plotId,
+      if (treatedAreaM2 != null) 'treated_area_m2': treatedAreaM2,
+      if (cropEppoCode != null) 'crop_eppo_code': cropEppoCode,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalSprayApplicationPlotsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? applicationId,
+    Value<String>? plotId,
+    Value<double>? treatedAreaM2,
+    Value<String>? cropEppoCode,
+    Value<int>? rowid,
+  }) {
+    return LocalSprayApplicationPlotsCompanion(
+      id: id ?? this.id,
+      applicationId: applicationId ?? this.applicationId,
+      plotId: plotId ?? this.plotId,
+      treatedAreaM2: treatedAreaM2 ?? this.treatedAreaM2,
+      cropEppoCode: cropEppoCode ?? this.cropEppoCode,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (applicationId.present) {
+      map['application_id'] = Variable<String>(applicationId.value);
+    }
+    if (plotId.present) {
+      map['plot_id'] = Variable<String>(plotId.value);
+    }
+    if (treatedAreaM2.present) {
+      map['treated_area_m2'] = Variable<double>(treatedAreaM2.value);
+    }
+    if (cropEppoCode.present) {
+      map['crop_eppo_code'] = Variable<String>(cropEppoCode.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSprayApplicationPlotsCompanion(')
+          ..write('id: $id, ')
+          ..write('applicationId: $applicationId, ')
+          ..write('plotId: $plotId, ')
+          ..write('treatedAreaM2: $treatedAreaM2, ')
+          ..write('cropEppoCode: $cropEppoCode, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
+    with TableInfo<$LocalSprayApplicationItemsTable, LocalSprayApplicationItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalSprayApplicationItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _applicationIdMeta = const VerificationMeta('applicationId');
+  @override
+  late final GeneratedColumn<String> applicationId = GeneratedColumn<String>(
+    'application_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta('productId');
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dosePerHaMeta = const VerificationMeta('dosePerHa');
+  @override
+  late final GeneratedColumn<double> dosePerHa = GeneratedColumn<double>(
+    'dose_per_ha',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalQuantityMeta = const VerificationMeta('totalQuantity');
+  @override
+  late final GeneratedColumn<double> totalQuantity = GeneratedColumn<double>(
+    'total_quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productNameMeta = const VerificationMeta('productName');
+  @override
+  late final GeneratedColumn<String> productName = GeneratedColumn<String>(
+    'product_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _registrationNumberMeta = const VerificationMeta(
+    'registrationNumber',
+  );
+  @override
+  late final GeneratedColumn<String> registrationNumber = GeneratedColumn<String>(
+    'registration_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    applicationId,
+    productId,
+    dosePerHa,
+    totalQuantity,
+    productName,
+    registrationNumber,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_spray_application_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalSprayApplicationItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('application_id')) {
+      context.handle(
+        _applicationIdMeta,
+        applicationId.isAcceptableOrUnknown(data['application_id']!, _applicationIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_applicationIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('dose_per_ha')) {
+      context.handle(
+        _dosePerHaMeta,
+        dosePerHa.isAcceptableOrUnknown(data['dose_per_ha']!, _dosePerHaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dosePerHaMeta);
+    }
+    if (data.containsKey('total_quantity')) {
+      context.handle(
+        _totalQuantityMeta,
+        totalQuantity.isAcceptableOrUnknown(data['total_quantity']!, _totalQuantityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_totalQuantityMeta);
+    }
+    if (data.containsKey('product_name')) {
+      context.handle(
+        _productNameMeta,
+        productName.isAcceptableOrUnknown(data['product_name']!, _productNameMeta),
+      );
+    }
+    if (data.containsKey('registration_number')) {
+      context.handle(
+        _registrationNumberMeta,
+        registrationNumber.isAcceptableOrUnknown(
+          data['registration_number']!,
+          _registrationNumberMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalSprayApplicationItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalSprayApplicationItem(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      applicationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}application_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      dosePerHa: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}dose_per_ha'],
+      )!,
+      totalQuantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_quantity'],
+      )!,
+      productName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_name'],
+      ),
+      registrationNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}registration_number'],
+      ),
+    );
+  }
+
+  @override
+  $LocalSprayApplicationItemsTable createAlias(String alias) {
+    return $LocalSprayApplicationItemsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalSprayApplicationItem extends DataClass implements Insertable<LocalSprayApplicationItem> {
+  final String id;
+  final String applicationId;
+  final String productId;
+  final double dosePerHa;
+  final double totalQuantity;
+  final String? productName;
+  final String? registrationNumber;
+  const LocalSprayApplicationItem({
+    required this.id,
+    required this.applicationId,
+    required this.productId,
+    required this.dosePerHa,
+    required this.totalQuantity,
+    this.productName,
+    this.registrationNumber,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['application_id'] = Variable<String>(applicationId);
+    map['product_id'] = Variable<String>(productId);
+    map['dose_per_ha'] = Variable<double>(dosePerHa);
+    map['total_quantity'] = Variable<double>(totalQuantity);
+    if (!nullToAbsent || productName != null) {
+      map['product_name'] = Variable<String>(productName);
+    }
+    if (!nullToAbsent || registrationNumber != null) {
+      map['registration_number'] = Variable<String>(registrationNumber);
+    }
+    return map;
+  }
+
+  LocalSprayApplicationItemsCompanion toCompanion(bool nullToAbsent) {
+    return LocalSprayApplicationItemsCompanion(
+      id: Value(id),
+      applicationId: Value(applicationId),
+      productId: Value(productId),
+      dosePerHa: Value(dosePerHa),
+      totalQuantity: Value(totalQuantity),
+      productName: productName == null && nullToAbsent ? const Value.absent() : Value(productName),
+      registrationNumber: registrationNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(registrationNumber),
+    );
+  }
+
+  factory LocalSprayApplicationItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalSprayApplicationItem(
+      id: serializer.fromJson<String>(json['id']),
+      applicationId: serializer.fromJson<String>(json['applicationId']),
+      productId: serializer.fromJson<String>(json['productId']),
+      dosePerHa: serializer.fromJson<double>(json['dosePerHa']),
+      totalQuantity: serializer.fromJson<double>(json['totalQuantity']),
+      productName: serializer.fromJson<String?>(json['productName']),
+      registrationNumber: serializer.fromJson<String?>(json['registrationNumber']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'applicationId': serializer.toJson<String>(applicationId),
+      'productId': serializer.toJson<String>(productId),
+      'dosePerHa': serializer.toJson<double>(dosePerHa),
+      'totalQuantity': serializer.toJson<double>(totalQuantity),
+      'productName': serializer.toJson<String?>(productName),
+      'registrationNumber': serializer.toJson<String?>(registrationNumber),
+    };
+  }
+
+  LocalSprayApplicationItem copyWith({
+    String? id,
+    String? applicationId,
+    String? productId,
+    double? dosePerHa,
+    double? totalQuantity,
+    Value<String?> productName = const Value.absent(),
+    Value<String?> registrationNumber = const Value.absent(),
+  }) => LocalSprayApplicationItem(
+    id: id ?? this.id,
+    applicationId: applicationId ?? this.applicationId,
+    productId: productId ?? this.productId,
+    dosePerHa: dosePerHa ?? this.dosePerHa,
+    totalQuantity: totalQuantity ?? this.totalQuantity,
+    productName: productName.present ? productName.value : this.productName,
+    registrationNumber: registrationNumber.present
+        ? registrationNumber.value
+        : this.registrationNumber,
+  );
+  LocalSprayApplicationItem copyWithCompanion(LocalSprayApplicationItemsCompanion data) {
+    return LocalSprayApplicationItem(
+      id: data.id.present ? data.id.value : this.id,
+      applicationId: data.applicationId.present ? data.applicationId.value : this.applicationId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      dosePerHa: data.dosePerHa.present ? data.dosePerHa.value : this.dosePerHa,
+      totalQuantity: data.totalQuantity.present ? data.totalQuantity.value : this.totalQuantity,
+      productName: data.productName.present ? data.productName.value : this.productName,
+      registrationNumber: data.registrationNumber.present
+          ? data.registrationNumber.value
+          : this.registrationNumber,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSprayApplicationItem(')
+          ..write('id: $id, ')
+          ..write('applicationId: $applicationId, ')
+          ..write('productId: $productId, ')
+          ..write('dosePerHa: $dosePerHa, ')
+          ..write('totalQuantity: $totalQuantity, ')
+          ..write('productName: $productName, ')
+          ..write('registrationNumber: $registrationNumber')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    applicationId,
+    productId,
+    dosePerHa,
+    totalQuantity,
+    productName,
+    registrationNumber,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalSprayApplicationItem &&
+          other.id == this.id &&
+          other.applicationId == this.applicationId &&
+          other.productId == this.productId &&
+          other.dosePerHa == this.dosePerHa &&
+          other.totalQuantity == this.totalQuantity &&
+          other.productName == this.productName &&
+          other.registrationNumber == this.registrationNumber);
+}
+
+class LocalSprayApplicationItemsCompanion extends UpdateCompanion<LocalSprayApplicationItem> {
+  final Value<String> id;
+  final Value<String> applicationId;
+  final Value<String> productId;
+  final Value<double> dosePerHa;
+  final Value<double> totalQuantity;
+  final Value<String?> productName;
+  final Value<String?> registrationNumber;
+  final Value<int> rowid;
+  const LocalSprayApplicationItemsCompanion({
+    this.id = const Value.absent(),
+    this.applicationId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.dosePerHa = const Value.absent(),
+    this.totalQuantity = const Value.absent(),
+    this.productName = const Value.absent(),
+    this.registrationNumber = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalSprayApplicationItemsCompanion.insert({
+    required String id,
+    required String applicationId,
+    required String productId,
+    required double dosePerHa,
+    required double totalQuantity,
+    this.productName = const Value.absent(),
+    this.registrationNumber = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       applicationId = Value(applicationId),
+       productId = Value(productId),
+       dosePerHa = Value(dosePerHa),
+       totalQuantity = Value(totalQuantity);
+  static Insertable<LocalSprayApplicationItem> custom({
+    Expression<String>? id,
+    Expression<String>? applicationId,
+    Expression<String>? productId,
+    Expression<double>? dosePerHa,
+    Expression<double>? totalQuantity,
+    Expression<String>? productName,
+    Expression<String>? registrationNumber,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (applicationId != null) 'application_id': applicationId,
+      if (productId != null) 'product_id': productId,
+      if (dosePerHa != null) 'dose_per_ha': dosePerHa,
+      if (totalQuantity != null) 'total_quantity': totalQuantity,
+      if (productName != null) 'product_name': productName,
+      if (registrationNumber != null) 'registration_number': registrationNumber,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalSprayApplicationItemsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? applicationId,
+    Value<String>? productId,
+    Value<double>? dosePerHa,
+    Value<double>? totalQuantity,
+    Value<String?>? productName,
+    Value<String?>? registrationNumber,
+    Value<int>? rowid,
+  }) {
+    return LocalSprayApplicationItemsCompanion(
+      id: id ?? this.id,
+      applicationId: applicationId ?? this.applicationId,
+      productId: productId ?? this.productId,
+      dosePerHa: dosePerHa ?? this.dosePerHa,
+      totalQuantity: totalQuantity ?? this.totalQuantity,
+      productName: productName ?? this.productName,
+      registrationNumber: registrationNumber ?? this.registrationNumber,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (applicationId.present) {
+      map['application_id'] = Variable<String>(applicationId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (dosePerHa.present) {
+      map['dose_per_ha'] = Variable<double>(dosePerHa.value);
+    }
+    if (totalQuantity.present) {
+      map['total_quantity'] = Variable<double>(totalQuantity.value);
+    }
+    if (productName.present) {
+      map['product_name'] = Variable<String>(productName.value);
+    }
+    if (registrationNumber.present) {
+      map['registration_number'] = Variable<String>(registrationNumber.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalSprayApplicationItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('applicationId: $applicationId, ')
+          ..write('productId: $productId, ')
+          ..write('dosePerHa: $dosePerHa, ')
+          ..write('totalQuantity: $totalQuantity, ')
+          ..write('productName: $productName, ')
+          ..write('registrationNumber: $registrationNumber, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -7615,6 +9411,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalStockMovementsTable localStockMovements = $LocalStockMovementsTable(this);
   late final $LocalSprayPlansTable localSprayPlans = $LocalSprayPlansTable(this);
   late final $LocalSprayPlanItemsTable localSprayPlanItems = $LocalSprayPlanItemsTable(this);
+  late final $LocalSprayApplicationsTable localSprayApplications = $LocalSprayApplicationsTable(
+    this,
+  );
+  late final $LocalSprayApplicationPlotsTable localSprayApplicationPlots =
+      $LocalSprayApplicationPlotsTable(this);
+  late final $LocalSprayApplicationItemsTable localSprayApplicationItems =
+      $LocalSprayApplicationItemsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncKeyValuesTable syncKeyValues = $SyncKeyValuesTable(this);
   @override
@@ -7633,6 +9436,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localStockMovements,
     localSprayPlans,
     localSprayPlanItems,
+    localSprayApplications,
+    localSprayApplicationPlots,
+    localSprayApplicationItems,
     outbox,
     syncKeyValues,
   ];
@@ -9881,6 +11687,7 @@ typedef $$LocalStockMovementsTableCreateCompanionBuilder = LocalStockMovementsCo
   Value<double?> countedQuantity,
   required DateTime ts,
   Value<String?> notes,
+  Value<String?> sprayApplicationId,
   required DateTime createdAt,
   required String createdBy,
   Value<String?> deviceId,
@@ -9902,6 +11709,7 @@ typedef $$LocalStockMovementsTableUpdateCompanionBuilder = LocalStockMovementsCo
   Value<double?> countedQuantity,
   Value<DateTime> ts,
   Value<String?> notes,
+  Value<String?> sprayApplicationId,
   Value<DateTime> createdAt,
   Value<String> createdBy,
   Value<String?> deviceId,
@@ -9953,6 +11761,11 @@ class $$LocalStockMovementsTableFilterComposer
 
   ColumnFilters<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sprayApplicationId => $composableBuilder(
+    column: $table.sprayApplicationId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
@@ -10023,6 +11836,11 @@ class $$LocalStockMovementsTableOrderingComposer
   ColumnOrderings<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get sprayApplicationId => $composableBuilder(
+    column: $table.sprayApplicationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
 
@@ -10086,6 +11904,9 @@ class $$LocalStockMovementsTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get sprayApplicationId =>
+      $composableBuilder(column: $table.sprayApplicationId, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -10153,6 +11974,7 @@ class $$LocalStockMovementsTableTableManager
                 Value<double?> countedQuantity = const Value.absent(),
                 Value<DateTime> ts = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
+                Value<String?> sprayApplicationId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String> createdBy = const Value.absent(),
                 Value<String?> deviceId = const Value.absent(),
@@ -10173,6 +11995,7 @@ class $$LocalStockMovementsTableTableManager
                 countedQuantity: countedQuantity,
                 ts: ts,
                 notes: notes,
+                sprayApplicationId: sprayApplicationId,
                 createdAt: createdAt,
                 createdBy: createdBy,
                 deviceId: deviceId,
@@ -10195,6 +12018,7 @@ class $$LocalStockMovementsTableTableManager
                 Value<double?> countedQuantity = const Value.absent(),
                 required DateTime ts,
                 Value<String?> notes = const Value.absent(),
+                Value<String?> sprayApplicationId = const Value.absent(),
                 required DateTime createdAt,
                 required String createdBy,
                 Value<String?> deviceId = const Value.absent(),
@@ -10215,6 +12039,7 @@ class $$LocalStockMovementsTableTableManager
                 countedQuantity: countedQuantity,
                 ts: ts,
                 notes: notes,
+                sprayApplicationId: sprayApplicationId,
                 createdAt: createdAt,
                 createdBy: createdBy,
                 deviceId: deviceId,
@@ -10701,6 +12526,829 @@ typedef $$LocalSprayPlanItemsTableProcessedTableManager =
       LocalSprayPlanItem,
       PrefetchHooks Function()
     >;
+typedef $$LocalSprayApplicationsTableCreateCompanionBuilder =
+    LocalSprayApplicationsCompanion Function({
+      required String id,
+      Value<String?> planId,
+      required String applicatorUserId,
+      required DateTime startedAt,
+      Value<DateTime?> endedAt,
+      required String bbchStage,
+      Value<double?> waterLPerHa,
+      Value<String?> target,
+      Value<String?> weatherNote,
+      Value<String?> notes,
+      required DateTime createdAt,
+      required String createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      required RowSyncState syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
+typedef $$LocalSprayApplicationsTableUpdateCompanionBuilder =
+    LocalSprayApplicationsCompanion Function({
+      Value<String> id,
+      Value<String?> planId,
+      Value<String> applicatorUserId,
+      Value<DateTime> startedAt,
+      Value<DateTime?> endedAt,
+      Value<String> bbchStage,
+      Value<double?> waterLPerHa,
+      Value<String?> target,
+      Value<String?> weatherNote,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+      Value<String> createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      Value<RowSyncState> syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
+
+class $$LocalSprayApplicationsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalSprayApplicationsTable> {
+  $$LocalSprayApplicationsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get planId =>
+      $composableBuilder(column: $table.planId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get applicatorUserId => $composableBuilder(
+    column: $table.applicatorUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get bbchStage =>
+      $composableBuilder(column: $table.bbchStage, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get waterLPerHa =>
+      $composableBuilder(column: $table.waterLPerHa, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get weatherNote =>
+      $composableBuilder(column: $table.weatherNote, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalSprayApplicationsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalSprayApplicationsTable> {
+  $$LocalSprayApplicationsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get planId =>
+      $composableBuilder(column: $table.planId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get applicatorUserId => $composableBuilder(
+    column: $table.applicatorUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get bbchStage =>
+      $composableBuilder(column: $table.bbchStage, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get waterLPerHa =>
+      $composableBuilder(column: $table.waterLPerHa, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get weatherNote =>
+      $composableBuilder(column: $table.weatherNote, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalSprayApplicationsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalSprayApplicationsTable> {
+  $$LocalSprayApplicationsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get planId =>
+      $composableBuilder(column: $table.planId, builder: (column) => column);
+
+  GeneratedColumn<String> get applicatorUserId =>
+      $composableBuilder(column: $table.applicatorUserId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get bbchStage =>
+      $composableBuilder(column: $table.bbchStage, builder: (column) => column);
+
+  GeneratedColumn<double> get waterLPerHa =>
+      $composableBuilder(column: $table.waterLPerHa, builder: (column) => column);
+
+  GeneratedColumn<String> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => column);
+
+  GeneratedColumn<String> get weatherNote =>
+      $composableBuilder(column: $table.weatherNote, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+}
+
+class $$LocalSprayApplicationsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalSprayApplicationsTable,
+          LocalSprayApplication,
+          $$LocalSprayApplicationsTableFilterComposer,
+          $$LocalSprayApplicationsTableOrderingComposer,
+          $$LocalSprayApplicationsTableAnnotationComposer,
+          $$LocalSprayApplicationsTableCreateCompanionBuilder,
+          $$LocalSprayApplicationsTableUpdateCompanionBuilder,
+          (
+            LocalSprayApplication,
+            BaseReferences<_$AppDatabase, $LocalSprayApplicationsTable, LocalSprayApplication>,
+          ),
+          LocalSprayApplication,
+          PrefetchHooks Function()
+        > {
+  $$LocalSprayApplicationsTableTableManager(_$AppDatabase db, $LocalSprayApplicationsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalSprayApplicationsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalSprayApplicationsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalSprayApplicationsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> planId = const Value.absent(),
+                Value<String> applicatorUserId = const Value.absent(),
+                Value<DateTime> startedAt = const Value.absent(),
+                Value<DateTime?> endedAt = const Value.absent(),
+                Value<String> bbchStage = const Value.absent(),
+                Value<double?> waterLPerHa = const Value.absent(),
+                Value<String?> target = const Value.absent(),
+                Value<String?> weatherNote = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<RowSyncState> syncState = const Value.absent(),
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSprayApplicationsCompanion(
+                id: id,
+                planId: planId,
+                applicatorUserId: applicatorUserId,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                bbchStage: bbchStage,
+                waterLPerHa: waterLPerHa,
+                target: target,
+                weatherNote: weatherNote,
+                notes: notes,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> planId = const Value.absent(),
+                required String applicatorUserId,
+                required DateTime startedAt,
+                Value<DateTime?> endedAt = const Value.absent(),
+                required String bbchStage,
+                Value<double?> waterLPerHa = const Value.absent(),
+                Value<String?> target = const Value.absent(),
+                Value<String?> weatherNote = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required DateTime createdAt,
+                required String createdBy,
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                required RowSyncState syncState,
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSprayApplicationsCompanion.insert(
+                id: id,
+                planId: planId,
+                applicatorUserId: applicatorUserId,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                bbchStage: bbchStage,
+                waterLPerHa: waterLPerHa,
+                target: target,
+                weatherNote: weatherNote,
+                notes: notes,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalSprayApplicationsTable, LocalSprayApplication>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalSprayApplicationsTable,
+                    LocalSprayApplication
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalSprayApplicationsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalSprayApplicationsTable,
+      LocalSprayApplication,
+      $$LocalSprayApplicationsTableFilterComposer,
+      $$LocalSprayApplicationsTableOrderingComposer,
+      $$LocalSprayApplicationsTableAnnotationComposer,
+      $$LocalSprayApplicationsTableCreateCompanionBuilder,
+      $$LocalSprayApplicationsTableUpdateCompanionBuilder,
+      (
+        LocalSprayApplication,
+        BaseReferences<_$AppDatabase, $LocalSprayApplicationsTable, LocalSprayApplication>,
+      ),
+      LocalSprayApplication,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalSprayApplicationPlotsTableCreateCompanionBuilder =
+    LocalSprayApplicationPlotsCompanion Function({
+      required String id,
+      required String applicationId,
+      required String plotId,
+      required double treatedAreaM2,
+      required String cropEppoCode,
+      Value<int> rowid,
+    });
+typedef $$LocalSprayApplicationPlotsTableUpdateCompanionBuilder =
+    LocalSprayApplicationPlotsCompanion Function({
+      Value<String> id,
+      Value<String> applicationId,
+      Value<String> plotId,
+      Value<double> treatedAreaM2,
+      Value<String> cropEppoCode,
+      Value<int> rowid,
+    });
+
+class $$LocalSprayApplicationPlotsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalSprayApplicationPlotsTable> {
+  $$LocalSprayApplicationPlotsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get applicationId =>
+      $composableBuilder(column: $table.applicationId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get treatedAreaM2 =>
+      $composableBuilder(column: $table.treatedAreaM2, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get cropEppoCode =>
+      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalSprayApplicationPlotsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalSprayApplicationPlotsTable> {
+  $$LocalSprayApplicationPlotsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get applicationId => $composableBuilder(
+    column: $table.applicationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get treatedAreaM2 => $composableBuilder(
+    column: $table.treatedAreaM2,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cropEppoCode =>
+      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalSprayApplicationPlotsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalSprayApplicationPlotsTable> {
+  $$LocalSprayApplicationPlotsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get applicationId =>
+      $composableBuilder(column: $table.applicationId, builder: (column) => column);
+
+  GeneratedColumn<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => column);
+
+  GeneratedColumn<double> get treatedAreaM2 =>
+      $composableBuilder(column: $table.treatedAreaM2, builder: (column) => column);
+
+  GeneratedColumn<String> get cropEppoCode =>
+      $composableBuilder(column: $table.cropEppoCode, builder: (column) => column);
+}
+
+class $$LocalSprayApplicationPlotsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalSprayApplicationPlotsTable,
+          LocalSprayApplicationPlot,
+          $$LocalSprayApplicationPlotsTableFilterComposer,
+          $$LocalSprayApplicationPlotsTableOrderingComposer,
+          $$LocalSprayApplicationPlotsTableAnnotationComposer,
+          $$LocalSprayApplicationPlotsTableCreateCompanionBuilder,
+          $$LocalSprayApplicationPlotsTableUpdateCompanionBuilder,
+          (
+            LocalSprayApplicationPlot,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalSprayApplicationPlotsTable,
+              LocalSprayApplicationPlot
+            >,
+          ),
+          LocalSprayApplicationPlot,
+          PrefetchHooks Function()
+        > {
+  $$LocalSprayApplicationPlotsTableTableManager(
+    _$AppDatabase db,
+    $LocalSprayApplicationPlotsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalSprayApplicationPlotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalSprayApplicationPlotsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalSprayApplicationPlotsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> applicationId = const Value.absent(),
+                Value<String> plotId = const Value.absent(),
+                Value<double> treatedAreaM2 = const Value.absent(),
+                Value<String> cropEppoCode = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSprayApplicationPlotsCompanion(
+                id: id,
+                applicationId: applicationId,
+                plotId: plotId,
+                treatedAreaM2: treatedAreaM2,
+                cropEppoCode: cropEppoCode,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String applicationId,
+                required String plotId,
+                required double treatedAreaM2,
+                required String cropEppoCode,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSprayApplicationPlotsCompanion.insert(
+                id: id,
+                applicationId: applicationId,
+                plotId: plotId,
+                treatedAreaM2: treatedAreaM2,
+                cropEppoCode: cropEppoCode,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalSprayApplicationPlotsTable, LocalSprayApplicationPlot>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalSprayApplicationPlotsTable,
+                    LocalSprayApplicationPlot
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalSprayApplicationPlotsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalSprayApplicationPlotsTable,
+      LocalSprayApplicationPlot,
+      $$LocalSprayApplicationPlotsTableFilterComposer,
+      $$LocalSprayApplicationPlotsTableOrderingComposer,
+      $$LocalSprayApplicationPlotsTableAnnotationComposer,
+      $$LocalSprayApplicationPlotsTableCreateCompanionBuilder,
+      $$LocalSprayApplicationPlotsTableUpdateCompanionBuilder,
+      (
+        LocalSprayApplicationPlot,
+        BaseReferences<_$AppDatabase, $LocalSprayApplicationPlotsTable, LocalSprayApplicationPlot>,
+      ),
+      LocalSprayApplicationPlot,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalSprayApplicationItemsTableCreateCompanionBuilder =
+    LocalSprayApplicationItemsCompanion Function({
+      required String id,
+      required String applicationId,
+      required String productId,
+      required double dosePerHa,
+      required double totalQuantity,
+      Value<String?> productName,
+      Value<String?> registrationNumber,
+      Value<int> rowid,
+    });
+typedef $$LocalSprayApplicationItemsTableUpdateCompanionBuilder =
+    LocalSprayApplicationItemsCompanion Function({
+      Value<String> id,
+      Value<String> applicationId,
+      Value<String> productId,
+      Value<double> dosePerHa,
+      Value<double> totalQuantity,
+      Value<String?> productName,
+      Value<String?> registrationNumber,
+      Value<int> rowid,
+    });
+
+class $$LocalSprayApplicationItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalSprayApplicationItemsTable> {
+  $$LocalSprayApplicationItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get applicationId =>
+      $composableBuilder(column: $table.applicationId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get dosePerHa =>
+      $composableBuilder(column: $table.dosePerHa, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get totalQuantity =>
+      $composableBuilder(column: $table.totalQuantity, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productName =>
+      $composableBuilder(column: $table.productName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get registrationNumber => $composableBuilder(
+    column: $table.registrationNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalSprayApplicationItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalSprayApplicationItemsTable> {
+  $$LocalSprayApplicationItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get applicationId => $composableBuilder(
+    column: $table.applicationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get dosePerHa =>
+      $composableBuilder(column: $table.dosePerHa, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get totalQuantity => $composableBuilder(
+    column: $table.totalQuantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get productName =>
+      $composableBuilder(column: $table.productName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get registrationNumber => $composableBuilder(
+    column: $table.registrationNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalSprayApplicationItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalSprayApplicationItemsTable> {
+  $$LocalSprayApplicationItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get applicationId =>
+      $composableBuilder(column: $table.applicationId, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<double> get dosePerHa =>
+      $composableBuilder(column: $table.dosePerHa, builder: (column) => column);
+
+  GeneratedColumn<double> get totalQuantity =>
+      $composableBuilder(column: $table.totalQuantity, builder: (column) => column);
+
+  GeneratedColumn<String> get productName =>
+      $composableBuilder(column: $table.productName, builder: (column) => column);
+
+  GeneratedColumn<String> get registrationNumber =>
+      $composableBuilder(column: $table.registrationNumber, builder: (column) => column);
+}
+
+class $$LocalSprayApplicationItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalSprayApplicationItemsTable,
+          LocalSprayApplicationItem,
+          $$LocalSprayApplicationItemsTableFilterComposer,
+          $$LocalSprayApplicationItemsTableOrderingComposer,
+          $$LocalSprayApplicationItemsTableAnnotationComposer,
+          $$LocalSprayApplicationItemsTableCreateCompanionBuilder,
+          $$LocalSprayApplicationItemsTableUpdateCompanionBuilder,
+          (
+            LocalSprayApplicationItem,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalSprayApplicationItemsTable,
+              LocalSprayApplicationItem
+            >,
+          ),
+          LocalSprayApplicationItem,
+          PrefetchHooks Function()
+        > {
+  $$LocalSprayApplicationItemsTableTableManager(
+    _$AppDatabase db,
+    $LocalSprayApplicationItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalSprayApplicationItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalSprayApplicationItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalSprayApplicationItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> applicationId = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<double> dosePerHa = const Value.absent(),
+                Value<double> totalQuantity = const Value.absent(),
+                Value<String?> productName = const Value.absent(),
+                Value<String?> registrationNumber = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSprayApplicationItemsCompanion(
+                id: id,
+                applicationId: applicationId,
+                productId: productId,
+                dosePerHa: dosePerHa,
+                totalQuantity: totalQuantity,
+                productName: productName,
+                registrationNumber: registrationNumber,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String applicationId,
+                required String productId,
+                required double dosePerHa,
+                required double totalQuantity,
+                Value<String?> productName = const Value.absent(),
+                Value<String?> registrationNumber = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalSprayApplicationItemsCompanion.insert(
+                id: id,
+                applicationId: applicationId,
+                productId: productId,
+                dosePerHa: dosePerHa,
+                totalQuantity: totalQuantity,
+                productName: productName,
+                registrationNumber: registrationNumber,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalSprayApplicationItemsTable, LocalSprayApplicationItem>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalSprayApplicationItemsTable,
+                    LocalSprayApplicationItem
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalSprayApplicationItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalSprayApplicationItemsTable,
+      LocalSprayApplicationItem,
+      $$LocalSprayApplicationItemsTableFilterComposer,
+      $$LocalSprayApplicationItemsTableOrderingComposer,
+      $$LocalSprayApplicationItemsTableAnnotationComposer,
+      $$LocalSprayApplicationItemsTableCreateCompanionBuilder,
+      $$LocalSprayApplicationItemsTableUpdateCompanionBuilder,
+      (
+        LocalSprayApplicationItem,
+        BaseReferences<_$AppDatabase, $LocalSprayApplicationItemsTable, LocalSprayApplicationItem>,
+      ),
+      LocalSprayApplicationItem,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String targetTable,
@@ -11058,6 +13706,12 @@ class $AppDatabaseManager {
       $$LocalSprayPlansTableTableManager(_db, _db.localSprayPlans);
   $$LocalSprayPlanItemsTableTableManager get localSprayPlanItems =>
       $$LocalSprayPlanItemsTableTableManager(_db, _db.localSprayPlanItems);
+  $$LocalSprayApplicationsTableTableManager get localSprayApplications =>
+      $$LocalSprayApplicationsTableTableManager(_db, _db.localSprayApplications);
+  $$LocalSprayApplicationPlotsTableTableManager get localSprayApplicationPlots =>
+      $$LocalSprayApplicationPlotsTableTableManager(_db, _db.localSprayApplicationPlots);
+  $$LocalSprayApplicationItemsTableTableManager get localSprayApplicationItems =>
+      $$LocalSprayApplicationItemsTableTableManager(_db, _db.localSprayApplicationItems);
   $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncKeyValuesTableTableManager get syncKeyValues =>
       $$SyncKeyValuesTableTableManager(_db, _db.syncKeyValues);

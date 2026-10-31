@@ -111,6 +111,10 @@ class SyncService {
         await (db.update(db.localStockMovements)..where((m) => m.id.equals(id))).write(
           LocalStockMovementsCompanion(syncState: Value(state), rejectReason: Value(reason)),
         );
+      case 'spray_applications':
+        await (db.update(db.localSprayApplications)..where((a) => a.id.equals(id))).write(
+          LocalSprayApplicationsCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
     }
   }
 
@@ -326,6 +330,7 @@ class SyncService {
                 countedQuantity: Value(_double(d['counted_quantity'])),
                 ts: DateTime.parse(d['ts'] as String),
                 notes: Value(d['notes'] as String?),
+                sprayApplicationId: Value(d['spray_application_id'] as String?),
                 createdAt: DateTime.parse(d['created_at'] as String),
                 createdBy: d['created_by'] as String,
                 deviceId: Value(d['device_id'] as String?),
@@ -334,6 +339,59 @@ class SyncService {
                 serverSeq: Value(change.serverSeq),
                 syncState: RowSyncState.synced,
                 rejectReason: const Value(null),
+              ),
+            );
+      case 'spray_applications':
+        await db
+            .into(db.localSprayApplications)
+            .insertOnConflictUpdate(
+              LocalSprayApplicationsCompanion.insert(
+                id: change.id,
+                planId: Value(d['plan_id'] as String?),
+                applicatorUserId: d['applicator_user_id'] as String,
+                startedAt: DateTime.parse(d['started_at'] as String),
+                endedAt: Value(
+                  d['ended_at'] == null ? null : DateTime.parse(d['ended_at'] as String),
+                ),
+                bbchStage: d['bbch_stage'] as String,
+                waterLPerHa: Value(_double(d['water_l_per_ha'])),
+                target: Value(d['target'] as String?),
+                weatherNote: Value(d['weather_note'] as String?),
+                notes: Value(d['notes'] as String?),
+                createdAt: DateTime.parse(d['created_at'] as String),
+                createdBy: d['created_by'] as String,
+                deviceId: Value(d['device_id'] as String?),
+                correctsId: Value(d['corrects_id'] as String?),
+                isReversal: Value(d['is_reversal'] as bool),
+                serverSeq: Value(change.serverSeq),
+                syncState: RowSyncState.synced,
+                rejectReason: const Value(null),
+              ),
+            );
+      case 'spray_application_plots':
+        await db
+            .into(db.localSprayApplicationPlots)
+            .insertOnConflictUpdate(
+              LocalSprayApplicationPlotsCompanion.insert(
+                id: change.id,
+                applicationId: d['application_id'] as String,
+                plotId: d['plot_id'] as String,
+                treatedAreaM2: _double(d['treated_area_m2'])!,
+                cropEppoCode: d['crop_eppo_code'] as String,
+              ),
+            );
+      case 'spray_application_items':
+        await db
+            .into(db.localSprayApplicationItems)
+            .insertOnConflictUpdate(
+              LocalSprayApplicationItemsCompanion.insert(
+                id: change.id,
+                applicationId: d['application_id'] as String,
+                productId: d['product_id'] as String,
+                dosePerHa: _double(d['dose_per_ha'])!,
+                totalQuantity: _double(d['total_quantity'])!,
+                productName: Value(d['product_name'] as String?),
+                registrationNumber: Value(d['registration_number'] as String?),
               ),
             );
       default:
