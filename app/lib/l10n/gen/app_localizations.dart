@@ -1874,6 +1874,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Gruppe antippen wählt alle ihre Schläge, nochmal antippen nimmt sie heraus.'**
   String get plotGroupsHint;
+
+  /// No description provided for @plotGroupNewPlanting.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzung {year}'**
+  String plotGroupNewPlanting(String year);
+
+  /// No description provided for @plotGroupsOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigene Gruppen'**
+  String get plotGroupsOwn;
+
+  /// No description provided for @plotGroupsAuto.
+  ///
+  /// In de, this message translates to:
+  /// **'Automatische Gruppen'**
+  String get plotGroupsAuto;
+
+  /// No description provided for @plotGroupsAutoHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ergeben sich aus Sorte und Pflanzjahr der Weinberge und halten sich selbst aktuell.'**
+  String get plotGroupsAutoHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

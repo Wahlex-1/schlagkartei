@@ -173,7 +173,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
       context,
       plots: widget.plots,
       selected: _plotIds,
-      groups: ref.read(plotGroupsProvider).value ?? const [],
+      groups: ref.read(allPlotGroupsProvider),
     );
     if (chosen != null) {
       setState(() {

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/api_exception.dart';
 import '../../auth/auth_controller.dart';
+import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
@@ -16,6 +17,16 @@ final plotGroupsProvider = StreamProvider<List<PlotGroupInfo>>((ref) {
   final groups = ref.watch(servicesProvider)?.plotGroups;
   return groups?.watchAll() ?? Stream.value(const []);
 });
+
+/// Own groups followed by the derived ones (variety, planted this year).
+final allPlotGroupsProvider = Provider<List<PlotGroupInfo>>((ref) {
+  final own = ref.watch(plotGroupsProvider).value ?? const <PlotGroupInfo>[];
+  final plots = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
+  return [...own, ...autoPlotGroups(plots, AppTime.toBerlin(AppTime.nowUtc()).year)];
+});
+
+String groupName(AppLocalizations l10n, PlotGroupInfo g) =>
+    g.auto == AutoGroup.newPlanting ? l10n.plotGroupNewPlanting(g.name) : g.name;
 
 String plotGroupErrorText(AppLocalizations l10n, Object error) => switch (error) {
   ApiException(code: 'plot_group_exists') => l10n.plotGroupExists,
@@ -42,38 +53,55 @@ class PlotGroupsScreen extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final groups = ref.watch(plotGroupsProvider);
     final plots = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
+    final auto = [
+      for (final g in ref.watch(allPlotGroupsProvider))
+        if (g.auto != null) g,
+    ];
+    Widget tile(PlotGroupInfo g) {
+      final members = groupPlots(g, plots);
+      final area = members.fold<double>(0, (s, p) => s + plotAreaM2(p));
+      return ListTile(
+        leading: CircleAvatar(backgroundColor: g.displayColor, radius: 12),
+        title: Text(groupName(l10n, g)),
+        subtitle: Text(
+          [
+            l10n.sprayPlotsCount(members.length),
+            Units.area(area, locale),
+            if (members.isNotEmpty) members.map((p) => p.name).join(', '),
+          ].join(' · '),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: g.auto == null ? null : const Icon(Icons.auto_awesome_outlined),
+        onTap: g.auto == null ? () => _edit(context, ref, g, plots) : null,
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.plotGroupsTitle)),
       body: groups.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(errorText(l10n, e))),
-        data: (all) => all.isEmpty
-            ? Center(child: Text(l10n.plotGroupsEmpty))
-            : ListView.separated(
-                padding: const EdgeInsets.only(bottom: 88),
-                itemCount: all.length,
-                separatorBuilder: (_, _) => const Divider(height: 1),
-                itemBuilder: (context, i) {
-                  final g = all[i];
-                  final members = groupPlots(g, plots);
-                  final area = members.fold<double>(0, (s, p) => s + plotAreaM2(p));
-                  return ListTile(
-                    leading: CircleAvatar(backgroundColor: g.displayColor, radius: 12),
-                    title: Text(g.name),
-                    subtitle: Text(
-                      [
-                        l10n.sprayPlotsCount(members.length),
-                        Units.area(area, locale),
-                        if (members.isNotEmpty) members.map((p) => p.name).join(', '),
-                      ].join(' · '),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    onTap: () => _edit(context, ref, g, plots),
-                  );
-                },
+        data: (own) => ListView(
+          padding: const EdgeInsets.only(bottom: 88),
+          children: [
+            _Header(l10n.plotGroupsOwn),
+            if (own.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Text(l10n.plotGroupsEmpty),
               ),
+            for (final g in own) tile(g),
+            if (auto.isNotEmpty) ...[
+              _Header(l10n.plotGroupsAuto),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Text(l10n.plotGroupsAutoHint, style: Theme.of(context).textTheme.bodySmall),
+              ),
+              for (final g in auto) tile(g),
+            ],
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _edit(context, ref, null, plots),
@@ -273,4 +301,16 @@ class _GroupDialogState extends ConsumerState<_GroupDialog> {
       ],
     );
   }
+}
+
+class _Header extends StatelessWidget {
+  const _Header(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
+  );
 }

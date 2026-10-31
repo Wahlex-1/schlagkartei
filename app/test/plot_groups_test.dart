@@ -1,6 +1,8 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schlagkartei/data/database.dart';
+import 'package:schlagkartei/plots/plot.dart';
+import 'package:schlagkartei/plots/plot_group.dart';
 import 'package:schlagkartei/plots/plot_group_repository.dart';
 import 'package:schlagkartei/sync/sync_api.dart';
 import 'package:schlagkartei/sync/sync_service.dart';
@@ -71,5 +73,42 @@ void main() {
 
     expect(await db.pullCursor(), 0);
     expect(await db.select(db.localPlotGroups).get(), isEmpty);
+  });
+
+  test('automatic groups per variety and for plantings of this year', () {
+    PlotInfo plot(String id, {String? variety, int? planted, PlotKind kind = PlotKind.vineyard}) =>
+        PlotInfo(
+          id: id,
+          name: id,
+          kind: kind,
+          polygons: const [],
+          areaM2Calc: 1000,
+          status: PlotStatus.active,
+          validFrom: DateTime.utc(2020),
+          needsReview: false,
+          version: 1,
+          varietyId: variety,
+          varietyName: variety == null ? null : 'Sorte $variety',
+          varietyIsRed: variety == 'red',
+          plantingYear: planted,
+        );
+
+    final groups = autoPlotGroups([
+      plot('a', variety: 'white', planted: 2026),
+      plot('b', variety: 'red', planted: 2025),
+      plot('c', variety: 'white'),
+      plot('d'),
+      plot('e', kind: PlotKind.arable, planted: 2026),
+    ], 2026);
+
+    expect(groups.map((g) => (g.auto, g.name, g.plotIds.join(','))), [
+      (AutoGroup.newPlanting, '2026', 'a'),
+      (AutoGroup.variety, 'Sorte red', 'b'),
+      (AutoGroup.variety, 'Sorte white', 'a,c'),
+    ]);
+    expect(
+      autoPlotGroups([plot('a', variety: 'white', planted: 2025)], 2026).single.auto,
+      AutoGroup.variety,
+    );
   });
 }

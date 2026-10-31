@@ -5,6 +5,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../plots/plot_group.dart';
 import '../spray/spray_texts.dart';
+import 'plot_groups_screen.dart';
 
 /// Multi-selection of plots; [groups] are offered as shortcuts (ADR-027).
 /// Returns the chosen plot ids in list order, or null if cancelled.
@@ -79,7 +80,7 @@ class _PlotPickerState extends State<_PlotPicker> {
                   for (final g in groups)
                     FilterChip(
                       avatar: CircleAvatar(backgroundColor: g.displayColor, radius: 6),
-                      label: Text('${g.name} (${_members(g).length})'),
+                      label: Text('${groupName(l10n, g)} (${_members(g).length})'),
                       selected: _chosen.containsAll(_members(g)),
                       onSelected: (on) => setState(
                         () => on ? _chosen.addAll(_members(g)) : _chosen.removeAll(_members(g)),

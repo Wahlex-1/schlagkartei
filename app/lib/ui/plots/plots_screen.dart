@@ -62,7 +62,7 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
     final services = ref.watch(servicesProvider);
     final plots = ref.watch(plotsProvider);
     final kind = ref.watch(plotKindFilterProvider);
-    final groups = ref.watch(plotGroupsProvider).value ?? const <PlotGroupInfo>[];
+    final groups = ref.watch(allPlotGroupsProvider);
     final groupId = ref.watch(plotGroupFilterProvider);
     final group = groups.where((g) => g.id == groupId).firstOrNull;
     final isAdmin = services?.session.isAdmin ?? false;
@@ -192,14 +192,14 @@ class _FilterBar extends ConsumerWidget {
                   MenuItemButton(
                     leadingIcon: CircleAvatar(backgroundColor: g.displayColor, radius: 6),
                     onPressed: () => ref.read(plotGroupFilterProvider.notifier).set(g.id),
-                    child: Text(g.name),
+                    child: Text(groupName(l10n, g)),
                   ),
               ],
               builder: (context, controller, _) => FilterChip(
                 avatar: group == null
                     ? const Icon(Icons.workspaces_outline, size: 18)
                     : CircleAvatar(backgroundColor: group!.displayColor, radius: 6),
-                label: Text(group?.name ?? l10n.plotGroupFilterAll),
+                label: Text(group == null ? l10n.plotGroupFilterAll : groupName(l10n, group!)),
                 selected: group != null,
                 showCheckmark: false,
                 onSelected: (_) => controller.isOpen ? controller.close() : controller.open(),

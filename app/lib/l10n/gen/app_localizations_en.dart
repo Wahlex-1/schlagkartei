@@ -1067,4 +1067,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plotGroupsHint => 'Tap a group to choose all its plots, tap again to remove them.';
+
+  @override
+  String plotGroupNewPlanting(String year) {
+    return 'Planted $year';
+  }
+
+  @override
+  String get plotGroupsOwn => 'Own groups';
+
+  @override
+  String get plotGroupsAuto => 'Automatic groups';
+
+  @override
+  String get plotGroupsAutoHint =>
+      'Follow from the variety and planting year of the vineyards and keep themselves up to date.';
 }

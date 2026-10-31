@@ -351,5 +351,10 @@
   "@plotGroupDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
   "plotGroupExists": "Es gibt schon eine Gruppe mit diesem Namen.",
   "plotGroupFilterAll": "Alle Gruppen",
-  "plotGroupsHint": "Gruppe antippen wählt alle ihre Schläge, nochmal antippen nimmt sie heraus."
+  "plotGroupsHint": "Gruppe antippen wählt alle ihre Schläge, nochmal antippen nimmt sie heraus.",
+  "plotGroupNewPlanting": "Pflanzung {year}",
+  "@plotGroupNewPlanting": {"placeholders": {"year": {"type": "String"}}},
+  "plotGroupsOwn": "Eigene Gruppen",
+  "plotGroupsAuto": "Automatische Gruppen",
+  "plotGroupsAutoHint": "Ergeben sich aus Sorte und Pflanzjahr der Weinberge und halten sich selbst aktuell."
 }

@@ -1069,4 +1069,19 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get plotGroupsHint =>
       'Gruppe antippen wählt alle ihre Schläge, nochmal antippen nimmt sie heraus.';
+
+  @override
+  String plotGroupNewPlanting(String year) {
+    return 'Pflanzung $year';
+  }
+
+  @override
+  String get plotGroupsOwn => 'Eigene Gruppen';
+
+  @override
+  String get plotGroupsAuto => 'Automatische Gruppen';
+
+  @override
+  String get plotGroupsAutoHint =>
+      'Ergeben sich aus Sorte und Pflanzjahr der Weinberge und halten sich selbst aktuell.';
 }

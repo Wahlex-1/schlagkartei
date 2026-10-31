@@ -11,7 +11,6 @@ import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/plot.dart';
-import '../../plots/plot_group.dart';
 import '../messages.dart';
 import 'plot_admin_dialogs.dart';
 import 'plot_groups_screen.dart';
@@ -172,8 +171,8 @@ class _Facts extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final groups = [
-      for (final g in ref.watch(plotGroupsProvider).value ?? const <PlotGroupInfo>[])
-        if (g.plotIds.contains(plot.id)) g.name,
+      for (final g in ref.watch(allPlotGroupsProvider))
+        if (g.plotIds.contains(plot.id)) groupName(l10n, g),
     ];
     String? number(double? v) => v == null ? null : Units.decimal(v, locale);
     final season = DateTime.now().year;

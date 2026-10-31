@@ -190,6 +190,7 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 **Entscheidung:**
 - `plot_groups` (Stammdaten, nur `admin`, online) mit Name (eindeutig ohne Groß-/Kleinschreibung), Farbe und `plot_ids`. Ein Schlag kann in beliebig vielen Gruppen sein. Die Gruppen gehen an alle Rollen, damit Aufgaben (Phase 2) sie nutzen können.
 - Die Liste verweist auf Schlag-Zeiträume (ADR-021). Beginnt ein neuer Zeitraum, kommt er automatisch zu den Gruppen des alten; der alte bleibt für Auswertungen enthalten. Die Oberfläche zeigt und wählt nur aktuelle Schläge.
+- Automatische Gruppen berechnet die App laufend aus den aktuellen Weinbergen und speichert sie nicht: eine Gruppe je Sorte und „Pflanzung <Jahr>“ für alle Weinberge mit Pflanzjahr im laufenden Jahr (Europe/Berlin; ab 1. Januar die neuen). Sie sind nicht bearbeitbar und stehen überall neben den eigenen Gruppen.
 - Eine Gruppe im Spritzplan ist eine Auswahlhilfe: Der Plan speichert die einzelnen Schläge, spätere Änderungen an der Gruppe ändern bestehende Pläne nicht.
 **Folgen:** Pläne bleiben nachvollziehbar, auch wenn Gruppen umgebaut werden. Für Aufgaben und Auswertungen je Gruppe genügt dieselbe Tabelle.
 

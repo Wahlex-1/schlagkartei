@@ -246,5 +246,9 @@
   "plotGroupDeleteConfirm": "Delete the group “{name}”? The plots are kept.",
   "plotGroupExists": "A group with this name already exists.",
   "plotGroupFilterAll": "All groups",
-  "plotGroupsHint": "Tap a group to choose all its plots, tap again to remove them."
+  "plotGroupsHint": "Tap a group to choose all its plots, tap again to remove them.",
+  "plotGroupNewPlanting": "Planted {year}",
+  "plotGroupsOwn": "Own groups",
+  "plotGroupsAuto": "Automatic groups",
+  "plotGroupsAutoHint": "Follow from the variety and planting year of the vineyards and keep themselves up to date."
 }
