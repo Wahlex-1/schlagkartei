@@ -21,6 +21,7 @@ from app.models import (
     Base,
     Plot,
     PlotCrop,
+    PlotGroup,
     PlotParcel,
     Product,
     SprayPlan,
@@ -247,6 +248,11 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "crop_name",
                 "notes",
             ),
+        ),
+        SyncTable(
+            name="plot_groups",
+            model=PlotGroup,
+            pull_fields=(*MASTER_FIELDS, "name", "color", "plot_ids"),
         ),
         SyncTable(
             name="products",

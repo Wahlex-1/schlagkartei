@@ -14,6 +14,7 @@ from app.models.cadastre import CadastralParcel, District
 from app.models.plots import (
     Plot,
     PlotCrop,
+    PlotGroup,
     PlotKind,
     PlotParcel,
     PlotStatus,
@@ -53,6 +54,7 @@ __all__ = [
     "Platform",
     "Plot",
     "PlotCrop",
+    "PlotGroup",
     "PlotKind",
     "PlotParcel",
     "PlotStatus",

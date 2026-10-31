@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app import geo
 from app.errors import ApiError
 from app.ids import uuid7
-from app.models import CadastralParcel, District, Plot, PlotKind, PlotParcel
+from app.models import CadastralParcel, District, Plot, PlotGroup, PlotKind, PlotParcel
 from app.models.plots import VINE_EPPO_CODE
 
 _SPACES = re.compile(r"\s+")
@@ -282,4 +282,10 @@ async def start_successor(
     if geojson is None:
         geojson = geo.geojson_of(plot.geometry)
         successor.geometry_needs_review = plot.geometry_needs_review
-    return await create_plot(session, successor, parcels, geojson)
+    created = await create_plot(session, successor, parcels, geojson)
+    # The new period stays in the groups of the old one (ADR-027).
+    for group in await session.scalars(
+        select(PlotGroup).where(PlotGroup.plot_ids.contains([plot.id]))
+    ):
+        group.plot_ids = [*group.plot_ids, created.id]
+    return created

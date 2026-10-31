@@ -11,7 +11,8 @@ from decimal import Decimal
 from enum import StrEnum
 
 from geoalchemy2 import Geometry, WKBElement
-from sqlalchemy import Date, ForeignKey, Index, Integer, Numeric, String, Text, text
+from sqlalchemy import Date, ForeignKey, Index, Integer, Numeric, String, Text, Uuid, text
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, MasterDataMixin, str_enum
@@ -114,3 +115,28 @@ class PlotCrop(MasterDataMixin, Base):
     crop_eppo_code: Mapped[str] = mapped_column(String(6))
     crop_name: Mapped[str] = mapped_column(String(200))
     notes: Mapped[str | None] = mapped_column(Text)
+
+
+class PlotGroup(MasterDataMixin, Base):
+    """Named set of plots, e.g. a site or a spraying round (ADR-027).
+
+    A plot may be in any number of groups. A successor period is added to the
+    groups of its predecessor; the old period stays for evaluations.
+    """
+
+    __tablename__ = "plot_groups"
+    __table_args__ = (
+        Index(
+            "uq_plot_groups_name",
+            text("lower(name)"),
+            unique=True,
+            postgresql_where=text("active"),
+        ),
+    )
+
+    name: Mapped[str] = mapped_column(String(100))
+    # "#RRGGBB"
+    color: Mapped[str] = mapped_column(String(7))
+    plot_ids: Mapped[list[uuid.UUID]] = mapped_column(
+        ARRAY(Uuid), server_default=text("'{}'::uuid[]")
+    )
