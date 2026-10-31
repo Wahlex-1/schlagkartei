@@ -1,5 +1,6 @@
 import '../plots/geometry.dart';
 import '../plots/plot.dart';
+import '../plots/plot_group.dart';
 import 'api_client.dart';
 
 class District {
@@ -176,6 +177,26 @@ class PlotAdminApi {
 
   Future<void> removeCrop(String cropId, int version) =>
       _api.patch('/api/v1/admin/plot-crops/$cropId', body: {'version': version, 'active': false});
+
+  Future<List<PlotGroupInfo>> groups() async => [
+    for (final g in await _api.get('/api/v1/admin/plot-groups') as List<dynamic>)
+      PlotGroupInfo.fromJson(g as Map<String, dynamic>),
+  ];
+
+  Future<PlotGroupInfo> createGroup(String name, String color, List<String> plotIds) async =>
+      PlotGroupInfo.fromJson(
+        await _api.post(
+          '/api/v1/admin/plot-groups',
+          body: {'name': name, 'color': color, 'plot_ids': plotIds},
+        ) as Map<String, dynamic>,
+      );
+
+  /// [changes] as in the API: `name`, `color`, `plot_ids`, `active`.
+  Future<PlotGroupInfo> updateGroup(String id, int version, Map<String, Object?> changes) async =>
+      PlotGroupInfo.fromJson(
+        await _api.patch('/api/v1/admin/plot-groups/$id', body: {'version': version, ...changes})
+            as Map<String, dynamic>,
+      );
 }
 
 String _isoDate(DateTime d) =>

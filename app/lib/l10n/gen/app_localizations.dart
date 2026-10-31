@@ -1790,6 +1790,90 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Schlag suchen'**
   String get sprayPlotsSearch;
+
+  /// No description provided for @plotGroups.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen'**
+  String get plotGroups;
+
+  /// No description provided for @plotGroupsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlaggruppen'**
+  String get plotGroupsTitle;
+
+  /// No description provided for @plotGroupsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Gruppen.'**
+  String get plotGroupsEmpty;
+
+  /// No description provided for @plotGroupAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe anlegen'**
+  String get plotGroupAdd;
+
+  /// No description provided for @plotGroupEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe bearbeiten'**
+  String get plotGroupEdit;
+
+  /// No description provided for @plotGroupName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get plotGroupName;
+
+  /// No description provided for @plotGroupNameRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen eingeben.'**
+  String get plotGroupNameRequired;
+
+  /// No description provided for @plotGroupColor.
+  ///
+  /// In de, this message translates to:
+  /// **'Farbe'**
+  String get plotGroupColor;
+
+  /// No description provided for @plotGroupPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge der Gruppe'**
+  String get plotGroupPlots;
+
+  /// No description provided for @plotGroupDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe löschen'**
+  String get plotGroupDelete;
+
+  /// No description provided for @plotGroupDeleteConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe „{name}“ löschen? Die Schläge bleiben erhalten.'**
+  String plotGroupDeleteConfirm(String name);
+
+  /// No description provided for @plotGroupExists.
+  ///
+  /// In de, this message translates to:
+  /// **'Es gibt schon eine Gruppe mit diesem Namen.'**
+  String get plotGroupExists;
+
+  /// No description provided for @plotGroupFilterAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Gruppen'**
+  String get plotGroupFilterAll;
+
+  /// No description provided for @plotGroupsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe antippen wählt alle ihre Schläge, nochmal antippen nimmt sie heraus.'**
+  String get plotGroupsHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

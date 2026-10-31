@@ -10,10 +10,12 @@ import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/plot.dart';
+import '../../plots/plot_group.dart';
 import '../app_menu.dart';
 import '../home_screen.dart';
 import '../main_navigation.dart';
 import '../messages.dart';
+import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
 import 'plot_texts.dart';
 
@@ -21,6 +23,16 @@ final plotsProvider = StreamProvider<List<PlotInfo>>((ref) {
   final plots = ref.watch(servicesProvider)?.plots;
   return plots?.watchCurrent() ?? Stream.value(const []);
 });
+
+/// Show only the plots of one group; null shows all (ADR-027).
+final plotGroupFilterProvider = NotifierProvider<PlotGroupFilter, String?>(PlotGroupFilter.new);
+
+class PlotGroupFilter extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String? groupId) => state = groupId;
+}
 
 final plotKindFilterProvider = NotifierProvider<PlotKindFilter, PlotKind?>(PlotKindFilter.new);
 
@@ -50,6 +62,9 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
     final services = ref.watch(servicesProvider);
     final plots = ref.watch(plotsProvider);
     final kind = ref.watch(plotKindFilterProvider);
+    final groups = ref.watch(plotGroupsProvider).value ?? const <PlotGroupInfo>[];
+    final groupId = ref.watch(plotGroupFilterProvider);
+    final group = groups.where((g) => g.id == groupId).firstOrNull;
     final isAdmin = services?.session.isAdmin ?? false;
 
     return Scaffold(
@@ -62,6 +77,12 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
               icon: const Icon(Icons.sync),
               onPressed: () => unawaited(services!.scheduler!.runNow()),
             ),
+          if (isAdmin)
+            IconButton(
+              tooltip: l10n.plotGroupsTitle,
+              icon: const Icon(Icons.workspaces_outline),
+              onPressed: () => context.push('/plots/groups'),
+            ),
           const AppMenu(),
         ],
       ),
@@ -70,6 +91,8 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
           if (services?.sync != null) const SyncStatusBar(),
           _FilterBar(
             kind: kind,
+            groups: groups,
+            group: group,
             showMap: _showMap,
             onShowMap: (v) => setState(() => _showMap = v),
             onQuery: (q) => setState(() => _query = q.trim().toLowerCase()),
@@ -82,6 +105,7 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
                 final shown = [
                   for (final p in all)
                     if ((kind == null || p.kind == kind) &&
+                        (group == null || group.plotIds.contains(p.id)) &&
                         (_query.isEmpty || p.name.toLowerCase().contains(_query)))
                       p,
                 ];
@@ -122,12 +146,16 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
 class _FilterBar extends ConsumerWidget {
   const _FilterBar({
     required this.kind,
+    required this.groups,
+    required this.group,
     required this.showMap,
     required this.onShowMap,
     required this.onQuery,
   });
 
   final PlotKind? kind;
+  final List<PlotGroupInfo> groups;
+  final PlotGroupInfo? group;
   final bool showMap;
   final ValueChanged<bool> onShowMap;
   final ValueChanged<String> onQuery;
@@ -153,6 +181,30 @@ class _FilterBar extends ConsumerWidget {
             selected: {kind},
             onSelectionChanged: (s) => ref.read(plotKindFilterProvider.notifier).set(s.first),
           ),
+          if (groups.isNotEmpty)
+            MenuAnchor(
+              menuChildren: [
+                MenuItemButton(
+                  onPressed: () => ref.read(plotGroupFilterProvider.notifier).set(null),
+                  child: Text(l10n.plotGroupFilterAll),
+                ),
+                for (final g in groups)
+                  MenuItemButton(
+                    leadingIcon: CircleAvatar(backgroundColor: g.displayColor, radius: 6),
+                    onPressed: () => ref.read(plotGroupFilterProvider.notifier).set(g.id),
+                    child: Text(g.name),
+                  ),
+              ],
+              builder: (context, controller, _) => FilterChip(
+                avatar: group == null
+                    ? const Icon(Icons.workspaces_outline, size: 18)
+                    : CircleAvatar(backgroundColor: group!.displayColor, radius: 6),
+                label: Text(group?.name ?? l10n.plotGroupFilterAll),
+                selected: group != null,
+                showCheckmark: false,
+                onSelected: (_) => controller.isOpen ? controller.close() : controller.open(),
+              ),
+            ),
           if (!wide)
             SegmentedButton<bool>(
               showSelectedIcon: false,

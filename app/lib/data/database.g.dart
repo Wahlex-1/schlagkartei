@@ -4054,6 +4054,419 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
   }
 }
 
+class $LocalPlotGroupsTable extends LocalPlotGroups
+    with TableInfo<$LocalPlotGroupsTable, LocalPlotGroup> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalPlotGroupsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<String> color = GeneratedColumn<String>(
+    'color',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plotIdsMeta = const VerificationMeta('plotIds');
+  @override
+  late final GeneratedColumn<String> plotIds = GeneratedColumn<String>(
+    'plot_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, color, plotIds, active, version, serverSeq];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_plot_groups';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalPlotGroup> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('color')) {
+      context.handle(_colorMeta, color.isAcceptableOrUnknown(data['color']!, _colorMeta));
+    } else if (isInserting) {
+      context.missing(_colorMeta);
+    }
+    if (data.containsKey('plot_ids')) {
+      context.handle(_plotIdsMeta, plotIds.isAcceptableOrUnknown(data['plot_ids']!, _plotIdsMeta));
+    } else if (isInserting) {
+      context.missing(_plotIdsMeta);
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalPlotGroup map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalPlotGroup(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}color'],
+      )!,
+      plotIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot_ids'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalPlotGroupsTable createAlias(String alias) {
+    return $LocalPlotGroupsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalPlotGroup extends DataClass implements Insertable<LocalPlotGroup> {
+  final String id;
+  final String name;
+  final String color;
+  final String plotIds;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalPlotGroup({
+    required this.id,
+    required this.name,
+    required this.color,
+    required this.plotIds,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['color'] = Variable<String>(color);
+    map['plot_ids'] = Variable<String>(plotIds);
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalPlotGroupsCompanion toCompanion(bool nullToAbsent) {
+    return LocalPlotGroupsCompanion(
+      id: Value(id),
+      name: Value(name),
+      color: Value(color),
+      plotIds: Value(plotIds),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalPlotGroup.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalPlotGroup(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      color: serializer.fromJson<String>(json['color']),
+      plotIds: serializer.fromJson<String>(json['plotIds']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'color': serializer.toJson<String>(color),
+      'plotIds': serializer.toJson<String>(plotIds),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalPlotGroup copyWith({
+    String? id,
+    String? name,
+    String? color,
+    String? plotIds,
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalPlotGroup(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    color: color ?? this.color,
+    plotIds: plotIds ?? this.plotIds,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalPlotGroup copyWithCompanion(LocalPlotGroupsCompanion data) {
+    return LocalPlotGroup(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      color: data.color.present ? data.color.value : this.color,
+      plotIds: data.plotIds.present ? data.plotIds.value : this.plotIds,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPlotGroup(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('plotIds: $plotIds, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, color, plotIds, active, version, serverSeq);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalPlotGroup &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.color == this.color &&
+          other.plotIds == this.plotIds &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalPlotGroupsCompanion extends UpdateCompanion<LocalPlotGroup> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String> color;
+  final Value<String> plotIds;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalPlotGroupsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.color = const Value.absent(),
+    this.plotIds = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalPlotGroupsCompanion.insert({
+    required String id,
+    required String name,
+    required String color,
+    required String plotIds,
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       color = Value(color),
+       plotIds = Value(plotIds),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalPlotGroup> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? color,
+    Expression<String>? plotIds,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (color != null) 'color': color,
+      if (plotIds != null) 'plot_ids': plotIds,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalPlotGroupsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String>? color,
+    Value<String>? plotIds,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalPlotGroupsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      color: color ?? this.color,
+      plotIds: plotIds ?? this.plotIds,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<String>(color.value);
+    }
+    if (plotIds.present) {
+      map['plot_ids'] = Variable<String>(plotIds.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPlotGroupsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('color: $color, ')
+          ..write('plotIds: $plotIds, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTable, LocalProduct> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -7197,6 +7610,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalPlotsTable localPlots = $LocalPlotsTable(this);
   late final $LocalPlotParcelsTable localPlotParcels = $LocalPlotParcelsTable(this);
   late final $LocalPlotCropsTable localPlotCrops = $LocalPlotCropsTable(this);
+  late final $LocalPlotGroupsTable localPlotGroups = $LocalPlotGroupsTable(this);
   late final $LocalProductsTable localProducts = $LocalProductsTable(this);
   late final $LocalStockMovementsTable localStockMovements = $LocalStockMovementsTable(this);
   late final $LocalSprayPlansTable localSprayPlans = $LocalSprayPlansTable(this);
@@ -7214,6 +7628,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localPlots,
     localPlotParcels,
     localPlotCrops,
+    localPlotGroups,
     localProducts,
     localStockMovements,
     localSprayPlans,
@@ -8957,6 +9372,216 @@ typedef $$LocalPlotCropsTableProcessedTableManager =
       LocalPlotCrop,
       PrefetchHooks Function()
     >;
+typedef $$LocalPlotGroupsTableCreateCompanionBuilder = LocalPlotGroupsCompanion Function({
+  required String id,
+  required String name,
+  required String color,
+  required String plotIds,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalPlotGroupsTableUpdateCompanionBuilder = LocalPlotGroupsCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> color,
+  Value<String> plotIds,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalPlotGroupsTableFilterComposer extends Composer<_$AppDatabase, $LocalPlotGroupsTable> {
+  $$LocalPlotGroupsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plotIds =>
+      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalPlotGroupsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalPlotGroupsTable> {
+  $$LocalPlotGroupsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get plotIds =>
+      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalPlotGroupsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalPlotGroupsTable> {
+  $$LocalPlotGroupsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<String> get plotIds =>
+      $composableBuilder(column: $table.plotIds, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalPlotGroupsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalPlotGroupsTable,
+          LocalPlotGroup,
+          $$LocalPlotGroupsTableFilterComposer,
+          $$LocalPlotGroupsTableOrderingComposer,
+          $$LocalPlotGroupsTableAnnotationComposer,
+          $$LocalPlotGroupsTableCreateCompanionBuilder,
+          $$LocalPlotGroupsTableUpdateCompanionBuilder,
+          (LocalPlotGroup, BaseReferences<_$AppDatabase, $LocalPlotGroupsTable, LocalPlotGroup>),
+          LocalPlotGroup,
+          PrefetchHooks Function()
+        > {
+  $$LocalPlotGroupsTableTableManager(_$AppDatabase db, $LocalPlotGroupsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalPlotGroupsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalPlotGroupsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalPlotGroupsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> color = const Value.absent(),
+                Value<String> plotIds = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPlotGroupsCompanion(
+                id: id,
+                name: name,
+                color: color,
+                plotIds: plotIds,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                required String color,
+                required String plotIds,
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPlotGroupsCompanion.insert(
+                id: id,
+                name: name,
+                color: color,
+                plotIds: plotIds,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalPlotGroupsTable, LocalPlotGroup>(table),
+                  BaseReferences<_$AppDatabase, $LocalPlotGroupsTable, LocalPlotGroup>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalPlotGroupsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalPlotGroupsTable,
+      LocalPlotGroup,
+      $$LocalPlotGroupsTableFilterComposer,
+      $$LocalPlotGroupsTableOrderingComposer,
+      $$LocalPlotGroupsTableAnnotationComposer,
+      $$LocalPlotGroupsTableCreateCompanionBuilder,
+      $$LocalPlotGroupsTableUpdateCompanionBuilder,
+      (LocalPlotGroup, BaseReferences<_$AppDatabase, $LocalPlotGroupsTable, LocalPlotGroup>),
+      LocalPlotGroup,
+      PrefetchHooks Function()
+    >;
 typedef $$LocalProductsTableCreateCompanionBuilder = LocalProductsCompanion Function({
   required String id,
   required String kind,
@@ -10423,6 +11048,8 @@ class $AppDatabaseManager {
       $$LocalPlotParcelsTableTableManager(_db, _db.localPlotParcels);
   $$LocalPlotCropsTableTableManager get localPlotCrops =>
       $$LocalPlotCropsTableTableManager(_db, _db.localPlotCrops);
+  $$LocalPlotGroupsTableTableManager get localPlotGroups =>
+      $$LocalPlotGroupsTableTableManager(_db, _db.localPlotGroups);
   $$LocalProductsTableTableManager get localProducts =>
       $$LocalProductsTableTableManager(_db, _db.localProducts);
   $$LocalStockMovementsTableTableManager get localStockMovements =>

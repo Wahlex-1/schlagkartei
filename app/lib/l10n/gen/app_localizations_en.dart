@@ -1023,4 +1023,48 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sprayPlotsSearch => 'Search plots';
+
+  @override
+  String get plotGroups => 'Groups';
+
+  @override
+  String get plotGroupsTitle => 'Plot groups';
+
+  @override
+  String get plotGroupsEmpty => 'No groups yet.';
+
+  @override
+  String get plotGroupAdd => 'New group';
+
+  @override
+  String get plotGroupEdit => 'Edit group';
+
+  @override
+  String get plotGroupName => 'Name';
+
+  @override
+  String get plotGroupNameRequired => 'Please enter a name.';
+
+  @override
+  String get plotGroupColor => 'Colour';
+
+  @override
+  String get plotGroupPlots => 'Plots of the group';
+
+  @override
+  String get plotGroupDelete => 'Delete group';
+
+  @override
+  String plotGroupDeleteConfirm(String name) {
+    return 'Delete the group “$name”? The plots are kept.';
+  }
+
+  @override
+  String get plotGroupExists => 'A group with this name already exists.';
+
+  @override
+  String get plotGroupFilterAll => 'All groups';
+
+  @override
+  String get plotGroupsHint => 'Tap a group to choose all its plots, tap again to remove them.';
 }

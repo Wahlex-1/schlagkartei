@@ -121,6 +121,20 @@ class LocalPlotCrops extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Plot group (master data, ADR-027); [plotIds] as a JSON list.
+class LocalPlotGroups extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get color => text()();
+  TextColumn get plotIds => text()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Product of the farm's list (master data, ADR-024). Uses, restrictions and active
 /// substances stay in [data], the pulled row as JSON.
 class LocalProducts extends Table {
@@ -225,6 +239,7 @@ class SyncKeyValues extends Table {
     LocalPlots,
     LocalPlotParcels,
     LocalPlotCrops,
+    LocalPlotGroups,
     LocalProducts,
     LocalStockMovements,
     LocalSprayPlans,
@@ -238,7 +253,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -258,6 +273,7 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(localSprayPlans);
         await m.createTable(localSprayPlanItems);
       }
+      if (from < 6) await m.createTable(localPlotGroups);
       // New tables start empty, but the server already sent their rows before the
       // update and the cursor has moved on: pull everything again (idempotent).
       await setPullCursor(0);

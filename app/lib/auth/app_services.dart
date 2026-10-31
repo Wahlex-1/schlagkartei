@@ -8,6 +8,7 @@ import '../api/spray_plan_admin_api.dart';
 import '../data/database.dart';
 import '../data/database_files.dart';
 import '../data/probe_repository.dart';
+import '../plots/plot_group_repository.dart';
 import '../plots/plot_repository.dart';
 import '../products/product_repository.dart';
 import '../spray/spray_plan_repository.dart';
@@ -28,6 +29,7 @@ class AppServices {
     required this.probes,
     required this.plotAdmin,
     required this.plots,
+    required this.plotGroups,
     required this.productAdmin,
     required this.products,
     required this.stock,
@@ -44,6 +46,7 @@ class AppServices {
   final ProbeRepository probes;
   final PlotAdminApi plotAdmin;
   final PlotRepository plots;
+  final PlotGroupRepository plotGroups;
   final ProductAdminApi productAdmin;
   final ProductRepository products;
   final StockRepository stock;
@@ -82,6 +85,7 @@ class AppServices {
         probes: RemoteProbeRepository(api: api, userId: session.user.id),
         plotAdmin: plotAdmin,
         plots: RemotePlotRepository(plotAdmin, enabled: session.isAdmin),
+        plotGroups: RemotePlotGroupRepository(plotAdmin, enabled: session.isAdmin),
         productAdmin: productAdmin,
         products: RemoteProductRepository(productAdmin, enabled: session.isAdmin),
         stock: RemoteStockRepository(api, enabled: session.isAdmin),
@@ -107,6 +111,7 @@ class AppServices {
       probes: probes,
       plotAdmin: plotAdmin,
       plots: LocalPlotRepository(db),
+      plotGroups: LocalPlotGroupRepository(db),
       productAdmin: productAdmin,
       products: LocalProductRepository(db),
       stock: LocalStockRepository(
@@ -125,6 +130,7 @@ class AppServices {
   Future<void> dispose() async {
     scheduler?.dispose();
     plots.dispose();
+    plotGroups.dispose();
     products.dispose();
     stock.dispose();
     sprayPlans.dispose();

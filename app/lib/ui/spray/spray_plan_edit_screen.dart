@@ -10,6 +10,8 @@ import '../../products/product.dart';
 import '../../spray/plan_checks.dart';
 import '../../spray/spray_plan.dart';
 import '../messages.dart';
+import '../plots/plot_groups_screen.dart';
+import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
@@ -167,9 +169,11 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
   }
 
   Future<void> _choosePlots() async {
-    final chosen = await showDialog<List<String>>(
-      context: context,
-      builder: (context) => _PlotPicker(plots: widget.plots, selected: _plotIds),
+    final chosen = await showPlotPicker(
+      context,
+      plots: widget.plots,
+      selected: _plotIds,
+      groups: ref.read(plotGroupsProvider).value ?? const [],
     );
     if (chosen != null) {
       setState(() {
@@ -382,73 +386,6 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class _PlotPicker extends StatefulWidget {
-  const _PlotPicker({required this.plots, required this.selected});
-
-  final List<PlotInfo> plots;
-  final List<String> selected;
-
-  @override
-  State<_PlotPicker> createState() => _PlotPickerState();
-}
-
-class _PlotPickerState extends State<_PlotPicker> {
-  late final _chosen = <String>[...widget.selected];
-  var _query = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final shown = [
-      for (final p in widget.plots)
-        if (_query.isEmpty || p.name.toLowerCase().contains(_query)) p,
-    ];
-    return AlertDialog(
-      title: Text(l10n.sprayPlotsChoose),
-      content: SizedBox(
-        width: 480,
-        height: 520,
-        child: Column(
-          children: [
-            TextField(
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
-                hintText: l10n.sprayPlotsSearch,
-                isDense: true,
-              ),
-              onChanged: (q) => setState(() => _query = q.trim().toLowerCase()),
-            ),
-            Expanded(
-              child: ListView(
-                children: [
-                  for (final p in shown)
-                    CheckboxListTile(
-                      value: _chosen.contains(p.id),
-                      title: Text(p.name),
-                      subtitle: Text(
-                        [?p.varietyName, Units.area(plotAreaM2(p), locale)].join(' · '),
-                      ),
-                      onChanged: (on) =>
-                          setState(() => (on ?? false) ? _chosen.add(p.id) : _chosen.remove(p.id)),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(
-          onPressed: () => Navigator.pop(context, _chosen),
-          child: Text('${l10n.sprayDone} (${_chosen.length})'),
-        ),
-      ],
     );
   }
 }

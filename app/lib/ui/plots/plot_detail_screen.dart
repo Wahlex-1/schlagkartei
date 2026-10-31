@@ -11,8 +11,10 @@ import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/plot.dart';
+import '../../plots/plot_group.dart';
 import '../messages.dart';
 import 'plot_admin_dialogs.dart';
+import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
 import 'plot_texts.dart';
 import 'plots_screen.dart';
@@ -160,15 +162,19 @@ class _ReviewBanner extends StatelessWidget {
   }
 }
 
-class _Facts extends StatelessWidget {
+class _Facts extends ConsumerWidget {
   const _Facts({required this.plot});
 
   final PlotInfo plot;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
+    final groups = [
+      for (final g in ref.watch(plotGroupsProvider).value ?? const <PlotGroupInfo>[])
+        if (g.plotIds.contains(plot.id)) g.name,
+    ];
     String? number(double? v) => v == null ? null : Units.decimal(v, locale);
     final season = DateTime.now().year;
     final facts = <(String, String?)>[
@@ -189,6 +195,7 @@ class _Facts extends StatelessWidget {
         (l10n.plotAreaOfficial, Units.area(plot.areaM2Official!, locale)),
       (l10n.plotValidFrom, DateFormat.yMd(locale).format(plot.validFrom)),
       if (plot.status == PlotStatus.cleared) (l10n.plotStatus, l10n.plotStatusCleared),
+      if (groups.isNotEmpty) (l10n.plotGroups, groups.join(', ')),
       (l10n.plotNotes, plot.notes),
     ];
     return Padding(

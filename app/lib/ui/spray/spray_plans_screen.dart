@@ -37,7 +37,9 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
     final services = ref.watch(servicesProvider);
     final plans = ref.watch(sprayPlansProvider);
     final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
-    final products = {for (final p in ref.watch(productsProvider).value ?? const <ProductInfo>[]) p.id: p};
+    final products = {
+      for (final p in ref.watch(productsProvider).value ?? const <ProductInfo>[]) p.id: p,
+    };
     final isAdmin = services?.session.isAdmin ?? false;
 
     return Scaffold(

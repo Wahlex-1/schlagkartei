@@ -336,5 +336,20 @@
   "sprayDoneLater": "„Erledigt“ wird später automatisch gesetzt, sobald die Anwendungen erfasst sind.",
   "sprayAll": "Alle",
   "sprayDone": "Fertig",
-  "sprayPlotsSearch": "Schlag suchen"
+  "sprayPlotsSearch": "Schlag suchen",
+  "plotGroups": "Gruppen",
+  "plotGroupsTitle": "Schlaggruppen",
+  "plotGroupsEmpty": "Noch keine Gruppen.",
+  "plotGroupAdd": "Gruppe anlegen",
+  "plotGroupEdit": "Gruppe bearbeiten",
+  "plotGroupName": "Name",
+  "plotGroupNameRequired": "Bitte einen Namen eingeben.",
+  "plotGroupColor": "Farbe",
+  "plotGroupPlots": "Schläge der Gruppe",
+  "plotGroupDelete": "Gruppe löschen",
+  "plotGroupDeleteConfirm": "Gruppe „{name}“ löschen? Die Schläge bleiben erhalten.",
+  "@plotGroupDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "plotGroupExists": "Es gibt schon eine Gruppe mit diesem Namen.",
+  "plotGroupFilterAll": "Alle Gruppen",
+  "plotGroupsHint": "Gruppe antippen wählt alle ihre Schläge, nochmal antippen nimmt sie heraus."
 }

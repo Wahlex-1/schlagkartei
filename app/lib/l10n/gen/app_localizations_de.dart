@@ -1024,4 +1024,49 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sprayPlotsSearch => 'Schlag suchen';
+
+  @override
+  String get plotGroups => 'Gruppen';
+
+  @override
+  String get plotGroupsTitle => 'Schlaggruppen';
+
+  @override
+  String get plotGroupsEmpty => 'Noch keine Gruppen.';
+
+  @override
+  String get plotGroupAdd => 'Gruppe anlegen';
+
+  @override
+  String get plotGroupEdit => 'Gruppe bearbeiten';
+
+  @override
+  String get plotGroupName => 'Name';
+
+  @override
+  String get plotGroupNameRequired => 'Bitte einen Namen eingeben.';
+
+  @override
+  String get plotGroupColor => 'Farbe';
+
+  @override
+  String get plotGroupPlots => 'Schläge der Gruppe';
+
+  @override
+  String get plotGroupDelete => 'Gruppe löschen';
+
+  @override
+  String plotGroupDeleteConfirm(String name) {
+    return 'Gruppe „$name“ löschen? Die Schläge bleiben erhalten.';
+  }
+
+  @override
+  String get plotGroupExists => 'Es gibt schon eine Gruppe mit diesem Namen.';
+
+  @override
+  String get plotGroupFilterAll => 'Alle Gruppen';
+
+  @override
+  String get plotGroupsHint =>
+      'Gruppe antippen wählt alle ihre Schläge, nochmal antippen nimmt sie heraus.';
 }

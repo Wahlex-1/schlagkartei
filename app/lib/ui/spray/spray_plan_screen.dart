@@ -28,7 +28,9 @@ class SprayPlanScreen extends ConsumerWidget {
     final plans = ref.watch(sprayPlansProvider);
     final plan = plans.value?.where((p) => p.id == planId).firstOrNull;
     final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
-    final products = {for (final p in ref.watch(productsProvider).value ?? const <ProductInfo>[]) p.id: p};
+    final products = {
+      for (final p in ref.watch(productsProvider).value ?? const <ProductInfo>[]) p.id: p,
+    };
     final isAdmin = ref.watch(servicesProvider)?.session.isAdmin ?? false;
 
     if (plan == null) {

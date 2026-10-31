@@ -232,5 +232,19 @@
   "sprayDoneLater": "“Done” will later be set automatically once the applications are recorded.",
   "sprayAll": "All",
   "sprayDone": "Done",
-  "sprayPlotsSearch": "Search plots"
+  "sprayPlotsSearch": "Search plots",
+  "plotGroups": "Groups",
+  "plotGroupsTitle": "Plot groups",
+  "plotGroupsEmpty": "No groups yet.",
+  "plotGroupAdd": "New group",
+  "plotGroupEdit": "Edit group",
+  "plotGroupName": "Name",
+  "plotGroupNameRequired": "Please enter a name.",
+  "plotGroupColor": "Colour",
+  "plotGroupPlots": "Plots of the group",
+  "plotGroupDelete": "Delete group",
+  "plotGroupDeleteConfirm": "Delete the group “{name}”? The plots are kept.",
+  "plotGroupExists": "A group with this name already exists.",
+  "plotGroupFilterAll": "All groups",
+  "plotGroupsHint": "Tap a group to choose all its plots, tap again to remove them."
 }

@@ -249,6 +249,20 @@ class SyncService {
                 serverSeq: change.serverSeq,
               ),
             );
+      case 'plot_groups':
+        await db
+            .into(db.localPlotGroups)
+            .insertOnConflictUpdate(
+              LocalPlotGroupsCompanion.insert(
+                id: change.id,
+                name: d['name'] as String,
+                color: d['color'] as String,
+                plotIds: jsonEncode(d['plot_ids']),
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
       case 'products':
         await db
             .into(db.localProducts)

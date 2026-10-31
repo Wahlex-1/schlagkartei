@@ -18,6 +18,7 @@ import 'ui/login_screen.dart';
 import 'ui/plots/outline_editor_screen.dart';
 import 'ui/plots/plot_detail_screen.dart';
 import 'ui/plots/plot_edit_screens.dart';
+import 'ui/plots/plot_groups_screen.dart';
 import 'ui/plots/plots_screen.dart';
 import 'ui/products/bvl_search_screen.dart';
 import 'ui/products/product_detail_screen.dart';
@@ -43,6 +44,7 @@ class PendingEnrollLink extends Notifier<EnrollLink?> {
 bool _adminOnly(String path) =>
     path.startsWith('/admin') ||
     path == '/plots/new' ||
+    path == '/plots/groups' ||
     path == '/products/bvl' ||
     path == '/spray-plans/new' ||
     path.endsWith('/edit') ||
@@ -76,6 +78,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/', builder: (_, _) => const PlotsScreen()),
       GoRoute(path: '/probes', builder: (_, _) => const HomeScreen()),
       GoRoute(path: '/plots/new', builder: (_, _) => const PlotCreateScreen()),
+      GoRoute(path: '/plots/groups', builder: (_, _) => const PlotGroupsScreen()),
       GoRoute(
         path: '/plots/:id',
         builder: (_, state) => PlotDetailScreen(plotId: state.pathParameters['id']!),
