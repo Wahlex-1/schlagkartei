@@ -125,8 +125,8 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 
 | Tabelle | Wichtige Felder |
 |---|---|
-| `spray_plans` | `planned_date`, `plot_ids`, `water_l_per_ha`, `tank_volume_l`, `notes`, `status` (`draft`/`released`/`done`) |
-| `spray_plan_items` | `plan_id`, `product_id`, `dose_per_ha` |
+| `spray_plans` | `planned_date`, `plot_ids`, `treated_share_pct` (behandelter Anteil der Schlagfläche, Standard 100), `water_l_per_ha`, `tank_volume_l`, `notes`, `status` (`draft`/`released`/`done`) (ADR-026) |
+| `spray_plan_items` | `plan_id`, `product_id`, `dose_per_ha`, `position` |
 | `spray_applications` | `plan_id`, `applicator_user_id`, `machine_id`, `started_at`, `ended_at`, `bbch_stage`, `water_l_per_ha`, `target` (Schaderreger, optional), `weather_note` |
 | `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code` |
 | `spray_application_items` | `application_id`, `product_id`, `dose_per_ha`, `total_quantity` |
@@ -224,10 +224,11 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 **Export:** Zeitraum und Schläge wählbar. CSV und JSON (maschinenlesbar, eine Zeile je Anwendung, Schlag und Mittel) sowie PDF für Kontrollen. Prüfen, ob ein Format kompatibel zu PSM-DOK (Angebot des amtlichen Pflanzenschutzdienstes, in Rheinland-Pfalz entwickelt) sinnvoll ist.
 
 **Tankrechner:**
+- Behandelte Fläche je Schlag = amtliche Fläche (Flurstücksanteile), ersatzweise die gezeichnete, × `treated_share_pct`.
 - Gesamtfläche = Summe der behandelten Flächen in ha.
 - Mittelmenge gesamt = `dose_per_ha` × Fläche.
 - Wassermenge gesamt = `water_l_per_ha` × Fläche.
-- Tankfüllungen = aufrunden(Wassermenge / `tank_volume_l`); Mittelmengen je Füllung anteilig, letzte Füllung als Restfüllung ausweisen.
+- Tankfüllungen = aufrunden(Wassermenge / `tank_volume_l`); Mittelmengen je Füllung anteilig, letzte Füllung als Restfüllung ausweisen (unter 0,5 l entfällt sie).
 
 **Plausibilitätsprüfungen (Warnungen, keine Sperren):**
 - Mittel nicht zugelassen oder Zulassung abgelaufen (`authorized_until`).

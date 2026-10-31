@@ -172,6 +172,18 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Ein negativer Bestand wird angezeigt und gewarnt, aber nicht gesperrt (§8).
 **Folgen:** Zwei Geräte können offline gleichzeitig buchen, ohne Konflikt; eine Inventur auf einem Gerät mit altem Stand bucht dann allerdings eine falsche Differenz und muss storniert werden. Mittelkosten (§9) lassen sich später aus Zugängen mit Preis rechnen.
 
+## ADR-026 · Spritzpläne als Planungsdaten, Tankrechner auf dem Gerät (31.10.2026)
+
+**Kontext:** Die Betriebsleitung plant Spritzungen (Datum, Schläge, Mittel mit Aufwand, Wasser, Tank). Die Fahrer brauchen den Plan und die Mengen je Tankfüllung im Weinberg, auch ohne Netz. Ein Plan wird bis zur Spritzung oft noch geändert.
+**Entscheidung:**
+- `spray_plans` und `spray_plan_items` sind Planungsdaten mit Stammdaten-Charakter: nur `admin` legt sie online an und ändert sie (Versionierung über `version`), die Geräte erhalten sie per Pull, nicht an Saisonkräfte. Entfernte Mittel eines Plans werden deaktiviert; jede Änderung an den Mitteln gibt auch dem Plan eine neue Version. Ein Plan wird über `active = false` gelöscht.
+- Der Tankrechner und die Plausibilitätsprüfungen laufen in der App aus den lokalen Daten (Schläge, Mittel mit BVL-Anwendungen, Lagerbestand); der Server speichert keine berechneten Mengen.
+- Fläche je Schlag: amtliche Fläche, sonst die gezeichnete; ein behandelter Anteil in Prozent gilt für alle Schläge des Plans (z. B. Unterstockstreifen).
+- Das Tankvolumen wird je Plan eingegeben und mit dem Wert des letzten Plans vorbelegt, bis die Maschinenliste (Phase 3) die Spritzen kennt.
+- Höchstmenge: größter Aufwand der BVL-Anwendungen, die eine Kultur der gewählten Schläge abdecken, umgerechnet in die Einheit des Mittels (l/ha, ml/ha, kg/ha, g/ha). Bei Ackerschlägen zählt die Kultur des Erntejahres am Plandatum, sonst die des Folgejahres.
+- Status: Entwurf → freigegeben → erledigt, jeweils auch zurück. „Erledigt“ setzt später die Erfassung der Anwendungen.
+**Folgen:** Kein Konfliktfall auf den Geräten. Ändert sich eine Fläche oder Zulassung, zeigt der Plan beim nächsten Öffnen die neuen Mengen und Warnungen. Für die Aufzeichnung (§8) zählt nicht der Plan, sondern die erfasste Anwendung.
+
 ---
 
 ## Offen
