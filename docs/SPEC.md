@@ -222,7 +222,7 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 - Die Betriebsleitung führt die Aufzeichnungen aller Anwender zusammen; Dienstleister müssen ihre Angaben bereitstellen (Import von Fremdanwendungen vorsehen).
 - Aufbewahrung mindestens drei Jahre (Frist im PflSchG prüfen). Pflanzenschutzdaten sind von automatischen Löschfristen ausgenommen.
 
-**Export:** Zeitraum und Schläge wählbar. CSV und JSON (maschinenlesbar, eine Zeile je Anwendung, Schlag und Mittel) sowie PDF für Kontrollen. Prüfen, ob ein Format kompatibel zu PSM-DOK (Angebot des amtlichen Pflanzenschutzdienstes, in Rheinland-Pfalz entwickelt) sinnvoll ist.
+**Export (ADR-029):** Zeitraum und Schläge wählbar. CSV (für deutsches Excel) und JSON (maschinenlesbar, UTC), eine Zeile je Anwendung, Schlag und Mittel, sowie PDF für Kontrollen, wahlweise nach Datum oder nach Schlag. Stornierte Anwendungen sind nicht enthalten. Ein zu PSM-DOK (Angebot des amtlichen Pflanzenschutzdienstes, in Rheinland-Pfalz entwickelt) kompatibles Format folgt, sobald dessen Importbeschreibung vorliegt.
 
 **Tankrechner:**
 - Behandelte Fläche je Schlag = amtliche Fläche (Flurstücksanteile), ersatzweise die gezeichnete, × `treated_share_pct`.

@@ -207,6 +207,18 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Plausibilitätswarnungen wie beim Spritzplan, zusätzlich BBCH außerhalb jedes zugelassenen Bereichs der Kultur. Warnungen sperren nicht.
 **Folgen:** Die Aufzeichnung ist offline vollständig und unveränderlich; der Export (§8) liest nur diese Tabellen. `machine_id` kommt mit der Maschinenverwaltung (Phase 2).
 
+## ADR-029 · Export der Pflanzenschutz-Aufzeichnungen auf dem Server (31.10.2026)
+
+**Kontext:** Die Aufzeichnungen müssen für Kontrollen und ab 2027 maschinenlesbar vorgelegt werden (§8). Die Betriebsleitung exportiert am Rechner oder Tablet.
+**Entscheidung:**
+- Der Server erzeugt den Export (`GET /api/v1/admin/spray-applications/export`), nur für `admin` und online. Er hat alle Anwendungen aller Geräte und die Flurstücke; die App müsste beides erst vollständig laden.
+- Auswahl: Zeitraum in Kalendertagen (Europe/Berlin, Beginn der Anwendung zählt) und Schläge, leer = alle. Ein gewählter Schlag umfasst auch seine früheren Zeiträume (ADR-021). Gruppen sind in der App nur Auswahlhilfe.
+- Eine Zeile je Anwendung, Schlag und Mittel. Stornierte Anwendungen und ihre Stornos fehlen (Entscheidung der Betriebsleitung).
+- CSV für deutsches Excel: Semikolon, Dezimalkomma, UTF-8 mit BOM, Zeiten in Berliner Zeit. JSON maschinenlesbar: Zeiten in UTC (ISO 8601), Zahlen als Zahlen, Flächen in m². PDF im Querformat, wahlweise nach Datum oder je Schlag, mit Betriebsname (`FARM_NAME`), Zeitraum und Seitenzahl (reportlab).
+- Ein Format für PSM-DOK folgt erst, wenn dessen Importbeschreibung vorliegt.
+- Im Browser wird die Datei heruntergeladen, auf Android und iOS über „Teilen“ weitergegeben (share_plus).
+**Folgen:** Export geht nur mit Netz. Der Kulturname kommt aus `plot_crops`, für Weinberge fest „Weinrebe“.
+
 ---
 
 ## Offen
