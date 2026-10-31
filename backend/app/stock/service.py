@@ -7,7 +7,14 @@ from typing import Protocol
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Product, StockMovement, StockMovementKind
+from app.auth.deps import Principal
+from app.models import (
+    Product,
+    SprayApplication,
+    StockMovement,
+    StockMovementKind,
+    UserRole,
+)
 
 
 class MovementLike(Protocol):
@@ -18,12 +25,31 @@ class MovementLike(Protocol):
     quantity: Decimal
     is_reversal: bool
     corrects_id: uuid.UUID | None
+    spray_application_id: uuid.UUID | None
 
 
-async def check_movement(session: AsyncSession, payload: MovementLike) -> str | None:
-    """Rules that need the database; returns a rejection reason or None."""
+async def check_movement(
+    session: AsyncSession, principal: Principal, payload: MovementLike
+) -> str | None:
+    """Rules that need the database; returns a rejection reason or None.
+
+    `admin` books everything; staff only the consumption of their own applications.
+    """
     if await session.get(Product, payload.product_id) is None:
         return "product_unknown"
+    application = None
+    if payload.spray_application_id is not None:
+        application = await session.get(SprayApplication, payload.spray_application_id)
+        if application is None:
+            return "application_unknown"
+        if payload.kind != StockMovementKind.consumption or payload.product_id not in {
+            i.product_id for i in application.items
+        }:
+            return "application_mismatch"
+    if principal.user.role != UserRole.admin and (
+        application is None or application.created_by != principal.user.id
+    ):
+        return "forbidden"
     if not payload.is_reversal:
         return None
     original = await session.get(StockMovement, payload.corrects_id)

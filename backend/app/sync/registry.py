@@ -8,7 +8,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Annotated, Any
 
 from geoalchemy2 import WKBElement
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
@@ -24,6 +24,9 @@ from app.models import (
     PlotGroup,
     PlotParcel,
     Product,
+    SprayApplication,
+    SprayApplicationItem,
+    SprayApplicationPlot,
     SprayPlan,
     SprayPlanItem,
     StockMovement,
@@ -33,6 +36,7 @@ from app.models import (
     UserRole,
     Variety,
 )
+from app.spray.service import check_application, store_application
 from app.stock.service import check_movement
 
 
@@ -55,7 +59,9 @@ class MovementPayload(PushPayload):
 
 Visibility = Callable[[Principal], ColumnElement[bool] | None]
 # Rules that need the database; returns a rejection reason or None.
-PushCheck = Callable[[AsyncSession, Any], Awaitable[str | None]]
+PushCheck = Callable[[AsyncSession, Principal, Any], Awaitable[str | None]]
+# Stores a payload that does not map onto one row, e.g. with sub-rows.
+PushStore = Callable[[AsyncSession, Principal, uuid.UUID, Any], Awaitable[None]]
 
 
 def _everyone(_: Principal) -> None:
@@ -72,6 +78,7 @@ class SyncTable:
     push_payload: type[MovementPayload] | None = None
     push_roles: frozenset[UserRole] = field(default_factory=frozenset)
     push_check: PushCheck | None = None
+    push_store: PushStore | None = None
 
     def serialize(self, row: Any) -> dict[str, Any]:
         data: dict[str, Any] = {}
@@ -123,6 +130,7 @@ class StockMovementPayload(MovementPayload):
     counted_quantity: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=3)
     ts: AwareDatetime
     notes: str | None = Field(default=None, max_length=2000)
+    spray_application_id: uuid.UUID | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> "StockMovementPayload":
@@ -150,6 +158,54 @@ class StockMovementPayload(MovementPayload):
                 raise ValueError("purchases add to the stock")
             if self.kind in OUTGOING and self.quantity > 0:
                 raise ValueError("this kind takes from the stock")
+        return self
+
+
+# --- spray_applications ------------------------------------------------------
+
+EppoCode = Annotated[str, Field(pattern=r"^[A-Z0-9]{3,8}$")]
+
+
+class SprayApplicationPlotPayload(PushPayload):
+    id: uuid.UUID
+    plot_id: uuid.UUID
+    treated_area_m2: Decimal = Field(gt=0, max_digits=12, decimal_places=1)
+    crop_eppo_code: EppoCode
+
+
+class SprayApplicationItemPayload(PushPayload):
+    id: uuid.UUID
+    product_id: uuid.UUID
+    dose_per_ha: Decimal = Field(gt=0, max_digits=10, decimal_places=4)
+    total_quantity: Decimal = Field(gt=0, max_digits=12, decimal_places=3)
+
+
+class SprayApplicationPayload(MovementPayload):
+    """One application with its plots and products; all record fields of §8 are required."""
+
+    plan_id: uuid.UUID | None = None
+    applicator_user_id: uuid.UUID
+    started_at: AwareDatetime
+    ended_at: AwareDatetime | None = None
+    bbch_stage: str = Field(pattern=r"^\d{2}$")
+    water_l_per_ha: Decimal | None = Field(default=None, gt=0, max_digits=7, decimal_places=1)
+    target: str | None = Field(default=None, max_length=200)
+    weather_note: str | None = Field(default=None, max_length=500)
+    notes: str | None = Field(default=None, max_length=5000)
+    plots: list[SprayApplicationPlotPayload] = Field(min_length=1)
+    items: list[SprayApplicationItemPayload] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "SprayApplicationPayload":
+        if self.ended_at is not None and self.ended_at < self.started_at:
+            raise ValueError("ended_at before started_at")
+        if len({p.plot_id for p in self.plots}) != len(self.plots):
+            raise ValueError("plots must be unique")
+        if len({i.product_id for i in self.items}) != len(self.items):
+            raise ValueError("products must be unique")
+        # Same order as the stored rows, so a repeated push compares equal.
+        self.plots.sort(key=lambda p: p.id)
+        self.items.sort(key=lambda i: i.id)
         return self
 
 
@@ -299,6 +355,54 @@ SYNC_TABLES: dict[str, SyncTable] = {
             visible=_not_for_seasonal,
         ),
         SyncTable(
+            name="spray_applications",
+            model=SprayApplication,
+            pull_fields=(
+                *MOVEMENT_FIELDS,
+                "plan_id",
+                "applicator_user_id",
+                "started_at",
+                "ended_at",
+                "bbch_stage",
+                "water_l_per_ha",
+                "target",
+                "weather_note",
+                "notes",
+            ),
+            # Seasonal workers record no plant protection (§2).
+            visible=_not_for_seasonal,
+            push_payload=SprayApplicationPayload,
+            push_roles=frozenset({UserRole.admin, UserRole.staff}),
+            push_check=check_application,
+            push_store=store_application,
+        ),
+        SyncTable(
+            name="spray_application_plots",
+            model=SprayApplicationPlot,
+            pull_fields=(
+                "created_at",
+                "application_id",
+                "plot_id",
+                "treated_area_m2",
+                "crop_eppo_code",
+            ),
+            visible=_not_for_seasonal,
+        ),
+        SyncTable(
+            name="spray_application_items",
+            model=SprayApplicationItem,
+            pull_fields=(
+                "created_at",
+                "application_id",
+                "product_id",
+                "dose_per_ha",
+                "total_quantity",
+                "product_name",
+                "registration_number",
+            ),
+            visible=_not_for_seasonal,
+        ),
+        SyncTable(
             name="stock_movements",
             model=StockMovement,
             pull_fields=(
@@ -312,11 +416,13 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "counted_quantity",
                 "ts",
                 "notes",
+                "spray_application_id",
             ),
-            # No stock for seasonal workers (§2); booking is for admin only.
+            # No stock for seasonal workers (§2); admin books, staff only the
+            # consumption of their own applications (check_movement).
             visible=_not_for_seasonal,
             push_payload=StockMovementPayload,
-            push_roles=frozenset({UserRole.admin}),
+            push_roles=frozenset({UserRole.admin, UserRole.staff}),
             push_check=check_movement,
         ),
         SyncTable(

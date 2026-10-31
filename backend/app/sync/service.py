@@ -90,18 +90,21 @@ async def _push_one(session: AsyncSession, principal: Principal, change: PushCha
     ):
         return rejected("corrects_unknown")
     if table.push_check is not None:
-        reason = await table.push_check(session, payload)
+        reason = await table.push_check(session, principal, payload)
         if reason is not None:
             return rejected(reason)
 
-    session.add(
-        table.model(
-            id=change.id,
-            created_by=principal.user.id,
-            device_id=principal.device.id,
-            **payload.model_dump(),
+    if table.push_store is not None:
+        await table.push_store(session, principal, change.id, payload)
+    else:
+        session.add(
+            table.model(
+                id=change.id,
+                created_by=principal.user.id,
+                device_id=principal.device.id,
+                **payload.model_dump(),
+            )
         )
-    )
     await session.flush()
     return PushResult(change.id, PushStatus.accepted)
 

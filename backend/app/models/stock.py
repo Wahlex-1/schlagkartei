@@ -41,4 +41,8 @@ class StockMovement(MovementMixin, Base):
     # Inventory: the stock that was counted.
     counted_quantity: Mapped[Decimal | None] = mapped_column(Numeric(12, 3))
     ts: Mapped[datetime]
+    # Consumption booked for this application (ADR-028).
+    spray_application_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("spray_applications.id"), index=True
+    )
     notes: Mapped[str | None] = mapped_column(Text)

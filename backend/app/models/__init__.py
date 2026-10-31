@@ -32,7 +32,14 @@ from app.models.products import (
     ProductSource,
     ProductUnit,
 )
-from app.models.spray import SprayPlan, SprayPlanItem, SprayPlanStatus
+from app.models.spray import (
+    SprayApplication,
+    SprayApplicationItem,
+    SprayApplicationPlot,
+    SprayPlan,
+    SprayPlanItem,
+    SprayPlanStatus,
+)
 from app.models.stock import StockMovement, StockMovementKind
 from app.models.sync import SyncConflict, SyncProbe
 
@@ -62,6 +69,9 @@ __all__ = [
     "ProductKind",
     "ProductSource",
     "ProductUnit",
+    "SprayApplication",
+    "SprayApplicationItem",
+    "SprayApplicationPlot",
     "SprayPlan",
     "SprayPlanItem",
     "SprayPlanStatus",

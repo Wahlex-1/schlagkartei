@@ -1,18 +1,21 @@
-"""Spray plans (Spritzplan) with their products (docs/SPEC.md §4, §8, ADR-026).
+"""Spray plans and spray applications (docs/SPEC.md §4, §8, ADR-026, ADR-028).
 
-Planning data with master data character: `admin` edits them online, devices get
-them by pull (CLAUDE.md rule 4). Removed items are deactivated, not deleted.
+Plans are planning data with master data character: `admin` edits them online,
+devices get them by pull (CLAUDE.md rule 4). Removed items are deactivated.
+
+Applications are the legal record (§8) and movement data (rule 2): pushed by the
+device as one payload with their plots and products, never changed afterwards.
 """
 
 import uuid
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from sqlalchemy import ARRAY, Date, ForeignKey, Integer, Numeric, Text, Uuid, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import ARRAY, Date, ForeignKey, Integer, Numeric, String, Text, Uuid, text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, MasterDataMixin, str_enum
+from app.models.base import Base, MasterDataMixin, MovementMixin, SyncedMixin, str_enum
 
 
 class SprayPlanStatus(StrEnum):
@@ -44,3 +47,54 @@ class SprayPlanItem(MasterDataMixin, Base):
     product_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("products.id"))
     dose_per_ha: Mapped[Decimal] = mapped_column(Numeric(10, 4))
     position: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+
+
+class SprayApplication(MovementMixin, Base):
+    __tablename__ = "spray_applications"
+
+    plan_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("spray_plans.id"), index=True)
+    # Anwender; staff record for themselves, admin also for others.
+    applicator_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    started_at: Mapped[datetime] = mapped_column(index=True)
+    ended_at: Mapped[datetime | None]
+    # BBCH code, two digits, mandatory for this farm (ADR-028).
+    bbch_stage: Mapped[str] = mapped_column(String(2))
+    water_l_per_ha: Mapped[Decimal | None] = mapped_column(Numeric(7, 1))
+    # Schaderreger, free text.
+    target: Mapped[str | None] = mapped_column(String(200))
+    weather_note: Mapped[str | None] = mapped_column(String(500))
+    notes: Mapped[str | None] = mapped_column(Text)
+
+    plots: Mapped[list["SprayApplicationPlot"]] = relationship(
+        lazy="selectin", order_by="SprayApplicationPlot.id"
+    )
+    items: Mapped[list["SprayApplicationItem"]] = relationship(
+        lazy="selectin", order_by="SprayApplicationItem.id"
+    )
+
+
+class SprayApplicationPlot(SyncedMixin, Base):
+    __tablename__ = "spray_application_plots"
+
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("spray_applications.id"), index=True
+    )
+    plot_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("plots.id"), index=True)
+    treated_area_m2: Mapped[Decimal] = mapped_column(Numeric(12, 1))
+    crop_eppo_code: Mapped[str] = mapped_column(String(8))
+
+
+class SprayApplicationItem(SyncedMixin, Base):
+    __tablename__ = "spray_application_items"
+
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("spray_applications.id"), index=True
+    )
+    product_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("products.id"), index=True)
+    # In the product's unit per hectare.
+    dose_per_ha: Mapped[Decimal] = mapped_column(Numeric(10, 4))
+    # Quantity actually used, in the product's unit (dose x area unless corrected).
+    total_quantity: Mapped[Decimal] = mapped_column(Numeric(12, 3))
+    # Copies at the time of the application, so the record never changes later.
+    product_name: Mapped[str] = mapped_column(String(200))
+    registration_number: Mapped[str | None] = mapped_column(String(16))
