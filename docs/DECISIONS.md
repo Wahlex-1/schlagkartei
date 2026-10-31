@@ -160,6 +160,18 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Eigene Mittel (Dünger, Sonstiges) werden von Hand angelegt; ein eigenes Pflanzenschutzmittel braucht eine Zulassungsnummer (§8).
 **Folgen:** Die Geräte haben alle Angaben für Warnungen zu Zulassung, Aufwand und Wartezeit offline. Für abgelaufene Mittel liefert das BVL keine Anwendungen mehr. Eine neu eingetragene Ackerkultur wirkt sich beim nächsten nächtlichen Abgleich aus. Quellenangabe BVL in der App.
 
+## ADR-025 · Lager als Summe der Buchungen (31.10.2026)
+
+**Kontext:** Der Betrieb hat ein einziges Lager. Zugänge kommen als Gebinde (z. B. 4 Kanister à 5 l), der Verbrauch später aus den Pflanzenschutz-Anwendungen, dazu Inventur, Rückgabe an den Händler und Entsorgung. Gebucht wird auch offline auf dem Tablet.
+**Entscheidung:**
+- Es gibt keinen gespeicherten Bestand. Der Bestand eines Mittels ist die Summe von `quantity` über alle `stock_movements`, Zugänge positiv, Abgänge negativ. Server und Geräte rechnen gleich.
+- Buchungen sind Bewegungsdaten (append-only, Trigger in der Datenbank) und laufen über den normalen Sync. Buchen darf nur `admin` (§2), sehen dürfen alle außer Saisonkräften. Das Web bucht ebenfalls über `sync/push` und liest Bestand und Buchungen über `/admin/stock`.
+- Ein Zugang wird als Anzahl × Gebindegröße erfasst; die Größe ist beim Mittel hinterlegt (`products.package_size`) und vorbelegt. Gespeichert werden Anzahl, Größe und die daraus gerechnete Menge (drei Nachkommastellen). Der Preis je Einheit ist optional.
+- Inventur: Erfasst wird der gezählte Bestand, gebucht wird der Unterschied zum gebuchten Bestand (`inventory_correction`, mit `counted_quantity`). Stimmt der Bestand, wird nichts gebucht.
+- Storno: Gegenbuchung mit gleicher Art, negierter Menge und `corrects_id`. Der Server prüft, dass sie zum Original passt und ein Original nur einmal storniert wird. Eine Neuanlage verweist ebenfalls über `corrects_id` auf das Original.
+- Ein negativer Bestand wird angezeigt und gewarnt, aber nicht gesperrt (§8).
+**Folgen:** Zwei Geräte können offline gleichzeitig buchen, ohne Konflikt; eine Inventur auf einem Gerät mit altem Stand bucht dann allerdings eine falsche Differenz und muss storniert werden. Mittelkosten (§9) lassen sich später aus Zugängen mit Preis rechnen.
+
 ---
 
 ## Offen

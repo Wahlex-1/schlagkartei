@@ -103,7 +103,7 @@ Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (big
 | `varieties` | `name`, `color` |
 | `work_types` | `key`, `name_l10n` (JSON je Sprache), `category` (`manual`/`machine`/`spray`/`harvest`/`other`), `counts_area` |
 | `machines` | `name`, `kind` (`tractor`/`implement`/`sprayer`/`harvester`/`vehicle`/`other`), `hour_meter_start`, `notes` |
-| `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `source` (`bvl`/`manual`), `approval_status` (`authorized`/`expired`/`unknown`), `authorized_until`, `use_by` (Aufbrauchfrist), `active_substances` (JSON), `restrictions` (JSON, Auflagen zum Mittel), `uses` (JSON, Anwendungen für die Kulturen des Betriebs mit Aufwand, BBCH, Wartezeit, Auflagen), `bvl_synced_at`, `notes` (ADR-024) |
+| `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `package_size` (übliche Gebindegröße in `unit`), `source` (`bvl`/`manual`), `approval_status` (`authorized`/`expired`/`unknown`), `authorized_until`, `use_by` (Aufbrauchfrist), `active_substances` (JSON), `restrictions` (JSON, Auflagen zum Mittel), `uses` (JSON, Anwendungen für die Kulturen des Betriebs mit Aufwand, BBCH, Wartezeit, Auflagen), `bvl_synced_at`, `notes` (ADR-024) |
 | `bvl_products`, `bvl_crops`, `bvl_restrictions` | Zulassungsdaten des BVL, nur auf dem Server (ADR-024) |
 | `cost_rates` | `subject_type` (`role`/`user`/`machine`), `subject_id`, `rate_per_hour`, `valid_from` |
 
@@ -130,7 +130,7 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 | `spray_applications` | `plan_id`, `applicator_user_id`, `machine_id`, `started_at`, `ended_at`, `bbch_stage`, `water_l_per_ha`, `target` (Schaderreger, optional), `weather_note` |
 | `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code` |
 | `spray_application_items` | `application_id`, `product_id`, `dose_per_ha`, `total_quantity` |
-| `stock_movements` | `product_id`, `kind` (`purchase`/`consumption`/`inventory_correction`/`return`/`disposal`), `quantity` (mit Vorzeichen), `unit_price`, `ts`, `spray_application_id` |
+| `stock_movements` | `product_id`, `kind` (`purchase`/`consumption`/`inventory_correction`/`return` = Rückgabe an den Händler/`disposal`), `quantity` (mit Vorzeichen, in der Einheit des Mittels), `package_count` und `package_size` (Eingabe als Gebinde × Größe), `unit_price` (€ je Einheit, optional), `counted_quantity` (bei Inventur), `ts`, `notes`, `spray_application_id` (folgt mit den Anwendungen) (ADR-025) |
 
 ### Meldungen und Maschinen
 
