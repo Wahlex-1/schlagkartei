@@ -284,5 +284,16 @@
   "applReversed": "reversed",
   "applOpenPlan": "Open spray plan",
   "applProgress": "{done} of {total} plots recorded",
-  "applWarnBbch": "{product}: BBCH {stage} is outside the authorised range ({ranges})."
+  "applWarnBbch": "{product}: BBCH {stage} is outside the authorised range ({ranges}).",
+  "exportTitle": "Export plant protection record",
+  "exportPeriod": "Period",
+  "exportAllPlots": "All plots",
+  "exportFormat": "Format",
+  "exportPdf": "PDF for inspections",
+  "exportCsv": "CSV for Excel",
+  "exportOrder": "Order of the PDF",
+  "exportByDate": "by date",
+  "exportByPlot": "by plot",
+  "exportHint": "One row per application, plot and product. Reversed applications are left out. The export needs an internet connection.",
+  "exportStart": "Export"
 }

@@ -19,6 +19,7 @@ import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/products_screen.dart';
 import 'application_texts.dart';
+import 'export_dialog.dart';
 
 /// Plant protection applications, newest first (docs/SPEC.md §8, ADR-028).
 class SprayApplicationsScreen extends ConsumerWidget {
@@ -34,6 +35,12 @@ class SprayApplicationsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(l10n.applTitle),
         actions: [
+          if (services?.session.isAdmin ?? false)
+            IconButton(
+              tooltip: l10n.exportTitle,
+              icon: const Icon(Icons.download_outlined),
+              onPressed: () => showExportDialog(context),
+            ),
           if (services?.scheduler != null)
             IconButton(
               tooltip: l10n.syncNow,

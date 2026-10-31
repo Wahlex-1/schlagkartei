@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -46,6 +47,10 @@ class ApiClient {
   Future<Object?> get(String path, {Map<String, String>? query}) =>
       _send('GET', path, query: query);
 
+  /// A file download; [query] values may be lists (repeated parameters).
+  Future<Uint8List> getBytes(String path, {Map<String, Object>? query}) async =>
+      await _send('GET', path, query: query, bytes: true) as Uint8List;
+
   Future<Object?> post(String path, {Object? body}) => _send('POST', path, body: body);
 
   Future<Object?> patch(String path, {Object? body}) => _send('PATCH', path, body: body);
@@ -59,10 +64,11 @@ class ApiClient {
   Future<Object?> _send(
     String method,
     String path, {
-    Map<String, String>? query,
+    Map<String, Object>? query,
     Object? body,
     bool authenticated = true,
     bool retried = false,
+    bool bytes = false,
   }) async {
     if (authenticated && !_hasValidAccessToken) await refresh();
     final response = await _raw(
@@ -81,9 +87,10 @@ class ApiClient {
       if (!retried && (code == 'token_expired' || code == 'invalid_token')) {
         _accessToken = null;
         await refresh();
-        return _send(method, path, query: query, body: body, retried: true);
+        return _send(method, path, query: query, body: body, retried: true, bytes: bytes);
       }
     }
+    if (bytes && response.statusCode < 400) return response.bodyBytes;
     return _decode(response);
   }
 
@@ -117,7 +124,7 @@ class ApiClient {
   Future<http.Response> _raw(
     String method,
     String path, {
-    Map<String, String>? query,
+    Map<String, Object>? query,
     Object? body,
     String? accessToken,
   }) async {

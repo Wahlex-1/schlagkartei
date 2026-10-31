@@ -1204,4 +1204,38 @@ class AppLocalizationsDe extends AppLocalizations {
   String applWarnBbch(String product, String stage, String ranges) {
     return '$product: BBCH $stage liegt außerhalb des zugelassenen Bereichs ($ranges).';
   }
+
+  @override
+  String get exportTitle => 'Pflanzenschutz exportieren';
+
+  @override
+  String get exportPeriod => 'Zeitraum';
+
+  @override
+  String get exportAllPlots => 'Alle Schläge';
+
+  @override
+  String get exportFormat => 'Format';
+
+  @override
+  String get exportPdf => 'PDF für Kontrollen';
+
+  @override
+  String get exportCsv => 'CSV für Excel';
+
+  @override
+  String get exportOrder => 'PDF ordnen';
+
+  @override
+  String get exportByDate => 'nach Datum';
+
+  @override
+  String get exportByPlot => 'nach Schlag';
+
+  @override
+  String get exportHint =>
+      'Eine Zeile je Anwendung, Schlag und Mittel. Stornierte Anwendungen sind nicht enthalten. Der Export braucht eine Internetverbindung.';
+
+  @override
+  String get exportStart => 'Exportieren';
 }

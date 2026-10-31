@@ -2102,6 +2102,72 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{product}: BBCH {stage} liegt außerhalb des zugelassenen Bereichs ({ranges}).'**
   String applWarnBbch(String product, String stage, String ranges);
+
+  /// No description provided for @exportTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenschutz exportieren'**
+  String get exportTitle;
+
+  /// No description provided for @exportPeriod.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitraum'**
+  String get exportPeriod;
+
+  /// No description provided for @exportAllPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Schläge'**
+  String get exportAllPlots;
+
+  /// No description provided for @exportFormat.
+  ///
+  /// In de, this message translates to:
+  /// **'Format'**
+  String get exportFormat;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In de, this message translates to:
+  /// **'PDF für Kontrollen'**
+  String get exportPdf;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In de, this message translates to:
+  /// **'CSV für Excel'**
+  String get exportCsv;
+
+  /// No description provided for @exportOrder.
+  ///
+  /// In de, this message translates to:
+  /// **'PDF ordnen'**
+  String get exportOrder;
+
+  /// No description provided for @exportByDate.
+  ///
+  /// In de, this message translates to:
+  /// **'nach Datum'**
+  String get exportByDate;
+
+  /// No description provided for @exportByPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'nach Schlag'**
+  String get exportByPlot;
+
+  /// No description provided for @exportHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Eine Zeile je Anwendung, Schlag und Mittel. Stornierte Anwendungen sind nicht enthalten. Der Export braucht eine Internetverbindung.'**
+  String get exportHint;
+
+  /// No description provided for @exportStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Exportieren'**
+  String get exportStart;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

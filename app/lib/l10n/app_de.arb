@@ -399,5 +399,16 @@
   "applProgress": "{done} von {total} Schlägen erfasst",
   "@applProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
   "applWarnBbch": "{product}: BBCH {stage} liegt außerhalb des zugelassenen Bereichs ({ranges}).",
-  "@applWarnBbch": {"placeholders": {"product": {"type": "String"}, "stage": {"type": "String"}, "ranges": {"type": "String"}}}
+  "@applWarnBbch": {"placeholders": {"product": {"type": "String"}, "stage": {"type": "String"}, "ranges": {"type": "String"}}},
+  "exportTitle": "Pflanzenschutz exportieren",
+  "exportPeriod": "Zeitraum",
+  "exportAllPlots": "Alle Schläge",
+  "exportFormat": "Format",
+  "exportPdf": "PDF für Kontrollen",
+  "exportCsv": "CSV für Excel",
+  "exportOrder": "PDF ordnen",
+  "exportByDate": "nach Datum",
+  "exportByPlot": "nach Schlag",
+  "exportHint": "Eine Zeile je Anwendung, Schlag und Mittel. Stornierte Anwendungen sind nicht enthalten. Der Export braucht eine Internetverbindung.",
+  "exportStart": "Exportieren"
 }
