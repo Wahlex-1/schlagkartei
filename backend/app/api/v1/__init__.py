@@ -11,6 +11,7 @@ from app.api.v1 import (
     spray_plans,
     stock,
     sync,
+    work,
 )
 
 router = APIRouter(prefix="/api/v1")
@@ -23,4 +24,5 @@ router.include_router(products.router)
 router.include_router(stock.router)
 router.include_router(spray_plans.router)
 router.include_router(spray_applications.router)
+router.include_router(work.router)
 router.include_router(sync.router)

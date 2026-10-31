@@ -42,6 +42,7 @@ from app.models.spray import (
 )
 from app.models.stock import StockMovement, StockMovementKind
 from app.models.sync import SyncConflict, SyncProbe
+from app.models.work import Machine, MachineKind, WorkCategory, WorkType
 
 __all__ = [
     "ApprovalStatus",
@@ -56,6 +57,8 @@ __all__ = [
     "Device",
     "District",
     "EnrollmentToken",
+    "Machine",
+    "MachineKind",
     "MasterDataMixin",
     "MovementMixin",
     "Platform",
@@ -84,4 +87,6 @@ __all__ = [
     "UserRole",
     "Variety",
     "VarietyColor",
+    "WorkCategory",
+    "WorkType",
 ]

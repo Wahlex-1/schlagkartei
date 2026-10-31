@@ -19,6 +19,7 @@ from app import geo
 from app.auth.deps import Principal
 from app.models import (
     Base,
+    Machine,
     Plot,
     PlotCrop,
     PlotGroup,
@@ -35,6 +36,7 @@ from app.models import (
     User,
     UserRole,
     Variety,
+    WorkType,
 )
 from app.spray.service import check_application, store_application
 from app.stock.service import check_movement
@@ -309,6 +311,17 @@ SYNC_TABLES: dict[str, SyncTable] = {
             name="plot_groups",
             model=PlotGroup,
             pull_fields=(*MASTER_FIELDS, "name", "color", "plot_ids"),
+        ),
+        # Every role records work (§2); prices stay on the server.
+        SyncTable(
+            name="work_types",
+            model=WorkType,
+            pull_fields=(*MASTER_FIELDS, "key", "name_l10n", "category", "counts_area"),
+        ),
+        SyncTable(
+            name="machines",
+            model=Machine,
+            pull_fields=(*MASTER_FIELDS, "name", "kind", "hour_meter_start", "notes"),
         ),
         SyncTable(
             name="products",

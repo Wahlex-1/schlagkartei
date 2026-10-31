@@ -10,6 +10,8 @@ BVL authorisation data (ADR-024), otherwise refreshed nightly by the api:
     python -m app.cli sync-bvl [--force]
 Takeover from Weingut.db (ADR-022), same way with the file's folder mounted:
     python -m app.cli import-weingut --source /import/Weingut.db --dry-run
+Machines from Weingut.db (ADR-030), same way:
+    python -m app.cli import-machines --source /import/Weingut.db --dry-run
 """
 
 import argparse
@@ -28,6 +30,7 @@ from app.bvl.service import sync_bvl
 from app.cadastre.importer import import_cadastre
 from app.config import get_settings
 from app.db import create_engine, create_sessionmaker
+from app.importers.machines import import_machines
 from app.importers.weingut import WeingutReport, import_weingut
 from app.models import User, UserRole
 
@@ -101,6 +104,27 @@ async def run_import_weingut(source: Path, dry_run: bool) -> None:
         print("Probelauf: nichts gespeichert.")
 
 
+async def run_import_machines(source: Path, dry_run: bool) -> None:
+    engine = create_engine(get_settings().database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            try:
+                report = await import_machines(session, source)
+            except ValueError as exc:
+                sys.exit(str(exc))
+            if dry_run:
+                await session.rollback()
+            else:
+                await session.commit()
+    finally:
+        await engine.dispose()
+    print(f"{len(report.created)} Maschinen angelegt, {len(report.skipped)} schon vorhanden.")
+    for name in report.created:
+        print(f"  {name}")
+    if dry_run:
+        print("Probelauf: nichts gespeichert.")
+
+
 async def run_sync_bvl(force: bool) -> None:
     settings = get_settings()
     engine = create_engine(settings.database_url)
@@ -143,6 +167,9 @@ def main() -> None:
     weingut = commands.add_parser("import-weingut", help="Schläge aus Weingut.db übernehmen")
     weingut.add_argument("--source", type=Path, required=True, help="Pfad zur Weingut.db")
     weingut.add_argument("--dry-run", action="store_true", help="nur prüfen, nichts speichern")
+    machines = commands.add_parser("import-machines", help="Maschinen aus Weingut.db übernehmen")
+    machines.add_argument("--source", type=Path, required=True, help="Pfad zur Weingut.db")
+    machines.add_argument("--dry-run", action="store_true", help="nur prüfen, nichts speichern")
     bvl = commands.add_parser("sync-bvl", help="BVL-Zulassungsdaten abgleichen")
     bvl.add_argument("--force", action="store_true", help="auch bei unverändertem Stand laden")
     args = parser.parse_args()
@@ -154,6 +181,8 @@ def main() -> None:
         asyncio.run(run_import_cadastre(args.source, args.district))
     elif args.command == "import-weingut":
         asyncio.run(run_import_weingut(args.source, args.dry_run))
+    elif args.command == "import-machines":
+        asyncio.run(run_import_machines(args.source, args.dry_run))
     elif args.command == "sync-bvl":
         logging.basicConfig(level=logging.INFO, format="%(message)s")
         asyncio.run(run_sync_bvl(args.force))
