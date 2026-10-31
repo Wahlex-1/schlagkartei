@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     bvl_api_url: str = "https://psm-api.bvl.bund.de/ords/psm/api-v1"
     bvl_sync_enabled: bool = True
     bvl_sync_hour: int = Field(default=3, ge=0, le=23)
+    # Shown on exports, e.g. the plant protection record (ADR-029)
+    farm_name: str = ""
 
 
 @lru_cache

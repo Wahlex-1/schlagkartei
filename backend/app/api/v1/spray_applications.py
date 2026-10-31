@@ -4,14 +4,17 @@ Applications arrive via sync push, also from the web; devices read their local c
 """
 
 import uuid
-from datetime import datetime
+from datetime import UTC, date, datetime
+from typing import Annotated
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query, Response, status
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from app.auth.deps import AdminDep, SessionDep
+from app.auth.deps import AdminDep, SessionDep, SettingsDep
+from app.errors import ApiError
 from app.models import SprayApplication, User
+from app.spray.export import ExportFormat, ExportOrder, export_rows, to_csv, to_json, to_pdf
 from app.spray.service import APPLICATOR_ROLES
 
 router = APIRouter(prefix="/admin", tags=["spray-applications"])
@@ -63,6 +66,45 @@ async def list_spray_applications(
         SprayApplicationOut.model_validate(a, from_attributes=True)
         for a in await session.scalars(query)
     ]
+
+
+MEDIA_TYPES = {
+    ExportFormat.csv: "text/csv; charset=utf-8",
+    ExportFormat.json: "application/json",
+    ExportFormat.pdf: "application/pdf",
+}
+
+
+@router.get("/spray-applications/export")
+async def export_spray_applications(
+    _: AdminDep,
+    session: SessionDep,
+    settings: SettingsDep,
+    first_day: Annotated[date, Query(alias="from")],
+    last_day: Annotated[date, Query(alias="to")],
+    format: ExportFormat = ExportFormat.csv,
+    order: ExportOrder = ExportOrder.date,
+    plot_ids: Annotated[list[uuid.UUID] | None, Query()] = None,
+) -> Response:
+    """Plant protection record for a period (Berlin calendar days) and plots (§8)."""
+    if last_day < first_day:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_period")
+    rows = await export_rows(session, first_day, last_day, plot_ids, order)
+    farm = settings.farm_name
+    created = datetime.now(UTC)
+    match format:
+        case ExportFormat.csv:
+            body = to_csv(rows)
+        case ExportFormat.json:
+            body = to_json(rows, farm, first_day, last_day, created)
+        case ExportFormat.pdf:
+            body = to_pdf(rows, farm, first_day, last_day, created, order)
+    name = f"pflanzenschutz_{first_day.isoformat()}_{last_day.isoformat()}.{format.value}"
+    return Response(
+        body,
+        media_type=MEDIA_TYPES[format],
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
+    )
 
 
 class UserNameOut(BaseModel):
