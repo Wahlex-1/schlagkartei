@@ -1898,6 +1898,210 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ergeben sich aus Sorte und Pflanzjahr der Weinberge und halten sich selbst aktuell.'**
   String get plotGroupsAutoHint;
+
+  /// No description provided for @navApplications.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendungen'**
+  String get navApplications;
+
+  /// No description provided for @applTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenschutz-Anwendungen'**
+  String get applTitle;
+
+  /// No description provided for @applEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Anwendungen erfasst.'**
+  String get applEmpty;
+
+  /// No description provided for @applAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendung erfassen'**
+  String get applAdd;
+
+  /// No description provided for @applTitleOne.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendung vom {date}'**
+  String applTitleOne(String date);
+
+  /// No description provided for @applFromPlan.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus dem Spritzplan vom {date}'**
+  String applFromPlan(String date);
+
+  /// No description provided for @applApplicator.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwender'**
+  String get applApplicator;
+
+  /// No description provided for @applStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Beginn'**
+  String get applStart;
+
+  /// No description provided for @applEnd.
+  ///
+  /// In de, this message translates to:
+  /// **'Ende'**
+  String get applEnd;
+
+  /// No description provided for @applEndNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Ende (optional)'**
+  String get applEndNone;
+
+  /// No description provided for @applEndClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Ende entfernen'**
+  String get applEndClear;
+
+  /// No description provided for @applEndBeforeStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Ende liegt vor dem Beginn.'**
+  String get applEndBeforeStart;
+
+  /// No description provided for @applBbch.
+  ///
+  /// In de, this message translates to:
+  /// **'BBCH-Stadium'**
+  String get applBbch;
+
+  /// No description provided for @applBbchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'zweistellig, z. B. 61'**
+  String get applBbchHint;
+
+  /// No description provided for @applBbchInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte ein zweistelliges BBCH-Stadium eingeben.'**
+  String get applBbchInvalid;
+
+  /// No description provided for @applTarget.
+  ///
+  /// In de, this message translates to:
+  /// **'Schaderreger (optional)'**
+  String get applTarget;
+
+  /// No description provided for @applWeather.
+  ///
+  /// In de, this message translates to:
+  /// **'Wetter (optional)'**
+  String get applWeather;
+
+  /// No description provided for @applCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Kultur'**
+  String get applCrop;
+
+  /// No description provided for @applPlotRecorded.
+  ///
+  /// In de, this message translates to:
+  /// **'bereits erfasst'**
+  String get applPlotRecorded;
+
+  /// No description provided for @applTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbrauch gesamt ({unit})'**
+  String applTotal(String unit);
+
+  /// No description provided for @applTotalHint.
+  ///
+  /// In de, this message translates to:
+  /// **'berechnet, änderbar'**
+  String get applTotalHint;
+
+  /// No description provided for @applTotalReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Wieder berechnen'**
+  String get applTotalReset;
+
+  /// No description provided for @applNoCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'{plot}: Für diese Saison ist keine Kultur eingetragen. Bitte zuerst am Schlag die Kultur erfassen.'**
+  String applNoCrop(String plot);
+
+  /// No description provided for @applNoRegistration.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: Die Zulassungsnummer fehlt. Bitte am Mittel ergänzen.'**
+  String applNoRegistration(String product);
+
+  /// No description provided for @applSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendung gespeichert'**
+  String get applSaved;
+
+  /// No description provided for @applRejected.
+  ///
+  /// In de, this message translates to:
+  /// **'Vom Server abgelehnt: {reason}'**
+  String applRejected(String reason);
+
+  /// No description provided for @applReverse.
+  ///
+  /// In de, this message translates to:
+  /// **'Stornieren'**
+  String get applReverse;
+
+  /// No description provided for @applReverseConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendung vom {date} stornieren? Der Verbrauch wird dem Lager wieder gutgeschrieben.'**
+  String applReverseConfirm(String date);
+
+  /// No description provided for @applReversedSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendung storniert'**
+  String get applReversedSnack;
+
+  /// No description provided for @applReversal.
+  ///
+  /// In de, this message translates to:
+  /// **'Storno'**
+  String get applReversal;
+
+  /// No description provided for @applReversed.
+  ///
+  /// In de, this message translates to:
+  /// **'storniert'**
+  String get applReversed;
+
+  /// No description provided for @applOpenPlan.
+  ///
+  /// In de, this message translates to:
+  /// **'Spritzplan öffnen'**
+  String get applOpenPlan;
+
+  /// No description provided for @applProgress.
+  ///
+  /// In de, this message translates to:
+  /// **'{done} von {total} Schlägen erfasst'**
+  String applProgress(int done, int total);
+
+  /// No description provided for @applWarnBbch.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: BBCH {stage} liegt außerhalb des zugelassenen Bereichs ({ranges}).'**
+  String applWarnBbch(String product, String stage, String ranges);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

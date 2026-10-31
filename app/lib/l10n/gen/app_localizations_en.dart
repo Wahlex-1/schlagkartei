@@ -1082,4 +1082,124 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get plotGroupsAutoHint =>
       'Follow from the variety and planting year of the vineyards and keep themselves up to date.';
+
+  @override
+  String get navApplications => 'Applications';
+
+  @override
+  String get applTitle => 'Plant protection applications';
+
+  @override
+  String get applEmpty => 'No applications recorded yet.';
+
+  @override
+  String get applAdd => 'Record application';
+
+  @override
+  String applTitleOne(String date) {
+    return 'Application of $date';
+  }
+
+  @override
+  String applFromPlan(String date) {
+    return 'From the spray plan of $date';
+  }
+
+  @override
+  String get applApplicator => 'Applicator';
+
+  @override
+  String get applStart => 'Start';
+
+  @override
+  String get applEnd => 'End';
+
+  @override
+  String get applEndNone => 'End (optional)';
+
+  @override
+  String get applEndClear => 'Remove end';
+
+  @override
+  String get applEndBeforeStart => 'The end is before the start.';
+
+  @override
+  String get applBbch => 'BBCH stage';
+
+  @override
+  String get applBbchHint => 'two digits, e.g. 61';
+
+  @override
+  String get applBbchInvalid => 'Please enter a two-digit BBCH stage.';
+
+  @override
+  String get applTarget => 'Target organism (optional)';
+
+  @override
+  String get applWeather => 'Weather (optional)';
+
+  @override
+  String get applCrop => 'Crop';
+
+  @override
+  String get applPlotRecorded => 'already recorded';
+
+  @override
+  String applTotal(String unit) {
+    return 'Total used ($unit)';
+  }
+
+  @override
+  String get applTotalHint => 'calculated, can be changed';
+
+  @override
+  String get applTotalReset => 'Calculate again';
+
+  @override
+  String applNoCrop(String plot) {
+    return '$plot: no crop is entered for this season. Please enter the crop on the plot first.';
+  }
+
+  @override
+  String applNoRegistration(String product) {
+    return '$product: the registration number is missing. Please add it to the product.';
+  }
+
+  @override
+  String get applSaved => 'Application saved';
+
+  @override
+  String applRejected(String reason) {
+    return 'Rejected by the server: $reason';
+  }
+
+  @override
+  String get applReverse => 'Reverse';
+
+  @override
+  String applReverseConfirm(String date) {
+    return 'Reverse the application of $date? The quantities go back into stock.';
+  }
+
+  @override
+  String get applReversedSnack => 'Application reversed';
+
+  @override
+  String get applReversal => 'Reversal';
+
+  @override
+  String get applReversed => 'reversed';
+
+  @override
+  String get applOpenPlan => 'Open spray plan';
+
+  @override
+  String applProgress(int done, int total) {
+    return '$done of $total plots recorded';
+  }
+
+  @override
+  String applWarnBbch(String product, String stage, String ranges) {
+    return '$product: BBCH $stage is outside the authorised range ($ranges).';
+  }
 }

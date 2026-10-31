@@ -1084,4 +1084,124 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get plotGroupsAutoHint =>
       'Ergeben sich aus Sorte und Pflanzjahr der Weinberge und halten sich selbst aktuell.';
+
+  @override
+  String get navApplications => 'Anwendungen';
+
+  @override
+  String get applTitle => 'Pflanzenschutz-Anwendungen';
+
+  @override
+  String get applEmpty => 'Noch keine Anwendungen erfasst.';
+
+  @override
+  String get applAdd => 'Anwendung erfassen';
+
+  @override
+  String applTitleOne(String date) {
+    return 'Anwendung vom $date';
+  }
+
+  @override
+  String applFromPlan(String date) {
+    return 'Aus dem Spritzplan vom $date';
+  }
+
+  @override
+  String get applApplicator => 'Anwender';
+
+  @override
+  String get applStart => 'Beginn';
+
+  @override
+  String get applEnd => 'Ende';
+
+  @override
+  String get applEndNone => 'Ende (optional)';
+
+  @override
+  String get applEndClear => 'Ende entfernen';
+
+  @override
+  String get applEndBeforeStart => 'Das Ende liegt vor dem Beginn.';
+
+  @override
+  String get applBbch => 'BBCH-Stadium';
+
+  @override
+  String get applBbchHint => 'zweistellig, z. B. 61';
+
+  @override
+  String get applBbchInvalid => 'Bitte ein zweistelliges BBCH-Stadium eingeben.';
+
+  @override
+  String get applTarget => 'Schaderreger (optional)';
+
+  @override
+  String get applWeather => 'Wetter (optional)';
+
+  @override
+  String get applCrop => 'Kultur';
+
+  @override
+  String get applPlotRecorded => 'bereits erfasst';
+
+  @override
+  String applTotal(String unit) {
+    return 'Verbrauch gesamt ($unit)';
+  }
+
+  @override
+  String get applTotalHint => 'berechnet, änderbar';
+
+  @override
+  String get applTotalReset => 'Wieder berechnen';
+
+  @override
+  String applNoCrop(String plot) {
+    return '$plot: Für diese Saison ist keine Kultur eingetragen. Bitte zuerst am Schlag die Kultur erfassen.';
+  }
+
+  @override
+  String applNoRegistration(String product) {
+    return '$product: Die Zulassungsnummer fehlt. Bitte am Mittel ergänzen.';
+  }
+
+  @override
+  String get applSaved => 'Anwendung gespeichert';
+
+  @override
+  String applRejected(String reason) {
+    return 'Vom Server abgelehnt: $reason';
+  }
+
+  @override
+  String get applReverse => 'Stornieren';
+
+  @override
+  String applReverseConfirm(String date) {
+    return 'Anwendung vom $date stornieren? Der Verbrauch wird dem Lager wieder gutgeschrieben.';
+  }
+
+  @override
+  String get applReversedSnack => 'Anwendung storniert';
+
+  @override
+  String get applReversal => 'Storno';
+
+  @override
+  String get applReversed => 'storniert';
+
+  @override
+  String get applOpenPlan => 'Spritzplan öffnen';
+
+  @override
+  String applProgress(int done, int total) {
+    return '$done von $total Schlägen erfasst';
+  }
+
+  @override
+  String applWarnBbch(String product, String stage, String ranges) {
+    return '$product: BBCH $stage liegt außerhalb des zugelassenen Bereichs ($ranges).';
+  }
 }

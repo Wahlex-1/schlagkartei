@@ -24,6 +24,9 @@ import 'ui/products/bvl_search_screen.dart';
 import 'ui/products/product_detail_screen.dart';
 import 'ui/products/products_screen.dart';
 import 'ui/splash_screen.dart';
+import 'ui/spray/spray_application_edit_screen.dart';
+import 'ui/spray/spray_application_screen.dart';
+import 'ui/spray/spray_applications_screen.dart';
 import 'ui/spray/spray_plan_edit_screen.dart';
 import 'ui/spray/spray_plan_screen.dart';
 import 'ui/spray/spray_plans_screen.dart';
@@ -118,6 +121,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, state) => SprayPlanEditScreen(planId: state.pathParameters['id']),
               ),
             ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/spray-applications',
+        builder: (_, _) => const SprayApplicationsScreen(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (_, state) =>
+                SprayApplicationEditScreen(planId: state.uri.queryParameters['plan']),
+          ),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) =>
+                SprayApplicationScreen(applicationId: state.pathParameters['id']!),
           ),
         ],
       ),

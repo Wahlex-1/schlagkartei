@@ -188,7 +188,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     final taken = {for (final i in _items) i.product.id};
     final product = await showDialog<ProductInfo>(
       context: context,
-      builder: (context) => _ProductPicker(
+      builder: (context) => ProductPickerDialog(
         products: [
           for (final p in widget.products)
             if (!taken.contains(p.id)) p,
@@ -390,16 +390,17 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
   }
 }
 
-class _ProductPicker extends StatefulWidget {
-  const _ProductPicker({required this.products});
+/// Picks one of [products]; returns null if cancelled.
+class ProductPickerDialog extends StatefulWidget {
+  const ProductPickerDialog({required this.products, super.key});
 
   final List<ProductInfo> products;
 
   @override
-  State<_ProductPicker> createState() => _ProductPickerState();
+  State<ProductPickerDialog> createState() => _ProductPickerDialogState();
 }
 
-class _ProductPickerState extends State<_ProductPicker> {
+class _ProductPickerDialogState extends State<ProductPickerDialog> {
   var _query = '';
 
   @override

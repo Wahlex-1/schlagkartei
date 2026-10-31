@@ -172,6 +172,11 @@ String warningText(AppLocalizations l10n, PlanWarning w, String locale) {
       _per(p, needed, l10n, locale),
       _per(p, available, l10n, locale),
     ),
+    BbchOutsideWarning(:final stage, :final ranges) => l10n.applWarnBbch(
+      p.name,
+      stage,
+      ranges.join(', '),
+    ),
   };
 }
 

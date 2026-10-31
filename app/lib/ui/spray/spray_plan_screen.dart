@@ -7,11 +7,13 @@ import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
+import '../../spray/spray_application.dart';
 import '../../spray/spray_plan.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
+import 'application_texts.dart';
 import 'spray_texts.dart';
 
 /// One spray plan with tank calculator and warnings.
@@ -32,6 +34,7 @@ class SprayPlanScreen extends ConsumerWidget {
       for (final p in ref.watch(productsProvider).value ?? const <ProductInfo>[]) p.id: p,
     };
     final isAdmin = ref.watch(servicesProvider)?.session.isAdmin ?? false;
+    final applications = ref.watch(sprayApplicationsProvider).value ?? const [];
 
     if (plan == null) {
       return Scaffold(
@@ -82,6 +85,8 @@ class SprayPlanScreen extends ConsumerWidget {
               trailing: isAdmin ? _StatusButtons(plan: plan) : null,
             ),
           ),
+          if (plan.status != SprayPlanStatus.draft)
+            _Progress(plan: plan, recorded: recordedPlots(applications, plan.id)),
           const SizedBox(height: 8),
           for (final (label, value) in facts)
             Padding(
@@ -128,6 +133,33 @@ class SprayPlanScreen extends ConsumerWidget {
     } on Object catch (e) {
       if (context.mounted) showSnack(context, sprayErrorText(l10n, e));
     }
+  }
+}
+
+/// How many plots have an application, with the button to record one.
+class _Progress extends StatelessWidget {
+  const _Progress({required this.plan, required this.recorded});
+
+  final SprayPlanInfo plan;
+  final Set<String> recorded;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final done = plan.plotIds.where(recorded.contains).length;
+    return Card(
+      child: ListTile(
+        leading: const Icon(Icons.fact_check_outlined),
+        title: Text(l10n.applProgress(done, plan.plotIds.length)),
+        trailing: done < plan.plotIds.length
+            ? FilledButton.icon(
+                icon: const Icon(Icons.add),
+                label: Text(l10n.applAdd),
+                onPressed: () => context.push('/spray-applications/new?plan=${plan.id}'),
+              )
+            : null,
+      ),
+    );
   }
 }
 

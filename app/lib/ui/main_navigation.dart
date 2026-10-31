@@ -6,7 +6,7 @@ import '../auth/auth_controller.dart';
 import '../auth/session.dart';
 import '../l10n/gen/app_localizations.dart';
 
-enum MainTab { plots, products, sprayPlans }
+enum MainTab { plots, products, sprayPlans, sprayApplications }
 
 /// Switches between the main areas. Seasonal workers only have the plots (docs/SPEC.md §2).
 class MainNavigation extends ConsumerWidget {
@@ -25,6 +25,7 @@ class MainNavigation extends ConsumerWidget {
         MainTab.plots => '/',
         MainTab.products => '/products',
         MainTab.sprayPlans => '/spray-plans',
+        MainTab.sprayApplications => '/spray-applications',
       }),
       destinations: [
         NavigationDestination(
@@ -41,6 +42,11 @@ class MainNavigation extends ConsumerWidget {
           icon: const Icon(Icons.water_drop_outlined),
           selectedIcon: const Icon(Icons.water_drop),
           label: l10n.navSprayPlans,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.fact_check_outlined),
+          selectedIcon: const Icon(Icons.fact_check),
+          label: l10n.navApplications,
         ),
       ],
     );
