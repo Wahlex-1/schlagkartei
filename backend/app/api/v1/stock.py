@@ -37,6 +37,7 @@ class StockMovementOut(BaseModel):
     notes: str | None
     is_reversal: bool
     corrects_id: uuid.UUID | None
+    spray_application_id: uuid.UUID | None
     created_at: datetime
     created_by: uuid.UUID
     created_by_name: str = ""

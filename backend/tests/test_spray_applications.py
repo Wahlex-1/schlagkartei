@@ -250,3 +250,18 @@ async def test_application_rows_cannot_be_changed_in_database(
             with pytest.raises(DBAPIError, match="append-only"):
                 await session.execute(text(f"DELETE FROM {table}"))  # noqa: S608
             await session.rollback()
+
+
+async def test_web_lists_applications_and_applicators(
+    client: AsyncClient, admin: AdminLogin, refs: dict[str, Any], staff: dict[str, Any]
+) -> None:
+    row_id, _, _ = await record(
+        client, staff["access_token"], application(refs, staff["user"]["id"])
+    )
+
+    listed = (await client.get("/api/v1/admin/spray-applications", headers=admin.headers)).json()
+    app = next(a for a in listed if a["id"] == str(row_id))
+    assert len(app["plots"]) == 2
+    assert app["items"][0]["registration_number"] == refs["products"][0]["registration_number"]
+    people = (await client.get("/api/v1/admin/applicators", headers=admin.headers)).json()
+    assert staff["user"]["id"] in [p["id"] for p in people]
