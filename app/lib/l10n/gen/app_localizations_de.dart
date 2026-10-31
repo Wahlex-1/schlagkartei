@@ -1238,4 +1238,106 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportStart => 'Exportieren';
+
+  @override
+  String get workTypesTitle => 'Arbeitsarten';
+
+  @override
+  String get workTypeAdd => 'Arbeitsart anlegen';
+
+  @override
+  String get workTypeEdit => 'Arbeitsart bearbeiten';
+
+  @override
+  String get workTypeNameDe => 'Name (Deutsch)';
+
+  @override
+  String get workTypeNameEn => 'Name (Englisch, optional)';
+
+  @override
+  String get workTypeCategory => 'Bereich';
+
+  @override
+  String get workTypeCountsArea => 'Zählt Fläche';
+
+  @override
+  String get workTypeCountsAreaHint => 'Aus für Arbeiten ohne Schlagfläche, z. B. Werkstatt';
+
+  @override
+  String get workTypeNoArea => 'ohne Fläche';
+
+  @override
+  String get workCategoryManual => 'Handarbeit';
+
+  @override
+  String get workCategoryMachine => 'Maschinenarbeit';
+
+  @override
+  String get workCategorySpray => 'Pflanzenschutz';
+
+  @override
+  String get workCategoryHarvest => 'Ernte';
+
+  @override
+  String get workCategoryOther => 'Sonstiges';
+
+  @override
+  String get workActive => 'Aktiv';
+
+  @override
+  String get workInactive => 'deaktiviert';
+
+  @override
+  String get workNameRequired => 'Bitte einen Namen eingeben.';
+
+  @override
+  String get machinesTitle => 'Maschinen';
+
+  @override
+  String get machinesEmpty => 'Noch keine Maschinen.';
+
+  @override
+  String get machineAdd => 'Maschine anlegen';
+
+  @override
+  String get machineEdit => 'Maschine bearbeiten';
+
+  @override
+  String get machineName => 'Name';
+
+  @override
+  String get machineKind => 'Typ';
+
+  @override
+  String get machineKindNone => 'Typ nicht gesetzt';
+
+  @override
+  String get machineKindTractor => 'Schlepper';
+
+  @override
+  String get machineKindImplement => 'Anbaugerät';
+
+  @override
+  String get machineKindSprayer => 'Pflanzenschutzgerät';
+
+  @override
+  String get machineKindHarvester => 'Vollernter';
+
+  @override
+  String get machineKindVehicle => 'Fahrzeug';
+
+  @override
+  String get machineKindOther => 'Sonstiges Gerät';
+
+  @override
+  String get machineHourMeterStart => 'Betriebsstunden bei Übernahme (optional)';
+
+  @override
+  String get machinePurchaseDate => 'Kaufdatum';
+
+  @override
+  String get machinePurchasePrice => 'Kaufpreis in € (optional)';
+
+  @override
+  String get machineServiceLife => 'Nutzungsdauer in Jahren (optional)';
 }

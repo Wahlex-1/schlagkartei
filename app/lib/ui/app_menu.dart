@@ -16,13 +16,18 @@ class AppMenu extends ConsumerWidget {
     return PopupMenuButton<String>(
       onSelected: (value) => switch (value) {
         'admin' => context.push('/admin'),
+        'work-types' => context.push('/admin/work-types'),
+        'machines' => context.push('/admin/machines'),
         'probes' => context.push('/probes'),
         'logout' => _logout(context, ref),
         _ => null,
       },
       itemBuilder: (context) => [
-        if (services?.session.isAdmin ?? false)
+        if (services?.session.isAdmin ?? false) ...[
           PopupMenuItem(value: 'admin', child: Text(l10n.menuAdmin)),
+          PopupMenuItem(value: 'work-types', child: Text(l10n.workTypesTitle)),
+          PopupMenuItem(value: 'machines', child: Text(l10n.machinesTitle)),
+        ],
         PopupMenuItem(value: 'probes', child: Text(l10n.menuProbes)),
         PopupMenuItem(value: 'logout', child: Text(l10n.menuLogout)),
       ],

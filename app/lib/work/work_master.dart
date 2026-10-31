@@ -1,0 +1,101 @@
+import 'dart:convert';
+
+/// `work_types.category` (docs/SPEC.md §4).
+enum WorkCategory { manual, machine, spray, harvest, other }
+
+/// `machines.kind`; null on a machine means "not set yet".
+enum MachineKind { tractor, implement, sprayer, harvester, vehicle, other }
+
+/// A work type with its names per language (ADR-030).
+class WorkTypeInfo {
+  const WorkTypeInfo({
+    required this.id,
+    required this.names,
+    required this.category,
+    required this.countsArea,
+    required this.active,
+    required this.version,
+    this.key,
+  });
+
+  factory WorkTypeInfo.fromJson(Map<String, dynamic> j) => WorkTypeInfo(
+    id: j['id'] as String,
+    key: j['key'] as String?,
+    names: _names(j['name_l10n']),
+    category: WorkCategory.values.byName(j['category'] as String),
+    countsArea: j['counts_area'] as bool,
+    active: j['active'] as bool,
+    version: j['version'] as int,
+  );
+
+  final String id;
+
+  /// Fixed name the code refers to, e.g. `plant_protection`; null for own types.
+  final String? key;
+  final Map<String, String> names;
+  final WorkCategory category;
+  final bool countsArea;
+  final bool active;
+  final int version;
+
+  /// Name in [language], German otherwise (CLAUDE.md rule 5).
+  String nameIn(String language) => names[language] ?? names['de'] ?? '';
+}
+
+Map<String, String> _names(Object? value) => {
+  for (final e in ((value is String ? jsonDecode(value) : value) as Map<String, dynamic>).entries)
+    e.key: e.value as String,
+};
+
+class MachineInfo {
+  const MachineInfo({
+    required this.id,
+    required this.name,
+    required this.active,
+    required this.version,
+    this.kind,
+    this.hourMeterStart,
+    this.notes,
+    this.purchaseDate,
+    this.purchasePrice,
+    this.serviceLifeYears,
+  });
+
+  factory MachineInfo.fromJson(Map<String, dynamic> j) => MachineInfo(
+    id: j['id'] as String,
+    name: j['name'] as String,
+    kind: switch (j['kind']) {
+      final String k => MachineKind.values.byName(k),
+      _ => null,
+    },
+    hourMeterStart: _num(j['hour_meter_start']),
+    notes: j['notes'] as String?,
+    purchaseDate: j['purchase_date'] == null
+        ? null
+        : DateTime.parse('${j['purchase_date']}T00:00:00Z'),
+    purchasePrice: _num(j['purchase_price']),
+    serviceLifeYears: j['service_life_years'] as int?,
+    active: j['active'] as bool,
+    version: j['version'] as int,
+  );
+
+  final String id;
+  final String name;
+  final MachineKind? kind;
+  final double? hourMeterStart;
+  final String? notes;
+
+  /// Only from the admin API; the devices do not get prices.
+  final DateTime? purchaseDate;
+  final double? purchasePrice;
+  final int? serviceLifeYears;
+  final bool active;
+  final int version;
+}
+
+/// Accepts numbers and numeric strings (decimals may arrive as "98000.00").
+double? _num(Object? value) => switch (value) {
+  final num v => v.toDouble(),
+  final String v => double.tryParse(v),
+  _ => null,
+};

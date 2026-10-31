@@ -1,0 +1,186 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../auth/auth_controller.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../work/work_master.dart';
+import '../messages.dart';
+import 'work_texts.dart';
+
+/// All work types, also deactivated ones; admin, online (rule 4, ADR-030).
+final adminWorkTypesProvider = FutureProvider.autoDispose<List<WorkTypeInfo>>((ref) async {
+  final api = ref.watch(servicesProvider)?.workAdmin;
+  return api == null ? const [] : api.workTypes();
+});
+
+class WorkTypesScreen extends ConsumerWidget {
+  const WorkTypesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final language = Localizations.localeOf(context).languageCode;
+    final types = ref.watch(adminWorkTypesProvider);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.workTypesTitle)),
+      body: switch (types) {
+        AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
+        AsyncData(:final value) => ListView(
+          padding: const EdgeInsets.only(bottom: 88),
+          children: [
+            for (final category in WorkCategory.values) ...[
+              ListTile(
+                title: Text(
+                  workCategoryText(l10n, category),
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              for (final t
+                  in value.where((t) => t.category == category).toList()
+                    ..sort((a, b) => a.nameIn(language).compareTo(b.nameIn(language))))
+                ListTile(
+                  enabled: t.active,
+                  title: Text(t.nameIn(language)),
+                  subtitle: Text(
+                    [
+                      if (language != 'en' && t.names['en'] != null) t.names['en']!,
+                      if (!t.countsArea) l10n.workTypeNoArea,
+                      if (!t.active) l10n.workInactive,
+                    ].join(' · '),
+                  ),
+                  onTap: () => _edit(context, ref, t),
+                ),
+            ],
+          ],
+        ),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _edit(context, ref, null),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.workTypeAdd),
+      ),
+    );
+  }
+
+  Future<void> _edit(BuildContext context, WidgetRef ref, WorkTypeInfo? type) async {
+    final l10n = AppLocalizations.of(context);
+    final body = await showDialog<Map<String, Object?>>(
+      context: context,
+      builder: (_) => _WorkTypeDialog(type: type),
+    );
+    final services = ref.read(servicesProvider);
+    if (body == null || services == null) return;
+    try {
+      if (type == null) {
+        await services.workAdmin.createWorkType(body);
+      } else {
+        await services.workAdmin.updateWorkType(type.id, type.version, body);
+      }
+      ref.invalidate(adminWorkTypesProvider);
+      unawaited(services.scheduler?.runNow());
+      if (context.mounted) showSnack(context, l10n.saved);
+    } on Object catch (e) {
+      if (context.mounted) showSnack(context, errorText(l10n, e));
+    }
+  }
+}
+
+class _WorkTypeDialog extends StatefulWidget {
+  const _WorkTypeDialog({this.type});
+
+  final WorkTypeInfo? type;
+
+  @override
+  State<_WorkTypeDialog> createState() => _WorkTypeDialogState();
+}
+
+class _WorkTypeDialogState extends State<_WorkTypeDialog> {
+  final _form = GlobalKey<FormState>();
+  late final _de = TextEditingController(text: widget.type?.names['de']);
+  late final _en = TextEditingController(text: widget.type?.names['en']);
+  late var _category = widget.type?.category ?? WorkCategory.manual;
+  late var _countsArea = widget.type?.countsArea ?? true;
+  late var _active = widget.type?.active ?? true;
+
+  @override
+  void dispose() {
+    _de.dispose();
+    _en.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.type == null ? l10n.workTypeAdd : l10n.workTypeEdit),
+      content: SizedBox(
+        width: 400,
+        child: Form(
+          key: _form,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField(
+                  controller: _de,
+                  autofocus: widget.type == null,
+                  decoration: InputDecoration(labelText: l10n.workTypeNameDe),
+                  maxLength: 100,
+                  validator: (v) => (v ?? '').trim().isEmpty ? l10n.workNameRequired : null,
+                ),
+                TextFormField(
+                  controller: _en,
+                  decoration: InputDecoration(labelText: l10n.workTypeNameEn),
+                  maxLength: 100,
+                ),
+                DropdownButtonFormField<WorkCategory>(
+                  initialValue: _category,
+                  decoration: InputDecoration(labelText: l10n.workTypeCategory),
+                  items: [
+                    for (final c in WorkCategory.values)
+                      DropdownMenuItem(value: c, child: Text(workCategoryText(l10n, c))),
+                  ],
+                  onChanged: (v) => setState(() => _category = v ?? _category),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.workTypeCountsArea),
+                  subtitle: Text(l10n.workTypeCountsAreaHint),
+                  value: _countsArea,
+                  onChanged: (v) => setState(() => _countsArea = v),
+                ),
+                if (widget.type != null)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.workActive),
+                    value: _active,
+                    onChanged: (v) => setState(() => _active = v),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(
+          onPressed: () {
+            if (!(_form.currentState?.validate() ?? false)) return;
+            Navigator.pop(context, {
+              'name_l10n': {'de': _de.text.trim(), 'en': _en.text.trim()},
+              'category': _category.name,
+              'counts_area': _countsArea,
+              if (widget.type != null) 'active': _active,
+            });
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}

@@ -260,6 +260,36 @@ class LocalSprayApplicationItems extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Work type (master data, read-only on the client, ADR-030). Names per language as JSON.
+class LocalWorkTypes extends Table {
+  TextColumn get id => text()();
+  TextColumn get key => text().nullable()();
+  TextColumn get nameL10n => text()();
+  TextColumn get category => text()();
+  BoolColumn get countsArea => boolean()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Machine (master data, read-only on the client; prices stay on the server).
+class LocalMachines extends Table {
+  TextColumn get id => text()();
+  TextColumn get name => text()();
+  TextColumn get kind => text().nullable()();
+  RealColumn get hourMeterStart => real().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 enum OutboxStatus { pending, rejected }
 
 /// Local writes waiting for push (docs/SPEC.md §5).
@@ -298,6 +328,8 @@ class SyncKeyValues extends Table {
     LocalSprayApplications,
     LocalSprayApplicationPlots,
     LocalSprayApplicationItems,
+    LocalWorkTypes,
+    LocalMachines,
     Outbox,
     SyncKeyValues,
   ],
@@ -307,7 +339,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -332,6 +364,10 @@ class AppDatabase extends _$AppDatabase {
           from < 7 &&
           !await _hasColumn('local_stock_movements', 'spray_application_id')) {
         await m.addColumn(localStockMovements, localStockMovements.sprayApplicationId);
+      }
+      if (from < 8) {
+        await m.createTable(localWorkTypes);
+        await m.createTable(localMachines);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

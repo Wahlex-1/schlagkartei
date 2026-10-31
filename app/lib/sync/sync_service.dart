@@ -394,6 +394,36 @@ class SyncService {
                 registrationNumber: Value(d['registration_number'] as String?),
               ),
             );
+      case 'work_types':
+        await db
+            .into(db.localWorkTypes)
+            .insertOnConflictUpdate(
+              LocalWorkTypesCompanion.insert(
+                id: change.id,
+                key: Value(d['key'] as String?),
+                nameL10n: jsonEncode(d['name_l10n']),
+                category: d['category'] as String,
+                countsArea: d['counts_area'] as bool,
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
+      case 'machines':
+        await db
+            .into(db.localMachines)
+            .insertOnConflictUpdate(
+              LocalMachinesCompanion.insert(
+                id: change.id,
+                name: d['name'] as String,
+                kind: Value(d['kind'] as String?),
+                hourMeterStart: Value(_double(d['hour_meter_start'])),
+                notes: Value(d['notes'] as String?),
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
       default:
         // Table from a newer server. The cursor still advances, so an app update
         // that adds a table must reset the cursor in its Drift migration.

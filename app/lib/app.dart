@@ -30,6 +30,8 @@ import 'ui/spray/spray_applications_screen.dart';
 import 'ui/spray/spray_plan_edit_screen.dart';
 import 'ui/spray/spray_plan_screen.dart';
 import 'ui/spray/spray_plans_screen.dart';
+import 'ui/work/machines_screen.dart';
+import 'ui/work/work_types_screen.dart';
 
 /// An enrollment link opened from outside the app (camera app, deep link).
 final pendingEnrollLinkProvider = NotifierProvider<PendingEnrollLink, EnrollLink?>(
@@ -144,6 +146,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/admin',
         builder: (_, _) => const UsersScreen(),
         routes: [
+          GoRoute(path: 'work-types', builder: (_, _) => const WorkTypesScreen()),
+          GoRoute(path: 'machines', builder: (_, _) => const MachinesScreen()),
           GoRoute(
             path: 'users/:id',
             builder: (_, state) => UserDetailScreen(userId: state.pathParameters['id']!),

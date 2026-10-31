@@ -8753,6 +8753,941 @@ class LocalSprayApplicationItemsCompanion extends UpdateCompanion<LocalSprayAppl
   }
 }
 
+class $LocalWorkTypesTable extends LocalWorkTypes
+    with TableInfo<$LocalWorkTypesTable, LocalWorkType> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalWorkTypesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _keyMeta = const VerificationMeta('key');
+  @override
+  late final GeneratedColumn<String> key = GeneratedColumn<String>(
+    'key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nameL10nMeta = const VerificationMeta('nameL10n');
+  @override
+  late final GeneratedColumn<String> nameL10n = GeneratedColumn<String>(
+    'name_l10n',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta('category');
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _countsAreaMeta = const VerificationMeta('countsArea');
+  @override
+  late final GeneratedColumn<bool> countsArea = GeneratedColumn<bool>(
+    'counts_area',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("counts_area" IN (0, 1))'),
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    key,
+    nameL10n,
+    category,
+    countsArea,
+    active,
+    version,
+    serverSeq,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_work_types';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalWorkType> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('key')) {
+      context.handle(_keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
+    }
+    if (data.containsKey('name_l10n')) {
+      context.handle(
+        _nameL10nMeta,
+        nameL10n.isAcceptableOrUnknown(data['name_l10n']!, _nameL10nMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameL10nMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('counts_area')) {
+      context.handle(
+        _countsAreaMeta,
+        countsArea.isAcceptableOrUnknown(data['counts_area']!, _countsAreaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countsAreaMeta);
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalWorkType map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalWorkType(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      key: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}key']),
+      nameL10n: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_l10n'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      countsArea: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}counts_area'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalWorkTypesTable createAlias(String alias) {
+    return $LocalWorkTypesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
+  final String id;
+  final String? key;
+  final String nameL10n;
+  final String category;
+  final bool countsArea;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalWorkType({
+    required this.id,
+    this.key,
+    required this.nameL10n,
+    required this.category,
+    required this.countsArea,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || key != null) {
+      map['key'] = Variable<String>(key);
+    }
+    map['name_l10n'] = Variable<String>(nameL10n);
+    map['category'] = Variable<String>(category);
+    map['counts_area'] = Variable<bool>(countsArea);
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalWorkTypesCompanion toCompanion(bool nullToAbsent) {
+    return LocalWorkTypesCompanion(
+      id: Value(id),
+      key: key == null && nullToAbsent ? const Value.absent() : Value(key),
+      nameL10n: Value(nameL10n),
+      category: Value(category),
+      countsArea: Value(countsArea),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalWorkType.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalWorkType(
+      id: serializer.fromJson<String>(json['id']),
+      key: serializer.fromJson<String?>(json['key']),
+      nameL10n: serializer.fromJson<String>(json['nameL10n']),
+      category: serializer.fromJson<String>(json['category']),
+      countsArea: serializer.fromJson<bool>(json['countsArea']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'key': serializer.toJson<String?>(key),
+      'nameL10n': serializer.toJson<String>(nameL10n),
+      'category': serializer.toJson<String>(category),
+      'countsArea': serializer.toJson<bool>(countsArea),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalWorkType copyWith({
+    String? id,
+    Value<String?> key = const Value.absent(),
+    String? nameL10n,
+    String? category,
+    bool? countsArea,
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalWorkType(
+    id: id ?? this.id,
+    key: key.present ? key.value : this.key,
+    nameL10n: nameL10n ?? this.nameL10n,
+    category: category ?? this.category,
+    countsArea: countsArea ?? this.countsArea,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalWorkType copyWithCompanion(LocalWorkTypesCompanion data) {
+    return LocalWorkType(
+      id: data.id.present ? data.id.value : this.id,
+      key: data.key.present ? data.key.value : this.key,
+      nameL10n: data.nameL10n.present ? data.nameL10n.value : this.nameL10n,
+      category: data.category.present ? data.category.value : this.category,
+      countsArea: data.countsArea.present ? data.countsArea.value : this.countsArea,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalWorkType(')
+          ..write('id: $id, ')
+          ..write('key: $key, ')
+          ..write('nameL10n: $nameL10n, ')
+          ..write('category: $category, ')
+          ..write('countsArea: $countsArea, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, key, nameL10n, category, countsArea, active, version, serverSeq);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalWorkType &&
+          other.id == this.id &&
+          other.key == this.key &&
+          other.nameL10n == this.nameL10n &&
+          other.category == this.category &&
+          other.countsArea == this.countsArea &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalWorkTypesCompanion extends UpdateCompanion<LocalWorkType> {
+  final Value<String> id;
+  final Value<String?> key;
+  final Value<String> nameL10n;
+  final Value<String> category;
+  final Value<bool> countsArea;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalWorkTypesCompanion({
+    this.id = const Value.absent(),
+    this.key = const Value.absent(),
+    this.nameL10n = const Value.absent(),
+    this.category = const Value.absent(),
+    this.countsArea = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalWorkTypesCompanion.insert({
+    required String id,
+    this.key = const Value.absent(),
+    required String nameL10n,
+    required String category,
+    required bool countsArea,
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       nameL10n = Value(nameL10n),
+       category = Value(category),
+       countsArea = Value(countsArea),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalWorkType> custom({
+    Expression<String>? id,
+    Expression<String>? key,
+    Expression<String>? nameL10n,
+    Expression<String>? category,
+    Expression<bool>? countsArea,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (key != null) 'key': key,
+      if (nameL10n != null) 'name_l10n': nameL10n,
+      if (category != null) 'category': category,
+      if (countsArea != null) 'counts_area': countsArea,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalWorkTypesCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? key,
+    Value<String>? nameL10n,
+    Value<String>? category,
+    Value<bool>? countsArea,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalWorkTypesCompanion(
+      id: id ?? this.id,
+      key: key ?? this.key,
+      nameL10n: nameL10n ?? this.nameL10n,
+      category: category ?? this.category,
+      countsArea: countsArea ?? this.countsArea,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (key.present) {
+      map['key'] = Variable<String>(key.value);
+    }
+    if (nameL10n.present) {
+      map['name_l10n'] = Variable<String>(nameL10n.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (countsArea.present) {
+      map['counts_area'] = Variable<bool>(countsArea.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalWorkTypesCompanion(')
+          ..write('id: $id, ')
+          ..write('key: $key, ')
+          ..write('nameL10n: $nameL10n, ')
+          ..write('category: $category, ')
+          ..write('countsArea: $countsArea, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalMachinesTable extends LocalMachines with TableInfo<$LocalMachinesTable, LocalMachine> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalMachinesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _hourMeterStartMeta = const VerificationMeta('hourMeterStart');
+  @override
+  late final GeneratedColumn<double> hourMeterStart = GeneratedColumn<double>(
+    'hour_meter_start',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    kind,
+    hourMeterStart,
+    notes,
+    active,
+    version,
+    serverSeq,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_machines';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalMachine> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    }
+    if (data.containsKey('hour_meter_start')) {
+      context.handle(
+        _hourMeterStartMeta,
+        hourMeterStart.isAcceptableOrUnknown(data['hour_meter_start']!, _hourMeterStartMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalMachine map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalMachine(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind']),
+      hourMeterStart: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}hour_meter_start'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalMachinesTable createAlias(String alias) {
+    return $LocalMachinesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalMachine extends DataClass implements Insertable<LocalMachine> {
+  final String id;
+  final String name;
+  final String? kind;
+  final double? hourMeterStart;
+  final String? notes;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalMachine({
+    required this.id,
+    required this.name,
+    this.kind,
+    this.hourMeterStart,
+    this.notes,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || kind != null) {
+      map['kind'] = Variable<String>(kind);
+    }
+    if (!nullToAbsent || hourMeterStart != null) {
+      map['hour_meter_start'] = Variable<double>(hourMeterStart);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalMachinesCompanion toCompanion(bool nullToAbsent) {
+    return LocalMachinesCompanion(
+      id: Value(id),
+      name: Value(name),
+      kind: kind == null && nullToAbsent ? const Value.absent() : Value(kind),
+      hourMeterStart: hourMeterStart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hourMeterStart),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalMachine.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalMachine(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      kind: serializer.fromJson<String?>(json['kind']),
+      hourMeterStart: serializer.fromJson<double?>(json['hourMeterStart']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'kind': serializer.toJson<String?>(kind),
+      'hourMeterStart': serializer.toJson<double?>(hourMeterStart),
+      'notes': serializer.toJson<String?>(notes),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalMachine copyWith({
+    String? id,
+    String? name,
+    Value<String?> kind = const Value.absent(),
+    Value<double?> hourMeterStart = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalMachine(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    kind: kind.present ? kind.value : this.kind,
+    hourMeterStart: hourMeterStart.present ? hourMeterStart.value : this.hourMeterStart,
+    notes: notes.present ? notes.value : this.notes,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalMachine copyWithCompanion(LocalMachinesCompanion data) {
+    return LocalMachine(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      hourMeterStart: data.hourMeterStart.present ? data.hourMeterStart.value : this.hourMeterStart,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalMachine(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('kind: $kind, ')
+          ..write('hourMeterStart: $hourMeterStart, ')
+          ..write('notes: $notes, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, kind, hourMeterStart, notes, active, version, serverSeq);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalMachine &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.kind == this.kind &&
+          other.hourMeterStart == this.hourMeterStart &&
+          other.notes == this.notes &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalMachinesCompanion extends UpdateCompanion<LocalMachine> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> kind;
+  final Value<double?> hourMeterStart;
+  final Value<String?> notes;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalMachinesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.hourMeterStart = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalMachinesCompanion.insert({
+    required String id,
+    required String name,
+    this.kind = const Value.absent(),
+    this.hourMeterStart = const Value.absent(),
+    this.notes = const Value.absent(),
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalMachine> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? kind,
+    Expression<double>? hourMeterStart,
+    Expression<String>? notes,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (kind != null) 'kind': kind,
+      if (hourMeterStart != null) 'hour_meter_start': hourMeterStart,
+      if (notes != null) 'notes': notes,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalMachinesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? kind,
+    Value<double?>? hourMeterStart,
+    Value<String?>? notes,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalMachinesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      kind: kind ?? this.kind,
+      hourMeterStart: hourMeterStart ?? this.hourMeterStart,
+      notes: notes ?? this.notes,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (hourMeterStart.present) {
+      map['hour_meter_start'] = Variable<double>(hourMeterStart.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalMachinesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('kind: $kind, ')
+          ..write('hourMeterStart: $hourMeterStart, ')
+          ..write('notes: $notes, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -9418,6 +10353,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $LocalSprayApplicationPlotsTable(this);
   late final $LocalSprayApplicationItemsTable localSprayApplicationItems =
       $LocalSprayApplicationItemsTable(this);
+  late final $LocalWorkTypesTable localWorkTypes = $LocalWorkTypesTable(this);
+  late final $LocalMachinesTable localMachines = $LocalMachinesTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncKeyValuesTable syncKeyValues = $SyncKeyValuesTable(this);
   @override
@@ -9439,6 +10376,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localSprayApplications,
     localSprayApplicationPlots,
     localSprayApplicationItems,
+    localWorkTypes,
+    localMachines,
     outbox,
     syncKeyValues,
   ];
@@ -13349,6 +14288,446 @@ typedef $$LocalSprayApplicationItemsTableProcessedTableManager =
       LocalSprayApplicationItem,
       PrefetchHooks Function()
     >;
+typedef $$LocalWorkTypesTableCreateCompanionBuilder = LocalWorkTypesCompanion Function({
+  required String id,
+  Value<String?> key,
+  required String nameL10n,
+  required String category,
+  required bool countsArea,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalWorkTypesTableUpdateCompanionBuilder = LocalWorkTypesCompanion Function({
+  Value<String> id,
+  Value<String?> key,
+  Value<String> nameL10n,
+  Value<String> category,
+  Value<bool> countsArea,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalWorkTypesTableFilterComposer extends Composer<_$AppDatabase, $LocalWorkTypesTable> {
+  $$LocalWorkTypesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get nameL10n =>
+      $composableBuilder(column: $table.nameL10n, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get countsArea =>
+      $composableBuilder(column: $table.countsArea, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalWorkTypesTableOrderingComposer extends Composer<_$AppDatabase, $LocalWorkTypesTable> {
+  $$LocalWorkTypesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get nameL10n =>
+      $composableBuilder(column: $table.nameL10n, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get countsArea =>
+      $composableBuilder(column: $table.countsArea, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalWorkTypesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalWorkTypesTable> {
+  $$LocalWorkTypesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get key =>
+      $composableBuilder(column: $table.key, builder: (column) => column);
+
+  GeneratedColumn<String> get nameL10n =>
+      $composableBuilder(column: $table.nameL10n, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<bool> get countsArea =>
+      $composableBuilder(column: $table.countsArea, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalWorkTypesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalWorkTypesTable,
+          LocalWorkType,
+          $$LocalWorkTypesTableFilterComposer,
+          $$LocalWorkTypesTableOrderingComposer,
+          $$LocalWorkTypesTableAnnotationComposer,
+          $$LocalWorkTypesTableCreateCompanionBuilder,
+          $$LocalWorkTypesTableUpdateCompanionBuilder,
+          (LocalWorkType, BaseReferences<_$AppDatabase, $LocalWorkTypesTable, LocalWorkType>),
+          LocalWorkType,
+          PrefetchHooks Function()
+        > {
+  $$LocalWorkTypesTableTableManager(_$AppDatabase db, $LocalWorkTypesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalWorkTypesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalWorkTypesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalWorkTypesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> key = const Value.absent(),
+                Value<String> nameL10n = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<bool> countsArea = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalWorkTypesCompanion(
+                id: id,
+                key: key,
+                nameL10n: nameL10n,
+                category: category,
+                countsArea: countsArea,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> key = const Value.absent(),
+                required String nameL10n,
+                required String category,
+                required bool countsArea,
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalWorkTypesCompanion.insert(
+                id: id,
+                key: key,
+                nameL10n: nameL10n,
+                category: category,
+                countsArea: countsArea,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalWorkTypesTable, LocalWorkType>(table),
+                  BaseReferences<_$AppDatabase, $LocalWorkTypesTable, LocalWorkType>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalWorkTypesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalWorkTypesTable,
+      LocalWorkType,
+      $$LocalWorkTypesTableFilterComposer,
+      $$LocalWorkTypesTableOrderingComposer,
+      $$LocalWorkTypesTableAnnotationComposer,
+      $$LocalWorkTypesTableCreateCompanionBuilder,
+      $$LocalWorkTypesTableUpdateCompanionBuilder,
+      (LocalWorkType, BaseReferences<_$AppDatabase, $LocalWorkTypesTable, LocalWorkType>),
+      LocalWorkType,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalMachinesTableCreateCompanionBuilder = LocalMachinesCompanion Function({
+  required String id,
+  required String name,
+  Value<String?> kind,
+  Value<double?> hourMeterStart,
+  Value<String?> notes,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalMachinesTableUpdateCompanionBuilder = LocalMachinesCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String?> kind,
+  Value<double?> hourMeterStart,
+  Value<String?> notes,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalMachinesTableFilterComposer extends Composer<_$AppDatabase, $LocalMachinesTable> {
+  $$LocalMachinesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get hourMeterStart =>
+      $composableBuilder(column: $table.hourMeterStart, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalMachinesTableOrderingComposer extends Composer<_$AppDatabase, $LocalMachinesTable> {
+  $$LocalMachinesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get hourMeterStart => $composableBuilder(
+    column: $table.hourMeterStart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalMachinesTableAnnotationComposer extends Composer<_$AppDatabase, $LocalMachinesTable> {
+  $$LocalMachinesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<double> get hourMeterStart =>
+      $composableBuilder(column: $table.hourMeterStart, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalMachinesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalMachinesTable,
+          LocalMachine,
+          $$LocalMachinesTableFilterComposer,
+          $$LocalMachinesTableOrderingComposer,
+          $$LocalMachinesTableAnnotationComposer,
+          $$LocalMachinesTableCreateCompanionBuilder,
+          $$LocalMachinesTableUpdateCompanionBuilder,
+          (LocalMachine, BaseReferences<_$AppDatabase, $LocalMachinesTable, LocalMachine>),
+          LocalMachine,
+          PrefetchHooks Function()
+        > {
+  $$LocalMachinesTableTableManager(_$AppDatabase db, $LocalMachinesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LocalMachinesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalMachinesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalMachinesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String?> kind = const Value.absent(),
+                Value<double?> hourMeterStart = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalMachinesCompanion(
+                id: id,
+                name: name,
+                kind: kind,
+                hourMeterStart: hourMeterStart,
+                notes: notes,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String name,
+                Value<String?> kind = const Value.absent(),
+                Value<double?> hourMeterStart = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalMachinesCompanion.insert(
+                id: id,
+                name: name,
+                kind: kind,
+                hourMeterStart: hourMeterStart,
+                notes: notes,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalMachinesTable, LocalMachine>(table),
+                  BaseReferences<_$AppDatabase, $LocalMachinesTable, LocalMachine>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalMachinesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalMachinesTable,
+      LocalMachine,
+      $$LocalMachinesTableFilterComposer,
+      $$LocalMachinesTableOrderingComposer,
+      $$LocalMachinesTableAnnotationComposer,
+      $$LocalMachinesTableCreateCompanionBuilder,
+      $$LocalMachinesTableUpdateCompanionBuilder,
+      (LocalMachine, BaseReferences<_$AppDatabase, $LocalMachinesTable, LocalMachine>),
+      LocalMachine,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String targetTable,
@@ -13712,6 +15091,10 @@ class $AppDatabaseManager {
       $$LocalSprayApplicationPlotsTableTableManager(_db, _db.localSprayApplicationPlots);
   $$LocalSprayApplicationItemsTableTableManager get localSprayApplicationItems =>
       $$LocalSprayApplicationItemsTableTableManager(_db, _db.localSprayApplicationItems);
+  $$LocalWorkTypesTableTableManager get localWorkTypes =>
+      $$LocalWorkTypesTableTableManager(_db, _db.localWorkTypes);
+  $$LocalMachinesTableTableManager get localMachines =>
+      $$LocalMachinesTableTableManager(_db, _db.localMachines);
   $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncKeyValuesTableTableManager get syncKeyValues =>
       $$SyncKeyValuesTableTableManager(_db, _db.syncKeyValues);

@@ -5,6 +5,7 @@ import '../api/api_client.dart';
 import '../api/plot_admin_api.dart';
 import '../api/product_admin_api.dart';
 import '../api/spray_plan_admin_api.dart';
+import '../api/work_admin_api.dart';
 import '../data/database.dart';
 import '../data/database_files.dart';
 import '../data/probe_repository.dart';
@@ -17,6 +18,7 @@ import '../stock/stock_repository.dart';
 import '../sync/sync_api.dart';
 import '../sync/sync_scheduler.dart';
 import '../sync/sync_service.dart';
+import '../work/work_repository.dart';
 import 'session.dart';
 import 'token_store.dart';
 
@@ -37,6 +39,8 @@ class AppServices {
     required this.sprayPlanAdmin,
     required this.sprayPlans,
     required this.sprayApplications,
+    required this.workAdmin,
+    required this.work,
     this.db,
     this.sync,
     this.scheduler,
@@ -55,6 +59,8 @@ class AppServices {
   final SprayPlanAdminApi sprayPlanAdmin;
   final SprayPlanRepository sprayPlans;
   final SprayApplicationRepository sprayApplications;
+  final WorkAdminApi workAdmin;
+  final WorkRepository work;
 
   /// Only on mobile; the web client has no local database (ADR-013).
   final AppDatabase? db;
@@ -79,6 +85,7 @@ class AppServices {
     final plotAdmin = PlotAdminApi(api);
     final productAdmin = ProductAdminApi(api);
     final sprayPlanAdmin = SprayPlanAdminApi(api);
+    final workAdmin = WorkAdminApi(api);
 
     if (kIsWeb) {
       return AppServices._(
@@ -95,6 +102,8 @@ class AppServices {
         sprayPlanAdmin: sprayPlanAdmin,
         sprayPlans: RemoteSprayPlanRepository(sprayPlanAdmin, enabled: session.isAdmin),
         sprayApplications: RemoteSprayApplicationRepository(api, enabled: session.isAdmin),
+        workAdmin: workAdmin,
+        work: RemoteWorkRepository(workAdmin, enabled: session.isAdmin),
       );
     }
 
@@ -132,6 +141,8 @@ class AppServices {
         stock: stock,
         onWritten: scheduler.requestSoon,
       ),
+      workAdmin: workAdmin,
+      work: LocalWorkRepository(db),
       db: db,
       sync: sync,
       scheduler: scheduler,
@@ -146,6 +157,7 @@ class AppServices {
     stock.dispose();
     sprayPlans.dispose();
     sprayApplications.dispose();
+    work.dispose();
     await sync?.dispose();
     await db?.close();
     api.close();

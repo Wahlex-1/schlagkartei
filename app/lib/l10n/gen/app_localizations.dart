@@ -2168,6 +2168,210 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Exportieren'**
   String get exportStart;
+
+  /// No description provided for @workTypesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitsarten'**
+  String get workTypesTitle;
+
+  /// No description provided for @workTypeAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitsart anlegen'**
+  String get workTypeAdd;
+
+  /// No description provided for @workTypeEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitsart bearbeiten'**
+  String get workTypeEdit;
+
+  /// No description provided for @workTypeNameDe.
+  ///
+  /// In de, this message translates to:
+  /// **'Name (Deutsch)'**
+  String get workTypeNameDe;
+
+  /// No description provided for @workTypeNameEn.
+  ///
+  /// In de, this message translates to:
+  /// **'Name (Englisch, optional)'**
+  String get workTypeNameEn;
+
+  /// No description provided for @workTypeCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Bereich'**
+  String get workTypeCategory;
+
+  /// No description provided for @workTypeCountsArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Zählt Fläche'**
+  String get workTypeCountsArea;
+
+  /// No description provided for @workTypeCountsAreaHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus für Arbeiten ohne Schlagfläche, z. B. Werkstatt'**
+  String get workTypeCountsAreaHint;
+
+  /// No description provided for @workTypeNoArea.
+  ///
+  /// In de, this message translates to:
+  /// **'ohne Fläche'**
+  String get workTypeNoArea;
+
+  /// No description provided for @workCategoryManual.
+  ///
+  /// In de, this message translates to:
+  /// **'Handarbeit'**
+  String get workCategoryManual;
+
+  /// No description provided for @workCategoryMachine.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschinenarbeit'**
+  String get workCategoryMachine;
+
+  /// No description provided for @workCategorySpray.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenschutz'**
+  String get workCategorySpray;
+
+  /// No description provided for @workCategoryHarvest.
+  ///
+  /// In de, this message translates to:
+  /// **'Ernte'**
+  String get workCategoryHarvest;
+
+  /// No description provided for @workCategoryOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges'**
+  String get workCategoryOther;
+
+  /// No description provided for @workActive.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktiv'**
+  String get workActive;
+
+  /// No description provided for @workInactive.
+  ///
+  /// In de, this message translates to:
+  /// **'deaktiviert'**
+  String get workInactive;
+
+  /// No description provided for @workNameRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen eingeben.'**
+  String get workNameRequired;
+
+  /// No description provided for @machinesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschinen'**
+  String get machinesTitle;
+
+  /// No description provided for @machinesEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Maschinen.'**
+  String get machinesEmpty;
+
+  /// No description provided for @machineAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschine anlegen'**
+  String get machineAdd;
+
+  /// No description provided for @machineEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschine bearbeiten'**
+  String get machineEdit;
+
+  /// No description provided for @machineName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get machineName;
+
+  /// No description provided for @machineKind.
+  ///
+  /// In de, this message translates to:
+  /// **'Typ'**
+  String get machineKind;
+
+  /// No description provided for @machineKindNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Typ nicht gesetzt'**
+  String get machineKindNone;
+
+  /// No description provided for @machineKindTractor.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlepper'**
+  String get machineKindTractor;
+
+  /// No description provided for @machineKindImplement.
+  ///
+  /// In de, this message translates to:
+  /// **'Anbaugerät'**
+  String get machineKindImplement;
+
+  /// No description provided for @machineKindSprayer.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenschutzgerät'**
+  String get machineKindSprayer;
+
+  /// No description provided for @machineKindHarvester.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollernter'**
+  String get machineKindHarvester;
+
+  /// No description provided for @machineKindVehicle.
+  ///
+  /// In de, this message translates to:
+  /// **'Fahrzeug'**
+  String get machineKindVehicle;
+
+  /// No description provided for @machineKindOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges Gerät'**
+  String get machineKindOther;
+
+  /// No description provided for @machineHourMeterStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Betriebsstunden bei Übernahme (optional)'**
+  String get machineHourMeterStart;
+
+  /// No description provided for @machinePurchaseDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Kaufdatum'**
+  String get machinePurchaseDate;
+
+  /// No description provided for @machinePurchasePrice.
+  ///
+  /// In de, this message translates to:
+  /// **'Kaufpreis in € (optional)'**
+  String get machinePurchasePrice;
+
+  /// No description provided for @machineServiceLife.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzungsdauer in Jahren (optional)'**
+  String get machineServiceLife;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
