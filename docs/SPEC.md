@@ -128,10 +128,10 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 |---|---|
 | `spray_plans` | `planned_date`, `plot_ids`, `treated_share_pct` (behandelter Anteil der Schlagfläche, Standard 100), `water_l_per_ha`, `tank_volume_l`, `notes`, `status` (`draft`/`released`/`done`) (ADR-026) |
 | `spray_plan_items` | `plan_id`, `product_id`, `dose_per_ha`, `position` |
-| `spray_applications` | `plan_id`, `applicator_user_id`, `machine_id`, `started_at`, `ended_at`, `bbch_stage`, `water_l_per_ha`, `target` (Schaderreger, optional), `weather_note` |
-| `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code` |
-| `spray_application_items` | `application_id`, `product_id`, `dose_per_ha`, `total_quantity` |
-| `stock_movements` | `product_id`, `kind` (`purchase`/`consumption`/`inventory_correction`/`return` = Rückgabe an den Händler/`disposal`), `quantity` (mit Vorzeichen, in der Einheit des Mittels), `package_count` und `package_size` (Eingabe als Gebinde × Größe), `unit_price` (€ je Einheit, optional), `counted_quantity` (bei Inventur), `ts`, `notes`, `spray_application_id` (folgt mit den Anwendungen) (ADR-025) |
+| `spray_applications` | `plan_id` (optional), `applicator_user_id`, `machine_id` (folgt in Phase 2), `started_at`, `ended_at` (optional), `bbch_stage` (zweistellig, Pflicht), `water_l_per_ha`, `target` (Schaderreger, optional), `weather_note`, `notes` (ADR-028) |
+| `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code`; IDs vom Client |
+| `spray_application_items` | `application_id`, `product_id`, `dose_per_ha`, `total_quantity`, `product_name` und `registration_number` (Stand bei der Aufzeichnung, vom Server); IDs vom Client |
+| `stock_movements` | `product_id`, `kind` (`purchase`/`consumption`/`inventory_correction`/`return` = Rückgabe an den Händler/`disposal`), `quantity` (mit Vorzeichen, in der Einheit des Mittels), `package_count` und `package_size` (Eingabe als Gebinde × Größe), `unit_price` (€ je Einheit, optional), `counted_quantity` (bei Inventur), `ts`, `notes`, `spray_application_id` (Verbrauch einer Anwendung, ADR-028) (ADR-025) |
 
 ### Meldungen und Maschinen
 
@@ -214,7 +214,7 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 | Anwendungszeitpunkt (Datum, bei Bedarf Uhrzeit) | `started_at`, `ended_at` |
 | Aufwandmenge (l/ha bzw. kg/ha) | `spray_application_items.dose_per_ha` |
 | Anwendungsfläche | `spray_application_plots` mit Schlagname, Flurstücken und behandelter Fläche |
-| Kulturpflanze mit EPPO-Code, ggf. BBCH-Stadium | `crop_eppo_code`, `bbch_stage` |
+| Kulturpflanze mit EPPO-Code, BBCH-Stadium | `crop_eppo_code`, `bbch_stage` (im Betrieb immer Pflicht) |
 
 **Fristen und Pflichten:**
 - Aufzeichnung unverzüglich, in der Regel innerhalb von 14 Tagen nach der Anwendung.

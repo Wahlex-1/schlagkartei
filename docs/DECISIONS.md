@@ -194,6 +194,19 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Eine Gruppe im Spritzplan ist eine Auswahlhilfe: Der Plan speichert die einzelnen Schläge, spätere Änderungen an der Gruppe ändern bestehende Pläne nicht.
 **Folgen:** Pläne bleiben nachvollziehbar, auch wenn Gruppen umgebaut werden. Für Aufgaben und Auswertungen je Gruppe genügt dieselbe Tabelle.
 
+## ADR-028 · Pflanzenschutz-Anwendungen mit Verbrauchsbuchung (31.10.2026)
+
+**Kontext:** Jede Anwendung muss mit den Pflichtangaben aus SPEC §8 aufgezeichnet werden, auch ohne Netz im Weinberg. Der Verbrauch soll das Lager mindern, und ein Spritzplan soll erkennen, ob er abgearbeitet ist.
+**Entscheidung:**
+- `spray_applications` mit `spray_application_plots` und `spray_application_items` sind Bewegungsdaten (Regel 2): Die App erzeugt alle IDs, auch die der Unterpositionen, und schickt die Anwendung als einen Datensatz. Ein Storno spiegelt das Original mit neuen IDs der Unterpositionen; der Server prüft, dass Schläge, Flächen, Kulturen, Mittel und Mengen übereinstimmen.
+- Pflicht sind Anwender, Beginn, BBCH-Stadium (zweistellig, immer), je Schlag die behandelte Fläche und die Kultur (EPPO) sowie je Mittel Aufwandmenge und Gesamtmenge. Das Ende ist optional. Ein Pflanzenschutzmittel ohne Zulassungsnummer und ein Ackerschlag ohne Kultur der Saison sperren die Erfassung. Name und Zulassungsnummer des Mittels hält der Server zum Zeitpunkt der Aufzeichnung fest.
+- Anwender ist die angemeldete Person; nur `admin` darf eine andere Person (`admin` oder `staff`) eintragen. Saisonkräfte erfassen keinen Pflanzenschutz und sehen keine Anwendungen.
+- Vorbelegung aus einem freigegebenen Spritzplan: Schläge ohne gültige Anwendung sind angehakt, Fläche = amtliche (sonst gezeichnete) Fläche × behandelter Anteil, gerundet auf 0,1 m². Die Gesamtmenge je Mittel = Aufwandmenge × Fläche wird berechnet und ist änderbar.
+- Je Mittel bucht die App einen Verbrauch (`stock_movements.kind = consumption`, `spray_application_id`) in derselben Transaktion; die Anwendung steht in der Outbox davor. `staff` darf nur Verbrauch zu eigenen Anwendungen buchen. Beim Storno werden die Verbrauchsbuchungen zurückgebucht und auf das Storno verwiesen.
+- Ein Plan wird `done`, sobald alle Schläge eine gültige Anwendung haben, und nach einem Storno wieder `released`.
+- Plausibilitätswarnungen wie beim Spritzplan, zusätzlich BBCH außerhalb jedes zugelassenen Bereichs der Kultur. Warnungen sperren nicht.
+**Folgen:** Die Aufzeichnung ist offline vollständig und unveränderlich; der Export (§8) liest nur diese Tabellen. `machine_id` kommt mit der Maschinenverwaltung (Phase 2).
+
 ---
 
 ## Offen
