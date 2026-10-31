@@ -12,6 +12,7 @@ import '../../map/base_map.dart';
 import '../../plots/plot.dart';
 import '../app_menu.dart';
 import '../home_screen.dart';
+import '../main_navigation.dart';
 import '../messages.dart';
 import 'plot_layers.dart';
 import 'plot_texts.dart';
@@ -113,6 +114,7 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
               label: Text(l10n.plotAdd),
             )
           : null,
+      bottomNavigationBar: const MainNavigation(current: MainTab.plots),
     );
   }
 }

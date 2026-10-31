@@ -1244,6 +1244,246 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Daten: Bundesamt für Verbraucherschutz und Lebensmittelsicherheit (BVL)'**
   String get bvlSource;
+
+  /// No description provided for @navPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge'**
+  String get navPlots;
+
+  /// No description provided for @navProducts.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel'**
+  String get navProducts;
+
+  /// No description provided for @productPackageSize.
+  ///
+  /// In de, this message translates to:
+  /// **'Gebindegröße ({unit}, optional)'**
+  String productPackageSize(String unit);
+
+  /// No description provided for @productPackageSizeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. 5 für einen 5-l-Kanister'**
+  String get productPackageSizeHint;
+
+  /// No description provided for @stockTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Lager'**
+  String get stockTitle;
+
+  /// No description provided for @stockQuantity.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand: {quantity}'**
+  String stockQuantity(String quantity);
+
+  /// No description provided for @stockNegative.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand ist negativ – bitte Zugänge und Inventur prüfen.'**
+  String get stockNegative;
+
+  /// No description provided for @stockPurchase.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugang'**
+  String get stockPurchase;
+
+  /// No description provided for @stockConsumption.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbrauch'**
+  String get stockConsumption;
+
+  /// No description provided for @stockInventory.
+  ///
+  /// In de, this message translates to:
+  /// **'Inventur'**
+  String get stockInventory;
+
+  /// No description provided for @stockGiveBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgabe an Händler'**
+  String get stockGiveBack;
+
+  /// No description provided for @stockDisposal.
+  ///
+  /// In de, this message translates to:
+  /// **'Entsorgung'**
+  String get stockDisposal;
+
+  /// No description provided for @stockMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Buchung'**
+  String get stockMore;
+
+  /// No description provided for @stockEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Buchungen.'**
+  String get stockEmpty;
+
+  /// No description provided for @stockDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum'**
+  String get stockDate;
+
+  /// No description provided for @stockPackageCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Anzahl Gebinde'**
+  String get stockPackageCount;
+
+  /// No description provided for @stockPackageSize.
+  ///
+  /// In de, this message translates to:
+  /// **'Gebindegröße ({unit})'**
+  String stockPackageSize(String unit);
+
+  /// No description provided for @stockAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge ({unit})'**
+  String stockAmount(String unit);
+
+  /// No description provided for @stockTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge: {quantity}'**
+  String stockTotal(String quantity);
+
+  /// No description provided for @stockUnitPrice.
+  ///
+  /// In de, this message translates to:
+  /// **'Preis je {unit} in € (optional)'**
+  String stockUnitPrice(String unit);
+
+  /// No description provided for @stockNotes.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz (optional)'**
+  String get stockNotes;
+
+  /// No description provided for @stockCounted.
+  ///
+  /// In de, this message translates to:
+  /// **'Gezählter Bestand ({unit})'**
+  String stockCounted(String unit);
+
+  /// No description provided for @stockBooked.
+  ///
+  /// In de, this message translates to:
+  /// **'Laut Buchungen: {quantity}'**
+  String stockBooked(String quantity);
+
+  /// No description provided for @stockDifference.
+  ///
+  /// In de, this message translates to:
+  /// **'Korrektur: {quantity}'**
+  String stockDifference(String quantity);
+
+  /// No description provided for @stockNoDifference.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand stimmt, es wird nichts gebucht.'**
+  String get stockNoDifference;
+
+  /// No description provided for @stockInvalidNumber.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zahl größer 0 eingeben.'**
+  String get stockInvalidNumber;
+
+  /// No description provided for @stockInvalidCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine ganze Zahl ab 1 eingeben.'**
+  String get stockInvalidCount;
+
+  /// No description provided for @stockInvalidPrice.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Preis ab 0 eingeben.'**
+  String get stockInvalidPrice;
+
+  /// No description provided for @stockBook.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchen'**
+  String get stockBook;
+
+  /// No description provided for @stockBookedSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Gebucht.'**
+  String get stockBookedSnack;
+
+  /// No description provided for @stockReverse.
+  ///
+  /// In de, this message translates to:
+  /// **'Stornieren'**
+  String get stockReverse;
+
+  /// No description provided for @stockReverseConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchung „{text}“ stornieren? Sie bleibt durchgestrichen sichtbar.'**
+  String stockReverseConfirm(String text);
+
+  /// No description provided for @stockReversal.
+  ///
+  /// In de, this message translates to:
+  /// **'Storno'**
+  String get stockReversal;
+
+  /// No description provided for @stockReversed.
+  ///
+  /// In de, this message translates to:
+  /// **'storniert'**
+  String get stockReversed;
+
+  /// No description provided for @stockPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht übertragen'**
+  String get stockPending;
+
+  /// No description provided for @stockRejected.
+  ///
+  /// In de, this message translates to:
+  /// **'Vom Server abgelehnt: {reason}'**
+  String stockRejected(String reason);
+
+  /// No description provided for @stockCountedText.
+  ///
+  /// In de, this message translates to:
+  /// **'gezählt {quantity}'**
+  String stockCountedText(String quantity);
+
+  /// No description provided for @stockPackagesText.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} × {size}'**
+  String stockPackagesText(int count, String size);
+
+  /// No description provided for @stockPriceText.
+  ///
+  /// In de, this message translates to:
+  /// **'{price} €/{unit}'**
+  String stockPriceText(String price, String unit);
+
+  /// No description provided for @stockOnlyAdmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchen kann nur die Betriebsleitung.'**
+  String get stockOnlyAdmin;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -102,10 +102,16 @@ class SyncService {
   }
 
   Future<void> _setRowState(String table, String id, RowSyncState state, String? reason) async {
-    if (table != 'sync_probes') return;
-    await (db.update(db.syncProbes)..where((p) => p.id.equals(id))).write(
-      SyncProbesCompanion(syncState: Value(state), rejectReason: Value(reason)),
-    );
+    switch (table) {
+      case 'sync_probes':
+        await (db.update(db.syncProbes)..where((p) => p.id.equals(id))).write(
+          SyncProbesCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
+      case 'stock_movements':
+        await (db.update(db.localStockMovements)..where((m) => m.id.equals(id))).write(
+          LocalStockMovementsCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
+    }
   }
 
   Future<void> _pull() async {
@@ -260,6 +266,31 @@ class SyncService {
                 active: d['active'] as bool,
                 version: d['version'] as int,
                 serverSeq: change.serverSeq,
+              ),
+            );
+      case 'stock_movements':
+        await db
+            .into(db.localStockMovements)
+            .insertOnConflictUpdate(
+              LocalStockMovementsCompanion.insert(
+                id: change.id,
+                productId: d['product_id'] as String,
+                kind: d['kind'] as String,
+                quantity: _double(d['quantity'])!,
+                packageCount: Value(d['package_count'] as int?),
+                packageSize: Value(_double(d['package_size'])),
+                unitPrice: Value(_double(d['unit_price'])),
+                countedQuantity: Value(_double(d['counted_quantity'])),
+                ts: DateTime.parse(d['ts'] as String),
+                notes: Value(d['notes'] as String?),
+                createdAt: DateTime.parse(d['created_at'] as String),
+                createdBy: d['created_by'] as String,
+                deviceId: Value(d['device_id'] as String?),
+                correctsId: Value(d['corrects_id'] as String?),
+                isReversal: Value(d['is_reversal'] as bool),
+                serverSeq: Value(change.serverSeq),
+                syncState: RowSyncState.synced,
+                rejectReason: const Value(null),
               ),
             );
       default:

@@ -23,4 +23,7 @@ class Units {
 
   static String decimal(double value, String locale, {int digits = 2}) =>
       NumberFormat.decimalPatternDigits(locale: locale, decimalDigits: digits).format(value);
+
+  /// Reads "12,5" as well as "12.5"; null if it is not a number.
+  static double? parse(String text) => double.tryParse(text.trim().replaceAll(',', '.'));
 }

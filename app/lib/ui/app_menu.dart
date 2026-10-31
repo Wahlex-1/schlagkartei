@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/auth_controller.dart';
-import '../auth/session.dart';
 import '../l10n/gen/app_localizations.dart';
 
 /// Overflow menu of the main screens: administration, test entries, logout.
@@ -17,15 +16,11 @@ class AppMenu extends ConsumerWidget {
     return PopupMenuButton<String>(
       onSelected: (value) => switch (value) {
         'admin' => context.push('/admin'),
-        'products' => context.push('/products'),
         'probes' => context.push('/probes'),
         'logout' => _logout(context, ref),
         _ => null,
       },
       itemBuilder: (context) => [
-        // Seasonal workers record no plant protection (docs/SPEC.md §2).
-        if (services != null && services.session.user.role != Role.seasonal)
-          PopupMenuItem(value: 'products', child: Text(l10n.menuProducts)),
         if (services?.session.isAdmin ?? false)
           PopupMenuItem(value: 'admin', child: Text(l10n.menuAdmin)),
         PopupMenuItem(value: 'probes', child: Text(l10n.menuProbes)),

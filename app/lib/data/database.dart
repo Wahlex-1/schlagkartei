@@ -141,6 +141,31 @@ class LocalProducts extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Stock booking (movement data, append-only except the sync fields; ADR-025).
+class LocalStockMovements extends Table {
+  TextColumn get id => text()();
+  TextColumn get productId => text()();
+  TextColumn get kind => text()();
+  RealColumn get quantity => real()();
+  IntColumn get packageCount => integer().nullable()();
+  RealColumn get packageSize => real().nullable()();
+  RealColumn get unitPrice => real().nullable()();
+  RealColumn get countedQuantity => real().nullable()();
+  DateTimeColumn get ts => dateTime()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  TextColumn get deviceId => text().nullable()();
+  TextColumn get correctsId => text().nullable()();
+  BoolColumn get isReversal => boolean().withDefault(const Constant(false))();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 enum OutboxStatus { pending, rejected }
 
 /// Local writes waiting for push (docs/SPEC.md §5).
@@ -172,6 +197,7 @@ class SyncKeyValues extends Table {
     LocalPlotParcels,
     LocalPlotCrops,
     LocalProducts,
+    LocalStockMovements,
     Outbox,
     SyncKeyValues,
   ],
@@ -181,7 +207,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -193,6 +219,10 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(localPlotCrops);
       }
       if (from < 3) await m.createTable(localProducts);
+      if (from < 4) {
+        await m.createTable(localStockMovements);
+        // products.package_size is new; their rows come again with the full pull.
+      }
       // New tables start empty, but the server already sent their rows before the
       // update and the cursor has moved on: pull everything again (idempotent).
       await setPullCursor(0);

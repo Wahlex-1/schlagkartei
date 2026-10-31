@@ -678,4 +678,152 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bvlSource => 'Data: Federal Office of Consumer Protection and Food Safety (BVL)';
+
+  @override
+  String get navPlots => 'Plots';
+
+  @override
+  String get navProducts => 'Products';
+
+  @override
+  String productPackageSize(String unit) {
+    return 'Package size ($unit, optional)';
+  }
+
+  @override
+  String get productPackageSizeHint => 'e.g. 5 for a 5 l can';
+
+  @override
+  String get stockTitle => 'Stock';
+
+  @override
+  String stockQuantity(String quantity) {
+    return 'In stock: $quantity';
+  }
+
+  @override
+  String get stockNegative => 'Stock is negative – please check purchases and inventory.';
+
+  @override
+  String get stockPurchase => 'Purchase';
+
+  @override
+  String get stockConsumption => 'Consumption';
+
+  @override
+  String get stockInventory => 'Inventory';
+
+  @override
+  String get stockGiveBack => 'Return to dealer';
+
+  @override
+  String get stockDisposal => 'Disposal';
+
+  @override
+  String get stockMore => 'Other booking';
+
+  @override
+  String get stockEmpty => 'No bookings yet.';
+
+  @override
+  String get stockDate => 'Date';
+
+  @override
+  String get stockPackageCount => 'Number of packages';
+
+  @override
+  String stockPackageSize(String unit) {
+    return 'Package size ($unit)';
+  }
+
+  @override
+  String stockAmount(String unit) {
+    return 'Quantity ($unit)';
+  }
+
+  @override
+  String stockTotal(String quantity) {
+    return 'Quantity: $quantity';
+  }
+
+  @override
+  String stockUnitPrice(String unit) {
+    return 'Price per $unit in € (optional)';
+  }
+
+  @override
+  String get stockNotes => 'Note (optional)';
+
+  @override
+  String stockCounted(String unit) {
+    return 'Counted stock ($unit)';
+  }
+
+  @override
+  String stockBooked(String quantity) {
+    return 'According to bookings: $quantity';
+  }
+
+  @override
+  String stockDifference(String quantity) {
+    return 'Correction: $quantity';
+  }
+
+  @override
+  String get stockNoDifference => 'Stock matches, nothing will be booked.';
+
+  @override
+  String get stockInvalidNumber => 'Please enter a number greater than 0.';
+
+  @override
+  String get stockInvalidCount => 'Please enter a whole number from 1.';
+
+  @override
+  String get stockInvalidPrice => 'Please enter a price from 0.';
+
+  @override
+  String get stockBook => 'Book';
+
+  @override
+  String get stockBookedSnack => 'Booked.';
+
+  @override
+  String get stockReverse => 'Reverse';
+
+  @override
+  String stockReverseConfirm(String text) {
+    return 'Reverse the booking “$text”? It stays visible, struck through.';
+  }
+
+  @override
+  String get stockReversal => 'Reversal';
+
+  @override
+  String get stockReversed => 'reversed';
+
+  @override
+  String get stockPending => 'Not sent yet';
+
+  @override
+  String stockRejected(String reason) {
+    return 'Rejected by the server: $reason';
+  }
+
+  @override
+  String stockCountedText(String quantity) {
+    return 'counted $quantity';
+  }
+
+  @override
+  String stockPackagesText(int count, String size) {
+    return '$count × $size';
+  }
+
+  @override
+  String stockPriceText(String price, String unit) {
+    return '€$price/$unit';
+  }
+
+  @override
+  String get stockOnlyAdmin => 'Only the farm management can book.';
 }

@@ -9,6 +9,7 @@ import '../data/database_files.dart';
 import '../data/probe_repository.dart';
 import '../plots/plot_repository.dart';
 import '../products/product_repository.dart';
+import '../stock/stock_repository.dart';
 import '../sync/sync_api.dart';
 import '../sync/sync_scheduler.dart';
 import '../sync/sync_service.dart';
@@ -27,6 +28,7 @@ class AppServices {
     required this.plots,
     required this.productAdmin,
     required this.products,
+    required this.stock,
     this.db,
     this.sync,
     this.scheduler,
@@ -40,6 +42,7 @@ class AppServices {
   final PlotRepository plots;
   final ProductAdminApi productAdmin;
   final ProductRepository products;
+  final StockRepository stock;
 
   /// Only on mobile; the web client has no local database (ADR-013).
   final AppDatabase? db;
@@ -74,6 +77,7 @@ class AppServices {
         plots: RemotePlotRepository(plotAdmin, enabled: session.isAdmin),
         productAdmin: productAdmin,
         products: RemoteProductRepository(productAdmin, enabled: session.isAdmin),
+        stock: RemoteStockRepository(api, enabled: session.isAdmin),
       );
     }
 
@@ -96,6 +100,11 @@ class AppServices {
       plots: LocalPlotRepository(db),
       productAdmin: productAdmin,
       products: LocalProductRepository(db),
+      stock: LocalStockRepository(
+        db: db,
+        deviceId: session.deviceId,
+        onWritten: scheduler.requestSoon,
+      ),
       db: db,
       sync: sync,
       scheduler: scheduler,
@@ -106,6 +115,7 @@ class AppServices {
     scheduler?.dispose();
     plots.dispose();
     products.dispose();
+    stock.dispose();
     await sync?.dispose();
     await db?.close();
     api.close();

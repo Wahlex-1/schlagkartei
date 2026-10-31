@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_exception.dart';
 import '../../api/product_admin_api.dart';
+import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../messages.dart';
@@ -50,6 +51,12 @@ class _ProductDialogState extends State<_ProductDialog> {
   late final _registration = TextEditingController(text: widget.product?.registrationNumber);
   late final _manufacturer = TextEditingController(text: widget.product?.manufacturer);
   late final _notes = TextEditingController(text: widget.product?.notes);
+  late final _packageSize = TextEditingController(
+    text: widget.product?.packageSize
+        ?.toString()
+        .replaceFirst(RegExp(r'\.0$'), '')
+        .replaceAll('.', ','),
+  );
   late var _kind = widget.product?.kind ?? ProductKind.fertilizer;
   late var _unit = widget.product?.unit ?? ProductUnit.kg;
   var _busy = false;
@@ -62,6 +69,7 @@ class _ProductDialogState extends State<_ProductDialog> {
     _registration.dispose();
     _manufacturer.dispose();
     _notes.dispose();
+    _packageSize.dispose();
     super.dispose();
   }
 
@@ -78,6 +86,7 @@ class _ProductDialogState extends State<_ProductDialog> {
               kind: _kind,
               name: _name.text.trim(),
               unit: _unit,
+              packageSize: Units.parse(_packageSize.text),
               registrationNumber: _trimmed(_registration),
               manufacturer: _trimmed(_manufacturer),
               notes: _trimmed(_notes),
@@ -85,6 +94,7 @@ class _ProductDialogState extends State<_ProductDialog> {
           : await widget.api.update(product.id, product.version, {
               'name': _name.text.trim(),
               'unit': _unit.name,
+              'package_size': Units.parse(_packageSize.text),
               'manufacturer': _trimmed(_manufacturer),
               'notes': _trimmed(_notes),
             });
@@ -155,6 +165,20 @@ class _ProductDialogState extends State<_ProductDialog> {
                   ],
                   selected: {_unit},
                   onSelectionChanged: (v) => setState(() => _unit = v.single),
+                ),
+                const SizedBox(height: 4),
+                TextFormField(
+                  controller: _packageSize,
+                  decoration: InputDecoration(
+                    labelText: l10n.productPackageSize(productUnitText(l10n, _unit)),
+                    helperText: l10n.productPackageSizeHint,
+                  ),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  validator: (v) {
+                    if ((v ?? '').trim().isEmpty) return null;
+                    final size = Units.parse(v!);
+                    return size == null || size <= 0 ? l10n.stockInvalidNumber : null;
+                  },
                 ),
                 const SizedBox(height: 12),
                 TextFormField(

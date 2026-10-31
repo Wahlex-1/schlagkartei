@@ -176,6 +176,7 @@ class ProductInfo {
     this.activeSubstances = const [],
     this.restrictions = const [],
     this.uses = const [],
+    this.packageSize,
     this.notes,
   });
 
@@ -198,6 +199,7 @@ class ProductInfo {
       for (final u in j['uses'] as List<dynamic>? ?? const [])
         ProductUse.fromJson(u as Map<String, dynamic>),
     ],
+    packageSize: _num(j['package_size']),
     notes: j['notes'] as String?,
     version: j['version'] as int,
     active: j['active'] as bool,
@@ -219,6 +221,9 @@ class ProductInfo {
   final List<ActiveSubstance> activeSubstances;
   final List<Restriction> restrictions;
   final List<ProductUse> uses;
+
+  /// Usual package in [unit], e.g. 5 for a 5 l can.
+  final double? packageSize;
   final String? notes;
   final int version;
   final bool active;

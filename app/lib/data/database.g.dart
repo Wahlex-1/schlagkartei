@@ -4710,6 +4710,948 @@ class LocalProductsCompanion extends UpdateCompanion<LocalProduct> {
   }
 }
 
+class $LocalStockMovementsTable extends LocalStockMovements
+    with TableInfo<$LocalStockMovementsTable, LocalStockMovement> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalStockMovementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta('productId');
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _quantityMeta = const VerificationMeta('quantity');
+  @override
+  late final GeneratedColumn<double> quantity = GeneratedColumn<double>(
+    'quantity',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _packageCountMeta = const VerificationMeta('packageCount');
+  @override
+  late final GeneratedColumn<int> packageCount = GeneratedColumn<int>(
+    'package_count',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _packageSizeMeta = const VerificationMeta('packageSize');
+  @override
+  late final GeneratedColumn<double> packageSize = GeneratedColumn<double>(
+    'package_size',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _unitPriceMeta = const VerificationMeta('unitPrice');
+  @override
+  late final GeneratedColumn<double> unitPrice = GeneratedColumn<double>(
+    'unit_price',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _countedQuantityMeta = const VerificationMeta('countedQuantity');
+  @override
+  late final GeneratedColumn<double> countedQuantity = GeneratedColumn<double>(
+    'counted_quantity',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tsMeta = const VerificationMeta('ts');
+  @override
+  late final GeneratedColumn<DateTime> ts = GeneratedColumn<DateTime>(
+    'ts',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  @override
+  late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
+    'corrects_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  @override
+  late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
+    'is_reversal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RowSyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RowSyncState>($LocalStockMovementsTable.$convertersyncState);
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  @override
+  late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
+    'reject_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    productId,
+    kind,
+    quantity,
+    packageCount,
+    packageSize,
+    unitPrice,
+    countedQuantity,
+    ts,
+    notes,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_stock_movements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalStockMovement> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('quantity')) {
+      context.handle(
+        _quantityMeta,
+        quantity.isAcceptableOrUnknown(data['quantity']!, _quantityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_quantityMeta);
+    }
+    if (data.containsKey('package_count')) {
+      context.handle(
+        _packageCountMeta,
+        packageCount.isAcceptableOrUnknown(data['package_count']!, _packageCountMeta),
+      );
+    }
+    if (data.containsKey('package_size')) {
+      context.handle(
+        _packageSizeMeta,
+        packageSize.isAcceptableOrUnknown(data['package_size']!, _packageSizeMeta),
+      );
+    }
+    if (data.containsKey('unit_price')) {
+      context.handle(
+        _unitPriceMeta,
+        unitPrice.isAcceptableOrUnknown(data['unit_price']!, _unitPriceMeta),
+      );
+    }
+    if (data.containsKey('counted_quantity')) {
+      context.handle(
+        _countedQuantityMeta,
+        countedQuantity.isAcceptableOrUnknown(data['counted_quantity']!, _countedQuantityMeta),
+      );
+    }
+    if (data.containsKey('ts')) {
+      context.handle(_tsMeta, ts.isAcceptableOrUnknown(data['ts']!, _tsMeta));
+    } else if (isInserting) {
+      context.missing(_tsMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('corrects_id')) {
+      context.handle(
+        _correctsIdMeta,
+        correctsId.isAcceptableOrUnknown(data['corrects_id']!, _correctsIdMeta),
+      );
+    }
+    if (data.containsKey('is_reversal')) {
+      context.handle(
+        _isReversalMeta,
+        isReversal.isAcceptableOrUnknown(data['is_reversal']!, _isReversalMeta),
+      );
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('reject_reason')) {
+      context.handle(
+        _rejectReasonMeta,
+        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalStockMovement map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalStockMovement(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      quantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}quantity'],
+      )!,
+      packageCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}package_count'],
+      ),
+      packageSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}package_size'],
+      ),
+      unitPrice: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}unit_price'],
+      ),
+      countedQuantity: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}counted_quantity'],
+      ),
+      ts: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ts'])!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      correctsId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}corrects_id'],
+      ),
+      isReversal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_reversal'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      syncState: $LocalStockMovementsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      rejectReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reject_reason'],
+      ),
+    );
+  }
+
+  @override
+  $LocalStockMovementsTable createAlias(String alias) {
+    return $LocalStockMovementsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<RowSyncState, String, String> $convertersyncState =
+      const EnumNameConverter<RowSyncState>(RowSyncState.values);
+}
+
+class LocalStockMovement extends DataClass implements Insertable<LocalStockMovement> {
+  final String id;
+  final String productId;
+  final String kind;
+  final double quantity;
+  final int? packageCount;
+  final double? packageSize;
+  final double? unitPrice;
+  final double? countedQuantity;
+  final DateTime ts;
+  final String? notes;
+  final DateTime createdAt;
+  final String createdBy;
+  final String? deviceId;
+  final String? correctsId;
+  final bool isReversal;
+  final int? serverSeq;
+  final RowSyncState syncState;
+  final String? rejectReason;
+  const LocalStockMovement({
+    required this.id,
+    required this.productId,
+    required this.kind,
+    required this.quantity,
+    this.packageCount,
+    this.packageSize,
+    this.unitPrice,
+    this.countedQuantity,
+    required this.ts,
+    this.notes,
+    required this.createdAt,
+    required this.createdBy,
+    this.deviceId,
+    this.correctsId,
+    required this.isReversal,
+    this.serverSeq,
+    required this.syncState,
+    this.rejectReason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['product_id'] = Variable<String>(productId);
+    map['kind'] = Variable<String>(kind);
+    map['quantity'] = Variable<double>(quantity);
+    if (!nullToAbsent || packageCount != null) {
+      map['package_count'] = Variable<int>(packageCount);
+    }
+    if (!nullToAbsent || packageSize != null) {
+      map['package_size'] = Variable<double>(packageSize);
+    }
+    if (!nullToAbsent || unitPrice != null) {
+      map['unit_price'] = Variable<double>(unitPrice);
+    }
+    if (!nullToAbsent || countedQuantity != null) {
+      map['counted_quantity'] = Variable<double>(countedQuantity);
+    }
+    map['ts'] = Variable<DateTime>(ts);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    if (!nullToAbsent || correctsId != null) {
+      map['corrects_id'] = Variable<String>(correctsId);
+    }
+    map['is_reversal'] = Variable<bool>(isReversal);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $LocalStockMovementsTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    if (!nullToAbsent || rejectReason != null) {
+      map['reject_reason'] = Variable<String>(rejectReason);
+    }
+    return map;
+  }
+
+  LocalStockMovementsCompanion toCompanion(bool nullToAbsent) {
+    return LocalStockMovementsCompanion(
+      id: Value(id),
+      productId: Value(productId),
+      kind: Value(kind),
+      quantity: Value(quantity),
+      packageCount: packageCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(packageCount),
+      packageSize: packageSize == null && nullToAbsent ? const Value.absent() : Value(packageSize),
+      unitPrice: unitPrice == null && nullToAbsent ? const Value.absent() : Value(unitPrice),
+      countedQuantity: countedQuantity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(countedQuantity),
+      ts: Value(ts),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      createdAt: Value(createdAt),
+      createdBy: Value(createdBy),
+      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      isReversal: Value(isReversal),
+      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      syncState: Value(syncState),
+      rejectReason: rejectReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectReason),
+    );
+  }
+
+  factory LocalStockMovement.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalStockMovement(
+      id: serializer.fromJson<String>(json['id']),
+      productId: serializer.fromJson<String>(json['productId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      quantity: serializer.fromJson<double>(json['quantity']),
+      packageCount: serializer.fromJson<int?>(json['packageCount']),
+      packageSize: serializer.fromJson<double?>(json['packageSize']),
+      unitPrice: serializer.fromJson<double?>(json['unitPrice']),
+      countedQuantity: serializer.fromJson<double?>(json['countedQuantity']),
+      ts: serializer.fromJson<DateTime>(json['ts']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      correctsId: serializer.fromJson<String?>(json['correctsId']),
+      isReversal: serializer.fromJson<bool>(json['isReversal']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      syncState: $LocalStockMovementsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      rejectReason: serializer.fromJson<String?>(json['rejectReason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'productId': serializer.toJson<String>(productId),
+      'kind': serializer.toJson<String>(kind),
+      'quantity': serializer.toJson<double>(quantity),
+      'packageCount': serializer.toJson<int?>(packageCount),
+      'packageSize': serializer.toJson<double?>(packageSize),
+      'unitPrice': serializer.toJson<double?>(unitPrice),
+      'countedQuantity': serializer.toJson<double?>(countedQuantity),
+      'ts': serializer.toJson<DateTime>(ts),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'correctsId': serializer.toJson<String?>(correctsId),
+      'isReversal': serializer.toJson<bool>(isReversal),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'syncState': serializer.toJson<String>(
+        $LocalStockMovementsTable.$convertersyncState.toJson(syncState),
+      ),
+      'rejectReason': serializer.toJson<String?>(rejectReason),
+    };
+  }
+
+  LocalStockMovement copyWith({
+    String? id,
+    String? productId,
+    String? kind,
+    double? quantity,
+    Value<int?> packageCount = const Value.absent(),
+    Value<double?> packageSize = const Value.absent(),
+    Value<double?> unitPrice = const Value.absent(),
+    Value<double?> countedQuantity = const Value.absent(),
+    DateTime? ts,
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+    String? createdBy,
+    Value<String?> deviceId = const Value.absent(),
+    Value<String?> correctsId = const Value.absent(),
+    bool? isReversal,
+    Value<int?> serverSeq = const Value.absent(),
+    RowSyncState? syncState,
+    Value<String?> rejectReason = const Value.absent(),
+  }) => LocalStockMovement(
+    id: id ?? this.id,
+    productId: productId ?? this.productId,
+    kind: kind ?? this.kind,
+    quantity: quantity ?? this.quantity,
+    packageCount: packageCount.present ? packageCount.value : this.packageCount,
+    packageSize: packageSize.present ? packageSize.value : this.packageSize,
+    unitPrice: unitPrice.present ? unitPrice.value : this.unitPrice,
+    countedQuantity: countedQuantity.present ? countedQuantity.value : this.countedQuantity,
+    ts: ts ?? this.ts,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy ?? this.createdBy,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    correctsId: correctsId.present ? correctsId.value : this.correctsId,
+    isReversal: isReversal ?? this.isReversal,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    syncState: syncState ?? this.syncState,
+    rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
+  );
+  LocalStockMovement copyWithCompanion(LocalStockMovementsCompanion data) {
+    return LocalStockMovement(
+      id: data.id.present ? data.id.value : this.id,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      quantity: data.quantity.present ? data.quantity.value : this.quantity,
+      packageCount: data.packageCount.present ? data.packageCount.value : this.packageCount,
+      packageSize: data.packageSize.present ? data.packageSize.value : this.packageSize,
+      unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
+      countedQuantity: data.countedQuantity.present
+          ? data.countedQuantity.value
+          : this.countedQuantity,
+      ts: data.ts.present ? data.ts.value : this.ts,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
+      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalStockMovement(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('kind: $kind, ')
+          ..write('quantity: $quantity, ')
+          ..write('packageCount: $packageCount, ')
+          ..write('packageSize: $packageSize, ')
+          ..write('unitPrice: $unitPrice, ')
+          ..write('countedQuantity: $countedQuantity, ')
+          ..write('ts: $ts, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    productId,
+    kind,
+    quantity,
+    packageCount,
+    packageSize,
+    unitPrice,
+    countedQuantity,
+    ts,
+    notes,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalStockMovement &&
+          other.id == this.id &&
+          other.productId == this.productId &&
+          other.kind == this.kind &&
+          other.quantity == this.quantity &&
+          other.packageCount == this.packageCount &&
+          other.packageSize == this.packageSize &&
+          other.unitPrice == this.unitPrice &&
+          other.countedQuantity == this.countedQuantity &&
+          other.ts == this.ts &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.deviceId == this.deviceId &&
+          other.correctsId == this.correctsId &&
+          other.isReversal == this.isReversal &&
+          other.serverSeq == this.serverSeq &&
+          other.syncState == this.syncState &&
+          other.rejectReason == this.rejectReason);
+}
+
+class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
+  final Value<String> id;
+  final Value<String> productId;
+  final Value<String> kind;
+  final Value<double> quantity;
+  final Value<int?> packageCount;
+  final Value<double?> packageSize;
+  final Value<double?> unitPrice;
+  final Value<double?> countedQuantity;
+  final Value<DateTime> ts;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<String> createdBy;
+  final Value<String?> deviceId;
+  final Value<String?> correctsId;
+  final Value<bool> isReversal;
+  final Value<int?> serverSeq;
+  final Value<RowSyncState> syncState;
+  final Value<String?> rejectReason;
+  final Value<int> rowid;
+  const LocalStockMovementsCompanion({
+    this.id = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.quantity = const Value.absent(),
+    this.packageCount = const Value.absent(),
+    this.packageSize = const Value.absent(),
+    this.unitPrice = const Value.absent(),
+    this.countedQuantity = const Value.absent(),
+    this.ts = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalStockMovementsCompanion.insert({
+    required String id,
+    required String productId,
+    required String kind,
+    required double quantity,
+    this.packageCount = const Value.absent(),
+    this.packageSize = const Value.absent(),
+    this.unitPrice = const Value.absent(),
+    this.countedQuantity = const Value.absent(),
+    required DateTime ts,
+    this.notes = const Value.absent(),
+    required DateTime createdAt,
+    required String createdBy,
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    required RowSyncState syncState,
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       productId = Value(productId),
+       kind = Value(kind),
+       quantity = Value(quantity),
+       ts = Value(ts),
+       createdAt = Value(createdAt),
+       createdBy = Value(createdBy),
+       syncState = Value(syncState);
+  static Insertable<LocalStockMovement> custom({
+    Expression<String>? id,
+    Expression<String>? productId,
+    Expression<String>? kind,
+    Expression<double>? quantity,
+    Expression<int>? packageCount,
+    Expression<double>? packageSize,
+    Expression<double>? unitPrice,
+    Expression<double>? countedQuantity,
+    Expression<DateTime>? ts,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? deviceId,
+    Expression<String>? correctsId,
+    Expression<bool>? isReversal,
+    Expression<int>? serverSeq,
+    Expression<String>? syncState,
+    Expression<String>? rejectReason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (productId != null) 'product_id': productId,
+      if (kind != null) 'kind': kind,
+      if (quantity != null) 'quantity': quantity,
+      if (packageCount != null) 'package_count': packageCount,
+      if (packageSize != null) 'package_size': packageSize,
+      if (unitPrice != null) 'unit_price': unitPrice,
+      if (countedQuantity != null) 'counted_quantity': countedQuantity,
+      if (ts != null) 'ts': ts,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (deviceId != null) 'device_id': deviceId,
+      if (correctsId != null) 'corrects_id': correctsId,
+      if (isReversal != null) 'is_reversal': isReversal,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (syncState != null) 'sync_state': syncState,
+      if (rejectReason != null) 'reject_reason': rejectReason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalStockMovementsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? productId,
+    Value<String>? kind,
+    Value<double>? quantity,
+    Value<int?>? packageCount,
+    Value<double?>? packageSize,
+    Value<double?>? unitPrice,
+    Value<double?>? countedQuantity,
+    Value<DateTime>? ts,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+    Value<String>? createdBy,
+    Value<String?>? deviceId,
+    Value<String?>? correctsId,
+    Value<bool>? isReversal,
+    Value<int?>? serverSeq,
+    Value<RowSyncState>? syncState,
+    Value<String?>? rejectReason,
+    Value<int>? rowid,
+  }) {
+    return LocalStockMovementsCompanion(
+      id: id ?? this.id,
+      productId: productId ?? this.productId,
+      kind: kind ?? this.kind,
+      quantity: quantity ?? this.quantity,
+      packageCount: packageCount ?? this.packageCount,
+      packageSize: packageSize ?? this.packageSize,
+      unitPrice: unitPrice ?? this.unitPrice,
+      countedQuantity: countedQuantity ?? this.countedQuantity,
+      ts: ts ?? this.ts,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      deviceId: deviceId ?? this.deviceId,
+      correctsId: correctsId ?? this.correctsId,
+      isReversal: isReversal ?? this.isReversal,
+      serverSeq: serverSeq ?? this.serverSeq,
+      syncState: syncState ?? this.syncState,
+      rejectReason: rejectReason ?? this.rejectReason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (quantity.present) {
+      map['quantity'] = Variable<double>(quantity.value);
+    }
+    if (packageCount.present) {
+      map['package_count'] = Variable<int>(packageCount.value);
+    }
+    if (packageSize.present) {
+      map['package_size'] = Variable<double>(packageSize.value);
+    }
+    if (unitPrice.present) {
+      map['unit_price'] = Variable<double>(unitPrice.value);
+    }
+    if (countedQuantity.present) {
+      map['counted_quantity'] = Variable<double>(countedQuantity.value);
+    }
+    if (ts.present) {
+      map['ts'] = Variable<DateTime>(ts.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (correctsId.present) {
+      map['corrects_id'] = Variable<String>(correctsId.value);
+    }
+    if (isReversal.present) {
+      map['is_reversal'] = Variable<bool>(isReversal.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $LocalStockMovementsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (rejectReason.present) {
+      map['reject_reason'] = Variable<String>(rejectReason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalStockMovementsCompanion(')
+          ..write('id: $id, ')
+          ..write('productId: $productId, ')
+          ..write('kind: $kind, ')
+          ..write('quantity: $quantity, ')
+          ..write('packageCount: $packageCount, ')
+          ..write('packageSize: $packageSize, ')
+          ..write('unitPrice: $unitPrice, ')
+          ..write('countedQuantity: $countedQuantity, ')
+          ..write('ts: $ts, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -5364,6 +6306,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalPlotParcelsTable localPlotParcels = $LocalPlotParcelsTable(this);
   late final $LocalPlotCropsTable localPlotCrops = $LocalPlotCropsTable(this);
   late final $LocalProductsTable localProducts = $LocalProductsTable(this);
+  late final $LocalStockMovementsTable localStockMovements = $LocalStockMovementsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncKeyValuesTable syncKeyValues = $SyncKeyValuesTable(this);
   @override
@@ -5378,6 +6321,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localPlotParcels,
     localPlotCrops,
     localProducts,
+    localStockMovements,
     outbox,
     syncKeyValues,
   ];
@@ -7405,6 +8349,395 @@ typedef $$LocalProductsTableProcessedTableManager =
       LocalProduct,
       PrefetchHooks Function()
     >;
+typedef $$LocalStockMovementsTableCreateCompanionBuilder = LocalStockMovementsCompanion Function({
+  required String id,
+  required String productId,
+  required String kind,
+  required double quantity,
+  Value<int?> packageCount,
+  Value<double?> packageSize,
+  Value<double?> unitPrice,
+  Value<double?> countedQuantity,
+  required DateTime ts,
+  Value<String?> notes,
+  required DateTime createdAt,
+  required String createdBy,
+  Value<String?> deviceId,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  required RowSyncState syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+typedef $$LocalStockMovementsTableUpdateCompanionBuilder = LocalStockMovementsCompanion Function({
+  Value<String> id,
+  Value<String> productId,
+  Value<String> kind,
+  Value<double> quantity,
+  Value<int?> packageCount,
+  Value<double?> packageSize,
+  Value<double?> unitPrice,
+  Value<double?> countedQuantity,
+  Value<DateTime> ts,
+  Value<String?> notes,
+  Value<DateTime> createdAt,
+  Value<String> createdBy,
+  Value<String?> deviceId,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  Value<RowSyncState> syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+
+class $$LocalStockMovementsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalStockMovementsTable> {
+  $$LocalStockMovementsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get packageCount =>
+      $composableBuilder(column: $table.packageCount, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get packageSize =>
+      $composableBuilder(column: $table.packageSize, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get unitPrice =>
+      $composableBuilder(column: $table.unitPrice, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get countedQuantity => $composableBuilder(
+    column: $table.countedQuantity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalStockMovementsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalStockMovementsTable> {
+  $$LocalStockMovementsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get packageCount =>
+      $composableBuilder(column: $table.packageCount, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get packageSize =>
+      $composableBuilder(column: $table.packageSize, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get unitPrice =>
+      $composableBuilder(column: $table.unitPrice, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get countedQuantity => $composableBuilder(
+    column: $table.countedQuantity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalStockMovementsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalStockMovementsTable> {
+  $$LocalStockMovementsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<double> get quantity =>
+      $composableBuilder(column: $table.quantity, builder: (column) => column);
+
+  GeneratedColumn<int> get packageCount =>
+      $composableBuilder(column: $table.packageCount, builder: (column) => column);
+
+  GeneratedColumn<double> get packageSize =>
+      $composableBuilder(column: $table.packageSize, builder: (column) => column);
+
+  GeneratedColumn<double> get unitPrice =>
+      $composableBuilder(column: $table.unitPrice, builder: (column) => column);
+
+  GeneratedColumn<double> get countedQuantity =>
+      $composableBuilder(column: $table.countedQuantity, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+}
+
+class $$LocalStockMovementsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalStockMovementsTable,
+          LocalStockMovement,
+          $$LocalStockMovementsTableFilterComposer,
+          $$LocalStockMovementsTableOrderingComposer,
+          $$LocalStockMovementsTableAnnotationComposer,
+          $$LocalStockMovementsTableCreateCompanionBuilder,
+          $$LocalStockMovementsTableUpdateCompanionBuilder,
+          (
+            LocalStockMovement,
+            BaseReferences<_$AppDatabase, $LocalStockMovementsTable, LocalStockMovement>,
+          ),
+          LocalStockMovement,
+          PrefetchHooks Function()
+        > {
+  $$LocalStockMovementsTableTableManager(_$AppDatabase db, $LocalStockMovementsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalStockMovementsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalStockMovementsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalStockMovementsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<double> quantity = const Value.absent(),
+                Value<int?> packageCount = const Value.absent(),
+                Value<double?> packageSize = const Value.absent(),
+                Value<double?> unitPrice = const Value.absent(),
+                Value<double?> countedQuantity = const Value.absent(),
+                Value<DateTime> ts = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<RowSyncState> syncState = const Value.absent(),
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalStockMovementsCompanion(
+                id: id,
+                productId: productId,
+                kind: kind,
+                quantity: quantity,
+                packageCount: packageCount,
+                packageSize: packageSize,
+                unitPrice: unitPrice,
+                countedQuantity: countedQuantity,
+                ts: ts,
+                notes: notes,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String productId,
+                required String kind,
+                required double quantity,
+                Value<int?> packageCount = const Value.absent(),
+                Value<double?> packageSize = const Value.absent(),
+                Value<double?> unitPrice = const Value.absent(),
+                Value<double?> countedQuantity = const Value.absent(),
+                required DateTime ts,
+                Value<String?> notes = const Value.absent(),
+                required DateTime createdAt,
+                required String createdBy,
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                required RowSyncState syncState,
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalStockMovementsCompanion.insert(
+                id: id,
+                productId: productId,
+                kind: kind,
+                quantity: quantity,
+                packageCount: packageCount,
+                packageSize: packageSize,
+                unitPrice: unitPrice,
+                countedQuantity: countedQuantity,
+                ts: ts,
+                notes: notes,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalStockMovementsTable, LocalStockMovement>(table),
+                  BaseReferences<_$AppDatabase, $LocalStockMovementsTable, LocalStockMovement>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalStockMovementsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalStockMovementsTable,
+      LocalStockMovement,
+      $$LocalStockMovementsTableFilterComposer,
+      $$LocalStockMovementsTableOrderingComposer,
+      $$LocalStockMovementsTableAnnotationComposer,
+      $$LocalStockMovementsTableCreateCompanionBuilder,
+      $$LocalStockMovementsTableUpdateCompanionBuilder,
+      (
+        LocalStockMovement,
+        BaseReferences<_$AppDatabase, $LocalStockMovementsTable, LocalStockMovement>,
+      ),
+      LocalStockMovement,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String targetTable,
@@ -7754,6 +9087,8 @@ class $AppDatabaseManager {
       $$LocalPlotCropsTableTableManager(_db, _db.localPlotCrops);
   $$LocalProductsTableTableManager get localProducts =>
       $$LocalProductsTableTableManager(_db, _db.localProducts);
+  $$LocalStockMovementsTableTableManager get localStockMovements =>
+      $$LocalStockMovementsTableTableManager(_db, _db.localStockMovements);
   $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncKeyValuesTableTableManager get syncKeyValues =>
       $$SyncKeyValuesTableTableManager(_db, _db.syncKeyValues);

@@ -59,6 +59,7 @@ class ProductAdminApi {
     required ProductKind kind,
     required String name,
     required ProductUnit unit,
+    double? packageSize,
     String? registrationNumber,
     String? manufacturer,
     String? notes,
@@ -69,6 +70,7 @@ class ProductAdminApi {
         'kind': kind.name,
         'name': name,
         'unit': unit.name,
+        'package_size': ?packageSize,
         'registration_number': ?registrationNumber,
         'manufacturer': ?manufacturer,
         'notes': ?notes,
@@ -76,7 +78,7 @@ class ProductAdminApi {
     ) as Map<String, dynamic>,
   );
 
-  /// [changes] as in the API: `name`, `unit`, `manufacturer`, `notes`, `active`.
+  /// [changes] as in the API: `name`, `unit`, `package_size`, `manufacturer`, `notes`, `active`.
   Future<ProductInfo> update(String id, int version, Map<String, Object?> changes) async =>
       ProductInfo.fromJson(
         await _api.patch('/api/v1/admin/products/$id', body: {'version': version, ...changes})

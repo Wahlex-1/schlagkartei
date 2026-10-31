@@ -9,7 +9,10 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../app_menu.dart';
 import '../home_screen.dart';
+import '../main_navigation.dart';
 import '../messages.dart';
+import '../stock/stock_section.dart';
+import '../stock/stock_texts.dart';
 import 'product_dialogs.dart';
 import 'product_texts.dart';
 
@@ -105,6 +108,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         ],
       ),
       floatingActionButton: isAdmin ? const _AddButton() : null,
+      bottomNavigationBar: const MainNavigation(current: MainTab.products),
     );
   }
 
@@ -115,13 +119,14 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       p.activeSubstances.any((s) => s.name.toLowerCase().contains(_query));
 }
 
-class _ProductTile extends StatelessWidget {
+class _ProductTile extends ConsumerWidget {
   const _ProductTile({required this.product});
 
   final ProductInfo product;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final stock = ref.watch(stockProvider).value?[product.id];
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final p = product;
@@ -144,15 +149,26 @@ class _ProductTile extends StatelessWidget {
           productUnitText(l10n, p.unit),
         ].join(' · '),
       ),
-      trailing: approval == null
-          ? null
-          : Tooltip(
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (stock != null)
+            Text(
+              quantityText(stock, p.unit, l10n, locale),
+              style: TextStyle(color: stock < 0 ? error : null),
+            ),
+          if (approval != null) ...[
+            const SizedBox(width: 12),
+            Tooltip(
               message: approval.text,
               child: Icon(
                 approval.warn ? Icons.block : Icons.verified_outlined,
                 color: approval.warn ? error : null,
               ),
             ),
+          ],
+        ],
+      ),
       onTap: () => context.push('/products/${p.id}'),
     );
   }

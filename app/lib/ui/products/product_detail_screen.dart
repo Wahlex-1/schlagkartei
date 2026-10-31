@@ -7,6 +7,8 @@ import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../messages.dart';
+import '../stock/stock_section.dart';
+import '../stock/stock_texts.dart';
 import 'product_dialogs.dart';
 import 'product_texts.dart';
 import 'products_screen.dart';
@@ -33,7 +35,7 @@ class ProductDetailScreen extends ConsumerWidget {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
         AsyncData() when product == null => Center(child: Text(l10n.productsEmpty)),
         _ when product == null => const Center(child: CircularProgressIndicator()),
-        _ => ProductBody(product: product),
+        _ => ProductBody(product: product, showStock: true),
       },
     );
   }
@@ -95,9 +97,12 @@ class _AdminActions extends ConsumerWidget {
 
 /// Facts, uses and conditions of a product; also used for the BVL preview.
 class ProductBody extends StatelessWidget {
-  const ProductBody({required this.product, super.key});
+  const ProductBody({required this.product, this.showStock = false, super.key});
 
   final ProductInfo product;
+
+  /// Stock section for products of the farm's list (not in the BVL preview).
+  final bool showStock;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +116,11 @@ class ProductBody extends StatelessWidget {
       if (p.registrationNumber != null) (l10n.productRegistrationNumber, p.registrationNumber!),
       if (p.manufacturer != null) (l10n.productManufacturer, p.manufacturer!),
       (l10n.productUnit, productUnitText(l10n, p.unit)),
+      if (p.packageSize != null)
+        (
+          l10n.stockPackageSize(productUnitText(l10n, p.unit)),
+          quantityText(p.packageSize!, p.unit, l10n, locale),
+        ),
       if (p.activeSubstances.isNotEmpty)
         (
           l10n.productActiveSubstances,
@@ -143,6 +153,7 @@ class ProductBody extends StatelessWidget {
               ],
             ),
           ),
+        if (showStock) ...[const SizedBox(height: 16), StockSection(product: p)],
         if (p.isFromBvl) ...[
           const SizedBox(height: 16),
           Text(l10n.productUses, style: theme.textTheme.titleMedium),

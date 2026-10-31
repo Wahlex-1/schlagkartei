@@ -679,4 +679,152 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get bvlSource => 'Daten: Bundesamt für Verbraucherschutz und Lebensmittelsicherheit (BVL)';
+
+  @override
+  String get navPlots => 'Schläge';
+
+  @override
+  String get navProducts => 'Mittel';
+
+  @override
+  String productPackageSize(String unit) {
+    return 'Gebindegröße ($unit, optional)';
+  }
+
+  @override
+  String get productPackageSizeHint => 'z. B. 5 für einen 5-l-Kanister';
+
+  @override
+  String get stockTitle => 'Lager';
+
+  @override
+  String stockQuantity(String quantity) {
+    return 'Bestand: $quantity';
+  }
+
+  @override
+  String get stockNegative => 'Bestand ist negativ – bitte Zugänge und Inventur prüfen.';
+
+  @override
+  String get stockPurchase => 'Zugang';
+
+  @override
+  String get stockConsumption => 'Verbrauch';
+
+  @override
+  String get stockInventory => 'Inventur';
+
+  @override
+  String get stockGiveBack => 'Rückgabe an Händler';
+
+  @override
+  String get stockDisposal => 'Entsorgung';
+
+  @override
+  String get stockMore => 'Weitere Buchung';
+
+  @override
+  String get stockEmpty => 'Noch keine Buchungen.';
+
+  @override
+  String get stockDate => 'Datum';
+
+  @override
+  String get stockPackageCount => 'Anzahl Gebinde';
+
+  @override
+  String stockPackageSize(String unit) {
+    return 'Gebindegröße ($unit)';
+  }
+
+  @override
+  String stockAmount(String unit) {
+    return 'Menge ($unit)';
+  }
+
+  @override
+  String stockTotal(String quantity) {
+    return 'Menge: $quantity';
+  }
+
+  @override
+  String stockUnitPrice(String unit) {
+    return 'Preis je $unit in € (optional)';
+  }
+
+  @override
+  String get stockNotes => 'Notiz (optional)';
+
+  @override
+  String stockCounted(String unit) {
+    return 'Gezählter Bestand ($unit)';
+  }
+
+  @override
+  String stockBooked(String quantity) {
+    return 'Laut Buchungen: $quantity';
+  }
+
+  @override
+  String stockDifference(String quantity) {
+    return 'Korrektur: $quantity';
+  }
+
+  @override
+  String get stockNoDifference => 'Bestand stimmt, es wird nichts gebucht.';
+
+  @override
+  String get stockInvalidNumber => 'Bitte eine Zahl größer 0 eingeben.';
+
+  @override
+  String get stockInvalidCount => 'Bitte eine ganze Zahl ab 1 eingeben.';
+
+  @override
+  String get stockInvalidPrice => 'Bitte einen Preis ab 0 eingeben.';
+
+  @override
+  String get stockBook => 'Buchen';
+
+  @override
+  String get stockBookedSnack => 'Gebucht.';
+
+  @override
+  String get stockReverse => 'Stornieren';
+
+  @override
+  String stockReverseConfirm(String text) {
+    return 'Buchung „$text“ stornieren? Sie bleibt durchgestrichen sichtbar.';
+  }
+
+  @override
+  String get stockReversal => 'Storno';
+
+  @override
+  String get stockReversed => 'storniert';
+
+  @override
+  String get stockPending => 'Noch nicht übertragen';
+
+  @override
+  String stockRejected(String reason) {
+    return 'Vom Server abgelehnt: $reason';
+  }
+
+  @override
+  String stockCountedText(String quantity) {
+    return 'gezählt $quantity';
+  }
+
+  @override
+  String stockPackagesText(int count, String size) {
+    return '$count × $size';
+  }
+
+  @override
+  String stockPriceText(String price, String unit) {
+    return '$price €/$unit';
+  }
+
+  @override
+  String get stockOnlyAdmin => 'Buchen kann nur die Betriebsleitung.';
 }

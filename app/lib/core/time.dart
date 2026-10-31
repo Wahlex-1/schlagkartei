@@ -27,6 +27,16 @@ class AppTime {
   static String formatDateTime(DateTime utc, String locale) =>
       DateFormat.yMd(locale).add_Hm().format(toBerlin(utc));
 
+  static String formatDate(DateTime utc, String locale) =>
+      DateFormat.yMd(locale).format(toBerlin(utc));
+
+  /// Time of a booking on calendar [day] (Berlin): now for today, otherwise noon.
+  static DateTime onDay(DateTime day) {
+    final now = toBerlin(nowUtc());
+    if (now.year == day.year && now.month == day.month && now.day == day.day) return nowUtc();
+    return tz.TZDateTime(_berlin, day.year, day.month, day.day, 12).toUtc();
+  }
+
   static String formatTime(DateTime utc, String locale) =>
       DateFormat.Hm(locale).format(toBerlin(utc));
 }
