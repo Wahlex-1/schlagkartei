@@ -4,11 +4,13 @@ import '../api/admin_api.dart';
 import '../api/api_client.dart';
 import '../api/plot_admin_api.dart';
 import '../api/product_admin_api.dart';
+import '../api/spray_plan_admin_api.dart';
 import '../data/database.dart';
 import '../data/database_files.dart';
 import '../data/probe_repository.dart';
 import '../plots/plot_repository.dart';
 import '../products/product_repository.dart';
+import '../spray/spray_plan_repository.dart';
 import '../stock/stock_repository.dart';
 import '../sync/sync_api.dart';
 import '../sync/sync_scheduler.dart';
@@ -29,6 +31,8 @@ class AppServices {
     required this.productAdmin,
     required this.products,
     required this.stock,
+    required this.sprayPlanAdmin,
+    required this.sprayPlans,
     this.db,
     this.sync,
     this.scheduler,
@@ -43,6 +47,8 @@ class AppServices {
   final ProductAdminApi productAdmin;
   final ProductRepository products;
   final StockRepository stock;
+  final SprayPlanAdminApi sprayPlanAdmin;
+  final SprayPlanRepository sprayPlans;
 
   /// Only on mobile; the web client has no local database (ADR-013).
   final AppDatabase? db;
@@ -66,6 +72,7 @@ class AppServices {
     final admin = AdminApi(api);
     final plotAdmin = PlotAdminApi(api);
     final productAdmin = ProductAdminApi(api);
+    final sprayPlanAdmin = SprayPlanAdminApi(api);
 
     if (kIsWeb) {
       return AppServices._(
@@ -78,6 +85,8 @@ class AppServices {
         productAdmin: productAdmin,
         products: RemoteProductRepository(productAdmin, enabled: session.isAdmin),
         stock: RemoteStockRepository(api, enabled: session.isAdmin),
+        sprayPlanAdmin: sprayPlanAdmin,
+        sprayPlans: RemoteSprayPlanRepository(sprayPlanAdmin, enabled: session.isAdmin),
       );
     }
 
@@ -105,6 +114,8 @@ class AppServices {
         deviceId: session.deviceId,
         onWritten: scheduler.requestSoon,
       ),
+      sprayPlanAdmin: sprayPlanAdmin,
+      sprayPlans: LocalSprayPlanRepository(db),
       db: db,
       sync: sync,
       scheduler: scheduler,
@@ -116,6 +127,7 @@ class AppServices {
     plots.dispose();
     products.dispose();
     stock.dispose();
+    sprayPlans.dispose();
     await sync?.dispose();
     await db?.close();
     api.close();

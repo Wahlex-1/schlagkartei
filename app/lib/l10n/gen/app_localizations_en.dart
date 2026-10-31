@@ -826,4 +826,201 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get stockOnlyAdmin => 'Only the farm management can book.';
+
+  @override
+  String get navSprayPlans => 'Spray plans';
+
+  @override
+  String get sprayPlansTitle => 'Spray plans';
+
+  @override
+  String get sprayPlansEmpty => 'No spray plans yet.';
+
+  @override
+  String get sprayPlanAdd => 'New spray plan';
+
+  @override
+  String sprayPlanTitle(String date) {
+    return 'Spray plan $date';
+  }
+
+  @override
+  String get sprayStatusDraft => 'Draft';
+
+  @override
+  String get sprayStatusReleased => 'Released';
+
+  @override
+  String get sprayStatusDone => 'Done';
+
+  @override
+  String get sprayRelease => 'Release';
+
+  @override
+  String get sprayMarkDone => 'Mark as done';
+
+  @override
+  String get sprayBackToDraft => 'Back to draft';
+
+  @override
+  String get sprayReopen => 'Reopen';
+
+  @override
+  String get sprayDelete => 'Delete spray plan';
+
+  @override
+  String sprayDeleteConfirm(String date) {
+    return 'Delete the spray plan of $date?';
+  }
+
+  @override
+  String get sprayEdit => 'Edit';
+
+  @override
+  String get sprayDate => 'Planned for';
+
+  @override
+  String get sprayPlots => 'Plots';
+
+  @override
+  String get sprayPlotsChoose => 'Choose plots';
+
+  @override
+  String sprayPlotsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plots',
+      one: '1 plot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sprayPlotsRequired => 'Please choose at least one plot.';
+
+  @override
+  String get sprayShare => 'Treated share (%)';
+
+  @override
+  String get sprayShareHint => 'e.g. 33 for the under-vine strip';
+
+  @override
+  String get sprayShareInvalid => 'Please enter 1 to 100.';
+
+  @override
+  String get sprayWater => 'Water (l/ha)';
+
+  @override
+  String get sprayTank => 'Tank volume (l)';
+
+  @override
+  String get sprayProducts => 'Products';
+
+  @override
+  String get sprayProductAdd => 'Add product';
+
+  @override
+  String get sprayProductsRequired => 'Please add at least one product.';
+
+  @override
+  String sprayDose(String unit) {
+    return 'Dose ($unit/ha)';
+  }
+
+  @override
+  String get sprayAuthorisedDoses => 'Authorised:';
+
+  @override
+  String get sprayNotes => 'Note (optional)';
+
+  @override
+  String get sprayTankTitle => 'Tank calculator';
+
+  @override
+  String sprayTotalArea(String area) {
+    return 'Treated area: $area';
+  }
+
+  @override
+  String sprayShareText(String pct) {
+    return 'Share $pct %';
+  }
+
+  @override
+  String sprayWaterTotal(String quantity) {
+    return 'Water in total: $quantity';
+  }
+
+  @override
+  String sprayProductTotal(String dose, String total) {
+    return '$dose/ha · total $total';
+  }
+
+  @override
+  String sprayFills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fillings',
+      one: '1 filling',
+      zero: 'No filling',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sprayFill(int n, String water) {
+    return 'Filling $n: $water water';
+  }
+
+  @override
+  String sprayFillRest(String water) {
+    return 'Rest filling: $water water';
+  }
+
+  @override
+  String get sprayWarnings => 'Notes';
+
+  @override
+  String sprayWarnNotUsable(String product) {
+    return '$product: not authorised on the planned day.';
+  }
+
+  @override
+  String sprayWarnDose(String product, String dose, String max) {
+    return '$product: dose $dose is above the authorised maximum $max.';
+  }
+
+  @override
+  String sprayWarnCrop(String product, String plots) {
+    return '$product: not authorised for the crop of $plots.';
+  }
+
+  @override
+  String sprayWarnStock(String product, String needed, String available) {
+    return '$product: $needed needed, $available in stock.';
+  }
+
+  @override
+  String get sprayPickProduct => 'Choose product';
+
+  @override
+  String get sprayUnknown => 'Unknown';
+
+  @override
+  String get sprayVersionConflict => 'Someone changed the plan in the meantime. Please reload.';
+
+  @override
+  String get sprayDoneLater =>
+      '“Done” will later be set automatically once the applications are recorded.';
+
+  @override
+  String get sprayAll => 'All';
+
+  @override
+  String get sprayDone => 'Done';
+
+  @override
+  String get sprayPlotsSearch => 'Search plots';
 }

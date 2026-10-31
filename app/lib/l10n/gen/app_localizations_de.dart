@@ -827,4 +827,201 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get stockOnlyAdmin => 'Buchen kann nur die Betriebsleitung.';
+
+  @override
+  String get navSprayPlans => 'Spritzpläne';
+
+  @override
+  String get sprayPlansTitle => 'Spritzpläne';
+
+  @override
+  String get sprayPlansEmpty => 'Noch keine Spritzpläne.';
+
+  @override
+  String get sprayPlanAdd => 'Spritzplan anlegen';
+
+  @override
+  String sprayPlanTitle(String date) {
+    return 'Spritzplan $date';
+  }
+
+  @override
+  String get sprayStatusDraft => 'Entwurf';
+
+  @override
+  String get sprayStatusReleased => 'Freigegeben';
+
+  @override
+  String get sprayStatusDone => 'Erledigt';
+
+  @override
+  String get sprayRelease => 'Freigeben';
+
+  @override
+  String get sprayMarkDone => 'Als erledigt markieren';
+
+  @override
+  String get sprayBackToDraft => 'Zurück auf Entwurf';
+
+  @override
+  String get sprayReopen => 'Wieder öffnen';
+
+  @override
+  String get sprayDelete => 'Spritzplan löschen';
+
+  @override
+  String sprayDeleteConfirm(String date) {
+    return 'Spritzplan vom $date löschen?';
+  }
+
+  @override
+  String get sprayEdit => 'Bearbeiten';
+
+  @override
+  String get sprayDate => 'Geplant am';
+
+  @override
+  String get sprayPlots => 'Schläge';
+
+  @override
+  String get sprayPlotsChoose => 'Schläge wählen';
+
+  @override
+  String sprayPlotsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schläge',
+      one: '1 Schlag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sprayPlotsRequired => 'Bitte mindestens einen Schlag wählen.';
+
+  @override
+  String get sprayShare => 'Behandelter Anteil (%)';
+
+  @override
+  String get sprayShareHint => 'z. B. 33 für den Unterstockstreifen';
+
+  @override
+  String get sprayShareInvalid => 'Bitte 1 bis 100 eingeben.';
+
+  @override
+  String get sprayWater => 'Wasser (l/ha)';
+
+  @override
+  String get sprayTank => 'Tankvolumen (l)';
+
+  @override
+  String get sprayProducts => 'Mittel';
+
+  @override
+  String get sprayProductAdd => 'Mittel hinzufügen';
+
+  @override
+  String get sprayProductsRequired => 'Bitte mindestens ein Mittel hinzufügen.';
+
+  @override
+  String sprayDose(String unit) {
+    return 'Aufwand ($unit/ha)';
+  }
+
+  @override
+  String get sprayAuthorisedDoses => 'Zugelassen:';
+
+  @override
+  String get sprayNotes => 'Notiz (optional)';
+
+  @override
+  String get sprayTankTitle => 'Tankrechner';
+
+  @override
+  String sprayTotalArea(String area) {
+    return 'Behandelte Fläche: $area';
+  }
+
+  @override
+  String sprayShareText(String pct) {
+    return 'Anteil $pct %';
+  }
+
+  @override
+  String sprayWaterTotal(String quantity) {
+    return 'Wasser gesamt: $quantity';
+  }
+
+  @override
+  String sprayProductTotal(String dose, String total) {
+    return '$dose/ha · gesamt $total';
+  }
+
+  @override
+  String sprayFills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Füllungen',
+      one: '1 Füllung',
+      zero: 'Keine Füllung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sprayFill(int n, String water) {
+    return 'Füllung $n: $water Wasser';
+  }
+
+  @override
+  String sprayFillRest(String water) {
+    return 'Restfüllung: $water Wasser';
+  }
+
+  @override
+  String get sprayWarnings => 'Hinweise';
+
+  @override
+  String sprayWarnNotUsable(String product) {
+    return '$product: am geplanten Tag nicht zugelassen.';
+  }
+
+  @override
+  String sprayWarnDose(String product, String dose, String max) {
+    return '$product: Aufwand $dose liegt über der zugelassenen Höchstmenge $max.';
+  }
+
+  @override
+  String sprayWarnCrop(String product, String plots) {
+    return '$product: keine Zulassung für die Kultur von $plots.';
+  }
+
+  @override
+  String sprayWarnStock(String product, String needed, String available) {
+    return '$product: gebraucht $needed, im Lager $available.';
+  }
+
+  @override
+  String get sprayPickProduct => 'Mittel wählen';
+
+  @override
+  String get sprayUnknown => 'Unbekannt';
+
+  @override
+  String get sprayVersionConflict => 'Jemand hat den Plan inzwischen geändert. Bitte neu laden.';
+
+  @override
+  String get sprayDoneLater =>
+      '„Erledigt“ wird später automatisch gesetzt, sobald die Anwendungen erfasst sind.';
+
+  @override
+  String get sprayAll => 'Alle';
+
+  @override
+  String get sprayDone => 'Fertig';
+
+  @override
+  String get sprayPlotsSearch => 'Schlag suchen';
 }

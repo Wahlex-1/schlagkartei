@@ -268,6 +268,35 @@ class SyncService {
                 serverSeq: change.serverSeq,
               ),
             );
+      case 'spray_plans':
+        await db
+            .into(db.localSprayPlans)
+            .insertOnConflictUpdate(
+              LocalSprayPlansCompanion.insert(
+                id: change.id,
+                plannedDate: _date(d['planned_date'])!,
+                status: d['status'] as String,
+                data: jsonEncode(d),
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
+      case 'spray_plan_items':
+        await db
+            .into(db.localSprayPlanItems)
+            .insertOnConflictUpdate(
+              LocalSprayPlanItemsCompanion.insert(
+                id: change.id,
+                planId: d['plan_id'] as String,
+                productId: d['product_id'] as String,
+                dosePerHa: _double(d['dose_per_ha'])!,
+                position: d['position'] as int,
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
       case 'stock_movements':
         await db
             .into(db.localStockMovements)

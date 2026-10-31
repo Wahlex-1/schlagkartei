@@ -141,6 +141,35 @@ class LocalProducts extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Spray plan (planning data, read-only on the client, ADR-026). Plot ids and the
+/// numbers stay in [data], the pulled row as JSON.
+class LocalSprayPlans extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get plannedDate => dateTime()();
+  TextColumn get status => text()();
+  TextColumn get data => text()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class LocalSprayPlanItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get planId => text()();
+  TextColumn get productId => text()();
+  RealColumn get dosePerHa => real()();
+  IntColumn get position => integer()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Stock booking (movement data, append-only except the sync fields; ADR-025).
 class LocalStockMovements extends Table {
   TextColumn get id => text()();
@@ -198,6 +227,8 @@ class SyncKeyValues extends Table {
     LocalPlotCrops,
     LocalProducts,
     LocalStockMovements,
+    LocalSprayPlans,
+    LocalSprayPlanItems,
     Outbox,
     SyncKeyValues,
   ],
@@ -207,7 +238,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -222,6 +253,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 4) {
         await m.createTable(localStockMovements);
         // products.package_size is new; their rows come again with the full pull.
+      }
+      if (from < 5) {
+        await m.createTable(localSprayPlans);
+        await m.createTable(localSprayPlanItems);
       }
       // New tables start empty, but the server already sent their rows before the
       // update and the cursor has moved on: pull everything again (idempotent).

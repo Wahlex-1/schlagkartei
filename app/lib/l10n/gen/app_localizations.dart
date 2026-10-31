@@ -1484,6 +1484,312 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Buchen kann nur die Betriebsleitung.'**
   String get stockOnlyAdmin;
+
+  /// No description provided for @navSprayPlans.
+  ///
+  /// In de, this message translates to:
+  /// **'Spritzpläne'**
+  String get navSprayPlans;
+
+  /// No description provided for @sprayPlansTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Spritzpläne'**
+  String get sprayPlansTitle;
+
+  /// No description provided for @sprayPlansEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Spritzpläne.'**
+  String get sprayPlansEmpty;
+
+  /// No description provided for @sprayPlanAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Spritzplan anlegen'**
+  String get sprayPlanAdd;
+
+  /// No description provided for @sprayPlanTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Spritzplan {date}'**
+  String sprayPlanTitle(String date);
+
+  /// No description provided for @sprayStatusDraft.
+  ///
+  /// In de, this message translates to:
+  /// **'Entwurf'**
+  String get sprayStatusDraft;
+
+  /// No description provided for @sprayStatusReleased.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigegeben'**
+  String get sprayStatusReleased;
+
+  /// No description provided for @sprayStatusDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt'**
+  String get sprayStatusDone;
+
+  /// No description provided for @sprayRelease.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigeben'**
+  String get sprayRelease;
+
+  /// No description provided for @sprayMarkDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Als erledigt markieren'**
+  String get sprayMarkDone;
+
+  /// No description provided for @sprayBackToDraft.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück auf Entwurf'**
+  String get sprayBackToDraft;
+
+  /// No description provided for @sprayReopen.
+  ///
+  /// In de, this message translates to:
+  /// **'Wieder öffnen'**
+  String get sprayReopen;
+
+  /// No description provided for @sprayDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Spritzplan löschen'**
+  String get sprayDelete;
+
+  /// No description provided for @sprayDeleteConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Spritzplan vom {date} löschen?'**
+  String sprayDeleteConfirm(String date);
+
+  /// No description provided for @sprayEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeiten'**
+  String get sprayEdit;
+
+  /// No description provided for @sprayDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Geplant am'**
+  String get sprayDate;
+
+  /// No description provided for @sprayPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge'**
+  String get sprayPlots;
+
+  /// No description provided for @sprayPlotsChoose.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge wählen'**
+  String get sprayPlotsChoose;
+
+  /// No description provided for @sprayPlotsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Schlag} other{{count} Schläge}}'**
+  String sprayPlotsCount(int count);
+
+  /// No description provided for @sprayPlotsRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte mindestens einen Schlag wählen.'**
+  String get sprayPlotsRequired;
+
+  /// No description provided for @sprayShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Behandelter Anteil (%)'**
+  String get sprayShare;
+
+  /// No description provided for @sprayShareHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. 33 für den Unterstockstreifen'**
+  String get sprayShareHint;
+
+  /// No description provided for @sprayShareInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte 1 bis 100 eingeben.'**
+  String get sprayShareInvalid;
+
+  /// No description provided for @sprayWater.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasser (l/ha)'**
+  String get sprayWater;
+
+  /// No description provided for @sprayTank.
+  ///
+  /// In de, this message translates to:
+  /// **'Tankvolumen (l)'**
+  String get sprayTank;
+
+  /// No description provided for @sprayProducts.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel'**
+  String get sprayProducts;
+
+  /// No description provided for @sprayProductAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel hinzufügen'**
+  String get sprayProductAdd;
+
+  /// No description provided for @sprayProductsRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte mindestens ein Mittel hinzufügen.'**
+  String get sprayProductsRequired;
+
+  /// No description provided for @sprayDose.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufwand ({unit}/ha)'**
+  String sprayDose(String unit);
+
+  /// No description provided for @sprayAuthorisedDoses.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugelassen:'**
+  String get sprayAuthorisedDoses;
+
+  /// No description provided for @sprayNotes.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz (optional)'**
+  String get sprayNotes;
+
+  /// No description provided for @sprayTankTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Tankrechner'**
+  String get sprayTankTitle;
+
+  /// No description provided for @sprayTotalArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Behandelte Fläche: {area}'**
+  String sprayTotalArea(String area);
+
+  /// No description provided for @sprayShareText.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil {pct} %'**
+  String sprayShareText(String pct);
+
+  /// No description provided for @sprayWaterTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasser gesamt: {quantity}'**
+  String sprayWaterTotal(String quantity);
+
+  /// No description provided for @sprayProductTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'{dose}/ha · gesamt {total}'**
+  String sprayProductTotal(String dose, String total);
+
+  /// No description provided for @sprayFills.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Keine Füllung} =1{1 Füllung} other{{count} Füllungen}}'**
+  String sprayFills(int count);
+
+  /// No description provided for @sprayFill.
+  ///
+  /// In de, this message translates to:
+  /// **'Füllung {n}: {water} Wasser'**
+  String sprayFill(int n, String water);
+
+  /// No description provided for @sprayFillRest.
+  ///
+  /// In de, this message translates to:
+  /// **'Restfüllung: {water} Wasser'**
+  String sprayFillRest(String water);
+
+  /// No description provided for @sprayWarnings.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweise'**
+  String get sprayWarnings;
+
+  /// No description provided for @sprayWarnNotUsable.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: am geplanten Tag nicht zugelassen.'**
+  String sprayWarnNotUsable(String product);
+
+  /// No description provided for @sprayWarnDose.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: Aufwand {dose} liegt über der zugelassenen Höchstmenge {max}.'**
+  String sprayWarnDose(String product, String dose, String max);
+
+  /// No description provided for @sprayWarnCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: keine Zulassung für die Kultur von {plots}.'**
+  String sprayWarnCrop(String product, String plots);
+
+  /// No description provided for @sprayWarnStock.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: gebraucht {needed}, im Lager {available}.'**
+  String sprayWarnStock(String product, String needed, String available);
+
+  /// No description provided for @sprayPickProduct.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel wählen'**
+  String get sprayPickProduct;
+
+  /// No description provided for @sprayUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Unbekannt'**
+  String get sprayUnknown;
+
+  /// No description provided for @sprayVersionConflict.
+  ///
+  /// In de, this message translates to:
+  /// **'Jemand hat den Plan inzwischen geändert. Bitte neu laden.'**
+  String get sprayVersionConflict;
+
+  /// No description provided for @sprayDoneLater.
+  ///
+  /// In de, this message translates to:
+  /// **'„Erledigt“ wird später automatisch gesetzt, sobald die Anwendungen erfasst sind.'**
+  String get sprayDoneLater;
+
+  /// No description provided for @sprayAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get sprayAll;
+
+  /// No description provided for @sprayDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get sprayDone;
+
+  /// No description provided for @sprayPlotsSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlag suchen'**
+  String get sprayPlotsSearch;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

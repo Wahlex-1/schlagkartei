@@ -23,6 +23,9 @@ import 'ui/products/bvl_search_screen.dart';
 import 'ui/products/product_detail_screen.dart';
 import 'ui/products/products_screen.dart';
 import 'ui/splash_screen.dart';
+import 'ui/spray/spray_plan_edit_screen.dart';
+import 'ui/spray/spray_plan_screen.dart';
+import 'ui/spray/spray_plans_screen.dart';
 
 /// An enrollment link opened from outside the app (camera app, deep link).
 final pendingEnrollLinkProvider = NotifierProvider<PendingEnrollLink, EnrollLink?>(
@@ -41,6 +44,8 @@ bool _adminOnly(String path) =>
     path.startsWith('/admin') ||
     path == '/plots/new' ||
     path == '/products/bvl' ||
+    path == '/spray-plans/new' ||
+    path.endsWith('/edit') ||
     path.endsWith('/parcels') ||
     path.endsWith('/outline');
 
@@ -93,6 +98,23 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: ':id',
             builder: (_, state) => ProductDetailScreen(productId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/spray-plans',
+        builder: (_, _) => const SprayPlansScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const SprayPlanEditScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => SprayPlanScreen(planId: state.pathParameters['id']!),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) => SprayPlanEditScreen(planId: state.pathParameters['id']),
+              ),
+            ],
           ),
         ],
       ),
