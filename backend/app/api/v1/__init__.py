@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import admin, auth, health, plots, products, stock, sync
+from app.api.v1 import admin, auth, health, plots, products, spray_plans, stock, sync
 
 router = APIRouter(prefix="/api/v1")
 router.include_router(health.router)
@@ -9,4 +9,5 @@ router.include_router(admin.router)
 router.include_router(plots.router)
 router.include_router(products.router)
 router.include_router(stock.router)
+router.include_router(spray_plans.router)
 router.include_router(sync.router)

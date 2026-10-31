@@ -23,6 +23,8 @@ from app.models import (
     PlotCrop,
     PlotParcel,
     Product,
+    SprayPlan,
+    SprayPlanItem,
     StockMovement,
     StockMovementKind,
     SyncProbe,
@@ -76,6 +78,8 @@ class SyncTable:
             value = getattr(row, name)
             if isinstance(value, uuid.UUID):
                 value = str(value)
+            elif isinstance(value, list) and value and isinstance(value[0], uuid.UUID):
+                value = [str(v) for v in value]
             elif isinstance(value, datetime | date):
                 value = value.isoformat()
             elif isinstance(value, Decimal):
@@ -265,6 +269,27 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "notes",
             ),
             # Seasonal workers record no plant protection (§2).
+            visible=_not_for_seasonal,
+        ),
+        SyncTable(
+            name="spray_plans",
+            model=SprayPlan,
+            pull_fields=(
+                *MASTER_FIELDS,
+                "planned_date",
+                "plot_ids",
+                "treated_share_pct",
+                "water_l_per_ha",
+                "tank_volume_l",
+                "notes",
+                "status",
+            ),
+            visible=_not_for_seasonal,
+        ),
+        SyncTable(
+            name="spray_plan_items",
+            model=SprayPlanItem,
+            pull_fields=(*MASTER_FIELDS, "plan_id", "product_id", "dose_per_ha", "position"),
             visible=_not_for_seasonal,
         ),
         SyncTable(
