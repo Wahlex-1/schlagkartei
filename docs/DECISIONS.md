@@ -184,6 +184,15 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Status: Entwurf → freigegeben → erledigt, jeweils auch zurück. „Erledigt“ setzt später die Erfassung der Anwendungen.
 **Folgen:** Kein Konfliktfall auf den Geräten. Ändert sich eine Fläche oder Zulassung, zeigt der Plan beim nächsten Öffnen die neuen Mengen und Warnungen. Für die Aufzeichnung (§8) zählt nicht der Plan, sondern die erfasste Anwendung.
 
+## ADR-027 · Schlaggruppen (31.10.2026)
+
+**Kontext:** Die Betriebsleitung fasst Schläge zusammen, etwa nach Lage, Sorte oder Spritztour, und will sie im Spritzplan, in der Schlagliste und später bei Aufgaben und Auswertungen als Ganzes auswählen.
+**Entscheidung:**
+- `plot_groups` (Stammdaten, nur `admin`, online) mit Name (eindeutig ohne Groß-/Kleinschreibung), Farbe und `plot_ids`. Ein Schlag kann in beliebig vielen Gruppen sein. Die Gruppen gehen an alle Rollen, damit Aufgaben (Phase 2) sie nutzen können.
+- Die Liste verweist auf Schlag-Zeiträume (ADR-021). Beginnt ein neuer Zeitraum, kommt er automatisch zu den Gruppen des alten; der alte bleibt für Auswertungen enthalten. Die Oberfläche zeigt und wählt nur aktuelle Schläge.
+- Eine Gruppe im Spritzplan ist eine Auswahlhilfe: Der Plan speichert die einzelnen Schläge, spätere Änderungen an der Gruppe ändern bestehende Pläne nicht.
+**Folgen:** Pläne bleiben nachvollziehbar, auch wenn Gruppen umgebaut werden. Für Aufgaben und Auswertungen je Gruppe genügt dieselbe Tabelle.
+
 ---
 
 ## Offen

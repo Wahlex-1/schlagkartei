@@ -101,6 +101,7 @@ Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (big
 | `plot_crops` | `plot_id`, `season` (Erntejahr), `crop_eppo_code`, `crop_name` (nur Ackerbau, ADR-021) |
 | `districts`, `cadastral_parcels` | Gemarkungen und Flurstücke aus dem Kataster, nur auf dem Server (ADR-020) |
 | `varieties` | `name`, `color` |
+| `plot_groups` | `name`, `color` (`#RRGGBB`), `plot_ids` (ein Schlag kann in mehreren Gruppen sein; Nachfolge-Zeiträume werden übernommen, ADR-027) |
 | `work_types` | `key`, `name_l10n` (JSON je Sprache), `category` (`manual`/`machine`/`spray`/`harvest`/`other`), `counts_area` |
 | `machines` | `name`, `kind` (`tractor`/`implement`/`sprayer`/`harvester`/`vehicle`/`other`), `hour_meter_start`, `notes` |
 | `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `package_size` (übliche Gebindegröße in `unit`), `source` (`bvl`/`manual`), `approval_status` (`authorized`/`expired`/`unknown`), `authorized_until`, `use_by` (Aufbrauchfrist), `active_substances` (JSON), `restrictions` (JSON, Auflagen zum Mittel), `uses` (JSON, Anwendungen für die Kulturen des Betriebs mit Aufwand, BBCH, Wartezeit, Auflagen), `bvl_synced_at`, `notes` (ADR-024) |
