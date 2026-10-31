@@ -4,7 +4,7 @@ New tables in later phases are added to `SYNC_TABLES`; push and pull pick them u
 """
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
@@ -13,6 +13,7 @@ from typing import Any
 from geoalchemy2 import WKBElement
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import ColumnElement, false
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import geo
 from app.auth.deps import Principal
@@ -22,11 +23,14 @@ from app.models import (
     PlotCrop,
     PlotParcel,
     Product,
+    StockMovement,
+    StockMovementKind,
     SyncProbe,
     User,
     UserRole,
     Variety,
 )
+from app.stock.service import check_movement
 
 
 class PushPayload(BaseModel):
@@ -47,6 +51,8 @@ class MovementPayload(PushPayload):
 
 
 Visibility = Callable[[Principal], ColumnElement[bool] | None]
+# Rules that need the database; returns a rejection reason or None.
+PushCheck = Callable[[AsyncSession, Any], Awaitable[str | None]]
 
 
 def _everyone(_: Principal) -> None:
@@ -62,6 +68,7 @@ class SyncTable:
     visible: Visibility = _everyone
     push_payload: type[MovementPayload] | None = None
     push_roles: frozenset[UserRole] = field(default_factory=frozenset)
+    push_check: PushCheck | None = None
 
     def serialize(self, row: Any) -> dict[str, Any]:
         data: dict[str, Any] = {}
@@ -92,6 +99,53 @@ def _own_rows_for_seasonal(principal: Principal) -> ColumnElement[bool] | None:
     if principal.user.role == UserRole.seasonal:
         return SyncProbe.created_by == principal.user.id
     return None
+
+
+# --- stock_movements ----------------------------------------------------------
+
+OUTGOING = frozenset(
+    {StockMovementKind.consumption, StockMovementKind.return_, StockMovementKind.disposal}
+)
+
+
+class StockMovementPayload(MovementPayload):
+    product_id: uuid.UUID
+    kind: StockMovementKind
+    quantity: Decimal = Field(max_digits=12, decimal_places=3)
+    package_count: int | None = Field(default=None, ge=1)
+    package_size: Decimal | None = Field(default=None, gt=0, max_digits=10, decimal_places=3)
+    unit_price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=4)
+    counted_quantity: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=3)
+    ts: AwareDatetime
+    notes: str | None = Field(default=None, max_length=2000)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "StockMovementPayload":
+        if self.quantity == 0:
+            raise ValueError("quantity must not be zero")
+        if (self.package_count is None) != (self.package_size is None):
+            raise ValueError("package_count and package_size go together")
+        if (
+            self.package_count is not None
+            and self.package_size is not None
+            and abs(self.quantity) != self.package_count * self.package_size
+        ):
+            raise ValueError("quantity must equal package_count * package_size")
+        if self.unit_price is not None and self.kind not in (
+            StockMovementKind.purchase,
+            StockMovementKind.return_,
+        ):
+            raise ValueError("unit_price only for purchases and returns")
+        is_inventory = self.kind == StockMovementKind.inventory_correction
+        if (self.counted_quantity is not None) != (is_inventory and not self.is_reversal):
+            raise ValueError("counted_quantity belongs to inventory corrections")
+        # A reversal negates its original; check_movement compares the two.
+        if not self.is_reversal:
+            if self.kind == StockMovementKind.purchase and self.quantity < 0:
+                raise ValueError("purchases add to the stock")
+            if self.kind in OUTGOING and self.quantity > 0:
+                raise ValueError("this kind takes from the stock")
+        return self
 
 
 # --- users (master data, read-only for clients) ------------------------------
@@ -200,6 +254,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "registration_number",
                 "manufacturer",
                 "unit",
+                "package_size",
                 "source",
                 "approval_status",
                 "authorized_until",
@@ -211,6 +266,27 @@ SYNC_TABLES: dict[str, SyncTable] = {
             ),
             # Seasonal workers record no plant protection (§2).
             visible=_not_for_seasonal,
+        ),
+        SyncTable(
+            name="stock_movements",
+            model=StockMovement,
+            pull_fields=(
+                *MOVEMENT_FIELDS,
+                "product_id",
+                "kind",
+                "quantity",
+                "package_count",
+                "package_size",
+                "unit_price",
+                "counted_quantity",
+                "ts",
+                "notes",
+            ),
+            # No stock for seasonal workers (§2); booking is for admin only.
+            visible=_not_for_seasonal,
+            push_payload=StockMovementPayload,
+            push_roles=frozenset({UserRole.admin}),
+            push_check=check_movement,
         ),
         SyncTable(
             name="sync_probes",

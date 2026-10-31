@@ -31,6 +31,7 @@ from app.models.products import (
     ProductSource,
     ProductUnit,
 )
+from app.models.stock import StockMovement, StockMovementKind
 from app.models.sync import SyncConflict, SyncProbe
 
 __all__ = [
@@ -58,6 +59,8 @@ __all__ = [
     "ProductKind",
     "ProductSource",
     "ProductUnit",
+    "StockMovement",
+    "StockMovementKind",
     "SyncConflict",
     "SyncProbe",
     "SyncedMixin",

@@ -6,10 +6,11 @@ devices; products from the BVL keep a copy of the uses for the farm's crops.
 """
 
 from datetime import date, datetime
+from decimal import Decimal
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import Date, Index, Integer, String, Text, func, text
+from sqlalchemy import Date, Index, Integer, Numeric, String, Text, func, text
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -114,6 +115,8 @@ class Product(MasterDataMixin, Base):
     registration_number: Mapped[str | None] = mapped_column(String(16))
     manufacturer: Mapped[str | None] = mapped_column(String(200))
     unit: Mapped[ProductUnit] = mapped_column(str_enum(ProductUnit, "unit"))
+    # Usual package in `unit`, e.g. 5 for a 5 l can; prefills stock purchases.
+    package_size: Mapped[Decimal | None] = mapped_column(Numeric(10, 3))
     source: Mapped[ProductSource] = mapped_column(str_enum(ProductSource, "source"))
     approval_status: Mapped[ApprovalStatus | None] = mapped_column(
         str_enum(ApprovalStatus, "approval_status")

@@ -5,6 +5,7 @@ Master data is edited online only (CLAUDE.md rule 4); clients receive it via pul
 
 import uuid
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Query, status
@@ -28,6 +29,9 @@ from app.models import (
 router = APIRouter(prefix="/admin", tags=["products"])
 
 SEARCH_LIMIT = 50
+
+# Usual package in the product's unit, e.g. 5 for a 5 l can.
+PackageSize = Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=3)]
 
 
 # --- BVL reference data ---------------------------------------------------------
@@ -153,6 +157,7 @@ class ProductOut(BaseModel):
     registration_number: str | None
     manufacturer: str | None
     unit: ProductUnit
+    package_size: float | None
     source: ProductSource
     approval_status: ApprovalStatus | None
     authorized_until: date | None
@@ -172,6 +177,7 @@ class ProductFromBvl(BaseModel):
     # Defaults: the BVL name and the unit of the doses.
     name: str | None = Field(default=None, min_length=1, max_length=200)
     unit: ProductUnit | None = None
+    package_size: PackageSize | None = None
     notes: str | None = Field(default=None, max_length=5000)
 
 
@@ -179,6 +185,7 @@ class ProductCreate(BaseModel):
     kind: ProductKind
     name: str = Field(min_length=1, max_length=200)
     unit: ProductUnit
+    package_size: PackageSize | None = None
     registration_number: str | None = Field(default=None, min_length=1, max_length=16)
     manufacturer: str | None = Field(default=None, max_length=200)
     notes: str | None = Field(default=None, max_length=5000)
@@ -195,6 +202,7 @@ class ProductUpdate(BaseModel):
     version: int
     name: str | None = Field(default=None, min_length=1, max_length=200)
     unit: ProductUnit | None = None
+    package_size: PackageSize | None = None
     manufacturer: str | None = Field(default=None, max_length=200)
     notes: str | None = Field(default=None, max_length=5000)
     active: bool | None = None
@@ -239,6 +247,7 @@ async def add_bvl_product(body: ProductFromBvl, _: AdminDep, session: SessionDep
         unit=body.unit
         or reference.unit_for(d for u in values["uses"] or bvl.uses for d in u["doses"]),
         source=ProductSource.bvl,
+        package_size=body.package_size,
         notes=body.notes,
     )
     service.apply_values(product, values)
@@ -266,7 +275,7 @@ async def update_product(
         value = getattr(body, field)
         if value is not None:
             setattr(product, field, value)
-    for field in ("manufacturer", "notes"):
+    for field in ("package_size", "manufacturer", "notes"):
         if field in body.model_fields_set:
             setattr(product, field, getattr(body, field))
     if body.active and product.source == ProductSource.bvl:

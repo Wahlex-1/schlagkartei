@@ -5,13 +5,13 @@ from typing import Any
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import delete
+from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.bvl import reference
 from app.bvl.scheduler import seconds_until
 from app.bvl.service import sync_bvl
-from app.models import Product, UserRole
+from app.models import Product, StockMovement, UserRole
 from tests import bvl_data
 from tests.bvl_data import FakeFetcher
 from tests.conftest import AdminLogin, bearer, enrolled_device
@@ -32,6 +32,9 @@ async def run_sync(
 async def bvl(sessionmaker: async_sessionmaker[AsyncSession]) -> FakeFetcher:
     """Fresh reference data and an empty product list for each test."""
     async with sessionmaker() as session:
+        # Stock movements are append-only; bypass the trigger to clear them.
+        await session.execute(text("SET LOCAL session_replication_role = replica"))
+        await session.execute(delete(StockMovement))
         await session.execute(delete(Product))
         await session.commit()
     fetcher = FakeFetcher()

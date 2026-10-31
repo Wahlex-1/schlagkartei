@@ -89,6 +89,10 @@ async def _push_one(session: AsyncSession, principal: Principal, change: PushCha
         and await session.get(table.model, payload.corrects_id) is None
     ):
         return rejected("corrects_unknown")
+    if table.push_check is not None:
+        reason = await table.push_check(session, payload)
+        if reason is not None:
+            return rejected(reason)
 
     session.add(
         table.model(
