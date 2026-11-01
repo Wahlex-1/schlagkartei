@@ -390,6 +390,91 @@ class LocalTaskEvents extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Subtype of an alert category (master data, read-only on the client, ADR-038).
+class LocalAlertSubtypes extends Table {
+  TextColumn get id => text()();
+  TextColumn get category => text()();
+  TextColumn get nameL10n => text()();
+  IntColumn get sortOrder => integer()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Alert from the field (movement data, append-only except the sync fields;
+/// ADR-038). The position is tapped on the map, never from GPS (rule 6).
+class LocalAlerts extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get ts => dateTime()();
+  RealColumn get lat => real().nullable()();
+  RealColumn get lon => real().nullable()();
+  TextColumn get plotId => text().nullable()();
+  TextColumn get category => text()();
+  TextColumn get subtypeId => text().nullable()();
+  TextColumn get subtypeText => text().nullable()();
+  IntColumn get severity => integer().nullable()();
+  RealColumn get incidencePct => real().nullable()();
+  TextColumn get description => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  TextColumn get deviceId => text().nullable()();
+  TextColumn get correctsId => text().nullable()();
+  BoolColumn get isReversal => boolean().withDefault(const Constant(false))();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Seen, resolved or a comment on an alert (movement data, ADR-038).
+class LocalAlertEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get alertId => text()();
+  TextColumn get kind => text()();
+  DateTimeColumn get ts => dateTime()();
+  TextColumn get eventText => text().named('text').nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  TextColumn get deviceId => text().nullable()();
+  TextColumn get correctsId => text().nullable()();
+  BoolColumn get isReversal => boolean().withDefault(const Constant(false))();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Description of an alert photo (movement data, ADR-038). [uploaded] is a
+/// technical field: whether the file of a photo taken here reached the server.
+class LocalAlertPhotos extends Table {
+  TextColumn get id => text()();
+  TextColumn get alertId => text()();
+  TextColumn get sha256 => text()();
+  TextColumn get contentType => text()();
+  IntColumn get sizeBytes => integer()();
+  IntColumn get width => integer()();
+  IntColumn get height => integer()();
+  BoolColumn get uploaded => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  TextColumn get deviceId => text().nullable()();
+  TextColumn get correctsId => text().nullable()();
+  BoolColumn get isReversal => boolean().withDefault(const Constant(false))();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 enum OutboxStatus { pending, rejected }
 
 /// Local writes waiting for push (docs/SPEC.md §5).
@@ -435,6 +520,10 @@ class SyncKeyValues extends Table {
     LocalTasks,
     LocalTaskEvents,
     LocalTrackPoints,
+    LocalAlertSubtypes,
+    LocalAlerts,
+    LocalAlertEvents,
+    LocalAlertPhotos,
     Outbox,
     SyncKeyValues,
   ],
@@ -444,7 +533,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 11;
+  int get schemaVersion => 12;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -493,6 +582,12 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(localWorkRecords, localWorkRecords.transitTimeS);
       }
       if (from < 11) await m.createTable(localTrackPoints);
+      if (from < 12) {
+        await m.createTable(localAlertSubtypes);
+        await m.createTable(localAlerts);
+        await m.createTable(localAlertEvents);
+        await m.createTable(localAlertPhotos);
+      }
       if (from < 7) {
         await m.createTable(localSprayApplications);
         await m.createTable(localSprayApplicationPlots);
@@ -516,6 +611,9 @@ class AppDatabase extends _$AppDatabase {
 
   /// GPS parameters set by `admin` (ADR-035), as JSON; absent means defaults.
   static const gpsParamsKey = 'gps_params';
+
+  /// Whether alert photos may be uploaded over mobile data (ADR-038), "true".
+  static const photosOnMobileDataKey = 'photos_mobile_data';
 
   Future<String?> keyValue(String key) async =>
       (await (select(syncKeyValues)..where((t) => t.key.equals(key))).getSingleOrNull())?.value;

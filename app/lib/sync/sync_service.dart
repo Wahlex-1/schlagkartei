@@ -23,11 +23,14 @@ class SyncReport {
 /// Runs decoupled from the UI: screens only write to the local database and
 /// never wait for this (CLAUDE.md rule 1).
 class SyncService {
-  SyncService({required this.db, required this.api, this.batchSize = 500});
+  SyncService({required this.db, required this.api, this.batchSize = 500, this.afterPush});
 
   final AppDatabase db;
   final SyncApi api;
   final int batchSize;
+
+  /// Runs after each push, e.g. the photo upload (ADR-038).
+  final Future<void> Function()? afterPush;
 
   Future<SyncReport>? _running;
   final _reports = StreamController<SyncReport>.broadcast();
@@ -41,6 +44,7 @@ class SyncService {
     SyncReport report;
     try {
       await _push();
+      await afterPush?.call();
       await _pull();
       report = SyncReport(SyncOutcome.done, at: AppTime.nowUtc());
     } on NetworkException catch (e) {
@@ -118,6 +122,18 @@ class SyncService {
       case 'task_events':
         await (db.update(db.localTaskEvents)..where((e) => e.id.equals(id))).write(
           LocalTaskEventsCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
+      case 'alerts':
+        await (db.update(db.localAlerts)..where((r) => r.id.equals(id))).write(
+          LocalAlertsCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
+      case 'alert_events':
+        await (db.update(db.localAlertEvents)..where((r) => r.id.equals(id))).write(
+          LocalAlertEventsCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
+      case 'alert_photos':
+        await (db.update(db.localAlertPhotos)..where((r) => r.id.equals(id))).write(
+          LocalAlertPhotosCompanion(syncState: Value(state), rejectReason: Value(reason)),
         );
       case 'work_sessions':
         await (db.update(db.localWorkSessions)..where((s) => s.id.equals(id))).write(
@@ -514,6 +530,90 @@ class SyncService {
                 workedSharePct: Value(_double(d['worked_share_pct'])),
                 fieldTimeS: Value(d['field_time_s'] as int?),
                 transitTimeS: Value(d['transit_time_s'] as int? ?? 0),
+              ),
+            );
+      case 'alert_subtypes':
+        await db
+            .into(db.localAlertSubtypes)
+            .insertOnConflictUpdate(
+              LocalAlertSubtypesCompanion.insert(
+                id: change.id,
+                category: d['category'] as String,
+                nameL10n: jsonEncode(d['name_l10n']),
+                sortOrder: d['sort_order'] as int,
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
+      case 'alerts':
+        await db
+            .into(db.localAlerts)
+            .insertOnConflictUpdate(
+              LocalAlertsCompanion.insert(
+                id: change.id,
+                ts: DateTime.parse(d['ts'] as String),
+                lat: Value(_double(d['lat'])),
+                lon: Value(_double(d['lon'])),
+                plotId: Value(d['plot_id'] as String?),
+                category: d['category'] as String,
+                subtypeId: Value(d['subtype_id'] as String?),
+                subtypeText: Value(d['subtype_text'] as String?),
+                severity: Value(d['severity'] as int?),
+                incidencePct: Value(_double(d['incidence_pct'])),
+                description: Value(d['description'] as String?),
+                createdAt: DateTime.parse(d['created_at'] as String),
+                createdBy: d['created_by'] as String,
+                deviceId: Value(d['device_id'] as String?),
+                correctsId: Value(d['corrects_id'] as String?),
+                isReversal: Value(d['is_reversal'] as bool),
+                serverSeq: Value(change.serverSeq),
+                syncState: RowSyncState.synced,
+                rejectReason: const Value(null),
+              ),
+            );
+      case 'alert_events':
+        await db
+            .into(db.localAlertEvents)
+            .insertOnConflictUpdate(
+              LocalAlertEventsCompanion.insert(
+                id: change.id,
+                alertId: d['alert_id'] as String,
+                kind: d['kind'] as String,
+                ts: DateTime.parse(d['ts'] as String),
+                eventText: Value(d['text'] as String?),
+                createdAt: DateTime.parse(d['created_at'] as String),
+                createdBy: d['created_by'] as String,
+                deviceId: Value(d['device_id'] as String?),
+                correctsId: Value(d['corrects_id'] as String?),
+                isReversal: Value(d['is_reversal'] as bool),
+                serverSeq: Value(change.serverSeq),
+                syncState: RowSyncState.synced,
+                rejectReason: const Value(null),
+              ),
+            );
+      case 'alert_photos':
+        // `uploaded` is left out: a photo of this device keeps its upload state,
+        // one from elsewhere is on the server already (the default).
+        await db
+            .into(db.localAlertPhotos)
+            .insertOnConflictUpdate(
+              LocalAlertPhotosCompanion.insert(
+                id: change.id,
+                alertId: d['alert_id'] as String,
+                sha256: d['sha256'] as String,
+                contentType: d['content_type'] as String,
+                sizeBytes: d['size_bytes'] as int,
+                width: d['width'] as int,
+                height: d['height'] as int,
+                createdAt: DateTime.parse(d['created_at'] as String),
+                createdBy: d['created_by'] as String,
+                deviceId: Value(d['device_id'] as String?),
+                correctsId: Value(d['corrects_id'] as String?),
+                isReversal: Value(d['is_reversal'] as bool),
+                serverSeq: Value(change.serverSeq),
+                syncState: RowSyncState.synced,
+                rejectReason: const Value(null),
               ),
             );
       case 'farm_settings':

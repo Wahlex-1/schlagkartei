@@ -57,6 +57,10 @@ class ApiClient {
 
   Future<Object?> put(String path, {Object? body}) => _send('PUT', path, body: body);
 
+  /// A file upload as the raw body, e.g. an alert photo (ADR-038).
+  Future<Object?> putBytes(String path, Uint8List bytes, {required String contentType}) =>
+      _send('PUT', path, body: _Upload(bytes, contentType));
+
   /// Requests that do not need a signed-in device (enroll, login).
   Future<Object?> postAnonymous(String path, {Object? body}) =>
       _send('POST', path, body: body, authenticated: false);
@@ -131,7 +135,10 @@ class ApiClient {
     final request = http.Request(method, server.resolve(path).replace(queryParameters: query))
       ..headers['Accept'] = 'application/json';
     if (accessToken != null) request.headers['Authorization'] = 'Bearer $accessToken';
-    if (body != null) {
+    if (body case _Upload(:final bytes, :final contentType)) {
+      request.headers['Content-Type'] = contentType;
+      request.bodyBytes = bytes;
+    } else if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
     }
@@ -174,4 +181,11 @@ class ApiClient {
   }
 
   void close() => _http.close();
+}
+
+class _Upload {
+  const _Upload(this.bytes, this.contentType);
+
+  final Uint8List bytes;
+  final String contentType;
 }

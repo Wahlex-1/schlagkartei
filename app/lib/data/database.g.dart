@@ -13097,6 +13097,2969 @@ class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
   }
 }
 
+class $LocalAlertSubtypesTable extends LocalAlertSubtypes
+    with TableInfo<$LocalAlertSubtypesTable, LocalAlertSubtype> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalAlertSubtypesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta('category');
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameL10nMeta = const VerificationMeta('nameL10n');
+  @override
+  late final GeneratedColumn<String> nameL10n = GeneratedColumn<String>(
+    'name_l10n',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta('sortOrder');
+  @override
+  late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
+    'sort_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    category,
+    nameL10n,
+    sortOrder,
+    active,
+    version,
+    serverSeq,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_alert_subtypes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalAlertSubtype> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('name_l10n')) {
+      context.handle(
+        _nameL10nMeta,
+        nameL10n.isAcceptableOrUnknown(data['name_l10n']!, _nameL10nMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameL10nMeta);
+    }
+    if (data.containsKey('sort_order')) {
+      context.handle(
+        _sortOrderMeta,
+        sortOrder.isAcceptableOrUnknown(data['sort_order']!, _sortOrderMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sortOrderMeta);
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalAlertSubtype map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalAlertSubtype(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      nameL10n: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_l10n'],
+      )!,
+      sortOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}sort_order'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalAlertSubtypesTable createAlias(String alias) {
+    return $LocalAlertSubtypesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalAlertSubtype extends DataClass implements Insertable<LocalAlertSubtype> {
+  final String id;
+  final String category;
+  final String nameL10n;
+  final int sortOrder;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalAlertSubtype({
+    required this.id,
+    required this.category,
+    required this.nameL10n,
+    required this.sortOrder,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['category'] = Variable<String>(category);
+    map['name_l10n'] = Variable<String>(nameL10n);
+    map['sort_order'] = Variable<int>(sortOrder);
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalAlertSubtypesCompanion toCompanion(bool nullToAbsent) {
+    return LocalAlertSubtypesCompanion(
+      id: Value(id),
+      category: Value(category),
+      nameL10n: Value(nameL10n),
+      sortOrder: Value(sortOrder),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalAlertSubtype.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalAlertSubtype(
+      id: serializer.fromJson<String>(json['id']),
+      category: serializer.fromJson<String>(json['category']),
+      nameL10n: serializer.fromJson<String>(json['nameL10n']),
+      sortOrder: serializer.fromJson<int>(json['sortOrder']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'category': serializer.toJson<String>(category),
+      'nameL10n': serializer.toJson<String>(nameL10n),
+      'sortOrder': serializer.toJson<int>(sortOrder),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalAlertSubtype copyWith({
+    String? id,
+    String? category,
+    String? nameL10n,
+    int? sortOrder,
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalAlertSubtype(
+    id: id ?? this.id,
+    category: category ?? this.category,
+    nameL10n: nameL10n ?? this.nameL10n,
+    sortOrder: sortOrder ?? this.sortOrder,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalAlertSubtype copyWithCompanion(LocalAlertSubtypesCompanion data) {
+    return LocalAlertSubtype(
+      id: data.id.present ? data.id.value : this.id,
+      category: data.category.present ? data.category.value : this.category,
+      nameL10n: data.nameL10n.present ? data.nameL10n.value : this.nameL10n,
+      sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAlertSubtype(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('nameL10n: $nameL10n, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, category, nameL10n, sortOrder, active, version, serverSeq);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalAlertSubtype &&
+          other.id == this.id &&
+          other.category == this.category &&
+          other.nameL10n == this.nameL10n &&
+          other.sortOrder == this.sortOrder &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalAlertSubtypesCompanion extends UpdateCompanion<LocalAlertSubtype> {
+  final Value<String> id;
+  final Value<String> category;
+  final Value<String> nameL10n;
+  final Value<int> sortOrder;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalAlertSubtypesCompanion({
+    this.id = const Value.absent(),
+    this.category = const Value.absent(),
+    this.nameL10n = const Value.absent(),
+    this.sortOrder = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalAlertSubtypesCompanion.insert({
+    required String id,
+    required String category,
+    required String nameL10n,
+    required int sortOrder,
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       category = Value(category),
+       nameL10n = Value(nameL10n),
+       sortOrder = Value(sortOrder),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalAlertSubtype> custom({
+    Expression<String>? id,
+    Expression<String>? category,
+    Expression<String>? nameL10n,
+    Expression<int>? sortOrder,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (category != null) 'category': category,
+      if (nameL10n != null) 'name_l10n': nameL10n,
+      if (sortOrder != null) 'sort_order': sortOrder,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalAlertSubtypesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? category,
+    Value<String>? nameL10n,
+    Value<int>? sortOrder,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalAlertSubtypesCompanion(
+      id: id ?? this.id,
+      category: category ?? this.category,
+      nameL10n: nameL10n ?? this.nameL10n,
+      sortOrder: sortOrder ?? this.sortOrder,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (nameL10n.present) {
+      map['name_l10n'] = Variable<String>(nameL10n.value);
+    }
+    if (sortOrder.present) {
+      map['sort_order'] = Variable<int>(sortOrder.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAlertSubtypesCompanion(')
+          ..write('id: $id, ')
+          ..write('category: $category, ')
+          ..write('nameL10n: $nameL10n, ')
+          ..write('sortOrder: $sortOrder, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, LocalAlert> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalAlertsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tsMeta = const VerificationMeta('ts');
+  @override
+  late final GeneratedColumn<DateTime> ts = GeneratedColumn<DateTime>(
+    'ts',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latMeta = const VerificationMeta('lat');
+  @override
+  late final GeneratedColumn<double> lat = GeneratedColumn<double>(
+    'lat',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lonMeta = const VerificationMeta('lon');
+  @override
+  late final GeneratedColumn<double> lon = GeneratedColumn<double>(
+    'lon',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _plotIdMeta = const VerificationMeta('plotId');
+  @override
+  late final GeneratedColumn<String> plotId = GeneratedColumn<String>(
+    'plot_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta('category');
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subtypeIdMeta = const VerificationMeta('subtypeId');
+  @override
+  late final GeneratedColumn<String> subtypeId = GeneratedColumn<String>(
+    'subtype_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _subtypeTextMeta = const VerificationMeta('subtypeText');
+  @override
+  late final GeneratedColumn<String> subtypeText = GeneratedColumn<String>(
+    'subtype_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _severityMeta = const VerificationMeta('severity');
+  @override
+  late final GeneratedColumn<int> severity = GeneratedColumn<int>(
+    'severity',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _incidencePctMeta = const VerificationMeta('incidencePct');
+  @override
+  late final GeneratedColumn<double> incidencePct = GeneratedColumn<double>(
+    'incidence_pct',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _descriptionMeta = const VerificationMeta('description');
+  @override
+  late final GeneratedColumn<String> description = GeneratedColumn<String>(
+    'description',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  @override
+  late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
+    'corrects_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  @override
+  late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
+    'is_reversal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RowSyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RowSyncState>($LocalAlertsTable.$convertersyncState);
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  @override
+  late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
+    'reject_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    ts,
+    lat,
+    lon,
+    plotId,
+    category,
+    subtypeId,
+    subtypeText,
+    severity,
+    incidencePct,
+    description,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_alerts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalAlert> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('ts')) {
+      context.handle(_tsMeta, ts.isAcceptableOrUnknown(data['ts']!, _tsMeta));
+    } else if (isInserting) {
+      context.missing(_tsMeta);
+    }
+    if (data.containsKey('lat')) {
+      context.handle(_latMeta, lat.isAcceptableOrUnknown(data['lat']!, _latMeta));
+    }
+    if (data.containsKey('lon')) {
+      context.handle(_lonMeta, lon.isAcceptableOrUnknown(data['lon']!, _lonMeta));
+    }
+    if (data.containsKey('plot_id')) {
+      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('subtype_id')) {
+      context.handle(
+        _subtypeIdMeta,
+        subtypeId.isAcceptableOrUnknown(data['subtype_id']!, _subtypeIdMeta),
+      );
+    }
+    if (data.containsKey('subtype_text')) {
+      context.handle(
+        _subtypeTextMeta,
+        subtypeText.isAcceptableOrUnknown(data['subtype_text']!, _subtypeTextMeta),
+      );
+    }
+    if (data.containsKey('severity')) {
+      context.handle(
+        _severityMeta,
+        severity.isAcceptableOrUnknown(data['severity']!, _severityMeta),
+      );
+    }
+    if (data.containsKey('incidence_pct')) {
+      context.handle(
+        _incidencePctMeta,
+        incidencePct.isAcceptableOrUnknown(data['incidence_pct']!, _incidencePctMeta),
+      );
+    }
+    if (data.containsKey('description')) {
+      context.handle(
+        _descriptionMeta,
+        description.isAcceptableOrUnknown(data['description']!, _descriptionMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('corrects_id')) {
+      context.handle(
+        _correctsIdMeta,
+        correctsId.isAcceptableOrUnknown(data['corrects_id']!, _correctsIdMeta),
+      );
+    }
+    if (data.containsKey('is_reversal')) {
+      context.handle(
+        _isReversalMeta,
+        isReversal.isAcceptableOrUnknown(data['is_reversal']!, _isReversalMeta),
+      );
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('reject_reason')) {
+      context.handle(
+        _rejectReasonMeta,
+        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalAlert map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalAlert(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      ts: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ts'])!,
+      lat: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lat']),
+      lon: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lon']),
+      plotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot_id'],
+      ),
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      subtypeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtype_id'],
+      ),
+      subtypeText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtype_text'],
+      ),
+      severity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}severity'],
+      ),
+      incidencePct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}incidence_pct'],
+      ),
+      description: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}description'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      correctsId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}corrects_id'],
+      ),
+      isReversal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_reversal'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      syncState: $LocalAlertsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      rejectReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reject_reason'],
+      ),
+    );
+  }
+
+  @override
+  $LocalAlertsTable createAlias(String alias) {
+    return $LocalAlertsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<RowSyncState, String, String> $convertersyncState =
+      const EnumNameConverter<RowSyncState>(RowSyncState.values);
+}
+
+class LocalAlert extends DataClass implements Insertable<LocalAlert> {
+  final String id;
+  final DateTime ts;
+  final double? lat;
+  final double? lon;
+  final String? plotId;
+  final String category;
+  final String? subtypeId;
+  final String? subtypeText;
+  final int? severity;
+  final double? incidencePct;
+  final String? description;
+  final DateTime createdAt;
+  final String createdBy;
+  final String? deviceId;
+  final String? correctsId;
+  final bool isReversal;
+  final int? serverSeq;
+  final RowSyncState syncState;
+  final String? rejectReason;
+  const LocalAlert({
+    required this.id,
+    required this.ts,
+    this.lat,
+    this.lon,
+    this.plotId,
+    required this.category,
+    this.subtypeId,
+    this.subtypeText,
+    this.severity,
+    this.incidencePct,
+    this.description,
+    required this.createdAt,
+    required this.createdBy,
+    this.deviceId,
+    this.correctsId,
+    required this.isReversal,
+    this.serverSeq,
+    required this.syncState,
+    this.rejectReason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['ts'] = Variable<DateTime>(ts);
+    if (!nullToAbsent || lat != null) {
+      map['lat'] = Variable<double>(lat);
+    }
+    if (!nullToAbsent || lon != null) {
+      map['lon'] = Variable<double>(lon);
+    }
+    if (!nullToAbsent || plotId != null) {
+      map['plot_id'] = Variable<String>(plotId);
+    }
+    map['category'] = Variable<String>(category);
+    if (!nullToAbsent || subtypeId != null) {
+      map['subtype_id'] = Variable<String>(subtypeId);
+    }
+    if (!nullToAbsent || subtypeText != null) {
+      map['subtype_text'] = Variable<String>(subtypeText);
+    }
+    if (!nullToAbsent || severity != null) {
+      map['severity'] = Variable<int>(severity);
+    }
+    if (!nullToAbsent || incidencePct != null) {
+      map['incidence_pct'] = Variable<double>(incidencePct);
+    }
+    if (!nullToAbsent || description != null) {
+      map['description'] = Variable<String>(description);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    if (!nullToAbsent || correctsId != null) {
+      map['corrects_id'] = Variable<String>(correctsId);
+    }
+    map['is_reversal'] = Variable<bool>(isReversal);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    {
+      map['sync_state'] = Variable<String>($LocalAlertsTable.$convertersyncState.toSql(syncState));
+    }
+    if (!nullToAbsent || rejectReason != null) {
+      map['reject_reason'] = Variable<String>(rejectReason);
+    }
+    return map;
+  }
+
+  LocalAlertsCompanion toCompanion(bool nullToAbsent) {
+    return LocalAlertsCompanion(
+      id: Value(id),
+      ts: Value(ts),
+      lat: lat == null && nullToAbsent ? const Value.absent() : Value(lat),
+      lon: lon == null && nullToAbsent ? const Value.absent() : Value(lon),
+      plotId: plotId == null && nullToAbsent ? const Value.absent() : Value(plotId),
+      category: Value(category),
+      subtypeId: subtypeId == null && nullToAbsent ? const Value.absent() : Value(subtypeId),
+      subtypeText: subtypeText == null && nullToAbsent ? const Value.absent() : Value(subtypeText),
+      severity: severity == null && nullToAbsent ? const Value.absent() : Value(severity),
+      incidencePct: incidencePct == null && nullToAbsent
+          ? const Value.absent()
+          : Value(incidencePct),
+      description: description == null && nullToAbsent ? const Value.absent() : Value(description),
+      createdAt: Value(createdAt),
+      createdBy: Value(createdBy),
+      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      isReversal: Value(isReversal),
+      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      syncState: Value(syncState),
+      rejectReason: rejectReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectReason),
+    );
+  }
+
+  factory LocalAlert.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalAlert(
+      id: serializer.fromJson<String>(json['id']),
+      ts: serializer.fromJson<DateTime>(json['ts']),
+      lat: serializer.fromJson<double?>(json['lat']),
+      lon: serializer.fromJson<double?>(json['lon']),
+      plotId: serializer.fromJson<String?>(json['plotId']),
+      category: serializer.fromJson<String>(json['category']),
+      subtypeId: serializer.fromJson<String?>(json['subtypeId']),
+      subtypeText: serializer.fromJson<String?>(json['subtypeText']),
+      severity: serializer.fromJson<int?>(json['severity']),
+      incidencePct: serializer.fromJson<double?>(json['incidencePct']),
+      description: serializer.fromJson<String?>(json['description']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      correctsId: serializer.fromJson<String?>(json['correctsId']),
+      isReversal: serializer.fromJson<bool>(json['isReversal']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      syncState: $LocalAlertsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      rejectReason: serializer.fromJson<String?>(json['rejectReason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'ts': serializer.toJson<DateTime>(ts),
+      'lat': serializer.toJson<double?>(lat),
+      'lon': serializer.toJson<double?>(lon),
+      'plotId': serializer.toJson<String?>(plotId),
+      'category': serializer.toJson<String>(category),
+      'subtypeId': serializer.toJson<String?>(subtypeId),
+      'subtypeText': serializer.toJson<String?>(subtypeText),
+      'severity': serializer.toJson<int?>(severity),
+      'incidencePct': serializer.toJson<double?>(incidencePct),
+      'description': serializer.toJson<String?>(description),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'correctsId': serializer.toJson<String?>(correctsId),
+      'isReversal': serializer.toJson<bool>(isReversal),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'syncState': serializer.toJson<String>(
+        $LocalAlertsTable.$convertersyncState.toJson(syncState),
+      ),
+      'rejectReason': serializer.toJson<String?>(rejectReason),
+    };
+  }
+
+  LocalAlert copyWith({
+    String? id,
+    DateTime? ts,
+    Value<double?> lat = const Value.absent(),
+    Value<double?> lon = const Value.absent(),
+    Value<String?> plotId = const Value.absent(),
+    String? category,
+    Value<String?> subtypeId = const Value.absent(),
+    Value<String?> subtypeText = const Value.absent(),
+    Value<int?> severity = const Value.absent(),
+    Value<double?> incidencePct = const Value.absent(),
+    Value<String?> description = const Value.absent(),
+    DateTime? createdAt,
+    String? createdBy,
+    Value<String?> deviceId = const Value.absent(),
+    Value<String?> correctsId = const Value.absent(),
+    bool? isReversal,
+    Value<int?> serverSeq = const Value.absent(),
+    RowSyncState? syncState,
+    Value<String?> rejectReason = const Value.absent(),
+  }) => LocalAlert(
+    id: id ?? this.id,
+    ts: ts ?? this.ts,
+    lat: lat.present ? lat.value : this.lat,
+    lon: lon.present ? lon.value : this.lon,
+    plotId: plotId.present ? plotId.value : this.plotId,
+    category: category ?? this.category,
+    subtypeId: subtypeId.present ? subtypeId.value : this.subtypeId,
+    subtypeText: subtypeText.present ? subtypeText.value : this.subtypeText,
+    severity: severity.present ? severity.value : this.severity,
+    incidencePct: incidencePct.present ? incidencePct.value : this.incidencePct,
+    description: description.present ? description.value : this.description,
+    createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy ?? this.createdBy,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    correctsId: correctsId.present ? correctsId.value : this.correctsId,
+    isReversal: isReversal ?? this.isReversal,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    syncState: syncState ?? this.syncState,
+    rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
+  );
+  LocalAlert copyWithCompanion(LocalAlertsCompanion data) {
+    return LocalAlert(
+      id: data.id.present ? data.id.value : this.id,
+      ts: data.ts.present ? data.ts.value : this.ts,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lon: data.lon.present ? data.lon.value : this.lon,
+      plotId: data.plotId.present ? data.plotId.value : this.plotId,
+      category: data.category.present ? data.category.value : this.category,
+      subtypeId: data.subtypeId.present ? data.subtypeId.value : this.subtypeId,
+      subtypeText: data.subtypeText.present ? data.subtypeText.value : this.subtypeText,
+      severity: data.severity.present ? data.severity.value : this.severity,
+      incidencePct: data.incidencePct.present ? data.incidencePct.value : this.incidencePct,
+      description: data.description.present ? data.description.value : this.description,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
+      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAlert(')
+          ..write('id: $id, ')
+          ..write('ts: $ts, ')
+          ..write('lat: $lat, ')
+          ..write('lon: $lon, ')
+          ..write('plotId: $plotId, ')
+          ..write('category: $category, ')
+          ..write('subtypeId: $subtypeId, ')
+          ..write('subtypeText: $subtypeText, ')
+          ..write('severity: $severity, ')
+          ..write('incidencePct: $incidencePct, ')
+          ..write('description: $description, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    ts,
+    lat,
+    lon,
+    plotId,
+    category,
+    subtypeId,
+    subtypeText,
+    severity,
+    incidencePct,
+    description,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalAlert &&
+          other.id == this.id &&
+          other.ts == this.ts &&
+          other.lat == this.lat &&
+          other.lon == this.lon &&
+          other.plotId == this.plotId &&
+          other.category == this.category &&
+          other.subtypeId == this.subtypeId &&
+          other.subtypeText == this.subtypeText &&
+          other.severity == this.severity &&
+          other.incidencePct == this.incidencePct &&
+          other.description == this.description &&
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.deviceId == this.deviceId &&
+          other.correctsId == this.correctsId &&
+          other.isReversal == this.isReversal &&
+          other.serverSeq == this.serverSeq &&
+          other.syncState == this.syncState &&
+          other.rejectReason == this.rejectReason);
+}
+
+class LocalAlertsCompanion extends UpdateCompanion<LocalAlert> {
+  final Value<String> id;
+  final Value<DateTime> ts;
+  final Value<double?> lat;
+  final Value<double?> lon;
+  final Value<String?> plotId;
+  final Value<String> category;
+  final Value<String?> subtypeId;
+  final Value<String?> subtypeText;
+  final Value<int?> severity;
+  final Value<double?> incidencePct;
+  final Value<String?> description;
+  final Value<DateTime> createdAt;
+  final Value<String> createdBy;
+  final Value<String?> deviceId;
+  final Value<String?> correctsId;
+  final Value<bool> isReversal;
+  final Value<int?> serverSeq;
+  final Value<RowSyncState> syncState;
+  final Value<String?> rejectReason;
+  final Value<int> rowid;
+  const LocalAlertsCompanion({
+    this.id = const Value.absent(),
+    this.ts = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lon = const Value.absent(),
+    this.plotId = const Value.absent(),
+    this.category = const Value.absent(),
+    this.subtypeId = const Value.absent(),
+    this.subtypeText = const Value.absent(),
+    this.severity = const Value.absent(),
+    this.incidencePct = const Value.absent(),
+    this.description = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalAlertsCompanion.insert({
+    required String id,
+    required DateTime ts,
+    this.lat = const Value.absent(),
+    this.lon = const Value.absent(),
+    this.plotId = const Value.absent(),
+    required String category,
+    this.subtypeId = const Value.absent(),
+    this.subtypeText = const Value.absent(),
+    this.severity = const Value.absent(),
+    this.incidencePct = const Value.absent(),
+    this.description = const Value.absent(),
+    required DateTime createdAt,
+    required String createdBy,
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    required RowSyncState syncState,
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       ts = Value(ts),
+       category = Value(category),
+       createdAt = Value(createdAt),
+       createdBy = Value(createdBy),
+       syncState = Value(syncState);
+  static Insertable<LocalAlert> custom({
+    Expression<String>? id,
+    Expression<DateTime>? ts,
+    Expression<double>? lat,
+    Expression<double>? lon,
+    Expression<String>? plotId,
+    Expression<String>? category,
+    Expression<String>? subtypeId,
+    Expression<String>? subtypeText,
+    Expression<int>? severity,
+    Expression<double>? incidencePct,
+    Expression<String>? description,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? deviceId,
+    Expression<String>? correctsId,
+    Expression<bool>? isReversal,
+    Expression<int>? serverSeq,
+    Expression<String>? syncState,
+    Expression<String>? rejectReason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (ts != null) 'ts': ts,
+      if (lat != null) 'lat': lat,
+      if (lon != null) 'lon': lon,
+      if (plotId != null) 'plot_id': plotId,
+      if (category != null) 'category': category,
+      if (subtypeId != null) 'subtype_id': subtypeId,
+      if (subtypeText != null) 'subtype_text': subtypeText,
+      if (severity != null) 'severity': severity,
+      if (incidencePct != null) 'incidence_pct': incidencePct,
+      if (description != null) 'description': description,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (deviceId != null) 'device_id': deviceId,
+      if (correctsId != null) 'corrects_id': correctsId,
+      if (isReversal != null) 'is_reversal': isReversal,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (syncState != null) 'sync_state': syncState,
+      if (rejectReason != null) 'reject_reason': rejectReason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalAlertsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? ts,
+    Value<double?>? lat,
+    Value<double?>? lon,
+    Value<String?>? plotId,
+    Value<String>? category,
+    Value<String?>? subtypeId,
+    Value<String?>? subtypeText,
+    Value<int?>? severity,
+    Value<double?>? incidencePct,
+    Value<String?>? description,
+    Value<DateTime>? createdAt,
+    Value<String>? createdBy,
+    Value<String?>? deviceId,
+    Value<String?>? correctsId,
+    Value<bool>? isReversal,
+    Value<int?>? serverSeq,
+    Value<RowSyncState>? syncState,
+    Value<String?>? rejectReason,
+    Value<int>? rowid,
+  }) {
+    return LocalAlertsCompanion(
+      id: id ?? this.id,
+      ts: ts ?? this.ts,
+      lat: lat ?? this.lat,
+      lon: lon ?? this.lon,
+      plotId: plotId ?? this.plotId,
+      category: category ?? this.category,
+      subtypeId: subtypeId ?? this.subtypeId,
+      subtypeText: subtypeText ?? this.subtypeText,
+      severity: severity ?? this.severity,
+      incidencePct: incidencePct ?? this.incidencePct,
+      description: description ?? this.description,
+      createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      deviceId: deviceId ?? this.deviceId,
+      correctsId: correctsId ?? this.correctsId,
+      isReversal: isReversal ?? this.isReversal,
+      serverSeq: serverSeq ?? this.serverSeq,
+      syncState: syncState ?? this.syncState,
+      rejectReason: rejectReason ?? this.rejectReason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (ts.present) {
+      map['ts'] = Variable<DateTime>(ts.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lon.present) {
+      map['lon'] = Variable<double>(lon.value);
+    }
+    if (plotId.present) {
+      map['plot_id'] = Variable<String>(plotId.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (subtypeId.present) {
+      map['subtype_id'] = Variable<String>(subtypeId.value);
+    }
+    if (subtypeText.present) {
+      map['subtype_text'] = Variable<String>(subtypeText.value);
+    }
+    if (severity.present) {
+      map['severity'] = Variable<int>(severity.value);
+    }
+    if (incidencePct.present) {
+      map['incidence_pct'] = Variable<double>(incidencePct.value);
+    }
+    if (description.present) {
+      map['description'] = Variable<String>(description.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (correctsId.present) {
+      map['corrects_id'] = Variable<String>(correctsId.value);
+    }
+    if (isReversal.present) {
+      map['is_reversal'] = Variable<bool>(isReversal.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $LocalAlertsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (rejectReason.present) {
+      map['reject_reason'] = Variable<String>(rejectReason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAlertsCompanion(')
+          ..write('id: $id, ')
+          ..write('ts: $ts, ')
+          ..write('lat: $lat, ')
+          ..write('lon: $lon, ')
+          ..write('plotId: $plotId, ')
+          ..write('category: $category, ')
+          ..write('subtypeId: $subtypeId, ')
+          ..write('subtypeText: $subtypeText, ')
+          ..write('severity: $severity, ')
+          ..write('incidencePct: $incidencePct, ')
+          ..write('description: $description, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalAlertEventsTable extends LocalAlertEvents
+    with TableInfo<$LocalAlertEventsTable, LocalAlertEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalAlertEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _alertIdMeta = const VerificationMeta('alertId');
+  @override
+  late final GeneratedColumn<String> alertId = GeneratedColumn<String>(
+    'alert_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tsMeta = const VerificationMeta('ts');
+  @override
+  late final GeneratedColumn<DateTime> ts = GeneratedColumn<DateTime>(
+    'ts',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eventTextMeta = const VerificationMeta('eventText');
+  @override
+  late final GeneratedColumn<String> eventText = GeneratedColumn<String>(
+    'text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  @override
+  late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
+    'corrects_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  @override
+  late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
+    'is_reversal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RowSyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RowSyncState>($LocalAlertEventsTable.$convertersyncState);
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  @override
+  late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
+    'reject_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    alertId,
+    kind,
+    ts,
+    eventText,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_alert_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalAlertEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('alert_id')) {
+      context.handle(_alertIdMeta, alertId.isAcceptableOrUnknown(data['alert_id']!, _alertIdMeta));
+    } else if (isInserting) {
+      context.missing(_alertIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('ts')) {
+      context.handle(_tsMeta, ts.isAcceptableOrUnknown(data['ts']!, _tsMeta));
+    } else if (isInserting) {
+      context.missing(_tsMeta);
+    }
+    if (data.containsKey('text')) {
+      context.handle(
+        _eventTextMeta,
+        eventText.isAcceptableOrUnknown(data['text']!, _eventTextMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('corrects_id')) {
+      context.handle(
+        _correctsIdMeta,
+        correctsId.isAcceptableOrUnknown(data['corrects_id']!, _correctsIdMeta),
+      );
+    }
+    if (data.containsKey('is_reversal')) {
+      context.handle(
+        _isReversalMeta,
+        isReversal.isAcceptableOrUnknown(data['is_reversal']!, _isReversalMeta),
+      );
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('reject_reason')) {
+      context.handle(
+        _rejectReasonMeta,
+        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalAlertEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalAlertEvent(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      alertId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alert_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      ts: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ts'])!,
+      eventText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      correctsId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}corrects_id'],
+      ),
+      isReversal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_reversal'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      syncState: $LocalAlertEventsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      rejectReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reject_reason'],
+      ),
+    );
+  }
+
+  @override
+  $LocalAlertEventsTable createAlias(String alias) {
+    return $LocalAlertEventsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<RowSyncState, String, String> $convertersyncState =
+      const EnumNameConverter<RowSyncState>(RowSyncState.values);
+}
+
+class LocalAlertEvent extends DataClass implements Insertable<LocalAlertEvent> {
+  final String id;
+  final String alertId;
+  final String kind;
+  final DateTime ts;
+  final String? eventText;
+  final DateTime createdAt;
+  final String createdBy;
+  final String? deviceId;
+  final String? correctsId;
+  final bool isReversal;
+  final int? serverSeq;
+  final RowSyncState syncState;
+  final String? rejectReason;
+  const LocalAlertEvent({
+    required this.id,
+    required this.alertId,
+    required this.kind,
+    required this.ts,
+    this.eventText,
+    required this.createdAt,
+    required this.createdBy,
+    this.deviceId,
+    this.correctsId,
+    required this.isReversal,
+    this.serverSeq,
+    required this.syncState,
+    this.rejectReason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['alert_id'] = Variable<String>(alertId);
+    map['kind'] = Variable<String>(kind);
+    map['ts'] = Variable<DateTime>(ts);
+    if (!nullToAbsent || eventText != null) {
+      map['text'] = Variable<String>(eventText);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    if (!nullToAbsent || correctsId != null) {
+      map['corrects_id'] = Variable<String>(correctsId);
+    }
+    map['is_reversal'] = Variable<bool>(isReversal);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $LocalAlertEventsTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    if (!nullToAbsent || rejectReason != null) {
+      map['reject_reason'] = Variable<String>(rejectReason);
+    }
+    return map;
+  }
+
+  LocalAlertEventsCompanion toCompanion(bool nullToAbsent) {
+    return LocalAlertEventsCompanion(
+      id: Value(id),
+      alertId: Value(alertId),
+      kind: Value(kind),
+      ts: Value(ts),
+      eventText: eventText == null && nullToAbsent ? const Value.absent() : Value(eventText),
+      createdAt: Value(createdAt),
+      createdBy: Value(createdBy),
+      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      isReversal: Value(isReversal),
+      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      syncState: Value(syncState),
+      rejectReason: rejectReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectReason),
+    );
+  }
+
+  factory LocalAlertEvent.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalAlertEvent(
+      id: serializer.fromJson<String>(json['id']),
+      alertId: serializer.fromJson<String>(json['alertId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      ts: serializer.fromJson<DateTime>(json['ts']),
+      eventText: serializer.fromJson<String?>(json['eventText']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      correctsId: serializer.fromJson<String?>(json['correctsId']),
+      isReversal: serializer.fromJson<bool>(json['isReversal']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      syncState: $LocalAlertEventsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      rejectReason: serializer.fromJson<String?>(json['rejectReason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'alertId': serializer.toJson<String>(alertId),
+      'kind': serializer.toJson<String>(kind),
+      'ts': serializer.toJson<DateTime>(ts),
+      'eventText': serializer.toJson<String?>(eventText),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'correctsId': serializer.toJson<String?>(correctsId),
+      'isReversal': serializer.toJson<bool>(isReversal),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'syncState': serializer.toJson<String>(
+        $LocalAlertEventsTable.$convertersyncState.toJson(syncState),
+      ),
+      'rejectReason': serializer.toJson<String?>(rejectReason),
+    };
+  }
+
+  LocalAlertEvent copyWith({
+    String? id,
+    String? alertId,
+    String? kind,
+    DateTime? ts,
+    Value<String?> eventText = const Value.absent(),
+    DateTime? createdAt,
+    String? createdBy,
+    Value<String?> deviceId = const Value.absent(),
+    Value<String?> correctsId = const Value.absent(),
+    bool? isReversal,
+    Value<int?> serverSeq = const Value.absent(),
+    RowSyncState? syncState,
+    Value<String?> rejectReason = const Value.absent(),
+  }) => LocalAlertEvent(
+    id: id ?? this.id,
+    alertId: alertId ?? this.alertId,
+    kind: kind ?? this.kind,
+    ts: ts ?? this.ts,
+    eventText: eventText.present ? eventText.value : this.eventText,
+    createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy ?? this.createdBy,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    correctsId: correctsId.present ? correctsId.value : this.correctsId,
+    isReversal: isReversal ?? this.isReversal,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    syncState: syncState ?? this.syncState,
+    rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
+  );
+  LocalAlertEvent copyWithCompanion(LocalAlertEventsCompanion data) {
+    return LocalAlertEvent(
+      id: data.id.present ? data.id.value : this.id,
+      alertId: data.alertId.present ? data.alertId.value : this.alertId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      ts: data.ts.present ? data.ts.value : this.ts,
+      eventText: data.eventText.present ? data.eventText.value : this.eventText,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
+      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAlertEvent(')
+          ..write('id: $id, ')
+          ..write('alertId: $alertId, ')
+          ..write('kind: $kind, ')
+          ..write('ts: $ts, ')
+          ..write('eventText: $eventText, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    alertId,
+    kind,
+    ts,
+    eventText,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalAlertEvent &&
+          other.id == this.id &&
+          other.alertId == this.alertId &&
+          other.kind == this.kind &&
+          other.ts == this.ts &&
+          other.eventText == this.eventText &&
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.deviceId == this.deviceId &&
+          other.correctsId == this.correctsId &&
+          other.isReversal == this.isReversal &&
+          other.serverSeq == this.serverSeq &&
+          other.syncState == this.syncState &&
+          other.rejectReason == this.rejectReason);
+}
+
+class LocalAlertEventsCompanion extends UpdateCompanion<LocalAlertEvent> {
+  final Value<String> id;
+  final Value<String> alertId;
+  final Value<String> kind;
+  final Value<DateTime> ts;
+  final Value<String?> eventText;
+  final Value<DateTime> createdAt;
+  final Value<String> createdBy;
+  final Value<String?> deviceId;
+  final Value<String?> correctsId;
+  final Value<bool> isReversal;
+  final Value<int?> serverSeq;
+  final Value<RowSyncState> syncState;
+  final Value<String?> rejectReason;
+  final Value<int> rowid;
+  const LocalAlertEventsCompanion({
+    this.id = const Value.absent(),
+    this.alertId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.ts = const Value.absent(),
+    this.eventText = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalAlertEventsCompanion.insert({
+    required String id,
+    required String alertId,
+    required String kind,
+    required DateTime ts,
+    this.eventText = const Value.absent(),
+    required DateTime createdAt,
+    required String createdBy,
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    required RowSyncState syncState,
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       alertId = Value(alertId),
+       kind = Value(kind),
+       ts = Value(ts),
+       createdAt = Value(createdAt),
+       createdBy = Value(createdBy),
+       syncState = Value(syncState);
+  static Insertable<LocalAlertEvent> custom({
+    Expression<String>? id,
+    Expression<String>? alertId,
+    Expression<String>? kind,
+    Expression<DateTime>? ts,
+    Expression<String>? eventText,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? deviceId,
+    Expression<String>? correctsId,
+    Expression<bool>? isReversal,
+    Expression<int>? serverSeq,
+    Expression<String>? syncState,
+    Expression<String>? rejectReason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (alertId != null) 'alert_id': alertId,
+      if (kind != null) 'kind': kind,
+      if (ts != null) 'ts': ts,
+      if (eventText != null) 'text': eventText,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (deviceId != null) 'device_id': deviceId,
+      if (correctsId != null) 'corrects_id': correctsId,
+      if (isReversal != null) 'is_reversal': isReversal,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (syncState != null) 'sync_state': syncState,
+      if (rejectReason != null) 'reject_reason': rejectReason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalAlertEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? alertId,
+    Value<String>? kind,
+    Value<DateTime>? ts,
+    Value<String?>? eventText,
+    Value<DateTime>? createdAt,
+    Value<String>? createdBy,
+    Value<String?>? deviceId,
+    Value<String?>? correctsId,
+    Value<bool>? isReversal,
+    Value<int?>? serverSeq,
+    Value<RowSyncState>? syncState,
+    Value<String?>? rejectReason,
+    Value<int>? rowid,
+  }) {
+    return LocalAlertEventsCompanion(
+      id: id ?? this.id,
+      alertId: alertId ?? this.alertId,
+      kind: kind ?? this.kind,
+      ts: ts ?? this.ts,
+      eventText: eventText ?? this.eventText,
+      createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      deviceId: deviceId ?? this.deviceId,
+      correctsId: correctsId ?? this.correctsId,
+      isReversal: isReversal ?? this.isReversal,
+      serverSeq: serverSeq ?? this.serverSeq,
+      syncState: syncState ?? this.syncState,
+      rejectReason: rejectReason ?? this.rejectReason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (alertId.present) {
+      map['alert_id'] = Variable<String>(alertId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (ts.present) {
+      map['ts'] = Variable<DateTime>(ts.value);
+    }
+    if (eventText.present) {
+      map['text'] = Variable<String>(eventText.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (correctsId.present) {
+      map['corrects_id'] = Variable<String>(correctsId.value);
+    }
+    if (isReversal.present) {
+      map['is_reversal'] = Variable<bool>(isReversal.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $LocalAlertEventsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (rejectReason.present) {
+      map['reject_reason'] = Variable<String>(rejectReason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAlertEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('alertId: $alertId, ')
+          ..write('kind: $kind, ')
+          ..write('ts: $ts, ')
+          ..write('eventText: $eventText, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalAlertPhotosTable extends LocalAlertPhotos
+    with TableInfo<$LocalAlertPhotosTable, LocalAlertPhoto> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalAlertPhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _alertIdMeta = const VerificationMeta('alertId');
+  @override
+  late final GeneratedColumn<String> alertId = GeneratedColumn<String>(
+    'alert_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
+  @override
+  late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
+    'sha256',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _contentTypeMeta = const VerificationMeta('contentType');
+  @override
+  late final GeneratedColumn<String> contentType = GeneratedColumn<String>(
+    'content_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta('sizeBytes');
+  @override
+  late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
+    'size_bytes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _widthMeta = const VerificationMeta('width');
+  @override
+  late final GeneratedColumn<int> width = GeneratedColumn<int>(
+    'width',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _heightMeta = const VerificationMeta('height');
+  @override
+  late final GeneratedColumn<int> height = GeneratedColumn<int>(
+    'height',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _uploadedMeta = const VerificationMeta('uploaded');
+  @override
+  late final GeneratedColumn<bool> uploaded = GeneratedColumn<bool>(
+    'uploaded',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("uploaded" IN (0, 1))'),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  @override
+  late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
+    'corrects_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  @override
+  late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
+    'is_reversal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RowSyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RowSyncState>($LocalAlertPhotosTable.$convertersyncState);
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  @override
+  late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
+    'reject_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    alertId,
+    sha256,
+    contentType,
+    sizeBytes,
+    width,
+    height,
+    uploaded,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_alert_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalAlertPhoto> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('alert_id')) {
+      context.handle(_alertIdMeta, alertId.isAcceptableOrUnknown(data['alert_id']!, _alertIdMeta));
+    } else if (isInserting) {
+      context.missing(_alertIdMeta);
+    }
+    if (data.containsKey('sha256')) {
+      context.handle(_sha256Meta, sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta));
+    } else if (isInserting) {
+      context.missing(_sha256Meta);
+    }
+    if (data.containsKey('content_type')) {
+      context.handle(
+        _contentTypeMeta,
+        contentType.isAcceptableOrUnknown(data['content_type']!, _contentTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_contentTypeMeta);
+    }
+    if (data.containsKey('size_bytes')) {
+      context.handle(
+        _sizeBytesMeta,
+        sizeBytes.isAcceptableOrUnknown(data['size_bytes']!, _sizeBytesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sizeBytesMeta);
+    }
+    if (data.containsKey('width')) {
+      context.handle(_widthMeta, width.isAcceptableOrUnknown(data['width']!, _widthMeta));
+    } else if (isInserting) {
+      context.missing(_widthMeta);
+    }
+    if (data.containsKey('height')) {
+      context.handle(_heightMeta, height.isAcceptableOrUnknown(data['height']!, _heightMeta));
+    } else if (isInserting) {
+      context.missing(_heightMeta);
+    }
+    if (data.containsKey('uploaded')) {
+      context.handle(
+        _uploadedMeta,
+        uploaded.isAcceptableOrUnknown(data['uploaded']!, _uploadedMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('corrects_id')) {
+      context.handle(
+        _correctsIdMeta,
+        correctsId.isAcceptableOrUnknown(data['corrects_id']!, _correctsIdMeta),
+      );
+    }
+    if (data.containsKey('is_reversal')) {
+      context.handle(
+        _isReversalMeta,
+        isReversal.isAcceptableOrUnknown(data['is_reversal']!, _isReversalMeta),
+      );
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('reject_reason')) {
+      context.handle(
+        _rejectReasonMeta,
+        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalAlertPhoto map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalAlertPhoto(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      alertId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alert_id'],
+      )!,
+      sha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sha256'],
+      )!,
+      contentType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_type'],
+      )!,
+      sizeBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}size_bytes'],
+      )!,
+      width: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}width'])!,
+      height: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}height'],
+      )!,
+      uploaded: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}uploaded'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      correctsId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}corrects_id'],
+      ),
+      isReversal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_reversal'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      syncState: $LocalAlertPhotosTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      rejectReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reject_reason'],
+      ),
+    );
+  }
+
+  @override
+  $LocalAlertPhotosTable createAlias(String alias) {
+    return $LocalAlertPhotosTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<RowSyncState, String, String> $convertersyncState =
+      const EnumNameConverter<RowSyncState>(RowSyncState.values);
+}
+
+class LocalAlertPhoto extends DataClass implements Insertable<LocalAlertPhoto> {
+  final String id;
+  final String alertId;
+  final String sha256;
+  final String contentType;
+  final int sizeBytes;
+  final int width;
+  final int height;
+  final bool uploaded;
+  final DateTime createdAt;
+  final String createdBy;
+  final String? deviceId;
+  final String? correctsId;
+  final bool isReversal;
+  final int? serverSeq;
+  final RowSyncState syncState;
+  final String? rejectReason;
+  const LocalAlertPhoto({
+    required this.id,
+    required this.alertId,
+    required this.sha256,
+    required this.contentType,
+    required this.sizeBytes,
+    required this.width,
+    required this.height,
+    required this.uploaded,
+    required this.createdAt,
+    required this.createdBy,
+    this.deviceId,
+    this.correctsId,
+    required this.isReversal,
+    this.serverSeq,
+    required this.syncState,
+    this.rejectReason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['alert_id'] = Variable<String>(alertId);
+    map['sha256'] = Variable<String>(sha256);
+    map['content_type'] = Variable<String>(contentType);
+    map['size_bytes'] = Variable<int>(sizeBytes);
+    map['width'] = Variable<int>(width);
+    map['height'] = Variable<int>(height);
+    map['uploaded'] = Variable<bool>(uploaded);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    if (!nullToAbsent || correctsId != null) {
+      map['corrects_id'] = Variable<String>(correctsId);
+    }
+    map['is_reversal'] = Variable<bool>(isReversal);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $LocalAlertPhotosTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    if (!nullToAbsent || rejectReason != null) {
+      map['reject_reason'] = Variable<String>(rejectReason);
+    }
+    return map;
+  }
+
+  LocalAlertPhotosCompanion toCompanion(bool nullToAbsent) {
+    return LocalAlertPhotosCompanion(
+      id: Value(id),
+      alertId: Value(alertId),
+      sha256: Value(sha256),
+      contentType: Value(contentType),
+      sizeBytes: Value(sizeBytes),
+      width: Value(width),
+      height: Value(height),
+      uploaded: Value(uploaded),
+      createdAt: Value(createdAt),
+      createdBy: Value(createdBy),
+      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      isReversal: Value(isReversal),
+      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      syncState: Value(syncState),
+      rejectReason: rejectReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectReason),
+    );
+  }
+
+  factory LocalAlertPhoto.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalAlertPhoto(
+      id: serializer.fromJson<String>(json['id']),
+      alertId: serializer.fromJson<String>(json['alertId']),
+      sha256: serializer.fromJson<String>(json['sha256']),
+      contentType: serializer.fromJson<String>(json['contentType']),
+      sizeBytes: serializer.fromJson<int>(json['sizeBytes']),
+      width: serializer.fromJson<int>(json['width']),
+      height: serializer.fromJson<int>(json['height']),
+      uploaded: serializer.fromJson<bool>(json['uploaded']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      correctsId: serializer.fromJson<String?>(json['correctsId']),
+      isReversal: serializer.fromJson<bool>(json['isReversal']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      syncState: $LocalAlertPhotosTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      rejectReason: serializer.fromJson<String?>(json['rejectReason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'alertId': serializer.toJson<String>(alertId),
+      'sha256': serializer.toJson<String>(sha256),
+      'contentType': serializer.toJson<String>(contentType),
+      'sizeBytes': serializer.toJson<int>(sizeBytes),
+      'width': serializer.toJson<int>(width),
+      'height': serializer.toJson<int>(height),
+      'uploaded': serializer.toJson<bool>(uploaded),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'correctsId': serializer.toJson<String?>(correctsId),
+      'isReversal': serializer.toJson<bool>(isReversal),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'syncState': serializer.toJson<String>(
+        $LocalAlertPhotosTable.$convertersyncState.toJson(syncState),
+      ),
+      'rejectReason': serializer.toJson<String?>(rejectReason),
+    };
+  }
+
+  LocalAlertPhoto copyWith({
+    String? id,
+    String? alertId,
+    String? sha256,
+    String? contentType,
+    int? sizeBytes,
+    int? width,
+    int? height,
+    bool? uploaded,
+    DateTime? createdAt,
+    String? createdBy,
+    Value<String?> deviceId = const Value.absent(),
+    Value<String?> correctsId = const Value.absent(),
+    bool? isReversal,
+    Value<int?> serverSeq = const Value.absent(),
+    RowSyncState? syncState,
+    Value<String?> rejectReason = const Value.absent(),
+  }) => LocalAlertPhoto(
+    id: id ?? this.id,
+    alertId: alertId ?? this.alertId,
+    sha256: sha256 ?? this.sha256,
+    contentType: contentType ?? this.contentType,
+    sizeBytes: sizeBytes ?? this.sizeBytes,
+    width: width ?? this.width,
+    height: height ?? this.height,
+    uploaded: uploaded ?? this.uploaded,
+    createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy ?? this.createdBy,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    correctsId: correctsId.present ? correctsId.value : this.correctsId,
+    isReversal: isReversal ?? this.isReversal,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    syncState: syncState ?? this.syncState,
+    rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
+  );
+  LocalAlertPhoto copyWithCompanion(LocalAlertPhotosCompanion data) {
+    return LocalAlertPhoto(
+      id: data.id.present ? data.id.value : this.id,
+      alertId: data.alertId.present ? data.alertId.value : this.alertId,
+      sha256: data.sha256.present ? data.sha256.value : this.sha256,
+      contentType: data.contentType.present ? data.contentType.value : this.contentType,
+      sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
+      width: data.width.present ? data.width.value : this.width,
+      height: data.height.present ? data.height.value : this.height,
+      uploaded: data.uploaded.present ? data.uploaded.value : this.uploaded,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
+      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAlertPhoto(')
+          ..write('id: $id, ')
+          ..write('alertId: $alertId, ')
+          ..write('sha256: $sha256, ')
+          ..write('contentType: $contentType, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
+          ..write('uploaded: $uploaded, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    alertId,
+    sha256,
+    contentType,
+    sizeBytes,
+    width,
+    height,
+    uploaded,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalAlertPhoto &&
+          other.id == this.id &&
+          other.alertId == this.alertId &&
+          other.sha256 == this.sha256 &&
+          other.contentType == this.contentType &&
+          other.sizeBytes == this.sizeBytes &&
+          other.width == this.width &&
+          other.height == this.height &&
+          other.uploaded == this.uploaded &&
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.deviceId == this.deviceId &&
+          other.correctsId == this.correctsId &&
+          other.isReversal == this.isReversal &&
+          other.serverSeq == this.serverSeq &&
+          other.syncState == this.syncState &&
+          other.rejectReason == this.rejectReason);
+}
+
+class LocalAlertPhotosCompanion extends UpdateCompanion<LocalAlertPhoto> {
+  final Value<String> id;
+  final Value<String> alertId;
+  final Value<String> sha256;
+  final Value<String> contentType;
+  final Value<int> sizeBytes;
+  final Value<int> width;
+  final Value<int> height;
+  final Value<bool> uploaded;
+  final Value<DateTime> createdAt;
+  final Value<String> createdBy;
+  final Value<String?> deviceId;
+  final Value<String?> correctsId;
+  final Value<bool> isReversal;
+  final Value<int?> serverSeq;
+  final Value<RowSyncState> syncState;
+  final Value<String?> rejectReason;
+  final Value<int> rowid;
+  const LocalAlertPhotosCompanion({
+    this.id = const Value.absent(),
+    this.alertId = const Value.absent(),
+    this.sha256 = const Value.absent(),
+    this.contentType = const Value.absent(),
+    this.sizeBytes = const Value.absent(),
+    this.width = const Value.absent(),
+    this.height = const Value.absent(),
+    this.uploaded = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalAlertPhotosCompanion.insert({
+    required String id,
+    required String alertId,
+    required String sha256,
+    required String contentType,
+    required int sizeBytes,
+    required int width,
+    required int height,
+    this.uploaded = const Value.absent(),
+    required DateTime createdAt,
+    required String createdBy,
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    required RowSyncState syncState,
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       alertId = Value(alertId),
+       sha256 = Value(sha256),
+       contentType = Value(contentType),
+       sizeBytes = Value(sizeBytes),
+       width = Value(width),
+       height = Value(height),
+       createdAt = Value(createdAt),
+       createdBy = Value(createdBy),
+       syncState = Value(syncState);
+  static Insertable<LocalAlertPhoto> custom({
+    Expression<String>? id,
+    Expression<String>? alertId,
+    Expression<String>? sha256,
+    Expression<String>? contentType,
+    Expression<int>? sizeBytes,
+    Expression<int>? width,
+    Expression<int>? height,
+    Expression<bool>? uploaded,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? deviceId,
+    Expression<String>? correctsId,
+    Expression<bool>? isReversal,
+    Expression<int>? serverSeq,
+    Expression<String>? syncState,
+    Expression<String>? rejectReason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (alertId != null) 'alert_id': alertId,
+      if (sha256 != null) 'sha256': sha256,
+      if (contentType != null) 'content_type': contentType,
+      if (sizeBytes != null) 'size_bytes': sizeBytes,
+      if (width != null) 'width': width,
+      if (height != null) 'height': height,
+      if (uploaded != null) 'uploaded': uploaded,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (deviceId != null) 'device_id': deviceId,
+      if (correctsId != null) 'corrects_id': correctsId,
+      if (isReversal != null) 'is_reversal': isReversal,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (syncState != null) 'sync_state': syncState,
+      if (rejectReason != null) 'reject_reason': rejectReason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalAlertPhotosCompanion copyWith({
+    Value<String>? id,
+    Value<String>? alertId,
+    Value<String>? sha256,
+    Value<String>? contentType,
+    Value<int>? sizeBytes,
+    Value<int>? width,
+    Value<int>? height,
+    Value<bool>? uploaded,
+    Value<DateTime>? createdAt,
+    Value<String>? createdBy,
+    Value<String?>? deviceId,
+    Value<String?>? correctsId,
+    Value<bool>? isReversal,
+    Value<int?>? serverSeq,
+    Value<RowSyncState>? syncState,
+    Value<String?>? rejectReason,
+    Value<int>? rowid,
+  }) {
+    return LocalAlertPhotosCompanion(
+      id: id ?? this.id,
+      alertId: alertId ?? this.alertId,
+      sha256: sha256 ?? this.sha256,
+      contentType: contentType ?? this.contentType,
+      sizeBytes: sizeBytes ?? this.sizeBytes,
+      width: width ?? this.width,
+      height: height ?? this.height,
+      uploaded: uploaded ?? this.uploaded,
+      createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      deviceId: deviceId ?? this.deviceId,
+      correctsId: correctsId ?? this.correctsId,
+      isReversal: isReversal ?? this.isReversal,
+      serverSeq: serverSeq ?? this.serverSeq,
+      syncState: syncState ?? this.syncState,
+      rejectReason: rejectReason ?? this.rejectReason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (alertId.present) {
+      map['alert_id'] = Variable<String>(alertId.value);
+    }
+    if (sha256.present) {
+      map['sha256'] = Variable<String>(sha256.value);
+    }
+    if (contentType.present) {
+      map['content_type'] = Variable<String>(contentType.value);
+    }
+    if (sizeBytes.present) {
+      map['size_bytes'] = Variable<int>(sizeBytes.value);
+    }
+    if (width.present) {
+      map['width'] = Variable<int>(width.value);
+    }
+    if (height.present) {
+      map['height'] = Variable<int>(height.value);
+    }
+    if (uploaded.present) {
+      map['uploaded'] = Variable<bool>(uploaded.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (correctsId.present) {
+      map['corrects_id'] = Variable<String>(correctsId.value);
+    }
+    if (isReversal.present) {
+      map['is_reversal'] = Variable<bool>(isReversal.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $LocalAlertPhotosTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (rejectReason.present) {
+      map['reject_reason'] = Variable<String>(rejectReason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalAlertPhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('alertId: $alertId, ')
+          ..write('sha256: $sha256, ')
+          ..write('contentType: $contentType, ')
+          ..write('sizeBytes: $sizeBytes, ')
+          ..write('width: $width, ')
+          ..write('height: $height, ')
+          ..write('uploaded: $uploaded, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -13769,6 +16732,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalTasksTable localTasks = $LocalTasksTable(this);
   late final $LocalTaskEventsTable localTaskEvents = $LocalTaskEventsTable(this);
   late final $LocalTrackPointsTable localTrackPoints = $LocalTrackPointsTable(this);
+  late final $LocalAlertSubtypesTable localAlertSubtypes = $LocalAlertSubtypesTable(this);
+  late final $LocalAlertsTable localAlerts = $LocalAlertsTable(this);
+  late final $LocalAlertEventsTable localAlertEvents = $LocalAlertEventsTable(this);
+  late final $LocalAlertPhotosTable localAlertPhotos = $LocalAlertPhotosTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncKeyValuesTable syncKeyValues = $SyncKeyValuesTable(this);
   @override
@@ -13797,6 +16764,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localTasks,
     localTaskEvents,
     localTrackPoints,
+    localAlertSubtypes,
+    localAlerts,
+    localAlertEvents,
+    localAlertPhotos,
     outbox,
     syncKeyValues,
   ];
@@ -19620,6 +22591,1261 @@ typedef $$LocalTrackPointsTableProcessedTableManager =
       LocalTrackPoint,
       PrefetchHooks Function()
     >;
+typedef $$LocalAlertSubtypesTableCreateCompanionBuilder = LocalAlertSubtypesCompanion Function({
+  required String id,
+  required String category,
+  required String nameL10n,
+  required int sortOrder,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalAlertSubtypesTableUpdateCompanionBuilder = LocalAlertSubtypesCompanion Function({
+  Value<String> id,
+  Value<String> category,
+  Value<String> nameL10n,
+  Value<int> sortOrder,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalAlertSubtypesTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalAlertSubtypesTable> {
+  $$LocalAlertSubtypesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get nameL10n =>
+      $composableBuilder(column: $table.nameL10n, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalAlertSubtypesTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalAlertSubtypesTable> {
+  $$LocalAlertSubtypesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get nameL10n =>
+      $composableBuilder(column: $table.nameL10n, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalAlertSubtypesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalAlertSubtypesTable> {
+  $$LocalAlertSubtypesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get nameL10n =>
+      $composableBuilder(column: $table.nameL10n, builder: (column) => column);
+
+  GeneratedColumn<int> get sortOrder =>
+      $composableBuilder(column: $table.sortOrder, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalAlertSubtypesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalAlertSubtypesTable,
+          LocalAlertSubtype,
+          $$LocalAlertSubtypesTableFilterComposer,
+          $$LocalAlertSubtypesTableOrderingComposer,
+          $$LocalAlertSubtypesTableAnnotationComposer,
+          $$LocalAlertSubtypesTableCreateCompanionBuilder,
+          $$LocalAlertSubtypesTableUpdateCompanionBuilder,
+          (
+            LocalAlertSubtype,
+            BaseReferences<_$AppDatabase, $LocalAlertSubtypesTable, LocalAlertSubtype>,
+          ),
+          LocalAlertSubtype,
+          PrefetchHooks Function()
+        > {
+  $$LocalAlertSubtypesTableTableManager(_$AppDatabase db, $LocalAlertSubtypesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalAlertSubtypesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalAlertSubtypesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalAlertSubtypesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> nameL10n = const Value.absent(),
+                Value<int> sortOrder = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalAlertSubtypesCompanion(
+                id: id,
+                category: category,
+                nameL10n: nameL10n,
+                sortOrder: sortOrder,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String category,
+                required String nameL10n,
+                required int sortOrder,
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalAlertSubtypesCompanion.insert(
+                id: id,
+                category: category,
+                nameL10n: nameL10n,
+                sortOrder: sortOrder,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalAlertSubtypesTable, LocalAlertSubtype>(table),
+                  BaseReferences<_$AppDatabase, $LocalAlertSubtypesTable, LocalAlertSubtype>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalAlertSubtypesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalAlertSubtypesTable,
+      LocalAlertSubtype,
+      $$LocalAlertSubtypesTableFilterComposer,
+      $$LocalAlertSubtypesTableOrderingComposer,
+      $$LocalAlertSubtypesTableAnnotationComposer,
+      $$LocalAlertSubtypesTableCreateCompanionBuilder,
+      $$LocalAlertSubtypesTableUpdateCompanionBuilder,
+      (
+        LocalAlertSubtype,
+        BaseReferences<_$AppDatabase, $LocalAlertSubtypesTable, LocalAlertSubtype>,
+      ),
+      LocalAlertSubtype,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalAlertsTableCreateCompanionBuilder = LocalAlertsCompanion Function({
+  required String id,
+  required DateTime ts,
+  Value<double?> lat,
+  Value<double?> lon,
+  Value<String?> plotId,
+  required String category,
+  Value<String?> subtypeId,
+  Value<String?> subtypeText,
+  Value<int?> severity,
+  Value<double?> incidencePct,
+  Value<String?> description,
+  required DateTime createdAt,
+  required String createdBy,
+  Value<String?> deviceId,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  required RowSyncState syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+typedef $$LocalAlertsTableUpdateCompanionBuilder = LocalAlertsCompanion Function({
+  Value<String> id,
+  Value<DateTime> ts,
+  Value<double?> lat,
+  Value<double?> lon,
+  Value<String?> plotId,
+  Value<String> category,
+  Value<String?> subtypeId,
+  Value<String?> subtypeText,
+  Value<int?> severity,
+  Value<double?> incidencePct,
+  Value<String?> description,
+  Value<DateTime> createdAt,
+  Value<String> createdBy,
+  Value<String?> deviceId,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  Value<RowSyncState> syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+
+class $$LocalAlertsTableFilterComposer extends Composer<_$AppDatabase, $LocalAlertsTable> {
+  $$LocalAlertsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get lon =>
+      $composableBuilder(column: $table.lon, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get subtypeId =>
+      $composableBuilder(column: $table.subtypeId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get subtypeText =>
+      $composableBuilder(column: $table.subtypeText, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get severity =>
+      $composableBuilder(column: $table.severity, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get incidencePct =>
+      $composableBuilder(column: $table.incidencePct, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalAlertsTableOrderingComposer extends Composer<_$AppDatabase, $LocalAlertsTable> {
+  $$LocalAlertsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get lon =>
+      $composableBuilder(column: $table.lon, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get subtypeId =>
+      $composableBuilder(column: $table.subtypeId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get subtypeText =>
+      $composableBuilder(column: $table.subtypeText, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get severity =>
+      $composableBuilder(column: $table.severity, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get incidencePct =>
+      $composableBuilder(column: $table.incidencePct, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalAlertsTableAnnotationComposer extends Composer<_$AppDatabase, $LocalAlertsTable> {
+  $$LocalAlertsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => column);
+
+  GeneratedColumn<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => column);
+
+  GeneratedColumn<double> get lon =>
+      $composableBuilder(column: $table.lon, builder: (column) => column);
+
+  GeneratedColumn<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get subtypeId =>
+      $composableBuilder(column: $table.subtypeId, builder: (column) => column);
+
+  GeneratedColumn<String> get subtypeText =>
+      $composableBuilder(column: $table.subtypeText, builder: (column) => column);
+
+  GeneratedColumn<int> get severity =>
+      $composableBuilder(column: $table.severity, builder: (column) => column);
+
+  GeneratedColumn<double> get incidencePct =>
+      $composableBuilder(column: $table.incidencePct, builder: (column) => column);
+
+  GeneratedColumn<String> get description =>
+      $composableBuilder(column: $table.description, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+}
+
+class $$LocalAlertsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalAlertsTable,
+          LocalAlert,
+          $$LocalAlertsTableFilterComposer,
+          $$LocalAlertsTableOrderingComposer,
+          $$LocalAlertsTableAnnotationComposer,
+          $$LocalAlertsTableCreateCompanionBuilder,
+          $$LocalAlertsTableUpdateCompanionBuilder,
+          (LocalAlert, BaseReferences<_$AppDatabase, $LocalAlertsTable, LocalAlert>),
+          LocalAlert,
+          PrefetchHooks Function()
+        > {
+  $$LocalAlertsTableTableManager(_$AppDatabase db, $LocalAlertsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LocalAlertsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LocalAlertsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalAlertsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> ts = const Value.absent(),
+                Value<double?> lat = const Value.absent(),
+                Value<double?> lon = const Value.absent(),
+                Value<String?> plotId = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String?> subtypeId = const Value.absent(),
+                Value<String?> subtypeText = const Value.absent(),
+                Value<int?> severity = const Value.absent(),
+                Value<double?> incidencePct = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<RowSyncState> syncState = const Value.absent(),
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalAlertsCompanion(
+                id: id,
+                ts: ts,
+                lat: lat,
+                lon: lon,
+                plotId: plotId,
+                category: category,
+                subtypeId: subtypeId,
+                subtypeText: subtypeText,
+                severity: severity,
+                incidencePct: incidencePct,
+                description: description,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime ts,
+                Value<double?> lat = const Value.absent(),
+                Value<double?> lon = const Value.absent(),
+                Value<String?> plotId = const Value.absent(),
+                required String category,
+                Value<String?> subtypeId = const Value.absent(),
+                Value<String?> subtypeText = const Value.absent(),
+                Value<int?> severity = const Value.absent(),
+                Value<double?> incidencePct = const Value.absent(),
+                Value<String?> description = const Value.absent(),
+                required DateTime createdAt,
+                required String createdBy,
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                required RowSyncState syncState,
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalAlertsCompanion.insert(
+                id: id,
+                ts: ts,
+                lat: lat,
+                lon: lon,
+                plotId: plotId,
+                category: category,
+                subtypeId: subtypeId,
+                subtypeText: subtypeText,
+                severity: severity,
+                incidencePct: incidencePct,
+                description: description,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalAlertsTable, LocalAlert>(table),
+                  BaseReferences<_$AppDatabase, $LocalAlertsTable, LocalAlert>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalAlertsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalAlertsTable,
+      LocalAlert,
+      $$LocalAlertsTableFilterComposer,
+      $$LocalAlertsTableOrderingComposer,
+      $$LocalAlertsTableAnnotationComposer,
+      $$LocalAlertsTableCreateCompanionBuilder,
+      $$LocalAlertsTableUpdateCompanionBuilder,
+      (LocalAlert, BaseReferences<_$AppDatabase, $LocalAlertsTable, LocalAlert>),
+      LocalAlert,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalAlertEventsTableCreateCompanionBuilder = LocalAlertEventsCompanion Function({
+  required String id,
+  required String alertId,
+  required String kind,
+  required DateTime ts,
+  Value<String?> eventText,
+  required DateTime createdAt,
+  required String createdBy,
+  Value<String?> deviceId,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  required RowSyncState syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+typedef $$LocalAlertEventsTableUpdateCompanionBuilder = LocalAlertEventsCompanion Function({
+  Value<String> id,
+  Value<String> alertId,
+  Value<String> kind,
+  Value<DateTime> ts,
+  Value<String?> eventText,
+  Value<DateTime> createdAt,
+  Value<String> createdBy,
+  Value<String?> deviceId,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  Value<RowSyncState> syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+
+class $$LocalAlertEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalAlertEventsTable> {
+  $$LocalAlertEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get alertId =>
+      $composableBuilder(column: $table.alertId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get eventText =>
+      $composableBuilder(column: $table.eventText, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalAlertEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalAlertEventsTable> {
+  $$LocalAlertEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get alertId =>
+      $composableBuilder(column: $table.alertId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get eventText =>
+      $composableBuilder(column: $table.eventText, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalAlertEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalAlertEventsTable> {
+  $$LocalAlertEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get alertId =>
+      $composableBuilder(column: $table.alertId, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => column);
+
+  GeneratedColumn<String> get eventText =>
+      $composableBuilder(column: $table.eventText, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+}
+
+class $$LocalAlertEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalAlertEventsTable,
+          LocalAlertEvent,
+          $$LocalAlertEventsTableFilterComposer,
+          $$LocalAlertEventsTableOrderingComposer,
+          $$LocalAlertEventsTableAnnotationComposer,
+          $$LocalAlertEventsTableCreateCompanionBuilder,
+          $$LocalAlertEventsTableUpdateCompanionBuilder,
+          (LocalAlertEvent, BaseReferences<_$AppDatabase, $LocalAlertEventsTable, LocalAlertEvent>),
+          LocalAlertEvent,
+          PrefetchHooks Function()
+        > {
+  $$LocalAlertEventsTableTableManager(_$AppDatabase db, $LocalAlertEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalAlertEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalAlertEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalAlertEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> alertId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<DateTime> ts = const Value.absent(),
+                Value<String?> eventText = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<RowSyncState> syncState = const Value.absent(),
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalAlertEventsCompanion(
+                id: id,
+                alertId: alertId,
+                kind: kind,
+                ts: ts,
+                eventText: eventText,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String alertId,
+                required String kind,
+                required DateTime ts,
+                Value<String?> eventText = const Value.absent(),
+                required DateTime createdAt,
+                required String createdBy,
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                required RowSyncState syncState,
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalAlertEventsCompanion.insert(
+                id: id,
+                alertId: alertId,
+                kind: kind,
+                ts: ts,
+                eventText: eventText,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalAlertEventsTable, LocalAlertEvent>(table),
+                  BaseReferences<_$AppDatabase, $LocalAlertEventsTable, LocalAlertEvent>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalAlertEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalAlertEventsTable,
+      LocalAlertEvent,
+      $$LocalAlertEventsTableFilterComposer,
+      $$LocalAlertEventsTableOrderingComposer,
+      $$LocalAlertEventsTableAnnotationComposer,
+      $$LocalAlertEventsTableCreateCompanionBuilder,
+      $$LocalAlertEventsTableUpdateCompanionBuilder,
+      (LocalAlertEvent, BaseReferences<_$AppDatabase, $LocalAlertEventsTable, LocalAlertEvent>),
+      LocalAlertEvent,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalAlertPhotosTableCreateCompanionBuilder = LocalAlertPhotosCompanion Function({
+  required String id,
+  required String alertId,
+  required String sha256,
+  required String contentType,
+  required int sizeBytes,
+  required int width,
+  required int height,
+  Value<bool> uploaded,
+  required DateTime createdAt,
+  required String createdBy,
+  Value<String?> deviceId,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  required RowSyncState syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+typedef $$LocalAlertPhotosTableUpdateCompanionBuilder = LocalAlertPhotosCompanion Function({
+  Value<String> id,
+  Value<String> alertId,
+  Value<String> sha256,
+  Value<String> contentType,
+  Value<int> sizeBytes,
+  Value<int> width,
+  Value<int> height,
+  Value<bool> uploaded,
+  Value<DateTime> createdAt,
+  Value<String> createdBy,
+  Value<String?> deviceId,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  Value<RowSyncState> syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+
+class $$LocalAlertPhotosTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalAlertPhotosTable> {
+  $$LocalAlertPhotosTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get alertId =>
+      $composableBuilder(column: $table.alertId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sha256 =>
+      $composableBuilder(column: $table.sha256, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contentType =>
+      $composableBuilder(column: $table.contentType, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get uploaded =>
+      $composableBuilder(column: $table.uploaded, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalAlertPhotosTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalAlertPhotosTable> {
+  $$LocalAlertPhotosTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get alertId =>
+      $composableBuilder(column: $table.alertId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sha256 =>
+      $composableBuilder(column: $table.sha256, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contentType =>
+      $composableBuilder(column: $table.contentType, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get uploaded =>
+      $composableBuilder(column: $table.uploaded, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalAlertPhotosTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalAlertPhotosTable> {
+  $$LocalAlertPhotosTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get alertId =>
+      $composableBuilder(column: $table.alertId, builder: (column) => column);
+
+  GeneratedColumn<String> get sha256 =>
+      $composableBuilder(column: $table.sha256, builder: (column) => column);
+
+  GeneratedColumn<String> get contentType =>
+      $composableBuilder(column: $table.contentType, builder: (column) => column);
+
+  GeneratedColumn<int> get sizeBytes =>
+      $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
+
+  GeneratedColumn<int> get width =>
+      $composableBuilder(column: $table.width, builder: (column) => column);
+
+  GeneratedColumn<int> get height =>
+      $composableBuilder(column: $table.height, builder: (column) => column);
+
+  GeneratedColumn<bool> get uploaded =>
+      $composableBuilder(column: $table.uploaded, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+}
+
+class $$LocalAlertPhotosTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalAlertPhotosTable,
+          LocalAlertPhoto,
+          $$LocalAlertPhotosTableFilterComposer,
+          $$LocalAlertPhotosTableOrderingComposer,
+          $$LocalAlertPhotosTableAnnotationComposer,
+          $$LocalAlertPhotosTableCreateCompanionBuilder,
+          $$LocalAlertPhotosTableUpdateCompanionBuilder,
+          (LocalAlertPhoto, BaseReferences<_$AppDatabase, $LocalAlertPhotosTable, LocalAlertPhoto>),
+          LocalAlertPhoto,
+          PrefetchHooks Function()
+        > {
+  $$LocalAlertPhotosTableTableManager(_$AppDatabase db, $LocalAlertPhotosTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalAlertPhotosTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalAlertPhotosTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalAlertPhotosTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> alertId = const Value.absent(),
+                Value<String> sha256 = const Value.absent(),
+                Value<String> contentType = const Value.absent(),
+                Value<int> sizeBytes = const Value.absent(),
+                Value<int> width = const Value.absent(),
+                Value<int> height = const Value.absent(),
+                Value<bool> uploaded = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<RowSyncState> syncState = const Value.absent(),
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalAlertPhotosCompanion(
+                id: id,
+                alertId: alertId,
+                sha256: sha256,
+                contentType: contentType,
+                sizeBytes: sizeBytes,
+                width: width,
+                height: height,
+                uploaded: uploaded,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String alertId,
+                required String sha256,
+                required String contentType,
+                required int sizeBytes,
+                required int width,
+                required int height,
+                Value<bool> uploaded = const Value.absent(),
+                required DateTime createdAt,
+                required String createdBy,
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                required RowSyncState syncState,
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalAlertPhotosCompanion.insert(
+                id: id,
+                alertId: alertId,
+                sha256: sha256,
+                contentType: contentType,
+                sizeBytes: sizeBytes,
+                width: width,
+                height: height,
+                uploaded: uploaded,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalAlertPhotosTable, LocalAlertPhoto>(table),
+                  BaseReferences<_$AppDatabase, $LocalAlertPhotosTable, LocalAlertPhoto>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalAlertPhotosTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalAlertPhotosTable,
+      LocalAlertPhoto,
+      $$LocalAlertPhotosTableFilterComposer,
+      $$LocalAlertPhotosTableOrderingComposer,
+      $$LocalAlertPhotosTableAnnotationComposer,
+      $$LocalAlertPhotosTableCreateCompanionBuilder,
+      $$LocalAlertPhotosTableUpdateCompanionBuilder,
+      (LocalAlertPhoto, BaseReferences<_$AppDatabase, $LocalAlertPhotosTable, LocalAlertPhoto>),
+      LocalAlertPhoto,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String targetTable,
@@ -19997,6 +24223,14 @@ class $AppDatabaseManager {
       $$LocalTaskEventsTableTableManager(_db, _db.localTaskEvents);
   $$LocalTrackPointsTableTableManager get localTrackPoints =>
       $$LocalTrackPointsTableTableManager(_db, _db.localTrackPoints);
+  $$LocalAlertSubtypesTableTableManager get localAlertSubtypes =>
+      $$LocalAlertSubtypesTableTableManager(_db, _db.localAlertSubtypes);
+  $$LocalAlertsTableTableManager get localAlerts =>
+      $$LocalAlertsTableTableManager(_db, _db.localAlerts);
+  $$LocalAlertEventsTableTableManager get localAlertEvents =>
+      $$LocalAlertEventsTableTableManager(_db, _db.localAlertEvents);
+  $$LocalAlertPhotosTableTableManager get localAlertPhotos =>
+      $$LocalAlertPhotosTableTableManager(_db, _db.localAlertPhotos);
   $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncKeyValuesTableTableManager get syncKeyValues =>
       $$SyncKeyValuesTableTableManager(_db, _db.syncKeyValues);
