@@ -1491,4 +1491,200 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminCanLeadCrewHint => 'May also enter work for other people.';
+
+  @override
+  String get tasksTitle => 'Tasks';
+
+  @override
+  String get tasksEmpty => 'No tasks.';
+
+  @override
+  String get tasksAllDone => 'All tasks done.';
+
+  @override
+  String tasksShowFinished(int count) {
+    return 'Show finished ($count)';
+  }
+
+  @override
+  String get taskAdd => 'New task';
+
+  @override
+  String get taskEdit => 'Edit task';
+
+  @override
+  String get taskSaved => 'Task saved';
+
+  @override
+  String get taskTitleLabel => 'Title (optional)';
+
+  @override
+  String get taskTitleHint => 'Empty: name of the work type';
+
+  @override
+  String get taskFromPlanHint => 'Task of a spray plan: work type, plots and date follow the plan.';
+
+  @override
+  String taskDue(String date) {
+    return 'due $date';
+  }
+
+  @override
+  String get taskDueLabel => 'Due';
+
+  @override
+  String get taskDueNone => 'No due date';
+
+  @override
+  String get taskPriority => 'Priority';
+
+  @override
+  String get taskPriorityLow => 'low';
+
+  @override
+  String get taskPriorityNormal => 'normal';
+
+  @override
+  String get taskPriorityHigh => 'urgent';
+
+  @override
+  String get taskStatus => 'Status';
+
+  @override
+  String get taskStatusOpen => 'open';
+
+  @override
+  String get taskStatusInProgress => 'in progress';
+
+  @override
+  String get taskStatusDone => 'done';
+
+  @override
+  String get taskStatusCancelled => 'cancelled';
+
+  @override
+  String get taskAssigned => 'Assigned';
+
+  @override
+  String get taskAssignedNobody => 'nobody in particular';
+
+  @override
+  String get taskAssignedHint =>
+      'Seasonal workers only see tasks assigned to them. Farm management and staff see all.';
+
+  @override
+  String taskPlotsDone(int done, int total) {
+    return '$done of $total plots';
+  }
+
+  @override
+  String get taskTickHint =>
+      'A plot is done once its whole area is recorded. You can also tick it by hand.';
+
+  @override
+  String get taskPlotOpen => 'open';
+
+  @override
+  String get taskPlotStarted => 'started (part of the area)';
+
+  @override
+  String get taskPlotDoneByWork => 'done (work recorded)';
+
+  @override
+  String get taskPlotDoneByApplication => 'done (application recorded)';
+
+  @override
+  String taskPlotDoneByHand(String name) {
+    return 'ticked by hand: $name';
+  }
+
+  @override
+  String get taskRecordApplication => 'Record application';
+
+  @override
+  String get taskComment => 'Comment';
+
+  @override
+  String get taskCommentLabel => 'Text';
+
+  @override
+  String get taskComments => 'Comments';
+
+  @override
+  String get taskMarkDone => 'Mark as done';
+
+  @override
+  String get taskCancel => 'Cancel task';
+
+  @override
+  String get taskReopen => 'Reopen';
+
+  @override
+  String get taskDelete => 'Delete task';
+
+  @override
+  String get taskDeleteConfirm => 'Delete the task? Work already recorded is kept.';
+
+  @override
+  String workForTask(String task) {
+    return 'For task: $task';
+  }
+
+  @override
+  String get liveTitle => 'Work running';
+
+  @override
+  String get liveStart => 'Start work';
+
+  @override
+  String get liveStartButton => 'Start';
+
+  @override
+  String get liveHint =>
+      'After the start you choose the first plot. Tap when you move to another plot and at the end; the times are taken then.';
+
+  @override
+  String get liveAlreadyRunning => 'Work is already running on this device.';
+
+  @override
+  String get liveOpen => 'Open running work';
+
+  @override
+  String get liveNone => 'No work running.';
+
+  @override
+  String get livePickPlot => 'Choose plot';
+
+  @override
+  String get liveOtherPlot => 'Other plot …';
+
+  @override
+  String get livePaused => 'Paused';
+
+  @override
+  String get livePause => 'Pause';
+
+  @override
+  String get liveResume => 'Resume';
+
+  @override
+  String get liveSwitchPlot => 'Change plot';
+
+  @override
+  String get liveFinish => 'Finish';
+
+  @override
+  String get liveCheck => 'Please check and save';
+
+  @override
+  String get liveTooShort => 'No time of at least one minute recorded.';
+
+  @override
+  String get liveContinue => 'Keep working';
+
+  @override
+  String get liveDiscard => 'Discard';
+
+  @override
+  String get liveDiscardConfirm => 'Discard the running work? The times are lost.';
 }

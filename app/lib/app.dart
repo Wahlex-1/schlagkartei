@@ -30,6 +30,10 @@ import 'ui/spray/spray_applications_screen.dart';
 import 'ui/spray/spray_plan_edit_screen.dart';
 import 'ui/spray/spray_plan_screen.dart';
 import 'ui/spray/spray_plans_screen.dart';
+import 'ui/tasks/task_edit_screen.dart';
+import 'ui/tasks/task_screen.dart';
+import 'ui/tasks/tasks_screen.dart';
+import 'ui/work/live_work_screen.dart';
 import 'ui/work/machines_screen.dart';
 import 'ui/work/work_session_edit_screen.dart';
 import 'ui/work/work_session_screen.dart';
@@ -149,10 +153,40 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/work',
         builder: (_, _) => const WorkSessionsScreen(),
         routes: [
-          GoRoute(path: 'new', builder: (_, _) => const WorkSessionEditScreen()),
+          GoRoute(
+            path: 'new',
+            builder: (_, state) => WorkSessionEditScreen(taskId: state.uri.queryParameters['task']),
+          ),
           GoRoute(
             path: ':id',
             builder: (_, state) => WorkSessionScreen(sessionId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/tasks',
+        builder: (_, _) => const TasksScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const TaskEditScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => TaskScreen(taskId: state.pathParameters['id']!),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, state) => TaskEditScreen(taskId: state.pathParameters['id']),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/live',
+        builder: (_, _) => const LiveWorkScreen(),
+        routes: [
+          GoRoute(
+            path: 'start',
+            builder: (_, state) => LiveWorkStartScreen(taskId: state.uri.queryParameters['task']),
           ),
         ],
       ),

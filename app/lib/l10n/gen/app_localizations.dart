@@ -2642,6 +2642,372 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Darf Arbeit auch für andere Personen eintragen.'**
   String get adminCanLeadCrewHint;
+
+  /// No description provided for @tasksTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgaben'**
+  String get tasksTitle;
+
+  /// No description provided for @tasksEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Aufgaben.'**
+  String get tasksEmpty;
+
+  /// No description provided for @tasksAllDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Aufgaben erledigt.'**
+  String get tasksAllDone;
+
+  /// No description provided for @tasksShowFinished.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigte zeigen ({count})'**
+  String tasksShowFinished(int count);
+
+  /// No description provided for @taskAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe anlegen'**
+  String get taskAdd;
+
+  /// No description provided for @taskEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe bearbeiten'**
+  String get taskEdit;
+
+  /// No description provided for @taskSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe gespeichert'**
+  String get taskSaved;
+
+  /// No description provided for @taskTitleLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel (optional)'**
+  String get taskTitleLabel;
+
+  /// No description provided for @taskTitleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer: Name der Arbeitsart'**
+  String get taskTitleHint;
+
+  /// No description provided for @taskFromPlanHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe aus einem Spritzplan: Arbeitsart, Schläge und Datum folgen dem Plan.'**
+  String get taskFromPlanHint;
+
+  /// No description provided for @taskDue.
+  ///
+  /// In de, this message translates to:
+  /// **'fällig {date}'**
+  String taskDue(String date);
+
+  /// No description provided for @taskDueLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Fällig'**
+  String get taskDueLabel;
+
+  /// No description provided for @taskDueNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Fälligkeitsdatum'**
+  String get taskDueNone;
+
+  /// No description provided for @taskPriority.
+  ///
+  /// In de, this message translates to:
+  /// **'Priorität'**
+  String get taskPriority;
+
+  /// No description provided for @taskPriorityLow.
+  ///
+  /// In de, this message translates to:
+  /// **'niedrig'**
+  String get taskPriorityLow;
+
+  /// No description provided for @taskPriorityNormal.
+  ///
+  /// In de, this message translates to:
+  /// **'normal'**
+  String get taskPriorityNormal;
+
+  /// No description provided for @taskPriorityHigh.
+  ///
+  /// In de, this message translates to:
+  /// **'dringend'**
+  String get taskPriorityHigh;
+
+  /// No description provided for @taskStatus.
+  ///
+  /// In de, this message translates to:
+  /// **'Stand'**
+  String get taskStatus;
+
+  /// No description provided for @taskStatusOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'offen'**
+  String get taskStatusOpen;
+
+  /// No description provided for @taskStatusInProgress.
+  ///
+  /// In de, this message translates to:
+  /// **'in Arbeit'**
+  String get taskStatusInProgress;
+
+  /// No description provided for @taskStatusDone.
+  ///
+  /// In de, this message translates to:
+  /// **'erledigt'**
+  String get taskStatusDone;
+
+  /// No description provided for @taskStatusCancelled.
+  ///
+  /// In de, this message translates to:
+  /// **'abgebrochen'**
+  String get taskStatusCancelled;
+
+  /// No description provided for @taskAssigned.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugewiesen'**
+  String get taskAssigned;
+
+  /// No description provided for @taskAssignedNobody.
+  ///
+  /// In de, this message translates to:
+  /// **'niemand bestimmtes'**
+  String get taskAssignedNobody;
+
+  /// No description provided for @taskAssignedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Saisonkräfte sehen nur Aufgaben, denen sie zugewiesen sind. Betriebsleitung und feste Mitarbeiter sehen alle.'**
+  String get taskAssignedHint;
+
+  /// No description provided for @taskPlotsDone.
+  ///
+  /// In de, this message translates to:
+  /// **'{done} von {total} Schlägen'**
+  String taskPlotsDone(int done, int total);
+
+  /// No description provided for @taskTickHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Schlag ist fertig, sobald die ganze Fläche erfasst ist. Sie können ihn auch von Hand abhaken.'**
+  String get taskTickHint;
+
+  /// No description provided for @taskPlotOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'offen'**
+  String get taskPlotOpen;
+
+  /// No description provided for @taskPlotStarted.
+  ///
+  /// In de, this message translates to:
+  /// **'begonnen (Teilfläche)'**
+  String get taskPlotStarted;
+
+  /// No description provided for @taskPlotDoneByWork.
+  ///
+  /// In de, this message translates to:
+  /// **'fertig (Arbeit erfasst)'**
+  String get taskPlotDoneByWork;
+
+  /// No description provided for @taskPlotDoneByApplication.
+  ///
+  /// In de, this message translates to:
+  /// **'fertig (Anwendung erfasst)'**
+  String get taskPlotDoneByApplication;
+
+  /// No description provided for @taskPlotDoneByHand.
+  ///
+  /// In de, this message translates to:
+  /// **'von Hand abgehakt: {name}'**
+  String taskPlotDoneByHand(String name);
+
+  /// No description provided for @taskRecordApplication.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendung erfassen'**
+  String get taskRecordApplication;
+
+  /// No description provided for @taskComment.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentar'**
+  String get taskComment;
+
+  /// No description provided for @taskCommentLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Text'**
+  String get taskCommentLabel;
+
+  /// No description provided for @taskComments.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentare'**
+  String get taskComments;
+
+  /// No description provided for @taskMarkDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Als erledigt markieren'**
+  String get taskMarkDone;
+
+  /// No description provided for @taskCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen (Aufgabe)'**
+  String get taskCancel;
+
+  /// No description provided for @taskReopen.
+  ///
+  /// In de, this message translates to:
+  /// **'Wieder öffnen'**
+  String get taskReopen;
+
+  /// No description provided for @taskDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe löschen'**
+  String get taskDelete;
+
+  /// No description provided for @taskDeleteConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe löschen? Bereits erfasste Arbeit bleibt erhalten.'**
+  String get taskDeleteConfirm;
+
+  /// No description provided for @workForTask.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Aufgabe: {task}'**
+  String workForTask(String task);
+
+  /// No description provided for @liveTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeit läuft'**
+  String get liveTitle;
+
+  /// No description provided for @liveStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeit starten'**
+  String get liveStart;
+
+  /// No description provided for @liveStartButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Starten'**
+  String get liveStartButton;
+
+  /// No description provided for @liveHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach dem Start wählen Sie den ersten Schlag. Beim Wechsel auf einen anderen Schlag und am Ende tippen Sie; die Uhrzeiten werden dabei gesetzt.'**
+  String get liveHint;
+
+  /// No description provided for @liveAlreadyRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf diesem Gerät läuft schon eine Arbeit.'**
+  String get liveAlreadyRunning;
+
+  /// No description provided for @liveOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Laufende Arbeit öffnen'**
+  String get liveOpen;
+
+  /// No description provided for @liveNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine laufende Arbeit.'**
+  String get liveNone;
+
+  /// No description provided for @livePickPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlag wählen'**
+  String get livePickPlot;
+
+  /// No description provided for @liveOtherPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'Anderer Schlag …'**
+  String get liveOtherPlot;
+
+  /// No description provided for @livePaused.
+  ///
+  /// In de, this message translates to:
+  /// **'Pause'**
+  String get livePaused;
+
+  /// No description provided for @livePause.
+  ///
+  /// In de, this message translates to:
+  /// **'Pause'**
+  String get livePause;
+
+  /// No description provided for @liveResume.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get liveResume;
+
+  /// No description provided for @liveSwitchPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlag wechseln'**
+  String get liveSwitchPlot;
+
+  /// No description provided for @liveFinish.
+  ///
+  /// In de, this message translates to:
+  /// **'Beenden'**
+  String get liveFinish;
+
+  /// No description provided for @liveCheck.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte prüfen und speichern'**
+  String get liveCheck;
+
+  /// No description provided for @liveTooShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Zeit von mindestens einer Minute erfasst.'**
+  String get liveTooShort;
+
+  /// No description provided for @liveContinue.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiterarbeiten'**
+  String get liveContinue;
+
+  /// No description provided for @liveDiscard.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwerfen'**
+  String get liveDiscard;
+
+  /// No description provided for @liveDiscardConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Laufende Arbeit verwerfen? Die Zeiten gehen verloren.'**
+  String get liveDiscardConfirm;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

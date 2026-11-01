@@ -28,7 +28,7 @@ class MainNavigation extends ConsumerWidget {
         MainTab.products => '/products',
         MainTab.sprayPlans => '/spray-plans',
         MainTab.sprayApplications => '/spray-applications',
-        MainTab.work => '/work',
+        MainTab.work => '/tasks',
       }),
       destinations: [
         for (final tab in tabs)

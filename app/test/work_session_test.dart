@@ -45,6 +45,13 @@ WorkSegment _segment(
 
 const _bookings = WorkBookings(userId: 'leader');
 
+/// Records in id order; ids made in the same millisecond have no fixed order.
+Map<String, Object?> _sorted(Map<String, Object?> payload) => {
+  ...payload,
+  'records': [...payload['records']! as List<Map<String, Object?>>]
+    ..sort((a, b) => (a['id']! as String).compareTo(b['id']! as String)),
+};
+
 void main() {
   group('entry for a crew', () {
     test('gives every person a record per plot with the same times', () {
@@ -218,7 +225,7 @@ void main() {
       final [stored] = await repo('leader').watchAll().first;
       expect(stored.records, hasLength(4));
       expect(stored.syncState, RowSyncState.pending);
-      expect(stored.toPayload(), s.toPayload());
+      expect(_sorted(stored.toPayload()), _sorted(s.toPayload()));
 
       await sync.run();
       expect(server.pushed.single.table, 'work_sessions');

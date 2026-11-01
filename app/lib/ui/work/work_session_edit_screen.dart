@@ -7,6 +7,7 @@ import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
+import '../../tasks/task.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../../work/work_session_repository.dart';
@@ -16,12 +17,17 @@ import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../spray/spray_texts.dart';
+import '../tasks/task_texts.dart';
+import 'area_mode_editor.dart';
 import 'work_session_texts.dart';
 
 /// Enters work afterwards for oneself or a crew, always with from-to times
 /// (ADR-031). Writes locally on mobile (rule 1).
 class WorkSessionEditScreen extends ConsumerWidget {
-  const WorkSessionEditScreen({super.key});
+  const WorkSessionEditScreen({this.taskId, super.key});
+
+  /// Prefills work type and the plots still open from this task.
+  final String? taskId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -29,8 +35,11 @@ class WorkSessionEditScreen extends ConsumerWidget {
     final types = ref.watch(workTypesProvider);
     final plots = ref.watch(plotsProvider);
     final machines = ref.watch(machinesProvider);
-    final ready = types.hasValue && plots.hasValue && machines.hasValue;
-    final error = types.error ?? plots.error ?? machines.error;
+    final tasks = ref.watch(tasksProvider);
+    final ready = types.hasValue && plots.hasValue && machines.hasValue && tasks.hasValue;
+    final error = types.error ?? plots.error ?? machines.error ?? tasks.error;
+    final task = tasks.value?.where((t) => t.id == taskId).firstOrNull;
+    final progress = task == null ? null : ref.watch(taskProgressProvider)[task.id];
 
     if (!ready) {
       return Scaffold(
@@ -40,7 +49,17 @@ class WorkSessionEditScreen extends ConsumerWidget {
         ),
       );
     }
-    return _WorkForm(types: types.value!, plots: plots.value!, machines: machines.value!);
+    return _WorkForm(
+      types: types.value!,
+      plots: plots.value!,
+      machines: machines.value!,
+      task: task,
+      openPlotIds: [
+        if (task != null)
+          for (final id in task.plotIds)
+            if (progress?.plots[id] != PlotProgress.done) id,
+      ],
+    );
   }
 }
 
@@ -51,10 +70,9 @@ class _Segment {
   final PlotInfo? plot;
   TimeOfDay start;
   TimeOfDay end;
-  var mode = AreaMode.full;
-  final amount = TextEditingController();
+  final area = AreaInput();
 
-  void dispose() => amount.dispose();
+  void dispose() => area.dispose();
 }
 
 int _minutes(TimeOfDay t) => t.hour * 60 + t.minute;
@@ -65,18 +83,26 @@ TimeOfDay _plusMinutes(TimeOfDay t, int minutes) {
 }
 
 class _WorkForm extends ConsumerStatefulWidget {
-  const _WorkForm({required this.types, required this.plots, required this.machines});
+  const _WorkForm({
+    required this.types,
+    required this.plots,
+    required this.machines,
+    required this.openPlotIds,
+    this.task,
+  });
 
   final List<WorkTypeInfo> types;
   final List<PlotInfo> plots;
   final List<MachineInfo> machines;
+  final TaskInfo? task;
+  final List<String> openPlotIds;
 
   @override
   ConsumerState<_WorkForm> createState() => _WorkFormState();
 }
 
 class _WorkFormState extends ConsumerState<_WorkForm> {
-  WorkTypeInfo? _type;
+  late WorkTypeInfo? _type = widget.types.where((t) => t.id == widget.task?.workTypeId).firstOrNull;
   String? _machineId;
   String? _implementId;
   late DateTime _day = _today();
@@ -94,6 +120,17 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    for (final id in widget.openPlotIds) {
+      final plot = _plotById[id];
+      if (plot == null) continue;
+      final start = _nextStart;
+      _segments.add(_Segment(plot: plot, start: start, end: _plusMinutes(start, 60)));
+    }
+  }
+
+  @override
   void dispose() {
     _note.dispose();
     for (final s in _segments) {
@@ -107,16 +144,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
 
   List<WorkSegment> get _workSegments => [
     for (final s in _segments)
-      WorkSegment(
-        plotId: s.plot?.id,
-        plotAreaM2: s.plot == null ? null : plotAreaM2(s.plot!),
-        plotRowCount: s.plot?.rowCount,
-        startedAt: _at(s.start),
-        endedAt: _at(s.end),
-        areaMode: s.mode,
-        rows: s.mode == AreaMode.rows ? int.tryParse(s.amount.text.trim()) : null,
-        sharePct: s.mode == AreaMode.share ? Units.parse(s.amount.text) : null,
-      ),
+      workSegment(s.plot, s.area, startedAt: _at(s.start), endedAt: _at(s.end)),
   ];
 
   /// New segments start where the latest one ended.
@@ -200,6 +228,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
       workTypeId: type.id,
       machineId: _machineId,
       implementId: _implementId,
+      taskId: widget.task?.id,
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
       segments: segments,
     );
@@ -246,6 +275,14 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (widget.task case final task?)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                l10n.workForTask(taskTitle(task, widget.types, language, l10n)),
+                style: theme.textTheme.bodySmall,
+              ),
+            ),
           DropdownButtonFormField<WorkTypeInfo>(
             initialValue: _type,
             decoration: InputDecoration(
@@ -430,58 +467,20 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
             ),
             if (plot != null) ...[
               const SizedBox(height: 8),
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  SegmentedButton<AreaMode>(
-                    showSelectedIcon: false,
-                    segments: [
-                      ButtonSegment(value: AreaMode.full, label: Text(l10n.workAreaFull)),
-                      ButtonSegment(
-                        value: AreaMode.rows,
-                        label: Text(l10n.workAreaRows),
-                        enabled: plot.rowCount != null,
-                      ),
-                      ButtonSegment(value: AreaMode.share, label: Text(l10n.workAreaShare)),
-                    ],
-                    selected: {s.mode},
-                    onSelectionChanged: (v) => setState(() {
-                      s
-                        ..mode = v.single
-                        ..amount.clear();
-                    }),
-                  ),
-                  if (s.mode != AreaMode.full)
-                    SizedBox(
-                      width: 140,
-                      child: TextField(
-                        controller: s.amount,
-                        decoration: InputDecoration(
-                          labelText: s.mode == AreaMode.rows
-                              ? l10n.workRowsOf(plot.rowCount ?? 0)
-                              : l10n.workSharePct,
-                        ),
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        onChanged: (_) => setState(() {}),
-                      ),
-                    ),
-                  if (segment.workedAreaM2 case final m2? when s.mode != AreaMode.full)
-                    Text(Units.area(m2, locale)),
-                ],
+              AreaModeEditor(
+                plot: plot,
+                input: s.area,
+                workedAreaM2: segment.workedAreaM2,
+                onChanged: () => setState(() {}),
               ),
             ],
             for (final p in problems)
               Padding(
                 padding: const EdgeInsets.only(top: 4),
-                child: Text(switch (p) {
-                  EndNotAfterStart() => l10n.workEndNotAfterStart,
-                  SegmentOverlap() => l10n.workOverlap,
-                  PlotMissing() => l10n.workPlotMissing,
-                  RowsInvalid() => l10n.workRowsInvalid(plot?.rowCount ?? 0),
-                  ShareInvalid() => l10n.sprayShareInvalid,
-                }, style: TextStyle(color: theme.colorScheme.error)),
+                child: Text(
+                  segmentProblemText(l10n, p, plot),
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
               ),
           ],
         ),

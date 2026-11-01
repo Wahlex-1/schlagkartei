@@ -16,6 +16,8 @@ import '../home_screen.dart';
 import '../main_navigation.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
+import '../tasks/task_texts.dart';
+import 'live_work_banner.dart';
 import 'work_session_texts.dart';
 
 /// Recorded work, newest first (docs/SPEC.md §2, ADR-031).
@@ -30,7 +32,8 @@ class WorkSessionsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.workTitle),
+        title: Text(l10n.navWork),
+        bottom: const WorkAreaSwitch(tasks: false),
         actions: [
           if (services?.scheduler != null)
             IconButton(
@@ -44,6 +47,7 @@ class WorkSessionsScreen extends ConsumerWidget {
       body: Column(
         children: [
           if (services?.sync != null) const SyncStatusBar(),
+          const LiveWorkBanner(),
           Expanded(
             child: switch (sessions) {
               AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),

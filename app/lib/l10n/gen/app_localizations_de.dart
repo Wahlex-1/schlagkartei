@@ -1494,4 +1494,201 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get adminCanLeadCrewHint => 'Darf Arbeit auch für andere Personen eintragen.';
+
+  @override
+  String get tasksTitle => 'Aufgaben';
+
+  @override
+  String get tasksEmpty => 'Keine Aufgaben.';
+
+  @override
+  String get tasksAllDone => 'Alle Aufgaben erledigt.';
+
+  @override
+  String tasksShowFinished(int count) {
+    return 'Erledigte zeigen ($count)';
+  }
+
+  @override
+  String get taskAdd => 'Aufgabe anlegen';
+
+  @override
+  String get taskEdit => 'Aufgabe bearbeiten';
+
+  @override
+  String get taskSaved => 'Aufgabe gespeichert';
+
+  @override
+  String get taskTitleLabel => 'Titel (optional)';
+
+  @override
+  String get taskTitleHint => 'Leer: Name der Arbeitsart';
+
+  @override
+  String get taskFromPlanHint =>
+      'Aufgabe aus einem Spritzplan: Arbeitsart, Schläge und Datum folgen dem Plan.';
+
+  @override
+  String taskDue(String date) {
+    return 'fällig $date';
+  }
+
+  @override
+  String get taskDueLabel => 'Fällig';
+
+  @override
+  String get taskDueNone => 'Kein Fälligkeitsdatum';
+
+  @override
+  String get taskPriority => 'Priorität';
+
+  @override
+  String get taskPriorityLow => 'niedrig';
+
+  @override
+  String get taskPriorityNormal => 'normal';
+
+  @override
+  String get taskPriorityHigh => 'dringend';
+
+  @override
+  String get taskStatus => 'Stand';
+
+  @override
+  String get taskStatusOpen => 'offen';
+
+  @override
+  String get taskStatusInProgress => 'in Arbeit';
+
+  @override
+  String get taskStatusDone => 'erledigt';
+
+  @override
+  String get taskStatusCancelled => 'abgebrochen';
+
+  @override
+  String get taskAssigned => 'Zugewiesen';
+
+  @override
+  String get taskAssignedNobody => 'niemand bestimmtes';
+
+  @override
+  String get taskAssignedHint =>
+      'Saisonkräfte sehen nur Aufgaben, denen sie zugewiesen sind. Betriebsleitung und feste Mitarbeiter sehen alle.';
+
+  @override
+  String taskPlotsDone(int done, int total) {
+    return '$done von $total Schlägen';
+  }
+
+  @override
+  String get taskTickHint =>
+      'Ein Schlag ist fertig, sobald die ganze Fläche erfasst ist. Sie können ihn auch von Hand abhaken.';
+
+  @override
+  String get taskPlotOpen => 'offen';
+
+  @override
+  String get taskPlotStarted => 'begonnen (Teilfläche)';
+
+  @override
+  String get taskPlotDoneByWork => 'fertig (Arbeit erfasst)';
+
+  @override
+  String get taskPlotDoneByApplication => 'fertig (Anwendung erfasst)';
+
+  @override
+  String taskPlotDoneByHand(String name) {
+    return 'von Hand abgehakt: $name';
+  }
+
+  @override
+  String get taskRecordApplication => 'Anwendung erfassen';
+
+  @override
+  String get taskComment => 'Kommentar';
+
+  @override
+  String get taskCommentLabel => 'Text';
+
+  @override
+  String get taskComments => 'Kommentare';
+
+  @override
+  String get taskMarkDone => 'Als erledigt markieren';
+
+  @override
+  String get taskCancel => 'Abbrechen (Aufgabe)';
+
+  @override
+  String get taskReopen => 'Wieder öffnen';
+
+  @override
+  String get taskDelete => 'Aufgabe löschen';
+
+  @override
+  String get taskDeleteConfirm => 'Aufgabe löschen? Bereits erfasste Arbeit bleibt erhalten.';
+
+  @override
+  String workForTask(String task) {
+    return 'Zur Aufgabe: $task';
+  }
+
+  @override
+  String get liveTitle => 'Arbeit läuft';
+
+  @override
+  String get liveStart => 'Arbeit starten';
+
+  @override
+  String get liveStartButton => 'Starten';
+
+  @override
+  String get liveHint =>
+      'Nach dem Start wählen Sie den ersten Schlag. Beim Wechsel auf einen anderen Schlag und am Ende tippen Sie; die Uhrzeiten werden dabei gesetzt.';
+
+  @override
+  String get liveAlreadyRunning => 'Auf diesem Gerät läuft schon eine Arbeit.';
+
+  @override
+  String get liveOpen => 'Laufende Arbeit öffnen';
+
+  @override
+  String get liveNone => 'Keine laufende Arbeit.';
+
+  @override
+  String get livePickPlot => 'Schlag wählen';
+
+  @override
+  String get liveOtherPlot => 'Anderer Schlag …';
+
+  @override
+  String get livePaused => 'Pause';
+
+  @override
+  String get livePause => 'Pause';
+
+  @override
+  String get liveResume => 'Weiter';
+
+  @override
+  String get liveSwitchPlot => 'Schlag wechseln';
+
+  @override
+  String get liveFinish => 'Beenden';
+
+  @override
+  String get liveCheck => 'Bitte prüfen und speichern';
+
+  @override
+  String get liveTooShort => 'Keine Zeit von mindestens einer Minute erfasst.';
+
+  @override
+  String get liveContinue => 'Weiterarbeiten';
+
+  @override
+  String get liveDiscard => 'Verwerfen';
+
+  @override
+  String get liveDiscardConfirm => 'Laufende Arbeit verwerfen? Die Zeiten gehen verloren.';
 }

@@ -1,0 +1,281 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../auth/auth_controller.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../plots/plot.dart';
+import '../../tasks/task.dart';
+import '../../work/work_master.dart';
+import '../../work/work_session_repository.dart';
+import '../messages.dart';
+import '../plots/plot_groups_screen.dart';
+import '../plots/plot_picker_dialog.dart';
+import '../plots/plots_screen.dart';
+import '../products/product_texts.dart';
+import '../work/work_session_texts.dart';
+import 'task_texts.dart';
+
+/// Plans or changes a task; `admin`, online (rule 4, ADR-032).
+class TaskEditScreen extends ConsumerWidget {
+  const TaskEditScreen({this.taskId, super.key});
+
+  final String? taskId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final tasks = ref.watch(tasksProvider);
+    final types = ref.watch(workTypesProvider);
+    final plots = ref.watch(plotsProvider);
+    final people = ref.watch(crewCandidatesProvider);
+    final ready = tasks.hasValue && types.hasValue && plots.hasValue && people.hasValue;
+    final task = tasks.value?.where((t) => t.id == taskId).firstOrNull;
+    if (!ready || (taskId != null && task == null)) {
+      final error = tasks.error ?? types.error ?? plots.error ?? people.error;
+      return Scaffold(
+        appBar: AppBar(title: Text(taskId == null ? l10n.taskAdd : l10n.taskEdit)),
+        body: Center(
+          child: error != null
+              ? Text(errorText(l10n, error))
+              : ready
+              ? Text(l10n.tasksEmpty)
+              : const CircularProgressIndicator(),
+        ),
+      );
+    }
+    return _TaskForm(task: task, types: types.value!, plots: plots.value!, people: people.value!);
+  }
+}
+
+class _TaskForm extends ConsumerStatefulWidget {
+  const _TaskForm({
+    required this.task,
+    required this.types,
+    required this.plots,
+    required this.people,
+  });
+
+  final TaskInfo? task;
+  final List<WorkTypeInfo> types;
+  final List<PlotInfo> plots;
+  final List<CrewMember> people;
+
+  @override
+  ConsumerState<_TaskForm> createState() => _TaskFormState();
+}
+
+class _TaskFormState extends ConsumerState<_TaskForm> {
+  late final _title = TextEditingController(text: widget.task?.title ?? '');
+  late final _notes = TextEditingController(text: widget.task?.notes ?? '');
+  late String? _workTypeId = widget.task?.workTypeId;
+  late final _plotIds = <String>[...?widget.task?.plotIds];
+  late DateTime? _due = widget.task?.dueDate;
+  late var _priority = widget.task?.priority ?? TaskPriority.normal;
+  late final _assigned = <String>{...?widget.task?.assignedUserIds};
+  var _submitted = false;
+  var _busy = false;
+
+  bool get _fromPlan => widget.task?.sprayPlanId != null;
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickPlots() async {
+    final chosen = await showPlotPicker(
+      context,
+      plots: widget.plots,
+      selected: _plotIds,
+      groups: ref.read(allPlotGroupsProvider),
+    );
+    if (chosen == null) return;
+    setState(() {
+      _plotIds
+        ..clear()
+        ..addAll(chosen);
+    });
+  }
+
+  Future<void> _pickDue() async {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final today = berlinToday();
+    final initial = _due ?? today;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime(initial.year, initial.month, initial.day),
+      firstDate: DateTime(today.year - 1),
+      lastDate: DateTime(today.year + 2, 12, 31),
+      locale: Locale(locale.split('-').first),
+    );
+    if (picked != null) setState(() => _due = DateTime.utc(picked.year, picked.month, picked.day));
+  }
+
+  Future<void> _save() async {
+    setState(() => _submitted = true);
+    final workTypeId = _workTypeId;
+    if (workTypeId == null || _plotIds.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    final services = ref.read(servicesProvider);
+    if (services == null) return;
+    final body = TaskInfo(
+      id: widget.task?.id ?? '',
+      title: _title.text.trim().isEmpty ? null : _title.text.trim(),
+      workTypeId: workTypeId,
+      plotIds: _plotIds,
+      dueDate: _due,
+      priority: _priority,
+      assignedUserIds: [
+        for (final p in widget.people)
+          if (_assigned.contains(p.id)) p.id,
+      ],
+      notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+      active: true,
+      version: widget.task?.version ?? 1,
+    ).toJson();
+    setState(() => _busy = true);
+    try {
+      final saved = widget.task == null
+          ? await services.taskAdmin.create(body)
+          : await services.taskAdmin.update(widget.task!.id, widget.task!.version, body);
+      await refreshTasks(services);
+      if (!mounted) return;
+      showSnack(context, l10n.taskSaved);
+      context.pushReplacement('/tasks/${saved.id}');
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final language = Localizations.localeOf(context).languageCode;
+    final theme = Theme.of(context);
+    final error = theme.colorScheme.error;
+    final plotNames = {for (final p in widget.plots) p.id: p.name};
+    final types = [...widget.types]
+      ..sort((a, b) {
+        final c = a.category.index.compareTo(b.category.index);
+        return c != 0 ? c : a.nameIn(language).compareTo(b.nameIn(language));
+      });
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.task == null ? l10n.taskAdd : l10n.taskEdit),
+        actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (_fromPlan)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(l10n.taskFromPlanHint, style: theme.textTheme.bodySmall),
+            ),
+          TextField(
+            controller: _title,
+            decoration: InputDecoration(
+              labelText: l10n.taskTitleLabel,
+              helperText: l10n.taskTitleHint,
+            ),
+            maxLength: 200,
+          ),
+          DropdownButtonFormField<String>(
+            initialValue: types.any((t) => t.id == _workTypeId) ? _workTypeId : null,
+            decoration: InputDecoration(
+              labelText: l10n.workType,
+              errorText: _submitted && _workTypeId == null ? l10n.workTypeRequired : null,
+            ),
+            items: [
+              for (final t in types) DropdownMenuItem(value: t.id, child: Text(t.nameIn(language))),
+            ],
+            onChanged: _fromPlan ? null : (v) => setState(() => _workTypeId = v),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                icon: const Icon(Icons.event),
+                label: Text(
+                  _due == null ? l10n.taskDueNone : l10n.taskDue(formatDate(_due!, locale)),
+                ),
+                onPressed: _fromPlan ? null : _pickDue,
+              ),
+              if (_due != null && !_fromPlan)
+                IconButton(
+                  icon: const Icon(Icons.close),
+                  onPressed: () => setState(() => _due = null),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(l10n.taskPriority, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 4),
+          SegmentedButton<TaskPriority>(
+            showSelectedIcon: false,
+            segments: [
+              for (final p in TaskPriority.values)
+                ButtonSegment(value: p, label: Text(taskPriorityText(l10n, p))),
+            ],
+            selected: {_priority},
+            onSelectionChanged: (v) => setState(() => _priority = v.single),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Text('${l10n.sprayPlots} (${_plotIds.length})', style: theme.textTheme.titleMedium),
+              const Spacer(),
+              if (!_fromPlan)
+                TextButton.icon(
+                  icon: const Icon(Icons.checklist),
+                  label: Text(l10n.sprayPlotsChoose),
+                  onPressed: _pickPlots,
+                ),
+            ],
+          ),
+          if (_plotIds.isEmpty)
+            Text(
+              l10n.sprayPlotsRequired,
+              style: _submitted ? TextStyle(color: error) : theme.textTheme.bodySmall,
+            )
+          else
+            Text([for (final id in _plotIds) plotNames[id] ?? l10n.sprayUnknown].join(', ')),
+          const SizedBox(height: 16),
+          Text(l10n.taskAssigned, style: theme.textTheme.titleMedium),
+          Text(l10n.taskAssignedHint, style: theme.textTheme.bodySmall),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              for (final p in widget.people)
+                FilterChip(
+                  label: Text(p.name),
+                  selected: _assigned.contains(p.id),
+                  onSelected: (v) =>
+                      setState(() => v ? _assigned.add(p.id) : _assigned.remove(p.id)),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _notes,
+            decoration: InputDecoration(labelText: l10n.sprayNotes),
+            minLines: 1,
+            maxLines: 4,
+          ),
+          const SizedBox(height: 24),
+        ],
+      ),
+    );
+  }
+}
