@@ -1974,4 +1974,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workSaveAnyway => 'Save anyway';
+
+  @override
+  String get enrollOtherServer =>
+      'This code belongs to another server. Please scan a code from your own farm records.';
 }

@@ -1978,4 +1978,8 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get workSaveAnyway => 'Trotzdem speichern';
+
+  @override
+  String get enrollOtherServer =>
+      'Dieser Code gehört zu einem anderen Server. Bitte scannen Sie einen Code aus Ihrer Schlagkartei.';
 }

@@ -34,4 +34,15 @@ void main() {
     expect(EnrollLink.tryParse(raw), isNull);
     expect(EnrollLink.tryParse(raw, allowHttp: true), isNotNull);
   });
+
+  test('a build for one server only takes its codes', () {
+    final link = EnrollLink.tryParse(
+      'schlagkartei://enroll?server=https%3A%2F%2Fapi.example.de%2F&token=$token',
+    )!;
+
+    expect(link.isFor(null), isTrue);
+    expect(link.isFor(Uri.parse('https://api.example.de')), isTrue);
+    expect(link.isFor(Uri.parse('https://other.example.de')), isFalse);
+    expect(link.isFor(Uri.parse('http://api.example.de')), isFalse);
+  });
 }

@@ -662,5 +662,6 @@
   "workAlreadyBookedTitle": "Schon erfasst?",
   "workAlreadyBooked": "Für {names} ist in dieser Zeit schon andere Arbeit erfasst. Möglicherweise wurde dieselbe Arbeit doppelt eingetragen. Trotzdem speichern?",
   "@workAlreadyBooked": {"placeholders": {"names": {"type": "String"}}},
-  "workSaveAnyway": "Trotzdem speichern"
+  "workSaveAnyway": "Trotzdem speichern",
+  "enrollOtherServer": "Dieser Code gehört zu einem anderen Server. Bitte scannen Sie einen Code aus Ihrer Schlagkartei."
 }

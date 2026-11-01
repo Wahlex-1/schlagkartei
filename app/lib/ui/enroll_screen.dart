@@ -9,6 +9,7 @@ import '../api/api_exception.dart';
 import '../app.dart';
 import '../auth/auth_controller.dart';
 import '../auth/enroll_link.dart';
+import '../core/app_config.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'messages.dart';
 import 'text_input_dialog.dart';
@@ -38,6 +39,10 @@ class _EnrollScreenState extends ConsumerState<EnrollScreen> {
   Future<void> _enroll(EnrollLink link) async {
     if (_busy) return;
     ref.read(pendingEnrollLinkProvider.notifier).set(null);
+    if (!link.isFor(AppConfig.server)) {
+      setState(() => _error = AppLocalizations.of(context).enrollOtherServer);
+      return;
+    }
     setState(() {
       _busy = true;
       _error = null;

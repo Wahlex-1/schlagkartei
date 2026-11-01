@@ -3512,6 +3512,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Trotzdem speichern'**
   String get workSaveAnyway;
+
+  /// No description provided for @enrollOtherServer.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Code gehört zu einem anderen Server. Bitte scannen Sie einen Code aus Ihrer Schlagkartei.'**
+  String get enrollOtherServer;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -23,4 +23,7 @@ class EnrollLink {
     }
     return EnrollLink(server: server, token: token);
   }
+
+  /// Whether the code belongs to [expected]; any server when none is set.
+  bool isFor(Uri? expected) => expected == null || server.origin == expected.origin;
 }
