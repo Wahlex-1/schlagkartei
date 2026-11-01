@@ -293,7 +293,7 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Rohpunkte liegen bis zum Speichern in `local_track_points`. Danach gehen sie hinter dem Eintrag in Paketen zu höchstens 1000 Punkten in die Outbox (`track_chunks`) und werden auf dem Gerät gelöscht; beim Verwerfen ebenso. Pakete statt Einzelpunkte, weil sonst bei 5 s Abstand Tausende Sync-Zeilen am Tag entstünden. Abweichung von SPEC §4 (`track_points`).
 - `track_chunks` auf dem Server: nur Push, nie Pull. Lesen darf nur `admin` (`GET /admin/work-sessions/{id}/track`). Nicht append-only, weil eine nächtliche Aufgabe die Pakete nach `TRACK_RETENTION_DAYS` (Standard 90) löscht (§12).
 - GPS-Parameter in `farm_settings` (Schlüssel `gps`, JSON). `admin` ändert sie online in „GPS-Einstellungen“, die Geräte bekommen sie per Sync; ohne Eintrag gelten die Standardwerte. Dazu gehören auch die Aufnahmeintervalle (5 s / 3 m).
-**Folgen:** Manche Android-Hersteller beenden Apps trotz Foreground Service im Energiesparmodus. Das zeigt erst der Gerätetest (Tablet P25L, iPhone); falls nötig, wird das kommerzielle Paket neu bewertet. Die Spur auf der Karte anzeigen ist noch offen.
+**Folgen:** Manche Android-Hersteller beenden Apps trotz Foreground Service im Energiesparmodus. Das zeigt erst der Gerätetest (Tablet P25L, iPhone); falls nötig, wird das kommerzielle Paket neu bewertet. Die Betriebsleitung sieht die Spur online im Arbeitseintrag auf der Karte, mit Start, Ende und den bearbeiteten Schlägen, solange die Löschfrist sie aufbewahrt.
 
 ---
 

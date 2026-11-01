@@ -1971,4 +1971,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get liveOnTheWay => 'Unterwegs';
+
+  @override
+  String get workTrack => 'GPS-Spur';
+
+  @override
+  String get workTrackGone =>
+      'Die GPS-Spur ist nicht mehr gespeichert (Löschfrist) oder wurde nie hochgeladen.';
+
+  @override
+  String workTrackPoints(int count, int meters) {
+    return '$count Punkte, Genauigkeit im Mittel $meters m';
+  }
 }

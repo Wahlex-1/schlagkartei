@@ -659,5 +659,9 @@
   "liveTapPlot": "Auf den Wingert tippen, den Sie bearbeiten",
   "liveCenterMe": "Zu meinem Standort",
   "liveList": "Liste",
-  "liveOnTheWay": "Unterwegs"
+  "liveOnTheWay": "Unterwegs",
+  "workTrack": "GPS-Spur",
+  "workTrackGone": "Die GPS-Spur ist nicht mehr gespeichert (Löschfrist) oder wurde nie hochgeladen.",
+  "workTrackPoints": "{count} Punkte, Genauigkeit im Mittel {meters} m",
+  "@workTrackPoints": {"placeholders": {"count": {"type": "int"}, "meters": {"type": "int"}}}
 }

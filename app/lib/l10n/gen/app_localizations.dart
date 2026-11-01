@@ -3506,6 +3506,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Unterwegs'**
   String get liveOnTheWay;
+
+  /// No description provided for @workTrack.
+  ///
+  /// In de, this message translates to:
+  /// **'GPS-Spur'**
+  String get workTrack;
+
+  /// No description provided for @workTrackGone.
+  ///
+  /// In de, this message translates to:
+  /// **'Die GPS-Spur ist nicht mehr gespeichert (Löschfrist) oder wurde nie hochgeladen.'**
+  String get workTrackGone;
+
+  /// No description provided for @workTrackPoints.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Punkte, Genauigkeit im Mittel {meters} m'**
+  String workTrackPoints(int count, int meters);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

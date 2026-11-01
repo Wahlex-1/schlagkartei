@@ -11,6 +11,7 @@ import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
+import 'session_track_map.dart';
 import 'work_session_texts.dart';
 
 /// One entry with its plots and times; reversal by `admin` or the recording
@@ -137,6 +138,16 @@ class WorkSessionScreen extends ConsumerWidget {
               ),
               trailing: r.workedAreaM2 == null ? null : Text(Units.area(r.workedAreaM2!, locale)),
             ),
+          if (s.source == 'gps' && !s.isReversal && (services?.session.isAdmin ?? false)) ...[
+            const SizedBox(height: 12),
+            Text(l10n.workTrack, style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            SessionTrackMap(
+              sessionId: s.id,
+              plots: plots.values.toList(),
+              workedPlotIds: {for (final r in s.segments) ?r.plotId},
+            ),
+          ],
           const SizedBox(height: 24),
         ],
       ),

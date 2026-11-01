@@ -518,5 +518,8 @@
   "liveTapPlot": "Tap the vineyard you are working on",
   "liveCenterMe": "To my position",
   "liveList": "List",
-  "liveOnTheWay": "On the way"
+  "liveOnTheWay": "On the way",
+  "workTrack": "GPS track",
+  "workTrackGone": "The GPS track is no longer stored (retention period) or was never uploaded.",
+  "workTrackPoints": "{count} points, average accuracy {meters} m"
 }

@@ -226,4 +226,18 @@ void main() {
       ]);
     });
   });
+
+  test('track point from the server is read in UTC', () {
+    final p = TrackPoint.fromJson({
+      'ts': '2026-11-01T09:30:00+01:00',
+      'lat': 49.1,
+      'lon': 8.0,
+      'accuracy_m': 4,
+      'speed_mps': null,
+    });
+    expect(p.ts, DateTime.utc(2026, 11, 1, 8, 30));
+    expect(p.ts.isUtc, isTrue);
+    expect(p.accuracyM, 4.0);
+    expect(p.speedMps, isNull);
+  });
 }

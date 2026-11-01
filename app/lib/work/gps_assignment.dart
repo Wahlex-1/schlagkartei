@@ -65,6 +65,15 @@ class TrackPoint {
     this.speedMps,
   });
 
+  /// A point as the server returns it (`/admin/work-sessions/{id}/track`).
+  factory TrackPoint.fromJson(Map<String, dynamic> j) => TrackPoint(
+    ts: DateTime.parse(j['ts'] as String).toUtc(),
+    lat: (j['lat'] as num).toDouble(),
+    lon: (j['lon'] as num).toDouble(),
+    accuracyM: (j['accuracy_m'] as num).toDouble(),
+    speedMps: (j['speed_mps'] as num?)?.toDouble(),
+  );
+
   final DateTime ts;
   final double lat;
   final double lon;

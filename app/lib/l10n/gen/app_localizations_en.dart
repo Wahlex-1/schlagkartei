@@ -1967,4 +1967,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveOnTheWay => 'On the way';
+
+  @override
+  String get workTrack => 'GPS track';
+
+  @override
+  String get workTrackGone =>
+      'The GPS track is no longer stored (retention period) or was never uploaded.';
+
+  @override
+  String workTrackPoints(int count, int meters) {
+    return '$count points, average accuracy $meters m';
+  }
 }
