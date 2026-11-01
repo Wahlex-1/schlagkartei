@@ -5,6 +5,7 @@ import '../api/api_client.dart';
 import '../api/plot_admin_api.dart';
 import '../api/product_admin_api.dart';
 import '../api/spray_plan_admin_api.dart';
+import '../api/task_admin_api.dart';
 import '../api/work_admin_api.dart';
 import '../data/database.dart';
 import '../data/database_files.dart';
@@ -18,6 +19,8 @@ import '../stock/stock_repository.dart';
 import '../sync/sync_api.dart';
 import '../sync/sync_scheduler.dart';
 import '../sync/sync_service.dart';
+import '../tasks/task_repository.dart';
+import '../work/live_work.dart';
 import '../work/work_repository.dart';
 import '../work/work_session_repository.dart';
 import 'session.dart';
@@ -43,6 +46,9 @@ class AppServices {
     required this.workAdmin,
     required this.work,
     required this.workSessions,
+    required this.taskAdmin,
+    required this.tasks,
+    this.liveWork,
     this.db,
     this.sync,
     this.scheduler,
@@ -64,6 +70,11 @@ class AppServices {
   final WorkAdminApi workAdmin;
   final WorkRepository work;
   final WorkSessionRepository workSessions;
+  final TaskAdminApi taskAdmin;
+  final TaskRepository tasks;
+
+  /// Live work runs only on mobile, where it survives restarts (ADR-032).
+  final LiveWorkStore? liveWork;
 
   /// Only on mobile; the web client has no local database (ADR-013).
   final AppDatabase? db;
@@ -89,6 +100,7 @@ class AppServices {
     final productAdmin = ProductAdminApi(api);
     final sprayPlanAdmin = SprayPlanAdminApi(api);
     final workAdmin = WorkAdminApi(api);
+    final taskAdmin = TaskAdminApi(api);
 
     if (kIsWeb) {
       return AppServices._(
@@ -108,6 +120,8 @@ class AppServices {
         workAdmin: workAdmin,
         work: RemoteWorkRepository(workAdmin, enabled: session.isAdmin),
         workSessions: RemoteWorkSessionRepository(api),
+        taskAdmin: taskAdmin,
+        tasks: RemoteTaskRepository(api),
       );
     }
 
@@ -153,6 +167,13 @@ class AppServices {
         deviceId: session.deviceId,
         onWritten: scheduler.requestSoon,
       ),
+      taskAdmin: taskAdmin,
+      tasks: LocalTaskRepository(
+        db: db,
+        deviceId: session.deviceId,
+        onWritten: scheduler.requestSoon,
+      ),
+      liveWork: LiveWorkStore(db),
       db: db,
       sync: sync,
       scheduler: scheduler,
@@ -169,6 +190,7 @@ class AppServices {
     sprayApplications.dispose();
     work.dispose();
     workSessions.dispose();
+    tasks.dispose();
     await sync?.dispose();
     await db?.close();
     api.close();

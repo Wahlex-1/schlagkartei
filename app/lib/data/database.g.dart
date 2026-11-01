@@ -9784,6 +9784,15 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _startedAtMeta = const VerificationMeta('startedAt');
   @override
   late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
@@ -9901,6 +9910,7 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     workTypeId,
     machineId,
     implementId,
+    taskId,
     startedAt,
     endedAt,
     source,
@@ -9958,6 +9968,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
         _implementIdMeta,
         implementId.isAcceptableOrUnknown(data['implement_id']!, _implementIdMeta),
       );
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(_taskIdMeta, taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta));
     }
     if (data.containsKey('started_at')) {
       context.handle(
@@ -10052,6 +10065,10 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
         DriftSqlType.string,
         data['${effectivePrefix}implement_id'],
       ),
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
       startedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}started_at'],
@@ -10117,6 +10134,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
   final String workTypeId;
   final String? machineId;
   final String? implementId;
+  final String? taskId;
   final DateTime startedAt;
   final DateTime endedAt;
   final String source;
@@ -10135,6 +10153,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     required this.workTypeId,
     this.machineId,
     this.implementId,
+    this.taskId,
     required this.startedAt,
     required this.endedAt,
     required this.source,
@@ -10159,6 +10178,9 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     }
     if (!nullToAbsent || implementId != null) {
       map['implement_id'] = Variable<String>(implementId);
+    }
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
     }
     map['started_at'] = Variable<DateTime>(startedAt);
     map['ended_at'] = Variable<DateTime>(endedAt);
@@ -10196,6 +10218,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
       workTypeId: Value(workTypeId),
       machineId: machineId == null && nullToAbsent ? const Value.absent() : Value(machineId),
       implementId: implementId == null && nullToAbsent ? const Value.absent() : Value(implementId),
+      taskId: taskId == null && nullToAbsent ? const Value.absent() : Value(taskId),
       startedAt: Value(startedAt),
       endedAt: Value(endedAt),
       source: Value(source),
@@ -10221,6 +10244,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
       workTypeId: serializer.fromJson<String>(json['workTypeId']),
       machineId: serializer.fromJson<String?>(json['machineId']),
       implementId: serializer.fromJson<String?>(json['implementId']),
+      taskId: serializer.fromJson<String?>(json['taskId']),
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       endedAt: serializer.fromJson<DateTime>(json['endedAt']),
       source: serializer.fromJson<String>(json['source']),
@@ -10246,6 +10270,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
       'workTypeId': serializer.toJson<String>(workTypeId),
       'machineId': serializer.toJson<String?>(machineId),
       'implementId': serializer.toJson<String?>(implementId),
+      'taskId': serializer.toJson<String?>(taskId),
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'endedAt': serializer.toJson<DateTime>(endedAt),
       'source': serializer.toJson<String>(source),
@@ -10269,6 +10294,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     String? workTypeId,
     Value<String?> machineId = const Value.absent(),
     Value<String?> implementId = const Value.absent(),
+    Value<String?> taskId = const Value.absent(),
     DateTime? startedAt,
     DateTime? endedAt,
     String? source,
@@ -10287,6 +10313,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     workTypeId: workTypeId ?? this.workTypeId,
     machineId: machineId.present ? machineId.value : this.machineId,
     implementId: implementId.present ? implementId.value : this.implementId,
+    taskId: taskId.present ? taskId.value : this.taskId,
     startedAt: startedAt ?? this.startedAt,
     endedAt: endedAt ?? this.endedAt,
     source: source ?? this.source,
@@ -10307,6 +10334,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
       workTypeId: data.workTypeId.present ? data.workTypeId.value : this.workTypeId,
       machineId: data.machineId.present ? data.machineId.value : this.machineId,
       implementId: data.implementId.present ? data.implementId.value : this.implementId,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
       source: data.source.present ? data.source.value : this.source,
@@ -10330,6 +10358,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
           ..write('workTypeId: $workTypeId, ')
           ..write('machineId: $machineId, ')
           ..write('implementId: $implementId, ')
+          ..write('taskId: $taskId, ')
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
           ..write('source: $source, ')
@@ -10353,6 +10382,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     workTypeId,
     machineId,
     implementId,
+    taskId,
     startedAt,
     endedAt,
     source,
@@ -10375,6 +10405,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
           other.workTypeId == this.workTypeId &&
           other.machineId == this.machineId &&
           other.implementId == this.implementId &&
+          other.taskId == this.taskId &&
           other.startedAt == this.startedAt &&
           other.endedAt == this.endedAt &&
           other.source == this.source &&
@@ -10395,6 +10426,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
   final Value<String> workTypeId;
   final Value<String?> machineId;
   final Value<String?> implementId;
+  final Value<String?> taskId;
   final Value<DateTime> startedAt;
   final Value<DateTime> endedAt;
   final Value<String> source;
@@ -10414,6 +10446,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
     this.workTypeId = const Value.absent(),
     this.machineId = const Value.absent(),
     this.implementId = const Value.absent(),
+    this.taskId = const Value.absent(),
     this.startedAt = const Value.absent(),
     this.endedAt = const Value.absent(),
     this.source = const Value.absent(),
@@ -10434,6 +10467,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
     required String workTypeId,
     this.machineId = const Value.absent(),
     this.implementId = const Value.absent(),
+    this.taskId = const Value.absent(),
     required DateTime startedAt,
     required DateTime endedAt,
     required String source,
@@ -10462,6 +10496,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
     Expression<String>? workTypeId,
     Expression<String>? machineId,
     Expression<String>? implementId,
+    Expression<String>? taskId,
     Expression<DateTime>? startedAt,
     Expression<DateTime>? endedAt,
     Expression<String>? source,
@@ -10482,6 +10517,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
       if (workTypeId != null) 'work_type_id': workTypeId,
       if (machineId != null) 'machine_id': machineId,
       if (implementId != null) 'implement_id': implementId,
+      if (taskId != null) 'task_id': taskId,
       if (startedAt != null) 'started_at': startedAt,
       if (endedAt != null) 'ended_at': endedAt,
       if (source != null) 'source': source,
@@ -10504,6 +10540,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
     Value<String>? workTypeId,
     Value<String?>? machineId,
     Value<String?>? implementId,
+    Value<String?>? taskId,
     Value<DateTime>? startedAt,
     Value<DateTime>? endedAt,
     Value<String>? source,
@@ -10524,6 +10561,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
       workTypeId: workTypeId ?? this.workTypeId,
       machineId: machineId ?? this.machineId,
       implementId: implementId ?? this.implementId,
+      taskId: taskId ?? this.taskId,
       startedAt: startedAt ?? this.startedAt,
       endedAt: endedAt ?? this.endedAt,
       source: source ?? this.source,
@@ -10557,6 +10595,9 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
     }
     if (implementId.present) {
       map['implement_id'] = Variable<String>(implementId.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
     }
     if (startedAt.present) {
       map['started_at'] = Variable<DateTime>(startedAt.value);
@@ -10610,6 +10651,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
           ..write('workTypeId: $workTypeId, ')
           ..write('machineId: $machineId, ')
           ..write('implementId: $implementId, ')
+          ..write('taskId: $taskId, ')
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
           ..write('source: $source, ')
@@ -11151,6 +11193,1414 @@ class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
           ..write('workedAreaM2: $workedAreaM2, ')
           ..write('workedRows: $workedRows, ')
           ..write('workedSharePct: $workedSharePct, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, LocalTask> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalTasksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _workTypeIdMeta = const VerificationMeta('workTypeId');
+  @override
+  late final GeneratedColumn<String> workTypeId = GeneratedColumn<String>(
+    'work_type_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plotIdsMeta = const VerificationMeta('plotIds');
+  @override
+  late final GeneratedColumn<String> plotIds = GeneratedColumn<String>(
+    'plot_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dueDateMeta = const VerificationMeta('dueDate');
+  @override
+  late final GeneratedColumn<DateTime> dueDate = GeneratedColumn<DateTime>(
+    'due_date',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _priorityMeta = const VerificationMeta('priority');
+  @override
+  late final GeneratedColumn<String> priority = GeneratedColumn<String>(
+    'priority',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _assignedUserIdsMeta = const VerificationMeta('assignedUserIds');
+  @override
+  late final GeneratedColumn<String> assignedUserIds = GeneratedColumn<String>(
+    'assigned_user_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sprayPlanIdMeta = const VerificationMeta('sprayPlanId');
+  @override
+  late final GeneratedColumn<String> sprayPlanId = GeneratedColumn<String>(
+    'spray_plan_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    title,
+    workTypeId,
+    plotIds,
+    dueDate,
+    priority,
+    assignedUserIds,
+    notes,
+    sprayPlanId,
+    active,
+    version,
+    serverSeq,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_tasks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalTask> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+    }
+    if (data.containsKey('work_type_id')) {
+      context.handle(
+        _workTypeIdMeta,
+        workTypeId.isAcceptableOrUnknown(data['work_type_id']!, _workTypeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_workTypeIdMeta);
+    }
+    if (data.containsKey('plot_ids')) {
+      context.handle(_plotIdsMeta, plotIds.isAcceptableOrUnknown(data['plot_ids']!, _plotIdsMeta));
+    } else if (isInserting) {
+      context.missing(_plotIdsMeta);
+    }
+    if (data.containsKey('due_date')) {
+      context.handle(_dueDateMeta, dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta));
+    }
+    if (data.containsKey('priority')) {
+      context.handle(
+        _priorityMeta,
+        priority.isAcceptableOrUnknown(data['priority']!, _priorityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_priorityMeta);
+    }
+    if (data.containsKey('assigned_user_ids')) {
+      context.handle(
+        _assignedUserIdsMeta,
+        assignedUserIds.isAcceptableOrUnknown(data['assigned_user_ids']!, _assignedUserIdsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_assignedUserIdsMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('spray_plan_id')) {
+      context.handle(
+        _sprayPlanIdMeta,
+        sprayPlanId.isAcceptableOrUnknown(data['spray_plan_id']!, _sprayPlanIdMeta),
+      );
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalTask map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalTask(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      workTypeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}work_type_id'],
+      )!,
+      plotIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot_ids'],
+      )!,
+      dueDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}due_date'],
+      ),
+      priority: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}priority'],
+      )!,
+      assignedUserIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}assigned_user_ids'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      sprayPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}spray_plan_id'],
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalTasksTable createAlias(String alias) {
+    return $LocalTasksTable(attachedDatabase, alias);
+  }
+}
+
+class LocalTask extends DataClass implements Insertable<LocalTask> {
+  final String id;
+  final String? title;
+  final String workTypeId;
+  final String plotIds;
+  final DateTime? dueDate;
+  final String priority;
+  final String assignedUserIds;
+  final String? notes;
+  final String? sprayPlanId;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalTask({
+    required this.id,
+    this.title,
+    required this.workTypeId,
+    required this.plotIds,
+    this.dueDate,
+    required this.priority,
+    required this.assignedUserIds,
+    this.notes,
+    this.sprayPlanId,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    map['work_type_id'] = Variable<String>(workTypeId);
+    map['plot_ids'] = Variable<String>(plotIds);
+    if (!nullToAbsent || dueDate != null) {
+      map['due_date'] = Variable<DateTime>(dueDate);
+    }
+    map['priority'] = Variable<String>(priority);
+    map['assigned_user_ids'] = Variable<String>(assignedUserIds);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || sprayPlanId != null) {
+      map['spray_plan_id'] = Variable<String>(sprayPlanId);
+    }
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalTasksCompanion toCompanion(bool nullToAbsent) {
+    return LocalTasksCompanion(
+      id: Value(id),
+      title: title == null && nullToAbsent ? const Value.absent() : Value(title),
+      workTypeId: Value(workTypeId),
+      plotIds: Value(plotIds),
+      dueDate: dueDate == null && nullToAbsent ? const Value.absent() : Value(dueDate),
+      priority: Value(priority),
+      assignedUserIds: Value(assignedUserIds),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      sprayPlanId: sprayPlanId == null && nullToAbsent ? const Value.absent() : Value(sprayPlanId),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalTask.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalTask(
+      id: serializer.fromJson<String>(json['id']),
+      title: serializer.fromJson<String?>(json['title']),
+      workTypeId: serializer.fromJson<String>(json['workTypeId']),
+      plotIds: serializer.fromJson<String>(json['plotIds']),
+      dueDate: serializer.fromJson<DateTime?>(json['dueDate']),
+      priority: serializer.fromJson<String>(json['priority']),
+      assignedUserIds: serializer.fromJson<String>(json['assignedUserIds']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      sprayPlanId: serializer.fromJson<String?>(json['sprayPlanId']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'title': serializer.toJson<String?>(title),
+      'workTypeId': serializer.toJson<String>(workTypeId),
+      'plotIds': serializer.toJson<String>(plotIds),
+      'dueDate': serializer.toJson<DateTime?>(dueDate),
+      'priority': serializer.toJson<String>(priority),
+      'assignedUserIds': serializer.toJson<String>(assignedUserIds),
+      'notes': serializer.toJson<String?>(notes),
+      'sprayPlanId': serializer.toJson<String?>(sprayPlanId),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalTask copyWith({
+    String? id,
+    Value<String?> title = const Value.absent(),
+    String? workTypeId,
+    String? plotIds,
+    Value<DateTime?> dueDate = const Value.absent(),
+    String? priority,
+    String? assignedUserIds,
+    Value<String?> notes = const Value.absent(),
+    Value<String?> sprayPlanId = const Value.absent(),
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalTask(
+    id: id ?? this.id,
+    title: title.present ? title.value : this.title,
+    workTypeId: workTypeId ?? this.workTypeId,
+    plotIds: plotIds ?? this.plotIds,
+    dueDate: dueDate.present ? dueDate.value : this.dueDate,
+    priority: priority ?? this.priority,
+    assignedUserIds: assignedUserIds ?? this.assignedUserIds,
+    notes: notes.present ? notes.value : this.notes,
+    sprayPlanId: sprayPlanId.present ? sprayPlanId.value : this.sprayPlanId,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalTask copyWithCompanion(LocalTasksCompanion data) {
+    return LocalTask(
+      id: data.id.present ? data.id.value : this.id,
+      title: data.title.present ? data.title.value : this.title,
+      workTypeId: data.workTypeId.present ? data.workTypeId.value : this.workTypeId,
+      plotIds: data.plotIds.present ? data.plotIds.value : this.plotIds,
+      dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
+      priority: data.priority.present ? data.priority.value : this.priority,
+      assignedUserIds: data.assignedUserIds.present
+          ? data.assignedUserIds.value
+          : this.assignedUserIds,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      sprayPlanId: data.sprayPlanId.present ? data.sprayPlanId.value : this.sprayPlanId,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTask(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('workTypeId: $workTypeId, ')
+          ..write('plotIds: $plotIds, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('priority: $priority, ')
+          ..write('assignedUserIds: $assignedUserIds, ')
+          ..write('notes: $notes, ')
+          ..write('sprayPlanId: $sprayPlanId, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    title,
+    workTypeId,
+    plotIds,
+    dueDate,
+    priority,
+    assignedUserIds,
+    notes,
+    sprayPlanId,
+    active,
+    version,
+    serverSeq,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalTask &&
+          other.id == this.id &&
+          other.title == this.title &&
+          other.workTypeId == this.workTypeId &&
+          other.plotIds == this.plotIds &&
+          other.dueDate == this.dueDate &&
+          other.priority == this.priority &&
+          other.assignedUserIds == this.assignedUserIds &&
+          other.notes == this.notes &&
+          other.sprayPlanId == this.sprayPlanId &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
+  final Value<String> id;
+  final Value<String?> title;
+  final Value<String> workTypeId;
+  final Value<String> plotIds;
+  final Value<DateTime?> dueDate;
+  final Value<String> priority;
+  final Value<String> assignedUserIds;
+  final Value<String?> notes;
+  final Value<String?> sprayPlanId;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalTasksCompanion({
+    this.id = const Value.absent(),
+    this.title = const Value.absent(),
+    this.workTypeId = const Value.absent(),
+    this.plotIds = const Value.absent(),
+    this.dueDate = const Value.absent(),
+    this.priority = const Value.absent(),
+    this.assignedUserIds = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.sprayPlanId = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalTasksCompanion.insert({
+    required String id,
+    this.title = const Value.absent(),
+    required String workTypeId,
+    required String plotIds,
+    this.dueDate = const Value.absent(),
+    required String priority,
+    required String assignedUserIds,
+    this.notes = const Value.absent(),
+    this.sprayPlanId = const Value.absent(),
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       workTypeId = Value(workTypeId),
+       plotIds = Value(plotIds),
+       priority = Value(priority),
+       assignedUserIds = Value(assignedUserIds),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalTask> custom({
+    Expression<String>? id,
+    Expression<String>? title,
+    Expression<String>? workTypeId,
+    Expression<String>? plotIds,
+    Expression<DateTime>? dueDate,
+    Expression<String>? priority,
+    Expression<String>? assignedUserIds,
+    Expression<String>? notes,
+    Expression<String>? sprayPlanId,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (title != null) 'title': title,
+      if (workTypeId != null) 'work_type_id': workTypeId,
+      if (plotIds != null) 'plot_ids': plotIds,
+      if (dueDate != null) 'due_date': dueDate,
+      if (priority != null) 'priority': priority,
+      if (assignedUserIds != null) 'assigned_user_ids': assignedUserIds,
+      if (notes != null) 'notes': notes,
+      if (sprayPlanId != null) 'spray_plan_id': sprayPlanId,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalTasksCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? title,
+    Value<String>? workTypeId,
+    Value<String>? plotIds,
+    Value<DateTime?>? dueDate,
+    Value<String>? priority,
+    Value<String>? assignedUserIds,
+    Value<String?>? notes,
+    Value<String?>? sprayPlanId,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalTasksCompanion(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      workTypeId: workTypeId ?? this.workTypeId,
+      plotIds: plotIds ?? this.plotIds,
+      dueDate: dueDate ?? this.dueDate,
+      priority: priority ?? this.priority,
+      assignedUserIds: assignedUserIds ?? this.assignedUserIds,
+      notes: notes ?? this.notes,
+      sprayPlanId: sprayPlanId ?? this.sprayPlanId,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (workTypeId.present) {
+      map['work_type_id'] = Variable<String>(workTypeId.value);
+    }
+    if (plotIds.present) {
+      map['plot_ids'] = Variable<String>(plotIds.value);
+    }
+    if (dueDate.present) {
+      map['due_date'] = Variable<DateTime>(dueDate.value);
+    }
+    if (priority.present) {
+      map['priority'] = Variable<String>(priority.value);
+    }
+    if (assignedUserIds.present) {
+      map['assigned_user_ids'] = Variable<String>(assignedUserIds.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (sprayPlanId.present) {
+      map['spray_plan_id'] = Variable<String>(sprayPlanId.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTasksCompanion(')
+          ..write('id: $id, ')
+          ..write('title: $title, ')
+          ..write('workTypeId: $workTypeId, ')
+          ..write('plotIds: $plotIds, ')
+          ..write('dueDate: $dueDate, ')
+          ..write('priority: $priority, ')
+          ..write('assignedUserIds: $assignedUserIds, ')
+          ..write('notes: $notes, ')
+          ..write('sprayPlanId: $sprayPlanId, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalTaskEventsTable extends LocalTaskEvents
+    with TableInfo<$LocalTaskEventsTable, LocalTaskEvent> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalTaskEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _kindMeta = const VerificationMeta('kind');
+  @override
+  late final GeneratedColumn<String> kind = GeneratedColumn<String>(
+    'kind',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plotIdMeta = const VerificationMeta('plotId');
+  @override
+  late final GeneratedColumn<String> plotId = GeneratedColumn<String>(
+    'plot_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tsMeta = const VerificationMeta('ts');
+  @override
+  late final GeneratedColumn<DateTime> ts = GeneratedColumn<DateTime>(
+    'ts',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eventTextMeta = const VerificationMeta('eventText');
+  @override
+  late final GeneratedColumn<String> eventText = GeneratedColumn<String>(
+    'text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  @override
+  late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
+    'corrects_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  @override
+  late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
+    'is_reversal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RowSyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RowSyncState>($LocalTaskEventsTable.$convertersyncState);
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  @override
+  late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
+    'reject_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    taskId,
+    kind,
+    plotId,
+    ts,
+    eventText,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_task_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalTaskEvent> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(_taskIdMeta, taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta));
+    } else if (isInserting) {
+      context.missing(_taskIdMeta);
+    }
+    if (data.containsKey('kind')) {
+      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+    } else if (isInserting) {
+      context.missing(_kindMeta);
+    }
+    if (data.containsKey('plot_id')) {
+      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+    }
+    if (data.containsKey('ts')) {
+      context.handle(_tsMeta, ts.isAcceptableOrUnknown(data['ts']!, _tsMeta));
+    } else if (isInserting) {
+      context.missing(_tsMeta);
+    }
+    if (data.containsKey('text')) {
+      context.handle(
+        _eventTextMeta,
+        eventText.isAcceptableOrUnknown(data['text']!, _eventTextMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('corrects_id')) {
+      context.handle(
+        _correctsIdMeta,
+        correctsId.isAcceptableOrUnknown(data['corrects_id']!, _correctsIdMeta),
+      );
+    }
+    if (data.containsKey('is_reversal')) {
+      context.handle(
+        _isReversalMeta,
+        isReversal.isAcceptableOrUnknown(data['is_reversal']!, _isReversalMeta),
+      );
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('reject_reason')) {
+      context.handle(
+        _rejectReasonMeta,
+        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalTaskEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalTaskEvent(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      plotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot_id'],
+      ),
+      ts: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ts'])!,
+      eventText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}text'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      correctsId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}corrects_id'],
+      ),
+      isReversal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_reversal'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      syncState: $LocalTaskEventsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      rejectReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reject_reason'],
+      ),
+    );
+  }
+
+  @override
+  $LocalTaskEventsTable createAlias(String alias) {
+    return $LocalTaskEventsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<RowSyncState, String, String> $convertersyncState =
+      const EnumNameConverter<RowSyncState>(RowSyncState.values);
+}
+
+class LocalTaskEvent extends DataClass implements Insertable<LocalTaskEvent> {
+  final String id;
+  final String taskId;
+  final String kind;
+  final String? plotId;
+  final DateTime ts;
+  final String? eventText;
+  final DateTime createdAt;
+  final String createdBy;
+  final String? deviceId;
+  final String? correctsId;
+  final bool isReversal;
+  final int? serverSeq;
+  final RowSyncState syncState;
+  final String? rejectReason;
+  const LocalTaskEvent({
+    required this.id,
+    required this.taskId,
+    required this.kind,
+    this.plotId,
+    required this.ts,
+    this.eventText,
+    required this.createdAt,
+    required this.createdBy,
+    this.deviceId,
+    this.correctsId,
+    required this.isReversal,
+    this.serverSeq,
+    required this.syncState,
+    this.rejectReason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['task_id'] = Variable<String>(taskId);
+    map['kind'] = Variable<String>(kind);
+    if (!nullToAbsent || plotId != null) {
+      map['plot_id'] = Variable<String>(plotId);
+    }
+    map['ts'] = Variable<DateTime>(ts);
+    if (!nullToAbsent || eventText != null) {
+      map['text'] = Variable<String>(eventText);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    if (!nullToAbsent || correctsId != null) {
+      map['corrects_id'] = Variable<String>(correctsId);
+    }
+    map['is_reversal'] = Variable<bool>(isReversal);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $LocalTaskEventsTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    if (!nullToAbsent || rejectReason != null) {
+      map['reject_reason'] = Variable<String>(rejectReason);
+    }
+    return map;
+  }
+
+  LocalTaskEventsCompanion toCompanion(bool nullToAbsent) {
+    return LocalTaskEventsCompanion(
+      id: Value(id),
+      taskId: Value(taskId),
+      kind: Value(kind),
+      plotId: plotId == null && nullToAbsent ? const Value.absent() : Value(plotId),
+      ts: Value(ts),
+      eventText: eventText == null && nullToAbsent ? const Value.absent() : Value(eventText),
+      createdAt: Value(createdAt),
+      createdBy: Value(createdBy),
+      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      isReversal: Value(isReversal),
+      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      syncState: Value(syncState),
+      rejectReason: rejectReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectReason),
+    );
+  }
+
+  factory LocalTaskEvent.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalTaskEvent(
+      id: serializer.fromJson<String>(json['id']),
+      taskId: serializer.fromJson<String>(json['taskId']),
+      kind: serializer.fromJson<String>(json['kind']),
+      plotId: serializer.fromJson<String?>(json['plotId']),
+      ts: serializer.fromJson<DateTime>(json['ts']),
+      eventText: serializer.fromJson<String?>(json['eventText']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      correctsId: serializer.fromJson<String?>(json['correctsId']),
+      isReversal: serializer.fromJson<bool>(json['isReversal']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      syncState: $LocalTaskEventsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      rejectReason: serializer.fromJson<String?>(json['rejectReason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'taskId': serializer.toJson<String>(taskId),
+      'kind': serializer.toJson<String>(kind),
+      'plotId': serializer.toJson<String?>(plotId),
+      'ts': serializer.toJson<DateTime>(ts),
+      'eventText': serializer.toJson<String?>(eventText),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'correctsId': serializer.toJson<String?>(correctsId),
+      'isReversal': serializer.toJson<bool>(isReversal),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'syncState': serializer.toJson<String>(
+        $LocalTaskEventsTable.$convertersyncState.toJson(syncState),
+      ),
+      'rejectReason': serializer.toJson<String?>(rejectReason),
+    };
+  }
+
+  LocalTaskEvent copyWith({
+    String? id,
+    String? taskId,
+    String? kind,
+    Value<String?> plotId = const Value.absent(),
+    DateTime? ts,
+    Value<String?> eventText = const Value.absent(),
+    DateTime? createdAt,
+    String? createdBy,
+    Value<String?> deviceId = const Value.absent(),
+    Value<String?> correctsId = const Value.absent(),
+    bool? isReversal,
+    Value<int?> serverSeq = const Value.absent(),
+    RowSyncState? syncState,
+    Value<String?> rejectReason = const Value.absent(),
+  }) => LocalTaskEvent(
+    id: id ?? this.id,
+    taskId: taskId ?? this.taskId,
+    kind: kind ?? this.kind,
+    plotId: plotId.present ? plotId.value : this.plotId,
+    ts: ts ?? this.ts,
+    eventText: eventText.present ? eventText.value : this.eventText,
+    createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy ?? this.createdBy,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    correctsId: correctsId.present ? correctsId.value : this.correctsId,
+    isReversal: isReversal ?? this.isReversal,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    syncState: syncState ?? this.syncState,
+    rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
+  );
+  LocalTaskEvent copyWithCompanion(LocalTaskEventsCompanion data) {
+    return LocalTaskEvent(
+      id: data.id.present ? data.id.value : this.id,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      kind: data.kind.present ? data.kind.value : this.kind,
+      plotId: data.plotId.present ? data.plotId.value : this.plotId,
+      ts: data.ts.present ? data.ts.value : this.ts,
+      eventText: data.eventText.present ? data.eventText.value : this.eventText,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
+      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTaskEvent(')
+          ..write('id: $id, ')
+          ..write('taskId: $taskId, ')
+          ..write('kind: $kind, ')
+          ..write('plotId: $plotId, ')
+          ..write('ts: $ts, ')
+          ..write('eventText: $eventText, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    taskId,
+    kind,
+    plotId,
+    ts,
+    eventText,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalTaskEvent &&
+          other.id == this.id &&
+          other.taskId == this.taskId &&
+          other.kind == this.kind &&
+          other.plotId == this.plotId &&
+          other.ts == this.ts &&
+          other.eventText == this.eventText &&
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.deviceId == this.deviceId &&
+          other.correctsId == this.correctsId &&
+          other.isReversal == this.isReversal &&
+          other.serverSeq == this.serverSeq &&
+          other.syncState == this.syncState &&
+          other.rejectReason == this.rejectReason);
+}
+
+class LocalTaskEventsCompanion extends UpdateCompanion<LocalTaskEvent> {
+  final Value<String> id;
+  final Value<String> taskId;
+  final Value<String> kind;
+  final Value<String?> plotId;
+  final Value<DateTime> ts;
+  final Value<String?> eventText;
+  final Value<DateTime> createdAt;
+  final Value<String> createdBy;
+  final Value<String?> deviceId;
+  final Value<String?> correctsId;
+  final Value<bool> isReversal;
+  final Value<int?> serverSeq;
+  final Value<RowSyncState> syncState;
+  final Value<String?> rejectReason;
+  final Value<int> rowid;
+  const LocalTaskEventsCompanion({
+    this.id = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.kind = const Value.absent(),
+    this.plotId = const Value.absent(),
+    this.ts = const Value.absent(),
+    this.eventText = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalTaskEventsCompanion.insert({
+    required String id,
+    required String taskId,
+    required String kind,
+    this.plotId = const Value.absent(),
+    required DateTime ts,
+    this.eventText = const Value.absent(),
+    required DateTime createdAt,
+    required String createdBy,
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    required RowSyncState syncState,
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       taskId = Value(taskId),
+       kind = Value(kind),
+       ts = Value(ts),
+       createdAt = Value(createdAt),
+       createdBy = Value(createdBy),
+       syncState = Value(syncState);
+  static Insertable<LocalTaskEvent> custom({
+    Expression<String>? id,
+    Expression<String>? taskId,
+    Expression<String>? kind,
+    Expression<String>? plotId,
+    Expression<DateTime>? ts,
+    Expression<String>? eventText,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? deviceId,
+    Expression<String>? correctsId,
+    Expression<bool>? isReversal,
+    Expression<int>? serverSeq,
+    Expression<String>? syncState,
+    Expression<String>? rejectReason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (taskId != null) 'task_id': taskId,
+      if (kind != null) 'kind': kind,
+      if (plotId != null) 'plot_id': plotId,
+      if (ts != null) 'ts': ts,
+      if (eventText != null) 'text': eventText,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (deviceId != null) 'device_id': deviceId,
+      if (correctsId != null) 'corrects_id': correctsId,
+      if (isReversal != null) 'is_reversal': isReversal,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (syncState != null) 'sync_state': syncState,
+      if (rejectReason != null) 'reject_reason': rejectReason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalTaskEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? taskId,
+    Value<String>? kind,
+    Value<String?>? plotId,
+    Value<DateTime>? ts,
+    Value<String?>? eventText,
+    Value<DateTime>? createdAt,
+    Value<String>? createdBy,
+    Value<String?>? deviceId,
+    Value<String?>? correctsId,
+    Value<bool>? isReversal,
+    Value<int?>? serverSeq,
+    Value<RowSyncState>? syncState,
+    Value<String?>? rejectReason,
+    Value<int>? rowid,
+  }) {
+    return LocalTaskEventsCompanion(
+      id: id ?? this.id,
+      taskId: taskId ?? this.taskId,
+      kind: kind ?? this.kind,
+      plotId: plotId ?? this.plotId,
+      ts: ts ?? this.ts,
+      eventText: eventText ?? this.eventText,
+      createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      deviceId: deviceId ?? this.deviceId,
+      correctsId: correctsId ?? this.correctsId,
+      isReversal: isReversal ?? this.isReversal,
+      serverSeq: serverSeq ?? this.serverSeq,
+      syncState: syncState ?? this.syncState,
+      rejectReason: rejectReason ?? this.rejectReason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (kind.present) {
+      map['kind'] = Variable<String>(kind.value);
+    }
+    if (plotId.present) {
+      map['plot_id'] = Variable<String>(plotId.value);
+    }
+    if (ts.present) {
+      map['ts'] = Variable<DateTime>(ts.value);
+    }
+    if (eventText.present) {
+      map['text'] = Variable<String>(eventText.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (correctsId.present) {
+      map['corrects_id'] = Variable<String>(correctsId.value);
+    }
+    if (isReversal.present) {
+      map['is_reversal'] = Variable<bool>(isReversal.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $LocalTaskEventsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (rejectReason.present) {
+      map['reject_reason'] = Variable<String>(rejectReason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTaskEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('taskId: $taskId, ')
+          ..write('kind: $kind, ')
+          ..write('plotId: $plotId, ')
+          ..write('ts: $ts, ')
+          ..write('eventText: $eventText, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -11826,6 +13276,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalMachinesTable localMachines = $LocalMachinesTable(this);
   late final $LocalWorkSessionsTable localWorkSessions = $LocalWorkSessionsTable(this);
   late final $LocalWorkRecordsTable localWorkRecords = $LocalWorkRecordsTable(this);
+  late final $LocalTasksTable localTasks = $LocalTasksTable(this);
+  late final $LocalTaskEventsTable localTaskEvents = $LocalTaskEventsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncKeyValuesTable syncKeyValues = $SyncKeyValuesTable(this);
   @override
@@ -11851,6 +13303,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localMachines,
     localWorkSessions,
     localWorkRecords,
+    localTasks,
+    localTaskEvents,
     outbox,
     syncKeyValues,
   ];
@@ -16222,6 +17676,7 @@ typedef $$LocalWorkSessionsTableCreateCompanionBuilder = LocalWorkSessionsCompan
   required String workTypeId,
   Value<String?> machineId,
   Value<String?> implementId,
+  Value<String?> taskId,
   required DateTime startedAt,
   required DateTime endedAt,
   required String source,
@@ -16242,6 +17697,7 @@ typedef $$LocalWorkSessionsTableUpdateCompanionBuilder = LocalWorkSessionsCompan
   Value<String> workTypeId,
   Value<String?> machineId,
   Value<String?> implementId,
+  Value<String?> taskId,
   Value<DateTime> startedAt,
   Value<DateTime> endedAt,
   Value<String> source,
@@ -16280,6 +17736,9 @@ class $$LocalWorkSessionsTableFilterComposer
 
   ColumnFilters<String> get implementId =>
       $composableBuilder(column: $table.implementId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => ColumnFilters(column));
@@ -16345,6 +17804,9 @@ class $$LocalWorkSessionsTableOrderingComposer
   ColumnOrderings<String> get implementId =>
       $composableBuilder(column: $table.implementId, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => ColumnOrderings(column));
 
@@ -16405,6 +17867,9 @@ class $$LocalWorkSessionsTableAnnotationComposer
 
   GeneratedColumn<String> get implementId =>
       $composableBuilder(column: $table.implementId, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
 
   GeneratedColumn<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => column);
@@ -16479,6 +17944,7 @@ class $$LocalWorkSessionsTableTableManager
                 Value<String> workTypeId = const Value.absent(),
                 Value<String?> machineId = const Value.absent(),
                 Value<String?> implementId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime> endedAt = const Value.absent(),
                 Value<String> source = const Value.absent(),
@@ -16498,6 +17964,7 @@ class $$LocalWorkSessionsTableTableManager
                 workTypeId: workTypeId,
                 machineId: machineId,
                 implementId: implementId,
+                taskId: taskId,
                 startedAt: startedAt,
                 endedAt: endedAt,
                 source: source,
@@ -16519,6 +17986,7 @@ class $$LocalWorkSessionsTableTableManager
                 required String workTypeId,
                 Value<String?> machineId = const Value.absent(),
                 Value<String?> implementId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
                 required DateTime startedAt,
                 required DateTime endedAt,
                 required String source,
@@ -16538,6 +18006,7 @@ class $$LocalWorkSessionsTableTableManager
                 workTypeId: workTypeId,
                 machineId: machineId,
                 implementId: implementId,
+                taskId: taskId,
                 startedAt: startedAt,
                 endedAt: endedAt,
                 source: source,
@@ -16824,6 +18293,605 @@ typedef $$LocalWorkRecordsTableProcessedTableManager =
       $$LocalWorkRecordsTableUpdateCompanionBuilder,
       (LocalWorkRecord, BaseReferences<_$AppDatabase, $LocalWorkRecordsTable, LocalWorkRecord>),
       LocalWorkRecord,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalTasksTableCreateCompanionBuilder = LocalTasksCompanion Function({
+  required String id,
+  Value<String?> title,
+  required String workTypeId,
+  required String plotIds,
+  Value<DateTime?> dueDate,
+  required String priority,
+  required String assignedUserIds,
+  Value<String?> notes,
+  Value<String?> sprayPlanId,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalTasksTableUpdateCompanionBuilder = LocalTasksCompanion Function({
+  Value<String> id,
+  Value<String?> title,
+  Value<String> workTypeId,
+  Value<String> plotIds,
+  Value<DateTime?> dueDate,
+  Value<String> priority,
+  Value<String> assignedUserIds,
+  Value<String?> notes,
+  Value<String?> sprayPlanId,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalTasksTableFilterComposer extends Composer<_$AppDatabase, $LocalTasksTable> {
+  $$LocalTasksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get workTypeId =>
+      $composableBuilder(column: $table.workTypeId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plotIds =>
+      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get assignedUserIds => $composableBuilder(
+    column: $table.assignedUserIds,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sprayPlanId =>
+      $composableBuilder(column: $table.sprayPlanId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalTasksTableOrderingComposer extends Composer<_$AppDatabase, $LocalTasksTable> {
+  $$LocalTasksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get workTypeId =>
+      $composableBuilder(column: $table.workTypeId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get plotIds =>
+      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get assignedUserIds => $composableBuilder(
+    column: $table.assignedUserIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sprayPlanId =>
+      $composableBuilder(column: $table.sprayPlanId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalTasksTableAnnotationComposer extends Composer<_$AppDatabase, $LocalTasksTable> {
+  $$LocalTasksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get workTypeId =>
+      $composableBuilder(column: $table.workTypeId, builder: (column) => column);
+
+  GeneratedColumn<String> get plotIds =>
+      $composableBuilder(column: $table.plotIds, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get dueDate =>
+      $composableBuilder(column: $table.dueDate, builder: (column) => column);
+
+  GeneratedColumn<String> get priority =>
+      $composableBuilder(column: $table.priority, builder: (column) => column);
+
+  GeneratedColumn<String> get assignedUserIds =>
+      $composableBuilder(column: $table.assignedUserIds, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get sprayPlanId =>
+      $composableBuilder(column: $table.sprayPlanId, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalTasksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalTasksTable,
+          LocalTask,
+          $$LocalTasksTableFilterComposer,
+          $$LocalTasksTableOrderingComposer,
+          $$LocalTasksTableAnnotationComposer,
+          $$LocalTasksTableCreateCompanionBuilder,
+          $$LocalTasksTableUpdateCompanionBuilder,
+          (LocalTask, BaseReferences<_$AppDatabase, $LocalTasksTable, LocalTask>),
+          LocalTask,
+          PrefetchHooks Function()
+        > {
+  $$LocalTasksTableTableManager(_$AppDatabase db, $LocalTasksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () => $$LocalTasksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () => $$LocalTasksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalTasksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String> workTypeId = const Value.absent(),
+                Value<String> plotIds = const Value.absent(),
+                Value<DateTime?> dueDate = const Value.absent(),
+                Value<String> priority = const Value.absent(),
+                Value<String> assignedUserIds = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> sprayPlanId = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTasksCompanion(
+                id: id,
+                title: title,
+                workTypeId: workTypeId,
+                plotIds: plotIds,
+                dueDate: dueDate,
+                priority: priority,
+                assignedUserIds: assignedUserIds,
+                notes: notes,
+                sprayPlanId: sprayPlanId,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String?> title = const Value.absent(),
+                required String workTypeId,
+                required String plotIds,
+                Value<DateTime?> dueDate = const Value.absent(),
+                required String priority,
+                required String assignedUserIds,
+                Value<String?> notes = const Value.absent(),
+                Value<String?> sprayPlanId = const Value.absent(),
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTasksCompanion.insert(
+                id: id,
+                title: title,
+                workTypeId: workTypeId,
+                plotIds: plotIds,
+                dueDate: dueDate,
+                priority: priority,
+                assignedUserIds: assignedUserIds,
+                notes: notes,
+                sprayPlanId: sprayPlanId,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalTasksTable, LocalTask>(table),
+                  BaseReferences<_$AppDatabase, $LocalTasksTable, LocalTask>(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalTasksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalTasksTable,
+      LocalTask,
+      $$LocalTasksTableFilterComposer,
+      $$LocalTasksTableOrderingComposer,
+      $$LocalTasksTableAnnotationComposer,
+      $$LocalTasksTableCreateCompanionBuilder,
+      $$LocalTasksTableUpdateCompanionBuilder,
+      (LocalTask, BaseReferences<_$AppDatabase, $LocalTasksTable, LocalTask>),
+      LocalTask,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalTaskEventsTableCreateCompanionBuilder = LocalTaskEventsCompanion Function({
+  required String id,
+  required String taskId,
+  required String kind,
+  Value<String?> plotId,
+  required DateTime ts,
+  Value<String?> eventText,
+  required DateTime createdAt,
+  required String createdBy,
+  Value<String?> deviceId,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  required RowSyncState syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+typedef $$LocalTaskEventsTableUpdateCompanionBuilder = LocalTaskEventsCompanion Function({
+  Value<String> id,
+  Value<String> taskId,
+  Value<String> kind,
+  Value<String?> plotId,
+  Value<DateTime> ts,
+  Value<String?> eventText,
+  Value<DateTime> createdAt,
+  Value<String> createdBy,
+  Value<String?> deviceId,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  Value<RowSyncState> syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+
+class $$LocalTaskEventsTableFilterComposer extends Composer<_$AppDatabase, $LocalTaskEventsTable> {
+  $$LocalTaskEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get eventText =>
+      $composableBuilder(column: $table.eventText, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalTaskEventsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalTaskEventsTable> {
+  $$LocalTaskEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get eventText =>
+      $composableBuilder(column: $table.eventText, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalTaskEventsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalTaskEventsTable> {
+  $$LocalTaskEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get kind =>
+      $composableBuilder(column: $table.kind, builder: (column) => column);
+
+  GeneratedColumn<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => column);
+
+  GeneratedColumn<String> get eventText =>
+      $composableBuilder(column: $table.eventText, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+}
+
+class $$LocalTaskEventsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalTaskEventsTable,
+          LocalTaskEvent,
+          $$LocalTaskEventsTableFilterComposer,
+          $$LocalTaskEventsTableOrderingComposer,
+          $$LocalTaskEventsTableAnnotationComposer,
+          $$LocalTaskEventsTableCreateCompanionBuilder,
+          $$LocalTaskEventsTableUpdateCompanionBuilder,
+          (LocalTaskEvent, BaseReferences<_$AppDatabase, $LocalTaskEventsTable, LocalTaskEvent>),
+          LocalTaskEvent,
+          PrefetchHooks Function()
+        > {
+  $$LocalTaskEventsTableTableManager(_$AppDatabase db, $LocalTaskEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalTaskEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalTaskEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalTaskEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> taskId = const Value.absent(),
+                Value<String> kind = const Value.absent(),
+                Value<String?> plotId = const Value.absent(),
+                Value<DateTime> ts = const Value.absent(),
+                Value<String?> eventText = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<RowSyncState> syncState = const Value.absent(),
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTaskEventsCompanion(
+                id: id,
+                taskId: taskId,
+                kind: kind,
+                plotId: plotId,
+                ts: ts,
+                eventText: eventText,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String taskId,
+                required String kind,
+                Value<String?> plotId = const Value.absent(),
+                required DateTime ts,
+                Value<String?> eventText = const Value.absent(),
+                required DateTime createdAt,
+                required String createdBy,
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                required RowSyncState syncState,
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalTaskEventsCompanion.insert(
+                id: id,
+                taskId: taskId,
+                kind: kind,
+                plotId: plotId,
+                ts: ts,
+                eventText: eventText,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalTaskEventsTable, LocalTaskEvent>(table),
+                  BaseReferences<_$AppDatabase, $LocalTaskEventsTable, LocalTaskEvent>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalTaskEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalTaskEventsTable,
+      LocalTaskEvent,
+      $$LocalTaskEventsTableFilterComposer,
+      $$LocalTaskEventsTableOrderingComposer,
+      $$LocalTaskEventsTableAnnotationComposer,
+      $$LocalTaskEventsTableCreateCompanionBuilder,
+      $$LocalTaskEventsTableUpdateCompanionBuilder,
+      (LocalTaskEvent, BaseReferences<_$AppDatabase, $LocalTaskEventsTable, LocalTaskEvent>),
+      LocalTaskEvent,
       PrefetchHooks Function()
     >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
@@ -17197,6 +19265,10 @@ class $AppDatabaseManager {
       $$LocalWorkSessionsTableTableManager(_db, _db.localWorkSessions);
   $$LocalWorkRecordsTableTableManager get localWorkRecords =>
       $$LocalWorkRecordsTableTableManager(_db, _db.localWorkRecords);
+  $$LocalTasksTableTableManager get localTasks =>
+      $$LocalTasksTableTableManager(_db, _db.localTasks);
+  $$LocalTaskEventsTableTableManager get localTaskEvents =>
+      $$LocalTaskEventsTableTableManager(_db, _db.localTaskEvents);
   $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncKeyValuesTableTableManager get syncKeyValues =>
       $$SyncKeyValuesTableTableManager(_db, _db.syncKeyValues);

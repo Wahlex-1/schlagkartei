@@ -115,6 +115,10 @@ class SyncService {
         await (db.update(db.localSprayApplications)..where((a) => a.id.equals(id))).write(
           LocalSprayApplicationsCompanion(syncState: Value(state), rejectReason: Value(reason)),
         );
+      case 'task_events':
+        await (db.update(db.localTaskEvents)..where((e) => e.id.equals(id))).write(
+          LocalTaskEventsCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
       case 'work_sessions':
         await (db.update(db.localWorkSessions)..where((s) => s.id.equals(id))).write(
           LocalWorkSessionsCompanion(syncState: Value(state), rejectReason: Value(reason)),
@@ -439,10 +443,51 @@ class SyncService {
                 workTypeId: d['work_type_id'] as String,
                 machineId: Value(d['machine_id'] as String?),
                 implementId: Value(d['implement_id'] as String?),
+                taskId: Value(d['task_id'] as String?),
                 startedAt: DateTime.parse(d['started_at'] as String),
                 endedAt: DateTime.parse(d['ended_at'] as String),
                 source: d['source'] as String,
                 note: Value(d['note'] as String?),
+                createdAt: DateTime.parse(d['created_at'] as String),
+                createdBy: d['created_by'] as String,
+                deviceId: Value(d['device_id'] as String?),
+                correctsId: Value(d['corrects_id'] as String?),
+                isReversal: Value(d['is_reversal'] as bool),
+                serverSeq: Value(change.serverSeq),
+                syncState: RowSyncState.synced,
+                rejectReason: const Value(null),
+              ),
+            );
+      case 'tasks':
+        await db
+            .into(db.localTasks)
+            .insertOnConflictUpdate(
+              LocalTasksCompanion.insert(
+                id: change.id,
+                title: Value(d['title'] as String?),
+                workTypeId: d['work_type_id'] as String,
+                plotIds: jsonEncode(d['plot_ids']),
+                dueDate: Value(_date(d['due_date'])),
+                priority: d['priority'] as String,
+                assignedUserIds: jsonEncode(d['assigned_user_ids']),
+                notes: Value(d['notes'] as String?),
+                sprayPlanId: Value(d['spray_plan_id'] as String?),
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
+      case 'task_events':
+        await db
+            .into(db.localTaskEvents)
+            .insertOnConflictUpdate(
+              LocalTaskEventsCompanion.insert(
+                id: change.id,
+                taskId: d['task_id'] as String,
+                kind: d['kind'] as String,
+                plotId: Value(d['plot_id'] as String?),
+                ts: DateTime.parse(d['ts'] as String),
+                eventText: Value(d['text'] as String?),
                 createdAt: DateTime.parse(d['created_at'] as String),
                 createdBy: d['created_by'] as String,
                 deviceId: Value(d['device_id'] as String?),

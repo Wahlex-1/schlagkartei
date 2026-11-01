@@ -1,0 +1,301 @@
+import 'dart:convert';
+
+import '../core/ids.dart';
+import '../data/database.dart';
+import '../spray/spray_application.dart';
+import '../work/work_session.dart';
+
+enum TaskPriority { low, normal, high }
+
+enum TaskEventKind {
+  started,
+  plotDone,
+  done,
+  comment,
+  cancelled;
+
+  String get wire => this == plotDone ? 'plot_done' : name;
+
+  static TaskEventKind fromWire(String value) =>
+      value == 'plot_done' ? plotDone : TaskEventKind.values.byName(value);
+}
+
+/// A task planned by `admin` (docs/SPEC.md §4, ADR-032).
+class TaskInfo {
+  const TaskInfo({
+    required this.id,
+    required this.workTypeId,
+    required this.plotIds,
+    required this.active,
+    required this.version,
+    this.title,
+    this.dueDate,
+    this.priority = TaskPriority.normal,
+    this.assignedUserIds = const [],
+    this.notes,
+    this.sprayPlanId,
+  });
+
+  factory TaskInfo.fromJson(Map<String, dynamic> j) => TaskInfo(
+    id: j['id'] as String,
+    title: j['title'] as String?,
+    workTypeId: j['work_type_id'] as String,
+    plotIds: _ids(j['plot_ids']),
+    dueDate: j['due_date'] == null ? null : _day(j['due_date'] as String),
+    priority: TaskPriority.values.byName(j['priority'] as String? ?? 'normal'),
+    assignedUserIds: _ids(j['assigned_user_ids'] ?? const []),
+    notes: j['notes'] as String?,
+    sprayPlanId: j['spray_plan_id'] as String?,
+    active: j['active'] as bool? ?? true,
+    version: j['version'] as int,
+  );
+
+  final String id;
+
+  /// Null shows the work type's name.
+  final String? title;
+  final String workTypeId;
+  final List<String> plotIds;
+
+  /// Calendar day as UTC midnight.
+  final DateTime? dueDate;
+  final TaskPriority priority;
+  final List<String> assignedUserIds;
+  final String? notes;
+
+  /// Set on the task of a released spray plan; it is done by applications.
+  final String? sprayPlanId;
+  final bool active;
+  final int version;
+
+  /// Seasonal workers work on tasks assigned to them, admin and staff on all (§2).
+  bool mayWorkOn({required String userId, required bool seasonal}) =>
+      !seasonal || assignedUserIds.contains(userId);
+
+  /// Body for the admin API.
+  Map<String, Object?> toJson() => {
+    'title': title,
+    'work_type_id': workTypeId,
+    'plot_ids': plotIds,
+    'due_date': dueDate == null ? null : _dayText(dueDate!),
+    'priority': priority.name,
+    'assigned_user_ids': assignedUserIds,
+    'notes': notes,
+  };
+}
+
+class TaskEventInfo {
+  const TaskEventInfo({
+    required this.id,
+    required this.taskId,
+    required this.kind,
+    required this.ts,
+    required this.createdBy,
+    this.plotId,
+    this.text,
+    this.isReversal = false,
+    this.correctsId,
+    this.syncState = RowSyncState.synced,
+    this.rejectReason,
+  });
+
+  factory TaskEventInfo.fromJson(Map<String, dynamic> j) => TaskEventInfo(
+    id: j['id'] as String,
+    taskId: j['task_id'] as String,
+    kind: TaskEventKind.fromWire(j['kind'] as String),
+    plotId: j['plot_id'] as String?,
+    ts: DateTime.parse(j['ts'] as String).toUtc(),
+    text: j['text'] as String?,
+    isReversal: j['is_reversal'] as bool? ?? false,
+    correctsId: j['corrects_id'] as String?,
+    createdBy: j['created_by'] as String,
+  );
+
+  final String id;
+  final String taskId;
+  final TaskEventKind kind;
+  final String? plotId;
+  final DateTime ts;
+  final String? text;
+  final bool isReversal;
+  final String? correctsId;
+  final String createdBy;
+  final RowSyncState syncState;
+  final String? rejectReason;
+
+  Map<String, Object?> toPayload() => {
+    'task_id': taskId,
+    'kind': kind.wire,
+    'plot_id': plotId,
+    'ts': ts.toIso8601String(),
+    'text': text,
+    'is_reversal': isReversal,
+    'corrects_id': correctsId,
+  };
+}
+
+/// Builds task events for the signed-in user.
+class TaskBookings {
+  const TaskBookings({required this.userId});
+
+  final String userId;
+
+  TaskEventInfo event(
+    String taskId,
+    TaskEventKind kind, {
+    required DateTime ts,
+    String? plotId,
+    String? text,
+  }) => TaskEventInfo(
+    id: newId(),
+    taskId: taskId,
+    kind: kind,
+    plotId: plotId,
+    ts: ts,
+    text: text,
+    createdBy: userId,
+    syncState: RowSyncState.pending,
+  );
+
+  TaskEventInfo reversal(TaskEventInfo original, {required DateTime ts}) => TaskEventInfo(
+    id: newId(),
+    taskId: original.taskId,
+    kind: original.kind,
+    plotId: original.plotId,
+    ts: ts,
+    isReversal: true,
+    correctsId: original.id,
+    createdBy: userId,
+    syncState: RowSyncState.pending,
+  );
+}
+
+enum PlotProgress { open, started, done }
+
+/// How a plot became done; manual can be taken back, the others only by
+/// reversing the work or application.
+enum DoneBy { work, application, manual }
+
+enum TaskStatus { open, inProgress, done, cancelled }
+
+class TaskProgressInfo {
+  const TaskProgressInfo({
+    required this.status,
+    required this.plots,
+    required this.doneBy,
+    required this.manualDone,
+    required this.workTime,
+  });
+
+  final TaskStatus status;
+  final Map<String, PlotProgress> plots;
+  final Map<String, DoneBy> doneBy;
+
+  /// Valid `plot_done` events per plot, for taking a manual tick back.
+  final Map<String, TaskEventInfo> manualDone;
+
+  /// Working hours of everyone on the task (AKh), from the visible records.
+  final Duration workTime;
+
+  int get doneCount => plots.values.where((p) => p == PlotProgress.done).length;
+}
+
+Set<String> _reversedEvents(Iterable<TaskEventInfo> events) => {
+  for (final e in events)
+    if (e.isReversal && e.syncState != RowSyncState.rejected) ?e.correctsId,
+};
+
+/// Valid events of [taskId]: no reversals, not reversed, not rejected.
+List<TaskEventInfo> validEvents(Iterable<TaskEventInfo> events, String taskId) {
+  final mine = [
+    for (final e in events)
+      if (e.taskId == taskId) e,
+  ];
+  final reversed = _reversedEvents(mine);
+  return [
+    for (final e in mine)
+      if (!e.isReversal && !reversed.contains(e.id) && e.syncState != RowSyncState.rejected) e,
+  ];
+}
+
+/// Status derived from events, recorded work and applications, never stored
+/// (docs/SPEC.md §4). A plot is done when work for the task covered the whole
+/// plot, an application of the task's spray plan treated it, or someone ticked it.
+TaskProgressInfo taskProgress(
+  TaskInfo task, {
+  required Iterable<TaskEventInfo> events,
+  required Iterable<WorkSessionInfo> sessions,
+  Iterable<SprayApplicationInfo> applications = const [],
+}) {
+  final valid = validEvents(events, task.id);
+  final plots = {for (final id in task.plotIds) id: PlotProgress.open};
+  final doneBy = <String, DoneBy>{};
+  final reversed = reversedSessions(sessions);
+  var workTime = Duration.zero;
+  for (final s in sessions) {
+    if (s.taskId != task.id ||
+        s.isReversal ||
+        reversed.contains(s.id) ||
+        s.syncState == RowSyncState.rejected) {
+      continue;
+    }
+    for (final r in s.records) {
+      workTime += r.duration;
+    }
+    for (final r in s.segments) {
+      final id = r.plotId;
+      if (id == null || !plots.containsKey(id)) continue;
+      if (r.areaMode == AreaMode.full) {
+        plots[id] = PlotProgress.done;
+        doneBy[id] ??= DoneBy.work;
+      } else if (plots[id] == PlotProgress.open) {
+        plots[id] = PlotProgress.started;
+      }
+    }
+  }
+  if (task.sprayPlanId case final planId?) {
+    for (final id in recordedPlots(applications, planId)) {
+      if (!plots.containsKey(id)) continue;
+      plots[id] = PlotProgress.done;
+      doneBy[id] ??= DoneBy.application;
+    }
+  }
+  final manualDone = <String, TaskEventInfo>{};
+  for (final e in valid) {
+    final id = e.plotId;
+    if (e.kind != TaskEventKind.plotDone || id == null || !plots.containsKey(id)) continue;
+    manualDone[id] = e;
+    plots[id] = PlotProgress.done;
+    doneBy[id] ??= DoneBy.manual;
+  }
+  final kinds = {for (final e in valid) e.kind};
+  final allDone = plots.isNotEmpty && plots.values.every((p) => p == PlotProgress.done);
+  final status = kinds.contains(TaskEventKind.cancelled)
+      ? TaskStatus.cancelled
+      : kinds.contains(TaskEventKind.done) || allDone
+      ? TaskStatus.done
+      : kinds.contains(TaskEventKind.started) || plots.values.any((p) => p != PlotProgress.open)
+      ? TaskStatus.inProgress
+      : TaskStatus.open;
+  return TaskProgressInfo(
+    status: status,
+    plots: plots,
+    doneBy: doneBy,
+    manualDone: manualDone,
+    workTime: workTime,
+  );
+}
+
+List<String> _ids(Object? value) => [
+  for (final id in (value is String ? jsonDecode(value) : value) as List<dynamic>) id as String,
+];
+
+DateTime _day(String text) {
+  final d = DateTime.parse(text);
+  return DateTime.utc(d.year, d.month, d.day);
+}
+
+String _dayText(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-'
+    '${d.month.toString().padLeft(2, '0')}-'
+    '${d.day.toString().padLeft(2, '0')}';

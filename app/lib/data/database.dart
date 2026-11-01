@@ -299,6 +299,7 @@ class LocalWorkSessions extends Table {
   TextColumn get workTypeId => text()();
   TextColumn get machineId => text().nullable()();
   TextColumn get implementId => text().nullable()();
+  TextColumn get taskId => text().nullable()();
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get endedAt => dateTime()();
   TextColumn get source => text()();
@@ -326,6 +327,47 @@ class LocalWorkRecords extends Table {
   RealColumn get workedAreaM2 => real().nullable()();
   IntColumn get workedRows => integer().nullable()();
   RealColumn get workedSharePct => real().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Task (planning data, read-only on the client, ADR-032). Plot and person ids
+/// as JSON lists.
+class LocalTasks extends Table {
+  TextColumn get id => text()();
+  TextColumn get title => text().nullable()();
+  TextColumn get workTypeId => text()();
+  TextColumn get plotIds => text()();
+  DateTimeColumn get dueDate => dateTime().nullable()();
+  TextColumn get priority => text()();
+  TextColumn get assignedUserIds => text()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get sprayPlanId => text().nullable()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Task event (movement data, append-only except the sync fields; ADR-032).
+class LocalTaskEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get taskId => text()();
+  TextColumn get kind => text()();
+  TextColumn get plotId => text().nullable()();
+  DateTimeColumn get ts => dateTime()();
+  TextColumn get eventText => text().named('text').nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  TextColumn get deviceId => text().nullable()();
+  TextColumn get correctsId => text().nullable()();
+  BoolColumn get isReversal => boolean().withDefault(const Constant(false))();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -373,6 +415,8 @@ class SyncKeyValues extends Table {
     LocalMachines,
     LocalWorkSessions,
     LocalWorkRecords,
+    LocalTasks,
+    LocalTaskEvents,
     Outbox,
     SyncKeyValues,
   ],
@@ -382,7 +426,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -419,6 +463,13 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(localWorkSessions);
         await m.createTable(localWorkRecords);
       }
+      if (from >= 9 && from < 10 && !await _hasColumn('local_work_sessions', 'task_id')) {
+        await m.addColumn(localWorkSessions, localWorkSessions.taskId);
+      }
+      if (from < 10) {
+        await m.createTable(localTasks);
+        await m.createTable(localTaskEvents);
+      }
       if (from < 7) {
         await m.createTable(localSprayApplications);
         await m.createTable(localSprayApplicationPlots);
@@ -436,6 +487,17 @@ class AppDatabase extends _$AppDatabase {
   }
 
   static const pullCursorKey = 'pull_cursor';
+
+  /// The running live work of this device (ADR-032), as JSON.
+  static const liveWorkKey = 'live_work';
+
+  Future<String?> keyValue(String key) async =>
+      (await (select(syncKeyValues)..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
+
+  Future<void> setKeyValue(String key, String? value) => value == null
+      ? (delete(syncKeyValues)..where((t) => t.key.equals(key))).go()
+      : into(syncKeyValues)
+            .insertOnConflictUpdate(SyncKeyValuesCompanion.insert(key: key, value: value));
 
   Future<int> pullCursor() async {
     final row = await (select(

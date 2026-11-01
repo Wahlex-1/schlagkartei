@@ -73,6 +73,7 @@ class WorkSessionInfo {
     required this.createdBy,
     this.machineId,
     this.implementId,
+    this.taskId,
     this.source = 'manual',
     this.note,
     this.isReversal = false,
@@ -87,6 +88,7 @@ class WorkSessionInfo {
     workTypeId: j['work_type_id'] as String,
     machineId: j['machine_id'] as String?,
     implementId: j['implement_id'] as String?,
+    taskId: j['task_id'] as String?,
     startedAt: DateTime.parse(j['started_at'] as String).toUtc(),
     endedAt: DateTime.parse(j['ended_at'] as String).toUtc(),
     source: j['source'] as String? ?? 'manual',
@@ -105,10 +107,11 @@ class WorkSessionInfo {
   final String workTypeId;
   final String? machineId;
   final String? implementId;
+  final String? taskId;
   final DateTime startedAt;
   final DateTime endedAt;
 
-  /// `manual` (entered afterwards) or `gps` (work mode).
+  /// `manual` (entered afterwards), `live` (start/stop tapped) or `gps` (work mode).
   final String source;
   final String? note;
   final bool isReversal;
@@ -144,6 +147,7 @@ class WorkSessionInfo {
     'work_type_id': workTypeId,
     'machine_id': machineId,
     'implement_id': implementId,
+    'task_id': taskId,
     'started_at': startedAt.toIso8601String(),
     'ended_at': endedAt.toIso8601String(),
     'source': source,
@@ -276,6 +280,8 @@ class WorkBookings {
     required List<WorkSegment> segments,
     String? machineId,
     String? implementId,
+    String? taskId,
+    String source = 'manual',
     String? note,
   }) {
     final crew = {...crewUserIds}.toList();
@@ -286,6 +292,8 @@ class WorkBookings {
       workTypeId: workTypeId,
       machineId: machineId,
       implementId: implementId,
+      taskId: taskId,
+      source: source,
       startedAt: ordered.first.startedAt,
       endedAt: ordered.map((s) => s.endedAt).reduce((a, b) => a.isAfter(b) ? a : b),
       note: note,
@@ -318,6 +326,7 @@ class WorkBookings {
     workTypeId: original.workTypeId,
     machineId: original.machineId,
     implementId: original.implementId,
+    taskId: original.taskId,
     startedAt: original.startedAt,
     endedAt: original.endedAt,
     source: original.source,
