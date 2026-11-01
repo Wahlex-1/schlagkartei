@@ -111,6 +111,7 @@ class _MachineDialogState extends State<_MachineDialog> {
   late final _hours = TextEditingController(text: _plain(widget.machine?.hourMeterStart));
   late final _price = TextEditingController(text: _plain(widget.machine?.purchasePrice));
   late final _life = TextEditingController(text: widget.machine?.serviceLifeYears?.toString());
+  late final _annual = TextEditingController(text: widget.machine?.annualHours?.toString());
   late final _notes = TextEditingController(text: widget.machine?.notes);
   late MachineKind? _kind = widget.machine?.kind;
   late DateTime? _bought = widget.machine?.purchaseDate;
@@ -118,7 +119,7 @@ class _MachineDialogState extends State<_MachineDialog> {
 
   @override
   void dispose() {
-    for (final c in [_name, _hours, _price, _life, _notes]) {
+    for (final c in [_name, _hours, _price, _life, _annual, _notes]) {
       c.dispose();
     }
     super.dispose();
@@ -217,6 +218,16 @@ class _MachineDialogState extends State<_MachineDialog> {
                   validator: (v) => _number(v, whole: true),
                 ),
                 TextFormField(
+                  controller: _annual,
+                  decoration: InputDecoration(
+                    labelText: l10n.machineAnnualHours,
+                    helperText: l10n.machineAnnualHoursHint,
+                    helperMaxLines: 3,
+                  ),
+                  keyboardType: TextInputType.number,
+                  validator: (v) => _number(v, whole: true),
+                ),
+                TextFormField(
                   controller: _notes,
                   decoration: InputDecoration(labelText: l10n.sprayNotes),
                   minLines: 1,
@@ -251,6 +262,7 @@ class _MachineDialogState extends State<_MachineDialog> {
                         '${bought.day.toString().padLeft(2, '0')}',
               'purchase_price': Units.parse(_price.text),
               'service_life_years': int.tryParse(_life.text.trim()),
+              'annual_hours': int.tryParse(_annual.text.trim()),
               'notes': _text(_notes),
               if (widget.machine != null) 'active': _active,
             });

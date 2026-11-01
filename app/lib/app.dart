@@ -23,6 +23,8 @@ import 'ui/plots/plots_screen.dart';
 import 'ui/products/bvl_search_screen.dart';
 import 'ui/products/product_detail_screen.dart';
 import 'ui/products/products_screen.dart';
+import 'ui/reports/cost_rates_screen.dart';
+import 'ui/reports/reports_screen.dart';
 import 'ui/splash_screen.dart';
 import 'ui/spray/spray_application_edit_screen.dart';
 import 'ui/spray/spray_application_screen.dart';
@@ -58,6 +60,7 @@ bool _adminOnly(String path) =>
     path == '/plots/new' ||
     path == '/plots/groups' ||
     path == '/products/bvl' ||
+    path == '/reports' ||
     path == '/spray-plans/new' ||
     path.endsWith('/edit') ||
     path.endsWith('/parcels') ||
@@ -190,12 +193,14 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(path: '/reports', builder: (_, _) => const ReportsScreen()),
       GoRoute(
         path: '/admin',
         builder: (_, _) => const UsersScreen(),
         routes: [
           GoRoute(path: 'work-types', builder: (_, _) => const WorkTypesScreen()),
           GoRoute(path: 'machines', builder: (_, _) => const MachinesScreen()),
+          GoRoute(path: 'cost-rates', builder: (_, _) => const CostRatesScreen()),
           GoRoute(
             path: 'users/:id',
             builder: (_, state) => UserDetailScreen(userId: state.pathParameters['id']!),

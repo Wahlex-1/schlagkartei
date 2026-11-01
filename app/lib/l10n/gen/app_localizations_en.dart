@@ -1687,4 +1687,188 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveDiscardConfirm => 'Discard the running work? The times are lost.';
+
+  @override
+  String get machineAnnualHours => 'Hours per year (optional)';
+
+  @override
+  String get machineAnnualHoursHint =>
+      'Estimated hours of use per year. With purchase price and service life this gives a machine rate if none is entered.';
+
+  @override
+  String get costRatesTitle => 'Hourly rates';
+
+  @override
+  String get costRatesRoles => 'Roles';
+
+  @override
+  String get costRatesRolesHint => 'Applies to everyone in the role without an own rate.';
+
+  @override
+  String get costRatesPeople => 'People';
+
+  @override
+  String get costRatesPeopleHint => 'An own rate goes before the rate of the role.';
+
+  @override
+  String get costRatesMachines => 'Machines';
+
+  @override
+  String get costRatesMachinesHint =>
+      'Without a rate: purchase price ÷ service life ÷ hours per year.';
+
+  @override
+  String get costRatesNone => 'No rate yet';
+
+  @override
+  String costRateFrom(String rate, String date) {
+    return '$rate €/h from $date';
+  }
+
+  @override
+  String get costRateAdd => 'New rate';
+
+  @override
+  String get costRateEdit => 'Edit rate';
+
+  @override
+  String get costRateDelete => 'Delete';
+
+  @override
+  String get costSubjectRole => 'Role';
+
+  @override
+  String get costSubjectPerson => 'Person';
+
+  @override
+  String get costSubjectMachine => 'Machine';
+
+  @override
+  String get costRateSubject => 'For';
+
+  @override
+  String get costRateSubjectRequired => 'Please choose';
+
+  @override
+  String get costRatePerHour => 'Euro per hour';
+
+  @override
+  String costRateValidFrom(String date) {
+    return 'Valid from $date';
+  }
+
+  @override
+  String get costRateExists => 'There is already a rate for this day.';
+
+  @override
+  String get reportsTitle => 'Reports';
+
+  @override
+  String reportSeason(int season) {
+    return 'Season $season';
+  }
+
+  @override
+  String reportSeasonHint(String from, String to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get reportPeriod => 'Choose period';
+
+  @override
+  String get reportIncludeTransit => 'Transit time in costs';
+
+  @override
+  String get reportExportCsv => 'Save as CSV';
+
+  @override
+  String get reportEmpty => 'No entries in this period.';
+
+  @override
+  String get reportViewPlots => 'Plots';
+
+  @override
+  String get reportViewVarieties => 'Varieties';
+
+  @override
+  String get reportViewWorkTypes => 'Work types';
+
+  @override
+  String get reportViewMachines => 'Machines';
+
+  @override
+  String get reportViewMaterial => 'Products';
+
+  @override
+  String get reportNoVariety => 'no variety';
+
+  @override
+  String get reportAreaHa => 'Area';
+
+  @override
+  String get reportHours => 'Labour hours';
+
+  @override
+  String get reportTransitHours => 'Transit time';
+
+  @override
+  String get reportTransitShare => 'Transit share';
+
+  @override
+  String get reportWorkedAreaHa => 'Worked';
+
+  @override
+  String get reportAkhPerHa => 'Labour h/ha';
+
+  @override
+  String get reportMachineHours => 'Machine hours';
+
+  @override
+  String get reportQuantity => 'Quantity';
+
+  @override
+  String get reportUnit => 'Unit';
+
+  @override
+  String get reportLabourCost => 'Labour costs';
+
+  @override
+  String get reportMachineCost => 'Machine costs';
+
+  @override
+  String get reportMaterialCost => 'Product costs';
+
+  @override
+  String get reportTotalCost => 'Total costs';
+
+  @override
+  String get reportCostPerHa => 'Costs/ha';
+
+  @override
+  String reportHoursWithoutRate(String hours) {
+    return '$hours labour hours without an hourly rate – costs incomplete';
+  }
+
+  @override
+  String reportMachineHoursWithoutRate(String hours) {
+    return '$hours machine hours without a rate – costs incomplete';
+  }
+
+  @override
+  String reportProductsWithoutPrice(int count) {
+    return '$count products without a purchase price – costs incomplete';
+  }
+
+  @override
+  String reportChartTop(int shown, int total) {
+    return 'The $shown largest of $total';
+  }
+
+  @override
+  String get reportPerPlotHint =>
+      'Labour h/ha and costs/ha per hectare of plot area in the period. Work without a plot (e.g. workshop) only counts for work types and machines.';
+
+  @override
+  String get reportPerPassHint => 'Labour h/ha per worked hectare, i.e. per pass.';
 }

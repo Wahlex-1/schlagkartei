@@ -4,6 +4,7 @@ import '../api/admin_api.dart';
 import '../api/api_client.dart';
 import '../api/plot_admin_api.dart';
 import '../api/product_admin_api.dart';
+import '../api/report_api.dart';
 import '../api/spray_plan_admin_api.dart';
 import '../api/task_admin_api.dart';
 import '../api/work_admin_api.dart';
@@ -48,6 +49,7 @@ class AppServices {
     required this.workSessions,
     required this.taskAdmin,
     required this.tasks,
+    required this.reports,
     this.liveWork,
     this.db,
     this.sync,
@@ -72,6 +74,7 @@ class AppServices {
   final WorkSessionRepository workSessions;
   final TaskAdminApi taskAdmin;
   final TaskRepository tasks;
+  final ReportApi reports;
 
   /// Live work runs only on mobile, where it survives restarts (ADR-032).
   final LiveWorkStore? liveWork;
@@ -122,6 +125,7 @@ class AppServices {
         workSessions: RemoteWorkSessionRepository(api),
         taskAdmin: taskAdmin,
         tasks: RemoteTaskRepository(api),
+        reports: ReportApi(api),
       );
     }
 
@@ -173,6 +177,7 @@ class AppServices {
         deviceId: session.deviceId,
         onWritten: scheduler.requestSoon,
       ),
+      reports: ReportApi(api),
       liveWork: LiveWorkStore(db),
       db: db,
       sync: sync,

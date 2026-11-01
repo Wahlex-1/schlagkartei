@@ -3008,6 +3008,336 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Laufende Arbeit verwerfen? Die Zeiten gehen verloren.'**
   String get liveDiscardConfirm;
+
+  /// No description provided for @machineAnnualHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Stunden pro Jahr (optional)'**
+  String get machineAnnualHours;
+
+  /// No description provided for @machineAnnualHoursHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschätzte Einsatzstunden je Jahr. Mit Kaufpreis und Nutzungsdauer ergibt sich ein Maschinensatz, falls keiner eingetragen ist.'**
+  String get machineAnnualHoursHint;
+
+  /// No description provided for @costRatesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Stundensätze'**
+  String get costRatesTitle;
+
+  /// No description provided for @costRatesRoles.
+  ///
+  /// In de, this message translates to:
+  /// **'Rollen'**
+  String get costRatesRoles;
+
+  /// No description provided for @costRatesRolesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gilt für alle Personen der Rolle ohne eigenen Satz.'**
+  String get costRatesRolesHint;
+
+  /// No description provided for @costRatesPeople.
+  ///
+  /// In de, this message translates to:
+  /// **'Personen'**
+  String get costRatesPeople;
+
+  /// No description provided for @costRatesPeopleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein eigener Satz geht dem Satz der Rolle vor.'**
+  String get costRatesPeopleHint;
+
+  /// No description provided for @costRatesMachines.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschinen'**
+  String get costRatesMachines;
+
+  /// No description provided for @costRatesMachinesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Satz wird aus Kaufpreis ÷ Nutzungsdauer ÷ Stunden pro Jahr gerechnet.'**
+  String get costRatesMachinesHint;
+
+  /// No description provided for @costRatesNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Satz'**
+  String get costRatesNone;
+
+  /// No description provided for @costRateFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'{rate} €/h ab {date}'**
+  String costRateFrom(String rate, String date);
+
+  /// No description provided for @costRateAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Satz anlegen'**
+  String get costRateAdd;
+
+  /// No description provided for @costRateEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Satz bearbeiten'**
+  String get costRateEdit;
+
+  /// No description provided for @costRateDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get costRateDelete;
+
+  /// No description provided for @costSubjectRole.
+  ///
+  /// In de, this message translates to:
+  /// **'Rolle'**
+  String get costSubjectRole;
+
+  /// No description provided for @costSubjectPerson.
+  ///
+  /// In de, this message translates to:
+  /// **'Person'**
+  String get costSubjectPerson;
+
+  /// No description provided for @costSubjectMachine.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschine'**
+  String get costSubjectMachine;
+
+  /// No description provided for @costRateSubject.
+  ///
+  /// In de, this message translates to:
+  /// **'Für'**
+  String get costRateSubject;
+
+  /// No description provided for @costRateSubjectRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte auswählen'**
+  String get costRateSubjectRequired;
+
+  /// No description provided for @costRatePerHour.
+  ///
+  /// In de, this message translates to:
+  /// **'Euro je Stunde'**
+  String get costRatePerHour;
+
+  /// No description provided for @costRateValidFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Gültig ab {date}'**
+  String costRateValidFrom(String date);
+
+  /// No description provided for @costRateExists.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diesen Tag gibt es schon einen Satz.'**
+  String get costRateExists;
+
+  /// No description provided for @reportsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswertungen'**
+  String get reportsTitle;
+
+  /// No description provided for @reportSeason.
+  ///
+  /// In de, this message translates to:
+  /// **'Saison {season}'**
+  String reportSeason(int season);
+
+  /// No description provided for @reportSeasonHint.
+  ///
+  /// In de, this message translates to:
+  /// **'{from} bis {to}'**
+  String reportSeasonHint(String from, String to);
+
+  /// No description provided for @reportPeriod.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitraum wählen'**
+  String get reportPeriod;
+
+  /// No description provided for @reportIncludeTransit.
+  ///
+  /// In de, this message translates to:
+  /// **'Wegzeit in Kosten'**
+  String get reportIncludeTransit;
+
+  /// No description provided for @reportExportCsv.
+  ///
+  /// In de, this message translates to:
+  /// **'Als CSV speichern'**
+  String get reportExportCsv;
+
+  /// No description provided for @reportEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Einträge in diesem Zeitraum.'**
+  String get reportEmpty;
+
+  /// No description provided for @reportViewPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge'**
+  String get reportViewPlots;
+
+  /// No description provided for @reportViewVarieties.
+  ///
+  /// In de, this message translates to:
+  /// **'Sorten'**
+  String get reportViewVarieties;
+
+  /// No description provided for @reportViewWorkTypes.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitsarten'**
+  String get reportViewWorkTypes;
+
+  /// No description provided for @reportViewMachines.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschinen'**
+  String get reportViewMachines;
+
+  /// No description provided for @reportViewMaterial.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel'**
+  String get reportViewMaterial;
+
+  /// No description provided for @reportNoVariety.
+  ///
+  /// In de, this message translates to:
+  /// **'ohne Sorte'**
+  String get reportNoVariety;
+
+  /// No description provided for @reportAreaHa.
+  ///
+  /// In de, this message translates to:
+  /// **'Fläche'**
+  String get reportAreaHa;
+
+  /// No description provided for @reportHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitsstunden'**
+  String get reportHours;
+
+  /// No description provided for @reportTransitHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Wegzeit'**
+  String get reportTransitHours;
+
+  /// No description provided for @reportTransitShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Wegzeitanteil'**
+  String get reportTransitShare;
+
+  /// No description provided for @reportWorkedAreaHa.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeitet'**
+  String get reportWorkedAreaHa;
+
+  /// No description provided for @reportAkhPerHa.
+  ///
+  /// In de, this message translates to:
+  /// **'AKh/ha'**
+  String get reportAkhPerHa;
+
+  /// No description provided for @reportMachineHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschinenstunden'**
+  String get reportMachineHours;
+
+  /// No description provided for @reportQuantity.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge'**
+  String get reportQuantity;
+
+  /// No description provided for @reportUnit.
+  ///
+  /// In de, this message translates to:
+  /// **'Einheit'**
+  String get reportUnit;
+
+  /// No description provided for @reportLabourCost.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitskosten'**
+  String get reportLabourCost;
+
+  /// No description provided for @reportMachineCost.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschinenkosten'**
+  String get reportMachineCost;
+
+  /// No description provided for @reportMaterialCost.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittelkosten'**
+  String get reportMaterialCost;
+
+  /// No description provided for @reportTotalCost.
+  ///
+  /// In de, this message translates to:
+  /// **'Kosten gesamt'**
+  String get reportTotalCost;
+
+  /// No description provided for @reportCostPerHa.
+  ///
+  /// In de, this message translates to:
+  /// **'Kosten/ha'**
+  String get reportCostPerHa;
+
+  /// No description provided for @reportHoursWithoutRate.
+  ///
+  /// In de, this message translates to:
+  /// **'{hours} Arbeitsstunden ohne Stundensatz – Kosten unvollständig'**
+  String reportHoursWithoutRate(String hours);
+
+  /// No description provided for @reportMachineHoursWithoutRate.
+  ///
+  /// In de, this message translates to:
+  /// **'{hours} Maschinenstunden ohne Satz – Kosten unvollständig'**
+  String reportMachineHoursWithoutRate(String hours);
+
+  /// No description provided for @reportProductsWithoutPrice.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Mittel ohne Einkaufspreis – Kosten unvollständig'**
+  String reportProductsWithoutPrice(int count);
+
+  /// No description provided for @reportChartTop.
+  ///
+  /// In de, this message translates to:
+  /// **'Die {shown} größten von {total}'**
+  String reportChartTop(int shown, int total);
+
+  /// No description provided for @reportPerPlotHint.
+  ///
+  /// In de, this message translates to:
+  /// **'AKh/ha und Kosten/ha je Hektar Schlagfläche im Zeitraum. Arbeiten ohne Schlag (z. B. Werkstatt) zählen nur bei Arbeitsarten und Maschinen.'**
+  String get reportPerPlotHint;
+
+  /// No description provided for @reportPerPassHint.
+  ///
+  /// In de, this message translates to:
+  /// **'AKh/ha je bearbeitetem Hektar, also je Durchgang.'**
+  String get reportPerPassHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

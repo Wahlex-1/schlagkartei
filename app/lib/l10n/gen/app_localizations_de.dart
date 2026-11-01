@@ -1691,4 +1691,188 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get liveDiscardConfirm => 'Laufende Arbeit verwerfen? Die Zeiten gehen verloren.';
+
+  @override
+  String get machineAnnualHours => 'Stunden pro Jahr (optional)';
+
+  @override
+  String get machineAnnualHoursHint =>
+      'Geschätzte Einsatzstunden je Jahr. Mit Kaufpreis und Nutzungsdauer ergibt sich ein Maschinensatz, falls keiner eingetragen ist.';
+
+  @override
+  String get costRatesTitle => 'Stundensätze';
+
+  @override
+  String get costRatesRoles => 'Rollen';
+
+  @override
+  String get costRatesRolesHint => 'Gilt für alle Personen der Rolle ohne eigenen Satz.';
+
+  @override
+  String get costRatesPeople => 'Personen';
+
+  @override
+  String get costRatesPeopleHint => 'Ein eigener Satz geht dem Satz der Rolle vor.';
+
+  @override
+  String get costRatesMachines => 'Maschinen';
+
+  @override
+  String get costRatesMachinesHint =>
+      'Ohne Satz wird aus Kaufpreis ÷ Nutzungsdauer ÷ Stunden pro Jahr gerechnet.';
+
+  @override
+  String get costRatesNone => 'Noch kein Satz';
+
+  @override
+  String costRateFrom(String rate, String date) {
+    return '$rate €/h ab $date';
+  }
+
+  @override
+  String get costRateAdd => 'Satz anlegen';
+
+  @override
+  String get costRateEdit => 'Satz bearbeiten';
+
+  @override
+  String get costRateDelete => 'Löschen';
+
+  @override
+  String get costSubjectRole => 'Rolle';
+
+  @override
+  String get costSubjectPerson => 'Person';
+
+  @override
+  String get costSubjectMachine => 'Maschine';
+
+  @override
+  String get costRateSubject => 'Für';
+
+  @override
+  String get costRateSubjectRequired => 'Bitte auswählen';
+
+  @override
+  String get costRatePerHour => 'Euro je Stunde';
+
+  @override
+  String costRateValidFrom(String date) {
+    return 'Gültig ab $date';
+  }
+
+  @override
+  String get costRateExists => 'Für diesen Tag gibt es schon einen Satz.';
+
+  @override
+  String get reportsTitle => 'Auswertungen';
+
+  @override
+  String reportSeason(int season) {
+    return 'Saison $season';
+  }
+
+  @override
+  String reportSeasonHint(String from, String to) {
+    return '$from bis $to';
+  }
+
+  @override
+  String get reportPeriod => 'Zeitraum wählen';
+
+  @override
+  String get reportIncludeTransit => 'Wegzeit in Kosten';
+
+  @override
+  String get reportExportCsv => 'Als CSV speichern';
+
+  @override
+  String get reportEmpty => 'Keine Einträge in diesem Zeitraum.';
+
+  @override
+  String get reportViewPlots => 'Schläge';
+
+  @override
+  String get reportViewVarieties => 'Sorten';
+
+  @override
+  String get reportViewWorkTypes => 'Arbeitsarten';
+
+  @override
+  String get reportViewMachines => 'Maschinen';
+
+  @override
+  String get reportViewMaterial => 'Mittel';
+
+  @override
+  String get reportNoVariety => 'ohne Sorte';
+
+  @override
+  String get reportAreaHa => 'Fläche';
+
+  @override
+  String get reportHours => 'Arbeitsstunden';
+
+  @override
+  String get reportTransitHours => 'Wegzeit';
+
+  @override
+  String get reportTransitShare => 'Wegzeitanteil';
+
+  @override
+  String get reportWorkedAreaHa => 'Bearbeitet';
+
+  @override
+  String get reportAkhPerHa => 'AKh/ha';
+
+  @override
+  String get reportMachineHours => 'Maschinenstunden';
+
+  @override
+  String get reportQuantity => 'Menge';
+
+  @override
+  String get reportUnit => 'Einheit';
+
+  @override
+  String get reportLabourCost => 'Arbeitskosten';
+
+  @override
+  String get reportMachineCost => 'Maschinenkosten';
+
+  @override
+  String get reportMaterialCost => 'Mittelkosten';
+
+  @override
+  String get reportTotalCost => 'Kosten gesamt';
+
+  @override
+  String get reportCostPerHa => 'Kosten/ha';
+
+  @override
+  String reportHoursWithoutRate(String hours) {
+    return '$hours Arbeitsstunden ohne Stundensatz – Kosten unvollständig';
+  }
+
+  @override
+  String reportMachineHoursWithoutRate(String hours) {
+    return '$hours Maschinenstunden ohne Satz – Kosten unvollständig';
+  }
+
+  @override
+  String reportProductsWithoutPrice(int count) {
+    return '$count Mittel ohne Einkaufspreis – Kosten unvollständig';
+  }
+
+  @override
+  String reportChartTop(int shown, int total) {
+    return 'Die $shown größten von $total';
+  }
+
+  @override
+  String get reportPerPlotHint =>
+      'AKh/ha und Kosten/ha je Hektar Schlagfläche im Zeitraum. Arbeiten ohne Schlag (z. B. Werkstatt) zählen nur bei Arbeitsarten und Maschinen.';
+
+  @override
+  String get reportPerPassHint => 'AKh/ha je bearbeitetem Hektar, also je Durchgang.';
 }

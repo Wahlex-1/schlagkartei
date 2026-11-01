@@ -1,0 +1,298 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../api/admin_api.dart';
+import '../../api/api_exception.dart';
+import '../../auth/app_services.dart';
+import '../../auth/auth_controller.dart';
+import '../../core/units.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../reports/cost_rate.dart';
+import '../../work/work_master.dart';
+import '../admin/users_screen.dart';
+import '../messages.dart';
+import '../products/product_texts.dart';
+import '../work/machines_screen.dart';
+
+/// Hourly rates of roles, people and machines; admin, online (ADR-034).
+final costRatesProvider = FutureProvider.autoDispose<List<CostRateInfo>>((ref) async {
+  final api = ref.watch(servicesProvider)?.reports;
+  return api == null ? const [] : api.rates();
+});
+
+const _roles = ['admin', 'staff', 'seasonal'];
+
+String _rateText(CostRateInfo r, String locale, AppLocalizations l10n) =>
+    l10n.costRateFrom(Units.decimal(r.ratePerHour, locale), formatDate(r.validFrom, locale));
+
+class CostRatesScreen extends ConsumerWidget {
+  const CostRatesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final theme = Theme.of(context);
+    final rates = ref.watch(costRatesProvider);
+    final users = ref.watch(adminUsersProvider).value ?? const <AdminUser>[];
+    final machines = ref.watch(adminMachinesProvider).value ?? const <MachineInfo>[];
+    final userNames = {for (final u in users) u.id: u.displayName};
+    final machineNames = {for (final m in machines) m.id: m.name};
+
+    String subjectName(CostRateInfo r) => switch (r.subjectType) {
+      CostSubject.role => roleLabel(l10n, r.role ?? ''),
+      CostSubject.user => userNames[r.userId] ?? l10n.sprayUnknown,
+      CostSubject.machine => machineNames[r.machineId] ?? l10n.sprayUnknown,
+    };
+
+    Widget section(CostSubject type, String title, String hint, List<CostRateInfo> all) {
+      final mine =
+          [
+            for (final r in all)
+              if (r.subjectType == type) r,
+          ]..sort((a, b) {
+            final c = subjectName(a).compareTo(subjectName(b));
+            return c != 0 ? c : b.validFrom.compareTo(a.validFrom);
+          });
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+            child: Text(title, style: theme.textTheme.titleMedium),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Text(hint, style: theme.textTheme.bodySmall),
+          ),
+          if (mine.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(l10n.costRatesNone, style: theme.textTheme.bodySmall),
+            ),
+          for (final r in mine)
+            ListTile(
+              title: Text(subjectName(r)),
+              subtitle: Text(_rateText(r, locale, l10n)),
+              trailing: const Icon(Icons.edit_outlined),
+              onTap: () => _edit(context, ref, r, subjectName(r)),
+            ),
+        ],
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.costRatesTitle)),
+      body: switch (rates) {
+        AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
+        AsyncData(:final value) => ListView(
+          padding: const EdgeInsets.only(bottom: 88),
+          children: [
+            section(CostSubject.role, l10n.costRatesRoles, l10n.costRatesRolesHint, value),
+            section(CostSubject.user, l10n.costRatesPeople, l10n.costRatesPeopleHint, value),
+            section(CostSubject.machine, l10n.costRatesMachines, l10n.costRatesMachinesHint, value),
+          ],
+        ),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _add(context, ref, users, machines),
+        icon: const Icon(Icons.add),
+        label: Text(l10n.costRateAdd),
+      ),
+    );
+  }
+
+  Future<void> _save(
+    BuildContext context,
+    WidgetRef ref,
+    Future<Object?> Function(AppServices s) action,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final services = ref.read(servicesProvider);
+    if (services == null) return;
+    try {
+      await action(services);
+      ref.invalidate(costRatesProvider);
+      if (context.mounted) showSnack(context, l10n.saved);
+    } on ApiException catch (e) {
+      if (context.mounted) {
+        showSnack(context, e.code == 'rate_exists' ? l10n.costRateExists : errorText(l10n, e));
+      }
+    } on Object catch (e) {
+      if (context.mounted) showSnack(context, errorText(l10n, e));
+    }
+  }
+
+  Future<void> _add(
+    BuildContext context,
+    WidgetRef ref,
+    List<AdminUser> users,
+    List<MachineInfo> machines,
+  ) async {
+    final body = await showDialog<Map<String, Object?>>(
+      context: context,
+      builder: (_) => _RateDialog(users: users, machines: machines),
+    );
+    if (body == null || !context.mounted) return;
+    await _save(context, ref, (s) => s.reports.createRate(body));
+  }
+
+  Future<void> _edit(BuildContext context, WidgetRef ref, CostRateInfo rate, String name) async {
+    final body = await showDialog<Map<String, Object?>>(
+      context: context,
+      builder: (_) => _RateDialog(rate: rate, subjectName: name),
+    );
+    if (body == null || !context.mounted) return;
+    await _save(context, ref, (s) => s.reports.updateRate(rate.id, rate.version, body));
+  }
+}
+
+class _RateDialog extends StatefulWidget {
+  const _RateDialog({this.rate, this.subjectName, this.users = const [], this.machines = const []});
+
+  final CostRateInfo? rate;
+  final String? subjectName;
+  final List<AdminUser> users;
+  final List<MachineInfo> machines;
+
+  @override
+  State<_RateDialog> createState() => _RateDialogState();
+}
+
+class _RateDialogState extends State<_RateDialog> {
+  final _form = GlobalKey<FormState>();
+  late var _type = widget.rate?.subjectType ?? CostSubject.role;
+  String? _subject;
+  late final _rate = TextEditingController(
+    text: widget.rate == null
+        ? ''
+        : widget.rate!.ratePerHour.toStringAsFixed(2).replaceAll('.', ','),
+  );
+  late DateTime _from = widget.rate?.validFrom ?? DateTime.utc(DateTime.now().year, 1, 1);
+
+  @override
+  void dispose() {
+    _rate.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final editing = widget.rate != null;
+    final options = switch (_type) {
+      CostSubject.role => [for (final r in _roles) (r, roleLabel(l10n, r))],
+      CostSubject.user => [
+        for (final u in widget.users)
+          if (u.active) (u.id, u.displayName),
+      ],
+      CostSubject.machine => [
+        for (final m in widget.machines)
+          if (m.active) (m.id, m.name),
+      ],
+    };
+
+    return AlertDialog(
+      title: Text(editing ? l10n.costRateEdit : l10n.costRateAdd),
+      content: SizedBox(
+        width: 420,
+        child: Form(
+          key: _form,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (editing)
+                  Text(widget.subjectName ?? '', style: Theme.of(context).textTheme.titleMedium)
+                else ...[
+                  SegmentedButton<CostSubject>(
+                    showSelectedIcon: false,
+                    segments: [
+                      ButtonSegment(value: CostSubject.role, label: Text(l10n.costSubjectRole)),
+                      ButtonSegment(value: CostSubject.user, label: Text(l10n.costSubjectPerson)),
+                      ButtonSegment(
+                        value: CostSubject.machine,
+                        label: Text(l10n.costSubjectMachine),
+                      ),
+                    ],
+                    selected: {_type},
+                    onSelectionChanged: (v) => setState(() {
+                      _type = v.single;
+                      _subject = null;
+                    }),
+                  ),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey(_type),
+                    initialValue: _subject,
+                    decoration: InputDecoration(labelText: l10n.costRateSubject),
+                    items: [
+                      for (final (id, name) in options)
+                        DropdownMenuItem(value: id, child: Text(name)),
+                    ],
+                    onChanged: (v) => setState(() => _subject = v),
+                    validator: (v) => v == null ? l10n.costRateSubjectRequired : null,
+                  ),
+                ],
+                TextFormField(
+                  controller: _rate,
+                  autofocus: editing,
+                  decoration: InputDecoration(labelText: l10n.costRatePerHour),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  validator: (v) {
+                    final value = Units.parse(v ?? '');
+                    return value == null || value < 0 ? l10n.stockInvalidNumber : null;
+                  },
+                ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.event),
+                  label: Text(l10n.costRateValidFrom(formatDate(_from, locale))),
+                  onPressed: () async {
+                    final picked = await showDatePicker(
+                      context: context,
+                      initialDate: _from,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(DateTime.now().year + 5, 12, 31),
+                      locale: Locale(locale.split('-').first),
+                    );
+                    if (picked != null) {
+                      setState(() => _from = DateTime.utc(picked.year, picked.month, picked.day));
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        if (editing)
+          TextButton(
+            onPressed: () => Navigator.pop(context, {'active': false}),
+            child: Text(l10n.costRateDelete),
+          ),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(
+          onPressed: () {
+            if (!(_form.currentState?.validate() ?? false)) return;
+            final rate = Units.parse(_rate.text)!;
+            Navigator.pop(context, {
+              if (!editing) ...{
+                'subject_type': _type.name,
+                'role': _type == CostSubject.role ? _subject : null,
+                'user_id': _type == CostSubject.user ? _subject : null,
+                'machine_id': _type == CostSubject.machine ? _subject : null,
+              },
+              'rate_per_hour': (rate * 100).round() / 100,
+              'valid_from': isoDay(_from),
+            });
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}

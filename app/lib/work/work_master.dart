@@ -59,6 +59,7 @@ class MachineInfo {
     this.purchaseDate,
     this.purchasePrice,
     this.serviceLifeYears,
+    this.annualHours,
   });
 
   factory MachineInfo.fromJson(Map<String, dynamic> j) => MachineInfo(
@@ -75,6 +76,7 @@ class MachineInfo {
         : DateTime.parse('${j['purchase_date']}T00:00:00Z'),
     purchasePrice: _num(j['purchase_price']),
     serviceLifeYears: j['service_life_years'] as int?,
+    annualHours: j['annual_hours'] as int?,
     active: j['active'] as bool,
     version: j['version'] as int,
   );
@@ -89,6 +91,9 @@ class MachineInfo {
   final DateTime? purchaseDate;
   final double? purchasePrice;
   final int? serviceLifeYears;
+
+  /// Estimated hours per year, for a cost rate from the purchase price (ADR-034).
+  final int? annualHours;
   final bool active;
   final int version;
 }
