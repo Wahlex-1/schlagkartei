@@ -17,6 +17,7 @@ from app.bvl.scheduler import run_nightly
 from app.config import Settings, get_settings
 from app.db import create_engine, create_sessionmaker
 from app.errors import register_error_handlers
+from app.work.gps import run_retention_nightly
 
 
 class WebFiles(StaticFiles):
@@ -42,7 +43,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             if settings.bvl_sync_enabled
             else None
         )
+        retention_task = asyncio.create_task(
+            run_retention_nightly(
+                app.state.sessionmaker, settings.track_retention_days, settings.bvl_sync_hour
+            )
+        )
         yield
+        retention_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await retention_task
         if bvl_task is not None:
             bvl_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):

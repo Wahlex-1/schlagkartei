@@ -116,3 +116,19 @@ class WorkRecord(SyncedMixin, Base):
     worked_rows: Mapped[int | None] = mapped_column(Integer)
     worked_share_pct: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
     source: Mapped[WorkSource] = mapped_column(str_enum(WorkSource, "source"))
+
+
+class TrackChunk(MovementMixin, Base):
+    """Raw GPS points of a session in chunks (docs/SPEC.md §7, §12, ADR-035).
+
+    Pushed by the device after its session; never pulled, only `admin` sees them.
+    Not append-only: deleted after the retention period (§12), so no trigger.
+    """
+
+    __tablename__ = "track_chunks"
+
+    session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("work_sessions.id"), index=True)
+    started_at: Mapped[datetime]
+    ended_at: Mapped[datetime] = mapped_column(index=True)
+    # [{"ts": ISO time, "lat", "lon", "accuracy_m", "speed_mps"}, ...] in time order.
+    points: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)

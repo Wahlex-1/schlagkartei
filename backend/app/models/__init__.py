@@ -33,6 +33,7 @@ from app.models.products import (
     ProductSource,
     ProductUnit,
 )
+from app.models.settings import FarmSetting
 from app.models.spray import (
     SprayApplication,
     SprayApplicationItem,
@@ -47,6 +48,7 @@ from app.models.tasks import Task, TaskEvent, TaskEventKind, TaskPriority
 from app.models.work import (
     Machine,
     MachineKind,
+    TrackChunk,
     WorkCategory,
     WorkRecord,
     WorkSession,
@@ -69,6 +71,7 @@ __all__ = [
     "Device",
     "District",
     "EnrollmentToken",
+    "FarmSetting",
     "Machine",
     "MachineKind",
     "MasterDataMixin",
@@ -99,6 +102,7 @@ __all__ = [
     "TaskEvent",
     "TaskEventKind",
     "TaskPriority",
+    "TrackChunk",
     "User",
     "UserRole",
     "Variety",

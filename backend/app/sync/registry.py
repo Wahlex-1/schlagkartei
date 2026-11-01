@@ -20,6 +20,7 @@ from app import geo
 from app.auth.deps import Principal
 from app.models import (
     Base,
+    FarmSetting,
     Machine,
     Plot,
     PlotCrop,
@@ -37,6 +38,7 @@ from app.models import (
     Task,
     TaskEvent,
     TaskEventKind,
+    TrackChunk,
     User,
     UserRole,
     Variety,
@@ -50,9 +52,11 @@ from app.stock.service import check_movement
 from app.tasks.service import check_event
 from app.work.service import (
     check_session,
+    check_track,
     records_visible,
     sessions_visible,
     store_session,
+    store_track,
     users_visible,
 )
 
@@ -325,6 +329,33 @@ class WorkSessionPayload(MovementPayload):
         return self
 
 
+class TrackPointPayload(PushPayload):
+    ts: AwareDatetime
+    lat: float = Field(ge=-90, le=90)
+    lon: float = Field(ge=-180, le=180)
+    accuracy_m: float = Field(ge=0)
+    speed_mps: float | None = Field(default=None, ge=0)
+
+
+class TrackChunkPayload(MovementPayload):
+    """Raw points of a GPS session in chunks (ADR-035); never corrected."""
+
+    session_id: uuid.UUID
+    started_at: AwareDatetime
+    ended_at: AwareDatetime
+    points: list[TrackPointPayload] = Field(min_length=1, max_length=2000)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "TrackChunkPayload":
+        if self.is_reversal:
+            raise ValueError("raw points are not reversed")
+        if any(a.ts > b.ts for a, b in pairwise(self.points)):
+            raise ValueError("points must be in time order")
+        if self.points[0].ts != self.started_at or self.points[-1].ts != self.ended_at:
+            raise ValueError("chunk must span its points")
+        return self
+
+
 # --- task_events ---------------------------------------------------------------
 
 
@@ -365,6 +396,12 @@ SYNC_TABLES: dict[str, SyncTable] = {
             model=User,
             pull_fields=(*MASTER_FIELDS, "display_name", "role", "language", "can_lead_crew"),
             visible=users_visible,
+        ),
+        # GPS parameters and other farm-wide settings (ADR-035).
+        SyncTable(
+            name="farm_settings",
+            model=FarmSetting,
+            pull_fields=(*MASTER_FIELDS, "key", "value"),
         ),
         SyncTable(
             name="varieties",
@@ -606,6 +643,17 @@ SYNC_TABLES: dict[str, SyncTable] = {
             push_roles=frozenset(UserRole),
             push_check=check_session,
             push_store=store_session,
+        ),
+        SyncTable(
+            name="track_chunks",
+            model=TrackChunk,
+            pull_fields=(),
+            # Only admin sees raw tracks, and only online (§12).
+            visible=lambda _: false(),
+            push_payload=TrackChunkPayload,
+            push_roles=frozenset(UserRole),
+            push_check=check_track,
+            push_store=store_track,
         ),
         SyncTable(
             name="work_records",

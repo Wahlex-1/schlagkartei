@@ -10,8 +10,8 @@ from fastapi import APIRouter
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from app.auth.deps import PrincipalDep, SessionDep
-from app.models import User, WorkSession, WorkSource
+from app.auth.deps import AdminDep, PrincipalDep, SessionDep
+from app.models import TrackChunk, User, WorkSession, WorkSource
 from app.work.service import sessions_visible, users_visible
 
 router = APIRouter(tags=["work-sessions"])
@@ -78,3 +78,22 @@ async def list_people(principal: PrincipalDep, session: SessionDep) -> list[Pers
     if condition is not None:
         query = query.where(condition)
     return [PersonOut.model_validate(u, from_attributes=True) for u in await session.scalars(query)]
+
+
+class TrackPointOut(BaseModel):
+    ts: datetime
+    lat: float
+    lon: float
+    accuracy_m: float
+    speed_mps: float | None = None
+
+
+@router.get("/admin/work-sessions/{session_id}/track")
+async def get_track(session_id: uuid.UUID, _: AdminDep, session: SessionDep) -> list[TrackPointOut]:
+    """Raw points of a GPS entry while they are kept (§12); admin only."""
+    chunks = await session.scalars(
+        select(TrackChunk)
+        .where(TrackChunk.session_id == session_id)
+        .order_by(TrackChunk.started_at)
+    )
+    return [TrackPointOut.model_validate(p) for c in chunks for p in c.points]

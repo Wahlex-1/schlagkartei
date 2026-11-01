@@ -1,13 +1,25 @@
 """Rules for recorded work of a crew (docs/SPEC.md §2, §4, ADR-031)."""
 
 import uuid
+from datetime import UTC
 from typing import Any
 
 from sqlalchemy import ColumnElement, Uuid, any_, func, literal, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.deps import Principal
-from app.models import Machine, Plot, Task, User, UserRole, WorkRecord, WorkSession, WorkType
+from app.models import (
+    Machine,
+    Plot,
+    Task,
+    TrackChunk,
+    User,
+    UserRole,
+    WorkRecord,
+    WorkSession,
+    WorkSource,
+    WorkType,
+)
 from app.models.base import SERVER_SEQ_LOCK_KEY
 from app.tasks.service import may_work_on
 
@@ -152,4 +164,37 @@ async def store_session(
                 **r.model_dump(),
             )
         )
+    await session.flush()
+
+
+async def check_track(session: AsyncSession, principal: Principal, payload: Any) -> str | None:
+    """Points belong to an own GPS session and lie within it (ADR-035)."""
+    work = await session.get(WorkSession, payload.session_id)
+    if work is None or work.created_by != principal.user.id:
+        return "session_unknown"
+    if work.source != WorkSource.gps or work.is_reversal:
+        return "session_not_gps"
+    if payload.started_at < work.started_at or payload.ended_at > work.ended_at:
+        return "outside_session"
+    return None
+
+
+async def store_track(
+    session: AsyncSession, principal: Principal, row_id: uuid.UUID, payload: Any
+) -> None:
+    session.add(
+        TrackChunk(
+            id=row_id,
+            created_by=principal.user.id,
+            device_id=principal.device.id,
+            session_id=payload.session_id,
+            started_at=payload.started_at,
+            ended_at=payload.ended_at,
+            # Stored in UTC like every time (rule 7).
+            points=[
+                {**p.model_dump(mode="json"), "ts": p.ts.astimezone(UTC).isoformat()}
+                for p in payload.points
+            ],
+        )
+    )
     await session.flush()

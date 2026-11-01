@@ -9,6 +9,7 @@ from app.api.v1 import (
     plots,
     products,
     reports,
+    settings,
     spray_applications,
     spray_plans,
     stock,
@@ -33,4 +34,5 @@ router.include_router(work.router)
 router.include_router(work_sessions.router)
 router.include_router(costs.router)
 router.include_router(reports.router)
+router.include_router(settings.router)
 router.include_router(sync.router)
