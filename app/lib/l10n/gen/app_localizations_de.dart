@@ -320,9 +320,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plotTrainingSystem => 'Erziehung';
 
   @override
-  String get plotCrop => 'Kultur';
-
-  @override
   String plotCropIn(int season) {
     return 'Kultur $season';
   }
@@ -468,9 +465,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get no => 'nein';
-
-  @override
-  String get menuProducts => 'Mittel';
 
   @override
   String get productsTitle => 'Mittel';
@@ -824,9 +818,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String stockPriceText(String price, String unit) {
     return '$price €/$unit';
   }
-
-  @override
-  String get stockOnlyAdmin => 'Buchen kann nur die Betriebsleitung.';
 
   @override
   String get navSprayPlans => 'Spritzpläne';
@@ -1672,9 +1663,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveResume => 'Weiter';
 
   @override
-  String get liveSwitchPlot => 'Schlag wechseln';
-
-  @override
   String get liveFinish => 'Beenden';
 
   @override
@@ -1917,10 +1905,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String gpsStatus(int count, int accuracy, String time) {
     return '$count Punkte · ± $accuracy m · $time';
   }
-
-  @override
-  String get gpsPrivacyHint =>
-      'Standort nur während dieser Arbeit. Rohpunkte werden nach 90 Tagen gelöscht.';
 
   @override
   String get gpsSettingsTitle => 'GPS-Einstellungen';

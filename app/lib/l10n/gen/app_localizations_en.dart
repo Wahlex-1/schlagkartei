@@ -320,9 +320,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plotTrainingSystem => 'Erziehung';
 
   @override
-  String get plotCrop => 'Crop';
-
-  @override
   String plotCropIn(int season) {
     return 'Crop $season';
   }
@@ -468,9 +465,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get no => 'no';
-
-  @override
-  String get menuProducts => 'Products';
 
   @override
   String get productsTitle => 'Products';
@@ -823,9 +817,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String stockPriceText(String price, String unit) {
     return '€$price/$unit';
   }
-
-  @override
-  String get stockOnlyAdmin => 'Only the farm management can book.';
 
   @override
   String get navSprayPlans => 'Spray plans';
@@ -1668,9 +1659,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveResume => 'Resume';
 
   @override
-  String get liveSwitchPlot => 'Change plot';
-
-  @override
   String get liveFinish => 'Finish';
 
   @override
@@ -1913,10 +1901,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String gpsStatus(int count, int accuracy, String time) {
     return '$count points · ± $accuracy m · $time';
   }
-
-  @override
-  String get gpsPrivacyHint =>
-      'Location only during this work. Raw points are deleted after 90 days.';
 
   @override
   String get gpsSettingsTitle => 'GPS settings';

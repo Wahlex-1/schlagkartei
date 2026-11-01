@@ -627,12 +627,6 @@ abstract class AppLocalizations {
   /// **'Erziehung'**
   String get plotTrainingSystem;
 
-  /// No description provided for @plotCrop.
-  ///
-  /// In de, this message translates to:
-  /// **'Kultur'**
-  String get plotCrop;
-
   /// No description provided for @plotCropIn.
   ///
   /// In de, this message translates to:
@@ -914,12 +908,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'nein'**
   String get no;
-
-  /// No description provided for @menuProducts.
-  ///
-  /// In de, this message translates to:
-  /// **'Mittel'**
-  String get menuProducts;
 
   /// No description provided for @productsTitle.
   ///
@@ -1478,12 +1466,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{price} €/{unit}'**
   String stockPriceText(String price, String unit);
-
-  /// No description provided for @stockOnlyAdmin.
-  ///
-  /// In de, this message translates to:
-  /// **'Buchen kann nur die Betriebsleitung.'**
-  String get stockOnlyAdmin;
 
   /// No description provided for @navSprayPlans.
   ///
@@ -2967,12 +2949,6 @@ abstract class AppLocalizations {
   /// **'Weiter'**
   String get liveResume;
 
-  /// No description provided for @liveSwitchPlot.
-  ///
-  /// In de, this message translates to:
-  /// **'Schlag wechseln'**
-  String get liveSwitchPlot;
-
   /// No description provided for @liveFinish.
   ///
   /// In de, this message translates to:
@@ -3410,12 +3386,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count} Punkte · ± {accuracy} m · {time}'**
   String gpsStatus(int count, int accuracy, String time);
-
-  /// No description provided for @gpsPrivacyHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Standort nur während dieser Arbeit. Rohpunkte werden nach 90 Tagen gelöscht.'**
-  String get gpsPrivacyHint;
 
   /// No description provided for @gpsSettingsTitle.
   ///
