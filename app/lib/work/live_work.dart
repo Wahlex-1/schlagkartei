@@ -180,3 +180,24 @@ class LiveWorkStore {
   Future<void> save(LiveWork? work) =>
       db.setKeyValue(AppDatabase.liveWorkKey, work == null ? null : jsonEncode(work.toJson()));
 }
+
+/// A part of live work as booked, with the way that led to it.
+typedef LiveBooking = ({LivePart part, Duration transit});
+
+/// Live work tapped on the map (ADR-036): for work on plots, time without a plot
+/// is the way to the next plot (as from GPS); a way after the last plot is
+/// dropped. Work without area keeps its parts without plot.
+List<LiveBooking> liveBookings(LiveWork work, DateTime now, {required bool countsArea}) {
+  final out = <LiveBooking>[];
+  var way = Duration.zero;
+  for (final p in work.finish(now)) {
+    final length = p.endedAt!.difference(p.startedAt);
+    if (countsArea && p.plotId == null) {
+      way += length;
+      continue;
+    }
+    out.add((part: p, transit: way));
+    way = Duration.zero;
+  }
+  return out;
+}

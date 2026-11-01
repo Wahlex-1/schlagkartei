@@ -1645,7 +1645,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get liveHint =>
-      'Nach dem Start wählen Sie den ersten Schlag. Beim Wechsel auf einen anderen Schlag und am Ende tippen Sie; die Uhrzeiten werden dabei gesetzt.';
+      'Nach dem Start sehen Sie die Karte. Tippen Sie auf den Wingert, den Sie bearbeiten, und beim Wechsel auf den nächsten; die Uhrzeiten werden dabei gesetzt. Die Zeit dazwischen zählt als Wegzeit.';
 
   @override
   String get liveAlreadyRunning => 'Auf diesem Gerät läuft schon eine Arbeit.';
@@ -1954,4 +1954,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String gpsRange(String min, String max) {
     return 'Zwischen $min und $max';
   }
+
+  @override
+  String liveNowOn(String plot) {
+    return 'Jetzt: $plot';
+  }
+
+  @override
+  String get liveTapPlot => 'Auf den Wingert tippen, den Sie bearbeiten';
+
+  @override
+  String get liveCenterMe => 'Zu meinem Standort';
+
+  @override
+  String get liveList => 'Liste';
+
+  @override
+  String get liveOnTheWay => 'Unterwegs';
 }

@@ -549,7 +549,7 @@
   "liveTitle": "Arbeit läuft",
   "liveStart": "Arbeit starten",
   "liveStartButton": "Starten",
-  "liveHint": "Nach dem Start wählen Sie den ersten Schlag. Beim Wechsel auf einen anderen Schlag und am Ende tippen Sie; die Uhrzeiten werden dabei gesetzt.",
+  "liveHint": "Nach dem Start sehen Sie die Karte. Tippen Sie auf den Wingert, den Sie bearbeiten, und beim Wechsel auf den nächsten; die Uhrzeiten werden dabei gesetzt. Die Zeit dazwischen zählt als Wegzeit.",
   "liveAlreadyRunning": "Auf diesem Gerät läuft schon eine Arbeit.",
   "liveOpen": "Laufende Arbeit öffnen",
   "liveNone": "Keine laufende Arbeit.",
@@ -653,5 +653,11 @@
   "gpsInterval": "Aufnahme: alle Sekunden",
   "gpsDistance": "Aufnahme: alle Meter",
   "gpsRange": "Zwischen {min} und {max}",
-  "@gpsRange": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}}
+  "@gpsRange": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}},
+  "liveNowOn": "Jetzt: {plot}",
+  "@liveNowOn": {"placeholders": {"plot": {"type": "String"}}},
+  "liveTapPlot": "Auf den Wingert tippen, den Sie bearbeiten",
+  "liveCenterMe": "Zu meinem Standort",
+  "liveList": "Liste",
+  "liveOnTheWay": "Unterwegs"
 }

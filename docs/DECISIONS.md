@@ -297,6 +297,19 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 
 ---
 
+## ADR-036 · Laufende Arbeit auf der Karte (01.11.2026)
+
+**Kontext:** Wunsch der Betriebsleitung: Nach dem Start (Arbeitsart, Kolonne, Maschinen, GPS ja/nein) ist man „in der Arbeit“, und zwar auf der Karte. Dort wird der bearbeitete Wingert gewählt oder per GPS erkannt.
+**Entscheidung:**
+- Der Live-Bildschirm zeigt während der Arbeit die Karte mit allen Schlägen. Hervorgehoben sind der aktuelle Schlag (blau), die schon bearbeiteten (weiß) und die offenen Schläge der Aufgabe (gelb). Oben stehen Zeit, Schlag und GPS-Stand, unten Pause/Weiter, Liste, Unterwegs und Beenden. Mit GPS kommt der eigene Standort dazu, und die Karte folgt ihm, bis man sie verschiebt.
+- Ohne GPS: Antippen eines Schlags beginnt dort die Arbeit. „Unterwegs“ beendet sie ohne neuen Schlag. Beim Start wird kein Schlag mehr abgefragt.
+- Bei Arbeiten mit Fläche ist die Zeit ohne Schlag die Wegzeit zum nächsten Schlag (`transit_time_s`), wie beim GPS. Ein Weg nach dem letzten Schlag fällt weg. Der Eintrag läuft von Start bis Stopp. Der Server verlangt deshalb auch bei `source = live` nur, dass die Arbeitsgänge innerhalb der Sitzung liegen; die Feldzeit bleibt die Dauer.
+- Beim Beenden bleibt die Prüfliste mit Teilflächen wie bisher.
+**Folgen:** Kleine Schläge sind auf der Karte schwer zu treffen; dafür gibt es die Liste.
+
+
+---
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.

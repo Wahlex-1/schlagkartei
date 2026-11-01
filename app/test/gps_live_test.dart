@@ -72,6 +72,21 @@ void main() {
     });
   });
 
+  test('tapped on the map: time without a plot is the way to the next plot', () {
+    DateTime at(int min) => _t0.add(Duration(minutes: min));
+    var work = LiveWork.start(crewUserIds: const ['u'], workTypeId: 'w', now: at(0));
+    expect(work.current?.plotId, isNull);
+    work = work.switchTo('A', at(10)).switchTo(null, at(40)).switchTo('B', at(45));
+    work = work.switchTo(null, at(70));
+    final booked = liveBookings(work, at(80), countsArea: true);
+    expect(booked.map((b) => (b.part.plotId, b.transit.inMinutes)), [('A', 10), ('B', 5)]);
+    expect(booked.last.part.endedAt, at(70), reason: 'the way home is dropped');
+
+    final workshop = liveBookings(work, at(80), countsArea: false);
+    expect(workshop.map((b) => b.part.plotId), [null, 'A', null, 'B', null]);
+    expect(workshop.every((b) => b.transit == Duration.zero), isTrue);
+  });
+
   test('a pause is no transit time', () {
     final out = allocateTime(
       [

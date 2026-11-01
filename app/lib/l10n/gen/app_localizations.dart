@@ -2916,7 +2916,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveHint.
   ///
   /// In de, this message translates to:
-  /// **'Nach dem Start wählen Sie den ersten Schlag. Beim Wechsel auf einen anderen Schlag und am Ende tippen Sie; die Uhrzeiten werden dabei gesetzt.'**
+  /// **'Nach dem Start sehen Sie die Karte. Tippen Sie auf den Wingert, den Sie bearbeiten, und beim Wechsel auf den nächsten; die Uhrzeiten werden dabei gesetzt. Die Zeit dazwischen zählt als Wegzeit.'**
   String get liveHint;
 
   /// No description provided for @liveAlreadyRunning.
@@ -3476,6 +3476,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Zwischen {min} und {max}'**
   String gpsRange(String min, String max);
+
+  /// No description provided for @liveNowOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt: {plot}'**
+  String liveNowOn(String plot);
+
+  /// No description provided for @liveTapPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf den Wingert tippen, den Sie bearbeiten'**
+  String get liveTapPlot;
+
+  /// No description provided for @liveCenterMe.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu meinem Standort'**
+  String get liveCenterMe;
+
+  /// No description provided for @liveList.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste'**
+  String get liveList;
+
+  /// No description provided for @liveOnTheWay.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterwegs'**
+  String get liveOnTheWay;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

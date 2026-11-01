@@ -1641,7 +1641,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveHint =>
-      'After the start you choose the first plot. Tap when you move to another plot and at the end; the times are taken then.';
+      'After the start you see the map. Tap the vineyard you work on, and the next one when you move on; the times are taken then. The time in between counts as transit time.';
 
   @override
   String get liveAlreadyRunning => 'Work is already running on this device.';
@@ -1950,4 +1950,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String gpsRange(String min, String max) {
     return 'Between $min and $max';
   }
+
+  @override
+  String liveNowOn(String plot) {
+    return 'Now: $plot';
+  }
+
+  @override
+  String get liveTapPlot => 'Tap the vineyard you are working on';
+
+  @override
+  String get liveCenterMe => 'To my position';
+
+  @override
+  String get liveList => 'List';
+
+  @override
+  String get liveOnTheWay => 'On the way';
 }

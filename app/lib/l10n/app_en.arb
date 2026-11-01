@@ -420,7 +420,7 @@
   "liveTitle": "Work running",
   "liveStart": "Start work",
   "liveStartButton": "Start",
-  "liveHint": "After the start you choose the first plot. Tap when you move to another plot and at the end; the times are taken then.",
+  "liveHint": "After the start you see the map. Tap the vineyard you work on, and the next one when you move on; the times are taken then. The time in between counts as transit time.",
   "liveAlreadyRunning": "Work is already running on this device.",
   "liveOpen": "Open running work",
   "liveNone": "No work running.",
@@ -513,5 +513,10 @@
   "gpsExitAfter": "Leave: seconds without a point",
   "gpsInterval": "Recording: every seconds",
   "gpsDistance": "Recording: every metres",
-  "gpsRange": "Between {min} and {max}"
+  "gpsRange": "Between {min} and {max}",
+  "liveNowOn": "Now: {plot}",
+  "liveTapPlot": "Tap the vineyard you are working on",
+  "liveCenterMe": "To my position",
+  "liveList": "List",
+  "liveOnTheWay": "On the way"
 }
