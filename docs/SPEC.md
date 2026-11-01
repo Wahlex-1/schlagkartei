@@ -117,7 +117,8 @@ Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geän
 |---|---|
 | `work_sessions` | `crew_user_ids` (Kolonne, ADR-031), `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `source` (`gps`/`live`/`manual`), `note` |
 | `work_records` | `session_id`, `user_id`, `plot_id`, `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `field_time_s`, `transit_time_s`, `worked_area_m2`, `source`, `note` |
-| `track_points` | `session_id`, `ts`, `lat`, `lon`, `accuracy_m`, `speed_mps` (unterliegt Löschfrist, §12) |
+| `track_chunks` | `session_id`, `started_at`, `ended_at`, `points` (JSON-Liste mit `ts`, `lat`, `lon`, `accuracy_m`, `speed_mps`; bis 1000 Punkte je Paket; nur Push, nur `admin` liest; Löschfrist §12, ADR-035) |
+| `farm_settings` | `key`, `value` (JSON), z. B. die GPS-Parameter; Stammdaten von `admin` (ADR-035) |
 | `tasks` | `title`, `work_type_id`, `plot_ids`, `due_date`, `priority`, `assigned_user_ids`, `notes`, `spray_plan_id` (Stammdaten-Charakter, nur `admin`; ADR-032) |
 | `task_events` | `task_id`, `user_id`, `kind` (`started`/`plot_done`/`done`/`comment`/`cancelled`), `plot_id`, `ts`, `text` |
 
@@ -203,7 +204,9 @@ Grundprinzip: Der Client hält eine vollständige lokale Datenbank für seinen B
 
 **Kalibrierung:** Alle Parameter sind serverseitig konfigurierbar und werden an die Clients synchronisiert. Validierung gegen Stoppuhr-Referenzmessungen mit Bland-Altman-Analyse und ICC(A,1) (siehe Abnahmekriterium Phase 2). Ein konstanter Bias darf über einen konfigurierbaren Offset korrigiert werden; ein proportionaler Bias muss über die Erkennungslogik behoben werden.
 
-**Offen:** Wahl des Hintergrund-Standortpakets (kommerzielles Komplettpaket oder eigene Lösung mit freien Paketen), siehe `DECISIONS.md`.
+**Umsetzung (ADR-035):** GPS ist eine Option des Live-Modus mit dem freien Paket `geolocator`. Am Ende prüft die Person die erkannten Schläge und speichert. Die Rohpunkte gehen in Paketen an den Server und werden nach 90 Tagen gelöscht. Die Parameter stellt `admin` unter „GPS-Einstellungen“ ein.
+
+**Offen:** Test auf den Geräten (Energiesparmodi), Kalibrierung gegen Stoppuhr, Anzeige der Spur auf der Karte.
 
 ## 8. Pflanzenschutz-Dokumentation
 

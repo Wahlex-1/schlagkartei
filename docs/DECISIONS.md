@@ -284,12 +284,19 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 
 ---
 
+## ADR-035 · GPS im Live-Modus mit freiem Standortpaket (01.11.2026)
+
+**Kontext:** Offen war, ob ein kommerzielles Komplettpaket oder eine Lösung mit freien Paketen den Standort im Hintergrund erfasst. Entscheidung der Betriebsleitung: freies Paket.
+**Entscheidung:**
+- `geolocator` (14.0.1). Android: Foreground Service mit sichtbarer Benachrichtigung (Text aus den ARB-Dateien in der Sprache der Person). iOS: Hintergrund-Standort für eine im Vordergrund gestartete Sitzung, mit blauer Anzeige (`UIBackgroundModes: location`). Die Berechtigung „Beim Verwenden“ reicht, „Immer“ wird nicht verlangt. Das Paket steckt hinter `LocationSource`, damit die Logik ohne Gerät testbar bleibt.
+- GPS ist eine Option des Live-Modus. Standard ist an für Arbeitsarten mit Fläche. Erfasst wird nur, solange die Arbeit läuft, nicht in Pausen (Regel 6). Die Schläge kommen aus der Zuordnung (ADR-033); das Tippen beim Schlagwechsel entfällt. Am Ende prüft die Person die erkannten Schläge, setzt bei Bedarf eine Teilfläche und speichert einen Eintrag mit `source = gps`. Er läuft von Start bis Stopp, und Pausen zählen nicht als Wegzeit.
+- Rohpunkte liegen bis zum Speichern in `local_track_points`. Danach gehen sie hinter dem Eintrag in Paketen zu höchstens 1000 Punkten in die Outbox (`track_chunks`) und werden auf dem Gerät gelöscht; beim Verwerfen ebenso. Pakete statt Einzelpunkte, weil sonst bei 5 s Abstand Tausende Sync-Zeilen am Tag entstünden. Abweichung von SPEC §4 (`track_points`).
+- `track_chunks` auf dem Server: nur Push, nie Pull. Lesen darf nur `admin` (`GET /admin/work-sessions/{id}/track`). Nicht append-only, weil eine nächtliche Aufgabe die Pakete nach `TRACK_RETENTION_DAYS` (Standard 90) löscht (§12).
+- GPS-Parameter in `farm_settings` (Schlüssel `gps`, JSON). `admin` ändert sie online in „GPS-Einstellungen“, die Geräte bekommen sie per Sync; ohne Eintrag gelten die Standardwerte. Dazu gehören auch die Aufnahmeintervalle (5 s / 3 m).
+**Folgen:** Manche Android-Hersteller beenden Apps trotz Foreground Service im Energiesparmodus. Das zeigt erst der Gerätetest (Tablet P25L, iPhone); falls nötig, wird das kommerzielle Paket neu bewertet. Die Spur auf der Karte anzeigen ist noch offen.
+
+
+---
+
 ## Offen
 
-### ADR-0xx · Hintergrund-Standortpaket für Flutter
-
-**Optionen:**
-- Kommerzielles Komplettpaket (Geofencing, Bewegungserkennung, Batterieoptimierung; nach bisherigem Stand für Android-Release-Builds lizenzpflichtig, vor Entscheidung prüfen).
-- Eigene Lösung mit freien Paketen (mehr Arbeit, vor allem bei Energiesparmodi verschiedener Android-Hersteller).
-
-**Entscheidung bis:** vor Beginn von Phase 2, nach einem Prototyp-Test auf je einem günstigen Android-Gerät und einem iPhone.
