@@ -189,12 +189,15 @@ Grundprinzip: Der Client hält eine vollständige lokale Datenbank für seinen B
 - Intervall etwa 5 s oder 3 m Bewegung (konfigurierbar).
 - Punkte mit `accuracy_m` über einem Schwellwert (Start: 15 m) werden verworfen.
 
-**Zuordnung (Zustandsautomat je Sitzung):**
-- Schlagpolygone werden um einen Puffer erweitert (Start: 3 m, deckt Vorgewende ab) und lokal räumlich indexiert.
-- `OUTSIDE → INSIDE(Schlag X)`, wenn `n` aufeinanderfolgende gültige Punkte (Start: 3) in X liegen. Startzeit ist der erste dieser Punkte.
-- `INSIDE(X) → OUTSIDE`, wenn länger als `T_exit` (Start: 30 s) kein Punkt mehr in X liegt. Endzeit ist der letzte Punkt in X.
-- Direkter Wechsel zwischen benachbarten Schlägen: Wechsel, sobald `n` Punkte im neuen Schlag liegen.
-- Zeit zwischen zwei Schlägen wird als Wegzeit (`transit_time_s`) dem folgenden Arbeitsgang zugeordnet.
+**Zuordnung (Zustandsautomat je Schlag, ADR-033):**
+- Schlagpolygone (mit Löchern) werden nach EPSG:25832 projiziert, um einen Puffer erweitert (Start: 3 m, deckt Vorgewende ab) und in einem Raster lokal räumlich indexiert.
+- Jeder Schlag hat einen eigenen Automaten. Dadurch können mehrere Schläge gleichzeitig bearbeitet sein, etwa die Grenzzeile zwischen zwei Weinbergen.
+- `OUTSIDE → INSIDE(X)`, wenn mindestens `n` aufeinanderfolgende gültige Punkte (Start: 3) über mindestens `T_enter` (Start: 15 s) in X liegen. Startzeit ist rückwirkend der erste dieser Punkte. Ein gültiger Punkt außerhalb von X setzt die Zählung zurück; eine kurze Durchfahrt zählt also nicht.
+- `INSIDE(X) → OUTSIDE`, wenn länger als `T_exit` (Start: 30 s) kein Punkt mehr in X liegt, auch bei Signalverlust. Endzeit ist der letzte Punkt in X.
+- Ungenaue Punkte werden ignoriert: Sie zählen weder für das Hinein- noch für das Herausfahren.
+- Wird an mehreren Schlägen gleichzeitig gearbeitet, teilt sich die gemeinsame Zeit zu gleichen Teilen auf. Die Summe der Feldzeiten entspricht so der tatsächlichen Zeit.
+- Zeit, in der kein Schlag aktiv ist, wird als Wegzeit (`transit_time_s`) dem folgenden Arbeitsgang zugeordnet. Beginnen mehrere Schläge gleichzeitig, wird sie geteilt. Der Weg vom Sitzungsstart zum ersten Schlag gehört zum ersten Arbeitsgang.
+- Der Server nimmt bei `source = gps` sich überschneidende Arbeitsgänge an. Er prüft, dass die Feldzeit je Arbeitsgang höchstens dessen Dauer ist und Feld- plus Wegzeit je Person höchstens die Sitzungsdauer.
 
 **Bearbeitete Fläche:** Standard ist die volle Schlagfläche. Die Person kann am Sitzungsende „teilweise“ wählen und Zeilenanzahl oder Prozent angeben. Eine automatische Zeilenabdeckung aus der Spur ist ein späterer Ausbau.
 

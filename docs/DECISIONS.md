@@ -254,6 +254,20 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 
 ---
 
+## ADR-033 · GPS-Zuordnung je Schlag mit Verzögerung und geteilter Zeit (01.11.2026)
+
+**Kontext:** Aus GPS-Punkten sollen Arbeitsgänge je Schlag entstehen. Wünsche der Betriebsleitung: eine kurze Verzögerung beim Hinein- und Herausfahren, und mehrere Schläge gleichzeitig (Grenzzeile). Entscheidungen: gemeinsame Zeit zu gleichen Teilen; hinein nach mindestens 15 s und 3 gültigen Punkten am Stück, Beginn rückwirkend; heraus nach 30 s ohne Punkt im Schlag, Ende mit dem letzten Punkt; die Werte sollen später auf dem Server einstellbar sein.
+**Entscheidung:**
+- Die Zuordnung ist reine Dart-Logik ohne Standortpaket (`app/lib/work/gps_assignment.dart`). Sie läuft schrittweise (`add`, `activePlots`, `finish`) und ist ohne Gerät testbar.
+- Die Projektion nach EPSG:25832 rechnet die App selbst (Krüger-Reihe, GRS80, `app/lib/core/utm.dart`), geprüft gegen PostGIS auf den Zentimeter. Polygone mit Löchern, Puffer als Abstand zum Rand, Rasterindex mit 200 m.
+- Ein Zustandsautomat je Schlag statt einem je Sitzung, damit Schläge sich überschneiden dürfen.
+- Feldzeit: Jedes Zeitstück wird zu gleichen Teilen auf die gerade aktiven Schläge verteilt. Wegzeit: Lücke ohne aktiven Schlag, verteilt auf die danach beginnenden Schläge.
+- Server: `work_records` nehmen `field_time_s` und `transit_time_s` vom Gerät an. Ohne Angabe ist die Feldzeit die Dauer, und außer bei `gps` muss sie das auch sein. Überschneidungen sind nur bei `gps` erlaubt. Dazu kommen Obergrenzen für Feldzeit und Summe.
+- Parameter in `GpsParams` mit JSON-Form für die spätere Verteilung per Sync.
+**Folgen:** Bei Überschneidungen ist die Summe der Arbeitsgang-Dauern größer als die Arbeitszeit. Auswertungen müssen deshalb `field_time_s` summieren, nicht `ended_at − started_at`. Offen bleiben die Anbindung an ein Standortpaket (nach dem Geräte-Prototyp), das Ersetzen des Tippens im Live-Modus und die Server-Einstellung der Parameter.
+
+---
+
 ## Offen
 
 ### ADR-0xx · Hintergrund-Standortpaket für Flutter
