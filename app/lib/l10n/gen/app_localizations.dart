@@ -3518,6 +3518,342 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Dieser Code gehört zu einem anderen Server. Bitte scannen Sie einen Code aus Ihrer Schlagkartei.'**
   String get enrollOtherServer;
+
+  /// No description provided for @navAlerts.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweise'**
+  String get navAlerts;
+
+  /// No description provided for @alertsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweise'**
+  String get alertsTitle;
+
+  /// No description provided for @alertsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine offenen Hinweise. Wenn Ihnen draußen etwas auffällt, können Sie es hier eintragen.'**
+  String get alertsEmpty;
+
+  /// No description provided for @alertsAsList.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Liste'**
+  String get alertsAsList;
+
+  /// No description provided for @alertsOnMap.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf der Karte'**
+  String get alertsOnMap;
+
+  /// No description provided for @alertsShowResolved.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigte zeigen'**
+  String get alertsShowResolved;
+
+  /// No description provided for @alertNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Hinweis'**
+  String get alertNew;
+
+  /// No description provided for @liveAlert.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweis'**
+  String get liveAlert;
+
+  /// No description provided for @alertCategoryDisease.
+  ///
+  /// In de, this message translates to:
+  /// **'Krankheit'**
+  String get alertCategoryDisease;
+
+  /// No description provided for @alertCategoryPest.
+  ///
+  /// In de, this message translates to:
+  /// **'Schädling'**
+  String get alertCategoryPest;
+
+  /// No description provided for @alertCategoryDamage.
+  ///
+  /// In de, this message translates to:
+  /// **'Schaden'**
+  String get alertCategoryDamage;
+
+  /// No description provided for @alertCategoryInfrastructure.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlage'**
+  String get alertCategoryInfrastructure;
+
+  /// No description provided for @alertCategoryOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges'**
+  String get alertCategoryOther;
+
+  /// No description provided for @alertStatusOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Offen'**
+  String get alertStatusOpen;
+
+  /// No description provided for @alertStatusSeen.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesehen'**
+  String get alertStatusSeen;
+
+  /// No description provided for @alertStatusResolved.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt'**
+  String get alertStatusResolved;
+
+  /// No description provided for @alertRejected.
+  ///
+  /// In de, this message translates to:
+  /// **'Vom Server abgelehnt: {reason}'**
+  String alertRejected(String reason);
+
+  /// No description provided for @alertPhotoNotJpeg.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Foto ist kein JPEG-Bild.'**
+  String get alertPhotoNotJpeg;
+
+  /// No description provided for @alertSeverityShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Stufe {severity}'**
+  String alertSeverityShort(int severity);
+
+  /// No description provided for @alertTapMap.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippen Sie auf die Karte, wo Ihnen etwas aufgefallen ist. Ohne Punkt zählt der ganze Wingert.'**
+  String get alertTapMap;
+
+  /// No description provided for @alertPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'Wingert'**
+  String get alertPlot;
+
+  /// No description provided for @alertPlaceMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Punkt auf der Karte oder einen Wingert wählen.'**
+  String get alertPlaceMissing;
+
+  /// No description provided for @alertNoPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Wingert'**
+  String get alertNoPlot;
+
+  /// No description provided for @alertCategory.
+  ///
+  /// In de, this message translates to:
+  /// **'Art'**
+  String get alertCategory;
+
+  /// No description provided for @alertCategoryMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte die Art wählen.'**
+  String get alertCategoryMissing;
+
+  /// No description provided for @alertSubtype.
+  ///
+  /// In de, this message translates to:
+  /// **'Was genau?'**
+  String get alertSubtype;
+
+  /// No description provided for @alertSubtypeNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht angegeben'**
+  String get alertSubtypeNone;
+
+  /// No description provided for @alertSubtypeOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Anderes (selbst eingeben)'**
+  String get alertSubtypeOther;
+
+  /// No description provided for @alertSubtypeText.
+  ///
+  /// In de, this message translates to:
+  /// **'Was ist es?'**
+  String get alertSubtypeText;
+
+  /// No description provided for @alertSubtypeTextMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte kurz eingeben, was es ist.'**
+  String get alertSubtypeTextMissing;
+
+  /// No description provided for @alertSeverity.
+  ///
+  /// In de, this message translates to:
+  /// **'Stärke (freiwillig)'**
+  String get alertSeverity;
+
+  /// No description provided for @alertSeverityHint.
+  ///
+  /// In de, this message translates to:
+  /// **'0 = kein, 5 = sehr stark'**
+  String get alertSeverityHint;
+
+  /// No description provided for @alertIncidence.
+  ///
+  /// In de, this message translates to:
+  /// **'Befall (freiwillig)'**
+  String get alertIncidence;
+
+  /// No description provided for @alertIncidenceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil befallener Stöcke oder Trauben'**
+  String get alertIncidenceHint;
+
+  /// No description provided for @alertIncidenceInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zahl von 0 bis 100 eingeben.'**
+  String get alertIncidenceInvalid;
+
+  /// No description provided for @alertDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreibung (freiwillig)'**
+  String get alertDescription;
+
+  /// No description provided for @alertPhotos.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos'**
+  String get alertPhotos;
+
+  /// No description provided for @alertPhotoRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto entfernen'**
+  String get alertPhotoRemove;
+
+  /// No description provided for @alertPhotoCamera.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto aufnehmen'**
+  String get alertPhotoCamera;
+
+  /// No description provided for @alertPhotoGallery.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Galerie'**
+  String get alertPhotoGallery;
+
+  /// No description provided for @alertPhotosOnMobileData.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos auch über mobile Daten hochladen'**
+  String get alertPhotosOnMobileData;
+
+  /// No description provided for @alertSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweis gespeichert.'**
+  String get alertSaved;
+
+  /// No description provided for @alertComment.
+  ///
+  /// In de, this message translates to:
+  /// **'Kommentar'**
+  String get alertComment;
+
+  /// No description provided for @alertCommentLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihr Kommentar'**
+  String get alertCommentLabel;
+
+  /// No description provided for @alertReverseConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Hinweis stornieren? Er bleibt im Verlauf erhalten.'**
+  String get alertReverseConfirm;
+
+  /// No description provided for @alertReversed.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweis storniert.'**
+  String get alertReversed;
+
+  /// No description provided for @alertWhen.
+  ///
+  /// In de, this message translates to:
+  /// **'Wann'**
+  String get alertWhen;
+
+  /// No description provided for @alertMarkSeen.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesehen'**
+  String get alertMarkSeen;
+
+  /// No description provided for @alertMarkResolved.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt'**
+  String get alertMarkResolved;
+
+  /// No description provided for @alertUndoStatus.
+  ///
+  /// In de, this message translates to:
+  /// **'„{status}“ zurücknehmen'**
+  String alertUndoStatus(String status);
+
+  /// No description provided for @alertHistory.
+  ///
+  /// In de, this message translates to:
+  /// **'Verlauf'**
+  String get alertHistory;
+
+  /// No description provided for @alertSubtypesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweis-Auswahl'**
+  String get alertSubtypesTitle;
+
+  /// No description provided for @alertSubtypesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Auswahl sehen alle beim Eintragen eines Hinweises. Deaktivierte Einträge bleiben bei alten Hinweisen sichtbar.'**
+  String get alertSubtypesHint;
+
+  /// No description provided for @alertSubtypeAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Eintrag hinzufügen'**
+  String get alertSubtypeAdd;
+
+  /// No description provided for @alertSubtypeEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Eintrag bearbeiten'**
+  String get alertSubtypeEdit;
+
+  /// No description provided for @alertPhotoPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto wird noch übertragen'**
+  String get alertPhotoPending;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

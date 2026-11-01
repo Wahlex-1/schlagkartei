@@ -1,6 +1,11 @@
 import 'dart:ui' show Locale;
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
+
+import '../alerts/alert_repository.dart';
+import '../alerts/photo_store_open.dart';
+import '../alerts/photo_uploader.dart';
 
 import '../api/admin_api.dart';
 import '../api/api_client.dart';
@@ -55,6 +60,7 @@ class AppServices {
     required this.taskAdmin,
     required this.tasks,
     required this.reports,
+    required this.alerts,
     this.liveWork,
     this.tracks,
     this.gpsRecorder,
@@ -83,6 +89,7 @@ class AppServices {
   final TaskAdminApi taskAdmin;
   final TaskRepository tasks;
   final ReportApi reports;
+  final AlertRepository alerts;
 
   /// Live work runs only on mobile, where it survives restarts (ADR-032).
   final LiveWorkStore? liveWork;
@@ -139,11 +146,19 @@ class AppServices {
         taskAdmin: taskAdmin,
         tasks: RemoteTaskRepository(api),
         reports: ReportApi(api),
+        alerts: RemoteAlertRepository(api, userId: session.user.id, isAdmin: session.isAdmin),
       );
     }
 
     final db = await openAppDatabase();
-    final sync = SyncService(db: db, api: HttpSyncApi(api));
+    final photos = await openPhotoStore();
+    final uploader = PhotoUploader(
+      db: db,
+      api: HttpPhotoUploadApi(api),
+      store: photos,
+      allowed: () => _photoNetworkAllowed(db),
+    );
+    final sync = SyncService(db: db, api: HttpSyncApi(api), afterPush: uploader.run);
     final scheduler = SyncScheduler(sync);
     final probes = LocalProbeRepository(
       db: db,
@@ -204,6 +219,13 @@ class AppServices {
         onWritten: scheduler.requestSoon,
       ),
       reports: ReportApi(api),
+      alerts: LocalAlertRepository(
+        db: db,
+        deviceId: session.deviceId,
+        store: photos,
+        api: api,
+        onWritten: scheduler.requestSoon,
+      ),
       liveWork: liveWork,
       tracks: tracks,
       gpsRecorder: gpsRecorder,
@@ -212,6 +234,15 @@ class AppServices {
       sync: sync,
       scheduler: scheduler,
     );
+  }
+
+  /// Photos go over Wi-Fi, over mobile data only if the person allowed it
+  /// (docs/SPEC.md §5, private phones of seasonal workers).
+  static Future<bool> _photoNetworkAllowed(AppDatabase db) async {
+    if (await db.keyValue(AppDatabase.photosOnMobileDataKey) == 'true') return true;
+    final network = await Connectivity().checkConnectivity();
+    return network.contains(ConnectivityResult.wifi) ||
+        network.contains(ConnectivityResult.ethernet);
   }
 
   Future<void> dispose() async {
@@ -226,6 +257,7 @@ class AppServices {
     work.dispose();
     workSessions.dispose();
     tasks.dispose();
+    alerts.dispose();
     await sync?.dispose();
     await db?.close();
     api.close();

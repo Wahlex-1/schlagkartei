@@ -131,6 +131,14 @@ class AlertPhotoInfo {
   final String? correctsId;
   final RowSyncState syncState;
 
+  /// The same photo, e.g. as key for loading its file once.
+  @override
+  bool operator ==(Object other) =>
+      other is AlertPhotoInfo && other.id == id && other.sha256 == sha256;
+
+  @override
+  int get hashCode => Object.hash(id, sha256);
+
   Map<String, Object?> toPayload() => {
     'alert_id': alertId,
     'sha256': sha256,

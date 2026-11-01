@@ -1982,4 +1982,181 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get enrollOtherServer =>
       'Dieser Code gehört zu einem anderen Server. Bitte scannen Sie einen Code aus Ihrer Schlagkartei.';
+
+  @override
+  String get navAlerts => 'Hinweise';
+
+  @override
+  String get alertsTitle => 'Hinweise';
+
+  @override
+  String get alertsEmpty =>
+      'Keine offenen Hinweise. Wenn Ihnen draußen etwas auffällt, können Sie es hier eintragen.';
+
+  @override
+  String get alertsAsList => 'Als Liste';
+
+  @override
+  String get alertsOnMap => 'Auf der Karte';
+
+  @override
+  String get alertsShowResolved => 'Erledigte zeigen';
+
+  @override
+  String get alertNew => 'Neuer Hinweis';
+
+  @override
+  String get liveAlert => 'Hinweis';
+
+  @override
+  String get alertCategoryDisease => 'Krankheit';
+
+  @override
+  String get alertCategoryPest => 'Schädling';
+
+  @override
+  String get alertCategoryDamage => 'Schaden';
+
+  @override
+  String get alertCategoryInfrastructure => 'Anlage';
+
+  @override
+  String get alertCategoryOther => 'Sonstiges';
+
+  @override
+  String get alertStatusOpen => 'Offen';
+
+  @override
+  String get alertStatusSeen => 'Gesehen';
+
+  @override
+  String get alertStatusResolved => 'Erledigt';
+
+  @override
+  String alertRejected(String reason) {
+    return 'Vom Server abgelehnt: $reason';
+  }
+
+  @override
+  String get alertPhotoNotJpeg => 'Das Foto ist kein JPEG-Bild.';
+
+  @override
+  String alertSeverityShort(int severity) {
+    return 'Stufe $severity';
+  }
+
+  @override
+  String get alertTapMap =>
+      'Tippen Sie auf die Karte, wo Ihnen etwas aufgefallen ist. Ohne Punkt zählt der ganze Wingert.';
+
+  @override
+  String get alertPlot => 'Wingert';
+
+  @override
+  String get alertPlaceMissing => 'Bitte einen Punkt auf der Karte oder einen Wingert wählen.';
+
+  @override
+  String get alertNoPlot => 'Kein Wingert';
+
+  @override
+  String get alertCategory => 'Art';
+
+  @override
+  String get alertCategoryMissing => 'Bitte die Art wählen.';
+
+  @override
+  String get alertSubtype => 'Was genau?';
+
+  @override
+  String get alertSubtypeNone => 'Nicht angegeben';
+
+  @override
+  String get alertSubtypeOther => 'Anderes (selbst eingeben)';
+
+  @override
+  String get alertSubtypeText => 'Was ist es?';
+
+  @override
+  String get alertSubtypeTextMissing => 'Bitte kurz eingeben, was es ist.';
+
+  @override
+  String get alertSeverity => 'Stärke (freiwillig)';
+
+  @override
+  String get alertSeverityHint => '0 = kein, 5 = sehr stark';
+
+  @override
+  String get alertIncidence => 'Befall (freiwillig)';
+
+  @override
+  String get alertIncidenceHint => 'Anteil befallener Stöcke oder Trauben';
+
+  @override
+  String get alertIncidenceInvalid => 'Bitte eine Zahl von 0 bis 100 eingeben.';
+
+  @override
+  String get alertDescription => 'Beschreibung (freiwillig)';
+
+  @override
+  String get alertPhotos => 'Fotos';
+
+  @override
+  String get alertPhotoRemove => 'Foto entfernen';
+
+  @override
+  String get alertPhotoCamera => 'Foto aufnehmen';
+
+  @override
+  String get alertPhotoGallery => 'Aus der Galerie';
+
+  @override
+  String get alertPhotosOnMobileData => 'Fotos auch über mobile Daten hochladen';
+
+  @override
+  String get alertSaved => 'Hinweis gespeichert.';
+
+  @override
+  String get alertComment => 'Kommentar';
+
+  @override
+  String get alertCommentLabel => 'Ihr Kommentar';
+
+  @override
+  String get alertReverseConfirm => 'Diesen Hinweis stornieren? Er bleibt im Verlauf erhalten.';
+
+  @override
+  String get alertReversed => 'Hinweis storniert.';
+
+  @override
+  String get alertWhen => 'Wann';
+
+  @override
+  String get alertMarkSeen => 'Gesehen';
+
+  @override
+  String get alertMarkResolved => 'Erledigt';
+
+  @override
+  String alertUndoStatus(String status) {
+    return '„$status“ zurücknehmen';
+  }
+
+  @override
+  String get alertHistory => 'Verlauf';
+
+  @override
+  String get alertSubtypesTitle => 'Hinweis-Auswahl';
+
+  @override
+  String get alertSubtypesHint =>
+      'Diese Auswahl sehen alle beim Eintragen eines Hinweises. Deaktivierte Einträge bleiben bei alten Hinweisen sichtbar.';
+
+  @override
+  String get alertSubtypeAdd => 'Eintrag hinzufügen';
+
+  @override
+  String get alertSubtypeEdit => 'Eintrag bearbeiten';
+
+  @override
+  String get alertPhotoPending => 'Foto wird noch übertragen';
 }

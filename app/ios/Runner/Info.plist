@@ -3,7 +3,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Die Kamera wird nur zum Scannen des Anmeldecodes verwendet.</string>
+	<string>Die Kamera wird zum Scannen des Anmeldecodes und für Fotos zu Hinweisen verwendet.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Fotos aus der Galerie können einem Hinweis beigefügt werden.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Der Standort wird nur während einer gestarteten Arbeit mit GPS erfasst, um die bearbeiteten Schläge zu erkennen.</string>
 	<key>UIBackgroundModes</key>

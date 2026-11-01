@@ -6,10 +6,10 @@ import '../auth/auth_controller.dart';
 import '../auth/session.dart';
 import '../l10n/gen/app_localizations.dart';
 
-enum MainTab { plots, products, sprayPlans, sprayApplications, work }
+enum MainTab { plots, products, sprayPlans, sprayApplications, work, alerts }
 
-/// Switches between the main areas. Seasonal workers only have plots and work
-/// (docs/SPEC.md §2).
+/// Switches between the main areas. Seasonal workers only have plots, work and
+/// alerts (docs/SPEC.md §2).
 class MainNavigation extends ConsumerWidget {
   const MainNavigation({required this.current, super.key});
 
@@ -20,7 +20,9 @@ class MainNavigation extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final role = ref.watch(servicesProvider)?.session.user.role;
     if (role == null) return const SizedBox.shrink();
-    final tabs = role == Role.seasonal ? const [MainTab.plots, MainTab.work] : MainTab.values;
+    final tabs = role == Role.seasonal
+        ? const [MainTab.plots, MainTab.work, MainTab.alerts]
+        : MainTab.values;
     return NavigationBar(
       selectedIndex: tabs.indexOf(current).clamp(0, tabs.length - 1),
       onDestinationSelected: (i) => context.go(switch (tabs[i]) {
@@ -29,6 +31,7 @@ class MainNavigation extends ConsumerWidget {
         MainTab.sprayPlans => '/spray-plans',
         MainTab.sprayApplications => '/spray-applications',
         MainTab.work => '/tasks',
+        MainTab.alerts => '/alerts',
       }),
       destinations: [
         for (final tab in tabs)
@@ -57,6 +60,11 @@ class MainNavigation extends ConsumerWidget {
               icon: const Icon(Icons.work_outline),
               selectedIcon: const Icon(Icons.work),
               label: l10n.navWork,
+            ),
+            MainTab.alerts => NavigationDestination(
+              icon: const Icon(Icons.campaign_outlined),
+              selectedIcon: const Icon(Icons.campaign),
+              label: l10n.navAlerts,
             ),
           },
       ],

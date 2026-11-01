@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../auth/auth_controller.dart';
@@ -333,6 +334,17 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                           onPressed: () => widget.onSwitch(null),
                         ),
                     ],
+                    // Something seen on the way; the plot worked on is preselected (ADR-038).
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.add_alert),
+                      label: Text(l10n.liveAlert),
+                      onPressed: () => context.push(
+                        Uri(
+                          path: '/alerts/new',
+                          queryParameters: {'plot': ?current.firstOrNull},
+                        ).toString(),
+                      ),
+                    ),
                     FilledButton.tonalIcon(
                       icon: const Icon(Icons.stop),
                       label: Text(l10n.liveFinish),

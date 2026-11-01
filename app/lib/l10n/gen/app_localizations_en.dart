@@ -1978,4 +1978,181 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get enrollOtherServer =>
       'This code belongs to another server. Please scan a code from your own farm records.';
+
+  @override
+  String get navAlerts => 'Notes';
+
+  @override
+  String get alertsTitle => 'Notes';
+
+  @override
+  String get alertsEmpty =>
+      'No open notes. If you notice something outside, you can enter it here.';
+
+  @override
+  String get alertsAsList => 'As list';
+
+  @override
+  String get alertsOnMap => 'On the map';
+
+  @override
+  String get alertsShowResolved => 'Show resolved';
+
+  @override
+  String get alertNew => 'New note';
+
+  @override
+  String get liveAlert => 'Note';
+
+  @override
+  String get alertCategoryDisease => 'Disease';
+
+  @override
+  String get alertCategoryPest => 'Pest';
+
+  @override
+  String get alertCategoryDamage => 'Damage';
+
+  @override
+  String get alertCategoryInfrastructure => 'Trellis & infrastructure';
+
+  @override
+  String get alertCategoryOther => 'Other';
+
+  @override
+  String get alertStatusOpen => 'Open';
+
+  @override
+  String get alertStatusSeen => 'Seen';
+
+  @override
+  String get alertStatusResolved => 'Resolved';
+
+  @override
+  String alertRejected(String reason) {
+    return 'Rejected by the server: $reason';
+  }
+
+  @override
+  String get alertPhotoNotJpeg => 'The photo is not a JPEG image.';
+
+  @override
+  String alertSeverityShort(int severity) {
+    return 'Level $severity';
+  }
+
+  @override
+  String get alertTapMap =>
+      'Tap the map where you noticed something. Without a point the whole vineyard counts.';
+
+  @override
+  String get alertPlot => 'Vineyard';
+
+  @override
+  String get alertPlaceMissing => 'Please pick a point on the map or a vineyard.';
+
+  @override
+  String get alertNoPlot => 'No vineyard';
+
+  @override
+  String get alertCategory => 'Kind';
+
+  @override
+  String get alertCategoryMissing => 'Please choose the kind.';
+
+  @override
+  String get alertSubtype => 'What exactly?';
+
+  @override
+  String get alertSubtypeNone => 'Not specified';
+
+  @override
+  String get alertSubtypeOther => 'Something else (type in)';
+
+  @override
+  String get alertSubtypeText => 'What is it?';
+
+  @override
+  String get alertSubtypeTextMissing => 'Please type briefly what it is.';
+
+  @override
+  String get alertSeverity => 'Severity (optional)';
+
+  @override
+  String get alertSeverityHint => '0 = none, 5 = very strong';
+
+  @override
+  String get alertIncidence => 'Incidence (optional)';
+
+  @override
+  String get alertIncidenceHint => 'Share of affected vines or bunches';
+
+  @override
+  String get alertIncidenceInvalid => 'Please enter a number from 0 to 100.';
+
+  @override
+  String get alertDescription => 'Description (optional)';
+
+  @override
+  String get alertPhotos => 'Photos';
+
+  @override
+  String get alertPhotoRemove => 'Remove photo';
+
+  @override
+  String get alertPhotoCamera => 'Take photo';
+
+  @override
+  String get alertPhotoGallery => 'From gallery';
+
+  @override
+  String get alertPhotosOnMobileData => 'Upload photos over mobile data too';
+
+  @override
+  String get alertSaved => 'Note saved.';
+
+  @override
+  String get alertComment => 'Comment';
+
+  @override
+  String get alertCommentLabel => 'Your comment';
+
+  @override
+  String get alertReverseConfirm => 'Cancel this note? It stays in the history.';
+
+  @override
+  String get alertReversed => 'Note cancelled.';
+
+  @override
+  String get alertWhen => 'When';
+
+  @override
+  String get alertMarkSeen => 'Seen';
+
+  @override
+  String get alertMarkResolved => 'Resolved';
+
+  @override
+  String alertUndoStatus(String status) {
+    return 'Undo “$status”';
+  }
+
+  @override
+  String get alertHistory => 'History';
+
+  @override
+  String get alertSubtypesTitle => 'Note choices';
+
+  @override
+  String get alertSubtypesHint =>
+      'Everyone sees these choices when entering a note. Deactivated entries stay visible on old notes.';
+
+  @override
+  String get alertSubtypeAdd => 'Add entry';
+
+  @override
+  String get alertSubtypeEdit => 'Edit entry';
+
+  @override
+  String get alertPhotoPending => 'Photo still on its way';
 }

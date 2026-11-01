@@ -12,6 +12,10 @@ import 'auth/enroll_link.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'ui/admin/user_detail_screen.dart';
 import 'ui/admin/users_screen.dart';
+import 'ui/alerts/alert_edit_screen.dart';
+import 'ui/alerts/alert_screen.dart';
+import 'ui/alerts/alert_subtypes_screen.dart';
+import 'ui/alerts/alerts_screen.dart';
 import 'ui/enroll_screen.dart';
 import 'ui/home_screen.dart';
 import 'ui/login_screen.dart';
@@ -194,6 +198,20 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
         ],
       ),
+      GoRoute(
+        path: '/alerts',
+        builder: (_, _) => const AlertsScreen(),
+        routes: [
+          GoRoute(
+            path: 'new',
+            builder: (_, state) => AlertEditScreen(plotId: state.uri.queryParameters['plot']),
+          ),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => AlertScreen(alertId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
       GoRoute(path: '/reports', builder: (_, _) => const ReportsScreen()),
       GoRoute(
         path: '/admin',
@@ -203,6 +221,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'machines', builder: (_, _) => const MachinesScreen()),
           GoRoute(path: 'cost-rates', builder: (_, _) => const CostRatesScreen()),
           GoRoute(path: 'gps', builder: (_, _) => const GpsSettingsScreen()),
+          GoRoute(path: 'alert-subtypes', builder: (_, _) => const AlertSubtypesScreen()),
           GoRoute(
             path: 'users/:id',
             builder: (_, state) => UserDetailScreen(userId: state.pathParameters['id']!),
