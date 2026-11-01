@@ -7,8 +7,9 @@ from sqlalchemy import ColumnElement, Uuid, any_, func, literal, or_, select, te
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.deps import Principal
-from app.models import Machine, Plot, User, UserRole, WorkRecord, WorkSession, WorkType
+from app.models import Machine, Plot, Task, User, UserRole, WorkRecord, WorkSession, WorkType
 from app.models.base import SERVER_SEQ_LOCK_KEY
+from app.tasks.service import may_work_on
 
 
 def may_lead_crew(user: User) -> bool:
@@ -64,6 +65,7 @@ def _session_key(s: Any) -> tuple[Any, ...]:
         s.work_type_id,
         s.machine_id,
         s.implement_id,
+        s.task_id,
         s.started_at,
         s.ended_at,
         s.source,
@@ -95,6 +97,9 @@ async def check_session(session: AsyncSession, principal: Principal, payload: An
     plot_ids = {r.plot_id for r in payload.records if r.plot_id is not None}
     if await _count(session, Plot, plot_ids) != len(plot_ids):
         return "plot_unknown"
+    task = None if payload.task_id is None else await session.get(Task, payload.task_id)
+    if payload.task_id is not None and task is None:
+        return "task_unknown"
     crew = set(payload.crew_user_ids)
     users = list(await session.scalars(select(User).where(User.id.in_(crew))))
     if len(users) != len(crew):
@@ -118,6 +123,8 @@ async def check_session(session: AsyncSession, principal: Principal, payload: An
             return "crew_forbidden"
         if any(not u.active for u in users):
             return "crew_inactive"
+        if task is not None and not may_work_on(me, task):
+            return "task_forbidden"
     if await _count(session, WorkRecord, {r.id for r in payload.records}):
         return "invalid_id"
     return None
@@ -140,6 +147,7 @@ async def store_session(
                 work_type_id=payload.work_type_id,
                 machine_id=payload.machine_id,
                 implement_id=payload.implement_id,
+                task_id=payload.task_id,
                 source=payload.source,
                 field_time_s=int((r.ended_at - r.started_at).total_seconds()),
                 **r.model_dump(),

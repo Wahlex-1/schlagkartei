@@ -16,6 +16,7 @@ from sqlalchemy import func, select
 from app.auth.deps import AdminDep, SessionDep
 from app.errors import ApiError
 from app.models import Plot, Product, SprayPlan, SprayPlanItem, SprayPlanStatus
+from app.tasks.service import sync_plan_task
 
 router = APIRouter(prefix="/admin", tags=["spray-plans"])
 
@@ -175,6 +176,7 @@ async def create_spray_plan(body: SprayPlanIn, _: AdminDep, session: SessionDep)
                 position=position,
             )
         )
+    await sync_plan_task(session, plan)
     await session.commit()
     return await _load_out(session, plan)
 
@@ -220,6 +222,7 @@ async def update_spray_plan(
             row.dose_per_ha = item.dose_per_ha
         if row.position != position:
             row.position = position
+    await sync_plan_task(session, plan)
     await session.commit()
     return await _load_out(session, plan)
 
@@ -233,5 +236,6 @@ async def patch_spray_plan(
         plan.status = body.status
     if body.active is not None:
         plan.active = body.active
+    await sync_plan_task(session, plan)
     await session.commit()
     return await _load_out(session, plan)

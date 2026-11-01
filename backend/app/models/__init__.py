@@ -42,6 +42,7 @@ from app.models.spray import (
 )
 from app.models.stock import StockMovement, StockMovementKind
 from app.models.sync import SyncConflict, SyncProbe
+from app.models.tasks import Task, TaskEvent, TaskEventKind, TaskPriority
 from app.models.work import (
     Machine,
     MachineKind,
@@ -91,6 +92,10 @@ __all__ = [
     "SyncConflict",
     "SyncProbe",
     "SyncedMixin",
+    "Task",
+    "TaskEvent",
+    "TaskEventKind",
+    "TaskPriority",
     "User",
     "UserRole",
     "Variety",

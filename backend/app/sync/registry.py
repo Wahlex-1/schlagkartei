@@ -34,6 +34,9 @@ from app.models import (
     StockMovement,
     StockMovementKind,
     SyncProbe,
+    Task,
+    TaskEvent,
+    TaskEventKind,
     User,
     UserRole,
     Variety,
@@ -44,6 +47,7 @@ from app.models import (
 )
 from app.spray.service import check_application, store_application
 from app.stock.service import check_movement
+from app.tasks.service import check_event
 from app.work.service import (
     check_session,
     records_visible,
@@ -255,6 +259,7 @@ class WorkSessionPayload(MovementPayload):
     work_type_id: uuid.UUID
     machine_id: uuid.UUID | None = None
     implement_id: uuid.UUID | None = None
+    task_id: uuid.UUID | None = None
     started_at: AwareDatetime
     ended_at: AwareDatetime
     source: WorkSource = WorkSource.manual
@@ -291,6 +296,25 @@ class WorkSessionPayload(MovementPayload):
         # Same order as the stored rows, so a repeated push compares equal.
         self.crew_user_ids.sort()
         self.records.sort(key=lambda r: r.id)
+        return self
+
+
+# --- task_events ---------------------------------------------------------------
+
+
+class TaskEventPayload(MovementPayload):
+    task_id: uuid.UUID
+    kind: TaskEventKind
+    plot_id: uuid.UUID | None = None
+    ts: AwareDatetime
+    text: str | None = Field(default=None, max_length=5000)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "TaskEventPayload":
+        if (self.plot_id is not None) != (self.kind == TaskEventKind.plot_done):
+            raise ValueError("plot_id belongs to plot_done")
+        if self.kind == TaskEventKind.comment and not (self.text or "").strip():
+            raise ValueError("a comment needs text")
         return self
 
 
@@ -512,6 +536,30 @@ SYNC_TABLES: dict[str, SyncTable] = {
             push_roles=frozenset({UserRole.admin, UserRole.staff}),
             push_check=check_movement,
         ),
+        # To every device, the app filters for seasonal workers (ADR-032).
+        SyncTable(
+            name="tasks",
+            model=Task,
+            pull_fields=(
+                *MASTER_FIELDS,
+                "title",
+                "work_type_id",
+                "plot_ids",
+                "due_date",
+                "priority",
+                "assigned_user_ids",
+                "notes",
+                "spray_plan_id",
+            ),
+        ),
+        SyncTable(
+            name="task_events",
+            model=TaskEvent,
+            pull_fields=(*MOVEMENT_FIELDS, "task_id", "kind", "plot_id", "ts", "text"),
+            push_payload=TaskEventPayload,
+            push_roles=frozenset(UserRole),
+            push_check=check_event,
+        ),
         SyncTable(
             name="work_sessions",
             model=WorkSession,
@@ -521,6 +569,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "work_type_id",
                 "machine_id",
                 "implement_id",
+                "task_id",
                 "started_at",
                 "ended_at",
                 "source",
@@ -543,6 +592,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "work_type_id",
                 "machine_id",
                 "implement_id",
+                "task_id",
                 "started_at",
                 "ended_at",
                 "field_time_s",

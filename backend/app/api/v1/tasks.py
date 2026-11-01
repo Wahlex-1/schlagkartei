@@ -1,0 +1,186 @@
+"""Tasks: planned by `admin` online, read by everyone (docs/SPEC.md §2, §4, ADR-032).
+
+Devices get tasks and task events by pull; the web client reads them here.
+"""
+
+import uuid
+from datetime import date, datetime
+from typing import Annotated
+
+from fastapi import APIRouter, status
+from pydantic import AfterValidator, BaseModel, Field
+from sqlalchemy import func, select
+
+from app.auth.deps import AdminDep, PrincipalDep, SessionDep
+from app.errors import ApiError
+from app.models import Plot, Task, TaskEvent, TaskEventKind, TaskPriority, User, WorkType
+from app.tasks.service import assigned_tasks
+
+router = APIRouter(tags=["tasks"])
+
+
+def _unique(value: list[uuid.UUID]) -> list[uuid.UUID]:
+    if len(set(value)) != len(value):
+        raise ValueError("ids must be unique")
+    return value
+
+
+UniqueIds = Annotated[list[uuid.UUID], AfterValidator(_unique)]
+
+
+class TaskIn(BaseModel):
+    title: str | None = Field(default=None, max_length=200)
+    work_type_id: uuid.UUID
+    plot_ids: UniqueIds = Field(min_length=1, max_length=1000)
+    due_date: date | None = None
+    priority: TaskPriority = TaskPriority.normal
+    assigned_user_ids: UniqueIds = Field(default_factory=list, max_length=100)
+    notes: str | None = Field(default=None, max_length=5000)
+
+
+class TaskUpdate(TaskIn):
+    # Optimistic locking: the version the admin edited (CLAUDE.md rule 4).
+    version: int
+
+
+class TaskPatch(BaseModel):
+    version: int
+    active: bool
+
+
+class TaskOut(BaseModel):
+    id: uuid.UUID
+    title: str | None
+    work_type_id: uuid.UUID
+    plot_ids: list[uuid.UUID]
+    due_date: date | None
+    priority: TaskPriority
+    assigned_user_ids: list[uuid.UUID]
+    notes: str | None
+    spray_plan_id: uuid.UUID | None
+    active: bool
+    version: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class TaskEventOut(BaseModel):
+    id: uuid.UUID
+    task_id: uuid.UUID
+    kind: TaskEventKind
+    plot_id: uuid.UUID | None
+    ts: datetime
+    text: str | None
+    is_reversal: bool
+    corrects_id: uuid.UUID | None
+    created_by: uuid.UUID
+    created_at: datetime
+
+
+async def _count(session: SessionDep, model: type[Plot] | type[User], ids: list[uuid.UUID]) -> int:
+    return int(await session.scalar(select(func.count()).where(model.id.in_(ids))) or 0)
+
+
+async def _check_refs(session: SessionDep, body: TaskIn) -> None:
+    if await session.get(WorkType, body.work_type_id) is None:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "work_type_not_found")
+    if await _count(session, Plot, body.plot_ids) != len(body.plot_ids):
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "plot_not_found")
+    if await _count(session, User, body.assigned_user_ids) != len(body.assigned_user_ids):
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "user_not_found")
+
+
+def _set_fields(task: Task, body: TaskIn) -> None:
+    """Only changed fields, so an unchanged save keeps the version."""
+    title = (body.title or "").strip() or None
+    values = {
+        "title": title,
+        "work_type_id": body.work_type_id,
+        "plot_ids": body.plot_ids,
+        "due_date": body.due_date,
+        "priority": body.priority,
+        "assigned_user_ids": body.assigned_user_ids,
+        "notes": (body.notes or "").strip() or None,
+    }
+    for name, value in values.items():
+        if getattr(task, name) != value:
+            setattr(task, name, value)
+
+
+async def _get_task(session: SessionDep, task_id: uuid.UUID, version: int) -> Task:
+    task = await session.get(Task, task_id)
+    if task is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "task_not_found")
+    if task.version != version:
+        raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
+    return task
+
+
+async def _commit(session: SessionDep, task: Task) -> TaskOut:
+    await session.commit()
+    await session.refresh(task)
+    return TaskOut.model_validate(task, from_attributes=True)
+
+
+@router.get("/tasks")
+async def list_tasks(principal: PrincipalDep, session: SessionDep) -> list[TaskOut]:
+    """Active tasks the signed-in person works on (§2), by due date."""
+    query = select(Task).where(Task.active).order_by(Task.due_date.nulls_last(), Task.created_at)
+    condition = assigned_tasks(principal)
+    if condition is not None:
+        query = query.where(condition)
+    return [TaskOut.model_validate(t, from_attributes=True) for t in await session.scalars(query)]
+
+
+@router.get("/tasks/events")
+async def list_task_events(principal: PrincipalDep, session: SessionDep) -> list[TaskEventOut]:
+    query = select(TaskEvent).order_by(TaskEvent.ts)
+    condition = assigned_tasks(principal)
+    if condition is not None:
+        query = query.where(TaskEvent.task_id.in_(select(Task.id).where(condition)))
+    return [
+        TaskEventOut.model_validate(e, from_attributes=True) for e in await session.scalars(query)
+    ]
+
+
+@router.get("/admin/tasks")
+async def list_all_tasks(_: AdminDep, session: SessionDep) -> list[TaskOut]:
+    query = select(Task).order_by(Task.due_date.nulls_last(), Task.created_at)
+    return [TaskOut.model_validate(t, from_attributes=True) for t in await session.scalars(query)]
+
+
+@router.post("/admin/tasks", status_code=status.HTTP_201_CREATED)
+async def create_task(body: TaskIn, _: AdminDep, session: SessionDep) -> TaskOut:
+    await _check_refs(session, body)
+    task = Task()
+    _set_fields(task, body)
+    session.add(task)
+    return await _commit(session, task)
+
+
+@router.put("/admin/tasks/{task_id}")
+async def update_task(
+    task_id: uuid.UUID, body: TaskUpdate, _: AdminDep, session: SessionDep
+) -> TaskOut:
+    task = await _get_task(session, task_id, body.version)
+    await _check_refs(session, body)
+    # Work type, plots and date of a spray plan's task follow the plan (ADR-032).
+    if task.spray_plan_id is not None and (
+        body.work_type_id != task.work_type_id
+        or sorted(body.plot_ids) != sorted(task.plot_ids)
+        or body.due_date != task.due_date
+    ):
+        raise ApiError(status.HTTP_409_CONFLICT, "task_follows_spray_plan")
+    _set_fields(task, body)
+    return await _commit(session, task)
+
+
+@router.patch("/admin/tasks/{task_id}")
+async def patch_task(
+    task_id: uuid.UUID, body: TaskPatch, _: AdminDep, session: SessionDep
+) -> TaskOut:
+    task = await _get_task(session, task_id, body.version)
+    if task.spray_plan_id is not None:
+        raise ApiError(status.HTTP_409_CONFLICT, "task_follows_spray_plan")
+    task.active = body.active
+    return await _commit(session, task)

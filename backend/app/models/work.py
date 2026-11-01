@@ -65,7 +65,10 @@ class Machine(MasterDataMixin, Base):
 
 
 class WorkSource(StrEnum):
+    # Entered afterwards with from-to times.
     manual = "manual"
+    # Start/stop tapped live on the device, without GPS (ADR-032).
+    live = "live"
     gps = "gps"
 
 
@@ -79,6 +82,7 @@ class WorkSession(MovementMixin, Base):
     work_type_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("work_types.id"), index=True)
     machine_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
     implement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
+    task_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id"), index=True)
     started_at: Mapped[datetime] = mapped_column(index=True)
     ended_at: Mapped[datetime]
     source: Mapped[WorkSource] = mapped_column(str_enum(WorkSource, "source"))
@@ -100,6 +104,7 @@ class WorkRecord(SyncedMixin, Base):
     work_type_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("work_types.id"))
     machine_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
     implement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
+    task_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id"), index=True)
     started_at: Mapped[datetime] = mapped_column(index=True)
     ended_at: Mapped[datetime]
     field_time_s: Mapped[int] = mapped_column(Integer)
