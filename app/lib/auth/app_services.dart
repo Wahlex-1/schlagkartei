@@ -19,6 +19,7 @@ import '../sync/sync_api.dart';
 import '../sync/sync_scheduler.dart';
 import '../sync/sync_service.dart';
 import '../work/work_repository.dart';
+import '../work/work_session_repository.dart';
 import 'session.dart';
 import 'token_store.dart';
 
@@ -41,6 +42,7 @@ class AppServices {
     required this.sprayApplications,
     required this.workAdmin,
     required this.work,
+    required this.workSessions,
     this.db,
     this.sync,
     this.scheduler,
@@ -61,6 +63,7 @@ class AppServices {
   final SprayApplicationRepository sprayApplications;
   final WorkAdminApi workAdmin;
   final WorkRepository work;
+  final WorkSessionRepository workSessions;
 
   /// Only on mobile; the web client has no local database (ADR-013).
   final AppDatabase? db;
@@ -104,6 +107,7 @@ class AppServices {
         sprayApplications: RemoteSprayApplicationRepository(api, enabled: session.isAdmin),
         workAdmin: workAdmin,
         work: RemoteWorkRepository(workAdmin, enabled: session.isAdmin),
+        workSessions: RemoteWorkSessionRepository(api),
       );
     }
 
@@ -143,6 +147,12 @@ class AppServices {
       ),
       workAdmin: workAdmin,
       work: LocalWorkRepository(db),
+      workSessions: LocalWorkSessionRepository(
+        db: db,
+        userId: session.user.id,
+        deviceId: session.deviceId,
+        onWritten: scheduler.requestSoon,
+      ),
       db: db,
       sync: sync,
       scheduler: scheduler,
@@ -158,6 +168,7 @@ class AppServices {
     sprayPlans.dispose();
     sprayApplications.dispose();
     work.dispose();
+    workSessions.dispose();
     await sync?.dispose();
     await db?.close();
     api.close();

@@ -1340,4 +1340,158 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get machineServiceLife => 'Nutzungsdauer in Jahren (optional)';
+
+  @override
+  String get navWork => 'Arbeit';
+
+  @override
+  String get workTitle => 'Arbeitsgänge';
+
+  @override
+  String get workEmpty => 'Noch keine Arbeitsgänge erfasst.';
+
+  @override
+  String get workAdd => 'Arbeit nachtragen';
+
+  @override
+  String workCrewCount(int count) {
+    return '$count Personen';
+  }
+
+  @override
+  String workRejected(String reason) {
+    return 'Vom Server abgelehnt: $reason';
+  }
+
+  @override
+  String get workType => 'Arbeitsart';
+
+  @override
+  String get workTypeRequired => 'Bitte eine Arbeitsart wählen.';
+
+  @override
+  String get workDay => 'Tag';
+
+  @override
+  String get workCrew => 'Personen';
+
+  @override
+  String get workCrewChoose => 'Personen wählen';
+
+  @override
+  String get workCrewHint => 'Alle Personen bekommen dieselben Schläge und Zeiten.';
+
+  @override
+  String workCrewApply(int count) {
+    return '$count übernehmen';
+  }
+
+  @override
+  String get workMachine => 'Maschine (optional)';
+
+  @override
+  String get workImplement => 'Anbaugerät (optional)';
+
+  @override
+  String get workMachineNone => 'keine';
+
+  @override
+  String get workSegments => 'Schläge und Zeiten';
+
+  @override
+  String get workAddPlots => 'Schläge';
+
+  @override
+  String get workAddTimeSpan => 'Zeitraum';
+
+  @override
+  String get workSegmentsRequired =>
+      'Bitte mindestens einen Schlag mit Uhrzeit von–bis hinzufügen.';
+
+  @override
+  String get workNoPlot => 'ohne Schlag';
+
+  @override
+  String get workFrom => 'von';
+
+  @override
+  String get workTo => 'bis';
+
+  @override
+  String get workAreaFull => 'ganz';
+
+  @override
+  String get workAreaRows => 'Zeilen';
+
+  @override
+  String get workAreaShare => 'Prozent';
+
+  @override
+  String workRowsOf(int total) {
+    return 'Zeilen (von $total)';
+  }
+
+  @override
+  String get workSharePct => 'Anteil in %';
+
+  @override
+  String workRowsInvalid(int total) {
+    return 'Bitte eine Zeilenzahl zwischen 1 und $total eingeben.';
+  }
+
+  @override
+  String workRowsCount(int count) {
+    return '$count Zeilen';
+  }
+
+  @override
+  String get workEndNotAfterStart => 'Das Ende muss nach dem Beginn liegen.';
+
+  @override
+  String get workOverlap => 'Die Zeit überschneidet sich mit einem anderen Schlag.';
+
+  @override
+  String get workPlotMissing => 'Für diese Arbeitsart bitte einen Schlag wählen.';
+
+  @override
+  String workFieldTime(String time) {
+    return 'Je Person $time';
+  }
+
+  @override
+  String workCrewTime(String time) {
+    return 'zusammen $time';
+  }
+
+  @override
+  String get workSaved => 'Arbeit gespeichert';
+
+  @override
+  String get workTimes => 'Uhrzeit';
+
+  @override
+  String get workFieldTimeLabel => 'Zeit je Person';
+
+  @override
+  String get workCrewTimeLabel => 'Arbeitsstunden gesamt';
+
+  @override
+  String get workArea => 'Bearbeitete Fläche';
+
+  @override
+  String get workRecordedBy => 'Erfasst von';
+
+  @override
+  String workReverseConfirm(String date) {
+    return 'Arbeit vom $date stornieren? Sie gilt dann für alle Personen als nicht erfasst.';
+  }
+
+  @override
+  String get workReversedSnack => 'Arbeit storniert';
+
+  @override
+  String get adminCanLeadCrew => 'Darf Kolonne führen';
+
+  @override
+  String get adminCanLeadCrewHint => 'Darf Arbeit auch für andere Personen eintragen.';
 }

@@ -2372,6 +2372,276 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Nutzungsdauer in Jahren (optional)'**
   String get machineServiceLife;
+
+  /// No description provided for @navWork.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeit'**
+  String get navWork;
+
+  /// No description provided for @workTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitsgänge'**
+  String get workTitle;
+
+  /// No description provided for @workEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Arbeitsgänge erfasst.'**
+  String get workEmpty;
+
+  /// No description provided for @workAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeit nachtragen'**
+  String get workAdd;
+
+  /// No description provided for @workCrewCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Personen'**
+  String workCrewCount(int count);
+
+  /// No description provided for @workRejected.
+  ///
+  /// In de, this message translates to:
+  /// **'Vom Server abgelehnt: {reason}'**
+  String workRejected(String reason);
+
+  /// No description provided for @workType.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitsart'**
+  String get workType;
+
+  /// No description provided for @workTypeRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Arbeitsart wählen.'**
+  String get workTypeRequired;
+
+  /// No description provided for @workDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag'**
+  String get workDay;
+
+  /// No description provided for @workCrew.
+  ///
+  /// In de, this message translates to:
+  /// **'Personen'**
+  String get workCrew;
+
+  /// No description provided for @workCrewChoose.
+  ///
+  /// In de, this message translates to:
+  /// **'Personen wählen'**
+  String get workCrewChoose;
+
+  /// No description provided for @workCrewHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Personen bekommen dieselben Schläge und Zeiten.'**
+  String get workCrewHint;
+
+  /// No description provided for @workCrewApply.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} übernehmen'**
+  String workCrewApply(int count);
+
+  /// No description provided for @workMachine.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschine (optional)'**
+  String get workMachine;
+
+  /// No description provided for @workImplement.
+  ///
+  /// In de, this message translates to:
+  /// **'Anbaugerät (optional)'**
+  String get workImplement;
+
+  /// No description provided for @workMachineNone.
+  ///
+  /// In de, this message translates to:
+  /// **'keine'**
+  String get workMachineNone;
+
+  /// No description provided for @workSegments.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge und Zeiten'**
+  String get workSegments;
+
+  /// No description provided for @workAddPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge'**
+  String get workAddPlots;
+
+  /// No description provided for @workAddTimeSpan.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitraum'**
+  String get workAddTimeSpan;
+
+  /// No description provided for @workSegmentsRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte mindestens einen Schlag mit Uhrzeit von–bis hinzufügen.'**
+  String get workSegmentsRequired;
+
+  /// No description provided for @workNoPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'ohne Schlag'**
+  String get workNoPlot;
+
+  /// No description provided for @workFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'von'**
+  String get workFrom;
+
+  /// No description provided for @workTo.
+  ///
+  /// In de, this message translates to:
+  /// **'bis'**
+  String get workTo;
+
+  /// No description provided for @workAreaFull.
+  ///
+  /// In de, this message translates to:
+  /// **'ganz'**
+  String get workAreaFull;
+
+  /// No description provided for @workAreaRows.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilen'**
+  String get workAreaRows;
+
+  /// No description provided for @workAreaShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Prozent'**
+  String get workAreaShare;
+
+  /// No description provided for @workRowsOf.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilen (von {total})'**
+  String workRowsOf(int total);
+
+  /// No description provided for @workSharePct.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil in %'**
+  String get workSharePct;
+
+  /// No description provided for @workRowsInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zeilenzahl zwischen 1 und {total} eingeben.'**
+  String workRowsInvalid(int total);
+
+  /// No description provided for @workRowsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Zeilen'**
+  String workRowsCount(int count);
+
+  /// No description provided for @workEndNotAfterStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Ende muss nach dem Beginn liegen.'**
+  String get workEndNotAfterStart;
+
+  /// No description provided for @workOverlap.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zeit überschneidet sich mit einem anderen Schlag.'**
+  String get workOverlap;
+
+  /// No description provided for @workPlotMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diese Arbeitsart bitte einen Schlag wählen.'**
+  String get workPlotMissing;
+
+  /// No description provided for @workFieldTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Je Person {time}'**
+  String workFieldTime(String time);
+
+  /// No description provided for @workCrewTime.
+  ///
+  /// In de, this message translates to:
+  /// **'zusammen {time}'**
+  String workCrewTime(String time);
+
+  /// No description provided for @workSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeit gespeichert'**
+  String get workSaved;
+
+  /// No description provided for @workTimes.
+  ///
+  /// In de, this message translates to:
+  /// **'Uhrzeit'**
+  String get workTimes;
+
+  /// No description provided for @workFieldTimeLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeit je Person'**
+  String get workFieldTimeLabel;
+
+  /// No description provided for @workCrewTimeLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitsstunden gesamt'**
+  String get workCrewTimeLabel;
+
+  /// No description provided for @workArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeitete Fläche'**
+  String get workArea;
+
+  /// No description provided for @workRecordedBy.
+  ///
+  /// In de, this message translates to:
+  /// **'Erfasst von'**
+  String get workRecordedBy;
+
+  /// No description provided for @workReverseConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeit vom {date} stornieren? Sie gilt dann für alle Personen als nicht erfasst.'**
+  String workReverseConfirm(String date);
+
+  /// No description provided for @workReversedSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeit storniert'**
+  String get workReversedSnack;
+
+  /// No description provided for @adminCanLeadCrew.
+  ///
+  /// In de, this message translates to:
+  /// **'Darf Kolonne führen'**
+  String get adminCanLeadCrew;
+
+  /// No description provided for @adminCanLeadCrewHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Darf Arbeit auch für andere Personen eintragen.'**
+  String get adminCanLeadCrewHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

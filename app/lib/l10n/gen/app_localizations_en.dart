@@ -1338,4 +1338,157 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get machineServiceLife => 'Service life in years (optional)';
+
+  @override
+  String get navWork => 'Work';
+
+  @override
+  String get workTitle => 'Work records';
+
+  @override
+  String get workEmpty => 'No work recorded yet.';
+
+  @override
+  String get workAdd => 'Enter work';
+
+  @override
+  String workCrewCount(int count) {
+    return '$count people';
+  }
+
+  @override
+  String workRejected(String reason) {
+    return 'Rejected by the server: $reason';
+  }
+
+  @override
+  String get workType => 'Work type';
+
+  @override
+  String get workTypeRequired => 'Please choose a work type.';
+
+  @override
+  String get workDay => 'Day';
+
+  @override
+  String get workCrew => 'People';
+
+  @override
+  String get workCrewChoose => 'Choose people';
+
+  @override
+  String get workCrewHint => 'Everyone gets the same plots and times.';
+
+  @override
+  String workCrewApply(int count) {
+    return 'Apply $count';
+  }
+
+  @override
+  String get workMachine => 'Machine (optional)';
+
+  @override
+  String get workImplement => 'Implement (optional)';
+
+  @override
+  String get workMachineNone => 'none';
+
+  @override
+  String get workSegments => 'Plots and times';
+
+  @override
+  String get workAddPlots => 'Plots';
+
+  @override
+  String get workAddTimeSpan => 'Time span';
+
+  @override
+  String get workSegmentsRequired => 'Please add at least one plot with from–to times.';
+
+  @override
+  String get workNoPlot => 'no plot';
+
+  @override
+  String get workFrom => 'from';
+
+  @override
+  String get workTo => 'to';
+
+  @override
+  String get workAreaFull => 'full';
+
+  @override
+  String get workAreaRows => 'rows';
+
+  @override
+  String get workAreaShare => 'percent';
+
+  @override
+  String workRowsOf(int total) {
+    return 'Rows (of $total)';
+  }
+
+  @override
+  String get workSharePct => 'Share in %';
+
+  @override
+  String workRowsInvalid(int total) {
+    return 'Please enter a row count between 1 and $total.';
+  }
+
+  @override
+  String workRowsCount(int count) {
+    return '$count rows';
+  }
+
+  @override
+  String get workEndNotAfterStart => 'The end must be after the start.';
+
+  @override
+  String get workOverlap => 'The time overlaps with another plot.';
+
+  @override
+  String get workPlotMissing => 'Please choose a plot for this work type.';
+
+  @override
+  String workFieldTime(String time) {
+    return 'Per person $time';
+  }
+
+  @override
+  String workCrewTime(String time) {
+    return 'together $time';
+  }
+
+  @override
+  String get workSaved => 'Work saved';
+
+  @override
+  String get workTimes => 'Time';
+
+  @override
+  String get workFieldTimeLabel => 'Time per person';
+
+  @override
+  String get workCrewTimeLabel => 'Total working hours';
+
+  @override
+  String get workArea => 'Worked area';
+
+  @override
+  String get workRecordedBy => 'Recorded by';
+
+  @override
+  String workReverseConfirm(String date) {
+    return 'Reverse the work of $date? It then counts as not recorded for everyone.';
+  }
+
+  @override
+  String get workReversedSnack => 'Work reversed';
+
+  @override
+  String get adminCanLeadCrew => 'May lead a crew';
+
+  @override
+  String get adminCanLeadCrewHint => 'May also enter work for other people.';
 }

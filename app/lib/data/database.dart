@@ -29,6 +29,7 @@ class LocalUsers extends Table {
   TextColumn get displayName => text()();
   TextColumn get role => text()();
   TextColumn get language => text()();
+  BoolColumn get canLeadCrew => boolean().withDefault(const Constant(false))();
   BoolColumn get active => boolean()();
   IntColumn get version => integer()();
   IntColumn get serverSeq => integer()();
@@ -290,6 +291,46 @@ class LocalMachines extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Work entry of a crew (movement data, append-only except the sync fields;
+/// ADR-031). Crew ids as a JSON list; the records per person and plot below.
+class LocalWorkSessions extends Table {
+  TextColumn get id => text()();
+  TextColumn get crewUserIds => text()();
+  TextColumn get workTypeId => text()();
+  TextColumn get machineId => text().nullable()();
+  TextColumn get implementId => text().nullable()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime()();
+  TextColumn get source => text()();
+  TextColumn get note => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  TextColumn get deviceId => text().nullable()();
+  TextColumn get correctsId => text().nullable()();
+  BoolColumn get isReversal => boolean().withDefault(const Constant(false))();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+class LocalWorkRecords extends Table {
+  TextColumn get id => text()();
+  TextColumn get sessionId => text()();
+  TextColumn get userId => text()();
+  TextColumn get plotId => text().nullable()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime()();
+  RealColumn get workedAreaM2 => real().nullable()();
+  IntColumn get workedRows => integer().nullable()();
+  RealColumn get workedSharePct => real().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 enum OutboxStatus { pending, rejected }
 
 /// Local writes waiting for push (docs/SPEC.md §5).
@@ -330,6 +371,8 @@ class SyncKeyValues extends Table {
     LocalSprayApplicationItems,
     LocalWorkTypes,
     LocalMachines,
+    LocalWorkSessions,
+    LocalWorkRecords,
     Outbox,
     SyncKeyValues,
   ],
@@ -339,7 +382,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -368,6 +411,13 @@ class AppDatabase extends _$AppDatabase {
       if (from < 8) {
         await m.createTable(localWorkTypes);
         await m.createTable(localMachines);
+      }
+      if (from < 9) {
+        if (!await _hasColumn('local_users', 'can_lead_crew')) {
+          await m.addColumn(localUsers, localUsers.canLeadCrew);
+        }
+        await m.createTable(localWorkSessions);
+        await m.createTable(localWorkRecords);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

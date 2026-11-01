@@ -1,0 +1,289 @@
+import 'dart:convert';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:schlagkartei/data/database.dart';
+import 'package:schlagkartei/sync/sync_api.dart';
+import 'package:schlagkartei/sync/sync_service.dart';
+import 'package:schlagkartei/work/work_session.dart';
+import 'package:schlagkartei/work/work_session_repository.dart';
+
+class _Server implements SyncApi {
+  final pushed = <PushItem>[];
+  var changes = <PulledChange>[];
+
+  @override
+  Future<List<PushResult>> push(List<PushItem> items) async {
+    pushed.addAll(items);
+    return [for (final i in items) PushResult(id: i.id, status: PushStatus.accepted)];
+  }
+
+  @override
+  Future<PullPage> pull(int cursor) async => cursor > 0
+      ? PullPage(changes: const [], cursor: cursor, hasMore: false)
+      : PullPage(changes: changes, cursor: changes.length, hasMore: false);
+}
+
+DateTime _at(int hour, [int minute = 0]) => DateTime.utc(2026, 5, 4, hour, minute);
+
+WorkSegment _segment(
+  String? plot,
+  int from,
+  int to, {
+  AreaMode mode = AreaMode.full,
+  num? amount,
+}) => WorkSegment(
+  plotId: plot,
+  plotAreaM2: plot == null ? null : 4000,
+  plotRowCount: plot == null ? null : 20,
+  startedAt: _at(from),
+  endedAt: _at(to),
+  areaMode: mode,
+  rows: mode == AreaMode.rows ? amount?.toInt() : null,
+  sharePct: mode == AreaMode.share ? amount?.toDouble() : null,
+);
+
+const _bookings = WorkBookings(userId: 'leader');
+
+void main() {
+  group('entry for a crew', () {
+    test('gives every person a record per plot with the same times', () {
+      final s = _bookings.create(
+        crewUserIds: ['leader', 'anna', 'leader', 'bogdan'],
+        workTypeId: 'pruning',
+        segments: [
+          _segment('p2', 9, 12),
+          _segment('p1', 5, 8, mode: AreaMode.rows, amount: 5),
+        ],
+      );
+
+      expect(s.crewUserIds, ['leader', 'anna', 'bogdan']);
+      expect(s.records, hasLength(6));
+      expect((s.startedAt, s.endedAt), (_at(5), _at(12)));
+      expect(s.fieldTime, const Duration(hours: 6));
+      expect(s.crewTime, const Duration(hours: 18));
+      for (final user in s.crewUserIds) {
+        final own = [
+          for (final r in s.records)
+            if (r.userId == user) r,
+        ];
+        expect([for (final r in own) r.plotId], ['p1', 'p2']);
+        expect(own.first.workedRows, 5);
+        expect(own.first.workedAreaM2, 1000);
+        expect(own.last.workedAreaM2, 4000);
+      }
+      expect(s.workedAreaM2, 5000);
+      final payload = s.toPayload();
+      expect(payload['source'], 'manual');
+      expect((payload['records']! as List).first, containsPair('worked_share_pct', null));
+      expect(s.syncState, RowSyncState.pending);
+    });
+
+    test('works without plot for work without area', () {
+      final s = _bookings.create(
+        crewUserIds: ['leader'],
+        workTypeId: 'workshop',
+        segments: [_segment(null, 6, 7)],
+      );
+
+      expect(s.records.single.plotId, isNull);
+      expect(s.records.single.workedAreaM2, isNull);
+    });
+
+    test('takes a share of the plot area', () {
+      final s = _bookings.create(
+        crewUserIds: ['leader'],
+        workTypeId: 'mulching',
+        segments: [_segment('p1', 6, 7, mode: AreaMode.share, amount: 33.333)],
+      );
+
+      expect(s.records.single.workedSharePct, 33.33);
+      expect(s.records.single.workedAreaM2, 1333.3);
+    });
+  });
+
+  group('checkSegments', () {
+    test('accepts consecutive times', () {
+      expect(
+        checkSegments([_segment('p1', 5, 8), _segment('p2', 8, 9)], countsArea: true),
+        isEmpty,
+      );
+    });
+
+    test('needs the end after the start, no overlap and a plot where area counts', () {
+      final problems = checkSegments([
+        _segment('p1', 8, 8),
+        _segment('p2', 6, 9),
+        _segment(null, 10, 11),
+      ], countsArea: true);
+
+      expect(problems.whereType<EndNotAfterStart>().map((p) => p.index), [0]);
+      expect(problems.whereType<SegmentOverlap>().map((p) => p.index), [0]);
+      expect(problems.whereType<PlotMissing>().map((p) => p.index), [2]);
+      expect(checkSegments([_segment(null, 10, 11)], countsArea: false), isEmpty);
+    });
+
+    test('checks rows against the row count and the share against 100 %', () {
+      final problems = checkSegments([
+        _segment('p1', 5, 6, mode: AreaMode.rows, amount: 21),
+        _segment('p2', 6, 7, mode: AreaMode.share, amount: 120),
+        _segment('p3', 7, 8, mode: AreaMode.rows),
+      ], countsArea: true);
+
+      expect(problems.whereType<RowsInvalid>().map((p) => p.index), [0, 2]);
+      expect(problems.whereType<ShareInvalid>().map((p) => p.index), [1]);
+    });
+  });
+
+  group('reversal', () {
+    final original = _bookings.create(
+      crewUserIds: ['leader', 'anna'],
+      workTypeId: 'pruning',
+      segments: [_segment('p1', 5, 8)],
+    );
+
+    test('mirrors the entry with new record ids', () {
+      final reversal = const WorkBookings(userId: 'admin').reversal(original);
+
+      expect(reversal.isReversal, isTrue);
+      expect(reversal.correctsId, original.id);
+      expect(reversal.createdBy, 'admin');
+      expect(reversal.records, hasLength(2));
+      expect(
+        reversal.records.map((r) => r.id).toSet().intersection({
+          for (final r in original.records) r.id,
+        }),
+        isEmpty,
+      );
+      expect(reversedSessions([original, reversal]), {original.id});
+    });
+
+    test('only by the recording person or admin, and only once', () {
+      final reversal = _bookings.reversal(original);
+      bool can(String user, {bool admin = false, Set<String> reversed = const {}}) =>
+          canReverseSession(original, userId: user, isAdmin: admin, reversed: reversed);
+
+      expect(can('leader'), isTrue);
+      expect(can('anna'), isFalse);
+      expect(can('boss', admin: true), isTrue);
+      expect(can('leader', reversed: {original.id}), isFalse);
+      expect(
+        canReverseSession(reversal, userId: 'leader', isAdmin: true, reversed: const {}),
+        isFalse,
+      );
+    });
+  });
+
+  group('local repository', () {
+    late AppDatabase db;
+    late _Server server;
+    late SyncService sync;
+
+    setUp(() {
+      db = AppDatabase(NativeDatabase.memory());
+      server = _Server();
+      sync = SyncService(db: db, api: server);
+    });
+
+    tearDown(() async {
+      await sync.dispose();
+      await db.close();
+    });
+
+    LocalWorkSessionRepository repo(String userId) =>
+        LocalWorkSessionRepository(db: db, userId: userId, deviceId: 'd1', onWritten: () {});
+
+    PulledChange user(String id, String role, {bool lead = false, int seq = 1}) => PulledChange(
+      table: 'users',
+      id: id,
+      serverSeq: seq,
+      data: {
+        'display_name': id,
+        'role': role,
+        'language': 'de',
+        'can_lead_crew': lead,
+        'active': true,
+        'version': 1,
+      },
+    );
+
+    test('stores the entry offline and pushes it in one piece', () async {
+      final s = _bookings.create(
+        crewUserIds: ['leader', 'anna'],
+        workTypeId: 'pruning',
+        segments: [_segment('p1', 5, 8), _segment('p2', 8, 10)],
+      );
+
+      await repo('leader').record(s);
+      final [stored] = await repo('leader').watchAll().first;
+      expect(stored.records, hasLength(4));
+      expect(stored.syncState, RowSyncState.pending);
+      expect(stored.toPayload(), s.toPayload());
+
+      await sync.run();
+      expect(server.pushed.single.table, 'work_sessions');
+      expect(jsonEncode(server.pushed.single.payload), jsonEncode(s.toPayload()));
+      expect((await repo('leader').watchAll().first).single.syncState, RowSyncState.synced);
+    });
+
+    test('a seasonal worker picks a crew only with the permission', () async {
+      server.changes = [user('anna', 'seasonal'), user('leader', 'staff', seq: 2)];
+      await sync.run();
+      expect([for (final c in await repo('anna').crewCandidates()) c.id], ['anna']);
+      expect([for (final c in await repo('leader').crewCandidates()) c.id], ['anna', 'leader']);
+
+      server.changes = [user('anna', 'seasonal', lead: true, seq: 3)];
+      await db.setPullCursor(0);
+      await sync.run();
+      expect([for (final c in await repo('anna').crewCandidates()) c.id], ['anna', 'leader']);
+    });
+
+    test('pulled entries and records from the server', () async {
+      server.changes = [
+        PulledChange(
+          table: 'work_sessions',
+          id: 's1',
+          serverSeq: 1,
+          data: {
+            'crew_user_ids': ['anna', 'leader'],
+            'work_type_id': 'pruning',
+            'machine_id': null,
+            'implement_id': null,
+            'started_at': '2026-05-04T05:00:00+00:00',
+            'ended_at': '2026-05-04T08:00:00+00:00',
+            'source': 'manual',
+            'note': null,
+            'created_at': '2026-05-04T08:05:00+00:00',
+            'created_by': 'leader',
+            'device_id': null,
+            'corrects_id': null,
+            'is_reversal': false,
+          },
+        ),
+        const PulledChange(
+          table: 'work_records',
+          id: 'r1',
+          serverSeq: 2,
+          data: {
+            'session_id': 's1',
+            'user_id': 'anna',
+            'plot_id': 'p1',
+            'started_at': '2026-05-04T05:00:00+00:00',
+            'ended_at': '2026-05-04T08:00:00+00:00',
+            'worked_area_m2': '4000.0',
+            'worked_rows': null,
+            'worked_share_pct': null,
+          },
+        ),
+      ];
+
+      await sync.run();
+
+      final [s] = await repo('anna').watchAll().first;
+      expect(s.crewUserIds, ['anna', 'leader']);
+      expect(s.crewTime, const Duration(hours: 6));
+      expect(s.segments.single.workedAreaM2, 4000);
+      expect(s.syncState, RowSyncState.synced);
+    });
+  });
+}

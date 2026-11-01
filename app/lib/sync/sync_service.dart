@@ -115,6 +115,10 @@ class SyncService {
         await (db.update(db.localSprayApplications)..where((a) => a.id.equals(id))).write(
           LocalSprayApplicationsCompanion(syncState: Value(state), rejectReason: Value(reason)),
         );
+      case 'work_sessions':
+        await (db.update(db.localWorkSessions)..where((s) => s.id.equals(id))).write(
+          LocalWorkSessionsCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
     }
   }
 
@@ -146,6 +150,7 @@ class SyncService {
                 displayName: d['display_name'] as String,
                 role: d['role'] as String,
                 language: d['language'] as String,
+                canLeadCrew: Value(d['can_lead_crew'] as bool? ?? false),
                 active: d['active'] as bool,
                 version: d['version'] as int,
                 serverSeq: change.serverSeq,
@@ -422,6 +427,46 @@ class SyncService {
                 active: d['active'] as bool,
                 version: d['version'] as int,
                 serverSeq: change.serverSeq,
+              ),
+            );
+      case 'work_sessions':
+        await db
+            .into(db.localWorkSessions)
+            .insertOnConflictUpdate(
+              LocalWorkSessionsCompanion.insert(
+                id: change.id,
+                crewUserIds: jsonEncode(d['crew_user_ids']),
+                workTypeId: d['work_type_id'] as String,
+                machineId: Value(d['machine_id'] as String?),
+                implementId: Value(d['implement_id'] as String?),
+                startedAt: DateTime.parse(d['started_at'] as String),
+                endedAt: DateTime.parse(d['ended_at'] as String),
+                source: d['source'] as String,
+                note: Value(d['note'] as String?),
+                createdAt: DateTime.parse(d['created_at'] as String),
+                createdBy: d['created_by'] as String,
+                deviceId: Value(d['device_id'] as String?),
+                correctsId: Value(d['corrects_id'] as String?),
+                isReversal: Value(d['is_reversal'] as bool),
+                serverSeq: Value(change.serverSeq),
+                syncState: RowSyncState.synced,
+                rejectReason: const Value(null),
+              ),
+            );
+      case 'work_records':
+        await db
+            .into(db.localWorkRecords)
+            .insertOnConflictUpdate(
+              LocalWorkRecordsCompanion.insert(
+                id: change.id,
+                sessionId: d['session_id'] as String,
+                userId: d['user_id'] as String,
+                plotId: Value(d['plot_id'] as String?),
+                startedAt: DateTime.parse(d['started_at'] as String),
+                endedAt: DateTime.parse(d['ended_at'] as String),
+                workedAreaM2: Value(_double(d['worked_area_m2'])),
+                workedRows: Value(d['worked_rows'] as int?),
+                workedSharePct: Value(_double(d['worked_share_pct'])),
               ),
             );
       default:

@@ -31,6 +31,9 @@ import 'ui/spray/spray_plan_edit_screen.dart';
 import 'ui/spray/spray_plan_screen.dart';
 import 'ui/spray/spray_plans_screen.dart';
 import 'ui/work/machines_screen.dart';
+import 'ui/work/work_session_edit_screen.dart';
+import 'ui/work/work_session_screen.dart';
+import 'ui/work/work_sessions_screen.dart';
 import 'ui/work/work_types_screen.dart';
 
 /// An enrollment link opened from outside the app (camera app, deep link).
@@ -139,6 +142,17 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: ':id',
             builder: (_, state) =>
                 SprayApplicationScreen(applicationId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/work',
+        builder: (_, _) => const WorkSessionsScreen(),
+        routes: [
+          GoRoute(path: 'new', builder: (_, _) => const WorkSessionEditScreen()),
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => WorkSessionScreen(sessionId: state.pathParameters['id']!),
           ),
         ],
       ),

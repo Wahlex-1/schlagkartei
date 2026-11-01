@@ -9,6 +9,7 @@ class AdminUser {
     required this.language,
     required this.active,
     required this.version,
+    this.canLeadCrew = false,
     this.username,
   });
 
@@ -18,6 +19,7 @@ class AdminUser {
     displayName: json['display_name'] as String,
     role: json['role'] as String,
     language: json['language'] as String,
+    canLeadCrew: json['can_lead_crew'] as bool? ?? false,
     active: json['active'] as bool,
     version: json['version'] as int,
   );
@@ -27,6 +29,9 @@ class AdminUser {
   final String displayName;
   final String role;
   final String language;
+
+  /// Seasonal workers may record for a crew only with this (ADR-031).
+  final bool canLeadCrew;
   final bool active;
   final int version;
 }
@@ -85,6 +90,13 @@ class AdminApi {
     await _api.post(
       '/api/v1/admin/users',
       body: {'display_name': displayName, 'role': role, 'language': language},
+    ) as Map<String, dynamic>,
+  );
+
+  Future<AdminUser> setCanLeadCrew(AdminUser user, bool value) async => AdminUser.fromJson(
+    await _api.patch(
+      '/api/v1/admin/users/${user.id}',
+      body: {'version': user.version, 'can_lead_crew': value},
     ) as Map<String, dynamic>,
   );
 

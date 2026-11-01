@@ -59,6 +59,16 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
     }
   }
 
+  Future<void> _setCanLeadCrew(AdminUser user, bool value) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref.read(servicesProvider)!.admin.setCanLeadCrew(user, value);
+      ref.invalidate(adminUsersProvider);
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    }
+  }
+
   Future<void> _revoke(AdminDevice device) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
@@ -102,6 +112,14 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
         padding: const EdgeInsets.all(16),
         children: [
           if (user != null) Text(roleLabel(l10n, user.role)),
+          if (user != null && user.role == 'seasonal')
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              value: user.canLeadCrew,
+              title: Text(l10n.adminCanLeadCrew),
+              subtitle: Text(l10n.adminCanLeadCrewHint),
+              onChanged: (v) => _setCanLeadCrew(user, v),
+            ),
           const SizedBox(height: 16),
           if (code != null && !expired) ...[
             Center(

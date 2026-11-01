@@ -1,0 +1,353 @@
+import 'dart:convert';
+
+import '../core/ids.dart';
+import '../data/database.dart';
+
+/// How much of a plot was worked; the full plot unless stated (docs/SPEC.md §7).
+enum AreaMode { full, rows, share }
+
+/// Work of one person on one plot (Arbeitsgang, ADR-031).
+class WorkRecordInfo {
+  const WorkRecordInfo({
+    required this.id,
+    required this.userId,
+    required this.startedAt,
+    required this.endedAt,
+    this.plotId,
+    this.workedAreaM2,
+    this.workedRows,
+    this.workedSharePct,
+  });
+
+  factory WorkRecordInfo.fromJson(Map<String, dynamic> j) => WorkRecordInfo(
+    id: j['id'] as String,
+    userId: j['user_id'] as String,
+    plotId: j['plot_id'] as String?,
+    startedAt: DateTime.parse(j['started_at'] as String).toUtc(),
+    endedAt: DateTime.parse(j['ended_at'] as String).toUtc(),
+    workedAreaM2: _num(j['worked_area_m2']),
+    workedRows: j['worked_rows'] as int?,
+    workedSharePct: _num(j['worked_share_pct']),
+  );
+
+  final String id;
+  final String userId;
+
+  /// Null for work without area, e.g. in the workshop.
+  final String? plotId;
+  final DateTime startedAt;
+  final DateTime endedAt;
+  final double? workedAreaM2;
+  final int? workedRows;
+  final double? workedSharePct;
+
+  Duration get duration => endedAt.difference(startedAt);
+
+  AreaMode get areaMode => workedRows != null
+      ? AreaMode.rows
+      : workedSharePct != null
+      ? AreaMode.share
+      : AreaMode.full;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'user_id': userId,
+    'plot_id': plotId,
+    'started_at': startedAt.toIso8601String(),
+    'ended_at': endedAt.toIso8601String(),
+    'worked_area_m2': workedAreaM2,
+    'worked_rows': workedRows,
+    'worked_share_pct': workedSharePct,
+  };
+}
+
+/// One entry for a crew: same work, same plots and times for everyone (ADR-031).
+class WorkSessionInfo {
+  const WorkSessionInfo({
+    required this.id,
+    required this.crewUserIds,
+    required this.workTypeId,
+    required this.startedAt,
+    required this.endedAt,
+    required this.records,
+    required this.createdBy,
+    this.machineId,
+    this.implementId,
+    this.source = 'manual',
+    this.note,
+    this.isReversal = false,
+    this.correctsId,
+    this.syncState = RowSyncState.synced,
+    this.rejectReason,
+  });
+
+  factory WorkSessionInfo.fromJson(Map<String, dynamic> j) => WorkSessionInfo(
+    id: j['id'] as String,
+    crewUserIds: _ids(j['crew_user_ids']),
+    workTypeId: j['work_type_id'] as String,
+    machineId: j['machine_id'] as String?,
+    implementId: j['implement_id'] as String?,
+    startedAt: DateTime.parse(j['started_at'] as String).toUtc(),
+    endedAt: DateTime.parse(j['ended_at'] as String).toUtc(),
+    source: j['source'] as String? ?? 'manual',
+    note: j['note'] as String?,
+    isReversal: j['is_reversal'] as bool? ?? false,
+    correctsId: j['corrects_id'] as String?,
+    createdBy: j['created_by'] as String,
+    records: [
+      for (final r in j['records'] as List<dynamic>? ?? const [])
+        WorkRecordInfo.fromJson(r as Map<String, dynamic>),
+    ],
+  );
+
+  final String id;
+  final List<String> crewUserIds;
+  final String workTypeId;
+  final String? machineId;
+  final String? implementId;
+  final DateTime startedAt;
+  final DateTime endedAt;
+
+  /// `manual` (entered afterwards) or `gps` (work mode).
+  final String source;
+  final String? note;
+  final bool isReversal;
+  final String? correctsId;
+  final String createdBy;
+
+  /// Records the signed-in person may see; seasonal workers only get their own.
+  final List<WorkRecordInfo> records;
+  final RowSyncState syncState;
+  final String? rejectReason;
+
+  /// The plots and times, the same for every person; taken from one of them.
+  List<WorkRecordInfo> get segments {
+    if (records.isEmpty) return const [];
+    final first = records.first.userId;
+    return [
+      for (final r in records)
+        if (r.userId == first) r,
+    ]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+  }
+
+  /// Field time of one person.
+  Duration get fieldTime => segments.fold(Duration.zero, (s, r) => s + r.duration);
+
+  /// Working hours of the whole crew (AKh).
+  Duration get crewTime => fieldTime * crewUserIds.length;
+
+  double get workedAreaM2 => segments.fold(0, (s, r) => s + (r.workedAreaM2 ?? 0));
+
+  /// Body for sync push; the server adds author, device and the derived fields.
+  Map<String, Object?> toPayload() => {
+    'crew_user_ids': crewUserIds,
+    'work_type_id': workTypeId,
+    'machine_id': machineId,
+    'implement_id': implementId,
+    'started_at': startedAt.toIso8601String(),
+    'ended_at': endedAt.toIso8601String(),
+    'source': source,
+    'note': note,
+    'is_reversal': isReversal,
+    'corrects_id': correctsId,
+    'records': [for (final r in records) r.toJson()],
+  };
+}
+
+/// One plot (or none) with from-to times, as entered in the form.
+class WorkSegment {
+  const WorkSegment({
+    required this.startedAt,
+    required this.endedAt,
+    this.plotId,
+    this.plotAreaM2,
+    this.plotRowCount,
+    this.areaMode = AreaMode.full,
+    this.rows,
+    this.sharePct,
+  });
+
+  final String? plotId;
+
+  /// Official (else drawn) area and row count of the plot.
+  final double? plotAreaM2;
+  final int? plotRowCount;
+  final DateTime startedAt;
+  final DateTime endedAt;
+  final AreaMode areaMode;
+  final int? rows;
+  final double? sharePct;
+
+  /// Worked area in m² to 0.1, as on the server; null without plot.
+  double? get workedAreaM2 {
+    final area = plotAreaM2;
+    if (plotId == null || area == null) return null;
+    final m2 = switch (areaMode) {
+      AreaMode.full => area,
+      AreaMode.rows => area * (rows ?? 0) / (plotRowCount ?? 1),
+      AreaMode.share => area * (sharePct ?? 0) / 100,
+    };
+    return (m2 * 10).round() / 10;
+  }
+}
+
+sealed class SegmentProblem {
+  const SegmentProblem(this.index);
+
+  /// Position of the segment in the entered list.
+  final int index;
+}
+
+class EndNotAfterStart extends SegmentProblem {
+  const EndNotAfterStart(super.index);
+}
+
+/// Starts before the previous segment (in time) has ended.
+class SegmentOverlap extends SegmentProblem {
+  const SegmentOverlap(super.index);
+}
+
+class PlotMissing extends SegmentProblem {
+  const PlotMissing(super.index);
+}
+
+class RowsInvalid extends SegmentProblem {
+  const RowsInvalid(super.index);
+}
+
+class ShareInvalid extends SegmentProblem {
+  const ShareInvalid(super.index);
+}
+
+/// What blocks saving; the server checks the same (ADR-031).
+List<SegmentProblem> checkSegments(List<WorkSegment> segments, {required bool countsArea}) {
+  final problems = <SegmentProblem>[];
+  for (final (i, s) in segments.indexed) {
+    if (!s.endedAt.isAfter(s.startedAt)) problems.add(EndNotAfterStart(i));
+    if (countsArea && s.plotId == null) problems.add(PlotMissing(i));
+    if (s.plotId != null && s.areaMode == AreaMode.rows) {
+      final rows = s.rows;
+      final total = s.plotRowCount;
+      if (rows == null || rows < 1 || total == null || rows > total) problems.add(RowsInvalid(i));
+    }
+    if (s.plotId != null && s.areaMode == AreaMode.share) {
+      final share = s.sharePct;
+      if (share == null || share <= 0 || share > 100) problems.add(ShareInvalid(i));
+    }
+  }
+  final order = [for (var i = 0; i < segments.length; i++) i]
+    ..sort((a, b) => segments[a].startedAt.compareTo(segments[b].startedAt));
+  for (var k = 1; k < order.length; k++) {
+    if (segments[order[k]].startedAt.isBefore(segments[order[k - 1]].endedAt)) {
+      problems.add(SegmentOverlap(order[k]));
+    }
+  }
+  return problems;
+}
+
+/// Ids of entries that have been reversed.
+Set<String> reversedSessions(Iterable<WorkSessionInfo> all) => {
+  for (final s in all)
+    if (s.isReversal && s.syncState != RowSyncState.rejected) ?s.correctsId,
+};
+
+/// The recording person or `admin` may reverse a valid entry (ADR-031).
+bool canReverseSession(
+  WorkSessionInfo s, {
+  required String userId,
+  required bool isAdmin,
+  required Set<String> reversed,
+}) =>
+    !s.isReversal &&
+    !reversed.contains(s.id) &&
+    s.syncState != RowSyncState.rejected &&
+    (isAdmin || s.createdBy == userId);
+
+/// Builds new entries and their reversals for the signed-in user.
+class WorkBookings {
+  const WorkBookings({required this.userId});
+
+  final String userId;
+
+  /// One record per person and segment, all with the same times.
+  WorkSessionInfo create({
+    required List<String> crewUserIds,
+    required String workTypeId,
+    required List<WorkSegment> segments,
+    String? machineId,
+    String? implementId,
+    String? note,
+  }) {
+    final crew = {...crewUserIds}.toList();
+    final ordered = [...segments]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+    return WorkSessionInfo(
+      id: newId(),
+      crewUserIds: crew,
+      workTypeId: workTypeId,
+      machineId: machineId,
+      implementId: implementId,
+      startedAt: ordered.first.startedAt,
+      endedAt: ordered.map((s) => s.endedAt).reduce((a, b) => a.isAfter(b) ? a : b),
+      note: note,
+      createdBy: userId,
+      syncState: RowSyncState.pending,
+      records: [
+        for (final user in crew)
+          for (final s in ordered)
+            WorkRecordInfo(
+              id: newId(),
+              userId: user,
+              plotId: s.plotId,
+              startedAt: s.startedAt,
+              endedAt: s.endedAt,
+              workedAreaM2: s.workedAreaM2,
+              workedRows: s.plotId != null && s.areaMode == AreaMode.rows ? s.rows : null,
+              workedSharePct: s.plotId != null && s.areaMode == AreaMode.share
+                  ? (s.sharePct! * 100).round() / 100
+                  : null,
+            ),
+      ],
+    );
+  }
+
+  /// Mirrors [original] with new record ids. A seasonal worker only knows their
+  /// own records, so only entries they recorded (and see in full) can be mirrored.
+  WorkSessionInfo reversal(WorkSessionInfo original) => WorkSessionInfo(
+    id: newId(),
+    crewUserIds: original.crewUserIds,
+    workTypeId: original.workTypeId,
+    machineId: original.machineId,
+    implementId: original.implementId,
+    startedAt: original.startedAt,
+    endedAt: original.endedAt,
+    source: original.source,
+    note: original.note,
+    isReversal: true,
+    correctsId: original.id,
+    createdBy: userId,
+    syncState: RowSyncState.pending,
+    records: [
+      for (final r in original.records)
+        WorkRecordInfo(
+          id: newId(),
+          userId: r.userId,
+          plotId: r.plotId,
+          startedAt: r.startedAt,
+          endedAt: r.endedAt,
+          workedAreaM2: r.workedAreaM2,
+          workedRows: r.workedRows,
+          workedSharePct: r.workedSharePct,
+        ),
+    ],
+  );
+}
+
+List<String> _ids(Object? value) => [
+  for (final id in (value is String ? jsonDecode(value) : value) as List<dynamic>) id as String,
+];
+
+double? _num(Object? value) => switch (value) {
+  final num v => v.toDouble(),
+  final String v => double.tryParse(v),
+  _ => null,
+};
