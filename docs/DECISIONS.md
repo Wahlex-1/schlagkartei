@@ -240,6 +240,18 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Korrektur nur als Storno des ganzen Eintrags plus Neuerfassung. Stornieren dürfen die erfassende Person und `admin`.
 **Folgen:** Aufgaben (`task_id`) und der GPS-Arbeitsmodus bauen auf `work_sessions` auf; eine Kolonne kann dann auch eine Aufgabe gemeinsam starten. Wegzeit ist bei nachgetragener Arbeit 0. Im Web sehen Nicht-Admins noch keine Arbeitsarten (Admin-API); Arbeitserfassung im Web ist bisher für `admin` gedacht.
 
+## ADR-032 · Aufgaben, Fortschritt je Schlag und Live-Erfassung ohne GPS (01.11.2026)
+
+**Kontext:** Die Betriebsleitung plant Aufgaben und weist sie zu; eine Kolonne soll eine Aufgabe gemeinsam starten können. Entscheidungen der Betriebsleitung: Ein Schlag ist fertig, wenn Arbeit zur Aufgabe auf der ganzen Fläche erfasst ist, zusätzlich kann man von Hand abhaken. Aufgaben starten dürfen Zugewiesene sowie Betriebsleitung und feste Mitarbeiter immer. Schon vor dem GPS-Modus gibt es einen Live-Modus mit Start/Stopp. Die Aufgabe aus einem Spritzplan wird niemandem fest zugewiesen.
+**Entscheidung:**
+- `tasks` sind Planungsdaten mit Stammdaten-Charakter (nur `admin`, online, `version`). `task_events` (`started`, `plot_done`, `comment`, `done`, `cancelled`) sind Bewegungsdaten von den Geräten; Abhaken zurücknehmen und Wiederöffnen sind Stornos. `done` und `cancelled` setzt nur `admin`.
+- Der Stand wird nie gespeichert, sondern auf dem Gerät abgeleitet: je Schlag „fertig“ durch Arbeit zur Aufgabe mit voller Fläche, durch eine PSM-Anwendung des zugehörigen Spritzplans oder durch Abhaken; „begonnen“ bei Teilfläche. Die Aufgabe ist erledigt, wenn alle Schläge fertig sind oder `admin` sie erledigt; `cancelled` geht vor.
+- `work_sessions` und `work_records` bekommen `task_id`. Saisonkräfte dürfen nur zu Aufgaben erfassen, denen sie zugewiesen sind.
+- Aufgaben und Ereignisse gehen an alle Geräte; die App zeigt Saisonkräften nur ihre Aufgaben. Ein Filter im Sync würde Geräte von nachträglich zugewiesenen oder entfernten Personen mit veralteten Daten zurücklassen, weil Zeilen unterhalb des Cursors nicht erneut gesendet werden. Aufgaben enthalten weder Kosten noch Namen.
+- Ein freigegebener (oder erledigter) Spritzplan hat genau eine Aufgabe „Pflanzenschutz“ (`spray_plan_id`, Arbeitsart `plant_protection`). Schläge und Datum folgen dem Plan; zurück auf Entwurf oder gelöscht deaktiviert sie. Erledigt wird sie über die Anwendungen.
+- Live-Modus (`source = live`, nur Mobil): Start mit Kolonne, Arbeitsart, Maschine und optional Aufgabe; Tippen beim Schlagwechsel, Pause, Beenden. Der Stand liegt lokal und übersteht einen Neustart. Am Ende prüft die Person je Schlag die Fläche (ganz, Zeilen, Prozent) und speichert einen normalen Arbeitseintrag. Abschnitte unter einer Minute fallen weg. Der GPS-Modus ersetzt später das Tippen beim Schlagwechsel.
+**Folgen:** Mehrere Teilflächen summieren sich nicht automatisch zu „fertig“; dafür gibt es das Abhaken. Im Web gibt es keinen Live-Modus.
+
 ---
 
 ## Offen
