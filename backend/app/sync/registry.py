@@ -308,7 +308,12 @@ class WorkSessionPayload(MovementPayload):
         # From GPS, plots can be worked at the same time (border row, ADR-033).
         if self.source != WorkSource.gps and any(a[1] > b[0] for a, b in pairwise(first)):
             raise ValueError("times overlap")
-        if first[0][0] != self.started_at or max(x[1] for x in first) != self.ended_at:
+        first_start, last_end = first[0][0], max(x[1] for x in first)
+        if self.source == WorkSource.gps:
+            # Started in the yard, stopped after the last plot: records lie within.
+            if first_start < self.started_at or last_end > self.ended_at:
+                raise ValueError("records must lie within the session")
+        elif first_start != self.started_at or last_end != self.ended_at:
             raise ValueError("session must span its records")
         # One second of rounding per record.
         booked = sum(x[6] + x[7] for x in first)

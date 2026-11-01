@@ -262,7 +262,7 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Die Projektion nach EPSG:25832 rechnet die App selbst (Krüger-Reihe, GRS80, `app/lib/core/utm.dart`), geprüft gegen PostGIS auf den Zentimeter. Polygone mit Löchern, Puffer als Abstand zum Rand, Rasterindex mit 200 m.
 - Ein Zustandsautomat je Schlag statt einem je Sitzung, damit Schläge sich überschneiden dürfen.
 - Feldzeit: Jedes Zeitstück wird zu gleichen Teilen auf die gerade aktiven Schläge verteilt. Wegzeit: Lücke ohne aktiven Schlag, verteilt auf die danach beginnenden Schläge.
-- Server: `work_records` nehmen `field_time_s` und `transit_time_s` vom Gerät an. Ohne Angabe ist die Feldzeit die Dauer, und außer bei `gps` muss sie das auch sein. Überschneidungen sind nur bei `gps` erlaubt. Dazu kommen Obergrenzen für Feldzeit und Summe.
+- Server: `work_records` nehmen `field_time_s` und `transit_time_s` vom Gerät an. Ohne Angabe ist die Feldzeit die Dauer, und außer bei `gps` muss sie das auch sein. Überschneidungen sind nur bei `gps` erlaubt. Bei `gps` müssen die Arbeitsgänge nur innerhalb der Sitzung liegen, weil Start und Stopp meist am Hof sind. Dazu kommen Obergrenzen für Feldzeit und Summe.
 - Parameter in `GpsParams` mit JSON-Form für die spätere Verteilung per Sync.
 **Folgen:** Bei Überschneidungen ist die Summe der Arbeitsgang-Dauern größer als die Arbeitszeit. Auswertungen müssen deshalb `field_time_s` summieren, nicht `ended_at − started_at`. Offen bleiben die Anbindung an ein Standortpaket (nach dem Geräte-Prototyp), das Ersetzen des Tippens im Live-Modus und die Server-Einstellung der Parameter.
 
