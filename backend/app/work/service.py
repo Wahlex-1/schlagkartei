@@ -68,6 +68,8 @@ def _record_key(r: Any) -> tuple[Any, ...]:
         r.worked_area_m2,
         r.worked_rows,
         r.worked_share_pct,
+        r.field_time_s,
+        r.transit_time_s,
     )
 
 
