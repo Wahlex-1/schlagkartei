@@ -248,3 +248,56 @@ async def test_reversal_by_the_recording_person_or_admin_only(
         "already_reversed",
     )
     assert (await record(client, admin.access_token, mirror(again, second)))[1] == "accepted"
+
+
+async def test_gps_entries_may_overlap_and_bring_their_split_times(
+    client: AsyncClient,
+    refs: dict[str, Any],
+    work_types: dict[str, str],
+    staff: dict[str, Any],
+) -> None:
+    """Border row of two plots at once, time split equally (ADR-033)."""
+    plots = [p["id"] for p in refs["plots"]]
+    me = [staff["user"]["id"]]
+    token = staff["access_token"]
+    pruning = work_types["pruning"]
+    a = ("2026-05-04T07:00:00+02:00", "2026-05-04T08:00:00+02:00")
+    b = ("2026-05-04T07:30:00+02:00", "2026-05-04T08:30:00+02:00")
+
+    def gps(times: list[tuple[int, int]]) -> dict[str, Any]:
+        payload = entry(pruning, me, [(plots[0], a), (plots[1], b)], source="gps")
+        for r, (field, transit) in zip(payload["records"], times, strict=True):
+            r["field_time_s"] = field
+            r["transit_time_s"] = transit
+        return payload
+
+    as_manual = entry(pruning, me, [(plots[0], a), (plots[1], b)])
+    assert (await record(client, token, as_manual))[1] == "rejected"
+    too_long = gps([(3600, 0), (2700, 0)])
+    assert (await record(client, token, too_long))[1] == "rejected"
+    beyond_record = gps([(3700, 0), (1700, 0)])
+    assert (await record(client, token, beyond_record))[1] == "rejected"
+
+    payload = gps([(2700, 0), (2700, 0)])
+    row_id, status, reason = await record(client, token, payload)
+    assert (status, reason) == ("accepted", None)
+    assert (await record(client, token, payload, row_id))[1] == "duplicate"
+    rows = await pull_all(client, token)
+    records = [
+        c["data"]
+        for c in rows
+        if c["table"] == "work_records" and c["data"]["session_id"] == str(row_id)
+    ]
+    assert sorted((r["field_time_s"], r["transit_time_s"]) for r in records) == [
+        (2700, 0),
+        (2700, 0),
+    ]
+    assert all(r["source"] == "gps" for r in records)
+
+    manual = entry(pruning, me, [(plots[0], NOON)])
+    manual_id, status, _ = await record(client, token, manual)
+    assert status == "accepted"
+    assert (await record(client, token, manual, manual_id))[1] == "duplicate"
+    wrong = entry(pruning, me, [(plots[0], NOON)])
+    wrong["records"][0]["field_time_s"] = 60
+    assert (await record(client, token, wrong))[1] == "rejected"

@@ -240,11 +240,23 @@ class WorkRecordPayload(PushPayload):
     worked_share_pct: Decimal | None = Field(
         default=None, gt=0, le=100, max_digits=5, decimal_places=2
     )
+    # Default: the whole span; from GPS a share of it when plots are worked at
+    # the same time, plus the way from the previous plot (ADR-033).
+    field_time_s: int | None = Field(default=None, ge=0)
+    transit_time_s: int = Field(default=0, ge=0)
+
+    @property
+    def duration_s(self) -> int:
+        return int((self.ended_at - self.started_at).total_seconds())
 
     @model_validator(mode="after")
     def _consistent(self) -> "WorkRecordPayload":
         if self.ended_at <= self.started_at:
             raise ValueError("ended_at must be after started_at")
+        if self.field_time_s is None:
+            self.field_time_s = self.duration_s
+        if self.field_time_s > self.duration_s:
+            raise ValueError("field time longer than the record")
         if self.worked_rows is not None and self.worked_share_pct is not None:
             raise ValueError("partial area as rows or share, not both")
         if self.plot_id is None and self.worked_area_m2 is not None:
@@ -283,16 +295,25 @@ class WorkSessionPayload(MovementPayload):
                     r.worked_area_m2,
                     r.worked_rows,
                     r.worked_share_pct,
+                    r.field_time_s,
+                    r.transit_time_s,
                 )
             )
+            if self.source != WorkSource.gps and r.field_time_s != r.duration_s:
+                raise ValueError("field time is the span of the record")
         lists = [sorted(v, key=lambda x: (x[0], str(x[2]))) for v in segments.values()]
         if any(lst != lists[0] for lst in lists):
             raise ValueError("every person needs the same plots and times")
         first = lists[0]
-        if any(a[1] > b[0] for a, b in pairwise(first)):
+        # From GPS, plots can be worked at the same time (border row, ADR-033).
+        if self.source != WorkSource.gps and any(a[1] > b[0] for a, b in pairwise(first)):
             raise ValueError("times overlap")
         if first[0][0] != self.started_at or max(x[1] for x in first) != self.ended_at:
             raise ValueError("session must span its records")
+        # One second of rounding per record.
+        booked = sum(x[6] + x[7] for x in first)
+        if booked > (self.ended_at - self.started_at).total_seconds() + len(first):
+            raise ValueError("booked time longer than the session")
         # Same order as the stored rows, so a repeated push compares equal.
         self.crew_user_ids.sort()
         self.records.sort(key=lambda r: r.id)

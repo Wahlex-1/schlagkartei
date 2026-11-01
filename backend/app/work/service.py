@@ -149,7 +149,6 @@ async def store_session(
                 implement_id=payload.implement_id,
                 task_id=payload.task_id,
                 source=payload.source,
-                field_time_s=int((r.ended_at - r.started_at).total_seconds()),
                 **r.model_dump(),
             )
         )
