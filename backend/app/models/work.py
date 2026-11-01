@@ -61,6 +61,8 @@ class Machine(MasterDataMixin, Base):
     purchase_date: Mapped[date | None] = mapped_column(Date)
     purchase_price: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     service_life_years: Mapped[int | None] = mapped_column(Integer)
+    # Estimated hours per year, for a rate from the purchase price (ADR-034).
+    annual_hours: Mapped[int | None] = mapped_column(Integer)
     notes: Mapped[str | None] = mapped_column(Text)
 
 

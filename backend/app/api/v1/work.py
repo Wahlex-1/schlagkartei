@@ -63,6 +63,7 @@ class MachineFields(BaseModel):
     purchase_date: date | None = None
     purchase_price: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     service_life_years: int | None = Field(default=None, ge=1, le=100)
+    annual_hours: int | None = Field(default=None, ge=1, le=8760)
     notes: str | None = Field(default=None, max_length=2000)
 
 
@@ -84,6 +85,7 @@ class MachineOut(BaseModel):
     purchase_date: date | None
     purchase_price: Decimal | None
     service_life_years: int | None
+    annual_hours: int | None
     notes: str | None
     active: bool
     version: int

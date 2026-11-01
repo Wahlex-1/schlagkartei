@@ -1,0 +1,244 @@
+"""Key figures and costs (docs/SPEC.md §9, ADR-034).
+
+The test database is shared, so the figures are taken from a season far in the
+future and from plots and products created here.
+"""
+
+from typing import Any
+
+import pytest
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from app.ids import uuid7
+from app.models import UserRole
+from tests.conftest import AdminLogin, enrolled_device
+from tests.test_spray_applications import application
+from tests.test_spray_applications import record as record_application
+from tests.test_spray_plans import refs as refs  # fixture
+from tests.test_stock import book, movement
+from tests.test_work_sessions import entry, mirror, record, work_types  # noqa: F401
+
+ADMIN = "/api/v1/admin"
+SEASON = 2031
+
+
+@pytest.fixture
+async def people(
+    client: AsyncClient, admin: AdminLogin, sessionmaker: async_sessionmaker[AsyncSession]
+) -> dict[str, dict[str, Any]]:
+    return {
+        "staff": await enrolled_device(client, admin, sessionmaker, role=UserRole.staff),
+        "seasonal": await enrolled_device(client, admin, sessionmaker, role=UserRole.seasonal),
+    }
+
+
+async def add_rate(client: AsyncClient, admin: AdminLogin, **body: Any) -> dict[str, Any]:
+    response = await client.post(f"{ADMIN}/cost-rates", json=body, headers=admin.headers)
+    assert response.status_code == 201, response.text
+    result: dict[str, Any] = response.json()
+    return result
+
+
+async def add_machine(client: AsyncClient, admin: AdminLogin, **body: Any) -> str:
+    response = await client.post(f"{ADMIN}/machines", json=body, headers=admin.headers)
+    assert response.status_code == 201, response.text
+    machine_id: str = response.json()["id"]
+    return machine_id
+
+
+async def report(client: AsyncClient, admin: AdminLogin, **query: Any) -> dict[str, Any]:
+    response = await client.get(
+        f"{ADMIN}/reports", params={"season": SEASON, **query}, headers=admin.headers
+    )
+    assert response.status_code == 200, response.text
+    result: dict[str, Any] = response.json()
+    return result
+
+
+def lines(rows: list[dict[str, Any]], **match: Any) -> list[dict[str, Any]]:
+    return [r for r in rows if all(r[k] == v for k, v in match.items())]
+
+
+async def test_labour_and_machine_costs_with_the_rate_valid_on_the_day(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],  # noqa: F811
+    people: dict[str, dict[str, Any]],
+) -> None:
+    plots = [p["id"] for p in refs["plots"]]
+    staff, seasonal = people["staff"]["user"]["id"], people["seasonal"]["user"]["id"]
+    token = people["staff"]["access_token"]
+    pruning = work_types["pruning"]
+    tractor = await add_machine(client, admin, name=f"Schlepper {uuid7().hex[:6]}")
+    mulcher = await add_machine(
+        client,
+        admin,
+        name=f"Mulcher {uuid7().hex[:6]}",
+        purchase_price=50000,
+        service_life_years=10,
+        annual_hours=500,
+    )
+    # A person's own rate goes before the rate of the role; a later rate from its day on.
+    await add_rate(
+        client, admin, subject_type="user", user_id=staff, rate_per_hour=20, valid_from="2030-11-01"
+    )
+    await add_rate(
+        client,
+        admin,
+        subject_type="user",
+        user_id=seasonal,
+        rate_per_hour=15,
+        valid_from="2030-11-01",
+    )
+    await add_rate(
+        client,
+        admin,
+        subject_type="user",
+        user_id=seasonal,
+        rate_per_hour=16,
+        valid_from="2031-06-01",
+    )
+    duplicate = await client.post(
+        f"{ADMIN}/cost-rates",
+        json={
+            "subject_type": "user",
+            "user_id": seasonal,
+            "rate_per_hour": 99,
+            "valid_from": "2031-06-01",
+        },
+        headers=admin.headers,
+    )
+    assert duplicate.status_code == 409
+    await add_rate(
+        client,
+        admin,
+        subject_type="machine",
+        machine_id=tractor,
+        rate_per_hour=30,
+        valid_from="2030-11-01",
+    )
+
+    crew = [staff, seasonal]
+    may = ("2031-05-04T07:00:00+02:00", "2031-05-04T09:30:00+02:00")
+    july = ("2031-07-01T07:00:00+02:00", "2031-07-01T08:00:00+02:00")
+    first = entry(pruning, crew, [(plots[0], may)], machine_id=tractor, implement_id=mulcher)
+    assert (await record(client, token, first))[1] == "accepted"
+    assert (await record(client, token, entry(pruning, crew, [(plots[1], july)])))[1] == (
+        "accepted"
+    )
+    wrong = entry(pruning, crew, [(plots[1], july)])
+    wrong_id, status, _ = await record(client, token, wrong)
+    assert status == "accepted"
+    assert (await record(client, token, mirror(wrong, wrong_id)))[1] == "accepted"
+    gps = entry(
+        pruning,
+        [staff],
+        [(plots[1], ("2031-08-01T07:10:00+02:00", "2031-08-01T08:00:00+02:00"))],
+        source="gps",
+    )
+    gps["started_at"] = "2031-08-01T07:00:00+02:00"
+    gps["records"][0] |= {"field_time_s": 3000, "transit_time_s": 600}
+    assert (await record(client, token, gps))[1] == "accepted"
+    # Next season.
+    later = ("2031-11-02T07:00:00+01:00", "2031-11-02T08:00:00+01:00")
+    assert (await record(client, token, entry(pruning, crew, [(plots[0], later)])))[1] == (
+        "accepted"
+    )
+
+    r = await report(client, admin)
+    assert (r["first_day"], r["last_day"]) == ("2030-11-01", "2031-10-31")
+    [on_first] = lines(r["labour"], plot_id=plots[0], work_type_id=pruning)
+    assert on_first["field_time_s"] == 2 * 9000
+    assert on_first["worked_area_m2"] == 2500
+    assert on_first["cost"] == 2.5 * 20 + 2.5 * 15
+    [on_second] = lines(r["labour"], plot_id=plots[1], work_type_id=pruning)
+    assert on_second["field_time_s"] == 2 * 3600 + 3000
+    assert on_second["transit_time_s"] == 600
+    assert on_second["cost"] == 20 + 16 + 20
+    assert on_second["hours_without_rate"] == 0
+    assert lines(r["machines"], machine_id=tractor) == [
+        {
+            "machine_id": tractor,
+            "plot_id": plots[0],
+            "work_type_id": pruning,
+            "time_s": 9000,
+            "cost": 75.0,
+            "hours_without_rate": 0.0,
+        }
+    ]
+    [mulched] = lines(r["machines"], machine_id=mulcher)
+    assert mulched["cost"] == 25.0
+    assert r["machine_names"][tractor].startswith("Schlepper")
+
+    without_transit = await report(client, admin, include_transit="false")
+    [on_second] = lines(without_transit["labour"], plot_id=plots[1], work_type_id=pruning)
+    assert on_second["cost"] == pytest.approx(20 + 16 + 20 * 3000 / 3600, abs=0.01)
+
+
+async def test_hours_without_a_rate_are_shown(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],  # noqa: F811
+    people: dict[str, dict[str, Any]],
+) -> None:
+    plots = [p["id"] for p in refs["plots"]]
+    me = [people["staff"]["user"]["id"]]
+    day = ("2031-03-03T08:00:00+01:00", "2031-03-03T09:00:00+01:00")
+    payload = entry(work_types["pruning"], me, [(plots[0], day)])
+    assert (await record(client, people["staff"]["access_token"], payload))[1] == "accepted"
+
+    r = await report(client, admin, **{"from": "2031-03-03", "to": "2031-03-03"})
+    [line] = lines(r["labour"], plot_id=plots[0])
+    assert line["cost"] == 0
+    assert line["hours_without_rate"] == 1
+
+
+async def test_material_costs_at_the_moving_average_price(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    people: dict[str, dict[str, Any]],
+) -> None:
+    plots = [p["id"] for p in refs["plots"]]
+    sulphur, copper = refs["products"][0], refs["products"][1]
+    for ts, price in (("2031-01-10T10:00:00+01:00", 10), ("2031-03-01T10:00:00+01:00", 20)):
+        booking = movement(sulphur, "purchase", 10, unit_price=price, ts=ts)
+        assert (await book(client, admin.access_token, booking))[1] == "accepted"
+    after = movement(sulphur, "purchase", 10, unit_price=40, ts="2031-07-01T10:00:00+02:00")
+    assert (await book(client, admin.access_token, after))[1] == "accepted"
+
+    staff = people["staff"]
+    payload = application(refs, staff["user"]["id"])
+    payload |= {"started_at": "2031-06-02T07:30:00+02:00", "ended_at": "2031-06-02T09:00:00+02:00"}
+    payload["items"].append(
+        {"id": str(uuid7()), "product_id": copper["id"], "dose_per_ha": 0.4, "total_quantity": 1.0}
+    )
+    assert (await record_application(client, staff["access_token"], payload))[1] == "accepted"
+
+    r = await report(client, admin)
+    for plot in plots:
+        [s] = lines(r["material"], plot_id=plot, product_id=sulphur["id"])
+        assert (s["quantity"], s["cost"]) == (0.8, 12.0)
+        [c] = lines(r["material"], plot_id=plot, product_id=copper["id"])
+        assert (c["quantity"], c["cost"], c["quantity_without_price"]) == (0.5, 0.0, 0.5)
+    assert r["products"][sulphur["id"]]["unit"]
+
+
+async def test_reports_and_rates_are_for_admin_only(
+    client: AsyncClient, people: dict[str, dict[str, Any]]
+) -> None:
+    headers = {"Authorization": f"Bearer {people['staff']['access_token']}"}
+    assert (await client.get(f"{ADMIN}/reports?season=2031", headers=headers)).status_code == 403
+    assert (await client.get(f"{ADMIN}/cost-rates", headers=headers)).status_code == 403
+
+
+async def test_a_rate_names_exactly_its_subject(client: AsyncClient, admin: AdminLogin) -> None:
+    response = await client.post(
+        f"{ADMIN}/cost-rates",
+        json={"subject_type": "role", "rate_per_hour": 20, "valid_from": "2031-01-01"},
+        headers=admin.headers,
+    )
+    assert response.status_code == 422
