@@ -1,0 +1,133 @@
+# Betrieb auf dem Heimserver
+
+Anleitung für den Produktionsbetrieb auf einem Ubuntu-Server mit Docker Compose (ADR-037). Von außen ist der Server nur über den Cloudflare Tunnel erreichbar (ADR-015). Für die Entwicklung bleibt `infra/docker-compose.yml`.
+
+| Datei | Zweck |
+|---|---|
+| `infra/docker-compose.prod.yml` | Dienste `db`, `api` (mit Web-Oberfläche), `tunnel`, `backup` |
+| `infra/Dockerfile.prod` | Image der API mit eingebautem Flutter-Web-Build |
+| `infra/deploy.sh` | neuen Stand holen, bauen, starten, aufräumen |
+| `infra/backup.sh` | nächtliche Sicherung mit restic |
+| `infra/.env` | alle Einstellungen und Passwörter, Vorlage `.env.example` |
+
+## 1. Server vorbereiten
+
+- Ubuntu Server LTS mit automatischen Sicherheitsupdates (`unattended-upgrades`).
+- Docker Engine und das Compose-Plugin aus dem offiziellen Docker-Repository (nicht das Snap-Paket), dazu `git`.
+- Der Benutzer, der deployt, ist in der Gruppe `docker`.
+- Keine Portfreigaben im Router. Die Datenbank ist nur im internen Docker-Netz erreichbar, die API nur unter `127.0.0.1`.
+
+## 2. Einrichten
+
+```bash
+sudo mkdir -p /opt/schlagkartei && sudo chown "$USER" /opt/schlagkartei
+git clone git@github.com:Wahlex-1/schlagkartei.git /opt/schlagkartei   # Deploy-Key mit Lesezugriff
+cd /opt/schlagkartei
+cp .env.example infra/.env
+chmod 600 infra/.env
+nano infra/.env
+```
+
+In `infra/.env` mindestens setzen: `POSTGRES_PASSWORD`, `JWT_SECRET` (je `openssl rand -hex 32`), `PUBLIC_BASE_URL=https://schlagkartei.example.de`, `FARM_NAME`, `TUNNEL_TOKEN` sowie `RESTIC_REPOSITORY` und `RESTIC_PASSWORD` mit den Zugangsdaten des Sicherungsziels.
+
+**Wichtig:** `RESTIC_PASSWORD` und eine Kopie von `infra/.env` zusätzlich außerhalb des Servers aufbewahren. Ohne den restic-Schlüssel lässt sich keine Sicherung wiederherstellen.
+
+## 3. Umzug vom bisherigen Rechner
+
+Der Tunnel nutzt auf beiden Rechnern denselben Token. Laufen beide gleichzeitig, verteilt Cloudflare die Anfragen auf beide, also auf zwei verschiedene Datenbanken. Deshalb in dieser Reihenfolge:
+
+```bash
+# Auf dem alten Rechner: Tunnel und API anhalten, dann die Datenbank sichern
+docker compose -f infra/docker-compose.yml stop tunnel api
+docker compose -f infra/docker-compose.yml exec -T db \
+  sh -c 'pg_dump --format=custom -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > umzug.dump
+# umzug.dump auf den Server kopieren (scp)
+
+# Auf dem Server: nur die Datenbank starten und den Dump einspielen
+docker compose -f infra/docker-compose.prod.yml up -d db
+docker compose -f infra/docker-compose.prod.yml exec -T db \
+  sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < umzug.dump
+infra/deploy.sh
+```
+
+Danach den alten Rechner nicht mehr mit dem Profil `tunnel` starten. Die Geräte bleiben angemeldet, weil die Adresse gleich bleibt.
+
+Bei einer Neuinstallation ohne Altdaten genügt `infra/deploy.sh`.
+
+## 4. Ersten Admin anlegen
+
+Nur bei einer leeren Datenbank nötig. Das Passwort wird abgefragt und nicht angezeigt:
+
+```bash
+docker compose -f infra/docker-compose.prod.yml exec api \
+  python -m app.cli create-admin --username alex --display-name "Erika Muster"
+```
+
+## 5. Tunnel
+
+Im Cloudflare-Dashboard (Zero Trust → Networks → Tunnels) zeigt der Public Hostname `schlagkartei.example.de` auf `http://api:8000`. Der Dienst `tunnel` startet erst, wenn die API gesund ist.
+
+## 6. Updates einspielen
+
+```bash
+/opt/schlagkartei/infra/deploy.sh
+```
+
+Das Skript holt den neuen Stand (`git pull --ff-only`), baut die Images (inklusive Web-Oberfläche), startet alles neu und wartet auf die API. Danach räumt es alte Images auf. Die Migrationen laufen beim Start der API automatisch. Der erste Bau dauert wegen Flutter etwa 10–20 Minuten, danach geht es schneller.
+
+Prüfen:
+
+```bash
+docker compose -f infra/docker-compose.prod.yml ps
+curl -s https://schlagkartei.example.de/api/v1/health
+```
+
+Für einen externen Uptime-Dienst eignet sich `https://schlagkartei.example.de/api/v1/health`.
+
+## 7. Sicherung
+
+`infra/backup.sh` erstellt einen `pg_dump` der Datenbank und sichert ihn zusammen mit dem Fotoverzeichnis verschlüsselt mit restic an `RESTIC_REPOSITORY`. Beim ersten Lauf wird das Repository angelegt. Danach werden alte Stände nach `BACKUP_KEEP_*` ausgedünnt, und 5 % der Daten werden stichprobenartig geprüft.
+
+Nächtlich per cron (`crontab -e`):
+
+```
+30 2 * * * /opt/schlagkartei/infra/backup.sh >> /var/log/schlagkartei-backup.log 2>&1
+```
+
+Die Log-Datei vorher anlegen und dem Benutzer geben: `sudo touch /var/log/schlagkartei-backup.log && sudo chown "$USER" /var/log/schlagkartei-backup.log`.
+
+Stände ansehen:
+
+```bash
+docker compose -f infra/docker-compose.prod.yml --profile backup run --rm --entrypoint restic backup snapshots
+```
+
+## 8. Wiederherstellen (mindestens einmal pro Quartal testen)
+
+```bash
+cd /opt/schlagkartei
+mkdir -p restore
+docker compose -f infra/docker-compose.prod.yml --profile backup run --rm --entrypoint restic \
+  -v "$PWD/restore:/restore" backup restore latest --target /restore
+
+docker compose -f infra/docker-compose.prod.yml stop tunnel api
+docker compose -f infra/docker-compose.prod.yml exec -T db \
+  sh -c 'pg_restore --clean --if-exists --no-owner -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
+  < restore/backup/db/schlagkartei.dump
+docker compose -f infra/docker-compose.prod.yml cp restore/backup/photos/. api:/srv/photos/
+docker compose -f infra/docker-compose.prod.yml up -d
+```
+
+Für einen reinen Test lässt sich der Dump auch in eine zweite, leere Datenbank einspielen, ohne den laufenden Betrieb zu stören.
+
+## 9. App-Builds
+
+Die Mobil-Apps bekommen die Server-Adresse beim Bauen. Sie nehmen dann nur Anmelde-Codes dieses Servers an:
+
+```bash
+cd app
+flutter build apk --release --dart-define=SERVER_URL=https://schlagkartei.example.de
+flutter build ios --release --dart-define=SERVER_URL=https://schlagkartei.example.de
+```
+
+Ohne `SERVER_URL` nimmt die App Codes jedes Servers an (Entwicklung). Die Web-Oberfläche spricht immer mit dem Server, von dem sie geladen wurde, und braucht die Angabe nicht.

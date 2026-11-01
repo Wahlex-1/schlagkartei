@@ -307,6 +307,16 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Beim Beenden bleibt die Prüfliste mit Teilflächen wie bisher.
 **Folgen:** Kleine Schläge sind auf der Karte schwer zu treffen; dafür gibt es die Liste.
 
+## ADR-037 · Produktionssetup auf dem Heimserver (01.11.2026)
+
+**Kontext:** Bisher läuft der Server mit der Entwicklungs-Konfiguration auf dem iMac. Die Web-Oberfläche wird dabei als Ordner aus `app/build/web` eingebunden, die Sicherung ist nur ein Platzhalter. Für den Echtbetrieb soll ein Ubuntu-Heimserver mit Docker Compose dienen, von außen nur über den Cloudflare Tunnel erreichbar.
+**Entscheidung:**
+- Eigene Datei `infra/docker-compose.prod.yml` (Projektname `schlagkartei-prod`); `infra/docker-compose.yml` bleibt für die Entwicklung. Alle Dienste mit `restart: unless-stopped` und Healthcheck, benannte Volumes für Datenbank und Fotos, keine Ports nach außen, die API nur unter `127.0.0.1:${API_PORT}`. `cloudflared` gehört fest dazu, nicht über ein Profil.
+- Die Web-Oberfläche wird weiter von der API ausgeliefert (gleicher Origin, ADR-013), aber in das Image eingebaut: `infra/Dockerfile.prod` baut sie mit Flutter in derselben Version wie CI (3.47.7, aus dem Git-Tag, weil es kein offizielles Image dieser Version gibt). Caddy entfällt weiter.
+- Migrationen laufen beim Start der API; den ersten Admin legt `python -m app.cli create-admin` an.
+- `infra/deploy.sh` holt den Stand, baut, startet, wartet auf die API und räumt alte Images auf. `infra/backup.sh` erstellt einen `pg_dump` und sichert ihn mit dem Fotovolume per restic (Container `restic/restic:0.18.1`) verschlüsselt an ein externes Ziel. Alte Stände werden nach Tagen, Wochen, Monaten und Jahren ausgedünnt, eine Stichprobe wird geprüft.
+- Die Mobil-Apps bekommen `SERVER_URL` per `--dart-define`. Ist sie gesetzt, akzeptieren sie nur Anmelde-Codes dieses Servers, damit ein fremder QR-Code ein Gerät nicht an einen anderen Server anmelden kann. Das Web ignoriert die Angabe.
+**Folgen:** Der erste Bau auf dem Server dauert wegen Flutter länger und braucht Netz zu GitHub. Beide Rechner nutzen denselben Tunnel-Token: Beim Umzug muss der Tunnel auf dem iMac zuerst angehalten werden (`docs/BETRIEB.md`). Das Fotovolume ist vorbereitet, Fotos selbst kommen mit den Meldungen. Den restic-Schlüssel muss die Betriebsleitung außerhalb des Servers aufbewahren.
 
 ---
 

@@ -1,0 +1,17 @@
+# Build context is the repository root; only app/ and backend/ are needed.
+*
+!app/
+!backend/
+app/build/
+app/.dart_tool/
+app/ios/Pods/
+app/android/.gradle/
+app/android/app/build/
+backend/.venv/
+backend/tests/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.env
+**/.DS_Store

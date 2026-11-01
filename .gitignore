@@ -29,3 +29,5 @@ build/
 # Laufzeitdaten
 infra/data/
 backups/
+infra/.backup-tmp.*/
+restore/

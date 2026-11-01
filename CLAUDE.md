@@ -63,6 +63,11 @@ docker compose -f infra/docker-compose.yml up -d --build
 docker compose -f infra/docker-compose.yml --profile tunnel up -d   # benannter Tunnel, TUNNEL_TOKEN in infra/.env
 docker compose -f infra/docker-compose.yml --profile backup run --rm backup
 
+# Produktion auf dem Heimserver (docs/BETRIEB.md, ADR-037)
+infra/deploy.sh                   # pull, bauen (inkl. Web), starten, aufräumen
+infra/backup.sh                   # pg_dump + Fotos mit restic, nächtlich per cron
+flutter build apk --release --dart-define=SERVER_URL=https://schlagkartei.example.de
+
 # BVL-Zulassungsdaten sofort abgleichen (sonst nachts automatisch, ADR-024)
 docker compose -f infra/docker-compose.yml exec api python -m app.cli sync-bvl [--force]
 

@@ -1,0 +1,122 @@
+# Schlagkartei – Produktion auf dem Heimserver (ADR-037, docs/BETRIEB.md)
+# Einspielen:  infra/deploy.sh
+# Sicherung:   infra/backup.sh (nächtlich per cron)
+# Admin:       docker compose -f infra/docker-compose.prod.yml exec api \
+#                python -m app.cli create-admin --username <name> --display-name "<Name>"
+# Von außen nur über den Cloudflare Tunnel; keine Ports nach außen.
+# Die Entwicklung nutzt weiter infra/docker-compose.yml.
+
+name: schlagkartei-prod
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  db:
+    image: postgis/postgis:18-3.6
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?in infra/.env setzen}
+      POSTGRES_USER: ${POSTGRES_USER:?in infra/.env setzen}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?in infra/.env setzen}
+    volumes:
+      # Ab PostgreSQL 18 liegt das Volume auf /var/lib/postgresql
+      - db-data:/var/lib/postgresql
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
+
+  api:
+    # API mit eingebauter Web-Oberfläche; Migrationen laufen beim Start
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile.prod
+    image: schlagkartei-api:prod
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET:?in infra/.env setzen}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?in infra/.env setzen}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      REFRESH_COOKIE_SECURE: "true"
+      FARM_NAME: ${FARM_NAME:-}
+      TRACK_RETENTION_DAYS: ${TRACK_RETENTION_DAYS:-90}
+    volumes:
+      - photos:/srv/photos
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [internal]
+    # Nur auf dem Server selbst erreichbar (z. B. curl zur Prüfung)
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    logging: *default-logging
+
+  tunnel:
+    # Benannter Tunnel (ADR-015); Public Hostname im Dashboard zeigt auf http://api:8000
+    image: cloudflare/cloudflared:2026.9.3
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?in infra/.env setzen}
+      # Für den Healthcheck (/ready), nur im Container
+      TUNNEL_METRICS: 127.0.0.1:20241
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:20241", "ready"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    logging: *default-logging
+
+  backup:
+    # Wird nur von infra/backup.sh gestartet: restic sichert Dump und Fotos
+    image: restic/restic:0.18.1
+    profiles: [backup]
+    entrypoint: ["/bin/sh", "/scripts/restic.sh"]
+    hostname: schlagkartei
+    environment:
+      RESTIC_REPOSITORY: ${RESTIC_REPOSITORY:-}
+      RESTIC_PASSWORD: ${RESTIC_PASSWORD:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-}
+      B2_ACCOUNT_ID: ${B2_ACCOUNT_ID:-}
+      B2_ACCOUNT_KEY: ${B2_ACCOUNT_KEY:-}
+      KEEP_DAILY: ${BACKUP_KEEP_DAILY:-7}
+      KEEP_WEEKLY: ${BACKUP_KEEP_WEEKLY:-5}
+      KEEP_MONTHLY: ${BACKUP_KEEP_MONTHLY:-12}
+      KEEP_YEARLY: ${BACKUP_KEEP_YEARLY:-3}
+    volumes:
+      - ./backup/restic.sh:/scripts/restic.sh:ro
+      - photos:/backup/photos:ro
+      - restic-cache:/root/.cache/restic
+      # SFTP-Ziele: Schlüssel des Server-Benutzers
+      - ${RESTIC_SSH_DIR:-./backup/no-ssh}:/root/.ssh:ro
+    networks: [internal]
+    logging: *default-logging
+
+volumes:
+  db-data:
+  photos:
+  restic-cache:
+
+networks:
+  internal:
