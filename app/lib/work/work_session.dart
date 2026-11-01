@@ -281,6 +281,28 @@ Set<String> reversedSessions(Iterable<WorkSessionInfo> all) => {
     if (s.isReversal && s.syncState != RowSyncState.rejected) ?s.correctsId,
 };
 
+/// Crew members of [entry] who have other valid work at the same time, e.g.
+/// when two people booked the same work; only a hint, the entry may be right.
+Set<String> crewAlreadyBooked(WorkSessionInfo entry, Iterable<WorkSessionInfo> all) {
+  final reversed = reversedSessions(all);
+  final crew = entry.crewUserIds.toSet();
+  bool overlaps(WorkSessionInfo other) => entry.segments.any(
+    (a) => other.segments.any(
+      (b) => a.startedAt.isBefore(b.endedAt) && b.startedAt.isBefore(a.endedAt),
+    ),
+  );
+  return {
+    for (final other in all)
+      if (other.id != entry.id &&
+          !other.isReversal &&
+          !reversed.contains(other.id) &&
+          other.syncState != RowSyncState.rejected &&
+          other.crewUserIds.any(crew.contains) &&
+          overlaps(other))
+        ...other.crewUserIds.where(crew.contains),
+  };
+}
+
 /// The recording person or `admin` may reverse a valid entry (ADR-031).
 bool canReverseSession(
   WorkSessionInfo s, {

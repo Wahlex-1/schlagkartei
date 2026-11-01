@@ -516,5 +516,8 @@
   "liveOnTheWay": "On the way",
   "workTrack": "GPS track",
   "workTrackGone": "The GPS track is no longer stored (retention period) or was never uploaded.",
-  "workTrackPoints": "{count} points, average accuracy {meters} m"
+  "workTrackPoints": "{count} points, average accuracy {meters} m",
+  "workAlreadyBookedTitle": "Already recorded?",
+  "workAlreadyBooked": "Other work is already recorded for {names} at this time. The same work may have been entered twice. Save anyway?",
+  "workSaveAnyway": "Save anyway"
 }

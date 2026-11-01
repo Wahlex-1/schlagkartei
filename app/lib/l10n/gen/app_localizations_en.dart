@@ -1963,4 +1963,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String workTrackPoints(int count, int meters) {
     return '$count points, average accuracy $meters m';
   }
+
+  @override
+  String get workAlreadyBookedTitle => 'Already recorded?';
+
+  @override
+  String workAlreadyBooked(String names) {
+    return 'Other work is already recorded for $names at this time. The same work may have been entered twice. Save anyway?';
+  }
+
+  @override
+  String get workSaveAnyway => 'Save anyway';
 }

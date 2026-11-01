@@ -3494,6 +3494,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count} Punkte, Genauigkeit im Mittel {meters} m'**
   String workTrackPoints(int count, int meters);
+
+  /// No description provided for @workAlreadyBookedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Schon erfasst?'**
+  String get workAlreadyBookedTitle;
+
+  /// No description provided for @workAlreadyBooked.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {names} ist in dieser Zeit schon andere Arbeit erfasst. Möglicherweise wurde dieselbe Arbeit doppelt eingetragen. Trotzdem speichern?'**
+  String workAlreadyBooked(String names);
+
+  /// No description provided for @workSaveAnyway.
+  ///
+  /// In de, this message translates to:
+  /// **'Trotzdem speichern'**
+  String get workSaveAnyway;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

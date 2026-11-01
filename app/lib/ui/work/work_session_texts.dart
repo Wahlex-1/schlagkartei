@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/auth_controller.dart';
@@ -51,3 +52,36 @@ String formatHours(Duration d) {
 
 String workTypeName(List<WorkTypeInfo> types, String id, String language, AppLocalizations l10n) =>
     types.where((t) => t.id == id).firstOrNull?.nameIn(language) ?? l10n.sprayUnknown;
+
+/// Asks before saving [entry] when someone of the crew already has work at
+/// that time; true means save.
+Future<bool> confirmNotBookedTwice(
+  BuildContext context,
+  WidgetRef ref,
+  WorkSessionInfo entry,
+) async {
+  final all = ref.read(workSessionsProvider).value ?? const <WorkSessionInfo>[];
+  final twice = crewAlreadyBooked(entry, all);
+  if (twice.isEmpty) return true;
+  final names = await ref
+      .read(personNamesProvider.future)
+      .catchError((Object _) => const <String, String>{});
+  if (!context.mounted) return false;
+  final l10n = AppLocalizations.of(context);
+  final list = [for (final id in twice) names[id] ?? l10n.sprayUnknown]..sort();
+  final answer = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.workAlreadyBookedTitle),
+      content: Text(l10n.workAlreadyBooked(list.join(', '))),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.workSaveAnyway),
+        ),
+      ],
+    ),
+  );
+  return answer ?? false;
+}

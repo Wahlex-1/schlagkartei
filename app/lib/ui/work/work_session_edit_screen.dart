@@ -232,6 +232,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
       segments: segments,
     );
+    if (!await confirmNotBookedTwice(context, ref, session) || !mounted) return;
     setState(() => _busy = true);
     try {
       await services.workSessions.record(session);

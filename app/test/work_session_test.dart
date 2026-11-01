@@ -293,4 +293,34 @@ void main() {
       expect(s.syncState, RowSyncState.synced);
     });
   });
+
+  group('booked twice', () {
+    WorkSessionInfo entry(List<String> crew, List<WorkSegment> segments) =>
+        _bookings.create(crewUserIds: crew, workTypeId: 'pruning', segments: segments);
+
+    test('names crew members with other work at the same time', () {
+      final earlier = entry(['anna', 'bogdan'], [_segment('p1', 7, 9), _segment('p2', 14, 16)]);
+      final other = entry(['carl'], [_segment('p1', 8, 10)]);
+      final next = entry(['anna', 'carl', 'leader'], [_segment('p3', 8, 9)]);
+
+      expect(crewAlreadyBooked(next, [earlier, other, next]), {'anna', 'carl'});
+    });
+
+    test('gaps between plots and touching times are no conflict', () {
+      final earlier = entry(['anna'], [_segment('p1', 7, 9), _segment('p2', 14, 16)]);
+
+      expect(crewAlreadyBooked(entry(['anna'], [_segment('p3', 10, 13)]), [earlier]), isEmpty);
+      expect(crewAlreadyBooked(entry(['anna'], [_segment('p3', 9, 10)]), [earlier]), isEmpty);
+    });
+
+    test('reversed entries do not count', () {
+      final earlier = entry(['anna'], [_segment('p1', 7, 9)]);
+      final reversal = const WorkBookings(userId: 'admin').reversal(earlier);
+
+      expect(
+        crewAlreadyBooked(entry(['anna'], [_segment('p2', 8, 9)]), [earlier, reversal]),
+        isEmpty,
+      );
+    });
+  });
 }

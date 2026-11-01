@@ -525,6 +525,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
       startedAt: work.startedAt,
       endedAt: _finishedAt,
     );
+    if (!await confirmNotBookedTwice(context, ref, session) || !mounted) return;
     setState(() => _busy = true);
     try {
       await services.workSessions.record(session);

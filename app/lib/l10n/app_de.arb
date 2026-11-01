@@ -658,5 +658,9 @@
   "workTrack": "GPS-Spur",
   "workTrackGone": "Die GPS-Spur ist nicht mehr gespeichert (Löschfrist) oder wurde nie hochgeladen.",
   "workTrackPoints": "{count} Punkte, Genauigkeit im Mittel {meters} m",
-  "@workTrackPoints": {"placeholders": {"count": {"type": "int"}, "meters": {"type": "int"}}}
+  "@workTrackPoints": {"placeholders": {"count": {"type": "int"}, "meters": {"type": "int"}}},
+  "workAlreadyBookedTitle": "Schon erfasst?",
+  "workAlreadyBooked": "Für {names} ist in dieser Zeit schon andere Arbeit erfasst. Möglicherweise wurde dieselbe Arbeit doppelt eingetragen. Trotzdem speichern?",
+  "@workAlreadyBooked": {"placeholders": {"names": {"type": "String"}}},
+  "workSaveAnyway": "Trotzdem speichern"
 }
