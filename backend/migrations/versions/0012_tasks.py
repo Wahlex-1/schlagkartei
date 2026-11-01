@@ -10,6 +10,8 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
+from app.ids import uuid7
+
 revision: str = "0012"
 down_revision: str | None = "0011"
 branch_labels: str | Sequence[str] | None = None
@@ -150,6 +152,37 @@ def upgrade() -> None:
         )
         op.create_index(op.f(f"ix_{table}_task_id"), table, ["task_id"])
     _source_check("'manual', 'live', 'gps'")
+    _tasks_for_released_plans()
+
+
+def _tasks_for_released_plans() -> None:
+    """Plans released before this migration get their task too (ADR-032)."""
+    conn = op.get_bind()
+    work_type = conn.execute(
+        sa.text("SELECT id FROM work_types WHERE key = 'plant_protection'")
+    ).scalar()
+    if work_type is None:
+        return
+    plans = conn.execute(
+        sa.text(
+            "SELECT id, plot_ids, planned_date FROM spray_plans "
+            "WHERE active AND status IN ('released', 'done')"
+        )
+    ).all()
+    for plan_id, plot_ids, planned_date in plans:
+        conn.execute(
+            sa.text(
+                "INSERT INTO tasks (id, work_type_id, plot_ids, due_date, spray_plan_id) "
+                "VALUES (:id, :work_type, :plot_ids, :due, :plan)"
+            ),
+            {
+                "id": uuid7(),
+                "work_type": work_type,
+                "plot_ids": plot_ids,
+                "due": planned_date,
+                "plan": plan_id,
+            },
+        )
 
 
 def downgrade() -> None:
