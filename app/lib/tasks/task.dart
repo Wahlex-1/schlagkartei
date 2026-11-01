@@ -220,18 +220,22 @@ List<TaskEventInfo> validEvents(Iterable<TaskEventInfo> events, String taskId) {
 
 /// Status derived from events, recorded work and applications, never stored
 /// (docs/SPEC.md §4). A plot is done when work for the task covered the whole
-/// plot, an application of the task's spray plan treated it, or someone ticked it.
+/// plot, also in parts that add up (rows by [rowCounts] of the plots, shares to
+/// 100 %), an application of the task's spray plan treated it, or someone
+/// ticked it. Each row counts once, also when worked from both sides.
 TaskProgressInfo taskProgress(
   TaskInfo task, {
   required Iterable<TaskEventInfo> events,
   required Iterable<WorkSessionInfo> sessions,
   Iterable<SprayApplicationInfo> applications = const [],
+  Map<String, int?> rowCounts = const {},
 }) {
   final valid = validEvents(events, task.id);
   final plots = {for (final id in task.plotIds) id: PlotProgress.open};
   final doneBy = <String, DoneBy>{};
   final reversed = reversedSessions(sessions);
   var workTime = Duration.zero;
+  final covered = <String, double>{};
   for (final s in sessions) {
     if (s.taskId != task.id ||
         s.isReversal ||
@@ -245,7 +249,15 @@ TaskProgressInfo taskProgress(
     for (final r in s.segments) {
       final id = r.plotId;
       if (id == null || !plots.containsKey(id)) continue;
-      if (r.areaMode == AreaMode.full) {
+      final rows = rowCounts[id];
+      final part = switch (r.areaMode) {
+        AreaMode.full => 1.0,
+        AreaMode.rows => rows == null || rows <= 0 ? 0.0 : r.workedRows! / rows,
+        AreaMode.share => r.workedSharePct! / 100,
+      };
+      covered[id] = (covered[id] ?? 0) + part;
+      // A little tolerance for shares like 33.3 + 33.3 + 33.4.
+      if (covered[id]! >= 0.999) {
         plots[id] = PlotProgress.done;
         doneBy[id] ??= DoneBy.work;
       } else if (plots[id] == PlotProgress.open) {

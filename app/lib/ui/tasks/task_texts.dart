@@ -6,12 +6,14 @@ import '../../auth/app_services.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../plots/plot.dart';
 import '../../spray/spray_application.dart';
 import '../../tasks/task.dart';
 import '../../tasks/task_repository.dart';
 import '../../work/live_work.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
+import '../plots/plots_screen.dart';
 import '../spray/application_texts.dart';
 import '../work/work_session_texts.dart';
 
@@ -40,9 +42,18 @@ final taskProgressProvider = Provider<Map<String, TaskProgressInfo>>((ref) {
   final events = ref.watch(taskEventsProvider).value ?? const <TaskEventInfo>[];
   final sessions = ref.watch(workSessionsProvider).value ?? const <WorkSessionInfo>[];
   final applications = ref.watch(sprayApplicationsProvider).value ?? const <SprayApplicationInfo>[];
+  final rowCounts = {
+    for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p.rowCount,
+  };
   return {
     for (final t in tasks)
-      t.id: taskProgress(t, events: events, sessions: sessions, applications: applications),
+      t.id: taskProgress(
+        t,
+        events: events,
+        sessions: sessions,
+        applications: applications,
+        rowCounts: rowCounts,
+      ),
   };
 });
 

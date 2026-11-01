@@ -40,23 +40,28 @@ const _task = TaskInfo(
 const _leader = WorkBookings(userId: 'leader');
 const _events = TaskBookings(userId: 'anna');
 
-WorkSessionInfo _work(String plot, {AreaMode mode = AreaMode.full, String? task = 't1'}) =>
-    _leader.create(
-      crewUserIds: ['leader', 'anna'],
-      workTypeId: 'pruning',
-      taskId: task,
-      segments: [
-        WorkSegment(
-          plotId: plot,
-          plotAreaM2: 1000,
-          plotRowCount: 10,
-          startedAt: _at(6),
-          endedAt: _at(8),
-          areaMode: mode,
-          rows: mode == AreaMode.rows ? 3 : null,
-        ),
-      ],
-    );
+WorkSessionInfo _work(
+  String plot, {
+  AreaMode mode = AreaMode.full,
+  String? task = 't1',
+  num amount = 3,
+}) => _leader.create(
+  crewUserIds: ['leader', 'anna'],
+  workTypeId: 'pruning',
+  taskId: task,
+  segments: [
+    WorkSegment(
+      plotId: plot,
+      plotAreaM2: 1000,
+      plotRowCount: 10,
+      startedAt: _at(6),
+      endedAt: _at(8),
+      areaMode: mode,
+      rows: mode == AreaMode.rows ? amount.toInt() : null,
+      sharePct: mode == AreaMode.share ? amount.toDouble() : null,
+    ),
+  ],
+);
 
 void main() {
   group('task progress', () {
@@ -86,6 +91,46 @@ void main() {
       expect(p.doneBy, {'p1': DoneBy.work});
       expect(p.status, TaskStatus.inProgress);
       expect(p.workTime, const Duration(hours: 8));
+    });
+
+    test('parts that add up to the whole plot finish it', () {
+      final p = taskProgress(
+        _task,
+        events: const [],
+        sessions: [
+          _work('p1', mode: AreaMode.rows, amount: 4),
+          _work('p1', mode: AreaMode.rows, amount: 6),
+          _work('p2', mode: AreaMode.share, amount: 33.3),
+          _work('p2', mode: AreaMode.share, amount: 33.3),
+          _work('p2', mode: AreaMode.share, amount: 33.4),
+          _work('p3', mode: AreaMode.rows, amount: 4),
+          _work('p3', mode: AreaMode.share, amount: 50),
+        ],
+        rowCounts: const {'p1': 10, 'p3': 10},
+      );
+
+      expect(p.plots, {
+        'p1': PlotProgress.done,
+        'p2': PlotProgress.done,
+        'p3': PlotProgress.started,
+      });
+      expect(p.doneBy, {'p1': DoneBy.work, 'p2': DoneBy.work});
+    });
+
+    test('a reversed part no longer adds up', () {
+      final part = _work('p1', mode: AreaMode.rows, amount: 6);
+      final p = taskProgress(
+        _task,
+        events: const [],
+        sessions: [
+          _work('p1', mode: AreaMode.rows, amount: 4),
+          part,
+          _leader.reversal(part),
+        ],
+        rowCounts: const {'p1': 10},
+      );
+
+      expect(p.plots['p1'], PlotProgress.started);
     });
 
     test('reversed work no longer counts', () {
