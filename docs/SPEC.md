@@ -24,6 +24,7 @@ Nicht im Umfang: digitale Stempeluhr (arbeitsrechtliche Arbeitszeiterfassung), T
 | Benutzer anlegen, QR-Codes erzeugen, Geräte sperren | ✔ | – | – |
 | Aufgaben planen und zuweisen | ✔ | – | – |
 | Arbeitsmodus nutzen, Arbeitsgänge erfassen | ✔ | ✔ | ✔ |
+| Arbeit für eine Kolonne (andere Personen) erfassen | ✔ | ✔ | mit Befugnis „Darf Kolonne führen“ |
 | Eigene Arbeitsgänge sehen | ✔ | ✔ | ✔ |
 | Arbeitsgänge aller Personen sehen | ✔ | ✔ | – |
 | Pflanzenschutz-Anwendung erfassen | ✔ | ✔ | – |
@@ -32,7 +33,7 @@ Nicht im Umfang: digitale Stempeluhr (arbeitsrechtliche Arbeitszeiterfassung), T
 | Auswertungen und Kosten | ✔ | – | – |
 | GPS-Rohspuren einsehen | ✔ | – | – |
 
-Saisonkräfte erhalten beim Sync nur die Daten, die sie zum Arbeiten brauchen: Schläge (Geometrie, Name), Arbeitsarten, Maschinen, eigene Aufgaben und eigene Arbeitsgänge. Keine Kosten, keine Lagerbestände, keine Daten anderer Personen.
+Saisonkräfte erhalten beim Sync nur die Daten, die sie zum Arbeiten brauchen: Schläge (Geometrie, Name), Arbeitsarten, Maschinen, eigene Aufgaben und eigene Arbeitsgänge. Wer eine Kolonne führen darf, bekommt zusätzlich die Namen aller Personen und die Arbeitsgänge der selbst erfassten Einträge (ADR-031). Keine Kosten, keine Lagerbestände, keine Daten anderer Personen.
 
 ## 3. Phasen und Abnahmekriterien
 
@@ -64,7 +65,7 @@ Abnahme:
 
 Umfang:
 - GPS-Arbeitsmodus mit automatischer Zuordnung zu Schlägen (§7).
-- Manuelle Nacherfassung und Korrektur von Arbeitsgängen.
+- Manuelle Nacherfassung und Korrektur von Arbeitsgängen, immer mit Uhrzeit von–bis, auch für eine ganze Kolonne (ADR-031).
 - Aufgaben mit Zuweisung, Fortschritt je Schlag.
 - Auswertungen und Kostenrechnung (§9).
 
@@ -114,7 +115,7 @@ Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geän
 
 | Tabelle | Wichtige Felder |
 |---|---|
-| `work_sessions` | `user_id`, `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `source` (`gps`/`manual`) |
+| `work_sessions` | `crew_user_ids` (Kolonne, ADR-031), `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `source` (`gps`/`manual`), `note` |
 | `work_records` | `session_id`, `user_id`, `plot_id`, `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `field_time_s`, `transit_time_s`, `worked_area_m2`, `source`, `note` |
 | `track_points` | `session_id`, `ts`, `lat`, `lon`, `accuracy_m`, `speed_mps` (unterliegt Löschfrist, §12) |
 | `tasks` | `title`, `work_type_id`, `plot_ids`, `due_date`, `priority`, `assigned_user_ids`, `notes` (Stammdaten-Charakter, nur `admin`) |

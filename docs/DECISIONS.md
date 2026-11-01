@@ -229,6 +229,17 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Die Maschinen aus der Weingut.db werden einmalig übernommen (`import-machines`, wiederholbar ohne Dubletten). Der Typ fehlt dort und wird nicht geraten: er bleibt leer, bis die Betriebsleitung ihn setzt; die Liste hebt solche Maschinen hervor.
 **Folgen:** Wartung und Betriebsstundenstände (`maintenance_items`, `machine_events`) kommen in Phase 3 dazu.
 
+## ADR-031 · Arbeitsgänge für Kolonnen, nachgetragen mit Uhrzeit von–bis (01.11.2026)
+
+**Kontext:** Saisonkräfte arbeiten meist in Kolonnen. Die Stunden trägt die Vorarbeiterin oder der Vorarbeiter für alle ein. Die Betriebsleitung hat entschieden: Alle Personen einer Kolonne bekommen dieselben Zeiten. Im Arbeitsmodus (später) wird live erfasst; nachgetragen wird immer mit Uhrzeit von–bis, nie als reine Dauer. Auch eine Saisonkraft darf eine Kolonne führen, aber nur mit besonderer Befugnis.
+**Entscheidung:**
+- Ein Eintrag ist eine `work_session` (Bewegungsdaten, Regel 2) mit `crew_user_ids`, Arbeitsart, optional Maschine und Anbaugerät, `source` (`manual`/`gps`) und Notiz. Dazu gehören `work_records` als Unterzeilen: je Person und Schlag ein Arbeitsgang mit `started_at`/`ended_at`. `field_time_s` berechnet der Server aus von–bis; AKh/ha ergibt sich so ohne Umrechnung.
+- Der Server prüft: jede Person hat dieselben Schläge und Zeiten, Ende nach Beginn, keine Überschneidung, Sitzung umfasst alle Zeilen; bei Arbeitsarten mit „Zählt Fläche“ ist ein Schlag Pflicht. Teilflächen als Zeilenzahl oder Prozent, sonst voller Schlag (amtliche, sonst gezeichnete Fläche).
+- Für andere erfassen dürfen `admin` und `staff` immer, `seasonal` nur mit `users.can_lead_crew` (Schalter „Darf Kolonne führen“ in der Benutzerverwaltung). Wird die Befugnis erteilt, schickt der Server alle Benutzer neu an die Geräte, damit die Person ihre Kolonne auswählen kann.
+- Sichtbarkeit: Saisonkräfte sehen Einträge, in denen sie mitgearbeitet oder die sie erfasst haben; Arbeitsgänge nur die eigenen und die aller Einträge, die sie selbst erfasst haben.
+- Korrektur nur als Storno des ganzen Eintrags plus Neuerfassung. Stornieren dürfen die erfassende Person und `admin`.
+**Folgen:** Aufgaben (`task_id`) und der GPS-Arbeitsmodus bauen auf `work_sessions` auf; eine Kolonne kann dann auch eine Aufgabe gemeinsam starten. Wegzeit ist bei nachgetragener Arbeit 0. Im Web sehen Nicht-Admins noch keine Arbeitsarten (Admin-API); Arbeitserfassung im Web ist bisher für `admin` gedacht.
+
 ---
 
 ## Offen
