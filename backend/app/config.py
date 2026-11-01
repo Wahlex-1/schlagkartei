@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     track_retention_days: int = Field(default=90, ge=1)
     # Shown on exports, e.g. the plant protection record (ADR-029)
     farm_name: str = ""
+    # Alert photos, stored by their SHA-256 (ADR-038); a volume in production
+    photo_dir: str = "/srv/photos"
 
 
 @lru_cache

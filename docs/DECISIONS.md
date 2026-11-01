@@ -317,6 +317,16 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - `infra/deploy.sh` holt den Stand, baut, startet, wartet auf die API und räumt alte Images auf. `infra/backup.sh` erstellt einen `pg_dump` und sichert ihn mit dem Fotovolume per restic (Container `restic/restic:0.18.1`) verschlüsselt an ein externes Ziel. Alte Stände werden nach Tagen, Wochen, Monaten und Jahren ausgedünnt, eine Stichprobe wird geprüft.
 - Die Mobil-Apps bekommen `SERVER_URL` per `--dart-define`. Ist sie gesetzt, akzeptieren sie nur Anmelde-Codes dieses Servers, damit ein fremder QR-Code ein Gerät nicht an einen anderen Server anmelden kann. Das Web ignoriert die Angabe.
 **Folgen:** Der erste Bau auf dem Server dauert wegen Flutter länger und braucht Netz zu GitHub. Beide Rechner nutzen denselben Tunnel-Token: Beim Umzug muss der Tunnel auf dem iMac zuerst angehalten werden (`docs/BETRIEB.md`). Das Fotovolume ist vorbereitet, Fotos selbst kommen mit den Meldungen. Den restic-Schlüssel muss die Betriebsleitung außerhalb des Servers aufbewahren.
+## ADR-038 · Meldungen (01.11.2026)
+
+**Kontext:** Phase 3 bringt Meldungen zu Krankheiten, Schädlingen, Schäden und Anlagenmängeln. Entscheidungen der Betriebsleitung: Meldungen sind freiwillige Hinweise, wenn man etwas sieht, auch während einer laufenden Arbeit. Sie sind unabhängig von der Bonitur-App, die für die Genossenschaft arbeitet. Je Kategorie gibt es eine feste Liste von Unterarten, die die Betriebsleitung pflegt, dazu Freitext. Die Stärke wird als Stufe 0–5 erfasst, dazu optional der Befall in %. Admin und feste Mitarbeiter sehen alle Meldungen und setzen den Status; Saisonkräfte sehen nur ihre eigenen. Die Position wird auf der Karte getippt, nie per GPS; Regel 6 bleibt unverändert.
+**Entscheidung:**
+- Tabellen `alert_subtypes` (Stammdaten, Startliste per Migration), `alerts`, `alert_events` (`seen`, `resolved`, `comment`) und `alert_photos`. Die letzten drei sind Bewegungsdaten (Regel 2): Korrektur per Storno, Status aus den Ereignissen abgeleitet. Erfassen dürfen alle Rollen, auch offline.
+- Die Position wird als `lat`/`lon` (EPSG:4326) statt als PostGIS-Punkt gespeichert. So bleibt der Push-Vergleich für Duplikate generisch. Eine Meldung braucht eine Position oder einen Schlag.
+- Saisonkräfte bekommen per Pull nur ihre eigenen Meldungen samt Ereignissen und Fotos. Der Filter ist stabil, weil sich der Ersteller nie ändert.
+- Fotos: Zuerst kommt die Beschreibung (SHA-256, Größe, Maße) per Sync, danach die JPEG-Datei als Rohdaten per `PUT /api/v1/alert-photos/{id}/content` statt Multipart. Damit braucht es kein Zusatzpaket. Der Server prüft Größe, Prüfsumme und JPEG-Kennung und legt die Datei einmal je SHA-256 unter `PHOTO_DIR` ab. Fotos hochladen darf die erfassende Person oder `admin`.
+- Das Web liest `GET /api/v1/alerts` und schreibt Ereignisse per Sync-Push (ADR-013).
+**Folgen:** Eine Meldung hat keine Verbindung zum Arbeitseintrag; der Eintrag entsteht erst beim Beenden. Fotos im Fotovolume werden mit der Sicherung erfasst (ADR-037).
 
 ---
 

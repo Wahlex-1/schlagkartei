@@ -139,7 +139,7 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 
 | Tabelle | Wichtige Felder |
 |---|---|
-| `alerts` | `user_id`, `ts`, `location` (Point), `plot_id`, `category` (`disease`/`pest`/`damage`/`infrastructure`/`other`), `subtype`, `severity` (0–5), `incidence_pct`, `description` |
+| `alerts` | `created_by`, `ts`, `lat`/`lon` (auf der Karte getippt, ADR-038), `plot_id`, `category` (`disease`/`pest`/`damage`/`infrastructure`/`other`), `subtype_id` (Liste `alert_subtypes`) oder `subtype_text`, `severity` (0–5), `incidence_pct`, `description` |
 | `alert_events` | `alert_id`, `user_id`, `kind` (`seen`/`resolved`/`comment`), `ts`, `text` |
 | `alert_photos` | `alert_id`, `file_key`, `sha256`, `width`, `height` |
 | `maintenance_items` | `machine_id`, `title`, `interval_hours`, `interval_days` |
@@ -158,7 +158,7 @@ Grundprinzip: Der Client hält eine vollständige lokale Datenbank für seinen B
 - Stammdaten werden ausschließlich online durch `admin` geändert; der Client übernimmt den Serverstand beim Pull.
 - Korrekturen von Bewegungsdaten: Storno-Datensatz (`is_reversal = true`, `corrects_id` = Original) plus neuer Datensatz mit `corrects_id` = Original. Auswertungen ignorieren stornierte Originale.
 
-**Fotos:** Nach erfolgreichem Push des zugehörigen Datensatzes separat per Multipart-Upload, mit SHA-256 zur Deduplizierung. Upload bevorzugt im WLAN (einstellbar).
+**Fotos:** Nach erfolgreichem Push des zugehörigen Datensatzes separat als JPEG-Upload (ADR-038), mit SHA-256 zur Deduplizierung. Upload bevorzugt im WLAN (einstellbar).
 
 **Auslöser:** App-Start, Rückkehr in den Vordergrund, Ende einer Arbeitssitzung, Netz wieder verfügbar, manueller Button, periodisch während die App aktiv ist.
 

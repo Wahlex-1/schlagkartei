@@ -40,6 +40,7 @@ services:
     volumes:
       # Flutter web build (cd app && flutter build web); Phase 0, later baked into the image
       - ../app/build/web:/srv/web:ro
+      - photos:/srv/photos
     depends_on:
       db:
         condition: service_healthy
@@ -92,6 +93,7 @@ services:
 
 volumes:
   db-data:
+  photos:
 
 networks:
   internal:

@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from app.api.v1 import (
     admin,
+    alerts,
     auth,
     costs,
     health,
@@ -30,6 +31,7 @@ router.include_router(stock.router)
 router.include_router(spray_plans.router)
 router.include_router(spray_applications.router)
 router.include_router(tasks.router)
+router.include_router(alerts.router)
 router.include_router(work.router)
 router.include_router(work_sessions.router)
 router.include_router(costs.router)

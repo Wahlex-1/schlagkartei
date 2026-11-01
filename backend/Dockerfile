@@ -20,6 +20,9 @@ COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app
 
+# Mount point of the photo volume; a new named volume takes over the owner.
+RUN mkdir -p /srv/photos && chown app:app /srv/photos
+
 USER app
 ENV PATH="/srv/.venv/bin:$PATH"
 EXPOSE 8000

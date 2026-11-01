@@ -1,5 +1,13 @@
 """All ORM models; import here so Alembic sees the full metadata."""
 
+from app.models.alerts import (
+    Alert,
+    AlertCategory,
+    AlertEvent,
+    AlertEventKind,
+    AlertPhoto,
+    AlertSubtype,
+)
 from app.models.auth import (
     AuthEvent,
     AuthEventKind,
@@ -57,6 +65,12 @@ from app.models.work import (
 )
 
 __all__ = [
+    "Alert",
+    "AlertCategory",
+    "AlertEvent",
+    "AlertEventKind",
+    "AlertPhoto",
+    "AlertSubtype",
     "ApprovalStatus",
     "AuthEvent",
     "AuthEventKind",

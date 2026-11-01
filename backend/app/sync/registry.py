@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
 from itertools import pairwise
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from geoalchemy2 import WKBElement
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
@@ -17,8 +17,22 @@ from sqlalchemy import ColumnElement, false
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import geo
+from app.alerts.service import (
+    alert_events_visible,
+    alert_photos_visible,
+    alerts_visible,
+    check_alert,
+    check_alert_event,
+    check_alert_photo,
+)
 from app.auth.deps import Principal
 from app.models import (
+    Alert,
+    AlertCategory,
+    AlertEvent,
+    AlertEventKind,
+    AlertPhoto,
+    AlertSubtype,
     Base,
     FarmSetting,
     Machine,
@@ -376,6 +390,60 @@ class TaskEventPayload(MovementPayload):
         return self
 
 
+# --- alerts (ADR-038) ----------------------------------------------------------
+
+# Photos are scaled down on the device; this is far above what it sends.
+PHOTO_MAX_BYTES = 10 * 1024 * 1024
+
+
+class AlertPayload(MovementPayload):
+    ts: AwareDatetime
+    # Tapped on the map; GPS is not used outside work (rule 6).
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lon: float | None = Field(default=None, ge=-180, le=180)
+    plot_id: uuid.UUID | None = None
+    category: AlertCategory
+    subtype_id: uuid.UUID | None = None
+    subtype_text: str | None = Field(default=None, max_length=200)
+    severity: int | None = Field(default=None, ge=0, le=5)
+    incidence_pct: Decimal | None = Field(
+        default=None, ge=0, le=100, max_digits=5, decimal_places=2
+    )
+    description: str | None = Field(default=None, max_length=5000)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "AlertPayload":
+        if (self.lat is None) != (self.lon is None):
+            raise ValueError("lat and lon go together")
+        if self.lat is None and self.plot_id is None:
+            raise ValueError("an alert needs a position or a plot")
+        if self.subtype_id is not None and self.subtype_text is not None:
+            raise ValueError("subtype from the list or as text, not both")
+        return self
+
+
+class AlertEventPayload(MovementPayload):
+    alert_id: uuid.UUID
+    kind: AlertEventKind
+    ts: AwareDatetime
+    text: str | None = Field(default=None, max_length=5000)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "AlertEventPayload":
+        if self.kind == AlertEventKind.comment and not (self.text or "").strip():
+            raise ValueError("a comment needs text")
+        return self
+
+
+class AlertPhotoPayload(MovementPayload):
+    alert_id: uuid.UUID
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    content_type: Literal["image/jpeg"]
+    size_bytes: int = Field(gt=0, le=PHOTO_MAX_BYTES)
+    width: int = Field(gt=0, le=10000)
+    height: int = Field(gt=0, le=10000)
+
+
 # --- plots (master data, read-only for clients) -------------------------------
 
 
@@ -644,6 +712,58 @@ SYNC_TABLES: dict[str, SyncTable] = {
             push_roles=frozenset(UserRole),
             push_check=check_session,
             push_store=store_session,
+        ),
+        SyncTable(
+            name="alert_subtypes",
+            model=AlertSubtype,
+            pull_fields=(*MASTER_FIELDS, "category", "name_l10n", "sort_order"),
+        ),
+        SyncTable(
+            name="alerts",
+            model=Alert,
+            pull_fields=(
+                *MOVEMENT_FIELDS,
+                "ts",
+                "lat",
+                "lon",
+                "plot_id",
+                "category",
+                "subtype_id",
+                "subtype_text",
+                "severity",
+                "incidence_pct",
+                "description",
+            ),
+            visible=alerts_visible,
+            push_payload=AlertPayload,
+            push_roles=frozenset(UserRole),
+            push_check=check_alert,
+        ),
+        SyncTable(
+            name="alert_events",
+            model=AlertEvent,
+            pull_fields=(*MOVEMENT_FIELDS, "alert_id", "kind", "ts", "text"),
+            visible=alert_events_visible,
+            push_payload=AlertEventPayload,
+            push_roles=frozenset(UserRole),
+            push_check=check_alert_event,
+        ),
+        SyncTable(
+            name="alert_photos",
+            model=AlertPhoto,
+            pull_fields=(
+                *MOVEMENT_FIELDS,
+                "alert_id",
+                "sha256",
+                "content_type",
+                "size_bytes",
+                "width",
+                "height",
+            ),
+            visible=alert_photos_visible,
+            push_payload=AlertPhotoPayload,
+            push_roles=frozenset(UserRole),
+            push_check=check_alert_photo,
         ),
         SyncTable(
             name="track_chunks",
