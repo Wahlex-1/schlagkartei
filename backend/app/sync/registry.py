@@ -8,6 +8,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
+from itertools import pairwise
 from typing import Annotated, Any
 
 from geoalchemy2 import WKBElement
@@ -36,10 +37,20 @@ from app.models import (
     User,
     UserRole,
     Variety,
+    WorkRecord,
+    WorkSession,
+    WorkSource,
     WorkType,
 )
 from app.spray.service import check_application, store_application
 from app.stock.service import check_movement
+from app.work.service import (
+    check_session,
+    records_visible,
+    sessions_visible,
+    store_session,
+    users_visible,
+)
 
 
 class PushPayload(BaseModel):
@@ -211,13 +222,76 @@ class SprayApplicationPayload(MovementPayload):
         return self
 
 
-# --- users (master data, read-only for clients) ------------------------------
+# --- work_sessions -----------------------------------------------------------
 
 
-def _users_visible(principal: Principal) -> ColumnElement[bool] | None:
-    if principal.user.role == UserRole.seasonal:
-        return User.id == principal.user.id
-    return None
+class WorkRecordPayload(PushPayload):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    plot_id: uuid.UUID | None = None
+    started_at: AwareDatetime
+    ended_at: AwareDatetime
+    worked_area_m2: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=1)
+    worked_rows: int | None = Field(default=None, ge=1)
+    worked_share_pct: Decimal | None = Field(
+        default=None, gt=0, le=100, max_digits=5, decimal_places=2
+    )
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "WorkRecordPayload":
+        if self.ended_at <= self.started_at:
+            raise ValueError("ended_at must be after started_at")
+        if self.worked_rows is not None and self.worked_share_pct is not None:
+            raise ValueError("partial area as rows or share, not both")
+        if self.plot_id is None and self.worked_area_m2 is not None:
+            raise ValueError("area needs a plot")
+        return self
+
+
+class WorkSessionPayload(MovementPayload):
+    """One entry for a crew; every person gets the same plots and times (ADR-031)."""
+
+    crew_user_ids: list[uuid.UUID] = Field(min_length=1, max_length=100)
+    work_type_id: uuid.UUID
+    machine_id: uuid.UUID | None = None
+    implement_id: uuid.UUID | None = None
+    started_at: AwareDatetime
+    ended_at: AwareDatetime
+    source: WorkSource = WorkSource.manual
+    note: str | None = Field(default=None, max_length=5000)
+    records: list[WorkRecordPayload] = Field(min_length=1, max_length=5000)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "WorkSessionPayload":
+        crew = set(self.crew_user_ids)
+        if len(crew) != len(self.crew_user_ids):
+            raise ValueError("crew must be unique")
+        segments: dict[uuid.UUID, list[tuple[Any, ...]]] = {u: [] for u in crew}
+        for r in self.records:
+            if r.user_id not in crew:
+                raise ValueError("record of a person outside the crew")
+            segments[r.user_id].append(
+                (
+                    r.started_at,
+                    r.ended_at,
+                    r.plot_id,
+                    r.worked_area_m2,
+                    r.worked_rows,
+                    r.worked_share_pct,
+                )
+            )
+        lists = [sorted(v, key=lambda x: (x[0], str(x[2]))) for v in segments.values()]
+        if any(lst != lists[0] for lst in lists):
+            raise ValueError("every person needs the same plots and times")
+        first = lists[0]
+        if any(a[1] > b[0] for a, b in pairwise(first)):
+            raise ValueError("times overlap")
+        if first[0][0] != self.started_at or max(x[1] for x in first) != self.ended_at:
+            raise ValueError("session must span its records")
+        # Same order as the stored rows, so a repeated push compares equal.
+        self.crew_user_ids.sort()
+        self.records.sort(key=lambda r: r.id)
+        return self
 
 
 # --- plots (master data, read-only for clients) -------------------------------
@@ -239,8 +313,8 @@ SYNC_TABLES: dict[str, SyncTable] = {
         SyncTable(
             name="users",
             model=User,
-            pull_fields=(*MASTER_FIELDS, "display_name", "role", "language"),
-            visible=_users_visible,
+            pull_fields=(*MASTER_FIELDS, "display_name", "role", "language", "can_lead_crew"),
+            visible=users_visible,
         ),
         SyncTable(
             name="varieties",
@@ -437,6 +511,48 @@ SYNC_TABLES: dict[str, SyncTable] = {
             push_payload=StockMovementPayload,
             push_roles=frozenset({UserRole.admin, UserRole.staff}),
             push_check=check_movement,
+        ),
+        SyncTable(
+            name="work_sessions",
+            model=WorkSession,
+            pull_fields=(
+                *MOVEMENT_FIELDS,
+                "crew_user_ids",
+                "work_type_id",
+                "machine_id",
+                "implement_id",
+                "started_at",
+                "ended_at",
+                "source",
+                "note",
+            ),
+            visible=sessions_visible,
+            push_payload=WorkSessionPayload,
+            push_roles=frozenset(UserRole),
+            push_check=check_session,
+            push_store=store_session,
+        ),
+        SyncTable(
+            name="work_records",
+            model=WorkRecord,
+            pull_fields=(
+                "created_at",
+                "session_id",
+                "user_id",
+                "plot_id",
+                "work_type_id",
+                "machine_id",
+                "implement_id",
+                "started_at",
+                "ended_at",
+                "field_time_s",
+                "transit_time_s",
+                "worked_area_m2",
+                "worked_rows",
+                "worked_share_pct",
+                "source",
+            ),
+            visible=records_visible,
         ),
         SyncTable(
             name="sync_probes",

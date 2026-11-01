@@ -1,0 +1,80 @@
+"""Recorded work for the web client (docs/SPEC.md §2, ADR-013, ADR-031).
+
+Entries arrive via sync push, also from the web; devices read their local copy.
+"""
+
+import uuid
+from datetime import datetime
+
+from fastapi import APIRouter
+from pydantic import BaseModel
+from sqlalchemy import select
+
+from app.auth.deps import PrincipalDep, SessionDep
+from app.models import User, WorkSession, WorkSource
+from app.work.service import sessions_visible, users_visible
+
+router = APIRouter(tags=["work-sessions"])
+
+
+class WorkRecordOut(BaseModel):
+    id: uuid.UUID
+    user_id: uuid.UUID
+    plot_id: uuid.UUID | None
+    started_at: datetime
+    ended_at: datetime
+    field_time_s: int
+    transit_time_s: int
+    worked_area_m2: float | None
+    worked_rows: int | None
+    worked_share_pct: float | None
+
+
+class WorkSessionOut(BaseModel):
+    id: uuid.UUID
+    crew_user_ids: list[uuid.UUID]
+    work_type_id: uuid.UUID
+    machine_id: uuid.UUID | None
+    implement_id: uuid.UUID | None
+    started_at: datetime
+    ended_at: datetime
+    source: WorkSource
+    note: str | None
+    is_reversal: bool
+    corrects_id: uuid.UUID | None
+    created_by: uuid.UUID
+    created_at: datetime
+    records: list[WorkRecordOut]
+
+
+@router.get("/work-sessions")
+async def list_work_sessions(
+    principal: PrincipalDep, session: SessionDep, since: datetime | None = None
+) -> list[WorkSessionOut]:
+    """Entries the signed-in person may see, newest first (§2)."""
+    query = select(WorkSession).order_by(WorkSession.started_at.desc())
+    condition = sessions_visible(principal)
+    if condition is not None:
+        query = query.where(condition)
+    if since is not None:
+        query = query.where(WorkSession.started_at >= since)
+    return [
+        WorkSessionOut.model_validate(s, from_attributes=True) for s in await session.scalars(query)
+    ]
+
+
+class PersonOut(BaseModel):
+    id: uuid.UUID
+    display_name: str
+    role: str
+    active: bool
+
+
+@router.get("/work-sessions/people")
+async def list_people(principal: PrincipalDep, session: SessionDep) -> list[PersonOut]:
+    """People the signed-in person may enter as crew, with their names for display."""
+    query = select(User).order_by(User.display_name)
+    condition = users_visible(principal)
+    if condition is not None:
+        query = query.where(condition)
+    return [PersonOut.model_validate(u, from_attributes=True) for u in await session.scalars(query)]

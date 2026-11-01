@@ -33,6 +33,8 @@ class User(MasterDataMixin, Base):
     display_name: Mapped[str] = mapped_column(String(200))
     role: Mapped[UserRole] = mapped_column(str_enum(UserRole, "role"))
     language: Mapped[str] = mapped_column(String(8), server_default=text("'de'"))
+    # Seasonal workers record for a crew only with this (ADR-031); admin and staff always may.
+    can_lead_crew: Mapped[bool] = mapped_column(server_default=text("false"))
     password_hash: Mapped[str | None] = mapped_column(String(255))
 
 

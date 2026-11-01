@@ -1,15 +1,21 @@
-"""Work types and machines (docs/SPEC.md §4, ADR-030). Master data, `admin` only, online."""
+"""Work types, machines and recorded work (docs/SPEC.md §4, ADR-030, ADR-031).
 
-from datetime import date
+Work types and machines are master data, `admin` only, online (rule 4). Work
+sessions are movement data (rule 2): pushed by the device as one payload with
+their work records, never changed afterwards.
+"""
+
+import uuid
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import Date, Index, Integer, Numeric, String, Text, text
+from sqlalchemy import ARRAY, Date, ForeignKey, Index, Integer, Numeric, String, Text, Uuid, text
 from sqlalchemy.dialects.postgresql import JSONB
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, MasterDataMixin, str_enum
+from app.models.base import Base, MasterDataMixin, MovementMixin, SyncedMixin, str_enum
 
 
 class WorkCategory(StrEnum):
@@ -56,3 +62,50 @@ class Machine(MasterDataMixin, Base):
     purchase_price: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
     service_life_years: Mapped[int | None] = mapped_column(Integer)
     notes: Mapped[str | None] = mapped_column(Text)
+
+
+class WorkSource(StrEnum):
+    manual = "manual"
+    gps = "gps"
+
+
+class WorkSession(MovementMixin, Base):
+    """One entry for a crew: same work and same times for every person (ADR-031)."""
+
+    __tablename__ = "work_sessions"
+
+    # Everyone who worked; the recording person only if they worked too.
+    crew_user_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(Uuid))
+    work_type_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("work_types.id"), index=True)
+    machine_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
+    implement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
+    started_at: Mapped[datetime] = mapped_column(index=True)
+    ended_at: Mapped[datetime]
+    source: Mapped[WorkSource] = mapped_column(str_enum(WorkSource, "source"))
+    note: Mapped[str | None] = mapped_column(Text)
+
+    records: Mapped[list["WorkRecord"]] = relationship(lazy="selectin", order_by="WorkRecord.id")
+
+
+class WorkRecord(SyncedMixin, Base):
+    """Work of one person on one plot (Arbeitsgang); a sub-row of its session."""
+
+    __tablename__ = "work_records"
+
+    session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("work_sessions.id"), index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"), index=True)
+    # Null for work without area, e.g. in the workshop.
+    plot_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("plots.id"), index=True)
+    # Copies of the session, so evaluations need no join (§4).
+    work_type_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("work_types.id"))
+    machine_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
+    implement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
+    started_at: Mapped[datetime] = mapped_column(index=True)
+    ended_at: Mapped[datetime]
+    field_time_s: Mapped[int] = mapped_column(Integer)
+    transit_time_s: Mapped[int] = mapped_column(Integer, server_default=text("0"))
+    worked_area_m2: Mapped[Decimal | None] = mapped_column(Numeric(12, 1))
+    # How a partial area was given; both null means the full plot.
+    worked_rows: Mapped[int | None] = mapped_column(Integer)
+    worked_share_pct: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    source: Mapped[WorkSource] = mapped_column(str_enum(WorkSource, "source"))

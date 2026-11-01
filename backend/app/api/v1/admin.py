@@ -14,6 +14,7 @@ from app.auth.rate_limit import client_ip
 from app.auth.security import hash_password
 from app.errors import ApiError
 from app.models import AuthEventKind, Device, Platform, User, UserRole
+from app.work.service import may_lead_crew, resend_users
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -26,6 +27,7 @@ class UserOut(BaseModel):
     display_name: str
     role: UserRole
     language: str
+    can_lead_crew: bool
     active: bool
     has_password: bool
     version: int
@@ -39,6 +41,7 @@ class UserOut(BaseModel):
             display_name=user.display_name,
             role=user.role,
             language=user.language,
+            can_lead_crew=user.can_lead_crew,
             active=user.active,
             has_password=user.password_hash is not None,
             version=user.version,
@@ -50,6 +53,7 @@ class UserCreate(BaseModel):
     display_name: str = Field(min_length=1, max_length=200)
     role: UserRole
     language: str = Field(default="de", min_length=2, max_length=8)
+    can_lead_crew: bool = False
     username: str | None = Field(default=None, min_length=1, max_length=64)
     password: str | None = Field(default=None, min_length=PASSWORD_MIN_LENGTH, max_length=1024)
 
@@ -60,6 +64,7 @@ class UserUpdate(BaseModel):
     display_name: str | None = Field(default=None, min_length=1, max_length=200)
     role: UserRole | None = None
     language: str | None = Field(default=None, min_length=2, max_length=8)
+    can_lead_crew: bool | None = None
     username: str | None = Field(default=None, min_length=1, max_length=64)
     active: bool | None = None
 
@@ -127,6 +132,7 @@ async def create_user(body: UserCreate, _: AdminDep, session: SessionDep) -> Use
         display_name=body.display_name,
         role=body.role,
         language=body.language,
+        can_lead_crew=body.can_lead_crew,
         username=body.username,
         password_hash=hash_password(body.password) if body.password else None,
     )
@@ -146,10 +152,14 @@ async def update_user(
     ):
         raise ApiError(status.HTTP_409_CONFLICT, "cannot_demote_self")
 
-    for field in ("display_name", "role", "language", "username"):
+    could_lead = may_lead_crew(user)
+    for field in ("display_name", "role", "language", "can_lead_crew", "username"):
         value = getattr(body, field)
         if value is not None:
             setattr(user, field, value)
+    if may_lead_crew(user) and not could_lead:
+        # Their devices so far only know themselves (ADR-031).
+        await resend_users(session)
     if body.active is not None and body.active != user.active:
         user.active = body.active
         if not body.active:

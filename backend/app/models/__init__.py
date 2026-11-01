@@ -42,7 +42,15 @@ from app.models.spray import (
 )
 from app.models.stock import StockMovement, StockMovementKind
 from app.models.sync import SyncConflict, SyncProbe
-from app.models.work import Machine, MachineKind, WorkCategory, WorkType
+from app.models.work import (
+    Machine,
+    MachineKind,
+    WorkCategory,
+    WorkRecord,
+    WorkSession,
+    WorkSource,
+    WorkType,
+)
 
 __all__ = [
     "ApprovalStatus",
@@ -88,5 +96,8 @@ __all__ = [
     "Variety",
     "VarietyColor",
     "WorkCategory",
+    "WorkRecord",
+    "WorkSession",
+    "WorkSource",
     "WorkType",
 ]
