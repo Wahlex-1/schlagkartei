@@ -7,6 +7,8 @@ import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../tasks/task.dart';
+import '../../work/gps_assignment.dart';
+import '../../work/gps_live.dart';
 import '../../work/live_work.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
@@ -110,6 +112,9 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
   WorkTypeInfo? _type;
   String? _machineId;
   String? _implementId;
+
+  /// Null follows the work type: GPS for work on plots (ADR-035).
+  bool? _gpsChoice;
   late final _crew = <String>[ref.read(servicesProvider)!.session.user.id];
   var _submitted = false;
   var _busy = false;
@@ -141,15 +146,29 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     final store = services?.liveWork;
     if (type == null || services == null || store == null) return;
     final task = _task;
-    final plot = await pickLivePlot(
-      context,
-      ref,
-      plots: plots,
-      countsArea: type.countsArea,
-      task: task,
-    );
-    if (plot == null || !mounted) return;
     final l10n = AppLocalizations.of(context);
+    final gps = _gpsChoice ?? type.countsArea;
+    (String?,)? plot = (null,);
+    if (gps) {
+      final access = await services.location?.ensureAccess() ?? LocationAccess.denied;
+      if (!mounted) return;
+      if (access != LocationAccess.granted) {
+        showSnack(
+          context,
+          access == LocationAccess.serviceOff ? l10n.gpsServiceOff : l10n.gpsDenied,
+        );
+        return;
+      }
+    } else {
+      plot = await pickLivePlot(
+        context,
+        ref,
+        plots: plots,
+        countsArea: type.countsArea,
+        task: task,
+      );
+      if (plot == null || !mounted) return;
+    }
     setState(() => _busy = true);
     try {
       final now = AppTime.nowUtc();
@@ -161,6 +180,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
           implementId: _implementId,
           taskId: task?.id,
           plotId: plot.$1,
+          gps: gps,
           now: now,
         ),
       );
@@ -282,8 +302,18 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
                 onChanged: (v) => setState(() => set(v)),
               ),
             ),
-          const SizedBox(height: 16),
-          Text(l10n.liveHint, style: theme.textTheme.bodySmall),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.gpsUse),
+            subtitle: Text(l10n.gpsUseHint),
+            value: _gpsChoice ?? _type?.countsArea ?? true,
+            onChanged: (v) => setState(() => _gpsChoice = v),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            (_gpsChoice ?? _type?.countsArea ?? true) ? l10n.gpsLiveHint : l10n.liveHint,
+            style: theme.textTheme.bodySmall,
+          ),
           const SizedBox(height: 16),
           FilledButton.icon(
             icon: const Icon(Icons.play_arrow),
@@ -350,15 +380,33 @@ class LiveWorkScreen extends ConsumerStatefulWidget {
 }
 
 class _Finished {
-  _Finished(this.part);
+  _Finished(this.part, {this.fieldTime, this.transitTime = Duration.zero});
 
   final LivePart part;
+
+  /// From GPS (ADR-033); null is the whole part.
+  final Duration? fieldTime;
+  final Duration transitTime;
   final area = AreaInput();
 }
+
+/// Raw points of the running GPS work (ADR-035).
+final _trackProvider = StreamProvider.autoDispose.family<List<TrackPoint>, String>((ref, id) {
+  final tracks = ref.watch(servicesProvider)?.tracks;
+  return tracks?.watch(id) ?? Stream.value(const []);
+});
+
+final _gpsParamsProvider = FutureProvider.autoDispose<GpsParams>((ref) async {
+  final db = ref.watch(servicesProvider)?.db;
+  return db == null ? const GpsParams() : loadGpsParams(db);
+});
 
 class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
   /// Set while the person checks the parts before saving.
   List<_Finished>? _finished;
+
+  /// GPS: when finish was pressed; the entry ends there.
+  DateTime? _finishedAt;
   final _note = TextEditingController();
   var _busy = false;
 
@@ -391,9 +439,41 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     await _update((w, now) => w.switchTo(plot.$1, now));
   }
 
-  void _finish(LiveWork work) {
-    final parts = work.finish(AppTime.nowUtc());
-    setState(() => _finished = [for (final p in parts) _Finished(p)]);
+  Future<void> _finish(LiveWork work) async {
+    final now = AppTime.nowUtc();
+    if (!work.gps) {
+      final parts = work.finish(now);
+      setState(() => _finished = [for (final p in parts) _Finished(p)]);
+      return;
+    }
+    // Recording stops while the person checks; "continue" resumes it.
+    final paused = work.pause(now);
+    await ref.read(servicesProvider)?.liveWork?.save(paused);
+    final services = ref.read(servicesProvider);
+    final points = await services?.tracks?.points(work.sessionId) ?? const <TrackPoint>[];
+    final params = await ref.read(_gpsParamsProvider.future);
+    final plots = ref.read(plotsProvider).value ?? const <PlotInfo>[];
+    final end = paused.parts.last.endedAt!;
+    final state = gpsState(
+      work: paused,
+      points: points,
+      index: plotIndex(plots, params),
+      params: params,
+      now: end,
+      finished: true,
+    );
+    if (!mounted) return;
+    setState(() {
+      _finishedAt = end;
+      _finished = [
+        for (final v in state.visits)
+          _Finished(
+            LivePart(plotId: v.plotId, startedAt: v.start, endedAt: v.end),
+            fieldTime: v.fieldTime,
+            transitTime: v.transitTime,
+          ),
+      ];
+    });
   }
 
   Future<void> _discard() async {
@@ -412,7 +492,10 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
       ),
     );
     if (!(confirmed ?? false)) return;
-    await ref.read(servicesProvider)?.liveWork?.save(null);
+    final services = ref.read(servicesProvider);
+    final work = await services?.liveWork?.load();
+    await services?.liveWork?.save(null);
+    if (work != null) await services?.tracks?.delete(work.sessionId);
     if (mounted) context.go('/tasks');
   }
 
@@ -423,13 +506,19 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
         f.area,
         startedAt: f.part.startedAt,
         endedAt: f.part.endedAt!,
+        fieldTime: f.fieldTime,
+        transitTime: f.transitTime,
       ),
   ];
 
   Future<void> _save(LiveWork work, Map<String, PlotInfo> plots, WorkTypeInfo? type) async {
     final segments = _segments(plots);
     if (segments.isEmpty ||
-        checkSegments(segments, countsArea: type?.countsArea ?? true).isNotEmpty) {
+        checkSegments(
+          segments,
+          countsArea: type?.countsArea ?? true,
+          mayOverlap: work.gps,
+        ).isNotEmpty) {
       return;
     }
     final l10n = AppLocalizations.of(context);
@@ -441,13 +530,24 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
       machineId: work.machineId,
       implementId: work.implementId,
       taskId: work.taskId,
-      source: 'live',
+      source: work.gps ? 'gps' : 'live',
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
       segments: segments,
+      // GPS: the entry runs from start to stop and keeps the id of its points.
+      id: work.gps ? work.sessionId : null,
+      startedAt: work.gps ? work.startedAt : null,
+      endedAt: work.gps ? _finishedAt : null,
     );
     setState(() => _busy = true);
     try {
       await services.workSessions.record(session);
+      if (work.gps) {
+        await services.tracks?.handOver(
+          work.sessionId,
+          from: session.startedAt,
+          to: session.endedAt,
+        );
+      }
       await services.liveWork?.save(null);
       if (!mounted) return;
       showSnack(context, l10n.workSaved);
@@ -520,58 +620,68 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
             style: theme.textTheme.bodySmall,
           ),
           if (finished == null) ...[
-            const SizedBox(height: 24),
-            Center(
-              child: LiveElapsed(work: work, style: theme.textTheme.displayMedium),
-            ),
-            const SizedBox(height: 8),
-            Center(
-              child: Text(
-                work.running ? plotName(work.current?.plotId) : l10n.livePaused,
-                style: theme.textTheme.titleLarge,
+            if (work.gps)
+              _GpsRunning(
+                work: work,
+                plots: plots,
+                onPause: () => _update((w, now) => w.pause(now)),
+                onResume: () => _update((w, now) => w.switchTo(null, now)),
+                onFinish: () => _finish(work),
               ),
-            ),
-            const SizedBox(height: 24),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              runSpacing: 12,
-              children: [
-                FilledButton.icon(
-                  icon: const Icon(Icons.swap_horiz),
-                  label: Text(work.running ? l10n.liveSwitchPlot : l10n.liveResume),
-                  onPressed: () => _switch(work, plotList, type),
+            if (!work.gps) ...[
+              const SizedBox(height: 24),
+              Center(
+                child: LiveElapsed(work: work, style: theme.textTheme.displayMedium),
+              ),
+              const SizedBox(height: 8),
+              Center(
+                child: Text(
+                  work.running ? plotName(work.current?.plotId) : l10n.livePaused,
+                  style: theme.textTheme.titleLarge,
                 ),
-                if (work.running)
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.pause),
-                    label: Text(l10n.livePause),
-                    onPressed: () => _update((w, now) => w.pause(now)),
+              ),
+              const SizedBox(height: 24),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  FilledButton.icon(
+                    icon: const Icon(Icons.swap_horiz),
+                    label: Text(work.running ? l10n.liveSwitchPlot : l10n.liveResume),
+                    onPressed: () => _switch(work, plotList, type),
                   ),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.stop),
-                  label: Text(l10n.liveFinish),
-                  onPressed: () => _finish(work),
-                ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            for (final p in work.parts.reversed)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(p.endedAt == null ? Icons.play_arrow : Icons.check, size: 20),
-                title: Text(plotName(p.plotId)),
-                subtitle: Text(times(p)),
-                trailing: Text(formatHours(p.durationAt(AppTime.nowUtc()))),
+                  if (work.running)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.pause),
+                      label: Text(l10n.livePause),
+                      onPressed: () => _update((w, now) => w.pause(now)),
+                    ),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.stop),
+                    label: Text(l10n.liveFinish),
+                    onPressed: () => _finish(work),
+                  ),
+                ],
               ),
+              const SizedBox(height: 24),
+              for (final p in work.parts.reversed)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(p.endedAt == null ? Icons.play_arrow : Icons.check, size: 20),
+                  title: Text(plotName(p.plotId)),
+                  subtitle: Text(times(p)),
+                  trailing: Text(formatHours(p.durationAt(AppTime.nowUtc()))),
+                ),
+            ],
           ] else ...[
             const SizedBox(height: 16),
             Text(l10n.liveCheck, style: theme.textTheme.titleMedium),
             if (finished.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(l10n.liveTooShort),
+                child: Text(work.gps ? l10n.gpsNoPlots : l10n.liveTooShort),
               ),
             () {
               final segments = _segments(plots);
@@ -588,7 +698,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
                           children: [
                             Text(
                               '${plotName(f.part.plotId)} · ${times(f.part)} · '
-                              '${formatHours(f.part.durationAt(f.part.endedAt!))}',
+                              '${f.fieldTime == null ? formatHours(f.part.durationAt(f.part.endedAt!)) : l10n.gpsVisitTimes(formatHours(f.fieldTime!), formatHours(f.transitTime))}',
                               style: theme.textTheme.titleSmall,
                             ),
                             if (plots[f.part.plotId] case final plot?) ...[
@@ -630,12 +740,16 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
                   onPressed: _busy || finished.isEmpty ? null : () => _save(work, plots, type),
                 ),
                 OutlinedButton(
-                  onPressed: () => setState(() {
-                    for (final f in finished) {
-                      f.area.dispose();
-                    }
-                    _finished = null;
-                  }),
+                  onPressed: () async {
+                    if (work.gps) await _update((w, now) => w.switchTo(null, now));
+                    setState(() {
+                      for (final f in finished) {
+                        f.area.dispose();
+                      }
+                      _finished = null;
+                      _finishedAt = null;
+                    });
+                  },
                   child: Text(l10n.liveContinue),
                 ),
               ],
@@ -643,6 +757,132 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// GPS live work while it records: the plots worked right now, recognised
+/// from the points (docs/SPEC.md §7, ADR-035).
+class _GpsRunning extends ConsumerWidget {
+  const _GpsRunning({
+    required this.work,
+    required this.plots,
+    required this.onPause,
+    required this.onResume,
+    required this.onFinish,
+  });
+
+  final LiveWork work;
+  final Map<String, PlotInfo> plots;
+  final VoidCallback onPause;
+  final VoidCallback onResume;
+  final VoidCallback onFinish;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final theme = Theme.of(context);
+    final points = ref.watch(_trackProvider(work.sessionId)).value ?? const <TrackPoint>[];
+    final params = ref.watch(_gpsParamsProvider).value ?? const GpsParams();
+    final state = gpsState(
+      work: work,
+      points: points,
+      index: plotIndex(plots.values, params),
+      params: params,
+      now: AppTime.nowUtc(),
+    );
+    final last = state.last;
+    final names = [for (final id in state.activePlots) plots[id]?.name ?? l10n.sprayUnknown]
+      ..sort();
+    final weak = last == null || last.accuracyM > params.maxAccuracyM;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 24),
+        Center(
+          child: LiveElapsed(work: work, style: theme.textTheme.displayMedium),
+        ),
+        const SizedBox(height: 8),
+        Center(
+          child: Text(
+            !work.running
+                ? l10n.livePaused
+                : names.isEmpty
+                ? l10n.gpsNoPlotNow
+                : names.join(', '),
+            style: theme.textTheme.titleLarge,
+            textAlign: TextAlign.center,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                weak ? Icons.gps_not_fixed : Icons.gps_fixed,
+                size: 18,
+                color: weak ? theme.colorScheme.error : theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                last == null
+                    ? l10n.gpsWaiting
+                    : l10n.gpsStatus(
+                        points.length,
+                        last.accuracyM.round(),
+                        AppTime.formatTime(last.ts, locale),
+                      ),
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            if (work.running)
+              OutlinedButton.icon(
+                icon: const Icon(Icons.pause),
+                label: Text(l10n.livePause),
+                onPressed: onPause,
+              )
+            else
+              FilledButton.icon(
+                icon: const Icon(Icons.play_arrow),
+                label: Text(l10n.liveResume),
+                onPressed: onResume,
+              ),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.stop),
+              label: Text(l10n.liveFinish),
+              onPressed: onFinish,
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        for (final v in state.visits.reversed)
+          ListTile(
+            dense: true,
+            contentPadding: EdgeInsets.zero,
+            leading: Icon(
+              state.activePlots.contains(v.plotId) ? Icons.play_arrow : Icons.check,
+              size: 20,
+            ),
+            title: Text(plots[v.plotId]?.name ?? l10n.sprayUnknown),
+            subtitle: Text(
+              '${AppTime.formatTime(v.start, locale)}–${AppTime.formatTime(v.end, locale)}',
+            ),
+            trailing: Text(formatHours(v.fieldTime)),
+          ),
+        const SizedBox(height: 8),
+        Text(l10n.gpsPrivacyHint, style: theme.textTheme.bodySmall),
+      ],
     );
   }
 }

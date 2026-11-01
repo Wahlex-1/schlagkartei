@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../core/ids.dart';
 import '../data/database.dart';
 
 /// Time on one plot (or none) while live work runs; [endedAt] null while running.
@@ -27,16 +28,20 @@ class LivePart {
   };
 }
 
-/// Work started on the device and tapped along live, without GPS (ADR-032).
-/// Times are taken when tapped; the device keeps the state across restarts.
+/// Work started on the device and tapped along live (ADR-032), or recorded with
+/// GPS (ADR-035): then the parts are the times of recording without plot, a gap
+/// between them is a pause, and the plots come from the track.
+/// The device keeps the state across restarts.
 class LiveWork {
   const LiveWork({
     required this.crewUserIds,
     required this.workTypeId,
     required this.parts,
+    required this.sessionId,
     this.machineId,
     this.implementId,
     this.taskId,
+    this.gps = false,
   });
 
   factory LiveWork.start({
@@ -47,16 +52,22 @@ class LiveWork {
     String? machineId,
     String? implementId,
     String? taskId,
+    bool gps = false,
   }) => LiveWork(
+    sessionId: newId(),
+    gps: gps,
     crewUserIds: crewUserIds,
     workTypeId: workTypeId,
     machineId: machineId,
     implementId: implementId,
     taskId: taskId,
-    parts: [LivePart(plotId: plotId, startedAt: _seconds(now))],
+    parts: [LivePart(plotId: gps ? null : plotId, startedAt: _seconds(now))],
   );
 
   factory LiveWork.fromJson(Map<String, dynamic> j) => LiveWork(
+    // Live work from before GPS has no id yet.
+    sessionId: j['session_id'] as String? ?? newId(),
+    gps: j['gps'] as bool? ?? false,
     crewUserIds: [for (final id in j['crew_user_ids'] as List<dynamic>) id as String],
     workTypeId: j['work_type_id'] as String,
     machineId: j['machine_id'] as String?,
@@ -74,6 +85,12 @@ class LiveWork {
   final String? taskId;
   final List<LivePart> parts;
 
+  /// Id of the entry this becomes; the raw points of GPS refer to it.
+  final String sessionId;
+  final bool gps;
+
+  DateTime get startedAt => parts.first.startedAt;
+
   /// A part is running; otherwise the work is paused.
   bool get running => parts.isNotEmpty && parts.last.endedAt == null;
 
@@ -82,6 +99,8 @@ class LiveWork {
   Duration elapsedAt(DateTime now) => parts.fold(Duration.zero, (s, p) => s + p.durationAt(now));
 
   LiveWork _with(List<LivePart> parts) => LiveWork(
+    sessionId: sessionId,
+    gps: gps,
     crewUserIds: crewUserIds,
     workTypeId: workTypeId,
     machineId: machineId,
@@ -107,7 +126,17 @@ class LiveWork {
       if (p.endedAt!.difference(p.startedAt) >= const Duration(minutes: 1)) p,
   ];
 
+  /// GPS: the recording times up to [now].
+  List<LivePart> recorded(DateTime now) => _closed(_seconds(now));
+
+  /// GPS: the gaps between recording times.
+  List<(DateTime, DateTime)> pauses(DateTime now) => [
+    for (final (a, b) in pairs(recorded(now))) (a.endedAt!, b.startedAt),
+  ];
+
   Map<String, Object?> toJson() => {
+    'session_id': sessionId,
+    'gps': gps,
     'crew_user_ids': crewUserIds,
     'work_type_id': workTypeId,
     'machine_id': machineId,
@@ -115,6 +144,12 @@ class LiveWork {
     'task_id': taskId,
     'parts': [for (final p in parts) p.toJson()],
   };
+}
+
+Iterable<(LivePart, LivePart)> pairs(List<LivePart> parts) sync* {
+  for (var i = 1; i < parts.length; i++) {
+    yield (parts[i - 1], parts[i]);
+  }
 }
 
 /// Whole seconds, as the server stores them.

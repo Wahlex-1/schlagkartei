@@ -1875,4 +1875,83 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reportPerPassHint => 'AKh/ha je bearbeitetem Hektar, also je Durchgang.';
+
+  @override
+  String get gpsNotificationTitle => 'Schlagkartei: Arbeit läuft';
+
+  @override
+  String get gpsNotificationText => 'Standort wird für diese Arbeit erfasst.';
+
+  @override
+  String get gpsServiceOff => 'Der Standort ist auf dem Gerät ausgeschaltet. Bitte einschalten.';
+
+  @override
+  String get gpsDenied =>
+      'Ohne Standortfreigabe geht es nur ohne GPS. Freigabe in den Geräte-Einstellungen erteilen oder GPS ausschalten.';
+
+  @override
+  String get gpsUse => 'Mit GPS erfassen';
+
+  @override
+  String get gpsUseHint => 'Die App erkennt die Schläge selbst.';
+
+  @override
+  String get gpsLiveHint =>
+      'Der Standort wird nur erfasst, solange diese Arbeit läuft, nicht in Pausen und nicht danach. Ein Schlag zählt ab einer kurzen Zeit darin; die Zeit an mehreren Schlägen zugleich wird geteilt.';
+
+  @override
+  String get gpsNoPlots => 'GPS hat keinen Schlag erkannt.';
+
+  @override
+  String gpsVisitTimes(String field, String transit) {
+    return 'Feldzeit $field, Weg $transit';
+  }
+
+  @override
+  String get gpsNoPlotNow => 'Kein Schlag';
+
+  @override
+  String get gpsWaiting => 'Warte auf GPS …';
+
+  @override
+  String gpsStatus(int count, int accuracy, String time) {
+    return '$count Punkte · ± $accuracy m · $time';
+  }
+
+  @override
+  String get gpsPrivacyHint =>
+      'Standort nur während dieser Arbeit. Rohpunkte werden nach 90 Tagen gelöscht.';
+
+  @override
+  String get gpsSettingsTitle => 'GPS-Einstellungen';
+
+  @override
+  String get gpsSettingsHint =>
+      'Gelten für alle Geräte nach dem nächsten Abgleich. Zum Kalibrieren gegen Stoppuhr-Messungen anpassen.';
+
+  @override
+  String get gpsMaxAccuracy => 'Punkte verwerfen ab Ungenauigkeit (m)';
+
+  @override
+  String get gpsBuffer => 'Puffer um den Schlag (m)';
+
+  @override
+  String get gpsEnterPoints => 'Hinein: Punkte am Stück';
+
+  @override
+  String get gpsEnterDwell => 'Hinein: mindestens Sekunden';
+
+  @override
+  String get gpsExitAfter => 'Heraus: Sekunden ohne Punkt';
+
+  @override
+  String get gpsInterval => 'Aufnahme: alle Sekunden';
+
+  @override
+  String get gpsDistance => 'Aufnahme: alle Meter';
+
+  @override
+  String gpsRange(String min, String max) {
+    return 'Zwischen $min und $max';
+  }
 }

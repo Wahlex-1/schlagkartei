@@ -1,3 +1,5 @@
+import 'dart:ui' show Locale;
+
 import 'package:flutter/foundation.dart';
 
 import '../api/admin_api.dart';
@@ -11,6 +13,7 @@ import '../api/work_admin_api.dart';
 import '../data/database.dart';
 import '../data/database_files.dart';
 import '../data/probe_repository.dart';
+import '../l10n/gen/app_localizations.dart';
 import '../plots/plot_group_repository.dart';
 import '../plots/plot_repository.dart';
 import '../products/product_repository.dart';
@@ -21,6 +24,8 @@ import '../sync/sync_api.dart';
 import '../sync/sync_scheduler.dart';
 import '../sync/sync_service.dart';
 import '../tasks/task_repository.dart';
+import '../work/geolocator_source.dart';
+import '../work/gps_live.dart';
 import '../work/live_work.dart';
 import '../work/work_repository.dart';
 import '../work/work_session_repository.dart';
@@ -51,6 +56,9 @@ class AppServices {
     required this.tasks,
     required this.reports,
     this.liveWork,
+    this.tracks,
+    this.gpsRecorder,
+    this.location,
     this.db,
     this.sync,
     this.scheduler,
@@ -78,6 +86,11 @@ class AppServices {
 
   /// Live work runs only on mobile, where it survives restarts (ADR-032).
   final LiveWorkStore? liveWork;
+
+  /// GPS live work, mobile only (ADR-035).
+  final TrackStore? tracks;
+  final GpsRecorder? gpsRecorder;
+  final LocationSource? location;
 
   /// Only on mobile; the web client has no local database (ADR-013).
   final AppDatabase? db;
@@ -144,6 +157,19 @@ class AppServices {
       onWritten: scheduler.requestSoon,
     );
     scheduler.start();
+    final liveWork = LiveWorkStore(db);
+    final tracks = TrackStore(db);
+    final l10n = lookupAppLocalizations(
+      AppLocalizations.supportedLocales.firstWhere(
+        (l) => l.languageCode == session.user.language,
+        orElse: () => const Locale('de'),
+      ),
+    );
+    final location = GeolocatorSource(
+      notificationTitle: l10n.gpsNotificationTitle,
+      notificationText: l10n.gpsNotificationText,
+    );
+    final gpsRecorder = GpsRecorder(liveWork: liveWork, tracks: tracks, source: location)..start();
     return AppServices._(
       session: session,
       api: api,
@@ -178,7 +204,10 @@ class AppServices {
         onWritten: scheduler.requestSoon,
       ),
       reports: ReportApi(api),
-      liveWork: LiveWorkStore(db),
+      liveWork: liveWork,
+      tracks: tracks,
+      gpsRecorder: gpsRecorder,
+      location: location,
       db: db,
       sync: sync,
       scheduler: scheduler,
@@ -186,6 +215,7 @@ class AppServices {
   }
 
   Future<void> dispose() async {
+    await gpsRecorder?.dispose();
     scheduler?.dispose();
     plots.dispose();
     plotGroups.dispose();

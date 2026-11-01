@@ -10757,6 +10757,25 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _fieldTimeSMeta = const VerificationMeta('fieldTimeS');
+  @override
+  late final GeneratedColumn<int> fieldTimeS = GeneratedColumn<int>(
+    'field_time_s',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _transitTimeSMeta = const VerificationMeta('transitTimeS');
+  @override
+  late final GeneratedColumn<int> transitTimeS = GeneratedColumn<int>(
+    'transit_time_s',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -10768,6 +10787,8 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
     workedAreaM2,
     workedRows,
     workedSharePct,
+    fieldTimeS,
+    transitTimeS,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -10833,6 +10854,18 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
         workedSharePct.isAcceptableOrUnknown(data['worked_share_pct']!, _workedSharePctMeta),
       );
     }
+    if (data.containsKey('field_time_s')) {
+      context.handle(
+        _fieldTimeSMeta,
+        fieldTimeS.isAcceptableOrUnknown(data['field_time_s']!, _fieldTimeSMeta),
+      );
+    }
+    if (data.containsKey('transit_time_s')) {
+      context.handle(
+        _transitTimeSMeta,
+        transitTimeS.isAcceptableOrUnknown(data['transit_time_s']!, _transitTimeSMeta),
+      );
+    }
     return context;
   }
 
@@ -10875,6 +10908,14 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
         DriftSqlType.double,
         data['${effectivePrefix}worked_share_pct'],
       ),
+      fieldTimeS: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}field_time_s'],
+      ),
+      transitTimeS: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}transit_time_s'],
+      )!,
     );
   }
 
@@ -10894,6 +10935,10 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
   final double? workedAreaM2;
   final int? workedRows;
   final double? workedSharePct;
+
+  /// Null: the whole span; from GPS the share of it (ADR-033).
+  final int? fieldTimeS;
+  final int transitTimeS;
   const LocalWorkRecord({
     required this.id,
     required this.sessionId,
@@ -10904,6 +10949,8 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
     this.workedAreaM2,
     this.workedRows,
     this.workedSharePct,
+    this.fieldTimeS,
+    required this.transitTimeS,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -10925,6 +10972,10 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
     if (!nullToAbsent || workedSharePct != null) {
       map['worked_share_pct'] = Variable<double>(workedSharePct);
     }
+    if (!nullToAbsent || fieldTimeS != null) {
+      map['field_time_s'] = Variable<int>(fieldTimeS);
+    }
+    map['transit_time_s'] = Variable<int>(transitTimeS);
     return map;
   }
 
@@ -10943,6 +10994,8 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
       workedSharePct: workedSharePct == null && nullToAbsent
           ? const Value.absent()
           : Value(workedSharePct),
+      fieldTimeS: fieldTimeS == null && nullToAbsent ? const Value.absent() : Value(fieldTimeS),
+      transitTimeS: Value(transitTimeS),
     );
   }
 
@@ -10958,6 +11011,8 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
       workedAreaM2: serializer.fromJson<double?>(json['workedAreaM2']),
       workedRows: serializer.fromJson<int?>(json['workedRows']),
       workedSharePct: serializer.fromJson<double?>(json['workedSharePct']),
+      fieldTimeS: serializer.fromJson<int?>(json['fieldTimeS']),
+      transitTimeS: serializer.fromJson<int>(json['transitTimeS']),
     );
   }
   @override
@@ -10973,6 +11028,8 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
       'workedAreaM2': serializer.toJson<double?>(workedAreaM2),
       'workedRows': serializer.toJson<int?>(workedRows),
       'workedSharePct': serializer.toJson<double?>(workedSharePct),
+      'fieldTimeS': serializer.toJson<int?>(fieldTimeS),
+      'transitTimeS': serializer.toJson<int>(transitTimeS),
     };
   }
 
@@ -10986,6 +11043,8 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
     Value<double?> workedAreaM2 = const Value.absent(),
     Value<int?> workedRows = const Value.absent(),
     Value<double?> workedSharePct = const Value.absent(),
+    Value<int?> fieldTimeS = const Value.absent(),
+    int? transitTimeS,
   }) => LocalWorkRecord(
     id: id ?? this.id,
     sessionId: sessionId ?? this.sessionId,
@@ -10996,6 +11055,8 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
     workedAreaM2: workedAreaM2.present ? workedAreaM2.value : this.workedAreaM2,
     workedRows: workedRows.present ? workedRows.value : this.workedRows,
     workedSharePct: workedSharePct.present ? workedSharePct.value : this.workedSharePct,
+    fieldTimeS: fieldTimeS.present ? fieldTimeS.value : this.fieldTimeS,
+    transitTimeS: transitTimeS ?? this.transitTimeS,
   );
   LocalWorkRecord copyWithCompanion(LocalWorkRecordsCompanion data) {
     return LocalWorkRecord(
@@ -11008,6 +11069,8 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
       workedAreaM2: data.workedAreaM2.present ? data.workedAreaM2.value : this.workedAreaM2,
       workedRows: data.workedRows.present ? data.workedRows.value : this.workedRows,
       workedSharePct: data.workedSharePct.present ? data.workedSharePct.value : this.workedSharePct,
+      fieldTimeS: data.fieldTimeS.present ? data.fieldTimeS.value : this.fieldTimeS,
+      transitTimeS: data.transitTimeS.present ? data.transitTimeS.value : this.transitTimeS,
     );
   }
 
@@ -11022,7 +11085,9 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
           ..write('endedAt: $endedAt, ')
           ..write('workedAreaM2: $workedAreaM2, ')
           ..write('workedRows: $workedRows, ')
-          ..write('workedSharePct: $workedSharePct')
+          ..write('workedSharePct: $workedSharePct, ')
+          ..write('fieldTimeS: $fieldTimeS, ')
+          ..write('transitTimeS: $transitTimeS')
           ..write(')'))
         .toString();
   }
@@ -11038,6 +11103,8 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
     workedAreaM2,
     workedRows,
     workedSharePct,
+    fieldTimeS,
+    transitTimeS,
   );
   @override
   bool operator ==(Object other) =>
@@ -11051,7 +11118,9 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
           other.endedAt == this.endedAt &&
           other.workedAreaM2 == this.workedAreaM2 &&
           other.workedRows == this.workedRows &&
-          other.workedSharePct == this.workedSharePct);
+          other.workedSharePct == this.workedSharePct &&
+          other.fieldTimeS == this.fieldTimeS &&
+          other.transitTimeS == this.transitTimeS);
 }
 
 class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
@@ -11064,6 +11133,8 @@ class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
   final Value<double?> workedAreaM2;
   final Value<int?> workedRows;
   final Value<double?> workedSharePct;
+  final Value<int?> fieldTimeS;
+  final Value<int> transitTimeS;
   final Value<int> rowid;
   const LocalWorkRecordsCompanion({
     this.id = const Value.absent(),
@@ -11075,6 +11146,8 @@ class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
     this.workedAreaM2 = const Value.absent(),
     this.workedRows = const Value.absent(),
     this.workedSharePct = const Value.absent(),
+    this.fieldTimeS = const Value.absent(),
+    this.transitTimeS = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalWorkRecordsCompanion.insert({
@@ -11087,6 +11160,8 @@ class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
     this.workedAreaM2 = const Value.absent(),
     this.workedRows = const Value.absent(),
     this.workedSharePct = const Value.absent(),
+    this.fieldTimeS = const Value.absent(),
+    this.transitTimeS = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        sessionId = Value(sessionId),
@@ -11103,6 +11178,8 @@ class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
     Expression<double>? workedAreaM2,
     Expression<int>? workedRows,
     Expression<double>? workedSharePct,
+    Expression<int>? fieldTimeS,
+    Expression<int>? transitTimeS,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -11115,6 +11192,8 @@ class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
       if (workedAreaM2 != null) 'worked_area_m2': workedAreaM2,
       if (workedRows != null) 'worked_rows': workedRows,
       if (workedSharePct != null) 'worked_share_pct': workedSharePct,
+      if (fieldTimeS != null) 'field_time_s': fieldTimeS,
+      if (transitTimeS != null) 'transit_time_s': transitTimeS,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -11129,6 +11208,8 @@ class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
     Value<double?>? workedAreaM2,
     Value<int?>? workedRows,
     Value<double?>? workedSharePct,
+    Value<int?>? fieldTimeS,
+    Value<int>? transitTimeS,
     Value<int>? rowid,
   }) {
     return LocalWorkRecordsCompanion(
@@ -11141,6 +11222,8 @@ class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
       workedAreaM2: workedAreaM2 ?? this.workedAreaM2,
       workedRows: workedRows ?? this.workedRows,
       workedSharePct: workedSharePct ?? this.workedSharePct,
+      fieldTimeS: fieldTimeS ?? this.fieldTimeS,
+      transitTimeS: transitTimeS ?? this.transitTimeS,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -11175,6 +11258,12 @@ class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
     if (workedSharePct.present) {
       map['worked_share_pct'] = Variable<double>(workedSharePct.value);
     }
+    if (fieldTimeS.present) {
+      map['field_time_s'] = Variable<int>(fieldTimeS.value);
+    }
+    if (transitTimeS.present) {
+      map['transit_time_s'] = Variable<int>(transitTimeS.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -11193,6 +11282,8 @@ class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
           ..write('workedAreaM2: $workedAreaM2, ')
           ..write('workedRows: $workedRows, ')
           ..write('workedSharePct: $workedSharePct, ')
+          ..write('fieldTimeS: $fieldTimeS, ')
+          ..write('transitTimeS: $transitTimeS, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -12607,6 +12698,405 @@ class LocalTaskEventsCompanion extends UpdateCompanion<LocalTaskEvent> {
   }
 }
 
+class $LocalTrackPointsTable extends LocalTrackPoints
+    with TableInfo<$LocalTrackPointsTable, LocalTrackPoint> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalTrackPointsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+  );
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta('sessionId');
+  @override
+  late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
+    'session_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _tsMeta = const VerificationMeta('ts');
+  @override
+  late final GeneratedColumn<DateTime> ts = GeneratedColumn<DateTime>(
+    'ts',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _latMeta = const VerificationMeta('lat');
+  @override
+  late final GeneratedColumn<double> lat = GeneratedColumn<double>(
+    'lat',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lonMeta = const VerificationMeta('lon');
+  @override
+  late final GeneratedColumn<double> lon = GeneratedColumn<double>(
+    'lon',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _accuracyMMeta = const VerificationMeta('accuracyM');
+  @override
+  late final GeneratedColumn<double> accuracyM = GeneratedColumn<double>(
+    'accuracy_m',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _speedMpsMeta = const VerificationMeta('speedMps');
+  @override
+  late final GeneratedColumn<double> speedMps = GeneratedColumn<double>(
+    'speed_mps',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, sessionId, ts, lat, lon, accuracyM, speedMps];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_track_points';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalTrackPoint> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('session_id')) {
+      context.handle(
+        _sessionIdMeta,
+        sessionId.isAcceptableOrUnknown(data['session_id']!, _sessionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sessionIdMeta);
+    }
+    if (data.containsKey('ts')) {
+      context.handle(_tsMeta, ts.isAcceptableOrUnknown(data['ts']!, _tsMeta));
+    } else if (isInserting) {
+      context.missing(_tsMeta);
+    }
+    if (data.containsKey('lat')) {
+      context.handle(_latMeta, lat.isAcceptableOrUnknown(data['lat']!, _latMeta));
+    } else if (isInserting) {
+      context.missing(_latMeta);
+    }
+    if (data.containsKey('lon')) {
+      context.handle(_lonMeta, lon.isAcceptableOrUnknown(data['lon']!, _lonMeta));
+    } else if (isInserting) {
+      context.missing(_lonMeta);
+    }
+    if (data.containsKey('accuracy_m')) {
+      context.handle(
+        _accuracyMMeta,
+        accuracyM.isAcceptableOrUnknown(data['accuracy_m']!, _accuracyMMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accuracyMMeta);
+    }
+    if (data.containsKey('speed_mps')) {
+      context.handle(
+        _speedMpsMeta,
+        speedMps.isAcceptableOrUnknown(data['speed_mps']!, _speedMpsMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalTrackPoint map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalTrackPoint(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      sessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}session_id'],
+      )!,
+      ts: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ts'])!,
+      lat: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lat'])!,
+      lon: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lon'])!,
+      accuracyM: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}accuracy_m'],
+      )!,
+      speedMps: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}speed_mps'],
+      ),
+    );
+  }
+
+  @override
+  $LocalTrackPointsTable createAlias(String alias) {
+    return $LocalTrackPointsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
+  final int id;
+  final String sessionId;
+  final DateTime ts;
+  final double lat;
+  final double lon;
+  final double accuracyM;
+  final double? speedMps;
+  const LocalTrackPoint({
+    required this.id,
+    required this.sessionId,
+    required this.ts,
+    required this.lat,
+    required this.lon,
+    required this.accuracyM,
+    this.speedMps,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['session_id'] = Variable<String>(sessionId);
+    map['ts'] = Variable<DateTime>(ts);
+    map['lat'] = Variable<double>(lat);
+    map['lon'] = Variable<double>(lon);
+    map['accuracy_m'] = Variable<double>(accuracyM);
+    if (!nullToAbsent || speedMps != null) {
+      map['speed_mps'] = Variable<double>(speedMps);
+    }
+    return map;
+  }
+
+  LocalTrackPointsCompanion toCompanion(bool nullToAbsent) {
+    return LocalTrackPointsCompanion(
+      id: Value(id),
+      sessionId: Value(sessionId),
+      ts: Value(ts),
+      lat: Value(lat),
+      lon: Value(lon),
+      accuracyM: Value(accuracyM),
+      speedMps: speedMps == null && nullToAbsent ? const Value.absent() : Value(speedMps),
+    );
+  }
+
+  factory LocalTrackPoint.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalTrackPoint(
+      id: serializer.fromJson<int>(json['id']),
+      sessionId: serializer.fromJson<String>(json['sessionId']),
+      ts: serializer.fromJson<DateTime>(json['ts']),
+      lat: serializer.fromJson<double>(json['lat']),
+      lon: serializer.fromJson<double>(json['lon']),
+      accuracyM: serializer.fromJson<double>(json['accuracyM']),
+      speedMps: serializer.fromJson<double?>(json['speedMps']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'sessionId': serializer.toJson<String>(sessionId),
+      'ts': serializer.toJson<DateTime>(ts),
+      'lat': serializer.toJson<double>(lat),
+      'lon': serializer.toJson<double>(lon),
+      'accuracyM': serializer.toJson<double>(accuracyM),
+      'speedMps': serializer.toJson<double?>(speedMps),
+    };
+  }
+
+  LocalTrackPoint copyWith({
+    int? id,
+    String? sessionId,
+    DateTime? ts,
+    double? lat,
+    double? lon,
+    double? accuracyM,
+    Value<double?> speedMps = const Value.absent(),
+  }) => LocalTrackPoint(
+    id: id ?? this.id,
+    sessionId: sessionId ?? this.sessionId,
+    ts: ts ?? this.ts,
+    lat: lat ?? this.lat,
+    lon: lon ?? this.lon,
+    accuracyM: accuracyM ?? this.accuracyM,
+    speedMps: speedMps.present ? speedMps.value : this.speedMps,
+  );
+  LocalTrackPoint copyWithCompanion(LocalTrackPointsCompanion data) {
+    return LocalTrackPoint(
+      id: data.id.present ? data.id.value : this.id,
+      sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
+      ts: data.ts.present ? data.ts.value : this.ts,
+      lat: data.lat.present ? data.lat.value : this.lat,
+      lon: data.lon.present ? data.lon.value : this.lon,
+      accuracyM: data.accuracyM.present ? data.accuracyM.value : this.accuracyM,
+      speedMps: data.speedMps.present ? data.speedMps.value : this.speedMps,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTrackPoint(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('ts: $ts, ')
+          ..write('lat: $lat, ')
+          ..write('lon: $lon, ')
+          ..write('accuracyM: $accuracyM, ')
+          ..write('speedMps: $speedMps')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, sessionId, ts, lat, lon, accuracyM, speedMps);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalTrackPoint &&
+          other.id == this.id &&
+          other.sessionId == this.sessionId &&
+          other.ts == this.ts &&
+          other.lat == this.lat &&
+          other.lon == this.lon &&
+          other.accuracyM == this.accuracyM &&
+          other.speedMps == this.speedMps);
+}
+
+class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
+  final Value<int> id;
+  final Value<String> sessionId;
+  final Value<DateTime> ts;
+  final Value<double> lat;
+  final Value<double> lon;
+  final Value<double> accuracyM;
+  final Value<double?> speedMps;
+  const LocalTrackPointsCompanion({
+    this.id = const Value.absent(),
+    this.sessionId = const Value.absent(),
+    this.ts = const Value.absent(),
+    this.lat = const Value.absent(),
+    this.lon = const Value.absent(),
+    this.accuracyM = const Value.absent(),
+    this.speedMps = const Value.absent(),
+  });
+  LocalTrackPointsCompanion.insert({
+    this.id = const Value.absent(),
+    required String sessionId,
+    required DateTime ts,
+    required double lat,
+    required double lon,
+    required double accuracyM,
+    this.speedMps = const Value.absent(),
+  }) : sessionId = Value(sessionId),
+       ts = Value(ts),
+       lat = Value(lat),
+       lon = Value(lon),
+       accuracyM = Value(accuracyM);
+  static Insertable<LocalTrackPoint> custom({
+    Expression<int>? id,
+    Expression<String>? sessionId,
+    Expression<DateTime>? ts,
+    Expression<double>? lat,
+    Expression<double>? lon,
+    Expression<double>? accuracyM,
+    Expression<double>? speedMps,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (sessionId != null) 'session_id': sessionId,
+      if (ts != null) 'ts': ts,
+      if (lat != null) 'lat': lat,
+      if (lon != null) 'lon': lon,
+      if (accuracyM != null) 'accuracy_m': accuracyM,
+      if (speedMps != null) 'speed_mps': speedMps,
+    });
+  }
+
+  LocalTrackPointsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? sessionId,
+    Value<DateTime>? ts,
+    Value<double>? lat,
+    Value<double>? lon,
+    Value<double>? accuracyM,
+    Value<double?>? speedMps,
+  }) {
+    return LocalTrackPointsCompanion(
+      id: id ?? this.id,
+      sessionId: sessionId ?? this.sessionId,
+      ts: ts ?? this.ts,
+      lat: lat ?? this.lat,
+      lon: lon ?? this.lon,
+      accuracyM: accuracyM ?? this.accuracyM,
+      speedMps: speedMps ?? this.speedMps,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (sessionId.present) {
+      map['session_id'] = Variable<String>(sessionId.value);
+    }
+    if (ts.present) {
+      map['ts'] = Variable<DateTime>(ts.value);
+    }
+    if (lat.present) {
+      map['lat'] = Variable<double>(lat.value);
+    }
+    if (lon.present) {
+      map['lon'] = Variable<double>(lon.value);
+    }
+    if (accuracyM.present) {
+      map['accuracy_m'] = Variable<double>(accuracyM.value);
+    }
+    if (speedMps.present) {
+      map['speed_mps'] = Variable<double>(speedMps.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalTrackPointsCompanion(')
+          ..write('id: $id, ')
+          ..write('sessionId: $sessionId, ')
+          ..write('ts: $ts, ')
+          ..write('lat: $lat, ')
+          ..write('lon: $lon, ')
+          ..write('accuracyM: $accuracyM, ')
+          ..write('speedMps: $speedMps')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -13278,6 +13768,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalWorkRecordsTable localWorkRecords = $LocalWorkRecordsTable(this);
   late final $LocalTasksTable localTasks = $LocalTasksTable(this);
   late final $LocalTaskEventsTable localTaskEvents = $LocalTaskEventsTable(this);
+  late final $LocalTrackPointsTable localTrackPoints = $LocalTrackPointsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncKeyValuesTable syncKeyValues = $SyncKeyValuesTable(this);
   @override
@@ -13305,6 +13796,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localWorkRecords,
     localTasks,
     localTaskEvents,
+    localTrackPoints,
     outbox,
     syncKeyValues,
   ];
@@ -18062,6 +18554,8 @@ typedef $$LocalWorkRecordsTableCreateCompanionBuilder = LocalWorkRecordsCompanio
   Value<double?> workedAreaM2,
   Value<int?> workedRows,
   Value<double?> workedSharePct,
+  Value<int?> fieldTimeS,
+  Value<int> transitTimeS,
   Value<int> rowid,
 });
 typedef $$LocalWorkRecordsTableUpdateCompanionBuilder = LocalWorkRecordsCompanion Function({
@@ -18074,6 +18568,8 @@ typedef $$LocalWorkRecordsTableUpdateCompanionBuilder = LocalWorkRecordsCompanio
   Value<double?> workedAreaM2,
   Value<int?> workedRows,
   Value<double?> workedSharePct,
+  Value<int?> fieldTimeS,
+  Value<int> transitTimeS,
   Value<int> rowid,
 });
 
@@ -18112,6 +18608,12 @@ class $$LocalWorkRecordsTableFilterComposer
 
   ColumnFilters<double> get workedSharePct =>
       $composableBuilder(column: $table.workedSharePct, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get fieldTimeS =>
+      $composableBuilder(column: $table.fieldTimeS, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get transitTimeS =>
+      $composableBuilder(column: $table.transitTimeS, builder: (column) => ColumnFilters(column));
 }
 
 class $$LocalWorkRecordsTableOrderingComposer
@@ -18151,6 +18653,12 @@ class $$LocalWorkRecordsTableOrderingComposer
     column: $table.workedSharePct,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get fieldTimeS =>
+      $composableBuilder(column: $table.fieldTimeS, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get transitTimeS =>
+      $composableBuilder(column: $table.transitTimeS, builder: (column) => ColumnOrderings(column));
 }
 
 class $$LocalWorkRecordsTableAnnotationComposer
@@ -18188,6 +18696,12 @@ class $$LocalWorkRecordsTableAnnotationComposer
 
   GeneratedColumn<double> get workedSharePct =>
       $composableBuilder(column: $table.workedSharePct, builder: (column) => column);
+
+  GeneratedColumn<int> get fieldTimeS =>
+      $composableBuilder(column: $table.fieldTimeS, builder: (column) => column);
+
+  GeneratedColumn<int> get transitTimeS =>
+      $composableBuilder(column: $table.transitTimeS, builder: (column) => column);
 }
 
 class $$LocalWorkRecordsTableTableManager
@@ -18227,6 +18741,8 @@ class $$LocalWorkRecordsTableTableManager
                 Value<double?> workedAreaM2 = const Value.absent(),
                 Value<int?> workedRows = const Value.absent(),
                 Value<double?> workedSharePct = const Value.absent(),
+                Value<int?> fieldTimeS = const Value.absent(),
+                Value<int> transitTimeS = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalWorkRecordsCompanion(
                 id: id,
@@ -18238,6 +18754,8 @@ class $$LocalWorkRecordsTableTableManager
                 workedAreaM2: workedAreaM2,
                 workedRows: workedRows,
                 workedSharePct: workedSharePct,
+                fieldTimeS: fieldTimeS,
+                transitTimeS: transitTimeS,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -18251,6 +18769,8 @@ class $$LocalWorkRecordsTableTableManager
                 Value<double?> workedAreaM2 = const Value.absent(),
                 Value<int?> workedRows = const Value.absent(),
                 Value<double?> workedSharePct = const Value.absent(),
+                Value<int?> fieldTimeS = const Value.absent(),
+                Value<int> transitTimeS = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalWorkRecordsCompanion.insert(
                 id: id,
@@ -18262,6 +18782,8 @@ class $$LocalWorkRecordsTableTableManager
                 workedAreaM2: workedAreaM2,
                 workedRows: workedRows,
                 workedSharePct: workedSharePct,
+                fieldTimeS: fieldTimeS,
+                transitTimeS: transitTimeS,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -18894,6 +19416,210 @@ typedef $$LocalTaskEventsTableProcessedTableManager =
       LocalTaskEvent,
       PrefetchHooks Function()
     >;
+typedef $$LocalTrackPointsTableCreateCompanionBuilder = LocalTrackPointsCompanion Function({
+  Value<int> id,
+  required String sessionId,
+  required DateTime ts,
+  required double lat,
+  required double lon,
+  required double accuracyM,
+  Value<double?> speedMps,
+});
+typedef $$LocalTrackPointsTableUpdateCompanionBuilder = LocalTrackPointsCompanion Function({
+  Value<int> id,
+  Value<String> sessionId,
+  Value<DateTime> ts,
+  Value<double> lat,
+  Value<double> lon,
+  Value<double> accuracyM,
+  Value<double?> speedMps,
+});
+
+class $$LocalTrackPointsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalTrackPointsTable> {
+  $$LocalTrackPointsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get lon =>
+      $composableBuilder(column: $table.lon, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get accuracyM =>
+      $composableBuilder(column: $table.accuracyM, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get speedMps =>
+      $composableBuilder(column: $table.speedMps, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalTrackPointsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalTrackPointsTable> {
+  $$LocalTrackPointsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get lon =>
+      $composableBuilder(column: $table.lon, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get accuracyM =>
+      $composableBuilder(column: $table.accuracyM, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get speedMps =>
+      $composableBuilder(column: $table.speedMps, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalTrackPointsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalTrackPointsTable> {
+  $$LocalTrackPointsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get sessionId =>
+      $composableBuilder(column: $table.sessionId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get ts =>
+      $composableBuilder(column: $table.ts, builder: (column) => column);
+
+  GeneratedColumn<double> get lat =>
+      $composableBuilder(column: $table.lat, builder: (column) => column);
+
+  GeneratedColumn<double> get lon =>
+      $composableBuilder(column: $table.lon, builder: (column) => column);
+
+  GeneratedColumn<double> get accuracyM =>
+      $composableBuilder(column: $table.accuracyM, builder: (column) => column);
+
+  GeneratedColumn<double> get speedMps =>
+      $composableBuilder(column: $table.speedMps, builder: (column) => column);
+}
+
+class $$LocalTrackPointsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalTrackPointsTable,
+          LocalTrackPoint,
+          $$LocalTrackPointsTableFilterComposer,
+          $$LocalTrackPointsTableOrderingComposer,
+          $$LocalTrackPointsTableAnnotationComposer,
+          $$LocalTrackPointsTableCreateCompanionBuilder,
+          $$LocalTrackPointsTableUpdateCompanionBuilder,
+          (LocalTrackPoint, BaseReferences<_$AppDatabase, $LocalTrackPointsTable, LocalTrackPoint>),
+          LocalTrackPoint,
+          PrefetchHooks Function()
+        > {
+  $$LocalTrackPointsTableTableManager(_$AppDatabase db, $LocalTrackPointsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalTrackPointsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalTrackPointsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalTrackPointsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> sessionId = const Value.absent(),
+                Value<DateTime> ts = const Value.absent(),
+                Value<double> lat = const Value.absent(),
+                Value<double> lon = const Value.absent(),
+                Value<double> accuracyM = const Value.absent(),
+                Value<double?> speedMps = const Value.absent(),
+              }) => LocalTrackPointsCompanion(
+                id: id,
+                sessionId: sessionId,
+                ts: ts,
+                lat: lat,
+                lon: lon,
+                accuracyM: accuracyM,
+                speedMps: speedMps,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String sessionId,
+                required DateTime ts,
+                required double lat,
+                required double lon,
+                required double accuracyM,
+                Value<double?> speedMps = const Value.absent(),
+              }) => LocalTrackPointsCompanion.insert(
+                id: id,
+                sessionId: sessionId,
+                ts: ts,
+                lat: lat,
+                lon: lon,
+                accuracyM: accuracyM,
+                speedMps: speedMps,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalTrackPointsTable, LocalTrackPoint>(table),
+                  BaseReferences<_$AppDatabase, $LocalTrackPointsTable, LocalTrackPoint>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalTrackPointsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalTrackPointsTable,
+      LocalTrackPoint,
+      $$LocalTrackPointsTableFilterComposer,
+      $$LocalTrackPointsTableOrderingComposer,
+      $$LocalTrackPointsTableAnnotationComposer,
+      $$LocalTrackPointsTableCreateCompanionBuilder,
+      $$LocalTrackPointsTableUpdateCompanionBuilder,
+      (LocalTrackPoint, BaseReferences<_$AppDatabase, $LocalTrackPointsTable, LocalTrackPoint>),
+      LocalTrackPoint,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String targetTable,
@@ -19269,6 +19995,8 @@ class $AppDatabaseManager {
       $$LocalTasksTableTableManager(_db, _db.localTasks);
   $$LocalTaskEventsTableTableManager get localTaskEvents =>
       $$LocalTaskEventsTableTableManager(_db, _db.localTaskEvents);
+  $$LocalTrackPointsTableTableManager get localTrackPoints =>
+      $$LocalTrackPointsTableTableManager(_db, _db.localTrackPoints);
   $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncKeyValuesTableTableManager get syncKeyValues =>
       $$SyncKeyValuesTableTableManager(_db, _db.syncKeyValues);

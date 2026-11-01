@@ -129,7 +129,7 @@ class WorkSessionScreen extends ConsumerWidget {
               subtitle: Text(
                 [
                   '${AppTime.formatTime(r.startedAt, locale)}–${AppTime.formatTime(r.endedAt, locale)}',
-                  formatHours(r.duration),
+                  formatHours(r.fieldTime),
                   if (r.workedRows != null) l10n.workRowsCount(r.workedRows!),
                   if (r.workedSharePct != null)
                     '${Units.decimal(r.workedSharePct!, locale, digits: 0)} %',

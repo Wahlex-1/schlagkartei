@@ -328,8 +328,25 @@ class LocalWorkRecords extends Table {
   IntColumn get workedRows => integer().nullable()();
   RealColumn get workedSharePct => real().nullable()();
 
+  /// Null: the whole span; from GPS the share of it (ADR-033).
+  IntColumn get fieldTimeS => integer().nullable()();
+  IntColumn get transitTimeS => integer().withDefault(const Constant(0))();
+
   @override
   Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Raw GPS points of the running live work (ADR-035). Only while a session
+/// runs (rule 6); handed to the outbox in chunks when it is saved, deleted when
+/// it is saved or discarded.
+class LocalTrackPoints extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get sessionId => text()();
+  DateTimeColumn get ts => dateTime()();
+  RealColumn get lat => real()();
+  RealColumn get lon => real()();
+  RealColumn get accuracyM => real()();
+  RealColumn get speedMps => real().nullable()();
 }
 
 /// Task (planning data, read-only on the client, ADR-032). Plot and person ids
@@ -417,6 +434,7 @@ class SyncKeyValues extends Table {
     LocalWorkRecords,
     LocalTasks,
     LocalTaskEvents,
+    LocalTrackPoints,
     Outbox,
     SyncKeyValues,
   ],
@@ -426,7 +444,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -470,6 +488,11 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(localTasks);
         await m.createTable(localTaskEvents);
       }
+      if (from >= 9 && from < 11) {
+        await m.addColumn(localWorkRecords, localWorkRecords.fieldTimeS);
+        await m.addColumn(localWorkRecords, localWorkRecords.transitTimeS);
+      }
+      if (from < 11) await m.createTable(localTrackPoints);
       if (from < 7) {
         await m.createTable(localSprayApplications);
         await m.createTable(localSprayApplicationPlots);
@@ -490,6 +513,9 @@ class AppDatabase extends _$AppDatabase {
 
   /// The running live work of this device (ADR-032), as JSON.
   static const liveWorkKey = 'live_work';
+
+  /// GPS parameters set by `admin` (ADR-035), as JSON; absent means defaults.
+  static const gpsParamsKey = 'gps_params';
 
   Future<String?> keyValue(String key) async =>
       (await (select(syncKeyValues)..where((t) => t.key.equals(key))).getSingleOrNull())?.value;

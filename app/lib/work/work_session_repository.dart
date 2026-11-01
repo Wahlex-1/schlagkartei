@@ -68,6 +68,8 @@ class LocalWorkSessionRepository implements WorkSessionRepository {
               workedAreaM2: r.workedAreaM2,
               workedRows: r.workedRows,
               workedSharePct: r.workedSharePct,
+              fieldTimeS: r.fieldTimeS,
+              transitTimeS: r.transitTimeS,
             ),
           );
     }
@@ -154,6 +156,8 @@ class LocalWorkSessionRepository implements WorkSessionRepository {
                 workedAreaM2: Value(r.workedAreaM2),
                 workedRows: Value(r.workedRows),
                 workedSharePct: Value(r.workedSharePct),
+                fieldTimeS: Value(r.fieldTimeS),
+                transitTimeS: Value(r.transitTimeS),
               ),
             );
       }

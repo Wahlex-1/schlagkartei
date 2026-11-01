@@ -17,6 +17,8 @@ class WorkRecordInfo {
     this.workedAreaM2,
     this.workedRows,
     this.workedSharePct,
+    this.fieldTimeS,
+    this.transitTimeS = 0,
   });
 
   factory WorkRecordInfo.fromJson(Map<String, dynamic> j) => WorkRecordInfo(
@@ -28,6 +30,8 @@ class WorkRecordInfo {
     workedAreaM2: _num(j['worked_area_m2']),
     workedRows: j['worked_rows'] as int?,
     workedSharePct: _num(j['worked_share_pct']),
+    fieldTimeS: j['field_time_s'] as int?,
+    transitTimeS: j['transit_time_s'] as int? ?? 0,
   );
 
   final String id;
@@ -41,7 +45,14 @@ class WorkRecordInfo {
   final int? workedRows;
   final double? workedSharePct;
 
+  /// From GPS a share of the span when plots are worked at once (ADR-033);
+  /// null means the whole span.
+  final int? fieldTimeS;
+  final int transitTimeS;
+
   Duration get duration => endedAt.difference(startedAt);
+
+  Duration get fieldTime => fieldTimeS == null ? duration : Duration(seconds: fieldTimeS!);
 
   AreaMode get areaMode => workedRows != null
       ? AreaMode.rows
@@ -58,6 +69,8 @@ class WorkRecordInfo {
     'worked_area_m2': workedAreaM2,
     'worked_rows': workedRows,
     'worked_share_pct': workedSharePct,
+    'field_time_s': ?fieldTimeS,
+    if (transitTimeS != 0) 'transit_time_s': transitTimeS,
   };
 }
 
@@ -134,7 +147,10 @@ class WorkSessionInfo {
   }
 
   /// Field time of one person.
-  Duration get fieldTime => segments.fold(Duration.zero, (s, r) => s + r.duration);
+  Duration get fieldTime => segments.fold(Duration.zero, (s, r) => s + r.fieldTime);
+
+  Duration get transitTime =>
+      segments.fold(Duration.zero, (s, r) => s + Duration(seconds: r.transitTimeS));
 
   /// Working hours of the whole crew (AKh).
   Duration get crewTime => fieldTime * crewUserIds.length;
@@ -169,6 +185,8 @@ class WorkSegment {
     this.areaMode = AreaMode.full,
     this.rows,
     this.sharePct,
+    this.fieldTime,
+    this.transitTime = Duration.zero,
   });
 
   final String? plotId;
@@ -181,6 +199,10 @@ class WorkSegment {
   final AreaMode areaMode;
   final int? rows;
   final double? sharePct;
+
+  /// Set from GPS (ADR-033); null is the whole span.
+  final Duration? fieldTime;
+  final Duration transitTime;
 
   /// Worked area in m² to 0.1, as on the server; null without plot.
   double? get workedAreaM2 {
@@ -224,7 +246,11 @@ class ShareInvalid extends SegmentProblem {
 }
 
 /// What blocks saving; the server checks the same (ADR-031).
-List<SegmentProblem> checkSegments(List<WorkSegment> segments, {required bool countsArea}) {
+List<SegmentProblem> checkSegments(
+  List<WorkSegment> segments, {
+  required bool countsArea,
+  bool mayOverlap = false,
+}) {
   final problems = <SegmentProblem>[];
   for (final (i, s) in segments.indexed) {
     if (!s.endedAt.isAfter(s.startedAt)) problems.add(EndNotAfterStart(i));
@@ -241,7 +267,7 @@ List<SegmentProblem> checkSegments(List<WorkSegment> segments, {required bool co
   }
   final order = [for (var i = 0; i < segments.length; i++) i]
     ..sort((a, b) => segments[a].startedAt.compareTo(segments[b].startedAt));
-  for (var k = 1; k < order.length; k++) {
+  for (var k = 1; k < order.length && !mayOverlap; k++) {
     if (segments[order[k]].startedAt.isBefore(segments[order[k - 1]].endedAt)) {
       problems.add(SegmentOverlap(order[k]));
     }
@@ -283,19 +309,23 @@ class WorkBookings {
     String? taskId,
     String source = 'manual',
     String? note,
+    String? id,
+    DateTime? startedAt,
+    DateTime? endedAt,
   }) {
     final crew = {...crewUserIds}.toList();
     final ordered = [...segments]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
     return WorkSessionInfo(
-      id: newId(),
+      id: id ?? newId(),
       crewUserIds: crew,
       workTypeId: workTypeId,
       machineId: machineId,
       implementId: implementId,
       taskId: taskId,
       source: source,
-      startedAt: ordered.first.startedAt,
-      endedAt: ordered.map((s) => s.endedAt).reduce((a, b) => a.isAfter(b) ? a : b),
+      // From GPS the entry runs from start to stop, around its plots.
+      startedAt: startedAt ?? ordered.first.startedAt,
+      endedAt: endedAt ?? ordered.map((s) => s.endedAt).reduce((a, b) => a.isAfter(b) ? a : b),
       note: note,
       createdBy: userId,
       syncState: RowSyncState.pending,
@@ -313,6 +343,8 @@ class WorkBookings {
               workedSharePct: s.plotId != null && s.areaMode == AreaMode.share
                   ? (s.sharePct! * 100).round() / 100
                   : null,
+              fieldTimeS: s.fieldTime?.inSeconds,
+              transitTimeS: s.transitTime.inSeconds,
             ),
       ],
     );
@@ -346,6 +378,8 @@ class WorkBookings {
           workedAreaM2: r.workedAreaM2,
           workedRows: r.workedRows,
           workedSharePct: r.workedSharePct,
+          fieldTimeS: r.fieldTimeS,
+          transitTimeS: r.transitTimeS,
         ),
     ],
   );

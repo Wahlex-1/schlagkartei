@@ -35,6 +35,7 @@ import 'ui/spray/spray_plans_screen.dart';
 import 'ui/tasks/task_edit_screen.dart';
 import 'ui/tasks/task_screen.dart';
 import 'ui/tasks/tasks_screen.dart';
+import 'ui/work/gps_settings_screen.dart';
 import 'ui/work/live_work_screen.dart';
 import 'ui/work/machines_screen.dart';
 import 'ui/work/work_session_edit_screen.dart';
@@ -201,6 +202,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'work-types', builder: (_, _) => const WorkTypesScreen()),
           GoRoute(path: 'machines', builder: (_, _) => const MachinesScreen()),
           GoRoute(path: 'cost-rates', builder: (_, _) => const CostRatesScreen()),
+          GoRoute(path: 'gps', builder: (_, _) => const GpsSettingsScreen()),
           GoRoute(
             path: 'users/:id',
             builder: (_, state) => UserDetailScreen(userId: state.pathParameters['id']!),

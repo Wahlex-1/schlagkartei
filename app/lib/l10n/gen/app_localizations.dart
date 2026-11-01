@@ -3338,6 +3338,144 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'AKh/ha je bearbeitetem Hektar, also je Durchgang.'**
   String get reportPerPassHint;
+
+  /// No description provided for @gpsNotificationTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlagkartei: Arbeit läuft'**
+  String get gpsNotificationTitle;
+
+  /// No description provided for @gpsNotificationText.
+  ///
+  /// In de, this message translates to:
+  /// **'Standort wird für diese Arbeit erfasst.'**
+  String get gpsNotificationText;
+
+  /// No description provided for @gpsServiceOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Standort ist auf dem Gerät ausgeschaltet. Bitte einschalten.'**
+  String get gpsServiceOff;
+
+  /// No description provided for @gpsDenied.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Standortfreigabe geht es nur ohne GPS. Freigabe in den Geräte-Einstellungen erteilen oder GPS ausschalten.'**
+  String get gpsDenied;
+
+  /// No description provided for @gpsUse.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit GPS erfassen'**
+  String get gpsUse;
+
+  /// No description provided for @gpsUseHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die App erkennt die Schläge selbst.'**
+  String get gpsUseHint;
+
+  /// No description provided for @gpsLiveHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Standort wird nur erfasst, solange diese Arbeit läuft, nicht in Pausen und nicht danach. Ein Schlag zählt ab einer kurzen Zeit darin; die Zeit an mehreren Schlägen zugleich wird geteilt.'**
+  String get gpsLiveHint;
+
+  /// No description provided for @gpsNoPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'GPS hat keinen Schlag erkannt.'**
+  String get gpsNoPlots;
+
+  /// No description provided for @gpsVisitTimes.
+  ///
+  /// In de, this message translates to:
+  /// **'Feldzeit {field}, Weg {transit}'**
+  String gpsVisitTimes(String field, String transit);
+
+  /// No description provided for @gpsNoPlotNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Schlag'**
+  String get gpsNoPlotNow;
+
+  /// No description provided for @gpsWaiting.
+  ///
+  /// In de, this message translates to:
+  /// **'Warte auf GPS …'**
+  String get gpsWaiting;
+
+  /// No description provided for @gpsStatus.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Punkte · ± {accuracy} m · {time}'**
+  String gpsStatus(int count, int accuracy, String time);
+
+  /// No description provided for @gpsPrivacyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Standort nur während dieser Arbeit. Rohpunkte werden nach 90 Tagen gelöscht.'**
+  String get gpsPrivacyHint;
+
+  /// No description provided for @gpsSettingsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'GPS-Einstellungen'**
+  String get gpsSettingsTitle;
+
+  /// No description provided for @gpsSettingsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelten für alle Geräte nach dem nächsten Abgleich. Zum Kalibrieren gegen Stoppuhr-Messungen anpassen.'**
+  String get gpsSettingsHint;
+
+  /// No description provided for @gpsMaxAccuracy.
+  ///
+  /// In de, this message translates to:
+  /// **'Punkte verwerfen ab Ungenauigkeit (m)'**
+  String get gpsMaxAccuracy;
+
+  /// No description provided for @gpsBuffer.
+  ///
+  /// In de, this message translates to:
+  /// **'Puffer um den Schlag (m)'**
+  String get gpsBuffer;
+
+  /// No description provided for @gpsEnterPoints.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinein: Punkte am Stück'**
+  String get gpsEnterPoints;
+
+  /// No description provided for @gpsEnterDwell.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinein: mindestens Sekunden'**
+  String get gpsEnterDwell;
+
+  /// No description provided for @gpsExitAfter.
+  ///
+  /// In de, this message translates to:
+  /// **'Heraus: Sekunden ohne Punkt'**
+  String get gpsExitAfter;
+
+  /// No description provided for @gpsInterval.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufnahme: alle Sekunden'**
+  String get gpsInterval;
+
+  /// No description provided for @gpsDistance.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufnahme: alle Meter'**
+  String get gpsDistance;
+
+  /// No description provided for @gpsRange.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischen {min} und {max}'**
+  String gpsRange(String min, String max);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

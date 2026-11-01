@@ -96,7 +96,11 @@ WorkSegment workSegment(
   AreaInput area, {
   required DateTime startedAt,
   required DateTime endedAt,
+  Duration? fieldTime,
+  Duration transitTime = Duration.zero,
 }) => WorkSegment(
+  fieldTime: fieldTime,
+  transitTime: transitTime,
   plotId: plot?.id,
   plotAreaM2: plot == null ? null : plotAreaM2(plot),
   plotRowCount: plot?.rowCount,

@@ -512,8 +512,18 @@ class SyncService {
                 workedAreaM2: Value(_double(d['worked_area_m2'])),
                 workedRows: Value(d['worked_rows'] as int?),
                 workedSharePct: Value(_double(d['worked_share_pct'])),
+                fieldTimeS: Value(d['field_time_s'] as int?),
+                transitTimeS: Value(d['transit_time_s'] as int? ?? 0),
               ),
             );
+      case 'farm_settings':
+        // Only the GPS parameters so far (ADR-035); defaults apply without them.
+        if (d['key'] == 'gps') {
+          await db.setKeyValue(
+            AppDatabase.gpsParamsKey,
+            (d['active'] as bool? ?? true) ? jsonEncode(d['value']) : null,
+          );
+        }
       default:
         // Table from a newer server. The cursor still advances, so an app update
         // that adds a table must reset the cursor in its Drift migration.

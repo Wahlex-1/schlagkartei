@@ -12,6 +12,8 @@ class GpsParams {
     this.enterPoints = 3,
     this.enterDwell = const Duration(seconds: 15),
     this.exitAfter = const Duration(seconds: 30),
+    this.interval = const Duration(seconds: 5),
+    this.distanceM = 3,
   });
 
   factory GpsParams.fromJson(Map<String, dynamic> j) => GpsParams(
@@ -20,6 +22,8 @@ class GpsParams {
     enterPoints: j['enter_points'] as int? ?? 3,
     enterDwell: Duration(seconds: j['enter_dwell_s'] as int? ?? 15),
     exitAfter: Duration(seconds: j['exit_after_s'] as int? ?? 30),
+    interval: Duration(seconds: j['interval_s'] as int? ?? 5),
+    distanceM: j['distance_m'] as int? ?? 3,
   );
 
   /// Points less accurate than this are dropped.
@@ -37,12 +41,18 @@ class GpsParams {
   /// last point in it.
   final Duration exitAfter;
 
+  /// Recording: a point every [interval] or [distanceM] metres of movement.
+  final Duration interval;
+  final int distanceM;
+
   Map<String, Object> toJson() => {
     'max_accuracy_m': maxAccuracyM,
     'buffer_m': bufferM,
     'enter_points': enterPoints,
     'enter_dwell_s': enterDwell.inSeconds,
     'exit_after_s': exitAfter.inSeconds,
+    'interval_s': interval.inSeconds,
+    'distance_m': distanceM,
   };
 }
 
@@ -212,6 +222,12 @@ class GpsAssigner {
   /// Finished visits so far.
   List<PlotVisit> get visits => List.unmodifiable(_visits);
 
+  /// Plots still being worked, as visits up to their last point.
+  List<PlotVisit> get openVisits => [
+    for (final e in _inside.entries)
+      PlotVisit(plotId: e.key, start: e.value.start, end: e.value.last),
+  ];
+
   void add(TrackPoint point) {
     final ts = point.ts.toUtc();
     final previous = _lastTs;
@@ -288,7 +304,12 @@ class AllocatedVisit {
 }
 
 /// Splits the time of [visits]; [sessionStart] adds the way to the first plot.
-List<AllocatedVisit> allocateTime(List<PlotVisit> visits, {DateTime? sessionStart}) {
+/// Time in [paused] intervals is no transit time.
+List<AllocatedVisit> allocateTime(
+  List<PlotVisit> visits, {
+  DateTime? sessionStart,
+  List<(DateTime, DateTime)> paused = const [],
+}) {
   if (visits.isEmpty) return const [];
   final field = List<double>.filled(visits.length, 0);
   final transit = List<double>.filled(visits.length, 0);
@@ -302,7 +323,7 @@ List<AllocatedVisit> allocateTime(List<PlotVisit> visits, {DateTime? sessionStar
       for (final (k, v) in visits.indexed)
         if (v.start.microsecondsSinceEpoch <= from && v.end.microsecondsSinceEpoch >= to) k,
     ];
-    final length = (to - from).toDouble();
+    var length = (to - from).toDouble();
     if (active.isNotEmpty) {
       for (final k in active) {
         field[k] += length / active.length;
@@ -310,6 +331,11 @@ List<AllocatedVisit> allocateTime(List<PlotVisit> visits, {DateTime? sessionStar
       continue;
     }
     // Nobody is in a plot: the way belongs to the plots starting next.
+    for (final (a, b) in paused) {
+      final overlap =
+          math.min(to, b.microsecondsSinceEpoch) - math.max(from, a.microsecondsSinceEpoch);
+      if (overlap > 0) length -= overlap;
+    }
     final next = [
       for (final (k, v) in visits.indexed)
         if (v.start.microsecondsSinceEpoch == to) k,

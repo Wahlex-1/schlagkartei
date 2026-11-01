@@ -240,7 +240,7 @@ TaskProgressInfo taskProgress(
       continue;
     }
     for (final r in s.records) {
-      workTime += r.duration;
+      workTime += r.fieldTime;
     }
     for (final r in s.segments) {
       final id = r.plotId;

@@ -30,7 +30,13 @@ class LiveWorkBanner extends ConsumerWidget {
     return Material(
       color: theme.colorScheme.primaryContainer,
       child: ListTile(
-        leading: Icon(work.running ? Icons.play_circle : Icons.pause_circle),
+        leading: Icon(
+          !work.running
+              ? Icons.pause_circle
+              : work.gps
+              ? Icons.gps_fixed
+              : Icons.play_circle,
+        ),
         title: Text(
           [
             workTypeName(types, work.workTypeId, language, l10n),

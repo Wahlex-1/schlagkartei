@@ -1871,4 +1871,83 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportPerPassHint => 'Labour h/ha per worked hectare, i.e. per pass.';
+
+  @override
+  String get gpsNotificationTitle => 'Schlagkartei: work running';
+
+  @override
+  String get gpsNotificationText => 'Location is recorded for this work.';
+
+  @override
+  String get gpsServiceOff => 'Location is switched off on the device. Please switch it on.';
+
+  @override
+  String get gpsDenied =>
+      'Without location permission only work without GPS is possible. Allow it in the device settings or switch GPS off.';
+
+  @override
+  String get gpsUse => 'Record with GPS';
+
+  @override
+  String get gpsUseHint => 'The app recognises the plots itself.';
+
+  @override
+  String get gpsLiveHint =>
+      'Location is only recorded while this work runs, not during pauses or afterwards. A plot counts after a short time in it; time on several plots at once is shared.';
+
+  @override
+  String get gpsNoPlots => 'GPS did not recognise any plot.';
+
+  @override
+  String gpsVisitTimes(String field, String transit) {
+    return 'Field time $field, transit $transit';
+  }
+
+  @override
+  String get gpsNoPlotNow => 'No plot';
+
+  @override
+  String get gpsWaiting => 'Waiting for GPS …';
+
+  @override
+  String gpsStatus(int count, int accuracy, String time) {
+    return '$count points · ± $accuracy m · $time';
+  }
+
+  @override
+  String get gpsPrivacyHint =>
+      'Location only during this work. Raw points are deleted after 90 days.';
+
+  @override
+  String get gpsSettingsTitle => 'GPS settings';
+
+  @override
+  String get gpsSettingsHint =>
+      'Apply to all devices after the next sync. Adjust when calibrating against stopwatch measurements.';
+
+  @override
+  String get gpsMaxAccuracy => 'Drop points less accurate than (m)';
+
+  @override
+  String get gpsBuffer => 'Buffer around the plot (m)';
+
+  @override
+  String get gpsEnterPoints => 'Enter: consecutive points';
+
+  @override
+  String get gpsEnterDwell => 'Enter: at least seconds';
+
+  @override
+  String get gpsExitAfter => 'Leave: seconds without a point';
+
+  @override
+  String get gpsInterval => 'Recording: every seconds';
+
+  @override
+  String get gpsDistance => 'Recording: every metres';
+
+  @override
+  String gpsRange(String min, String max) {
+    return 'Between $min and $max';
+  }
 }
