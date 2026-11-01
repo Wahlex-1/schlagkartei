@@ -104,10 +104,10 @@ Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (big
 | `varieties` | `name`, `color` |
 | `plot_groups` | `name`, `color` (`#RRGGBB`), `plot_ids` (ein Schlag kann in mehreren Gruppen sein; Nachfolge-Zeiträume werden übernommen, ADR-027) |
 | `work_types` | `key` (optional, fest für vom Code genutzte Arten), `name_l10n` (JSON je Sprache, Deutsch Pflicht), `category` (`manual`/`machine`/`spray`/`harvest`/`other`), `counts_area` (ADR-030) |
-| `machines` | `name`, `kind` (`tractor`/`implement`/`sprayer`/`harvester`/`vehicle`/`other`, leer bis gesetzt), `hour_meter_start`, `purchase_date`, `purchase_price`, `service_life_years` (Kaufdaten nur auf dem Server), `notes` (ADR-030) |
+| `machines` | `name`, `kind` (`tractor`/`implement`/`sprayer`/`harvester`/`vehicle`/`other`, leer bis gesetzt), `hour_meter_start`, `purchase_date`, `purchase_price`, `service_life_years`, `annual_hours` (geschätzte Stunden je Jahr; Kaufdaten nur auf dem Server), `notes` (ADR-030, ADR-034) |
 | `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `package_size` (übliche Gebindegröße in `unit`), `source` (`bvl`/`manual`), `approval_status` (`authorized`/`expired`/`unknown`), `authorized_until`, `use_by` (Aufbrauchfrist), `active_substances` (JSON), `restrictions` (JSON, Auflagen zum Mittel), `uses` (JSON, Anwendungen für die Kulturen des Betriebs mit Aufwand, BBCH, Wartezeit, Auflagen), `bvl_synced_at`, `notes` (ADR-024) |
 | `bvl_products`, `bvl_crops`, `bvl_restrictions` | Zulassungsdaten des BVL, nur auf dem Server (ADR-024) |
-| `cost_rates` | `subject_type` (`role`/`user`/`machine`), `subject_id`, `rate_per_hour`, `valid_from` |
+| `cost_rates` | `subject_type` (`role`/`user`/`machine`), genau eins von `role`/`user_id`/`machine_id`, `rate_per_hour` (€/h), `valid_from`; nur `admin`, nie auf den Geräten (ADR-034) |
 
 Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geänderte Fläche bilden einen neuen Gültigkeitszeitraum (`valid_from`/`valid_to`, Nachfolger über `predecessor_id`), damit alte Arbeitsgänge auswertbar bleiben. Korrekturen des Umrisses oder der Flurstücksliste ändern den laufenden Zeitraum (ADR-021).
 
@@ -243,18 +243,32 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 
 ## 9. Auswertungen und Kosten
 
+Nur `admin`, online (Web und App, Menü „Auswertungen“). Die Zahlen werden bei jedem Aufruf aus den Bewegungsdaten berechnet, nichts davon wird gespeichert. Stornierte Einträge und ihre Stornos fallen weg (ADR-034).
+
+**Zeitraum:** Standard ist die Saison vom 1. November bis 31. Oktober. Sie heißt nach dem Jahrgang: „Saison 2026“ = 1.11.2025–31.10.2026. Zusätzlich ist ein freier Zeitraum von–bis wählbar (Tage in Europe/Berlin). Ein Arbeitsgang zählt zu dem Tag, an dem er beginnt.
+
+**Ansichten** (jeweils Tabelle, Balkendiagramm der größten Werte, CSV-Export mit Semikolon und Dezimalkomma):
+- **Schläge** und **Sorten:** Fläche, Arbeitsstunden, AKh/ha, Arbeits-, Maschinen- und Mittelkosten, Kosten gesamt und je ha. „Je ha“ bezieht sich auf die Schlagfläche (amtlich, sonst gezeichnet), also auf den Hektar im Zeitraum.
+- **Arbeitsarten:** Arbeitsstunden, Wegzeit, Wegzeitanteil, bearbeitete Fläche, AKh/ha je bearbeitetem Hektar (also je Durchgang), Arbeits- und Maschinenkosten. Arbeiten ohne Schlag (z. B. Werkstatt) erscheinen nur hier und bei den Maschinen.
+- **Maschinen:** Maschinenstunden und -kosten je Maschine und Arbeitsart. Schlepper und Anbaugerät zählen jeweils für sich.
+- **Mittel:** Verbrauch und Kosten je Mittel. Je Schlag stecken die Mittelkosten in der Schlag-Ansicht.
+
+Es gibt keine Auswertung je Person (§12).
+
 **Kennzahlen:**
-- Arbeitsintensität in AKh/ha = Feldzeit / bearbeitete Fläche, je Schlag, Sorte, Arbeitsart und Zeitraum.
-- Wegzeitanteil je Arbeitsart.
-- Maschinenstunden je Maschine und Arbeitsart.
-- Mittelverbrauch und Mittelkosten je Schlag und ha.
+- Arbeitsstunden (AKh) = Σ `field_time_s` aller Personen. Bei einer Kolonne zählt jede Person, die bearbeitete Fläche aber nur einmal je Eintrag. Bei GPS-Einträgen, die sich überschneiden, wird die geteilte Feldzeit summiert, nicht Ende − Beginn (ADR-033).
+- Wegzeitanteil = Wegzeit / (Feldzeit + Wegzeit).
+- Maschinenstunden = Feldzeit (und je nach Schalter Wegzeit) eines Eintrags, einmal je Eintrag, nicht je Person.
+- Mittelverbrauch je Schlag = Gesamtmenge der Anwendung, aufgeteilt nach behandelter Fläche.
 
 **Kosten:**
-- Arbeitskosten = Σ Feldzeit (optional inkl. Wegzeit) × Stundensatz (Person vor Rolle, gültig am Datum).
-- Maschinenkosten = Σ Einsatzzeit × Maschinensatz (z. B. aus KTBL-Daten).
-- Materialkosten = Σ Verbrauch × gleitender Durchschnittspreis zum Verbrauchszeitpunkt.
+- Arbeitskosten = Σ Zeit × Stundensatz. Der Satz der Person geht dem Satz ihrer Rolle vor; es gilt der Satz, der am Tag der Arbeit gültig ist. Die Rolle ist die heutige Rolle der Person.
+- Maschinenkosten = Σ Einsatzzeit × Maschinensatz. Gilt ein eingetragener Satz (z. B. aus KTBL), wird er verwendet, sonst Kaufpreis ÷ Nutzungsdauer ÷ Stunden pro Jahr (nur Abschreibung).
+- Ein Schalter „Wegzeit in Kosten“ (Standard: an) gilt für Arbeits- und Maschinenkosten.
+- Materialkosten = Σ Verbrauch × gleitender Durchschnittspreis der Einkäufe zum Zeitpunkt der Anwendung. Gibt es vorher keinen Einkauf mit Preis, gilt der erste spätere Preis.
+- Stunden ohne Satz und Mittel ohne Preis werden als Hinweis angezeigt, damit unvollständige Kosten auffallen.
 
-**Filter:** Zeitraum, Schlag, Sorte, Person, Maschine, Arbeitsart, Aufgabe. Export als CSV.
+**Offen:** Arbeitszeit und Maschine einer PSM-Anwendung fließen nur ein, wenn dafür auch ein Arbeitseintrag erfasst ist.
 
 ## 10. Karten und Stammdatenquellen
 

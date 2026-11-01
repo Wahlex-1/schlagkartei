@@ -268,6 +268,22 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 
 ---
 
+## ADR-034 · Auswertungen und Kostenrechnung (01.11.2026)
+
+**Kontext:** SPEC §9 verlangt Kennzahlen und Kosten. Entscheidungen der Betriebsleitung: Maschinensatz von Hand oder aus dem Kaufpreis berechnet; Wegzeit in den Kosten umschaltbar; Zeitraum ist die Saison November bis Oktober; Tabellen, CSV und Diagramme.
+**Entscheidung:**
+- `cost_rates` als Stammdaten nur für `admin`, nie per Sync auf die Geräte. Ein Satz gilt ab `valid_from`; ein neuer Satz ist eine neue Zeile. Je Gegenstand und Tag gibt es nur einen aktiven Satz. Die Person geht der Rolle vor.
+- Maschinensatz: eingetragener Satz, sonst `purchase_price / service_life_years / annual_hours` (neues Feld `machines.annual_hours`). Das ist nur die Abschreibung; wer Diesel und Reparatur mitrechnen will, trägt einen Satz ein (z. B. KTBL).
+- Die Saison heißt nach dem Jahrgang (Annahme, der Betriebsleitung so mitgeteilt).
+- `GET /admin/reports` rechnet bei jedem Aufruf aus den Bewegungsdaten Zeilen je Schlag und Arbeitsart (Arbeit), je Maschine, Schlag und Arbeitsart (Maschinen) sowie je Schlag und Mittel (Material). Die App fasst sie zu den Ansichten zusammen und erzeugt die CSV. So bleibt der Server einfach, und jede Ansicht hat dieselbe Grundlage.
+- Keine Werte je Person, nur Summen (Zweckbindung, SPEC §12).
+- Materialpreis: gleitender Durchschnitt über die Lagerbuchungen. Einkäufe mit Preis ändern ihn, alle anderen Buchungen nur den Bestand.
+- Diagramme als einfache Balken mit Flutter-Bordmitteln, ohne neues Paket.
+**Folgen:** Bei großen Datenmengen wird die Berechnung langsamer; für einen Betrieb dieser Größe reicht das. Die Rolle einer Person hat keine Historie. Ändert sich die Rolle, gilt rückwirkend der Satz der neuen Rolle, außer die Person hat einen eigenen Satz.
+
+
+---
+
 ## Offen
 
 ### ADR-0xx · Hintergrund-Standortpaket für Flutter
