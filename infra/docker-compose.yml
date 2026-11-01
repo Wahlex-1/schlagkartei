@@ -35,6 +35,7 @@ services:
       LOG_LEVEL: ${LOG_LEVEL:-info}
       REFRESH_COOKIE_SECURE: ${REFRESH_COOKIE_SECURE:-true}
       FARM_NAME: ${FARM_NAME:-}
+      TRACK_RETENTION_DAYS: ${TRACK_RETENTION_DAYS:-90}
       WEB_DIR: /srv/web
     volumes:
       # Flutter web build (cd app && flutter build web); Phase 0, later baked into the image

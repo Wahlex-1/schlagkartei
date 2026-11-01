@@ -295,8 +295,9 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - GPS-Parameter in `farm_settings` (Schlüssel `gps`, JSON). `admin` ändert sie online in „GPS-Einstellungen“, die Geräte bekommen sie per Sync; ohne Eintrag gelten die Standardwerte. Dazu gehören auch die Aufnahmeintervalle (5 s / 3 m).
 **Folgen:** Manche Android-Hersteller beenden Apps trotz Foreground Service im Energiesparmodus. Das zeigt erst der Gerätetest (Tablet P25L, iPhone); falls nötig, wird das kommerzielle Paket neu bewertet. Die Spur auf der Karte anzeigen ist noch offen.
 
-
 ---
 
 ## Offen
+
+Derzeit keine offenen Architekturentscheidungen.
 
