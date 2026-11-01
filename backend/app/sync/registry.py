@@ -313,8 +313,9 @@ class WorkSessionPayload(MovementPayload):
         if self.source != WorkSource.gps and any(a[1] > b[0] for a, b in pairwise(first)):
             raise ValueError("times overlap")
         first_start, last_end = first[0][0], max(x[1] for x in first)
-        if self.source == WorkSource.gps:
-            # Started in the yard, stopped after the last plot: records lie within.
+        if self.source in (WorkSource.gps, WorkSource.live):
+            # Started in the yard, stopped after the last plot: records lie within;
+            # the way to a plot is its transit time (ADR-033, ADR-036).
             if first_start < self.started_at or last_end > self.ended_at:
                 raise ValueError("records must lie within the session")
         elif first_start != self.started_at or last_end != self.ended_at:

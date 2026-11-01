@@ -301,3 +301,26 @@ async def test_gps_entries_may_overlap_and_bring_their_split_times(
     wrong = entry(pruning, me, [(plots[0], NOON)])
     wrong["records"][0]["field_time_s"] = 60
     assert (await record(client, token, wrong))[1] == "rejected"
+
+
+async def test_live_entries_start_before_the_first_plot_with_the_way_as_transit(
+    client: AsyncClient,
+    refs: dict[str, Any],
+    work_types: dict[str, str],
+    staff: dict[str, Any],
+) -> None:
+    """Tapped on the map: the time until the first plot is the way to it (ADR-036)."""
+    plot = refs["plots"][0]["id"]
+    me = [staff["user"]["id"]]
+    token = staff["access_token"]
+    live = entry(work_types["pruning"], me, [(plot, MORNING)], source="live")
+    live["started_at"] = "2026-05-04T06:50:00+02:00"
+    live["records"][0]["transit_time_s"] = 600
+    assert (await record(client, token, live))[1] == "accepted"
+
+    manual = entry(work_types["pruning"], me, [(plot, NOON)])
+    manual["started_at"] = "2026-05-04T09:40:00+02:00"
+    assert (await record(client, token, manual))[1] == "rejected"
+    too_much = entry(work_types["pruning"], me, [(plot, NOON)], source="live")
+    too_much["records"][0]["transit_time_s"] = 600
+    assert (await record(client, token, too_much))[1] == "rejected"
