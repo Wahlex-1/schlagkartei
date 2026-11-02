@@ -14,7 +14,7 @@ Ausführliche Anforderungen: `docs/SPEC.md`. Architekturentscheidungen: `docs/DE
 
 ## Aktuelle Phase
 
-**Phase 2 – Arbeitsmodus, Aufgaben, Auswertungen** (Phase 0 abgenommen am 29.10.2026, Protokoll: `docs/ACCEPTANCE-PHASE0.md`; Phase 1 umgesetzt am 31.10.2026, Abnahme steht noch aus: `docs/ACCEPTANCE-PHASE1.md`).
+**Phase 3 – Meldungen, Maschinen, Sprachen** (Phase 0 abgenommen am 29.10.2026, Protokoll: `docs/ACCEPTANCE-PHASE0.md`; Phase 1 umgesetzt am 31.10.2026, Abnahme steht noch aus: `docs/ACCEPTANCE-PHASE1.md`; Phase 2 umgesetzt, GPS-Gerätetest steht noch aus).
 Diese Zeile beim Phasenwechsel aktualisieren. Phasenplan und Abnahmekriterien: `docs/SPEC.md` §3.
 
 ## Stack

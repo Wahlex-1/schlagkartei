@@ -355,6 +355,26 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 
 ---
 
+## ADR-040 · UI-Sprachen Polnisch und Rumänisch, Sprache selbst umstellbar (02.11.2026)
+
+**Kontext:** ADR-009 hat weitere Sprachen auf Phase 3 verschoben; SPEC §13 hatte die Auswahl offen. Die Betriebsleitung hat entschieden:
+- Zusätzlich zu Deutsch und Englisch gibt es Polnisch und Rumänisch.
+- Die Betriebsleitung legt die Sprache beim Anlegen einer Person fest; die Person kann sie danach im Menü selbst ändern.
+
+**Entscheidung:**
+- Die Sprachliste ist fest: `de`, `en`, `pl`, `ro` (Server: `Language`, App: `uiLanguages`). Andere Werte lehnt die API ab. Sprachnamen stehen in ihrer eigenen Sprache („Polski“, „Română“).
+- `PUT /api/v1/auth/me/language` ändert die eigene Sprache, für jede Rolle. Das ist eine Ausnahme von Regel 4 (Personen sind Stammdaten), weil es nur die eigene Anzeige betrifft. Der Aufruf braucht Netz; ohne Netz sagt die App das und lässt alles, wie es ist.
+- Die App speichert die neue Sprache in der Sitzung auf dem Gerät, ohne den Refresh-Token anzufassen (er kann inzwischen rotiert sein). Beim Start fragt sie im Hintergrund `/auth/me` ab und übernimmt eine von der Betriebsleitung geänderte Sprache.
+- Die Übersetzungen sind vollständig (Prüfung per Test); Deutsch bleibt Referenz und Fallback. Polnisch nutzt die in Apps übliche direkte Anrede, Rumänisch die höfliche Form („dumneavoastră“).
+- Die Startlisten der Arbeitsarten und der Hinweis-Auswahl bekommen per Migration `0017` polnische und rumänische Namen, nur bei Einträgen, die noch so heißen wie in der Startliste und keine eigenen Namen in diesen Sprachen haben. Die Pflegedialoge haben je Sprache ein Namensfeld.
+
+**Folgen:**
+- Die Übersetzungen hat Claude erstellt. Fachbegriffe (Schaderreger, Arbeitsarten) sollte eine Person mit der Muttersprache gegenlesen.
+- Die iOS-Berechtigungstexte (Standort, Kamera, Fotos) bleiben deutsch; Android zeigt seine Systemdialoge ohnehin in der Gerätesprache.
+- Neue Texte brauchen ab jetzt Einträge in allen vier ARB-Dateien, sonst schlägt der Test fehl.
+
+---
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.

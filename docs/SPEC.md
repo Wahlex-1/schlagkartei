@@ -78,7 +78,7 @@ Abnahme:
 Umfang:
 - Alerts mit Foto, Position, Kategorie und Befallsstärke; Kartenansicht; Status (offen, gesehen, erledigt).
 - Maschinen: Betriebsstunden aus Arbeitsgängen, Wartungsintervalle, Defektmeldungen.
-- Weitere UI-Sprachen für Saisonkräfte.
+- Weitere UI-Sprachen für Saisonkräfte: Polnisch und Rumänisch (ADR-040).
 
 ## 4. Datenmodell
 
@@ -306,5 +306,4 @@ Hinweis: Dies ist ein technisches Konzept und keine Rechtsberatung. Vor dem Echt
 
 - Hintergrund-Standortpaket für Flutter festlegen (vor Phase 2).
 - Pflichtfeldliste gegen den Verordnungstext abgleichen; Kompatibilität mit PSM-DOK prüfen.
-- Sprachen für Saisonkräfte festlegen.
 - Ablauf für die nicht gelistete Verteilung im App Store prüfen und beantragen.
