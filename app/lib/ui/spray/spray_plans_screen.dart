@@ -10,13 +10,12 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/spray_plan.dart';
-import '../app_menu.dart';
 import '../home_screen.dart';
-import '../main_navigation.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
+import 'spray_area_switcher.dart';
 import 'spray_texts.dart';
 
 /// Spray plans, newest first (docs/SPEC.md §3 Phase 1, ADR-026).
@@ -44,7 +43,8 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.sprayPlansTitle),
+        title: Text(l10n.sprayAreaTitle),
+        bottom: const SprayAreaSwitcher(current: SprayPart.plans),
         actions: [
           if (services?.scheduler != null)
             IconButton(
@@ -52,7 +52,6 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
               icon: const Icon(Icons.sync),
               onPressed: () => unawaited(services!.scheduler!.runNow()),
             ),
-          const AppMenu(),
         ],
       ),
       body: Column(
@@ -87,7 +86,7 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
                 ];
                 if (shown.isEmpty) return Center(child: Text(l10n.sprayPlansEmpty));
                 return ListView.separated(
-                  padding: const EdgeInsets.only(bottom: 88),
+                  padding: EdgeInsets.only(bottom: 88 + MediaQuery.paddingOf(context).bottom),
                   itemCount: shown.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) {
@@ -129,7 +128,6 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
               label: Text(l10n.sprayPlanAdd),
             )
           : null,
-      bottomNavigationBar: const MainNavigation(current: MainTab.sprayPlans),
     );
   }
 }

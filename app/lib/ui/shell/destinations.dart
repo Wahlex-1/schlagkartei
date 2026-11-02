@@ -1,0 +1,163 @@
+import 'package:flutter/material.dart';
+
+import '../../auth/session.dart';
+import '../../l10n/gen/app_localizations.dart';
+
+/// The areas of the app, from which tab bar, sidebar and "More" are built
+/// (ADR-042). Admin-only areas match the router's guard in app.dart.
+enum Area {
+  plots,
+  work,
+  spray,
+  alerts,
+  machines,
+  reports,
+  costRates,
+  users,
+  farm,
+  gps,
+  workTypes,
+  alertSubtypes,
+  probes,
+  more;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    plots => l10n.navPlots,
+    work => l10n.navWork,
+    spray => l10n.navSpray,
+    alerts => l10n.navAlerts,
+    machines => l10n.machinesTitle,
+    reports => l10n.reportsTitle,
+    costRates => l10n.costRatesTitle,
+    users => l10n.adminUsersTitle,
+    farm => l10n.farmTitle,
+    gps => l10n.gpsSettingsTitle,
+    workTypes => l10n.workTypesTitle,
+    alertSubtypes => l10n.alertSubtypesTitle,
+    probes => l10n.menuProbes,
+    more => l10n.navMore,
+  };
+
+  /// The longer name where there is room, e.g. in the sidebar.
+  String title(AppLocalizations l10n) => this == spray ? l10n.sprayAreaTitle : label(l10n);
+
+  IconData get icon => switch (this) {
+    plots => Icons.map_outlined,
+    work => Icons.schedule_outlined,
+    spray => Icons.water_drop_outlined,
+    alerts => Icons.report_outlined,
+    machines => Icons.agriculture_outlined,
+    reports => Icons.bar_chart_outlined,
+    costRates => Icons.euro_outlined,
+    users => Icons.people_outline,
+    farm => Icons.storefront_outlined,
+    gps => Icons.satellite_alt_outlined,
+    workTypes => Icons.category_outlined,
+    alertSubtypes => Icons.checklist_outlined,
+    probes => Icons.science_outlined,
+    more => Icons.more_horiz,
+  };
+
+  IconData get selectedIcon => switch (this) {
+    plots => Icons.map,
+    work => Icons.schedule,
+    spray => Icons.water_drop,
+    alerts => Icons.report,
+    machines => Icons.agriculture,
+    reports => Icons.bar_chart,
+    costRates => Icons.euro,
+    users => Icons.people,
+    farm => Icons.storefront,
+    gps => Icons.satellite_alt,
+    workTypes => Icons.category,
+    alertSubtypes => Icons.checklist,
+    probes => Icons.science,
+    more => Icons.more_horiz,
+  };
+
+  String get path => switch (this) {
+    plots => '/',
+    work => '/tasks',
+    spray => '/spray-plans',
+    alerts => '/alerts',
+    machines => '/machines',
+    reports => '/reports',
+    costRates => '/admin/cost-rates',
+    users => '/admin',
+    farm => '/admin/farm',
+    gps => '/admin/gps',
+    workTypes => '/admin/work-types',
+    alertSubtypes => '/admin/alert-subtypes',
+    probes => '/probes',
+    more => '/more',
+  };
+
+  bool visibleTo(Role role) => switch (this) {
+    spray => role != Role.seasonal,
+    reports ||
+    costRates ||
+    users ||
+    farm ||
+    gps ||
+    workTypes ||
+    alertSubtypes => role == Role.admin,
+    _ => true,
+  };
+
+  /// The area a location belongs to, for highlighting it.
+  static Area? of(String location) {
+    bool under(String prefix) => location == prefix || location.startsWith('$prefix/');
+    if (location == '/' || under('/plots')) return plots;
+    if (under('/tasks') || under('/work') || under('/live')) return work;
+    if (under('/spray-plans') || under('/spray-applications') || under('/products')) {
+      return spray;
+    }
+    if (under('/alerts')) return alerts;
+    if (under('/machines') || under('/admin/machines')) return machines;
+    if (under('/reports')) return reports;
+    if (under('/admin/cost-rates')) return costRates;
+    if (under('/admin/farm')) return farm;
+    if (under('/admin/gps')) return gps;
+    if (under('/admin/work-types')) return workTypes;
+    if (under('/admin/alert-subtypes')) return alertSubtypes;
+    if (under('/admin')) return users;
+    if (under('/probes')) return probes;
+    if (under('/more')) return more;
+    return null;
+  }
+}
+
+/// At most five tabs on the phone, as Apple recommends.
+List<Area> tabsFor(Role role) => [
+  Area.plots,
+  Area.work,
+  if (Area.spray.visibleTo(role)) Area.spray,
+  Area.alerts,
+  Area.more,
+];
+
+/// The places where a tab's own list starts; elsewhere the tab bar steps aside.
+const tabRoots = {
+  '/',
+  '/tasks',
+  '/work',
+  '/spray-plans',
+  '/spray-applications',
+  '/products',
+  '/alerts',
+  '/more',
+};
+
+/// Groups of the sidebar and of "More": daily work, reports, administration.
+List<List<Area>> groupsFor(Role role, {required bool withTabs}) => [
+  for (final group in const [
+    [Area.plots, Area.work, Area.spray, Area.alerts, Area.machines],
+    [Area.reports, Area.costRates],
+    [Area.users, Area.farm, Area.gps, Area.workTypes, Area.alertSubtypes],
+    [Area.probes],
+  ])
+    [
+      for (final a in group)
+        if (a.visibleTo(role) && (withTabs || !tabsFor(role).contains(a))) a,
+    ],
+].where((g) => g.isNotEmpty).toList();

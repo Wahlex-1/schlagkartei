@@ -8,7 +8,6 @@ import '../core/time.dart';
 import '../data/database.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../sync/sync_service.dart';
-import 'app_menu.dart';
 import 'messages.dart';
 import 'text_input_dialog.dart';
 
@@ -58,7 +57,6 @@ class HomeScreen extends ConsumerWidget {
               icon: const Icon(Icons.sync),
               onPressed: () => unawaited(services!.scheduler!.runNow()),
             ),
-          const AppMenu(),
         ],
       ),
       body: Column(

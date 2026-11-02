@@ -12,14 +12,13 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/spray_application.dart';
-import '../app_menu.dart';
 import '../home_screen.dart';
-import '../main_navigation.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/products_screen.dart';
 import 'application_texts.dart';
 import 'export_dialog.dart';
+import 'spray_area_switcher.dart';
 
 /// Plant protection applications, newest first (docs/SPEC.md §8, ADR-028).
 class SprayApplicationsScreen extends ConsumerWidget {
@@ -33,7 +32,8 @@ class SprayApplicationsScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.applTitle),
+        title: Text(l10n.sprayAreaTitle),
+        bottom: const SprayAreaSwitcher(current: SprayPart.applications),
         actions: [
           if (services?.session.isAdmin ?? false)
             IconButton(
@@ -47,7 +47,6 @@ class SprayApplicationsScreen extends ConsumerWidget {
               icon: const Icon(Icons.sync),
               onPressed: () => unawaited(services!.scheduler!.runNow()),
             ),
-          const AppMenu(),
         ],
       ),
       body: Column(
@@ -68,7 +67,6 @@ class SprayApplicationsScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(l10n.applAdd),
       ),
-      bottomNavigationBar: const MainNavigation(current: MainTab.sprayApplications),
     );
   }
 }

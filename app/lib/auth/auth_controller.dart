@@ -48,6 +48,12 @@ final servicesProvider = Provider<AppServices?>((ref) {
   return state is SignedIn ? state.services : null;
 });
 
+/// The signed-in person; follows a language switch, which keeps the services.
+final currentUserProvider = Provider<SessionUser?>((ref) {
+  final state = ref.watch(authControllerProvider);
+  return state is SignedIn ? state.session.user : null;
+});
+
 class AuthController extends Notifier<AuthState> {
   bool _wiping = false;
 

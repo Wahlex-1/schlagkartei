@@ -14,8 +14,6 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
-import '../app_menu.dart';
-import '../main_navigation.dart';
 import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
 import 'alert_texts.dart';
@@ -163,7 +161,6 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
                 ];
               },
             ),
-          const AppMenu(),
         ],
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(48),
@@ -188,7 +185,6 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         label: Text(l10n.alertNew),
         onPressed: () => context.push('/alerts/new'),
       ),
-      bottomNavigationBar: const MainNavigation(current: MainTab.alerts),
     );
   }
 }

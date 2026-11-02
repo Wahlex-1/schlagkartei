@@ -7,10 +7,9 @@ import 'package:go_router/go_router.dart';
 import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
-import '../app_menu.dart';
 import '../home_screen.dart';
-import '../main_navigation.dart';
 import '../messages.dart';
+import '../spray/spray_area_switcher.dart';
 import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
 import 'product_dialogs.dart';
@@ -42,7 +41,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.productsTitle),
+        title: Text(l10n.sprayAreaTitle),
+        bottom: const SprayAreaSwitcher(current: SprayPart.products),
         actions: [
           if (services?.scheduler != null)
             IconButton(
@@ -50,7 +50,6 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               icon: const Icon(Icons.sync),
               onPressed: () => unawaited(services!.scheduler!.runNow()),
             ),
-          const AppMenu(),
         ],
       ),
       body: Column(
@@ -97,7 +96,7 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 ];
                 if (shown.isEmpty) return Center(child: Text(l10n.productsEmpty));
                 return ListView.separated(
-                  padding: const EdgeInsets.only(bottom: 88),
+                  padding: EdgeInsets.only(bottom: 88 + MediaQuery.paddingOf(context).bottom),
                   itemCount: shown.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) => _ProductTile(product: shown[i]),
@@ -108,7 +107,6 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
         ],
       ),
       floatingActionButton: isAdmin ? const _AddButton() : null,
-      bottomNavigationBar: const MainNavigation(current: MainTab.products),
     );
   }
 

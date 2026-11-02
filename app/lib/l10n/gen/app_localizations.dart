@@ -4179,6 +4179,42 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Betriebsnummer'**
   String get farmNumber;
+
+  /// No description provided for @navSpray.
+  ///
+  /// In de, this message translates to:
+  /// **'Spritzen'**
+  String get navSpray;
+
+  /// No description provided for @sprayAreaTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenschutz'**
+  String get sprayAreaTitle;
+
+  /// No description provided for @sprayTabPlans.
+  ///
+  /// In de, this message translates to:
+  /// **'Pläne'**
+  String get sprayTabPlans;
+
+  /// No description provided for @navMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr'**
+  String get navMore;
+
+  /// No description provided for @navSectionReports.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswertung'**
+  String get navSectionReports;
+
+  /// No description provided for @navSectionOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiteres'**
+  String get navSectionOther;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

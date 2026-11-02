@@ -11,9 +11,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/plot.dart';
 import '../../plots/plot_group.dart';
-import '../app_menu.dart';
 import '../home_screen.dart';
-import '../main_navigation.dart';
 import '../messages.dart';
 import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
@@ -83,7 +81,6 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
               icon: const Icon(Icons.workspaces_outline),
               onPressed: () => context.push('/plots/groups'),
             ),
-          const AppMenu(),
         ],
       ),
       body: Column(
@@ -138,7 +135,6 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
               label: Text(l10n.plotAdd),
             )
           : null,
-      bottomNavigationBar: const MainNavigation(current: MainTab.plots),
     );
   }
 }

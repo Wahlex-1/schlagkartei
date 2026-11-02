@@ -33,6 +33,8 @@ import 'ui/products/product_detail_screen.dart';
 import 'ui/products/products_screen.dart';
 import 'ui/reports/cost_rates_screen.dart';
 import 'ui/reports/reports_screen.dart';
+import 'ui/shell/app_shell.dart';
+import 'ui/shell/more_screen.dart';
 import 'ui/splash_screen.dart';
 import 'ui/spray/spray_application_edit_screen.dart';
 import 'ui/spray/spray_application_screen.dart';
@@ -43,6 +45,7 @@ import 'ui/spray/spray_plans_screen.dart';
 import 'ui/tasks/task_edit_screen.dart';
 import 'ui/tasks/task_screen.dart';
 import 'ui/tasks/tasks_screen.dart';
+import 'ui/theme.dart';
 import 'ui/work/gps_settings_screen.dart';
 import 'ui/work/live_work_screen.dart';
 import 'ui/work/machines_screen.dart';
@@ -99,153 +102,162 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/enroll', builder: (_, _) => const EnrollScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
-      GoRoute(path: '/', builder: (_, _) => const PlotsScreen()),
-      GoRoute(path: '/probes', builder: (_, _) => const HomeScreen()),
-      GoRoute(path: '/plots/new', builder: (_, _) => const PlotCreateScreen()),
-      GoRoute(path: '/plots/groups', builder: (_, _) => const PlotGroupsScreen()),
-      GoRoute(
-        path: '/plots/:id',
-        builder: (_, state) => PlotDetailScreen(plotId: state.pathParameters['id']!),
+      // Every signed-in page sits in the frame with tab bar or sidebar (ADR-042).
+      ShellRoute(
+        builder: (_, state, child) => AppShell(location: state.uri.path, child: child),
         routes: [
+          GoRoute(path: '/', builder: (_, _) => const PlotsScreen()),
+          GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
+          GoRoute(path: '/probes', builder: (_, _) => const HomeScreen()),
+          GoRoute(path: '/plots/new', builder: (_, _) => const PlotCreateScreen()),
+          GoRoute(path: '/plots/groups', builder: (_, _) => const PlotGroupsScreen()),
           GoRoute(
-            path: 'parcels',
-            builder: (_, state) => PlotParcelsScreen(plotId: state.pathParameters['id']!),
-          ),
-          GoRoute(
-            path: 'outline',
-            builder: (_, state) => OutlineEditorScreen(plotId: state.pathParameters['id']!),
-          ),
-        ],
-      ),
-      GoRoute(
-        path: '/products',
-        builder: (_, _) => const ProductsScreen(),
-        routes: [
-          GoRoute(path: 'bvl', builder: (_, _) => const BvlSearchScreen()),
-          GoRoute(
-            path: ':id',
-            builder: (_, state) => ProductDetailScreen(productId: state.pathParameters['id']!),
-          ),
-        ],
-      ),
-      GoRoute(
-        path: '/spray-plans',
-        builder: (_, _) => const SprayPlansScreen(),
-        routes: [
-          GoRoute(path: 'new', builder: (_, _) => const SprayPlanEditScreen()),
-          GoRoute(
-            path: ':id',
-            builder: (_, state) => SprayPlanScreen(planId: state.pathParameters['id']!),
+            path: '/plots/:id',
+            builder: (_, state) => PlotDetailScreen(plotId: state.pathParameters['id']!),
             routes: [
               GoRoute(
-                path: 'edit',
-                builder: (_, state) => SprayPlanEditScreen(planId: state.pathParameters['id']),
+                path: 'parcels',
+                builder: (_, state) => PlotParcelsScreen(plotId: state.pathParameters['id']!),
+              ),
+              GoRoute(
+                path: 'outline',
+                builder: (_, state) => OutlineEditorScreen(plotId: state.pathParameters['id']!),
               ),
             ],
           ),
-        ],
-      ),
-      GoRoute(
-        path: '/spray-applications',
-        builder: (_, _) => const SprayApplicationsScreen(),
-        routes: [
           GoRoute(
-            path: 'new',
-            builder: (_, state) =>
-                SprayApplicationEditScreen(planId: state.uri.queryParameters['plan']),
-          ),
-          GoRoute(
-            path: ':id',
-            builder: (_, state) =>
-                SprayApplicationScreen(applicationId: state.pathParameters['id']!),
-          ),
-        ],
-      ),
-      GoRoute(
-        path: '/work',
-        builder: (_, _) => const WorkSessionsScreen(),
-        routes: [
-          GoRoute(
-            path: 'new',
-            builder: (_, state) => WorkSessionEditScreen(taskId: state.uri.queryParameters['task']),
-          ),
-          GoRoute(
-            path: ':id',
-            builder: (_, state) => WorkSessionScreen(sessionId: state.pathParameters['id']!),
-          ),
-        ],
-      ),
-      GoRoute(
-        path: '/tasks',
-        builder: (_, _) => const TasksScreen(),
-        routes: [
-          GoRoute(path: 'new', builder: (_, _) => const TaskEditScreen()),
-          GoRoute(
-            path: ':id',
-            builder: (_, state) => TaskScreen(taskId: state.pathParameters['id']!),
+            path: '/products',
+            builder: (_, _) => const ProductsScreen(),
             routes: [
+              GoRoute(path: 'bvl', builder: (_, _) => const BvlSearchScreen()),
               GoRoute(
-                path: 'edit',
-                builder: (_, state) => TaskEditScreen(taskId: state.pathParameters['id']),
+                path: ':id',
+                builder: (_, state) => ProductDetailScreen(productId: state.pathParameters['id']!),
               ),
             ],
           ),
-        ],
-      ),
-      GoRoute(
-        path: '/live',
-        builder: (_, _) => const LiveWorkScreen(),
-        routes: [
           GoRoute(
-            path: 'start',
-            builder: (_, state) => LiveWorkStartScreen(taskId: state.uri.queryParameters['task']),
-          ),
-        ],
-      ),
-      GoRoute(
-        path: '/alerts',
-        builder: (_, _) => const AlertsScreen(),
-        routes: [
-          GoRoute(
-            path: 'new',
-            builder: (_, state) => AlertEditScreen(plotId: state.uri.queryParameters['plot']),
-          ),
-          GoRoute(
-            path: ':id',
-            builder: (_, state) => AlertScreen(alertId: state.pathParameters['id']!),
-          ),
-        ],
-      ),
-      GoRoute(
-        path: '/machines',
-        builder: (_, _) => const MachineListScreen(),
-        routes: [
-          GoRoute(
-            path: ':id',
-            builder: (_, state) => MachineScreen(machineId: state.pathParameters['id']!),
+            path: '/spray-plans',
+            builder: (_, _) => const SprayPlansScreen(),
             routes: [
+              GoRoute(path: 'new', builder: (_, _) => const SprayPlanEditScreen()),
               GoRoute(
-                path: 'defect',
-                builder: (_, state) => DefectEditScreen(machineId: state.pathParameters['id']!),
+                path: ':id',
+                builder: (_, state) => SprayPlanScreen(planId: state.pathParameters['id']!),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, state) => SprayPlanEditScreen(planId: state.pathParameters['id']),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
-      ),
-      GoRoute(path: '/reports', builder: (_, _) => const ReportsScreen()),
-      GoRoute(
-        path: '/admin',
-        builder: (_, _) => const UsersScreen(),
-        routes: [
-          GoRoute(path: 'work-types', builder: (_, _) => const WorkTypesScreen()),
-          GoRoute(path: 'machines', builder: (_, _) => const MachinesScreen()),
-          GoRoute(path: 'cost-rates', builder: (_, _) => const CostRatesScreen()),
-          GoRoute(path: 'gps', builder: (_, _) => const GpsSettingsScreen()),
-          GoRoute(path: 'farm', builder: (_, _) => const FarmScreen()),
-          GoRoute(path: 'alert-subtypes', builder: (_, _) => const AlertSubtypesScreen()),
           GoRoute(
-            path: 'users/:id',
-            builder: (_, state) => UserDetailScreen(userId: state.pathParameters['id']!),
+            path: '/spray-applications',
+            builder: (_, _) => const SprayApplicationsScreen(),
+            routes: [
+              GoRoute(
+                path: 'new',
+                builder: (_, state) =>
+                    SprayApplicationEditScreen(planId: state.uri.queryParameters['plan']),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (_, state) =>
+                    SprayApplicationScreen(applicationId: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/work',
+            builder: (_, _) => const WorkSessionsScreen(),
+            routes: [
+              GoRoute(
+                path: 'new',
+                builder: (_, state) =>
+                    WorkSessionEditScreen(taskId: state.uri.queryParameters['task']),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => WorkSessionScreen(sessionId: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/tasks',
+            builder: (_, _) => const TasksScreen(),
+            routes: [
+              GoRoute(path: 'new', builder: (_, _) => const TaskEditScreen()),
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => TaskScreen(taskId: state.pathParameters['id']!),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, state) => TaskEditScreen(taskId: state.pathParameters['id']),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/live',
+            builder: (_, _) => const LiveWorkScreen(),
+            routes: [
+              GoRoute(
+                path: 'start',
+                builder: (_, state) =>
+                    LiveWorkStartScreen(taskId: state.uri.queryParameters['task']),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/alerts',
+            builder: (_, _) => const AlertsScreen(),
+            routes: [
+              GoRoute(
+                path: 'new',
+                builder: (_, state) => AlertEditScreen(plotId: state.uri.queryParameters['plot']),
+              ),
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => AlertScreen(alertId: state.pathParameters['id']!),
+              ),
+            ],
+          ),
+          GoRoute(
+            path: '/machines',
+            builder: (_, _) => const MachineListScreen(),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => MachineScreen(machineId: state.pathParameters['id']!),
+                routes: [
+                  GoRoute(
+                    path: 'defect',
+                    builder: (_, state) => DefectEditScreen(machineId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          GoRoute(path: '/reports', builder: (_, _) => const ReportsScreen()),
+          GoRoute(
+            path: '/admin',
+            builder: (_, _) => const UsersScreen(),
+            routes: [
+              GoRoute(path: 'work-types', builder: (_, _) => const WorkTypesScreen()),
+              GoRoute(path: 'machines', builder: (_, _) => const MachinesScreen()),
+              GoRoute(path: 'cost-rates', builder: (_, _) => const CostRatesScreen()),
+              GoRoute(path: 'gps', builder: (_, _) => const GpsSettingsScreen()),
+              GoRoute(path: 'farm', builder: (_, _) => const FarmScreen()),
+              GoRoute(path: 'alert-subtypes', builder: (_, _) => const AlertSubtypesScreen()),
+              GoRoute(
+                path: 'users/:id',
+                builder: (_, state) => UserDetailScreen(userId: state.pathParameters['id']!),
+              ),
+            ],
           ),
         ],
       ),
@@ -290,7 +302,8 @@ class _SchlagkarteiAppState extends ConsumerState<SchlagkarteiApp> {
 
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF5B7F2B), useMaterial3: true),
+      theme: AppTheme.light(),
+      darkTheme: AppTheme.dark(),
       locale: userLocale,
       localizationsDelegates: const [
         AppLocalizations.delegate,

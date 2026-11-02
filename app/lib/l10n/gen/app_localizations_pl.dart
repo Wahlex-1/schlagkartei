@@ -2381,4 +2381,22 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get farmNumber => 'Numer gospodarstwa';
+
+  @override
+  String get navSpray => 'Opryski';
+
+  @override
+  String get sprayAreaTitle => 'Ochrona roślin';
+
+  @override
+  String get sprayTabPlans => 'Plany';
+
+  @override
+  String get navMore => 'Więcej';
+
+  @override
+  String get navSectionReports => 'Raporty';
+
+  @override
+  String get navSectionOther => 'Inne';
 }

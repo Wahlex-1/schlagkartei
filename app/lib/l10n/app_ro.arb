@@ -679,5 +679,11 @@
   "farmHint": "Apare în exportul de protecția plantelor.",
   "farmName": "Numele fermei",
   "farmAddress": "Adresă",
-  "farmNumber": "Numărul fermei"
+  "farmNumber": "Numărul fermei",
+  "navSpray": "Stropiri",
+  "sprayAreaTitle": "Protecția plantelor",
+  "sprayTabPlans": "Planuri",
+  "navMore": "Mai mult",
+  "navSectionReports": "Rapoarte",
+  "navSectionOther": "Altele"
 }

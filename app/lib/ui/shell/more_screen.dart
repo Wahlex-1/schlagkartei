@@ -1,0 +1,95 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../auth/auth_controller.dart';
+import '../../core/languages.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../admin/users_screen.dart';
+import '../theme.dart';
+import '../widgets/inset_group.dart';
+import 'account_actions.dart';
+import 'destinations.dart';
+
+/// Everything that is not a tab, grouped like iOS settings (ADR-042).
+class MoreScreen extends ConsumerWidget {
+  const MoreScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final user = ref.watch(currentUserProvider);
+    if (user == null) return const SizedBox.shrink();
+    final groups = groupsFor(user.role, withTabs: false);
+    final headers = {
+      Area.reports: l10n.navSectionReports,
+      Area.users: l10n.menuAdmin,
+      Area.probes: l10n.navSectionOther,
+    };
+    return Scaffold(
+      backgroundColor: AppTheme.groupedBackground(context),
+      appBar: AppBar(
+        backgroundColor: AppTheme.groupedBackground(context),
+        title: Text(l10n.navMore),
+      ),
+      body: ListView(
+        children: [
+          InsetGroup(
+            children: [
+              ListTile(
+                leading: CircleAvatar(
+                  backgroundColor: theme.colorScheme.primary,
+                  foregroundColor: theme.colorScheme.onPrimary,
+                  child: Text(user.displayName.isEmpty ? '?' : user.displayName[0].toUpperCase()),
+                ),
+                title: Text(user.displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text(roleLabel(l10n, user.role.name)),
+              ),
+            ],
+          ),
+          for (final group in groups)
+            InsetGroup(
+              header: headers[group.first],
+              children: [
+                for (final area in group)
+                  InsetRow(
+                    icon: area.selectedIcon,
+                    iconColor: _color(area, theme),
+                    title: area.title(l10n),
+                    onTap: () => context.push(area.path),
+                  ),
+              ],
+            ),
+          InsetGroup(
+            children: [
+              InsetRow(
+                icon: Icons.translate,
+                iconColor: Colors.indigo,
+                title: l10n.menuLanguage,
+                value: uiLanguages[user.language],
+                onTap: () => chooseLanguage(context, ref),
+              ),
+              InsetRow(
+                title: l10n.menuLogout,
+                destructive: true,
+                chevron: false,
+                onTap: () => confirmLogout(context, ref),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+        ],
+      ),
+    );
+  }
+
+  /// Like iOS settings: each kind of entry has its own colour.
+  static Color _color(Area area, ThemeData theme) => switch (area) {
+    Area.machines => Colors.orange.shade700,
+    Area.reports || Area.costRates => Colors.blue.shade600,
+    Area.users => Colors.teal.shade600,
+    Area.probes => Colors.grey.shade600,
+    _ => theme.colorScheme.primary,
+  };
+}

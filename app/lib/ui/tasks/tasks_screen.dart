@@ -9,9 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../tasks/task.dart';
 import '../../work/work_master.dart';
-import '../app_menu.dart';
 import '../home_screen.dart';
-import '../main_navigation.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
@@ -53,7 +51,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               icon: const Icon(Icons.sync),
               onPressed: () => unawaited(services!.scheduler!.runNow()),
             ),
-          const AppMenu(),
         ],
       ),
       body: Column(
@@ -102,7 +99,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               label: Text(l10n.taskAdd),
             )
           : null,
-      bottomNavigationBar: const MainNavigation(current: MainTab.work),
     );
   }
 }

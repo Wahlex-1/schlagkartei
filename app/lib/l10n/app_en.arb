@@ -681,5 +681,11 @@
   "farmHint": "Shown in the plant protection export.",
   "farmName": "Name of the farm",
   "farmAddress": "Address",
-  "farmNumber": "Farm number"
+  "farmNumber": "Farm number",
+  "navSpray": "Spraying",
+  "sprayAreaTitle": "Plant protection",
+  "sprayTabPlans": "Plans",
+  "navMore": "More",
+  "navSectionReports": "Reports",
+  "navSectionOther": "Other"
 }

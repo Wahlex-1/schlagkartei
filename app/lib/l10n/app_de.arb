@@ -786,5 +786,11 @@
   "farmHint": "Erscheint im Pflanzenschutz-Export.",
   "farmName": "Name des Betriebs",
   "farmAddress": "Anschrift",
-  "farmNumber": "Betriebsnummer"
+  "farmNumber": "Betriebsnummer",
+  "navSpray": "Spritzen",
+  "sprayAreaTitle": "Pflanzenschutz",
+  "sprayTabPlans": "Pläne",
+  "navMore": "Mehr",
+  "navSectionReports": "Auswertung",
+  "navSectionOther": "Weiteres"
 }

@@ -679,5 +679,11 @@
   "farmHint": "Pojawia się w eksporcie ochrony roślin.",
   "farmName": "Nazwa gospodarstwa",
   "farmAddress": "Adres",
-  "farmNumber": "Numer gospodarstwa"
+  "farmNumber": "Numer gospodarstwa",
+  "navSpray": "Opryski",
+  "sprayAreaTitle": "Ochrona roślin",
+  "sprayTabPlans": "Plany",
+  "navMore": "Więcej",
+  "navSectionReports": "Raporty",
+  "navSectionOther": "Inne"
 }

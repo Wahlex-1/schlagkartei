@@ -2371,4 +2371,22 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get farmNumber => 'Numărul fermei';
+
+  @override
+  String get navSpray => 'Stropiri';
+
+  @override
+  String get sprayAreaTitle => 'Protecția plantelor';
+
+  @override
+  String get sprayTabPlans => 'Planuri';
+
+  @override
+  String get navMore => 'Mai mult';
+
+  @override
+  String get navSectionReports => 'Rapoarte';
+
+  @override
+  String get navSectionOther => 'Altele';
 }

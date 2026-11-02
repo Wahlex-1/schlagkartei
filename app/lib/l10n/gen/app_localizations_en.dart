@@ -2354,4 +2354,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get farmNumber => 'Farm number';
+
+  @override
+  String get navSpray => 'Spraying';
+
+  @override
+  String get sprayAreaTitle => 'Plant protection';
+
+  @override
+  String get sprayTabPlans => 'Plans';
+
+  @override
+  String get navMore => 'More';
+
+  @override
+  String get navSectionReports => 'Reports';
+
+  @override
+  String get navSectionOther => 'Other';
 }
