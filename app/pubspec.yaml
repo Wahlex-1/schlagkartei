@@ -46,3 +46,15 @@ flutter:
   uses-material-design: true
   assets:
     - assets/place_names.json
+  # Inter (SIL Open Font License, assets/fonts/Inter-LICENSE.txt) on Android and
+  # the web; Apple devices use their system font (docs/DECISIONS.md ADR-042).
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
