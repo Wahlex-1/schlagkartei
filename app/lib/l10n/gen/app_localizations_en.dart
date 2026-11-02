@@ -274,50 +274,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plotsSearch => 'Search plot';
 
   @override
-  String get plotAdd => 'Schlag anlegen';
+  String get plotAdd => 'Add plot';
 
   @override
   String get plotNeedsReview => 'Check outline';
 
   @override
   String get plotNeedsReviewHint =>
-      'Nur ein Teil eines Flurstücks gehört zu diesem Schlag. Bitte den Umriss auf der Karte nachzeichnen.';
+      'Only part of a cadastral parcel belongs to this plot. Please trace the outline on the map.';
 
   @override
-  String get plotStatusCleared => 'gerodet';
+  String get plotStatusCleared => 'cleared';
 
   @override
   String get plotName => 'Name';
 
   @override
-  String get plotKind => 'Nutzung';
+  String get plotKind => 'Use';
 
   @override
   String get plotVariety => 'Variety';
 
   @override
-  String get plotVarietyNone => 'keine';
+  String get plotVarietyNone => 'none';
 
   @override
-  String get plotRootstock => 'Unterlage';
+  String get plotRootstock => 'Rootstock';
 
   @override
-  String get plotPlantingYear => 'Pflanzjahr';
+  String get plotPlantingYear => 'Planting year';
 
   @override
-  String get plotRowCount => 'Zeilen';
+  String get plotRowCount => 'Rows';
 
   @override
-  String get plotRowSpacing => 'Zeilenbreite (m)';
+  String get plotRowSpacing => 'Row spacing (m)';
 
   @override
-  String get plotVineSpacing => 'Stockabstand (m)';
+  String get plotVineSpacing => 'Vine spacing (m)';
 
   @override
-  String get plotRowAzimuth => 'Zeilenrichtung (°)';
+  String get plotRowAzimuth => 'Row direction (°)';
 
   @override
-  String get plotTrainingSystem => 'Erziehung';
+  String get plotTrainingSystem => 'Training system';
 
   @override
   String plotCropIn(int season) {
@@ -325,10 +325,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get plotCropNone => 'nicht eingetragen';
+  String get plotCropNone => 'not entered';
 
   @override
-  String get plotNotes => 'Notizen';
+  String get plotNotes => 'Notes';
 
   @override
   String get plotStatus => 'Status';
@@ -337,128 +337,128 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plotAreaCalc => 'Area (measured)';
 
   @override
-  String get plotAreaOfficial => 'Fläche (Kataster)';
+  String get plotAreaOfficial => 'Area (cadastre)';
 
   @override
-  String get plotValidFrom => 'Gültig seit';
+  String get plotValidFrom => 'Valid since';
 
   @override
   String get plotParcels => 'Parcels';
 
   @override
-  String get plotNoParcels => 'Keine Flurstücke zugeordnet.';
+  String get plotNoParcels => 'No cadastral parcels assigned.';
 
   @override
-  String get plotCrops => 'Kulturen je Jahr';
+  String get plotCrops => 'Crops per year';
 
   @override
-  String get plotAddCrop => 'Kultur eintragen';
+  String get plotAddCrop => 'Enter crop';
 
   @override
-  String get plotCropSeason => 'Erntejahr';
+  String get plotCropSeason => 'Harvest year';
 
   @override
-  String get plotCropEppo => 'EPPO-Code';
+  String get plotCropEppo => 'EPPO code';
 
   @override
-  String get plotCropName => 'Kultur';
+  String get plotCropName => 'Crop';
 
   @override
-  String get plotEdit => 'Angaben bearbeiten';
+  String get plotEdit => 'Edit details';
 
   @override
-  String get plotEditParcels => 'Flurstücke bearbeiten';
+  String get plotEditParcels => 'Edit cadastral parcels';
 
   @override
-  String get plotEditOutline => 'Umriss bearbeiten';
+  String get plotEditOutline => 'Edit outline';
 
   @override
-  String get plotNewPeriod => 'Neuer Zeitraum';
+  String get plotNewPeriod => 'New period';
 
   @override
   String get plotNewPeriodHint =>
-      'Für Rodung, Neupflanzung oder eine geänderte Fläche. Der bisherige Stand bleibt für alte Buchungen erhalten.';
+      'For clearing, replanting or a changed area. The previous state is kept for old entries.';
 
   @override
-  String get plotNewPeriodFrom => 'Neuer Zeitraum ab';
+  String get plotNewPeriodFrom => 'New period from';
 
   @override
   String get parcelDistrict => 'District';
 
   @override
-  String get parcelDistrictSearch => 'Gemarkung suchen';
+  String get parcelDistrictSearch => 'Search district';
 
   @override
   String get parcelNumber => 'Parcel';
 
   @override
-  String get parcelNumbers => 'Flurstücksnummern';
+  String get parcelNumbers => 'Parcel numbers';
 
   @override
-  String get parcelNumbersHint => 'z. B. 447, 448, 1230/2';
+  String get parcelNumbersHint => 'e.g. 447, 448, 1230/2';
 
   @override
-  String get parcelLookup => 'Flurstücke suchen';
+  String get parcelLookup => 'Look up parcels';
 
   @override
   String parcelNotFound(String numbers) {
-    return 'Nicht im Kataster gefunden: $numbers';
+    return 'Not found in the cadastre: $numbers';
   }
 
   @override
-  String get parcelShare => 'Anteil (m²)';
+  String get parcelShare => 'Share (m²)';
 
   @override
-  String get parcelArea => 'Flurstück (m²)';
+  String get parcelArea => 'Parcel (m²)';
 
   @override
   String get parcelSite => 'Site';
 
   @override
-  String get parcelOwned => 'Eigentum';
+  String get parcelOwned => 'Owned';
 
   @override
-  String get parcelLeased => 'Pacht';
+  String get parcelLeased => 'Leased';
 
   @override
   String get parcelCooperative => 'ZGM';
 
   @override
-  String get parcelPartial => 'Teilfläche';
+  String get parcelPartial => 'Part of the parcel';
 
   @override
-  String get parcelRemove => 'Entfernen';
+  String get parcelRemove => 'Remove';
 
   @override
-  String get outlineTitle => 'Umriss bearbeiten';
+  String get outlineTitle => 'Edit outline';
 
   @override
   String get outlineHelpEdit =>
-      'Punkte verschieben. Antippen eines Zwischenpunkts fügt einen Punkt ein, langes Drücken löscht ihn.';
+      'Drag the points. Tapping a midpoint adds a point, a long press deletes it.';
 
   @override
-  String get outlineHelpDraw => 'Punkte des neuen Umrisses nacheinander auf die Karte tippen.';
+  String get outlineHelpDraw => 'Tap the points of the new outline on the map one after another.';
 
   @override
-  String get outlineDraw => 'Neu zeichnen';
+  String get outlineDraw => 'Draw anew';
 
   @override
-  String get outlineUndo => 'Letzten Punkt entfernen';
+  String get outlineUndo => 'Remove last point';
 
   @override
-  String get outlineReset => 'Auf Flurstücke zurücksetzen';
+  String get outlineReset => 'Reset to cadastral parcels';
 
   @override
-  String get outlineTooFewPoints => 'Ein Umriss braucht mindestens drei Punkte.';
+  String get outlineTooFewPoints => 'An outline needs at least three points.';
 
   @override
-  String get saved => 'Gespeichert.';
+  String get saved => 'Saved.';
 
   @override
-  String get add => 'Hinzufügen';
+  String get add => 'Add';
 
   @override
-  String get versionConflict => 'Jemand hat den Schlag inzwischen geändert. Bitte neu laden.';
+  String get versionConflict => 'Someone has changed the plot in the meantime. Please reload.';
 
   @override
   String get yes => 'yes';
@@ -1239,9 +1239,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workTypeNameDe => 'Name (German)';
-
-  @override
-  String get workTypeNameEn => 'Name (English, optional)';
 
   @override
   String get workTypeCategory => 'Category';
@@ -2330,5 +2327,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String maintenanceLast(String date) {
     return 'last $date';
+  }
+
+  @override
+  String get menuLanguage => 'Language';
+
+  @override
+  String get languageNeedsNetwork => 'The language can only be changed with a network connection.';
+
+  @override
+  String nameInLanguage(String language) {
+    return 'Name ($language, optional)';
   }
 }

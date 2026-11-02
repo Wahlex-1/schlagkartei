@@ -71,7 +71,8 @@ class AppServices {
     this.scheduler,
   });
 
-  final Session session;
+  /// Replaced when the person switches their language (ADR-040).
+  Session session;
   final ApiClient api;
   final AdminApi admin;
   final ProbeRepository probes;

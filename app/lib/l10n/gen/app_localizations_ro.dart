@@ -1,0 +1,2359 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Romanian Moldavian Moldovan (`ro`).
+class AppLocalizationsRo extends AppLocalizations {
+  AppLocalizationsRo([String locale = 'ro']) : super(locale);
+
+  @override
+  String get appTitle => 'Schlagkartei';
+
+  @override
+  String get loading => 'Se încarcă …';
+
+  @override
+  String get save => 'Salvați';
+
+  @override
+  String get cancel => 'Anulați';
+
+  @override
+  String get close => 'Închideți';
+
+  @override
+  String get errorNetwork => 'Nu există conexiune cu serverul.';
+
+  @override
+  String errorGeneric(String message) {
+    return 'Ceva nu a mers: $message';
+  }
+
+  @override
+  String get enrollTitle => 'Înregistrați dispozitivul';
+
+  @override
+  String get enrollHint => 'Scanați codul de înregistrare pe care vi-l arată conducerea fermei.';
+
+  @override
+  String get enrollPasteLink => 'Lipiți linkul';
+
+  @override
+  String get enrollLinkLabel => 'Link de înregistrare';
+
+  @override
+  String get enrollInvalidCode => 'Acesta nu este un cod de înregistrare valid.';
+
+  @override
+  String get enrollFailed =>
+      'Codul de înregistrare a expirat sau a fost deja folosit. Cereți unul nou.';
+
+  @override
+  String get enrollInProgress => 'Dispozitivul se înregistrează …';
+
+  @override
+  String get enrollCameraUnavailable =>
+      'Nu există acces la cameră. Puteți și să lipiți linkul de înregistrare.';
+
+  @override
+  String get loginTitle => 'Autentificare';
+
+  @override
+  String get loginUsername => 'Nume de utilizator';
+
+  @override
+  String get loginPassword => 'Parolă';
+
+  @override
+  String get loginButton => 'Autentificare';
+
+  @override
+  String get loginFailed => 'Nume de utilizator sau parolă greșită.';
+
+  @override
+  String get deviceRevoked => 'Acest dispozitiv a fost blocat. Toate datele locale au fost șterse.';
+
+  @override
+  String get loggedOut => 'Ați fost deconectat.';
+
+  @override
+  String get homeTitle => 'Înregistrări de test';
+
+  @override
+  String get homeEmpty => 'Încă nu există înregistrări.';
+
+  @override
+  String get probeAdd => 'Adăugați o înregistrare de test';
+
+  @override
+  String get probeNoteLabel => 'Notă';
+
+  @override
+  String get probeStatusPending => 'Încă netrimis';
+
+  @override
+  String get probeStatusSynced => 'Sincronizat';
+
+  @override
+  String probeStatusRejected(String reason) {
+    return 'Respins de server: $reason';
+  }
+
+  @override
+  String probeCreatedBy(String time, String name) {
+    return '$time · $name';
+  }
+
+  @override
+  String get syncNow => 'Sincronizați acum';
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de înregistrări netrimise',
+      few: '$count înregistrări netrimise',
+      one: '1 înregistrare netrimisă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAllDone => 'Totul este sincronizat';
+
+  @override
+  String get syncOffline => 'Offline – se trimite mai târziu';
+
+  @override
+  String get syncFailed => 'Sincronizarea a eșuat';
+
+  @override
+  String syncLastRun(String time) {
+    return 'Ultima sincronizare: $time';
+  }
+
+  @override
+  String get menuAdmin => 'Administrare';
+
+  @override
+  String get menuLogout => 'Deconectare';
+
+  @override
+  String get logoutConfirmTitle => 'Vă deconectați?';
+
+  @override
+  String get logoutConfirmBody => 'Toate datele de pe acest dispozitiv vor fi șterse.';
+
+  @override
+  String logoutPendingBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de înregistrări nu au fost încă trimise și se vor pierde.',
+      few: '$count înregistrări nu au fost încă trimise și se vor pierde.',
+      one: '1 înregistrare nu a fost încă trimisă și se va pierde.',
+    );
+    return '$_temp0 Vă deconectați totuși?';
+  }
+
+  @override
+  String get adminUsersTitle => 'Persoane';
+
+  @override
+  String get adminAddUser => 'Adăugați o persoană';
+
+  @override
+  String get adminDisplayName => 'Nume';
+
+  @override
+  String get adminRole => 'Rol';
+
+  @override
+  String get adminLanguage => 'Limbă';
+
+  @override
+  String get roleAdmin => 'Conducerea fermei';
+
+  @override
+  String get roleStaff => 'Angajat permanent';
+
+  @override
+  String get roleSeasonal => 'Lucrător sezonier';
+
+  @override
+  String get adminInactive => 'inactiv';
+
+  @override
+  String get adminCreateCode => 'Generați cod de înregistrare';
+
+  @override
+  String get adminCodeHint => 'Scanați cu aplicația Schlagkartei pe dispozitivul persoanei.';
+
+  @override
+  String adminCodeValidUntil(String time) {
+    return 'Valabil până la ora $time, o singură utilizare';
+  }
+
+  @override
+  String get adminCodeExpired => 'Cod expirat';
+
+  @override
+  String get adminDevices => 'Dispozitive';
+
+  @override
+  String get adminNoDevices => 'Niciun dispozitiv înregistrat.';
+
+  @override
+  String get adminRevoke => 'Blocați';
+
+  @override
+  String adminRevokeConfirm(String name) {
+    return 'Blocați dispozitivul „$name”? Datele de pe dispozitiv vor fi șterse la următoarea conectare.';
+  }
+
+  @override
+  String adminRevokedAt(String time) {
+    return 'Blocat la $time';
+  }
+
+  @override
+  String adminLastSeen(String time) {
+    return 'Ultima activitate: $time';
+  }
+
+  @override
+  String get adminNeverSeen => 'Încă inactiv';
+
+  @override
+  String get mapStyleMap => 'Hartă';
+
+  @override
+  String get mapStyleAerial => 'Imagine aeriană';
+
+  @override
+  String get menuProbes => 'Înregistrări de test';
+
+  @override
+  String get plotsTitle => 'Parcele';
+
+  @override
+  String get plotsEmpty => 'Încă nu există parcele.';
+
+  @override
+  String plotsSummary(int count, String area) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de parcele',
+      few: '$count parcele',
+      one: '1 parcelă',
+    );
+    return '$_temp0 · $area';
+  }
+
+  @override
+  String get plotsFilterAll => 'Toate';
+
+  @override
+  String get plotKindVineyard => 'Viticultură';
+
+  @override
+  String get plotKindArable => 'Culturi de câmp';
+
+  @override
+  String get plotsViewMap => 'Hartă';
+
+  @override
+  String get plotsViewList => 'Listă';
+
+  @override
+  String get plotsShowParcels => 'Afișați parcelele cadastrale';
+
+  @override
+  String get plotsSearch => 'Căutați parcela';
+
+  @override
+  String get plotAdd => 'Adăugați parcelă';
+
+  @override
+  String get plotNeedsReview => 'Verificați conturul';
+
+  @override
+  String get plotNeedsReviewHint =>
+      'Doar o parte a parcelei cadastrale aparține acestei parcele. Vă rugăm să trasați conturul pe hartă.';
+
+  @override
+  String get plotStatusCleared => 'defrișată';
+
+  @override
+  String get plotName => 'Nume';
+
+  @override
+  String get plotKind => 'Utilizare';
+
+  @override
+  String get plotVariety => 'Soi';
+
+  @override
+  String get plotVarietyNone => 'niciunul';
+
+  @override
+  String get plotRootstock => 'Portaltoi';
+
+  @override
+  String get plotPlantingYear => 'Anul plantării';
+
+  @override
+  String get plotRowCount => 'Rânduri';
+
+  @override
+  String get plotRowSpacing => 'Distanța între rânduri (m)';
+
+  @override
+  String get plotVineSpacing => 'Distanța între butuci (m)';
+
+  @override
+  String get plotRowAzimuth => 'Direcția rândurilor (°)';
+
+  @override
+  String get plotTrainingSystem => 'Sistem de conducere';
+
+  @override
+  String plotCropIn(int season) {
+    return 'Cultura $season';
+  }
+
+  @override
+  String get plotCropNone => 'neintrodusă';
+
+  @override
+  String get plotNotes => 'Note';
+
+  @override
+  String get plotStatus => 'Stare';
+
+  @override
+  String get plotAreaCalc => 'Suprafață (măsurată)';
+
+  @override
+  String get plotAreaOfficial => 'Suprafață (cadastru)';
+
+  @override
+  String get plotValidFrom => 'Valabil din';
+
+  @override
+  String get plotParcels => 'Parcele cadastrale';
+
+  @override
+  String get plotNoParcels => 'Nicio parcelă cadastrală atribuită.';
+
+  @override
+  String get plotCrops => 'Culturi pe ani';
+
+  @override
+  String get plotAddCrop => 'Introduceți cultura';
+
+  @override
+  String get plotCropSeason => 'Anul recoltei';
+
+  @override
+  String get plotCropEppo => 'Cod EPPO';
+
+  @override
+  String get plotCropName => 'Cultură';
+
+  @override
+  String get plotEdit => 'Editați datele';
+
+  @override
+  String get plotEditParcels => 'Editați parcelele cadastrale';
+
+  @override
+  String get plotEditOutline => 'Editați conturul';
+
+  @override
+  String get plotNewPeriod => 'Perioadă nouă';
+
+  @override
+  String get plotNewPeriodHint =>
+      'Pentru defrișare, replantare sau o suprafață modificată. Starea anterioară rămâne pentru înregistrările vechi.';
+
+  @override
+  String get plotNewPeriodFrom => 'Perioadă nouă de la';
+
+  @override
+  String get parcelDistrict => 'Teritoriu cadastral';
+
+  @override
+  String get parcelDistrictSearch => 'Căutați teritoriul cadastral';
+
+  @override
+  String get parcelNumber => 'Parcelă cadastrală';
+
+  @override
+  String get parcelNumbers => 'Numere de parcelă';
+
+  @override
+  String get parcelNumbersHint => 'de ex. 447, 448, 1230/2';
+
+  @override
+  String get parcelLookup => 'Căutați parcele';
+
+  @override
+  String parcelNotFound(String numbers) {
+    return 'Negăsit în cadastru: $numbers';
+  }
+
+  @override
+  String get parcelShare => 'Cotă (m²)';
+
+  @override
+  String get parcelArea => 'Parcelă (m²)';
+
+  @override
+  String get parcelSite => 'Amplasament';
+
+  @override
+  String get parcelOwned => 'Proprietate';
+
+  @override
+  String get parcelLeased => 'Arendă';
+
+  @override
+  String get parcelCooperative => 'ZGM';
+
+  @override
+  String get parcelPartial => 'Suprafață parțială';
+
+  @override
+  String get parcelRemove => 'Eliminați';
+
+  @override
+  String get outlineTitle => 'Editați conturul';
+
+  @override
+  String get outlineHelpEdit =>
+      'Mutați punctele. Atingerea unui punct intermediar adaugă un punct, apăsarea lungă îl șterge.';
+
+  @override
+  String get outlineHelpDraw => 'Atingeți pe rând pe hartă punctele noului contur.';
+
+  @override
+  String get outlineDraw => 'Desenați din nou';
+
+  @override
+  String get outlineUndo => 'Eliminați ultimul punct';
+
+  @override
+  String get outlineReset => 'Resetați la parcelele cadastrale';
+
+  @override
+  String get outlineTooFewPoints => 'Un contur are nevoie de cel puțin trei puncte.';
+
+  @override
+  String get saved => 'Salvat.';
+
+  @override
+  String get add => 'Adăugați';
+
+  @override
+  String get versionConflict => 'Cineva a modificat între timp parcela. Vă rugăm reîncărcați.';
+
+  @override
+  String get yes => 'da';
+
+  @override
+  String get no => 'nu';
+
+  @override
+  String get productsTitle => 'Produse';
+
+  @override
+  String get productsEmpty => 'Încă nu există produse în listă.';
+
+  @override
+  String get productsSearch => 'Căutați produsul';
+
+  @override
+  String get productKind => 'Tip';
+
+  @override
+  String get productKindPpp => 'Protecția plantelor';
+
+  @override
+  String get productKindFertilizer => 'Îngrășământ';
+
+  @override
+  String get productKindOther => 'Altele';
+
+  @override
+  String get productUnit => 'Unitate';
+
+  @override
+  String get productUnitL => 'l';
+
+  @override
+  String get productUnitKg => 'kg';
+
+  @override
+  String get productUnitPcs => 'buc.';
+
+  @override
+  String get productName => 'Nume';
+
+  @override
+  String get productRegistrationNumber => 'Număr de omologare';
+
+  @override
+  String get productManufacturer => 'Producător';
+
+  @override
+  String get productNotes => 'Note';
+
+  @override
+  String get productActiveSubstances => 'Substanțe active';
+
+  @override
+  String get productAdd => 'Adăugați produs';
+
+  @override
+  String get productAddFromBvl => 'Din baza de date BVL';
+
+  @override
+  String get productAddManual => 'Creați produs propriu';
+
+  @override
+  String get productEdit => 'Editați';
+
+  @override
+  String get productDeactivate => 'Eliminați din listă';
+
+  @override
+  String productDeactivateConfirm(String name) {
+    return 'Eliminați „$name” din listă? Înregistrările anterioare rămân.';
+  }
+
+  @override
+  String productAuthorizedUntil(String date) {
+    return 'Omologat până la $date';
+  }
+
+  @override
+  String productUseBy(String date) {
+    return 'Omologare încheiată, termen de epuizare a stocurilor până la $date';
+  }
+
+  @override
+  String get productNotUsable => 'Nu mai poate fi aplicat';
+
+  @override
+  String get productUnknown => 'Nu mai este în baza de date BVL';
+
+  @override
+  String get productOwn => 'Produs propriu';
+
+  @override
+  String get productUses => 'Utilizări pentru culturile fermei';
+
+  @override
+  String get productNoUses => 'Pentru culturile fermei nu este omologată nicio utilizare.';
+
+  @override
+  String get productRestrictions => 'Restricții pentru produs';
+
+  @override
+  String get productExists => 'Produsul este deja în listă.';
+
+  @override
+  String get productRegistrationRequired =>
+      'Pentru produsele de protecția plantelor numărul de omologare este obligatoriu.';
+
+  @override
+  String get productNameRequired => 'Vă rugăm introduceți un nume.';
+
+  @override
+  String get productVersionConflict =>
+      'Cineva a modificat între timp produsul. Vă rugăm reîncărcați.';
+
+  @override
+  String useStage(String from, String to) {
+    return 'BBCH $from până la $to';
+  }
+
+  @override
+  String get useDose => 'Doză';
+
+  @override
+  String useWater(String range) {
+    return 'Apă $range';
+  }
+
+  @override
+  String useApplications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'cel mult $count de tratamente pe an',
+      few: 'cel mult $count tratamente pe an',
+      one: 'cel mult 1 tratament pe an',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String useInterval(String range) {
+    return 'Interval $range';
+  }
+
+  @override
+  String get useWaitingPeriod => 'Timp de pauză';
+
+  @override
+  String useWaitingDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days de zile',
+      few: '$days zile',
+      one: '1 zi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String useExcluded(String name) {
+    return 'fără $name';
+  }
+
+  @override
+  String get usePests => 'Organisme dăunătoare';
+
+  @override
+  String get useRestrictions => 'Restricții';
+
+  @override
+  String useDistance(String distance) {
+    return '$distance m';
+  }
+
+  @override
+  String get bvlSearchTitle => 'Baza de date BVL';
+
+  @override
+  String get bvlSearchHint => 'Nume sau număr de omologare';
+
+  @override
+  String bvlStatus(String date) {
+    return 'Stare BVL din $date';
+  }
+
+  @override
+  String get bvlNotLoaded =>
+      'Datele BVL nu sunt încă încărcate. Serverul le preia în următoarele minute.';
+
+  @override
+  String bvlFarmUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de utilizări pentru culturile fermei',
+      few: '$count utilizări pentru culturile fermei',
+      one: '1 utilizare pentru culturile fermei',
+      zero: 'nicio utilizare pentru culturile fermei',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvlInList => 'În listă';
+
+  @override
+  String get bvlAdd => 'Adăugați în listă';
+
+  @override
+  String get bvlNoResults => 'Nu s-a găsit nimic.';
+
+  @override
+  String get bvlSource =>
+      'Date: Oficiul Federal pentru Protecția Consumatorilor și Siguranța Alimentară (BVL)';
+
+  @override
+  String get navPlots => 'Parcele';
+
+  @override
+  String get navProducts => 'Produse';
+
+  @override
+  String productPackageSize(String unit) {
+    return 'Mărimea ambalajului ($unit, opțional)';
+  }
+
+  @override
+  String get productPackageSizeHint => 'de ex. 5 pentru un canistru de 5 l';
+
+  @override
+  String get stockTitle => 'Depozit';
+
+  @override
+  String stockQuantity(String quantity) {
+    return 'Stoc: $quantity';
+  }
+
+  @override
+  String get stockNegative => 'Stocul este negativ – vă rugăm verificați intrările și inventarul.';
+
+  @override
+  String get stockPurchase => 'Intrare';
+
+  @override
+  String get stockConsumption => 'Consum';
+
+  @override
+  String get stockInventory => 'Inventar';
+
+  @override
+  String get stockGiveBack => 'Returnare la comerciant';
+
+  @override
+  String get stockDisposal => 'Eliminare';
+
+  @override
+  String get stockMore => 'Altă înregistrare';
+
+  @override
+  String get stockEmpty => 'Încă nu există înregistrări.';
+
+  @override
+  String get stockDate => 'Data';
+
+  @override
+  String get stockPackageCount => 'Număr de ambalaje';
+
+  @override
+  String stockPackageSize(String unit) {
+    return 'Mărimea ambalajului ($unit)';
+  }
+
+  @override
+  String stockAmount(String unit) {
+    return 'Cantitate ($unit)';
+  }
+
+  @override
+  String stockTotal(String quantity) {
+    return 'Cantitate: $quantity';
+  }
+
+  @override
+  String stockUnitPrice(String unit) {
+    return 'Preț pe $unit în € (opțional)';
+  }
+
+  @override
+  String get stockNotes => 'Notă (opțional)';
+
+  @override
+  String stockCounted(String unit) {
+    return 'Stoc numărat ($unit)';
+  }
+
+  @override
+  String stockBooked(String quantity) {
+    return 'Conform înregistrărilor: $quantity';
+  }
+
+  @override
+  String stockDifference(String quantity) {
+    return 'Corecție: $quantity';
+  }
+
+  @override
+  String get stockNoDifference => 'Stocul corespunde, nu se înregistrează nimic.';
+
+  @override
+  String get stockInvalidNumber => 'Vă rugăm introduceți un număr mai mare decât 0.';
+
+  @override
+  String get stockInvalidCount => 'Vă rugăm introduceți un număr întreg de la 1.';
+
+  @override
+  String get stockInvalidPrice => 'Vă rugăm introduceți un preț de la 0.';
+
+  @override
+  String get stockBook => 'Înregistrați';
+
+  @override
+  String get stockBookedSnack => 'Înregistrat.';
+
+  @override
+  String get stockReverse => 'Anulați';
+
+  @override
+  String stockReverseConfirm(String text) {
+    return 'Anulați înregistrarea „$text”? Rămâne vizibilă tăiată.';
+  }
+
+  @override
+  String get stockReversal => 'Stornare';
+
+  @override
+  String get stockReversed => 'anulat';
+
+  @override
+  String get stockPending => 'Încă netransmis';
+
+  @override
+  String stockRejected(String reason) {
+    return 'Respins de server: $reason';
+  }
+
+  @override
+  String stockCountedText(String quantity) {
+    return 'numărat $quantity';
+  }
+
+  @override
+  String stockPackagesText(int count, String size) {
+    return '$count × $size';
+  }
+
+  @override
+  String stockPriceText(String price, String unit) {
+    return '$price €/$unit';
+  }
+
+  @override
+  String get navSprayPlans => 'Planuri de stropiri';
+
+  @override
+  String get sprayPlansTitle => 'Planuri de stropiri';
+
+  @override
+  String get sprayPlansEmpty => 'Încă nu există planuri de stropiri.';
+
+  @override
+  String get sprayPlanAdd => 'Creați plan de stropiri';
+
+  @override
+  String sprayPlanTitle(String date) {
+    return 'Plan de stropiri $date';
+  }
+
+  @override
+  String get sprayStatusDraft => 'Ciornă';
+
+  @override
+  String get sprayStatusReleased => 'Aprobat';
+
+  @override
+  String get sprayStatusDone => 'Efectuat';
+
+  @override
+  String get sprayRelease => 'Aprobați';
+
+  @override
+  String get sprayMarkDone => 'Marcați ca efectuat';
+
+  @override
+  String get sprayBackToDraft => 'Înapoi la ciornă';
+
+  @override
+  String get sprayReopen => 'Redeschideți';
+
+  @override
+  String get sprayDelete => 'Ștergeți planul de stropiri';
+
+  @override
+  String sprayDeleteConfirm(String date) {
+    return 'Ștergeți planul de stropiri din $date?';
+  }
+
+  @override
+  String get sprayEdit => 'Editați';
+
+  @override
+  String get sprayDate => 'Planificat pentru';
+
+  @override
+  String get sprayPlots => 'Parcele';
+
+  @override
+  String get sprayPlotsChoose => 'Alegeți parcelele';
+
+  @override
+  String sprayPlotsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de parcele',
+      few: '$count parcele',
+      one: '1 parcelă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sprayPlotsRequired => 'Vă rugăm alegeți cel puțin o parcelă.';
+
+  @override
+  String get sprayShare => 'Proporție tratată (%)';
+
+  @override
+  String get sprayShareHint => 'de ex. 33 pentru banda de sub butuci';
+
+  @override
+  String get sprayShareInvalid => 'Vă rugăm introduceți de la 1 la 100.';
+
+  @override
+  String get sprayWater => 'Apă (l/ha)';
+
+  @override
+  String get sprayTank => 'Volumul rezervorului (l)';
+
+  @override
+  String get sprayProducts => 'Produse';
+
+  @override
+  String get sprayProductAdd => 'Adăugați produs';
+
+  @override
+  String get sprayProductsRequired => 'Vă rugăm adăugați cel puțin un produs.';
+
+  @override
+  String sprayDose(String unit) {
+    return 'Doză ($unit/ha)';
+  }
+
+  @override
+  String get sprayAuthorisedDoses => 'Omologat:';
+
+  @override
+  String get sprayNotes => 'Notă (opțional)';
+
+  @override
+  String get sprayTankTitle => 'Calculator rezervor';
+
+  @override
+  String sprayTotalArea(String area) {
+    return 'Suprafață tratată: $area';
+  }
+
+  @override
+  String sprayShareText(String pct) {
+    return 'Proporție $pct %';
+  }
+
+  @override
+  String sprayWaterTotal(String quantity) {
+    return 'Apă în total: $quantity';
+  }
+
+  @override
+  String sprayProductTotal(String dose, String total) {
+    return '$dose/ha · total $total';
+  }
+
+  @override
+  String sprayFills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de umpleri',
+      few: '$count umpleri',
+      one: '1 umplere',
+      zero: 'Nicio umplere',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sprayFill(int n, String water) {
+    return 'Umplerea $n: $water apă';
+  }
+
+  @override
+  String sprayFillRest(String water) {
+    return 'Umplere rest: $water apă';
+  }
+
+  @override
+  String get sprayWarnings => 'Observații';
+
+  @override
+  String sprayWarnNotUsable(String product) {
+    return '$product: neomologat în ziua planificată.';
+  }
+
+  @override
+  String sprayWarnDose(String product, String dose, String max) {
+    return '$product: doza $dose depășește cantitatea maximă omologată $max.';
+  }
+
+  @override
+  String sprayWarnCrop(String product, String plots) {
+    return '$product: nicio omologare pentru cultura de pe $plots.';
+  }
+
+  @override
+  String sprayWarnStock(String product, String needed, String available) {
+    return '$product: necesar $needed, în depozit $available.';
+  }
+
+  @override
+  String get sprayPickProduct => 'Alegeți produsul';
+
+  @override
+  String get sprayUnknown => 'Necunoscut';
+
+  @override
+  String get sprayVersionConflict => 'Cineva a modificat între timp planul. Vă rugăm reîncărcați.';
+
+  @override
+  String get sprayDoneLater =>
+      '„Efectuat” se setează automat mai târziu, după ce tratamentele sunt înregistrate.';
+
+  @override
+  String get sprayAll => 'Toate';
+
+  @override
+  String get sprayDone => 'Gata';
+
+  @override
+  String get sprayPlotsSearch => 'Căutați parcela';
+
+  @override
+  String get plotGroups => 'Grupuri';
+
+  @override
+  String get plotGroupsTitle => 'Grupuri de parcele';
+
+  @override
+  String get plotGroupsEmpty => 'Încă nu există grupuri.';
+
+  @override
+  String get plotGroupAdd => 'Creați grup';
+
+  @override
+  String get plotGroupEdit => 'Editați grupul';
+
+  @override
+  String get plotGroupName => 'Nume';
+
+  @override
+  String get plotGroupNameRequired => 'Vă rugăm introduceți un nume.';
+
+  @override
+  String get plotGroupColor => 'Culoare';
+
+  @override
+  String get plotGroupPlots => 'Parcelele grupului';
+
+  @override
+  String get plotGroupDelete => 'Ștergeți grupul';
+
+  @override
+  String plotGroupDeleteConfirm(String name) {
+    return 'Ștergeți grupul „$name”? Parcelele rămân.';
+  }
+
+  @override
+  String get plotGroupExists => 'Există deja un grup cu acest nume.';
+
+  @override
+  String get plotGroupFilterAll => 'Toate grupurile';
+
+  @override
+  String get plotGroupsHint =>
+      'Atingerea unui grup selectează toate parcelele lui, o nouă atingere le scoate.';
+
+  @override
+  String plotGroupNewPlanting(String year) {
+    return 'Plantare $year';
+  }
+
+  @override
+  String get plotGroupsOwn => 'Grupuri proprii';
+
+  @override
+  String get plotGroupsAuto => 'Grupuri automate';
+
+  @override
+  String get plotGroupsAutoHint =>
+      'Rezultă din soiul și anul plantării viilor și se actualizează singure.';
+
+  @override
+  String get navApplications => 'Tratamente';
+
+  @override
+  String get applTitle => 'Tratamente de protecția plantelor';
+
+  @override
+  String get applEmpty => 'Încă nu există tratamente înregistrate.';
+
+  @override
+  String get applAdd => 'Înregistrați tratament';
+
+  @override
+  String applTitleOne(String date) {
+    return 'Tratament din $date';
+  }
+
+  @override
+  String applFromPlan(String date) {
+    return 'Din planul de stropiri din $date';
+  }
+
+  @override
+  String get applApplicator => 'Aplicator';
+
+  @override
+  String get applStart => 'Început';
+
+  @override
+  String get applEnd => 'Sfârșit';
+
+  @override
+  String get applEndNone => 'Sfârșit (opțional)';
+
+  @override
+  String get applEndClear => 'Eliminați sfârșitul';
+
+  @override
+  String get applEndBeforeStart => 'Sfârșitul este înainte de început.';
+
+  @override
+  String get applBbch => 'Stadiu BBCH';
+
+  @override
+  String get applBbchHint => 'două cifre, de ex. 61';
+
+  @override
+  String get applBbchInvalid => 'Vă rugăm introduceți un stadiu BBCH din două cifre.';
+
+  @override
+  String get applTarget => 'Organism dăunător (opțional)';
+
+  @override
+  String get applWeather => 'Vremea (opțional)';
+
+  @override
+  String get applCrop => 'Cultură';
+
+  @override
+  String get applPlotRecorded => 'deja înregistrat';
+
+  @override
+  String applTotal(String unit) {
+    return 'Consum total ($unit)';
+  }
+
+  @override
+  String get applTotalHint => 'calculat, modificabil';
+
+  @override
+  String get applTotalReset => 'Recalculați';
+
+  @override
+  String applNoCrop(String plot) {
+    return '$plot: pentru acest sezon nu este introdusă nicio cultură. Introduceți mai întâi cultura la parcelă.';
+  }
+
+  @override
+  String applNoRegistration(String product) {
+    return '$product: lipsește numărul de omologare. Completați-l la produs.';
+  }
+
+  @override
+  String get applSaved => 'Tratament salvat';
+
+  @override
+  String applRejected(String reason) {
+    return 'Respins de server: $reason';
+  }
+
+  @override
+  String get applReverse => 'Anulați';
+
+  @override
+  String applReverseConfirm(String date) {
+    return 'Anulați tratamentul din $date? Consumul se creditează înapoi în depozit.';
+  }
+
+  @override
+  String get applReversedSnack => 'Tratament anulat';
+
+  @override
+  String get applReversal => 'Stornare';
+
+  @override
+  String get applReversed => 'anulat';
+
+  @override
+  String get applOpenPlan => 'Deschideți planul de stropiri';
+
+  @override
+  String applProgress(int done, int total) {
+    return '$done din $total parcele înregistrate';
+  }
+
+  @override
+  String applWarnBbch(String product, String stage, String ranges) {
+    return '$product: BBCH $stage este în afara intervalului omologat ($ranges).';
+  }
+
+  @override
+  String get exportTitle => 'Export protecția plantelor';
+
+  @override
+  String get exportPeriod => 'Perioadă';
+
+  @override
+  String get exportAllPlots => 'Toate parcelele';
+
+  @override
+  String get exportFormat => 'Format';
+
+  @override
+  String get exportPdf => 'PDF pentru controale';
+
+  @override
+  String get exportCsv => 'CSV pentru Excel';
+
+  @override
+  String get exportOrder => 'Ordonare PDF';
+
+  @override
+  String get exportByDate => 'după dată';
+
+  @override
+  String get exportByPlot => 'după parcelă';
+
+  @override
+  String get exportHint =>
+      'Un rând pe tratament, parcelă și produs. Tratamentele anulate nu sunt incluse. Exportul necesită conexiune la internet.';
+
+  @override
+  String get exportStart => 'Exportați';
+
+  @override
+  String get workTypesTitle => 'Tipuri de lucrări';
+
+  @override
+  String get workTypeAdd => 'Adăugați tip de lucrare';
+
+  @override
+  String get workTypeEdit => 'Editați tipul de lucrare';
+
+  @override
+  String get workTypeNameDe => 'Nume (germană)';
+
+  @override
+  String get workTypeCategory => 'Domeniu';
+
+  @override
+  String get workTypeCountsArea => 'Contează suprafața';
+
+  @override
+  String get workTypeCountsAreaHint =>
+      'Dezactivat pentru lucrări fără suprafață de parcelă, de ex. atelier';
+
+  @override
+  String get workTypeNoArea => 'fără suprafață';
+
+  @override
+  String get workCategoryManual => 'Lucru manual';
+
+  @override
+  String get workCategoryMachine => 'Lucru mecanizat';
+
+  @override
+  String get workCategorySpray => 'Protecția plantelor';
+
+  @override
+  String get workCategoryHarvest => 'Recoltare';
+
+  @override
+  String get workCategoryOther => 'Altele';
+
+  @override
+  String get workActive => 'Activ';
+
+  @override
+  String get workInactive => 'dezactivat';
+
+  @override
+  String get workNameRequired => 'Vă rugăm introduceți un nume.';
+
+  @override
+  String get machinesTitle => 'Utilaje';
+
+  @override
+  String get machinesEmpty => 'Încă nu există utilaje.';
+
+  @override
+  String get machineAdd => 'Adăugați utilaj';
+
+  @override
+  String get machineEdit => 'Editați utilajul';
+
+  @override
+  String get machineName => 'Nume';
+
+  @override
+  String get machineKind => 'Tip';
+
+  @override
+  String get machineKindNone => 'Tip nesetat';
+
+  @override
+  String get machineKindTractor => 'Tractor';
+
+  @override
+  String get machineKindImplement => 'Utilaj atașat';
+
+  @override
+  String get machineKindSprayer => 'Mașină de stropit';
+
+  @override
+  String get machineKindHarvester => 'Combină de recoltat';
+
+  @override
+  String get machineKindVehicle => 'Vehicul';
+
+  @override
+  String get machineKindOther => 'Alt utilaj';
+
+  @override
+  String get machineHourMeterStart => 'Ore de funcționare la preluare (opțional)';
+
+  @override
+  String get machinePurchaseDate => 'Data achiziției';
+
+  @override
+  String get machinePurchasePrice => 'Preț de achiziție în € (opțional)';
+
+  @override
+  String get machineServiceLife => 'Durata de utilizare în ani (opțional)';
+
+  @override
+  String get navWork => 'Lucru';
+
+  @override
+  String get workTitle => 'Lucrări';
+
+  @override
+  String get workEmpty => 'Încă nu există lucrări înregistrate.';
+
+  @override
+  String get workAdd => 'Înregistrați lucrare ulterior';
+
+  @override
+  String workCrewCount(int count) {
+    return '$count persoane';
+  }
+
+  @override
+  String workRejected(String reason) {
+    return 'Respins de server: $reason';
+  }
+
+  @override
+  String get workType => 'Tip de lucrare';
+
+  @override
+  String get workTypeRequired => 'Vă rugăm alegeți un tip de lucrare.';
+
+  @override
+  String get workDay => 'Ziua';
+
+  @override
+  String get workCrew => 'Persoane';
+
+  @override
+  String get workCrewChoose => 'Alegeți persoanele';
+
+  @override
+  String get workCrewHint => 'Toate persoanele primesc aceleași parcele și ore.';
+
+  @override
+  String workCrewApply(int count) {
+    return 'Preluați $count';
+  }
+
+  @override
+  String get workMachine => 'Utilaj (opțional)';
+
+  @override
+  String get workImplement => 'Utilaj atașat (opțional)';
+
+  @override
+  String get workMachineNone => 'niciunul';
+
+  @override
+  String get workSegments => 'Parcele și ore';
+
+  @override
+  String get workAddPlots => 'Parcele';
+
+  @override
+  String get workAddTimeSpan => 'Interval de timp';
+
+  @override
+  String get workSegmentsRequired => 'Vă rugăm adăugați cel puțin o parcelă cu ora de la–până la.';
+
+  @override
+  String get workNoPlot => 'fără parcelă';
+
+  @override
+  String get workFrom => 'de la';
+
+  @override
+  String get workTo => 'până la';
+
+  @override
+  String get workAreaFull => 'întreagă';
+
+  @override
+  String get workAreaRows => 'Rânduri';
+
+  @override
+  String get workAreaShare => 'Procent';
+
+  @override
+  String workRowsOf(int total) {
+    return 'Rânduri (din $total)';
+  }
+
+  @override
+  String get workSharePct => 'Proporție în %';
+
+  @override
+  String workRowsInvalid(int total) {
+    return 'Vă rugăm introduceți un număr de rânduri între 1 și $total.';
+  }
+
+  @override
+  String workRowsCount(int count) {
+    return '$count rânduri';
+  }
+
+  @override
+  String get workEndNotAfterStart => 'Sfârșitul trebuie să fie după început.';
+
+  @override
+  String get workOverlap => 'Timpul se suprapune cu o altă parcelă.';
+
+  @override
+  String get workPlotMissing => 'Pentru acest tip de lucrare vă rugăm alegeți o parcelă.';
+
+  @override
+  String workFieldTime(String time) {
+    return 'Pe persoană $time';
+  }
+
+  @override
+  String workCrewTime(String time) {
+    return 'împreună $time';
+  }
+
+  @override
+  String get workSaved => 'Lucrare salvată';
+
+  @override
+  String get workTimes => 'Ora';
+
+  @override
+  String get workFieldTimeLabel => 'Timp pe persoană';
+
+  @override
+  String get workCrewTimeLabel => 'Ore de muncă în total';
+
+  @override
+  String get workArea => 'Suprafață lucrată';
+
+  @override
+  String get workRecordedBy => 'Înregistrat de';
+
+  @override
+  String workReverseConfirm(String date) {
+    return 'Anulați lucrarea din $date? Va fi considerată neînregistrată pentru toate persoanele.';
+  }
+
+  @override
+  String get workReversedSnack => 'Lucrare anulată';
+
+  @override
+  String get adminCanLeadCrew => 'Poate conduce echipa';
+
+  @override
+  String get adminCanLeadCrewHint => 'Poate înregistra lucru și pentru alte persoane.';
+
+  @override
+  String get tasksTitle => 'Sarcini';
+
+  @override
+  String get tasksEmpty => 'Nicio sarcină.';
+
+  @override
+  String get tasksAllDone => 'Toate sarcinile sunt efectuate.';
+
+  @override
+  String tasksShowFinished(int count) {
+    return 'Afișați efectuate ($count)';
+  }
+
+  @override
+  String get taskAdd => 'Creați sarcină';
+
+  @override
+  String get taskEdit => 'Editați sarcina';
+
+  @override
+  String get taskSaved => 'Sarcină salvată';
+
+  @override
+  String get taskTitleLabel => 'Titlu (opțional)';
+
+  @override
+  String get taskTitleHint => 'Gol: numele tipului de lucrare';
+
+  @override
+  String get taskFromPlanHint =>
+      'Sarcină dintr-un plan de stropiri: tipul de lucrare, parcelele și data urmează planul.';
+
+  @override
+  String taskDue(String date) {
+    return 'scadent $date';
+  }
+
+  @override
+  String get taskDueLabel => 'Scadent';
+
+  @override
+  String get taskDueNone => 'Fără termen';
+
+  @override
+  String get taskPriority => 'Prioritate';
+
+  @override
+  String get taskPriorityLow => 'scăzută';
+
+  @override
+  String get taskPriorityNormal => 'normală';
+
+  @override
+  String get taskPriorityHigh => 'urgentă';
+
+  @override
+  String get taskStatus => 'Stare';
+
+  @override
+  String get taskStatusOpen => 'deschisă';
+
+  @override
+  String get taskStatusInProgress => 'în lucru';
+
+  @override
+  String get taskStatusDone => 'efectuată';
+
+  @override
+  String get taskStatusCancelled => 'anulată';
+
+  @override
+  String get taskAssigned => 'Atribuită';
+
+  @override
+  String get taskAssignedNobody => 'nimeni anume';
+
+  @override
+  String get taskAssignedHint =>
+      'Lucrătorii sezonieri văd doar sarcinile la care sunt atribuiți. Conducerea și angajații permanenți le văd pe toate.';
+
+  @override
+  String taskPlotsDone(int done, int total) {
+    return '$done din $total parcele';
+  }
+
+  @override
+  String get taskTickHint =>
+      'O parcelă este gata când întreaga suprafață este înregistrată. O puteți bifa și manual.';
+
+  @override
+  String get taskPlotOpen => 'deschisă';
+
+  @override
+  String get taskPlotStarted => 'începută (suprafață parțială)';
+
+  @override
+  String get taskPlotDoneByWork => 'gata (lucrare înregistrată)';
+
+  @override
+  String get taskPlotDoneByApplication => 'gata (tratament înregistrat)';
+
+  @override
+  String taskPlotDoneByHand(String name) {
+    return 'bifat manual: $name';
+  }
+
+  @override
+  String get taskRecordApplication => 'Înregistrați tratament';
+
+  @override
+  String get taskComment => 'Comentariu';
+
+  @override
+  String get taskCommentLabel => 'Text';
+
+  @override
+  String get taskComments => 'Comentarii';
+
+  @override
+  String get taskMarkDone => 'Marcați ca efectuată';
+
+  @override
+  String get taskCancel => 'Anulați (sarcina)';
+
+  @override
+  String get taskReopen => 'Redeschideți';
+
+  @override
+  String get taskDelete => 'Ștergeți sarcina';
+
+  @override
+  String get taskDeleteConfirm => 'Ștergeți sarcina? Lucrul deja înregistrat rămâne.';
+
+  @override
+  String workForTask(String task) {
+    return 'Pentru sarcina: $task';
+  }
+
+  @override
+  String get liveTitle => 'Lucru în desfășurare';
+
+  @override
+  String get liveStart => 'Începeți lucrul';
+
+  @override
+  String get liveStartButton => 'Start';
+
+  @override
+  String get liveHint =>
+      'După start vedeți harta. Atingeți parcela pe care lucrați și, la schimbare, pe următoarea; orele se setează automat. Timpul dintre ele contează ca timp de deplasare.';
+
+  @override
+  String get liveAlreadyRunning => 'Pe acest dispozitiv rulează deja un lucru.';
+
+  @override
+  String get liveOpen => 'Deschideți lucrul în desfășurare';
+
+  @override
+  String get liveNone => 'Niciun lucru în desfășurare.';
+
+  @override
+  String get livePickPlot => 'Alegeți parcela';
+
+  @override
+  String get liveOtherPlot => 'Altă parcelă …';
+
+  @override
+  String get livePaused => 'Pauză';
+
+  @override
+  String get livePause => 'Pauză';
+
+  @override
+  String get liveResume => 'Continuați';
+
+  @override
+  String get liveFinish => 'Terminați';
+
+  @override
+  String get liveCheck => 'Vă rugăm verificați și salvați';
+
+  @override
+  String get liveTooShort => 'Nu s-a înregistrat un timp de cel puțin un minut.';
+
+  @override
+  String get liveContinue => 'Continuați lucrul';
+
+  @override
+  String get liveDiscard => 'Renunțați';
+
+  @override
+  String get liveDiscardConfirm => 'Renunțați la lucrul în desfășurare? Orele se pierd.';
+
+  @override
+  String get machineAnnualHours => 'Ore pe an (opțional)';
+
+  @override
+  String get machineAnnualHoursHint =>
+      'Ore de utilizare estimate pe an. Împreună cu prețul de achiziție și durata de utilizare rezultă un tarif al utilajului, dacă nu este introdus niciunul.';
+
+  @override
+  String get costRatesTitle => 'Tarife orare';
+
+  @override
+  String get costRatesRoles => 'Roluri';
+
+  @override
+  String get costRatesRolesHint => 'Se aplică tuturor persoanelor din rol fără tarif propriu.';
+
+  @override
+  String get costRatesPeople => 'Persoane';
+
+  @override
+  String get costRatesPeopleHint => 'Un tarif propriu are prioritate față de tariful rolului.';
+
+  @override
+  String get costRatesMachines => 'Utilaje';
+
+  @override
+  String get costRatesMachinesHint =>
+      'Fără tarif se calculează: preț de achiziție ÷ durata de utilizare ÷ ore pe an.';
+
+  @override
+  String get costRatesNone => 'Încă niciun tarif';
+
+  @override
+  String costRateFrom(String rate, String date) {
+    return '$rate €/h de la $date';
+  }
+
+  @override
+  String get costRateAdd => 'Adăugați tarif';
+
+  @override
+  String get costRateEdit => 'Editați tariful';
+
+  @override
+  String get costRateDelete => 'Ștergeți';
+
+  @override
+  String get costSubjectRole => 'Rol';
+
+  @override
+  String get costSubjectPerson => 'Persoană';
+
+  @override
+  String get costSubjectMachine => 'Utilaj';
+
+  @override
+  String get costRateSubject => 'Pentru';
+
+  @override
+  String get costRateSubjectRequired => 'Vă rugăm selectați';
+
+  @override
+  String get costRatePerHour => 'Euro pe oră';
+
+  @override
+  String costRateValidFrom(String date) {
+    return 'Valabil de la $date';
+  }
+
+  @override
+  String get costRateExists => 'Pentru această zi există deja un tarif.';
+
+  @override
+  String get reportsTitle => 'Rapoarte';
+
+  @override
+  String reportSeason(int season) {
+    return 'Sezonul $season';
+  }
+
+  @override
+  String reportSeasonHint(String from, String to) {
+    return '$from până la $to';
+  }
+
+  @override
+  String get reportPeriod => 'Alegeți perioada';
+
+  @override
+  String get reportIncludeTransit => 'Timp de deplasare în costuri';
+
+  @override
+  String get reportExportCsv => 'Salvați ca CSV';
+
+  @override
+  String get reportEmpty => 'Nicio înregistrare în această perioadă.';
+
+  @override
+  String get reportViewPlots => 'Parcele';
+
+  @override
+  String get reportViewVarieties => 'Soiuri';
+
+  @override
+  String get reportViewWorkTypes => 'Tipuri de lucrări';
+
+  @override
+  String get reportViewMachines => 'Utilaje';
+
+  @override
+  String get reportViewMaterial => 'Produse';
+
+  @override
+  String get reportNoVariety => 'fără soi';
+
+  @override
+  String get reportAreaHa => 'Suprafață';
+
+  @override
+  String get reportHours => 'Ore de muncă';
+
+  @override
+  String get reportTransitHours => 'Timp de deplasare';
+
+  @override
+  String get reportTransitShare => 'Proporția timpului de deplasare';
+
+  @override
+  String get reportWorkedAreaHa => 'Lucrat';
+
+  @override
+  String get reportAkhPerHa => 'ore-om/ha';
+
+  @override
+  String get reportMachineHours => 'Ore utilaj';
+
+  @override
+  String get reportQuantity => 'Cantitate';
+
+  @override
+  String get reportUnit => 'Unitate';
+
+  @override
+  String get reportLabourCost => 'Costuri cu munca';
+
+  @override
+  String get reportMachineCost => 'Costuri cu utilajele';
+
+  @override
+  String get reportMaterialCost => 'Costuri cu produsele';
+
+  @override
+  String get reportTotalCost => 'Costuri totale';
+
+  @override
+  String get reportCostPerHa => 'Costuri/ha';
+
+  @override
+  String reportHoursWithoutRate(String hours) {
+    return '$hours ore de muncă fără tarif orar – costuri incomplete';
+  }
+
+  @override
+  String reportMachineHoursWithoutRate(String hours) {
+    return '$hours ore utilaj fără tarif – costuri incomplete';
+  }
+
+  @override
+  String reportProductsWithoutPrice(int count) {
+    return 'Produse fără preț de achiziție: $count – costuri incomplete';
+  }
+
+  @override
+  String reportChartTop(int shown, int total) {
+    return 'Cele mai mari $shown din $total';
+  }
+
+  @override
+  String get reportPerPlotHint =>
+      'Ore-om/ha și costuri/ha pe hectar de suprafață a parcelei în perioada aleasă. Lucrările fără parcelă (de ex. atelier) contează doar la tipuri de lucrări și utilaje.';
+
+  @override
+  String get reportPerPassHint => 'Ore-om/ha pe hectar lucrat, adică pe trecere.';
+
+  @override
+  String get gpsNotificationTitle => 'Schlagkartei: lucru în desfășurare';
+
+  @override
+  String get gpsNotificationText => 'Locația este înregistrată pentru acest lucru.';
+
+  @override
+  String get gpsServiceOff => 'Locația este oprită pe dispozitiv. Vă rugăm porniți-o.';
+
+  @override
+  String get gpsDenied =>
+      'Fără permisiunea pentru locație se poate lucra doar fără GPS. Acordați permisiunea în setările dispozitivului sau opriți GPS.';
+
+  @override
+  String get gpsUse => 'Înregistrați cu GPS';
+
+  @override
+  String get gpsUseHint => 'Aplicația recunoaște singură parcelele.';
+
+  @override
+  String get gpsLiveHint =>
+      'Locația este înregistrată doar cât timp rulează acest lucru, nu în pauze și nu după aceea. O parcelă contează după un timp scurt în ea; timpul petrecut simultan pe mai multe parcele se împarte.';
+
+  @override
+  String get gpsNoPlots => 'GPS nu a recunoscut nicio parcelă.';
+
+  @override
+  String gpsVisitTimes(String field, String transit) {
+    return 'Timp în câmp $field, deplasare $transit';
+  }
+
+  @override
+  String get gpsNoPlotNow => 'Nicio parcelă';
+
+  @override
+  String get gpsWaiting => 'Se așteaptă GPS …';
+
+  @override
+  String gpsStatus(int count, int accuracy, String time) {
+    return '$count puncte · ± $accuracy m · $time';
+  }
+
+  @override
+  String get gpsSettingsTitle => 'Setări GPS';
+
+  @override
+  String get gpsSettingsHint =>
+      'Se aplică pe toate dispozitivele după următoarea sincronizare. Ajustați pentru calibrare față de măsurători cu cronometrul.';
+
+  @override
+  String get gpsMaxAccuracy => 'Eliminați punctele peste imprecizia (m)';
+
+  @override
+  String get gpsBuffer => 'Zonă tampon în jurul parcelei (m)';
+
+  @override
+  String get gpsEnterPoints => 'Intrare: puncte consecutive';
+
+  @override
+  String get gpsEnterDwell => 'Intrare: cel puțin secunde';
+
+  @override
+  String get gpsExitAfter => 'Ieșire: secunde fără punct';
+
+  @override
+  String get gpsInterval => 'Înregistrare: la fiecare secunde';
+
+  @override
+  String get gpsDistance => 'Înregistrare: la fiecare metri';
+
+  @override
+  String gpsRange(String min, String max) {
+    return 'Între $min și $max';
+  }
+
+  @override
+  String liveNowOn(String plot) {
+    return 'Acum: $plot';
+  }
+
+  @override
+  String get liveTapPlot => 'Atingeți parcela pe care lucrați';
+
+  @override
+  String get liveCenterMe => 'La locația mea';
+
+  @override
+  String get liveList => 'Listă';
+
+  @override
+  String get liveOnTheWay => 'Pe drum';
+
+  @override
+  String get workTrack => 'Traseu GPS';
+
+  @override
+  String get workTrackGone =>
+      'Traseul GPS nu mai este salvat (termen de ștergere) sau nu a fost niciodată încărcat.';
+
+  @override
+  String workTrackPoints(int count, int meters) {
+    return '$count puncte, precizie medie $meters m';
+  }
+
+  @override
+  String get workAlreadyBookedTitle => 'Deja înregistrat?';
+
+  @override
+  String workAlreadyBooked(String names) {
+    return 'Pentru $names este deja înregistrată altă lucrare în acest timp. Poate aceeași lucrare a fost introdusă de două ori. Salvați totuși?';
+  }
+
+  @override
+  String get workSaveAnyway => 'Salvați totuși';
+
+  @override
+  String get enrollOtherServer =>
+      'Acest cod aparține altui server. Vă rugăm scanați un cod din Schlagkartei dumneavoastră.';
+
+  @override
+  String get navAlerts => 'Semnalări';
+
+  @override
+  String get alertsTitle => 'Semnalări';
+
+  @override
+  String get alertsEmpty =>
+      'Nicio semnalare deschisă. Dacă observați ceva afară, o puteți introduce aici.';
+
+  @override
+  String get alertsAsList => 'Ca listă';
+
+  @override
+  String get alertsOnMap => 'Pe hartă';
+
+  @override
+  String get alertsShowResolved => 'Afișați rezolvate';
+
+  @override
+  String get alertNew => 'Semnalare nouă';
+
+  @override
+  String get liveAlert => 'Semnalare';
+
+  @override
+  String get alertCategoryDisease => 'Boală';
+
+  @override
+  String get alertCategoryPest => 'Dăunător';
+
+  @override
+  String get alertCategoryDamage => 'Pagubă';
+
+  @override
+  String get alertCategoryInfrastructure => 'Instalație';
+
+  @override
+  String get alertCategoryOther => 'Altele';
+
+  @override
+  String get alertStatusOpen => 'Deschisă';
+
+  @override
+  String get alertStatusSeen => 'Văzută';
+
+  @override
+  String get alertStatusResolved => 'Rezolvată';
+
+  @override
+  String alertRejected(String reason) {
+    return 'Respins de server: $reason';
+  }
+
+  @override
+  String get alertPhotoNotJpeg => 'Fotografia nu este o imagine JPEG.';
+
+  @override
+  String alertSeverityShort(int severity) {
+    return 'Nivel $severity';
+  }
+
+  @override
+  String get alertTapMap =>
+      'Atingeți harta unde ați observat ceva. Fără punct contează toată parcela.';
+
+  @override
+  String get alertPlot => 'Parcelă';
+
+  @override
+  String get alertPlaceMissing => 'Vă rugăm alegeți un punct pe hartă sau o parcelă.';
+
+  @override
+  String get alertNoPlot => 'Nicio parcelă';
+
+  @override
+  String get alertCategory => 'Tip';
+
+  @override
+  String get alertCategoryMissing => 'Vă rugăm alegeți tipul.';
+
+  @override
+  String get alertSubtype => 'Ce anume?';
+
+  @override
+  String get alertSubtypeNone => 'Nespecificat';
+
+  @override
+  String get alertSubtypeOther => 'Altceva (introduceți singur)';
+
+  @override
+  String get alertSubtypeText => 'Ce este?';
+
+  @override
+  String get alertSubtypeTextMissing => 'Vă rugăm introduceți pe scurt ce este.';
+
+  @override
+  String get alertSeverity => 'Intensitate (opțional)';
+
+  @override
+  String get alertSeverityHint => '0 = deloc, 5 = foarte puternic';
+
+  @override
+  String get alertIncidence => 'Atac (opțional)';
+
+  @override
+  String get alertIncidenceHint => 'Proporția butucilor sau strugurilor atacați';
+
+  @override
+  String get alertIncidenceInvalid => 'Vă rugăm introduceți un număr de la 0 la 100.';
+
+  @override
+  String get alertDescription => 'Descriere (opțional)';
+
+  @override
+  String get alertPhotos => 'Fotografii';
+
+  @override
+  String get alertPhotoRemove => 'Eliminați fotografia';
+
+  @override
+  String get alertPhotoCamera => 'Faceți o fotografie';
+
+  @override
+  String get alertPhotoGallery => 'Din galerie';
+
+  @override
+  String get alertPhotosOnMobileData => 'Încărcați fotografiile și prin date mobile';
+
+  @override
+  String get alertSaved => 'Semnalare salvată.';
+
+  @override
+  String get alertComment => 'Comentariu';
+
+  @override
+  String get alertCommentLabel => 'Comentariul dumneavoastră';
+
+  @override
+  String get alertReverseConfirm => 'Anulați această semnalare? Rămâne în istoric.';
+
+  @override
+  String get alertReversed => 'Semnalare anulată.';
+
+  @override
+  String get alertWhen => 'Când';
+
+  @override
+  String get alertMarkSeen => 'Văzută';
+
+  @override
+  String get alertMarkResolved => 'Rezolvată';
+
+  @override
+  String alertUndoStatus(String status) {
+    return 'Anulați „$status”';
+  }
+
+  @override
+  String get alertHistory => 'Istoric';
+
+  @override
+  String get alertSubtypesTitle => 'Selecție semnalări';
+
+  @override
+  String get alertSubtypesHint =>
+      'Această selecție o văd toți la introducerea unei semnalări. Intrările dezactivate rămân vizibile la semnalările vechi.';
+
+  @override
+  String get alertSubtypeAdd => 'Adăugați intrare';
+
+  @override
+  String get alertSubtypeEdit => 'Editați intrarea';
+
+  @override
+  String get alertPhotoPending => 'Fotografia se transmite încă';
+
+  @override
+  String get machinesMasterData => 'Editați datele de bază';
+
+  @override
+  String get machineReading => 'Citire contor';
+
+  @override
+  String get machineReadingAdd => 'Introduceți citirea contorului';
+
+  @override
+  String get machineMaintenanceDone => 'Întreținere efectuată';
+
+  @override
+  String get machineDefect => 'Defect';
+
+  @override
+  String get machineDefectResolved => 'Defect remediat';
+
+  @override
+  String get machineDefectReport => 'Raportați defect';
+
+  @override
+  String get machineDefectResolve => 'Remediat';
+
+  @override
+  String get machineDefectSaved => 'Defect raportat.';
+
+  @override
+  String get machineDefectText => 'Ce este stricat?';
+
+  @override
+  String get machineDefectTextHint => 'de ex. hidraulica pierde ulei';
+
+  @override
+  String get machineDefectTextMissing => 'Vă rugăm descrieți pe scurt ce este stricat.';
+
+  @override
+  String machineDefectWarning(String machine, String text) {
+    return '$machine are un defect deschis: $text';
+  }
+
+  @override
+  String get machineEventReverseConfirm => 'Anulați această înregistrare? Rămâne în istoric.';
+
+  @override
+  String get machineHourMeter => 'Citire contor';
+
+  @override
+  String get machineHourMeterOptional => 'Citire contor (opțional)';
+
+  @override
+  String get machineHoursEstimateHint => 'Este propusă valoarea conform înregistrărilor de lucru.';
+
+  @override
+  String get machineHoursInvalid => 'Vă rugăm introduceți un număr mai mare decât 0.';
+
+  @override
+  String machineHoursNow(String hours) {
+    return 'Ore de funcționare aprox. $hours';
+  }
+
+  @override
+  String machineLastReading(String hours, String date) {
+    return 'Ultima citire: $hours la $date';
+  }
+
+  @override
+  String get machineNoReading =>
+      'Încă nicio citire a contorului; estimat din valoarea inițială și înregistrările de lucru.';
+
+  @override
+  String get machineNote => 'Observație (opțional)';
+
+  @override
+  String get machineOpenDefects => 'Defecte deschise';
+
+  @override
+  String get machineNoDefects => 'Niciun defect deschis.';
+
+  @override
+  String get machineNoEvents => 'Încă nu există înregistrări.';
+
+  @override
+  String get maintenanceTitle => 'Întreținere';
+
+  @override
+  String get maintenanceEmpty => 'Niciun punct de întreținere.';
+
+  @override
+  String get maintenanceAdd => 'Adăugați punct de întreținere';
+
+  @override
+  String get maintenanceEdit => 'Editați punctul de întreținere';
+
+  @override
+  String get maintenanceItemTitle => 'Denumire';
+
+  @override
+  String get maintenanceItemTitleHint => 'de ex. schimb de ulei';
+
+  @override
+  String get maintenanceIntervalHours => 'La fiecare … ore';
+
+  @override
+  String get maintenanceIntervalDays => 'La fiecare … zile';
+
+  @override
+  String get maintenanceIntervalHint => 'Ore, zile sau ambele; scadent este ce se atinge primul.';
+
+  @override
+  String get maintenanceIntervalMissing => 'Vă rugăm indicați ore sau zile.';
+
+  @override
+  String maintenanceEvery(String interval) {
+    return 'la fiecare $interval';
+  }
+
+  @override
+  String maintenanceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de zile',
+      few: '$count zile',
+      one: '1 zi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get maintenanceDue => 'scadent';
+
+  @override
+  String get maintenanceSoon => 'în curând scadent';
+
+  @override
+  String get maintenanceOk => 'în regulă';
+
+  @override
+  String get maintenanceNotRecorded => 'niciodată înregistrat';
+
+  @override
+  String maintenanceHoursLeft(String hours) {
+    return 'încă $hours h';
+  }
+
+  @override
+  String maintenanceHoursOver(String hours) {
+    return 'depășit cu $hours h';
+  }
+
+  @override
+  String maintenanceDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'încă $count de zile',
+      few: 'încă $count zile',
+      one: 'încă 1 zi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String maintenanceDaysOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'depășit cu $count de zile',
+      few: 'depășit cu $count zile',
+      one: 'depășit cu 1 zi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String maintenanceLast(String date) {
+    return 'ultima dată $date';
+  }
+
+  @override
+  String get menuLanguage => 'Limbă';
+
+  @override
+  String get languageNeedsNetwork => 'Limba se poate schimba doar cu conexiune la rețea.';
+
+  @override
+  String nameInLanguage(String language) {
+    return 'Nume ($language, opțional)';
+  }
+}

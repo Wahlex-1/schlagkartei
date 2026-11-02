@@ -26,6 +26,9 @@ class SessionUser {
   final Role role;
   final String language;
 
+  SessionUser withLanguage(String language) =>
+      SessionUser(id: id, displayName: displayName, role: role, language: language);
+
   Map<String, dynamic> toJson() => {
     'id': id,
     'display_name': displayName,
@@ -49,6 +52,8 @@ class Session {
   final SessionUser user;
 
   bool get isAdmin => user.role == Role.admin;
+
+  Session withUser(SessionUser user) => Session(server: server, deviceId: deviceId, user: user);
 
   Map<String, dynamic> toJson() => {
     'server': server.toString(),

@@ -36,7 +36,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enrollTitle => 'Gerät anmelden';
 
   @override
-  String get enrollHint => 'Scanne den Anmeldecode, den dir die Betriebsleitung zeigt.';
+  String get enrollHint => 'Scannen Sie den Anmeldecode, den Ihnen die Betriebsleitung zeigt.';
 
   @override
   String get enrollPasteLink => 'Link einfügen';
@@ -56,7 +56,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get enrollCameraUnavailable =>
-      'Kein Zugriff auf die Kamera. Du kannst den Anmelde-Link auch einfügen.';
+      'Kein Zugriff auf die Kamera. Sie können den Anmelde-Link auch einfügen.';
 
   @override
   String get loginTitle => 'Anmelden';
@@ -77,7 +77,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deviceRevoked => 'Dieses Gerät wurde gesperrt. Alle lokalen Daten wurden gelöscht.';
 
   @override
-  String get loggedOut => 'Du wurdest abgemeldet.';
+  String get loggedOut => 'Sie wurden abgemeldet.';
 
   @override
   String get homeTitle => 'Testeinträge';
@@ -554,10 +554,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productOwn => 'Eigenes Mittel';
 
   @override
-  String get productUses => 'Anwendungen für eure Kulturen';
+  String get productUses => 'Anwendungen für Ihre Kulturen';
 
   @override
-  String get productNoUses => 'Für eure Kulturen ist keine Anwendung zugelassen.';
+  String get productNoUses => 'Für Ihre Kulturen ist keine Anwendung zugelassen.';
 
   @override
   String get productRestrictions => 'Auflagen zum Mittel';
@@ -655,9 +655,9 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Anwendungen für eure Kulturen',
-      one: '1 Anwendung für eure Kulturen',
-      zero: 'keine Anwendung für eure Kulturen',
+      other: '$count Anwendungen für Ihre Kulturen',
+      one: '1 Anwendung für Ihre Kulturen',
+      zero: 'keine Anwendung für Ihre Kulturen',
     );
     return '$_temp0';
   }
@@ -1241,9 +1241,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get workTypeNameDe => 'Name (Deutsch)';
-
-  @override
-  String get workTypeNameEn => 'Name (Englisch, optional)';
 
   @override
   String get workTypeCategory => 'Bereich';
@@ -2337,5 +2334,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String maintenanceLast(String date) {
     return 'zuletzt $date';
+  }
+
+  @override
+  String get menuLanguage => 'Sprache';
+
+  @override
+  String get languageNeedsNetwork => 'Die Sprache lässt sich nur mit Netz umstellen.';
+
+  @override
+  String nameInLanguage(String language) {
+    return 'Name ($language, optional)';
   }
 }

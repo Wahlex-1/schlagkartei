@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../api/admin_api.dart';
 import '../../auth/auth_controller.dart';
+import '../../core/languages.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 
@@ -124,9 +125,9 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
             initialValue: _language,
             decoration: InputDecoration(labelText: l10n.adminLanguage),
             // Language names are shown in their own language, not translated.
-            items: const [
-              DropdownMenuItem(value: 'de', child: Text('Deutsch')),
-              DropdownMenuItem(value: 'en', child: Text('English')),
+            items: [
+              for (final MapEntry(key: code, value: name) in uiLanguages.entries)
+                DropdownMenuItem(value: code, child: Text(name)),
             ],
             onChanged: (v) => setState(() => _language = v ?? _language),
           ),

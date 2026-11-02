@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../auth/auth_controller.dart';
+import '../core/languages.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'messages.dart';
 
-/// Overflow menu of the main screens: administration, test entries, logout.
+/// Overflow menu of the main screens: administration, language, test entries, logout.
 class AppMenu extends ConsumerWidget {
   const AppMenu({super.key});
 
@@ -23,6 +25,7 @@ class AppMenu extends ConsumerWidget {
         'gps' => context.push('/admin/gps'),
         'alert-subtypes' => context.push('/admin/alert-subtypes'),
         'probes' => context.push('/probes'),
+        'language' => _language(context, ref),
         'logout' => _logout(context, ref),
         _ => null,
       },
@@ -38,9 +41,39 @@ class AppMenu extends ConsumerWidget {
         // Readings and defects come from everyone (ADR-039).
         PopupMenuItem(value: 'machines', child: Text(l10n.machinesTitle)),
         PopupMenuItem(value: 'probes', child: Text(l10n.menuProbes)),
+        PopupMenuItem(value: 'language', child: Text(l10n.menuLanguage)),
         PopupMenuItem(value: 'logout', child: Text(l10n.menuLogout)),
       ],
     );
+  }
+
+  Future<void> _language(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final current = ref.read(servicesProvider)?.session.user.language;
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(l10n.menuLanguage),
+        children: [
+          for (final MapEntry(key: code, value: name) in uiLanguages.entries)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, code),
+              child: Row(
+                children: [
+                  Expanded(child: Text(name)),
+                  if (code == current) const Icon(Icons.check),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+    if (chosen == null || chosen == current) return;
+    try {
+      await ref.read(authControllerProvider.notifier).setLanguage(chosen);
+    } on Object {
+      if (context.mounted) showSnack(context, l10n.languageNeedsNetwork);
+    }
   }
 
   Future<void> _logout(BuildContext context, WidgetRef ref) async {

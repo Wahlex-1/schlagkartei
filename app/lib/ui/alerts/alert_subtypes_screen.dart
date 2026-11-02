@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../alerts/alert.dart';
 import '../../auth/auth_controller.dart';
+import '../../core/languages.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import 'alert_texts.dart';
@@ -129,14 +130,18 @@ class _SubtypeDialog extends StatefulWidget {
 class _SubtypeDialogState extends State<_SubtypeDialog> {
   final _form = GlobalKey<FormState>();
   late final _de = TextEditingController(text: widget.subtype?.names['de']);
-  late final _en = TextEditingController(text: widget.subtype?.names['en']);
+  late final _names = {
+    for (final l in translatedLanguages) l: TextEditingController(text: widget.subtype?.names[l]),
+  };
   late var _category = widget.category;
   late var _active = widget.subtype?.active ?? true;
 
   @override
   void dispose() {
     _de.dispose();
-    _en.dispose();
+    for (final c in _names.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -172,11 +177,12 @@ class _SubtypeDialogState extends State<_SubtypeDialog> {
                   maxLength: 100,
                   validator: (v) => (v ?? '').trim().isEmpty ? l10n.workNameRequired : null,
                 ),
-                TextFormField(
-                  controller: _en,
-                  decoration: InputDecoration(labelText: l10n.workTypeNameEn),
-                  maxLength: 100,
-                ),
+                for (final l in translatedLanguages)
+                  TextFormField(
+                    controller: _names[l],
+                    decoration: InputDecoration(labelText: l10n.nameInLanguage(uiLanguages[l]!)),
+                    maxLength: 100,
+                  ),
                 if (!isNew)
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
@@ -195,7 +201,10 @@ class _SubtypeDialogState extends State<_SubtypeDialog> {
           onPressed: () {
             if (!(_form.currentState?.validate() ?? false)) return;
             Navigator.pop(context, {
-              'name_l10n': {'de': _de.text.trim(), 'en': _en.text.trim()},
+              'name_l10n': {
+                'de': _de.text.trim(),
+                for (final MapEntry(key: l, value: c) in _names.entries) l: c.text.trim(),
+              },
               if (isNew) 'category': _category.name else 'active': _active,
             });
           },

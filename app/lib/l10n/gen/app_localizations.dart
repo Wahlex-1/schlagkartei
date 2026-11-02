@@ -7,6 +7,8 @@ import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_pl.dart';
+import 'app_localizations_ro.dart';
 
 // ignore_for_file: type=lint
 
@@ -91,7 +93,12 @@ abstract class AppLocalizations {
       ];
 
   /// A list of this localizations delegate's supported locales.
-  static const List<Locale> supportedLocales = <Locale>[Locale('de'), Locale('en')];
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('de'),
+    Locale('en'),
+    Locale('pl'),
+    Locale('ro'),
+  ];
 
   /// No description provided for @appTitle.
   ///
@@ -144,7 +151,7 @@ abstract class AppLocalizations {
   /// No description provided for @enrollHint.
   ///
   /// In de, this message translates to:
-  /// **'Scanne den Anmeldecode, den dir die Betriebsleitung zeigt.'**
+  /// **'Scannen Sie den Anmeldecode, den Ihnen die Betriebsleitung zeigt.'**
   String get enrollHint;
 
   /// No description provided for @enrollPasteLink.
@@ -180,7 +187,7 @@ abstract class AppLocalizations {
   /// No description provided for @enrollCameraUnavailable.
   ///
   /// In de, this message translates to:
-  /// **'Kein Zugriff auf die Kamera. Du kannst den Anmelde-Link auch einfügen.'**
+  /// **'Kein Zugriff auf die Kamera. Sie können den Anmelde-Link auch einfügen.'**
   String get enrollCameraUnavailable;
 
   /// No description provided for @loginTitle.
@@ -222,7 +229,7 @@ abstract class AppLocalizations {
   /// No description provided for @loggedOut.
   ///
   /// In de, this message translates to:
-  /// **'Du wurdest abgemeldet.'**
+  /// **'Sie wurden abgemeldet.'**
   String get loggedOut;
 
   /// No description provided for @homeTitle.
@@ -1074,13 +1081,13 @@ abstract class AppLocalizations {
   /// No description provided for @productUses.
   ///
   /// In de, this message translates to:
-  /// **'Anwendungen für eure Kulturen'**
+  /// **'Anwendungen für Ihre Kulturen'**
   String get productUses;
 
   /// No description provided for @productNoUses.
   ///
   /// In de, this message translates to:
-  /// **'Für eure Kulturen ist keine Anwendung zugelassen.'**
+  /// **'Für Ihre Kulturen ist keine Anwendung zugelassen.'**
   String get productNoUses;
 
   /// No description provided for @productRestrictions.
@@ -1206,7 +1213,7 @@ abstract class AppLocalizations {
   /// No description provided for @bvlFarmUses.
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, =0{keine Anwendung für eure Kulturen} =1{1 Anwendung für eure Kulturen} other{{count} Anwendungen für eure Kulturen}}'**
+  /// **'{count, plural, =0{keine Anwendung für Ihre Kulturen} =1{1 Anwendung für Ihre Kulturen} other{{count} Anwendungen für Ihre Kulturen}}'**
   String bvlFarmUses(int count);
 
   /// No description provided for @bvlInList.
@@ -2174,12 +2181,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Name (Deutsch)'**
   String get workTypeNameDe;
-
-  /// No description provided for @workTypeNameEn.
-  ///
-  /// In de, this message translates to:
-  /// **'Name (Englisch, optional)'**
-  String get workTypeNameEn;
 
   /// No description provided for @workTypeCategory.
   ///
@@ -4130,6 +4131,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'zuletzt {date}'**
   String maintenanceLast(String date);
+
+  /// No description provided for @menuLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Sprache'**
+  String get menuLanguage;
+
+  /// No description provided for @languageNeedsNetwork.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Sprache lässt sich nur mit Netz umstellen.'**
+  String get languageNeedsNetwork;
+
+  /// No description provided for @nameInLanguage.
+  ///
+  /// In de, this message translates to:
+  /// **'Name ({language}, optional)'**
+  String nameInLanguage(String language);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -4141,7 +4160,7 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['de', 'en'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['de', 'en', 'pl', 'ro'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -4154,6 +4173,10 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsDe();
     case 'en':
       return AppLocalizationsEn();
+    case 'pl':
+      return AppLocalizationsPl();
+    case 'ro':
+      return AppLocalizationsRo();
   }
 
   throw FlutterError(

@@ -1,0 +1,2369 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Polish (`pl`).
+class AppLocalizationsPl extends AppLocalizations {
+  AppLocalizationsPl([String locale = 'pl']) : super(locale);
+
+  @override
+  String get appTitle => 'Schlagkartei';
+
+  @override
+  String get loading => 'Ładowanie …';
+
+  @override
+  String get save => 'Zapisz';
+
+  @override
+  String get cancel => 'Anuluj';
+
+  @override
+  String get close => 'Zamknij';
+
+  @override
+  String get errorNetwork => 'Brak połączenia z serwerem.';
+
+  @override
+  String errorGeneric(String message) {
+    return 'Coś poszło nie tak: $message';
+  }
+
+  @override
+  String get enrollTitle => 'Zarejestruj urządzenie';
+
+  @override
+  String get enrollHint => 'Zeskanuj kod rejestracyjny, który pokaże Ci kierownictwo gospodarstwa.';
+
+  @override
+  String get enrollPasteLink => 'Wklej link';
+
+  @override
+  String get enrollLinkLabel => 'Link rejestracyjny';
+
+  @override
+  String get enrollInvalidCode => 'To nie jest prawidłowy kod rejestracyjny.';
+
+  @override
+  String get enrollFailed => 'Kod rejestracyjny wygasł lub został już użyty. Poproś o nowy.';
+
+  @override
+  String get enrollInProgress => 'Rejestrowanie urządzenia …';
+
+  @override
+  String get enrollCameraUnavailable =>
+      'Brak dostępu do aparatu. Możesz też wkleić link rejestracyjny.';
+
+  @override
+  String get loginTitle => 'Logowanie';
+
+  @override
+  String get loginUsername => 'Nazwa użytkownika';
+
+  @override
+  String get loginPassword => 'Hasło';
+
+  @override
+  String get loginButton => 'Zaloguj';
+
+  @override
+  String get loginFailed => 'Nieprawidłowa nazwa użytkownika lub hasło.';
+
+  @override
+  String get deviceRevoked =>
+      'To urządzenie zostało zablokowane. Wszystkie dane lokalne zostały usunięte.';
+
+  @override
+  String get loggedOut => 'Wylogowano.';
+
+  @override
+  String get homeTitle => 'Wpisy testowe';
+
+  @override
+  String get homeEmpty => 'Brak wpisów.';
+
+  @override
+  String get probeAdd => 'Dodaj wpis testowy';
+
+  @override
+  String get probeNoteLabel => 'Notatka';
+
+  @override
+  String get probeStatusPending => 'Jeszcze nie wysłano';
+
+  @override
+  String get probeStatusSynced => 'Zsynchronizowano';
+
+  @override
+  String probeStatusRejected(String reason) {
+    return 'Odrzucone przez serwer: $reason';
+  }
+
+  @override
+  String probeCreatedBy(String time, String name) {
+    return '$time · $name';
+  }
+
+  @override
+  String get syncNow => 'Synchronizuj teraz';
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wpisu nie zostało wysłane',
+      many: '$count wpisów nie zostało wysłanych',
+      few: '$count wpisy nie zostały wysłane',
+      one: '1 wpis nie został wysłany',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncAllDone => 'Wszystko zsynchronizowane';
+
+  @override
+  String get syncOffline => 'Offline – zostanie wysłane później';
+
+  @override
+  String get syncFailed => 'Synchronizacja nie powiodła się';
+
+  @override
+  String syncLastRun(String time) {
+    return 'Ostatnia synchronizacja: $time';
+  }
+
+  @override
+  String get menuAdmin => 'Administracja';
+
+  @override
+  String get menuLogout => 'Wyloguj';
+
+  @override
+  String get logoutConfirmTitle => 'Wylogować?';
+
+  @override
+  String get logoutConfirmBody => 'Wszystkie dane na tym urządzeniu zostaną usunięte.';
+
+  @override
+  String logoutPendingBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wpisu nie zostało jeszcze wysłane i przepadnie.',
+      many: '$count wpisów nie zostało jeszcze wysłanych i przepadnie.',
+      few: '$count wpisy nie zostały jeszcze wysłane i przepadną.',
+      one: '1 wpis nie został jeszcze wysłany i przepadnie.',
+    );
+    return '$_temp0 Mimo to wylogować?';
+  }
+
+  @override
+  String get adminUsersTitle => 'Osoby';
+
+  @override
+  String get adminAddUser => 'Dodaj osobę';
+
+  @override
+  String get adminDisplayName => 'Imię i nazwisko';
+
+  @override
+  String get adminRole => 'Rola';
+
+  @override
+  String get adminLanguage => 'Język';
+
+  @override
+  String get roleAdmin => 'Kierownictwo gospodarstwa';
+
+  @override
+  String get roleStaff => 'Pracownik stały';
+
+  @override
+  String get roleSeasonal => 'Pracownik sezonowy';
+
+  @override
+  String get adminInactive => 'nieaktywny';
+
+  @override
+  String get adminCreateCode => 'Utwórz kod rejestracyjny';
+
+  @override
+  String get adminCodeHint => 'Zeskanuj aplikacją Schlagkartei na urządzeniu tej osoby.';
+
+  @override
+  String adminCodeValidUntil(String time) {
+    return 'Ważny do $time, tylko jednorazowo';
+  }
+
+  @override
+  String get adminCodeExpired => 'Kod wygasł';
+
+  @override
+  String get adminDevices => 'Urządzenia';
+
+  @override
+  String get adminNoDevices => 'Brak zarejestrowanych urządzeń.';
+
+  @override
+  String get adminRevoke => 'Zablokuj';
+
+  @override
+  String adminRevokeConfirm(String name) {
+    return 'Zablokować urządzenie „$name”? Dane na urządzeniu zostaną usunięte przy następnym połączeniu.';
+  }
+
+  @override
+  String adminRevokedAt(String time) {
+    return 'Zablokowano $time';
+  }
+
+  @override
+  String adminLastSeen(String time) {
+    return 'Ostatnio aktywne: $time';
+  }
+
+  @override
+  String get adminNeverSeen => 'Jeszcze nieaktywne';
+
+  @override
+  String get mapStyleMap => 'Mapa';
+
+  @override
+  String get mapStyleAerial => 'Zdjęcie lotnicze';
+
+  @override
+  String get menuProbes => 'Wpisy testowe';
+
+  @override
+  String get plotsTitle => 'Działki';
+
+  @override
+  String get plotsEmpty => 'Brak działek.';
+
+  @override
+  String plotsSummary(int count, String area) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count działki',
+      many: '$count działek',
+      few: '$count działki',
+      one: '1 działka',
+    );
+    return '$_temp0 · $area';
+  }
+
+  @override
+  String get plotsFilterAll => 'Wszystkie';
+
+  @override
+  String get plotKindVineyard => 'Winnica';
+
+  @override
+  String get plotKindArable => 'Pole uprawne';
+
+  @override
+  String get plotsViewMap => 'Mapa';
+
+  @override
+  String get plotsViewList => 'Lista';
+
+  @override
+  String get plotsShowParcels => 'Pokaż działki ewidencyjne';
+
+  @override
+  String get plotsSearch => 'Szukaj działki';
+
+  @override
+  String get plotAdd => 'Dodaj działkę';
+
+  @override
+  String get plotNeedsReview => 'Sprawdź obrys';
+
+  @override
+  String get plotNeedsReviewHint =>
+      'Tylko część działki ewidencyjnej należy do tej działki. Obrysuj ją na mapie.';
+
+  @override
+  String get plotStatusCleared => 'wykarczowana';
+
+  @override
+  String get plotName => 'Nazwa';
+
+  @override
+  String get plotKind => 'Użytkowanie';
+
+  @override
+  String get plotVariety => 'Odmiana';
+
+  @override
+  String get plotVarietyNone => 'brak';
+
+  @override
+  String get plotRootstock => 'Podkładka';
+
+  @override
+  String get plotPlantingYear => 'Rok nasadzenia';
+
+  @override
+  String get plotRowCount => 'Rzędy';
+
+  @override
+  String get plotRowSpacing => 'Rozstaw rzędów (m)';
+
+  @override
+  String get plotVineSpacing => 'Rozstaw krzewów (m)';
+
+  @override
+  String get plotRowAzimuth => 'Kierunek rzędów (°)';
+
+  @override
+  String get plotTrainingSystem => 'Forma prowadzenia';
+
+  @override
+  String plotCropIn(int season) {
+    return 'Uprawa $season';
+  }
+
+  @override
+  String get plotCropNone => 'nie wpisano';
+
+  @override
+  String get plotNotes => 'Notatki';
+
+  @override
+  String get plotStatus => 'Status';
+
+  @override
+  String get plotAreaCalc => 'Powierzchnia (zmierzona)';
+
+  @override
+  String get plotAreaOfficial => 'Powierzchnia (kataster)';
+
+  @override
+  String get plotValidFrom => 'Ważne od';
+
+  @override
+  String get plotParcels => 'Działki ewidencyjne';
+
+  @override
+  String get plotNoParcels => 'Brak przypisanych działek ewidencyjnych.';
+
+  @override
+  String get plotCrops => 'Uprawy w poszczególnych latach';
+
+  @override
+  String get plotAddCrop => 'Wpisz uprawę';
+
+  @override
+  String get plotCropSeason => 'Rok zbioru';
+
+  @override
+  String get plotCropEppo => 'Kod EPPO';
+
+  @override
+  String get plotCropName => 'Uprawa';
+
+  @override
+  String get plotEdit => 'Edytuj dane';
+
+  @override
+  String get plotEditParcels => 'Edytuj działki ewidencyjne';
+
+  @override
+  String get plotEditOutline => 'Edytuj obrys';
+
+  @override
+  String get plotNewPeriod => 'Nowy okres';
+
+  @override
+  String get plotNewPeriodHint =>
+      'Przy karczowaniu, nowym nasadzeniu lub zmianie powierzchni. Dotychczasowy stan zostaje zachowany dla starych wpisów.';
+
+  @override
+  String get plotNewPeriodFrom => 'Nowy okres od';
+
+  @override
+  String get parcelDistrict => 'Obręb';
+
+  @override
+  String get parcelDistrictSearch => 'Szukaj obrębu';
+
+  @override
+  String get parcelNumber => 'Działka ewidencyjna';
+
+  @override
+  String get parcelNumbers => 'Numery działek';
+
+  @override
+  String get parcelNumbersHint => 'np. 447, 448, 1230/2';
+
+  @override
+  String get parcelLookup => 'Szukaj działek';
+
+  @override
+  String parcelNotFound(String numbers) {
+    return 'Nie znaleziono w katastrze: $numbers';
+  }
+
+  @override
+  String get parcelShare => 'Udział (m²)';
+
+  @override
+  String get parcelArea => 'Działka (m²)';
+
+  @override
+  String get parcelSite => 'Położenie';
+
+  @override
+  String get parcelOwned => 'Własność';
+
+  @override
+  String get parcelLeased => 'Dzierżawa';
+
+  @override
+  String get parcelCooperative => 'ZGM';
+
+  @override
+  String get parcelPartial => 'Część działki';
+
+  @override
+  String get parcelRemove => 'Usuń';
+
+  @override
+  String get outlineTitle => 'Edytuj obrys';
+
+  @override
+  String get outlineHelpEdit =>
+      'Przesuwaj punkty. Dotknięcie punktu pośredniego dodaje punkt, długie przytrzymanie go usuwa.';
+
+  @override
+  String get outlineHelpDraw => 'Dotykaj kolejno na mapie punktów nowego obrysu.';
+
+  @override
+  String get outlineDraw => 'Narysuj od nowa';
+
+  @override
+  String get outlineUndo => 'Usuń ostatni punkt';
+
+  @override
+  String get outlineReset => 'Przywróć według działek ewidencyjnych';
+
+  @override
+  String get outlineTooFewPoints => 'Obrys musi mieć co najmniej trzy punkty.';
+
+  @override
+  String get saved => 'Zapisano.';
+
+  @override
+  String get add => 'Dodaj';
+
+  @override
+  String get versionConflict => 'Ktoś w międzyczasie zmienił działkę. Załaduj ponownie.';
+
+  @override
+  String get yes => 'tak';
+
+  @override
+  String get no => 'nie';
+
+  @override
+  String get productsTitle => 'Środki';
+
+  @override
+  String get productsEmpty => 'Brak środków na liście.';
+
+  @override
+  String get productsSearch => 'Szukaj środka';
+
+  @override
+  String get productKind => 'Rodzaj';
+
+  @override
+  String get productKindPpp => 'Ochrona roślin';
+
+  @override
+  String get productKindFertilizer => 'Nawóz';
+
+  @override
+  String get productKindOther => 'Inne';
+
+  @override
+  String get productUnit => 'Jednostka';
+
+  @override
+  String get productUnitL => 'l';
+
+  @override
+  String get productUnitKg => 'kg';
+
+  @override
+  String get productUnitPcs => 'szt.';
+
+  @override
+  String get productName => 'Nazwa';
+
+  @override
+  String get productRegistrationNumber => 'Numer zezwolenia';
+
+  @override
+  String get productManufacturer => 'Producent';
+
+  @override
+  String get productNotes => 'Notatki';
+
+  @override
+  String get productActiveSubstances => 'Substancje czynne';
+
+  @override
+  String get productAdd => 'Dodaj środek';
+
+  @override
+  String get productAddFromBvl => 'Z bazy danych BVL';
+
+  @override
+  String get productAddManual => 'Dodaj własny środek';
+
+  @override
+  String get productEdit => 'Edytuj';
+
+  @override
+  String get productDeactivate => 'Usuń z listy';
+
+  @override
+  String productDeactivateConfirm(String name) {
+    return 'Usunąć „$name” z listy? Dotychczasowe wpisy zostaną zachowane.';
+  }
+
+  @override
+  String productAuthorizedUntil(String date) {
+    return 'Zezwolenie do $date';
+  }
+
+  @override
+  String productUseBy(String date) {
+    return 'Zezwolenie wygasło, termin zużycia do $date';
+  }
+
+  @override
+  String get productNotUsable => 'Nie wolno już stosować';
+
+  @override
+  String get productUnknown => 'Nie ma już w bazie danych BVL';
+
+  @override
+  String get productOwn => 'Własny środek';
+
+  @override
+  String get productUses => 'Zastosowania dla upraw gospodarstwa';
+
+  @override
+  String get productNoUses => 'Dla upraw gospodarstwa nie ma dozwolonego zastosowania.';
+
+  @override
+  String get productRestrictions => 'Warunki stosowania środka';
+
+  @override
+  String get productExists => 'Ten środek jest już na liście.';
+
+  @override
+  String get productRegistrationRequired =>
+      'Dla środków ochrony roślin numer zezwolenia jest obowiązkowy.';
+
+  @override
+  String get productNameRequired => 'Wpisz nazwę.';
+
+  @override
+  String get productVersionConflict => 'Ktoś w międzyczasie zmienił środek. Załaduj ponownie.';
+
+  @override
+  String useStage(String from, String to) {
+    return 'BBCH $from do $to';
+  }
+
+  @override
+  String get useDose => 'Dawka';
+
+  @override
+  String useWater(String range) {
+    return 'Woda $range';
+  }
+
+  @override
+  String useApplications(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'najwyżej $count zabiegu w roku',
+      many: 'najwyżej $count zabiegów w roku',
+      few: 'najwyżej $count zabiegi w roku',
+      one: 'najwyżej 1 zabieg w roku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String useInterval(String range) {
+    return 'Odstęp $range';
+  }
+
+  @override
+  String get useWaitingPeriod => 'Okres karencji';
+
+  @override
+  String useWaitingDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dnia',
+      many: '$days dni',
+      few: '$days dni',
+      one: '1 dzień',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String useExcluded(String name) {
+    return 'bez $name';
+  }
+
+  @override
+  String get usePests => 'Agrofagi';
+
+  @override
+  String get useRestrictions => 'Warunki stosowania';
+
+  @override
+  String useDistance(String distance) {
+    return '$distance m';
+  }
+
+  @override
+  String get bvlSearchTitle => 'Baza danych BVL';
+
+  @override
+  String get bvlSearchHint => 'Nazwa lub numer zezwolenia';
+
+  @override
+  String bvlStatus(String date) {
+    return 'Stan BVL z $date';
+  }
+
+  @override
+  String get bvlNotLoaded =>
+      'Dane BVL nie zostały jeszcze pobrane. Serwer pobierze je w ciągu kilku minut.';
+
+  @override
+  String bvlFarmUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count zastosowania dla upraw gospodarstwa',
+      many: '$count zastosowań dla upraw gospodarstwa',
+      few: '$count zastosowania dla upraw gospodarstwa',
+      one: '1 zastosowanie dla upraw gospodarstwa',
+      zero: 'brak zastosowań dla upraw gospodarstwa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get bvlInList => 'Na liście';
+
+  @override
+  String get bvlAdd => 'Dodaj do listy';
+
+  @override
+  String get bvlNoResults => 'Nic nie znaleziono.';
+
+  @override
+  String get bvlSource =>
+      'Dane: Federalny Urząd Ochrony Konsumentów i Bezpieczeństwa Żywności (BVL)';
+
+  @override
+  String get navPlots => 'Działki';
+
+  @override
+  String get navProducts => 'Środki';
+
+  @override
+  String productPackageSize(String unit) {
+    return 'Wielkość opakowania ($unit, opcjonalnie)';
+  }
+
+  @override
+  String get productPackageSizeHint => 'np. 5 dla kanistra 5 l';
+
+  @override
+  String get stockTitle => 'Magazyn';
+
+  @override
+  String stockQuantity(String quantity) {
+    return 'Stan: $quantity';
+  }
+
+  @override
+  String get stockNegative => 'Stan jest ujemny – sprawdź przyjęcia i inwentaryzację.';
+
+  @override
+  String get stockPurchase => 'Przyjęcie';
+
+  @override
+  String get stockConsumption => 'Zużycie';
+
+  @override
+  String get stockInventory => 'Inwentaryzacja';
+
+  @override
+  String get stockGiveBack => 'Zwrot do sprzedawcy';
+
+  @override
+  String get stockDisposal => 'Utylizacja';
+
+  @override
+  String get stockMore => 'Inny wpis';
+
+  @override
+  String get stockEmpty => 'Brak wpisów.';
+
+  @override
+  String get stockDate => 'Data';
+
+  @override
+  String get stockPackageCount => 'Liczba opakowań';
+
+  @override
+  String stockPackageSize(String unit) {
+    return 'Wielkość opakowania ($unit)';
+  }
+
+  @override
+  String stockAmount(String unit) {
+    return 'Ilość ($unit)';
+  }
+
+  @override
+  String stockTotal(String quantity) {
+    return 'Ilość: $quantity';
+  }
+
+  @override
+  String stockUnitPrice(String unit) {
+    return 'Cena za $unit w € (opcjonalnie)';
+  }
+
+  @override
+  String get stockNotes => 'Notatka (opcjonalnie)';
+
+  @override
+  String stockCounted(String unit) {
+    return 'Policzony stan ($unit)';
+  }
+
+  @override
+  String stockBooked(String quantity) {
+    return 'Według wpisów: $quantity';
+  }
+
+  @override
+  String stockDifference(String quantity) {
+    return 'Korekta: $quantity';
+  }
+
+  @override
+  String get stockNoDifference => 'Stan się zgadza, nic nie zostanie zapisane.';
+
+  @override
+  String get stockInvalidNumber => 'Wpisz liczbę większą od 0.';
+
+  @override
+  String get stockInvalidCount => 'Wpisz liczbę całkowitą od 1.';
+
+  @override
+  String get stockInvalidPrice => 'Wpisz cenę od 0.';
+
+  @override
+  String get stockBook => 'Zapisz';
+
+  @override
+  String get stockBookedSnack => 'Zapisano.';
+
+  @override
+  String get stockReverse => 'Anuluj wpis';
+
+  @override
+  String stockReverseConfirm(String text) {
+    return 'Anulować wpis „$text”? Pozostanie widoczny jako przekreślony.';
+  }
+
+  @override
+  String get stockReversal => 'Storno';
+
+  @override
+  String get stockReversed => 'anulowano';
+
+  @override
+  String get stockPending => 'Jeszcze nie przesłano';
+
+  @override
+  String stockRejected(String reason) {
+    return 'Odrzucone przez serwer: $reason';
+  }
+
+  @override
+  String stockCountedText(String quantity) {
+    return 'policzono $quantity';
+  }
+
+  @override
+  String stockPackagesText(int count, String size) {
+    return '$count × $size';
+  }
+
+  @override
+  String stockPriceText(String price, String unit) {
+    return '$price €/$unit';
+  }
+
+  @override
+  String get navSprayPlans => 'Plany oprysków';
+
+  @override
+  String get sprayPlansTitle => 'Plany oprysków';
+
+  @override
+  String get sprayPlansEmpty => 'Brak planów oprysków.';
+
+  @override
+  String get sprayPlanAdd => 'Utwórz plan oprysków';
+
+  @override
+  String sprayPlanTitle(String date) {
+    return 'Plan oprysków $date';
+  }
+
+  @override
+  String get sprayStatusDraft => 'Szkic';
+
+  @override
+  String get sprayStatusReleased => 'Zatwierdzony';
+
+  @override
+  String get sprayStatusDone => 'Wykonany';
+
+  @override
+  String get sprayRelease => 'Zatwierdź';
+
+  @override
+  String get sprayMarkDone => 'Oznacz jako wykonany';
+
+  @override
+  String get sprayBackToDraft => 'Z powrotem do szkicu';
+
+  @override
+  String get sprayReopen => 'Otwórz ponownie';
+
+  @override
+  String get sprayDelete => 'Usuń plan oprysków';
+
+  @override
+  String sprayDeleteConfirm(String date) {
+    return 'Usunąć plan oprysków z $date?';
+  }
+
+  @override
+  String get sprayEdit => 'Edytuj';
+
+  @override
+  String get sprayDate => 'Zaplanowano na';
+
+  @override
+  String get sprayPlots => 'Działki';
+
+  @override
+  String get sprayPlotsChoose => 'Wybierz działki';
+
+  @override
+  String sprayPlotsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count działki',
+      many: '$count działek',
+      few: '$count działki',
+      one: '1 działka',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sprayPlotsRequired => 'Wybierz co najmniej jedną działkę.';
+
+  @override
+  String get sprayShare => 'Opryskiwana część (%)';
+
+  @override
+  String get sprayShareHint => 'np. 33 dla pasa pod krzewami';
+
+  @override
+  String get sprayShareInvalid => 'Wpisz od 1 do 100.';
+
+  @override
+  String get sprayWater => 'Woda (l/ha)';
+
+  @override
+  String get sprayTank => 'Pojemność zbiornika (l)';
+
+  @override
+  String get sprayProducts => 'Środki';
+
+  @override
+  String get sprayProductAdd => 'Dodaj środek';
+
+  @override
+  String get sprayProductsRequired => 'Dodaj co najmniej jeden środek.';
+
+  @override
+  String sprayDose(String unit) {
+    return 'Dawka ($unit/ha)';
+  }
+
+  @override
+  String get sprayAuthorisedDoses => 'Dozwolone:';
+
+  @override
+  String get sprayNotes => 'Notatka (opcjonalnie)';
+
+  @override
+  String get sprayTankTitle => 'Kalkulator zbiornika';
+
+  @override
+  String sprayTotalArea(String area) {
+    return 'Opryskiwana powierzchnia: $area';
+  }
+
+  @override
+  String sprayShareText(String pct) {
+    return 'Udział $pct %';
+  }
+
+  @override
+  String sprayWaterTotal(String quantity) {
+    return 'Woda łącznie: $quantity';
+  }
+
+  @override
+  String sprayProductTotal(String dose, String total) {
+    return '$dose/ha · łącznie $total';
+  }
+
+  @override
+  String sprayFills(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count napełnienia',
+      many: '$count napełnień',
+      few: '$count napełnienia',
+      one: '1 napełnienie',
+      zero: 'Brak napełnień',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String sprayFill(int n, String water) {
+    return 'Napełnienie $n: $water wody';
+  }
+
+  @override
+  String sprayFillRest(String water) {
+    return 'Napełnienie resztkowe: $water wody';
+  }
+
+  @override
+  String get sprayWarnings => 'Uwagi';
+
+  @override
+  String sprayWarnNotUsable(String product) {
+    return '$product: w zaplanowanym dniu bez zezwolenia.';
+  }
+
+  @override
+  String sprayWarnDose(String product, String dose, String max) {
+    return '$product: dawka $dose przekracza dozwoloną maksymalną ilość $max.';
+  }
+
+  @override
+  String sprayWarnCrop(String product, String plots) {
+    return '$product: brak zezwolenia dla uprawy na $plots.';
+  }
+
+  @override
+  String sprayWarnStock(String product, String needed, String available) {
+    return '$product: potrzeba $needed, w magazynie $available.';
+  }
+
+  @override
+  String get sprayPickProduct => 'Wybierz środek';
+
+  @override
+  String get sprayUnknown => 'Nieznane';
+
+  @override
+  String get sprayVersionConflict => 'Ktoś w międzyczasie zmienił plan. Załaduj ponownie.';
+
+  @override
+  String get sprayDoneLater =>
+      '„Wykonany” zostanie ustawione automatycznie, gdy zabiegi zostaną wpisane.';
+
+  @override
+  String get sprayAll => 'Wszystkie';
+
+  @override
+  String get sprayDone => 'Gotowe';
+
+  @override
+  String get sprayPlotsSearch => 'Szukaj działki';
+
+  @override
+  String get plotGroups => 'Grupy';
+
+  @override
+  String get plotGroupsTitle => 'Grupy działek';
+
+  @override
+  String get plotGroupsEmpty => 'Brak grup.';
+
+  @override
+  String get plotGroupAdd => 'Utwórz grupę';
+
+  @override
+  String get plotGroupEdit => 'Edytuj grupę';
+
+  @override
+  String get plotGroupName => 'Nazwa';
+
+  @override
+  String get plotGroupNameRequired => 'Wpisz nazwę.';
+
+  @override
+  String get plotGroupColor => 'Kolor';
+
+  @override
+  String get plotGroupPlots => 'Działki w grupie';
+
+  @override
+  String get plotGroupDelete => 'Usuń grupę';
+
+  @override
+  String plotGroupDeleteConfirm(String name) {
+    return 'Usunąć grupę „$name”? Działki pozostaną.';
+  }
+
+  @override
+  String get plotGroupExists => 'Grupa o tej nazwie już istnieje.';
+
+  @override
+  String get plotGroupFilterAll => 'Wszystkie grupy';
+
+  @override
+  String get plotGroupsHint =>
+      'Dotknięcie grupy wybiera wszystkie jej działki, ponowne dotknięcie je usuwa.';
+
+  @override
+  String plotGroupNewPlanting(String year) {
+    return 'Nasadzenie $year';
+  }
+
+  @override
+  String get plotGroupsOwn => 'Własne grupy';
+
+  @override
+  String get plotGroupsAuto => 'Grupy automatyczne';
+
+  @override
+  String get plotGroupsAutoHint =>
+      'Wynikają z odmiany i roku nasadzenia winnic i aktualizują się same.';
+
+  @override
+  String get navApplications => 'Zabiegi';
+
+  @override
+  String get applTitle => 'Zabiegi ochrony roślin';
+
+  @override
+  String get applEmpty => 'Brak wpisanych zabiegów.';
+
+  @override
+  String get applAdd => 'Wpisz zabieg';
+
+  @override
+  String applTitleOne(String date) {
+    return 'Zabieg z $date';
+  }
+
+  @override
+  String applFromPlan(String date) {
+    return 'Z planu oprysków z $date';
+  }
+
+  @override
+  String get applApplicator => 'Wykonawca';
+
+  @override
+  String get applStart => 'Początek';
+
+  @override
+  String get applEnd => 'Koniec';
+
+  @override
+  String get applEndNone => 'Koniec (opcjonalnie)';
+
+  @override
+  String get applEndClear => 'Usuń koniec';
+
+  @override
+  String get applEndBeforeStart => 'Koniec jest przed początkiem.';
+
+  @override
+  String get applBbch => 'Faza BBCH';
+
+  @override
+  String get applBbchHint => 'dwucyfrowa, np. 61';
+
+  @override
+  String get applBbchInvalid => 'Wpisz dwucyfrową fazę BBCH.';
+
+  @override
+  String get applTarget => 'Agrofag (opcjonalnie)';
+
+  @override
+  String get applWeather => 'Pogoda (opcjonalnie)';
+
+  @override
+  String get applCrop => 'Uprawa';
+
+  @override
+  String get applPlotRecorded => 'już wpisano';
+
+  @override
+  String applTotal(String unit) {
+    return 'Zużycie łącznie ($unit)';
+  }
+
+  @override
+  String get applTotalHint => 'obliczone, można zmienić';
+
+  @override
+  String get applTotalReset => 'Oblicz ponownie';
+
+  @override
+  String applNoCrop(String plot) {
+    return '$plot: na ten sezon nie wpisano uprawy. Najpierw wpisz uprawę przy działce.';
+  }
+
+  @override
+  String applNoRegistration(String product) {
+    return '$product: brak numeru zezwolenia. Uzupełnij go przy środku.';
+  }
+
+  @override
+  String get applSaved => 'Zabieg zapisany';
+
+  @override
+  String applRejected(String reason) {
+    return 'Odrzucone przez serwer: $reason';
+  }
+
+  @override
+  String get applReverse => 'Anuluj wpis';
+
+  @override
+  String applReverseConfirm(String date) {
+    return 'Anulować zabieg z $date? Zużycie zostanie z powrotem doliczone do magazynu.';
+  }
+
+  @override
+  String get applReversedSnack => 'Zabieg anulowany';
+
+  @override
+  String get applReversal => 'Storno';
+
+  @override
+  String get applReversed => 'anulowano';
+
+  @override
+  String get applOpenPlan => 'Otwórz plan oprysków';
+
+  @override
+  String applProgress(int done, int total) {
+    return 'Wpisano $done z $total działek';
+  }
+
+  @override
+  String applWarnBbch(String product, String stage, String ranges) {
+    return '$product: BBCH $stage jest poza dozwolonym zakresem ($ranges).';
+  }
+
+  @override
+  String get exportTitle => 'Eksport ochrony roślin';
+
+  @override
+  String get exportPeriod => 'Okres';
+
+  @override
+  String get exportAllPlots => 'Wszystkie działki';
+
+  @override
+  String get exportFormat => 'Format';
+
+  @override
+  String get exportPdf => 'PDF do kontroli';
+
+  @override
+  String get exportCsv => 'CSV do Excela';
+
+  @override
+  String get exportOrder => 'Kolejność w PDF';
+
+  @override
+  String get exportByDate => 'według daty';
+
+  @override
+  String get exportByPlot => 'według działki';
+
+  @override
+  String get exportHint =>
+      'Jeden wiersz na zabieg, działkę i środek. Anulowane zabiegi nie są uwzględnione. Eksport wymaga połączenia z internetem.';
+
+  @override
+  String get exportStart => 'Eksportuj';
+
+  @override
+  String get workTypesTitle => 'Rodzaje prac';
+
+  @override
+  String get workTypeAdd => 'Dodaj rodzaj pracy';
+
+  @override
+  String get workTypeEdit => 'Edytuj rodzaj pracy';
+
+  @override
+  String get workTypeNameDe => 'Nazwa (niemiecki)';
+
+  @override
+  String get workTypeCategory => 'Dział';
+
+  @override
+  String get workTypeCountsArea => 'Liczy powierzchnię';
+
+  @override
+  String get workTypeCountsAreaHint => 'Wyłącz dla prac bez powierzchni działki, np. warsztat';
+
+  @override
+  String get workTypeNoArea => 'bez powierzchni';
+
+  @override
+  String get workCategoryManual => 'Praca ręczna';
+
+  @override
+  String get workCategoryMachine => 'Praca maszynowa';
+
+  @override
+  String get workCategorySpray => 'Ochrona roślin';
+
+  @override
+  String get workCategoryHarvest => 'Zbiór';
+
+  @override
+  String get workCategoryOther => 'Inne';
+
+  @override
+  String get workActive => 'Aktywny';
+
+  @override
+  String get workInactive => 'wyłączony';
+
+  @override
+  String get workNameRequired => 'Wpisz nazwę.';
+
+  @override
+  String get machinesTitle => 'Maszyny';
+
+  @override
+  String get machinesEmpty => 'Brak maszyn.';
+
+  @override
+  String get machineAdd => 'Dodaj maszynę';
+
+  @override
+  String get machineEdit => 'Edytuj maszynę';
+
+  @override
+  String get machineName => 'Nazwa';
+
+  @override
+  String get machineKind => 'Typ';
+
+  @override
+  String get machineKindNone => 'Typ nieustawiony';
+
+  @override
+  String get machineKindTractor => 'Ciągnik';
+
+  @override
+  String get machineKindImplement => 'Narzędzie doczepiane';
+
+  @override
+  String get machineKindSprayer => 'Opryskiwacz';
+
+  @override
+  String get machineKindHarvester => 'Kombajn';
+
+  @override
+  String get machineKindVehicle => 'Pojazd';
+
+  @override
+  String get machineKindOther => 'Inne urządzenie';
+
+  @override
+  String get machineHourMeterStart => 'Motogodziny przy przejęciu (opcjonalnie)';
+
+  @override
+  String get machinePurchaseDate => 'Data zakupu';
+
+  @override
+  String get machinePurchasePrice => 'Cena zakupu w € (opcjonalnie)';
+
+  @override
+  String get machineServiceLife => 'Okres użytkowania w latach (opcjonalnie)';
+
+  @override
+  String get navWork => 'Praca';
+
+  @override
+  String get workTitle => 'Prace';
+
+  @override
+  String get workEmpty => 'Brak wpisanych prac.';
+
+  @override
+  String get workAdd => 'Dopisz pracę';
+
+  @override
+  String workCrewCount(int count) {
+    return '$count os.';
+  }
+
+  @override
+  String workRejected(String reason) {
+    return 'Odrzucone przez serwer: $reason';
+  }
+
+  @override
+  String get workType => 'Rodzaj pracy';
+
+  @override
+  String get workTypeRequired => 'Wybierz rodzaj pracy.';
+
+  @override
+  String get workDay => 'Dzień';
+
+  @override
+  String get workCrew => 'Osoby';
+
+  @override
+  String get workCrewChoose => 'Wybierz osoby';
+
+  @override
+  String get workCrewHint => 'Wszystkie osoby otrzymują te same działki i godziny.';
+
+  @override
+  String workCrewApply(int count) {
+    return 'Przejmij $count';
+  }
+
+  @override
+  String get workMachine => 'Maszyna (opcjonalnie)';
+
+  @override
+  String get workImplement => 'Narzędzie doczepiane (opcjonalnie)';
+
+  @override
+  String get workMachineNone => 'brak';
+
+  @override
+  String get workSegments => 'Działki i godziny';
+
+  @override
+  String get workAddPlots => 'Działki';
+
+  @override
+  String get workAddTimeSpan => 'Przedział czasu';
+
+  @override
+  String get workSegmentsRequired => 'Dodaj co najmniej jedną działkę z godziną od–do.';
+
+  @override
+  String get workNoPlot => 'bez działki';
+
+  @override
+  String get workFrom => 'od';
+
+  @override
+  String get workTo => 'do';
+
+  @override
+  String get workAreaFull => 'cała';
+
+  @override
+  String get workAreaRows => 'Rzędy';
+
+  @override
+  String get workAreaShare => 'Procent';
+
+  @override
+  String workRowsOf(int total) {
+    return 'Rzędy (z $total)';
+  }
+
+  @override
+  String get workSharePct => 'Udział w %';
+
+  @override
+  String workRowsInvalid(int total) {
+    return 'Wpisz liczbę rzędów od 1 do $total.';
+  }
+
+  @override
+  String workRowsCount(int count) {
+    return 'Rzędów: $count';
+  }
+
+  @override
+  String get workEndNotAfterStart => 'Koniec musi być po początku.';
+
+  @override
+  String get workOverlap => 'Czas nakłada się z inną działką.';
+
+  @override
+  String get workPlotMissing => 'Dla tego rodzaju pracy wybierz działkę.';
+
+  @override
+  String workFieldTime(String time) {
+    return 'Na osobę $time';
+  }
+
+  @override
+  String workCrewTime(String time) {
+    return 'razem $time';
+  }
+
+  @override
+  String get workSaved => 'Praca zapisana';
+
+  @override
+  String get workTimes => 'Godzina';
+
+  @override
+  String get workFieldTimeLabel => 'Czas na osobę';
+
+  @override
+  String get workCrewTimeLabel => 'Roboczogodziny łącznie';
+
+  @override
+  String get workArea => 'Obrobiona powierzchnia';
+
+  @override
+  String get workRecordedBy => 'Wpisał(a)';
+
+  @override
+  String workReverseConfirm(String date) {
+    return 'Anulować pracę z $date? Będzie wtedy uznana za niewpisaną dla wszystkich osób.';
+  }
+
+  @override
+  String get workReversedSnack => 'Praca anulowana';
+
+  @override
+  String get adminCanLeadCrew => 'Może prowadzić brygadę';
+
+  @override
+  String get adminCanLeadCrewHint => 'Może wpisywać pracę także za inne osoby.';
+
+  @override
+  String get tasksTitle => 'Zadania';
+
+  @override
+  String get tasksEmpty => 'Brak zadań.';
+
+  @override
+  String get tasksAllDone => 'Wszystkie zadania wykonane.';
+
+  @override
+  String tasksShowFinished(int count) {
+    return 'Pokaż wykonane ($count)';
+  }
+
+  @override
+  String get taskAdd => 'Utwórz zadanie';
+
+  @override
+  String get taskEdit => 'Edytuj zadanie';
+
+  @override
+  String get taskSaved => 'Zadanie zapisane';
+
+  @override
+  String get taskTitleLabel => 'Tytuł (opcjonalnie)';
+
+  @override
+  String get taskTitleHint => 'Puste: nazwa rodzaju pracy';
+
+  @override
+  String get taskFromPlanHint =>
+      'Zadanie z planu oprysków: rodzaj pracy, działki i data wynikają z planu.';
+
+  @override
+  String taskDue(String date) {
+    return 'termin $date';
+  }
+
+  @override
+  String get taskDueLabel => 'Termin';
+
+  @override
+  String get taskDueNone => 'Bez terminu';
+
+  @override
+  String get taskPriority => 'Priorytet';
+
+  @override
+  String get taskPriorityLow => 'niski';
+
+  @override
+  String get taskPriorityNormal => 'normalny';
+
+  @override
+  String get taskPriorityHigh => 'pilne';
+
+  @override
+  String get taskStatus => 'Stan';
+
+  @override
+  String get taskStatusOpen => 'otwarte';
+
+  @override
+  String get taskStatusInProgress => 'w toku';
+
+  @override
+  String get taskStatusDone => 'wykonane';
+
+  @override
+  String get taskStatusCancelled => 'przerwane';
+
+  @override
+  String get taskAssigned => 'Przydzielone';
+
+  @override
+  String get taskAssignedNobody => 'nikt konkretny';
+
+  @override
+  String get taskAssignedHint =>
+      'Pracownicy sezonowi widzą tylko zadania, do których są przydzieleni. Kierownictwo i pracownicy stali widzą wszystkie.';
+
+  @override
+  String taskPlotsDone(int done, int total) {
+    return '$done z $total działek';
+  }
+
+  @override
+  String get taskTickHint =>
+      'Działka jest gotowa, gdy wpisano całą powierzchnię. Możesz ją też odhaczyć ręcznie.';
+
+  @override
+  String get taskPlotOpen => 'otwarta';
+
+  @override
+  String get taskPlotStarted => 'rozpoczęta (część powierzchni)';
+
+  @override
+  String get taskPlotDoneByWork => 'gotowa (praca wpisana)';
+
+  @override
+  String get taskPlotDoneByApplication => 'gotowa (zabieg wpisany)';
+
+  @override
+  String taskPlotDoneByHand(String name) {
+    return 'odhaczone ręcznie: $name';
+  }
+
+  @override
+  String get taskRecordApplication => 'Wpisz zabieg';
+
+  @override
+  String get taskComment => 'Komentarz';
+
+  @override
+  String get taskCommentLabel => 'Tekst';
+
+  @override
+  String get taskComments => 'Komentarze';
+
+  @override
+  String get taskMarkDone => 'Oznacz jako wykonane';
+
+  @override
+  String get taskCancel => 'Przerwij (zadanie)';
+
+  @override
+  String get taskReopen => 'Otwórz ponownie';
+
+  @override
+  String get taskDelete => 'Usuń zadanie';
+
+  @override
+  String get taskDeleteConfirm => 'Usunąć zadanie? Wpisana już praca zostanie zachowana.';
+
+  @override
+  String workForTask(String task) {
+    return 'Do zadania: $task';
+  }
+
+  @override
+  String get liveTitle => 'Praca w toku';
+
+  @override
+  String get liveStart => 'Rozpocznij pracę';
+
+  @override
+  String get liveStartButton => 'Start';
+
+  @override
+  String get liveHint =>
+      'Po starcie zobaczysz mapę. Dotknij działki, na której pracujesz, a przy zmianie – następnej; godziny ustawią się same. Czas pomiędzy liczy się jako czas dojazdu.';
+
+  @override
+  String get liveAlreadyRunning => 'Na tym urządzeniu trwa już praca.';
+
+  @override
+  String get liveOpen => 'Otwórz trwającą pracę';
+
+  @override
+  String get liveNone => 'Brak trwającej pracy.';
+
+  @override
+  String get livePickPlot => 'Wybierz działkę';
+
+  @override
+  String get liveOtherPlot => 'Inna działka …';
+
+  @override
+  String get livePaused => 'Przerwa';
+
+  @override
+  String get livePause => 'Przerwa';
+
+  @override
+  String get liveResume => 'Dalej';
+
+  @override
+  String get liveFinish => 'Zakończ';
+
+  @override
+  String get liveCheck => 'Sprawdź i zapisz';
+
+  @override
+  String get liveTooShort => 'Nie zarejestrowano czasu co najmniej jednej minuty.';
+
+  @override
+  String get liveContinue => 'Pracuj dalej';
+
+  @override
+  String get liveDiscard => 'Odrzuć';
+
+  @override
+  String get liveDiscardConfirm => 'Odrzucić trwającą pracę? Godziny przepadną.';
+
+  @override
+  String get machineAnnualHours => 'Godziny w roku (opcjonalnie)';
+
+  @override
+  String get machineAnnualHoursHint =>
+      'Szacowane godziny pracy w roku. Z ceną zakupu i okresem użytkowania daje to stawkę maszyny, jeśli żadna nie jest wpisana.';
+
+  @override
+  String get costRatesTitle => 'Stawki godzinowe';
+
+  @override
+  String get costRatesRoles => 'Role';
+
+  @override
+  String get costRatesRolesHint => 'Dotyczy wszystkich osób w roli bez własnej stawki.';
+
+  @override
+  String get costRatesPeople => 'Osoby';
+
+  @override
+  String get costRatesPeopleHint => 'Własna stawka ma pierwszeństwo przed stawką roli.';
+
+  @override
+  String get costRatesMachines => 'Maszyny';
+
+  @override
+  String get costRatesMachinesHint =>
+      'Bez stawki liczy się: cena zakupu ÷ okres użytkowania ÷ godziny w roku.';
+
+  @override
+  String get costRatesNone => 'Brak stawki';
+
+  @override
+  String costRateFrom(String rate, String date) {
+    return '$rate €/h od $date';
+  }
+
+  @override
+  String get costRateAdd => 'Dodaj stawkę';
+
+  @override
+  String get costRateEdit => 'Edytuj stawkę';
+
+  @override
+  String get costRateDelete => 'Usuń';
+
+  @override
+  String get costSubjectRole => 'Rola';
+
+  @override
+  String get costSubjectPerson => 'Osoba';
+
+  @override
+  String get costSubjectMachine => 'Maszyna';
+
+  @override
+  String get costRateSubject => 'Dla';
+
+  @override
+  String get costRateSubjectRequired => 'Wybierz';
+
+  @override
+  String get costRatePerHour => 'Euro za godzinę';
+
+  @override
+  String costRateValidFrom(String date) {
+    return 'Ważne od $date';
+  }
+
+  @override
+  String get costRateExists => 'Na ten dzień jest już stawka.';
+
+  @override
+  String get reportsTitle => 'Raporty';
+
+  @override
+  String reportSeason(int season) {
+    return 'Sezon $season';
+  }
+
+  @override
+  String reportSeasonHint(String from, String to) {
+    return '$from do $to';
+  }
+
+  @override
+  String get reportPeriod => 'Wybierz okres';
+
+  @override
+  String get reportIncludeTransit => 'Czas dojazdu w kosztach';
+
+  @override
+  String get reportExportCsv => 'Zapisz jako CSV';
+
+  @override
+  String get reportEmpty => 'Brak wpisów w tym okresie.';
+
+  @override
+  String get reportViewPlots => 'Działki';
+
+  @override
+  String get reportViewVarieties => 'Odmiany';
+
+  @override
+  String get reportViewWorkTypes => 'Rodzaje prac';
+
+  @override
+  String get reportViewMachines => 'Maszyny';
+
+  @override
+  String get reportViewMaterial => 'Środki';
+
+  @override
+  String get reportNoVariety => 'bez odmiany';
+
+  @override
+  String get reportAreaHa => 'Powierzchnia';
+
+  @override
+  String get reportHours => 'Roboczogodziny';
+
+  @override
+  String get reportTransitHours => 'Czas dojazdu';
+
+  @override
+  String get reportTransitShare => 'Udział czasu dojazdu';
+
+  @override
+  String get reportWorkedAreaHa => 'Obrobiono';
+
+  @override
+  String get reportAkhPerHa => 'rbh/ha';
+
+  @override
+  String get reportMachineHours => 'Godziny maszyn';
+
+  @override
+  String get reportQuantity => 'Ilość';
+
+  @override
+  String get reportUnit => 'Jednostka';
+
+  @override
+  String get reportLabourCost => 'Koszty pracy';
+
+  @override
+  String get reportMachineCost => 'Koszty maszyn';
+
+  @override
+  String get reportMaterialCost => 'Koszty środków';
+
+  @override
+  String get reportTotalCost => 'Koszty łącznie';
+
+  @override
+  String get reportCostPerHa => 'Koszty/ha';
+
+  @override
+  String reportHoursWithoutRate(String hours) {
+    return '$hours roboczogodzin bez stawki – koszty niepełne';
+  }
+
+  @override
+  String reportMachineHoursWithoutRate(String hours) {
+    return '$hours godzin maszyn bez stawki – koszty niepełne';
+  }
+
+  @override
+  String reportProductsWithoutPrice(int count) {
+    return 'Środki bez ceny zakupu: $count – koszty niepełne';
+  }
+
+  @override
+  String reportChartTop(int shown, int total) {
+    return '$shown największych z $total';
+  }
+
+  @override
+  String get reportPerPlotHint =>
+      'rbh/ha i koszty/ha na hektar powierzchni działki w okresie. Prace bez działki (np. warsztat) liczą się tylko przy rodzajach prac i maszynach.';
+
+  @override
+  String get reportPerPassHint => 'rbh/ha na obrobiony hektar, czyli na przejazd.';
+
+  @override
+  String get gpsNotificationTitle => 'Schlagkartei: praca w toku';
+
+  @override
+  String get gpsNotificationText => 'Lokalizacja jest rejestrowana dla tej pracy.';
+
+  @override
+  String get gpsServiceOff => 'Lokalizacja na urządzeniu jest wyłączona. Włącz ją.';
+
+  @override
+  String get gpsDenied =>
+      'Bez zgody na lokalizację można pracować tylko bez GPS. Udziel zgody w ustawieniach urządzenia lub wyłącz GPS.';
+
+  @override
+  String get gpsUse => 'Rejestruj z GPS';
+
+  @override
+  String get gpsUseHint => 'Aplikacja sama rozpozna działki.';
+
+  @override
+  String get gpsLiveHint =>
+      'Lokalizacja jest rejestrowana tylko w trakcie tej pracy, nie w przerwach i nie po jej zakończeniu. Działka liczy się po krótkim czasie na niej; czas na kilku działkach jednocześnie jest dzielony.';
+
+  @override
+  String get gpsNoPlots => 'GPS nie rozpoznał żadnej działki.';
+
+  @override
+  String gpsVisitTimes(String field, String transit) {
+    return 'Czas w polu $field, dojazd $transit';
+  }
+
+  @override
+  String get gpsNoPlotNow => 'Brak działki';
+
+  @override
+  String get gpsWaiting => 'Czekam na GPS …';
+
+  @override
+  String gpsStatus(int count, int accuracy, String time) {
+    return '$count pkt · ± $accuracy m · $time';
+  }
+
+  @override
+  String get gpsSettingsTitle => 'Ustawienia GPS';
+
+  @override
+  String get gpsSettingsHint =>
+      'Obowiązują na wszystkich urządzeniach po następnej synchronizacji. Dostosuj, aby skalibrować według pomiarów stoperem.';
+
+  @override
+  String get gpsMaxAccuracy => 'Odrzucaj punkty od niedokładności (m)';
+
+  @override
+  String get gpsBuffer => 'Bufor wokół działki (m)';
+
+  @override
+  String get gpsEnterPoints => 'Wejście: punkty pod rząd';
+
+  @override
+  String get gpsEnterDwell => 'Wejście: co najmniej sekund';
+
+  @override
+  String get gpsExitAfter => 'Wyjście: sekundy bez punktu';
+
+  @override
+  String get gpsInterval => 'Zapis: co ile sekund';
+
+  @override
+  String get gpsDistance => 'Zapis: co ile metrów';
+
+  @override
+  String gpsRange(String min, String max) {
+    return 'Od $min do $max';
+  }
+
+  @override
+  String liveNowOn(String plot) {
+    return 'Teraz: $plot';
+  }
+
+  @override
+  String get liveTapPlot => 'Dotknij działki, na której pracujesz';
+
+  @override
+  String get liveCenterMe => 'Do mojej lokalizacji';
+
+  @override
+  String get liveList => 'Lista';
+
+  @override
+  String get liveOnTheWay => 'W drodze';
+
+  @override
+  String get workTrack => 'Ślad GPS';
+
+  @override
+  String get workTrackGone =>
+      'Ślad GPS nie jest już zapisany (termin usunięcia) lub nigdy nie został przesłany.';
+
+  @override
+  String workTrackPoints(int count, int meters) {
+    return '$count pkt, średnia dokładność $meters m';
+  }
+
+  @override
+  String get workAlreadyBookedTitle => 'Już wpisane?';
+
+  @override
+  String workAlreadyBooked(String names) {
+    return 'Dla $names w tym czasie wpisano już inną pracę. Możliwe, że ta sama praca została wpisana dwa razy. Mimo to zapisać?';
+  }
+
+  @override
+  String get workSaveAnyway => 'Mimo to zapisz';
+
+  @override
+  String get enrollOtherServer =>
+      'Ten kod należy do innego serwera. Zeskanuj kod ze swojej Schlagkartei.';
+
+  @override
+  String get navAlerts => 'Zgłoszenia';
+
+  @override
+  String get alertsTitle => 'Zgłoszenia';
+
+  @override
+  String get alertsEmpty =>
+      'Brak otwartych zgłoszeń. Jeśli coś zauważysz w terenie, możesz to tu wpisać.';
+
+  @override
+  String get alertsAsList => 'Jako lista';
+
+  @override
+  String get alertsOnMap => 'Na mapie';
+
+  @override
+  String get alertsShowResolved => 'Pokaż załatwione';
+
+  @override
+  String get alertNew => 'Nowe zgłoszenie';
+
+  @override
+  String get liveAlert => 'Zgłoszenie';
+
+  @override
+  String get alertCategoryDisease => 'Choroba';
+
+  @override
+  String get alertCategoryPest => 'Szkodnik';
+
+  @override
+  String get alertCategoryDamage => 'Szkoda';
+
+  @override
+  String get alertCategoryInfrastructure => 'Konstrukcja';
+
+  @override
+  String get alertCategoryOther => 'Inne';
+
+  @override
+  String get alertStatusOpen => 'Otwarte';
+
+  @override
+  String get alertStatusSeen => 'Widziane';
+
+  @override
+  String get alertStatusResolved => 'Załatwione';
+
+  @override
+  String alertRejected(String reason) {
+    return 'Odrzucone przez serwer: $reason';
+  }
+
+  @override
+  String get alertPhotoNotJpeg => 'Zdjęcie nie jest w formacie JPEG.';
+
+  @override
+  String alertSeverityShort(int severity) {
+    return 'Stopień $severity';
+  }
+
+  @override
+  String get alertTapMap =>
+      'Dotknij mapy w miejscu, gdzie coś zauważyłeś(-aś). Bez punktu liczy się cała działka.';
+
+  @override
+  String get alertPlot => 'Działka';
+
+  @override
+  String get alertPlaceMissing => 'Wybierz punkt na mapie lub działkę.';
+
+  @override
+  String get alertNoPlot => 'Bez działki';
+
+  @override
+  String get alertCategory => 'Rodzaj';
+
+  @override
+  String get alertCategoryMissing => 'Wybierz rodzaj.';
+
+  @override
+  String get alertSubtype => 'Co dokładnie?';
+
+  @override
+  String get alertSubtypeNone => 'Nie podano';
+
+  @override
+  String get alertSubtypeOther => 'Inne (wpisz samodzielnie)';
+
+  @override
+  String get alertSubtypeText => 'Co to jest?';
+
+  @override
+  String get alertSubtypeTextMissing => 'Wpisz krótko, co to jest.';
+
+  @override
+  String get alertSeverity => 'Nasilenie (dobrowolnie)';
+
+  @override
+  String get alertSeverityHint => '0 = brak, 5 = bardzo silne';
+
+  @override
+  String get alertIncidence => 'Porażenie (dobrowolnie)';
+
+  @override
+  String get alertIncidenceHint => 'Udział porażonych krzewów lub gron';
+
+  @override
+  String get alertIncidenceInvalid => 'Wpisz liczbę od 0 do 100.';
+
+  @override
+  String get alertDescription => 'Opis (dobrowolnie)';
+
+  @override
+  String get alertPhotos => 'Zdjęcia';
+
+  @override
+  String get alertPhotoRemove => 'Usuń zdjęcie';
+
+  @override
+  String get alertPhotoCamera => 'Zrób zdjęcie';
+
+  @override
+  String get alertPhotoGallery => 'Z galerii';
+
+  @override
+  String get alertPhotosOnMobileData => 'Przesyłaj zdjęcia także przez dane komórkowe';
+
+  @override
+  String get alertSaved => 'Zgłoszenie zapisane.';
+
+  @override
+  String get alertComment => 'Komentarz';
+
+  @override
+  String get alertCommentLabel => 'Twój komentarz';
+
+  @override
+  String get alertReverseConfirm => 'Anulować to zgłoszenie? Pozostanie w historii.';
+
+  @override
+  String get alertReversed => 'Zgłoszenie anulowane.';
+
+  @override
+  String get alertWhen => 'Kiedy';
+
+  @override
+  String get alertMarkSeen => 'Widziane';
+
+  @override
+  String get alertMarkResolved => 'Załatwione';
+
+  @override
+  String alertUndoStatus(String status) {
+    return 'Cofnij „$status”';
+  }
+
+  @override
+  String get alertHistory => 'Historia';
+
+  @override
+  String get alertSubtypesTitle => 'Wybór zgłoszeń';
+
+  @override
+  String get alertSubtypesHint =>
+      'Ten wybór widzą wszyscy przy wpisywaniu zgłoszenia. Wyłączone pozycje pozostają widoczne przy starych zgłoszeniach.';
+
+  @override
+  String get alertSubtypeAdd => 'Dodaj pozycję';
+
+  @override
+  String get alertSubtypeEdit => 'Edytuj pozycję';
+
+  @override
+  String get alertPhotoPending => 'Zdjęcie jest jeszcze przesyłane';
+
+  @override
+  String get machinesMasterData => 'Edytuj dane podstawowe';
+
+  @override
+  String get machineReading => 'Stan licznika';
+
+  @override
+  String get machineReadingAdd => 'Wpisz stan licznika';
+
+  @override
+  String get machineMaintenanceDone => 'Przegląd wykonany';
+
+  @override
+  String get machineDefect => 'Usterka';
+
+  @override
+  String get machineDefectResolved => 'Usterka usunięta';
+
+  @override
+  String get machineDefectReport => 'Zgłoś usterkę';
+
+  @override
+  String get machineDefectResolve => 'Usunięta';
+
+  @override
+  String get machineDefectSaved => 'Usterka zgłoszona.';
+
+  @override
+  String get machineDefectText => 'Co jest zepsute?';
+
+  @override
+  String get machineDefectTextHint => 'np. hydraulika cieknie';
+
+  @override
+  String get machineDefectTextMissing => 'Opisz krótko, co jest zepsute.';
+
+  @override
+  String machineDefectWarning(String machine, String text) {
+    return '$machine ma otwartą usterkę: $text';
+  }
+
+  @override
+  String get machineEventReverseConfirm => 'Anulować ten wpis? Pozostanie w historii.';
+
+  @override
+  String get machineHourMeter => 'Stan licznika';
+
+  @override
+  String get machineHourMeterOptional => 'Stan licznika (dobrowolnie)';
+
+  @override
+  String get machineHoursEstimateHint => 'Proponowany jest stan według wpisów prac.';
+
+  @override
+  String get machineHoursInvalid => 'Wpisz liczbę większą od 0.';
+
+  @override
+  String machineHoursNow(String hours) {
+    return 'Motogodziny ok. $hours';
+  }
+
+  @override
+  String machineLastReading(String hours, String date) {
+    return 'Ostatni odczyt: $hours dnia $date';
+  }
+
+  @override
+  String get machineNoReading =>
+      'Nie wpisano jeszcze stanu licznika; oszacowano ze stanu początkowego i wpisów prac.';
+
+  @override
+  String get machineNote => 'Uwaga (dobrowolnie)';
+
+  @override
+  String get machineOpenDefects => 'Otwarte usterki';
+
+  @override
+  String get machineNoDefects => 'Brak otwartych usterek.';
+
+  @override
+  String get machineNoEvents => 'Brak wpisów.';
+
+  @override
+  String get maintenanceTitle => 'Przeglądy';
+
+  @override
+  String get maintenanceEmpty => 'Brak punktów przeglądu.';
+
+  @override
+  String get maintenanceAdd => 'Dodaj punkt przeglądu';
+
+  @override
+  String get maintenanceEdit => 'Edytuj punkt przeglądu';
+
+  @override
+  String get maintenanceItemTitle => 'Nazwa';
+
+  @override
+  String get maintenanceItemTitleHint => 'np. wymiana oleju';
+
+  @override
+  String get maintenanceIntervalHours => 'Co … godzin';
+
+  @override
+  String get maintenanceIntervalDays => 'Co … dni';
+
+  @override
+  String get maintenanceIntervalHint =>
+      'Godziny, dni lub oba; termin wypada, gdy pierwsze zostanie osiągnięte.';
+
+  @override
+  String get maintenanceIntervalMissing => 'Podaj godziny lub dni.';
+
+  @override
+  String maintenanceEvery(String interval) {
+    return 'co $interval';
+  }
+
+  @override
+  String maintenanceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dnia',
+      many: '$count dni',
+      few: '$count dni',
+      one: '1 dzień',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get maintenanceDue => 'do wykonania';
+
+  @override
+  String get maintenanceSoon => 'wkrótce';
+
+  @override
+  String get maintenanceOk => 'w porządku';
+
+  @override
+  String get maintenanceNotRecorded => 'jeszcze nigdy nie wpisano';
+
+  @override
+  String maintenanceHoursLeft(String hours) {
+    return 'jeszcze $hours h';
+  }
+
+  @override
+  String maintenanceHoursOver(String hours) {
+    return '$hours h po terminie';
+  }
+
+  @override
+  String maintenanceDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'jeszcze $count dnia',
+      many: 'jeszcze $count dni',
+      few: 'jeszcze $count dni',
+      one: 'jeszcze 1 dzień',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String maintenanceDaysOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dnia po terminie',
+      many: '$count dni po terminie',
+      few: '$count dni po terminie',
+      one: '1 dzień po terminie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String maintenanceLast(String date) {
+    return 'ostatnio $date';
+  }
+
+  @override
+  String get menuLanguage => 'Język';
+
+  @override
+  String get languageNeedsNetwork => 'Język można zmienić tylko przy połączeniu z siecią.';
+
+  @override
+  String nameInLanguage(String language) {
+    return 'Nazwa ($language, opcjonalnie)';
+  }
+}

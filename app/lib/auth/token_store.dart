@@ -10,6 +10,9 @@ abstract class TokenStore {
   Future<StoredSession?> read();
   Future<void> write(StoredSession session);
   Future<void> updateRefreshToken(String refreshToken);
+
+  /// Keeps the refresh token, which may have rotated meanwhile.
+  Future<void> updateSession(Session session);
   Future<void> clear();
 }
 
@@ -53,6 +56,10 @@ class SecureTokenStore implements TokenStore {
       _storage.write(key: _refreshKey, value: refreshToken);
 
   @override
+  Future<void> updateSession(Session session) =>
+      _storage.write(key: _sessionKey, value: jsonEncode(session.toJson()));
+
+  @override
   Future<void> clear() => _storage.deleteAll();
 }
 
@@ -71,6 +78,14 @@ class MemoryTokenStore implements TokenStore {
     final stored = _stored;
     if (stored != null) {
       _stored = StoredSession(session: stored.session, refreshToken: refreshToken);
+    }
+  }
+
+  @override
+  Future<void> updateSession(Session session) async {
+    final stored = _stored;
+    if (stored != null) {
+      _stored = StoredSession(session: session, refreshToken: stored.refreshToken);
     }
   }
 

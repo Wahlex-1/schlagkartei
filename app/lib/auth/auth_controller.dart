@@ -72,9 +72,44 @@ class AuthController extends Notifier<AuthState> {
   Future<AuthState> _restoreMobile() async {
     final stored = await _tokens.read();
     if (stored == null) return const SignedOut();
-    return SignedIn(
-      await AppServices.create(session: stored.session, tokens: _tokens, onRevoked: handleRevoked),
+    final services = await AppServices.create(
+      session: stored.session,
+      tokens: _tokens,
+      onRevoked: handleRevoked,
     );
+    unawaited(_followServerLanguage(services));
+    return SignedIn(services);
+  }
+
+  /// The admin may have changed the language meanwhile; offline nothing happens.
+  Future<void> _followServerLanguage(AppServices services) async {
+    try {
+      final json = await services.api.get('/api/v1/auth/me') as Map<String, dynamic>;
+      final language = json['language'] as String;
+      if (language != services.session.user.language) await _applyLanguage(services, language);
+    } on Object catch (e) {
+      debugPrint('language check failed: $e');
+    }
+  }
+
+  /// Switches the person's own UI language; needs the network (ADR-040).
+  Future<void> setLanguage(String language) async {
+    final current = state;
+    if (current is! SignedIn) return;
+    final json = await current.services.api.put(
+      '/api/v1/auth/me/language',
+      body: {'language': language},
+    ) as Map<String, dynamic>;
+    await _applyLanguage(current.services, json['language'] as String);
+  }
+
+  Future<void> _applyLanguage(AppServices services, String language) async {
+    if (state case SignedIn(services: final s) when identical(s, services)) {
+      services.session = services.session.withUser(services.session.user.withLanguage(language));
+      await _tokens.updateSession(services.session);
+      // A new state object rebuilds the app with the new locale.
+      state = SignedIn(services);
+    }
   }
 
   /// Web: the httpOnly refresh cookie decides whether we are signed in.

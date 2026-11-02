@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/auth_controller.dart';
+import '../../core/languages.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../work/work_master.dart';
 import '../messages.dart';
@@ -101,7 +102,9 @@ class _WorkTypeDialog extends StatefulWidget {
 class _WorkTypeDialogState extends State<_WorkTypeDialog> {
   final _form = GlobalKey<FormState>();
   late final _de = TextEditingController(text: widget.type?.names['de']);
-  late final _en = TextEditingController(text: widget.type?.names['en']);
+  late final _names = {
+    for (final l in translatedLanguages) l: TextEditingController(text: widget.type?.names[l]),
+  };
   late var _category = widget.type?.category ?? WorkCategory.manual;
   late var _countsArea = widget.type?.countsArea ?? true;
   late var _active = widget.type?.active ?? true;
@@ -109,7 +112,9 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
   @override
   void dispose() {
     _de.dispose();
-    _en.dispose();
+    for (final c in _names.values) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -133,11 +138,12 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
                   maxLength: 100,
                   validator: (v) => (v ?? '').trim().isEmpty ? l10n.workNameRequired : null,
                 ),
-                TextFormField(
-                  controller: _en,
-                  decoration: InputDecoration(labelText: l10n.workTypeNameEn),
-                  maxLength: 100,
-                ),
+                for (final l in translatedLanguages)
+                  TextFormField(
+                    controller: _names[l],
+                    decoration: InputDecoration(labelText: l10n.nameInLanguage(uiLanguages[l]!)),
+                    maxLength: 100,
+                  ),
                 DropdownButtonFormField<WorkCategory>(
                   initialValue: _category,
                   decoration: InputDecoration(labelText: l10n.workTypeCategory),
@@ -172,7 +178,10 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
           onPressed: () {
             if (!(_form.currentState?.validate() ?? false)) return;
             Navigator.pop(context, {
-              'name_l10n': {'de': _de.text.trim(), 'en': _en.text.trim()},
+              'name_l10n': {
+                'de': _de.text.trim(),
+                for (final MapEntry(key: l, value: c) in _names.entries) l: c.text.trim(),
+              },
               'category': _category.name,
               'counts_area': _countsArea,
               if (widget.type != null) 'active': _active,

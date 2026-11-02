@@ -118,6 +118,17 @@ void main() {
       throwsA(isA<ApiException>().having((e) => e.code, 'code', 'version_conflict')),
     );
   });
+
+  test('a language switch keeps the refresh token that rotated meanwhile', () async {
+    await tokens.updateRefreshToken('r2');
+    final stored = (await tokens.read())!;
+
+    await tokens.updateSession(stored.session.withUser(stored.session.user.withLanguage('pl')));
+
+    final after = (await tokens.read())!;
+    expect(after.session.user.language, 'pl');
+    expect(after.refreshToken, 'r2');
+  });
 }
 
 final _server = Uri.parse('https://schlagkartei.test');
