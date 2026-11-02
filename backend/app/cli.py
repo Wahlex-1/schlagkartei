@@ -12,6 +12,8 @@ Takeover from Weingut.db (ADR-022), same way with the file's folder mounted:
     python -m app.cli import-weingut --source /import/Weingut.db --dry-run
 Machines from Weingut.db (ADR-030), same way:
     python -m app.cli import-machines --source /import/Weingut.db --dry-run
+Removing the test phase before live operation (ADR-041), counts only without --confirm:
+    python -m app.cli purge-test-data [--confirm]
 """
 
 import argparse
@@ -33,6 +35,7 @@ from app.db import create_engine, create_sessionmaker
 from app.importers.machines import import_machines
 from app.importers.weingut import WeingutReport, import_weingut
 from app.models import User, UserRole
+from app.purge import purge_test_data, remove_photo_files
 
 
 async def create_admin(username: str, display_name: str, password: str) -> None:
@@ -140,6 +143,27 @@ async def run_sync_bvl(force: bool) -> None:
     )
 
 
+async def run_purge_test_data(confirm: bool) -> None:
+    settings = get_settings()
+    engine = create_engine(settings.database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            counts, admins = await purge_test_data(session)
+            if confirm:
+                await session.commit()
+            else:
+                await session.rollback()
+    finally:
+        await engine.dispose()
+    for table, count in counts.items():
+        print(f"  {table}: {count}")
+    print(f"Bleiben als Betriebsleitung: {', '.join(admins) or 'niemand'}")
+    if confirm:
+        print(f"Gelöscht. Fotodateien entfernt: {remove_photo_files(settings.photo_dir)}")
+    else:
+        print("Probelauf: nichts gelöscht. Mit --confirm wirklich löschen.")
+
+
 def _read_password() -> str:
     password = getpass.getpass("Passwort: ")
     if len(password) < PASSWORD_MIN_LENGTH:
@@ -172,6 +196,10 @@ def main() -> None:
     machines.add_argument("--dry-run", action="store_true", help="nur prüfen, nichts speichern")
     bvl = commands.add_parser("sync-bvl", help="BVL-Zulassungsdaten abgleichen")
     bvl.add_argument("--force", action="store_true", help="auch bei unverändertem Stand laden")
+    purge = commands.add_parser(
+        "purge-test-data", help="Testphase entfernen: alle Buchungen, Geräte, Nicht-Admins"
+    )
+    purge.add_argument("--confirm", action="store_true", help="wirklich löschen")
     args = parser.parse_args()
 
     if args.command == "create-admin":
@@ -186,6 +214,8 @@ def main() -> None:
     elif args.command == "sync-bvl":
         logging.basicConfig(level=logging.INFO, format="%(message)s")
         asyncio.run(run_sync_bvl(args.force))
+    elif args.command == "purge-test-data":
+        asyncio.run(run_purge_test_data(args.confirm))
 
 
 if __name__ == "__main__":
