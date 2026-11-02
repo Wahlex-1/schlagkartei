@@ -70,7 +70,7 @@ Umfang:
 - Auswertungen und Kostenrechnung (§9).
 
 Abnahme:
-- Kalibrierung gegen Stoppuhr-Referenzmessungen: kein proportionaler Bias in der Bland-Altman-Analyse, ICC(A,1) ≥ 0,90 für die Feldzeit je Schlag.
+- Kalibrierung gegen Stoppuhr-Referenzmessungen: kein proportionaler Bias in der Bland-Altman-Analyse, ICC(A,1) ≥ 0,90 für die Feldzeit je Schlag. **Zurückgestellt** (Entscheidung der Betriebsleitung, 02.11.2026): wird später zusammen mit dem GPS-Gerätetest gemacht.
 - Aufgabenfortschritt ist für die Betriebsleitung in Echtzeit (bei Netz) bzw. nach Sync sichtbar.
 
 ### Phase 3 – Meldungen, Maschinen, Sprachen
@@ -223,6 +223,10 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 | Aufwandmenge (l/ha bzw. kg/ha) | `spray_application_items.dose_per_ha` |
 | Anwendungsfläche | `spray_application_plots` mit Schlagname, Flurstücken und behandelter Fläche |
 | Kulturpflanze mit EPPO-Code, BBCH-Stadium | `crop_eppo_code`, `bbch_stage` (im Betrieb immer Pflicht) |
+| Menge je Schlag | Anteil der Gesamtmenge nach behandelter Fläche (ADR-041) |
+| Wirkstoffe, Bienengefährdung (B1–B4) | aus den BVL-Daten des Mittels (ADR-041) |
+| Anwendungsbereich | immer „Freiland“ |
+| Betrieb: Name, Anschrift, Betriebsnummer | Einstellung „Betrieb“ der Betriebsleitung (ADR-041) |
 
 **Fristen und Pflichten:**
 - Aufzeichnung unverzüglich, in der Regel innerhalb von 14 Tagen nach der Anwendung.
@@ -230,7 +234,7 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 - Die Betriebsleitung führt die Aufzeichnungen aller Anwender zusammen; Dienstleister müssen ihre Angaben bereitstellen (Import von Fremdanwendungen vorsehen).
 - Aufbewahrung mindestens drei Jahre (Frist im PflSchG prüfen). Pflanzenschutzdaten sind von automatischen Löschfristen ausgenommen.
 
-**Export (ADR-029):** Zeitraum und Schläge wählbar. CSV (für deutsches Excel) und JSON (maschinenlesbar, UTC), eine Zeile je Anwendung, Schlag und Mittel, sowie PDF für Kontrollen, wahlweise nach Datum oder nach Schlag. Stornierte Anwendungen sind nicht enthalten. Ein zu PSM-DOK (Angebot des amtlichen Pflanzenschutzdienstes, in Rheinland-Pfalz entwickelt) kompatibles Format folgt, sobald dessen Importbeschreibung vorliegt.
+**Export (ADR-029):** Zeitraum und Schläge wählbar. CSV (für deutsches Excel) und JSON (maschinenlesbar, UTC), eine Zeile je Anwendung, Schlag und Mittel, sowie PDF für Kontrollen, wahlweise nach Datum oder nach Schlag. Stornierte Anwendungen sind nicht enthalten. Die Wassermenge steht nicht im Export (ADR-041). Ein zu PSM-DOK (Angebot des amtlichen Pflanzenschutzdienstes, in Rheinland-Pfalz entwickelt) kompatibles Format folgt, sobald dessen Importbeschreibung vorliegt.
 
 **Tankrechner:**
 - Behandelte Fläche je Schlag = amtliche Fläche (Flurstücksanteile), ersatzweise die gezeichnete, × `treated_share_pct`.
@@ -297,7 +301,7 @@ Hinweis: Dies ist ein technisches Konzept und keine Rechtsberatung. Vor dem Echt
 
 - **Zweck:** Dokumentation von Arbeiten und Pflanzenschutzanwendungen, betriebliche Kostenrechnung. Keine Leistungs- oder Verhaltenskontrolle außerhalb dieses Zwecks.
 - **Standortdaten:** nur während einer aktiv gestarteten Arbeitssitzung, mit sichtbarer Anzeige auf dem Gerät. Keine Erfassung von Pausen oder Fahrten außerhalb einer Sitzung.
-- **Information:** Merkblatt für Mitarbeiter und Saisonkräfte in ihrer Sprache, vor der ersten Nutzung.
+- **Information:** Ein eigenes Merkblatt in der App entfällt (Entscheidung der Betriebsleitung, 02.11.2026); die Betriebsleitung informiert die Personen selbst.
 - **Löschfristen (Vorschlag):** GPS-Rohpunkte 90 Tage, danach nur noch die aggregierten Arbeitsgänge. Konten von Saisonkräften nach Saisonende deaktivieren. Pflanzenschutz-Aufzeichnungen gemäß gesetzlicher Aufbewahrungsfrist.
 - **Zugriff:** Rohspuren nur für `admin`.
 - **Private Geräte:** keine Geräteverwaltung; beim Abmelden oder Sperren werden alle lokalen Daten gelöscht.

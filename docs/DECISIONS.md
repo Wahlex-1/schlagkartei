@@ -375,6 +375,28 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 
 ---
 
+## ADR-041 · Export mit Menge je Schlag, Wirkstoffen, Bienen und Betriebsdaten; Testphase entfernen (02.11.2026)
+
+**Kontext:** Bei der Durchsicht des Exports hat die Betriebsleitung festgelegt:
+- In der Spalte „Menge“ steht die Menge des einzelnen Weinbergs, nicht die der ganzen Anwendung.
+- Die Wassermenge muss nicht im Export stehen.
+- Dazu kommen Wirkstoffe, Bienengefährdung, Anschrift des Betriebs und Betriebsnummer.
+- Der Anwendungsbereich ist immer „Freiland“.
+Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
+
+**Entscheidung:**
+- **Menge je Schlag** = Gesamtmenge des Mittels × behandelte Fläche des Schlags ÷ behandelte Fläche aller Schläge der Anwendung. Ohne Änderung der Gesamtmenge ist das genau Aufwand × Fläche; eine von Hand geänderte Gesamtmenge wird nach Fläche verteilt.
+- **Wirkstoffe** kommen aus den BVL-Daten des Mittels („Schwefel 800 g/kg“). **Bienengefährdung** B1 bis B4 wird aus den Texten der BVL-Auflagen des Mittels und seiner Anwendungen gelesen („… eingestuft (B1)“, Auflagen NB661x bis NB664x). Eigene Mittel ohne BVL-Daten haben beide Felder leer.
+- **Betriebsdaten** (Name, Anschrift, Betriebsnummer) sind Stammdaten der Betriebsleitung in `farm_settings` unter dem Schlüssel `farm`, gepflegt online auf der Seite „Betrieb“ (`/api/v1/admin/settings/farm`, Versionsprüfung wie bei GPS). Ohne Eintrag gilt `FARM_NAME` aus der Konfiguration. Das PDF zeigt sie im Kopf, CSV und JSON je Datei bzw. Zeile.
+- **Anwendungsbereich** ist eine feste Spalte „Freiland“; im PDF steht er einmal im Kopf.
+- **Testphase entfernen:** `python -m app.cli purge-test-data` zählt ohne `--confirm` nur. Mit `--confirm` löscht der Befehl in einer Transaktion alle Bewegungsdaten, Pläne und Aufgaben, alle Geräte, Anmeldecodes und Anmeldeprotokolle sowie alle Personen außer der Betriebsleitung (mit ihren Stundensätzen). Danach entfernt er alle Fotodateien. Die Sperre gegen Löschen (Trigger `*_append_only`) wird nur innerhalb dieser Transaktion aufgehoben. Das ist die einzige Ausnahme von Regel 2. Sie ist nur für den Übergang in den Echtbetrieb gedacht und nur nach einer Sicherung erlaubt.
+
+**Folgen:**
+- Alle Geräte verlieren beim Entfernen der Testphase den Zugang und löschen ihre lokalen Daten. Sie werden danach neu per QR-Code angemeldet; die Betriebsleitung meldet sich im Web neu an.
+- Stammdaten bleiben: Schläge, Mittel, Maschinen und Wartungspunkte, Arbeitsarten, Hinweis-Auswahl, Stundensätze der Rollen und Maschinen, Einstellungen.
+
+---
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.
