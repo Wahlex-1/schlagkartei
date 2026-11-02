@@ -7,6 +7,7 @@ import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../../work/work_session_repository.dart';
 import '../messages.dart';
+import '../widgets/sheet.dart';
 
 final workSessionsProvider = StreamProvider<List<WorkSessionInfo>>((ref) {
   final sessions = ref.watch(servicesProvider)?.workSessions;
@@ -71,7 +72,7 @@ Future<bool> confirmNotBookedTwice(
   final list = [for (final id in twice) names[id] ?? l10n.sprayUnknown]..sort();
   final answer = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => AppAlert(
       title: Text(l10n.workAlreadyBookedTitle),
       content: Text(l10n.workAlreadyBooked(list.join(', '))),
       actions: [

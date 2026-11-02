@@ -11,6 +11,7 @@ import '../messages.dart';
 import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
+import '../widgets/sheet.dart';
 import 'work_texts.dart';
 
 /// All machines with purchase data; admin, online (rule 4, ADR-030).
@@ -67,8 +68,8 @@ class MachinesScreen extends ConsumerWidget {
 
   Future<void> _edit(BuildContext context, WidgetRef ref, MachineInfo? machine) async {
     final l10n = AppLocalizations.of(context);
-    final body = await showDialog<Map<String, Object?>>(
-      context: context,
+    final body = await showAppSheet<Map<String, Object?>>(
+      context,
       builder: (_) => _MachineDialog(machine: machine),
     );
     final services = ref.read(servicesProvider);
@@ -134,7 +135,7 @@ class _MachineDialogState extends State<_MachineDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    return AlertDialog(
+    return SheetForm(
       title: Text(widget.machine == null ? l10n.machineAdd : l10n.machineEdit),
       content: SizedBox(
         width: 420,
@@ -179,7 +180,7 @@ class _MachineDialogState extends State<_MachineDialog> {
                           '${_bought == null ? '–' : formatDate(_bought!, locale)}',
                         ),
                         onPressed: () async {
-                          final picked = await showDatePicker(
+                          final picked = await pickDate(
                             context: context,
                             initialDate: _bought ?? DateTime.now(),
                             firstDate: DateTime(1950),
@@ -230,7 +231,7 @@ class _MachineDialogState extends State<_MachineDialog> {
                   maxLines: 3,
                 ),
                 if (widget.machine != null)
-                  SwitchListTile(
+                  SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l10n.workActive),
                     value: _active,

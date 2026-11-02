@@ -10,6 +10,7 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../widgets/sheet.dart';
 
 enum ExportFormat { csv, json, pdf }
 
@@ -132,7 +133,7 @@ class _ExportDialogState extends ConsumerState<_ExportDialog> {
     final year = berlinToday().year;
     final plotIds = _plotIds;
 
-    return AlertDialog(
+    return SheetForm(
       title: Text(l10n.exportTitle),
       content: SizedBox(
         width: 440,

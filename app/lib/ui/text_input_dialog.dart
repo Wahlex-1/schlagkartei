@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import 'widgets/sheet.dart';
 
 /// Asks for one line of text. The dialog owns its controller, so it is only
 /// disposed after the closing animation has finished.
@@ -10,8 +11,8 @@ Future<String?> showTextInputDialog(
   required String label,
   required String confirmLabel,
   int? maxLength,
-}) => showDialog<String>(
-  context: context,
+}) => showAppSheet<String>(
+  context,
   builder: (_) => _TextInputDialog(
     title: title,
     label: label,
@@ -49,7 +50,7 @@ class _TextInputDialogState extends State<_TextInputDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return SheetForm(
       title: Text(widget.title),
       content: TextField(
         controller: _controller,

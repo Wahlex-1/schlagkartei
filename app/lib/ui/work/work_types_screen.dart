@@ -10,6 +10,7 @@ import '../../work/work_master.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 import 'work_texts.dart';
 
 /// All work types, also deactivated ones; admin, online (rule 4, ADR-030).
@@ -65,8 +66,8 @@ class WorkTypesScreen extends ConsumerWidget {
 
   Future<void> _edit(BuildContext context, WidgetRef ref, WorkTypeInfo? type) async {
     final l10n = AppLocalizations.of(context);
-    final body = await showDialog<Map<String, Object?>>(
-      context: context,
+    final body = await showAppSheet<Map<String, Object?>>(
+      context,
       builder: (_) => _WorkTypeDialog(type: type),
     );
     final services = ref.read(servicesProvider);
@@ -117,7 +118,7 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return SheetForm(
       title: Text(widget.type == null ? l10n.workTypeAdd : l10n.workTypeEdit),
       content: SizedBox(
         width: 400,
@@ -149,7 +150,7 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
                   ],
                   onChanged: (v) => setState(() => _category = v ?? _category),
                 ),
-                SwitchListTile(
+                SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.workTypeCountsArea),
                   subtitle: Text(l10n.workTypeCountsAreaHint),
@@ -157,7 +158,7 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
                   onChanged: (v) => setState(() => _countsArea = v),
                 ),
                 if (widget.type != null)
-                  SwitchListTile(
+                  SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l10n.workActive),
                     value: _active,

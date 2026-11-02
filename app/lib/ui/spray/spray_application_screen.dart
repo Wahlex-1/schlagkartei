@@ -19,6 +19,7 @@ import '../products/products_screen.dart';
 import '../stock/stock_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 import 'application_texts.dart';
 
 /// One application with all record fields of docs/SPEC.md §8; reversal by
@@ -162,7 +163,8 @@ Future<void> reverseApplication(BuildContext context, WidgetRef ref, SprayApplic
   final locale = Localizations.localeOf(context).toLanguageTag();
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => AppAlert(
+      destructive: true,
       content: Text(l10n.applReverseConfirm(AppTime.formatDateTime(a.startedAt, locale))),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),

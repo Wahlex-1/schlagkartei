@@ -6,6 +6,7 @@ import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../messages.dart';
+import '../widgets/sheet.dart';
 import 'product_texts.dart';
 
 String productErrorText(AppLocalizations l10n, Object error) => switch (error) {
@@ -17,10 +18,7 @@ String productErrorText(AppLocalizations l10n, Object error) => switch (error) {
 /// Creates an own product (fertiliser, other, or plant protection outside the BVL data).
 /// Returns the new product, or null if cancelled.
 Future<ProductInfo?> showManualProductDialog(BuildContext context, ProductAdminApi api) =>
-    showDialog<ProductInfo>(
-      context: context,
-      builder: (context) => _ProductDialog(api: api),
-    );
+    showAppSheet<ProductInfo>(context, builder: (context) => _ProductDialog(api: api));
 
 /// Edits name, unit, manufacturer and notes; returns true if saved.
 Future<bool?> showProductEditDialog(
@@ -28,8 +26,8 @@ Future<bool?> showProductEditDialog(
   ProductAdminApi api,
   ProductInfo product,
 ) async {
-  final result = await showDialog<ProductInfo>(
-    context: context,
+  final result = await showAppSheet<ProductInfo>(
+    context,
     builder: (context) => _ProductDialog(api: api, product: product),
   );
   return result != null;
@@ -110,7 +108,7 @@ class _ProductDialogState extends State<_ProductDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final fromBvl = widget.product?.isFromBvl ?? false;
-    return AlertDialog(
+    return SheetForm(
       title: Text(_editing ? l10n.productEdit : l10n.productAddManual),
       content: SizedBox(
         width: 480,

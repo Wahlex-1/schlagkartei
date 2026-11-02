@@ -81,7 +81,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                     if (done.isNotEmpty)
                       InsetGroup(
                         children: [
-                          SwitchListTile(
+                          SwitchListTile.adaptive(
                             value: _showFinished,
                             title: Text(l10n.tasksShowFinished(done.length)),
                             onChanged: (v) => setState(() => _showFinished = v),

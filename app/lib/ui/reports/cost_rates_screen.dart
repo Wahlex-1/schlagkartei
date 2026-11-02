@@ -14,6 +14,7 @@ import '../messages.dart';
 import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 import '../work/machines_screen.dart';
 
 /// Hourly rates of roles, people and machines; admin, online (ADR-034).
@@ -120,8 +121,8 @@ class CostRatesScreen extends ConsumerWidget {
     List<AdminUser> users,
     List<MachineInfo> machines,
   ) async {
-    final body = await showDialog<Map<String, Object?>>(
-      context: context,
+    final body = await showAppSheet<Map<String, Object?>>(
+      context,
       builder: (_) => _RateDialog(users: users, machines: machines),
     );
     if (body == null || !context.mounted) return;
@@ -129,8 +130,8 @@ class CostRatesScreen extends ConsumerWidget {
   }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, CostRateInfo rate, String name) async {
-    final body = await showDialog<Map<String, Object?>>(
-      context: context,
+    final body = await showAppSheet<Map<String, Object?>>(
+      context,
       builder: (_) => _RateDialog(rate: rate, subjectName: name),
     );
     if (body == null || !context.mounted) return;
@@ -184,7 +185,7 @@ class _RateDialogState extends State<_RateDialog> {
       ],
     };
 
-    return AlertDialog(
+    return SheetForm(
       title: Text(editing ? l10n.costRateEdit : l10n.costRateAdd),
       content: SizedBox(
         width: 420,
@@ -241,7 +242,7 @@ class _RateDialogState extends State<_RateDialog> {
                   icon: const Icon(Icons.event),
                   label: Text(l10n.costRateValidFrom(formatDate(_from, locale))),
                   onPressed: () async {
-                    final picked = await showDatePicker(
+                    final picked = await pickDate(
                       context: context,
                       initialDate: _from,
                       firstDate: DateTime(2000),

@@ -15,6 +15,7 @@ import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
+import '../widgets/sheet.dart';
 import 'spray_texts.dart';
 
 /// Creates ([planId] null) or edits a spray plan; online, admin only (ADR-026).
@@ -186,8 +187,8 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
 
   Future<void> _addProduct() async {
     final taken = {for (final i in _items) i.product.id};
-    final product = await showDialog<ProductInfo>(
-      context: context,
+    final product = await showAppSheet<ProductInfo>(
+      context,
       builder: (context) => ProductPickerDialog(
         products: [
           for (final p in widget.products)
@@ -225,7 +226,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
                 icon: const Icon(Icons.event),
                 label: Text('${l10n.sprayDate}: ${formatDate(_day, locale)}'),
                 onPressed: () async {
-                  final picked = await showDatePicker(
+                  final picked = await pickDate(
                     context: context,
                     initialDate: _day,
                     firstDate: DateTime(_day.year - 1),
@@ -410,7 +411,7 @@ class _ProductPickerDialogState extends State<ProductPickerDialog> {
       for (final p in widget.products)
         if (_query.isEmpty || p.name.toLowerCase().contains(_query)) p,
     ];
-    return AlertDialog(
+    return SheetForm(
       title: Text(l10n.sprayPickProduct),
       content: SizedBox(
         width: 440,

@@ -6,6 +6,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../../stock/stock.dart';
 import '../products/product_texts.dart';
+import '../widgets/sheet.dart';
 import 'stock_texts.dart';
 
 enum BookingMode { purchase, giveBack, disposal, inventory }
@@ -18,8 +19,8 @@ Future<StockMovement?> showBookingDialog(
   required ProductInfo product,
   required StockBookings bookings,
   required double booked,
-}) => showDialog<StockMovement>(
-  context: context,
+}) => showAppSheet<StockMovement>(
+  context,
   builder: (context) =>
       _BookingDialog(mode: mode, product: product, bookings: bookings, booked: booked),
 );
@@ -35,7 +36,8 @@ Future<bool> confirmReversal(BuildContext context, StockMovement movement, Produ
   ].join(' · ');
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => AppAlert(
+      destructive: true,
       content: Text(l10n.stockReverseConfirm(text)),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
@@ -157,7 +159,7 @@ class _BookingDialogState extends State<_BookingDialog> {
     };
     final difference = quantity == null ? null : roundQuantity(quantity - widget.booked);
 
-    return AlertDialog(
+    return SheetForm(
       title: Text('$title · ${widget.product.name}'),
       content: SizedBox(
         width: 440,
@@ -174,7 +176,7 @@ class _BookingDialogState extends State<_BookingDialog> {
                   label: Text('${l10n.stockDate}: ${formatDate(_day, locale)}'),
                   onPressed: () async {
                     final today = berlinToday();
-                    final picked = await showDatePicker(
+                    final picked = await pickDate(
                       context: context,
                       initialDate: _day,
                       firstDate: DateTime(today.year - 2),

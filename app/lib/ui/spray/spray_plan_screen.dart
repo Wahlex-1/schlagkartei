@@ -15,6 +15,7 @@ import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 import 'application_texts.dart';
 import 'spray_texts.dart';
 
@@ -110,7 +111,8 @@ class SprayPlanScreen extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppAlert(
+        destructive: true,
         content: Text(l10n.sprayDeleteConfirm(formatDate(plan.plannedDate, locale))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),

@@ -12,6 +12,7 @@ import '../messages.dart';
 import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 import 'plot_picker_dialog.dart';
 import 'plots_screen.dart';
 
@@ -115,8 +116,8 @@ class PlotGroupsScreen extends ConsumerWidget {
     PlotGroupInfo? group,
     List<PlotInfo> plots,
   ) async {
-    final changed = await showDialog<bool>(
-      context: context,
+    final changed = await showAppSheet<bool>(
+      context,
       builder: (context) => _GroupDialog(group: group, plots: plots),
     );
     if (!(changed ?? false)) return;
@@ -189,7 +190,8 @@ class _GroupDialogState extends ConsumerState<_GroupDialog> {
     final group = widget.group!;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppAlert(
+        destructive: true,
         content: Text(l10n.plotGroupDeleteConfirm(group.name)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
@@ -215,7 +217,7 @@ class _GroupDialogState extends ConsumerState<_GroupDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final byId = {for (final p in widget.plots) p.id: p};
-    return AlertDialog(
+    return SheetForm(
       title: Text(widget.group == null ? l10n.plotGroupAdd : l10n.plotGroupEdit),
       content: SizedBox(
         width: 480,

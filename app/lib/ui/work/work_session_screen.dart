@@ -13,6 +13,7 @@ import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 import 'session_track_map.dart';
 import 'work_session_texts.dart';
 
@@ -151,7 +152,8 @@ Future<void> reverseSession(BuildContext context, WidgetRef ref, WorkSessionInfo
   final locale = Localizations.localeOf(context).toLanguageTag();
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => AppAlert(
+      destructive: true,
       content: Text(l10n.workReverseConfirm(AppTime.formatDateTime(s.startedAt, locale))),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),

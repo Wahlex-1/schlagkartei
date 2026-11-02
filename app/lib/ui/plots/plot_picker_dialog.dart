@@ -5,6 +5,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../plots/plot_group.dart';
 import '../spray/spray_texts.dart';
+import '../widgets/sheet.dart';
 import 'plot_groups_screen.dart';
 
 /// Multi-selection of plots; [groups] are offered as shortcuts (ADR-027).
@@ -15,8 +16,8 @@ Future<List<String>?> showPlotPicker(
   required List<String> selected,
   List<PlotGroupInfo> groups = const [],
   String? title,
-}) => showDialog<List<String>>(
-  context: context,
+}) => showAppSheet<List<String>>(
+  context,
   builder: (context) => _PlotPicker(plots: plots, selected: selected, groups: groups, title: title),
 );
 
@@ -62,7 +63,7 @@ class _PlotPickerState extends State<_PlotPicker> {
       for (final p in widget.plots)
         if (_query.isEmpty || p.name.toLowerCase().contains(_query)) p,
     ];
-    return AlertDialog(
+    return SheetForm(
       title: Text(widget.title ?? l10n.sprayPlotsChoose),
       content: SizedBox(
         width: 520,

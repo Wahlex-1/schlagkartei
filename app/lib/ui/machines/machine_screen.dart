@@ -17,6 +17,7 @@ import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import '../work/work_texts.dart';
 import 'machine_texts.dart';
@@ -54,8 +55,8 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
 
   Future<void> _reading(double? estimate) async {
     final l10n = AppLocalizations.of(context);
-    final result = await showDialog<_Entry>(
-      context: context,
+    final result = await showAppSheet<_Entry>(
+      context,
       builder: (_) => _EntryDialog(
         title: l10n.machineReadingAdd,
         hours: estimate,
@@ -72,8 +73,8 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
 
   Future<void> _maintenance(MaintenanceItemInfo item, double? estimate) async {
     final l10n = AppLocalizations.of(context);
-    final result = await showDialog<_Entry>(
-      context: context,
+    final result = await showAppSheet<_Entry>(
+      context,
       builder: (_) => _EntryDialog(title: item.title, hours: estimate, hoursRequired: false),
     );
     if (result == null) return;
@@ -91,8 +92,8 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
 
   Future<void> _resolve(MachineEventInfo defect) async {
     final l10n = AppLocalizations.of(context);
-    final result = await showDialog<_Entry>(
-      context: context,
+    final result = await showAppSheet<_Entry>(
+      context,
       builder: (_) => _EntryDialog(title: l10n.machineDefectResolve, withHours: false),
     );
     if (result == null) return;
@@ -111,7 +112,8 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppAlert(
+        destructive: true,
         content: Text(l10n.machineEventReverseConfirm),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
@@ -128,8 +130,8 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
 
   Future<void> _editItem(MaintenanceItemInfo? item) async {
     final l10n = AppLocalizations.of(context);
-    final body = await showDialog<Map<String, Object?>>(
-      context: context,
+    final body = await showAppSheet<Map<String, Object?>>(
+      context,
       builder: (_) => _ItemDialog(item: item),
     );
     final services = ref.read(servicesProvider);
@@ -410,7 +412,7 @@ class _EntryDialogState extends State<_EntryDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return SheetForm(
       title: Text(widget.title),
       content: SizedBox(
         width: 400,
@@ -505,7 +507,7 @@ class _ItemDialogState extends State<_ItemDialog> {
       return value == null || value <= 0 ? l10n.machineHoursInvalid : null;
     }
 
-    return AlertDialog(
+    return SheetForm(
       title: Text(isNew ? l10n.maintenanceAdd : l10n.maintenanceEdit),
       content: SizedBox(
         width: 400,
@@ -549,7 +551,7 @@ class _ItemDialogState extends State<_ItemDialog> {
                   },
                 ),
                 if (!isNew)
-                  SwitchListTile(
+                  SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l10n.workActive),
                     value: _active,

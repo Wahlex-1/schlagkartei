@@ -9,6 +9,7 @@ import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../messages.dart';
+import '../widgets/sheet.dart';
 import 'product_dialogs.dart';
 import 'product_texts.dart';
 
@@ -147,8 +148,8 @@ class _ResultTile extends ConsumerWidget {
           unawaited(context.push('/products/${p.productId}'));
           return;
         }
-        final added = await showDialog<ProductInfo>(
-          context: context,
+        final added = await showAppSheet<ProductInfo>(
+          context,
           builder: (context) => _PreviewDialog(registrationNumber: p.registrationNumber),
         );
         if (added == null) return;
@@ -203,7 +204,7 @@ class _PreviewDialogState extends ConsumerState<_PreviewDialog> {
       future: _detail,
       builder: (context, snapshot) {
         final p = snapshot.data;
-        return AlertDialog(
+        return SheetForm(
           title: Text(p?.name ?? widget.registrationNumber),
           content: SizedBox(
             width: 640,

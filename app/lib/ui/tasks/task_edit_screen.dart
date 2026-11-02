@@ -13,6 +13,7 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import 'task_texts.dart';
 
@@ -104,7 +105,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final today = berlinToday();
     final initial = _due ?? today;
-    final picked = await showDatePicker(
+    final picked = await pickDate(
       context: context,
       initialDate: DateTime(initial.year, initial.month, initial.day),
       firstDate: DateTime(today.year - 1),

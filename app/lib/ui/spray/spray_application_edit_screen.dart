@@ -19,6 +19,7 @@ import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../stock/stock_section.dart';
+import '../widgets/sheet.dart';
 import 'application_texts.dart';
 import 'spray_plan_edit_screen.dart';
 import 'spray_texts.dart';
@@ -267,8 +268,8 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
 
   Future<void> _addProduct() async {
     final taken = {for (final i in _items) i.product.id};
-    final product = await showDialog<ProductInfo>(
-      context: context,
+    final product = await showAppSheet<ProductInfo>(
+      context,
       builder: (context) => ProductPickerDialog(
         products: [
           for (final p in widget.products)
@@ -288,7 +289,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   Future<DateTime?> _pickTime(DateTime initial) async {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final berlin = AppTime.toBerlin(initial);
-    final day = await showDatePicker(
+    final day = await pickDate(
       context: context,
       initialDate: DateTime(berlin.year, berlin.month, berlin.day),
       firstDate: DateTime(berlin.year - 1),
@@ -296,7 +297,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       locale: Locale(locale.split('-').first),
     );
     if (day == null || !mounted) return null;
-    final time = await showTimePicker(
+    final time = await pickTime(
       context: context,
       initialTime: TimeOfDay(hour: berlin.hour, minute: berlin.minute),
     );

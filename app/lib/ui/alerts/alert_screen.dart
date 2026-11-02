@@ -18,6 +18,7 @@ import '../plots/plots_screen.dart';
 import '../text_input_dialog.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import 'alert_texts.dart';
 import 'alerts_screen.dart';
@@ -89,7 +90,8 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppAlert(
+        destructive: true,
         content: Text(l10n.alertReverseConfirm),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),

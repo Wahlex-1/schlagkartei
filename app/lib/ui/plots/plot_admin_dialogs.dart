@@ -5,6 +5,7 @@ import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../messages.dart';
+import '../widgets/sheet.dart';
 import 'plot_fields_form.dart';
 
 /// Edits the master data of the current period; returns true if saved.
@@ -12,11 +13,11 @@ Future<bool?> showPlotFieldsDialog(BuildContext context, PlotAdminApi api, PlotI
   final varieties = await api.varieties();
   if (!context.mounted) return false;
   final form = GlobalKey<PlotFieldsFormState>();
-  return showDialog<bool>(
-    context: context,
+  return showAppSheet<bool>(
+    context,
     builder: (context) {
       final l10n = AppLocalizations.of(context);
-      return AlertDialog(
+      return SheetForm(
         title: Text(l10n.plotEdit),
         content: SingleChildScrollView(
           child: SizedBox(
@@ -58,13 +59,13 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
   final form = GlobalKey<PlotFieldsFormState>();
   final today = AppTime.toBerlin(AppTime.nowUtc());
   var from = DateTime(today.year, today.month, today.day);
-  return showDialog<bool>(
-    context: context,
+  return showAppSheet<bool>(
+    context,
     builder: (context) {
       final l10n = AppLocalizations.of(context);
       final locale = Localizations.localeOf(context).toLanguageTag();
       return StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
+        builder: (context, setState) => SheetForm(
           title: Text(l10n.plotNewPeriod),
           content: SingleChildScrollView(
             child: SizedBox(
@@ -81,7 +82,7 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
                       '${l10n.plotNewPeriodFrom}: ${MaterialLocalizations.of(context).formatCompactDate(from)}',
                     ),
                     onPressed: () async {
-                      final picked = await showDatePicker(
+                      final picked = await pickDate(
                         context: context,
                         initialDate: from,
                         firstDate: plot.validFrom.add(const Duration(days: 1)),
@@ -124,11 +125,11 @@ Future<bool?> showAddCropDialog(BuildContext context, PlotAdminApi api, PlotInfo
   final season = TextEditingController(text: '${DateTime.now().year}');
   final eppo = TextEditingController();
   final name = TextEditingController();
-  return showDialog<bool>(
-    context: context,
+  return showAppSheet<bool>(
+    context,
     builder: (context) {
       final l10n = AppLocalizations.of(context);
-      return AlertDialog(
+      return SheetForm(
         title: Text(l10n.plotAddCrop),
         content: Column(
           mainAxisSize: MainAxisSize.min,

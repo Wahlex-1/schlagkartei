@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 import 'alert_texts.dart';
 
 const _path = '/api/v1/admin/alert-subtypes';
@@ -85,8 +86,8 @@ class AlertSubtypesScreen extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final existing = ref.read(adminAlertSubtypesProvider).value ?? const <AlertSubtypeInfo>[];
-    final body = await showDialog<Map<String, Object?>>(
-      context: context,
+    final body = await showAppSheet<Map<String, Object?>>(
+      context,
       builder: (_) => _SubtypeDialog(subtype: subtype, category: category),
     );
     final services = ref.read(servicesProvider);
@@ -152,7 +153,7 @@ class _SubtypeDialogState extends State<_SubtypeDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final isNew = widget.subtype == null;
-    return AlertDialog(
+    return SheetForm(
       title: Text(isNew ? l10n.alertSubtypeAdd : l10n.alertSubtypeEdit),
       content: SizedBox(
         width: 400,
@@ -187,7 +188,7 @@ class _SubtypeDialogState extends State<_SubtypeDialog> {
                     maxLength: 100,
                   ),
                 if (!isNew)
-                  SwitchListTile(
+                  SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: Text(l10n.workActive),
                     value: _active,

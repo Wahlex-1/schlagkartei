@@ -11,6 +11,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 import 'users_screen.dart';
 
 final _devicesProvider = FutureProvider.autoDispose.family<List<AdminDevice>, String>((
@@ -75,7 +76,8 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppAlert(
+        destructive: true,
         content: Text(l10n.adminRevokeConfirm(device.name)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
@@ -119,7 +121,7 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
               children: [
                 ListTile(title: Text(roleLabel(l10n, user.role))),
                 if (user.role == 'seasonal')
-                  SwitchListTile(
+                  SwitchListTile.adaptive(
                     value: user.canLeadCrew,
                     title: Text(l10n.adminCanLeadCrew),
                     subtitle: Text(l10n.adminCanLeadCrewHint),

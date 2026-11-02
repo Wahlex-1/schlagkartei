@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 
 /// Online-only, admin manages master data on the server (rule 4).
 final adminUsersProvider = FutureProvider.autoDispose<List<AdminUser>>((ref) async {
@@ -62,8 +63,8 @@ class UsersScreen extends ConsumerWidget {
 
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final result = await showDialog<(String, String, String)>(
-      context: context,
+    final result = await showAppSheet<(String, String, String)>(
+      context,
       builder: (_) => const _CreateUserDialog(),
     );
     if (result == null) return;
@@ -102,7 +103,7 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return SheetForm(
       title: Text(l10n.adminAddUser),
       content: Column(
         mainAxisSize: MainAxisSize.min,

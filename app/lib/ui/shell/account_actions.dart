@@ -5,14 +5,15 @@ import '../../auth/auth_controller.dart';
 import '../../core/languages.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../widgets/sheet.dart';
 
 /// Lets the person pick their own UI language; needs the network (ADR-040).
 Future<void> chooseLanguage(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final current = ref.read(servicesProvider)?.session.user.language;
-  final chosen = await showDialog<String>(
-    context: context,
-    builder: (context) => SimpleDialog(
+  final chosen = await showAppSheet<String>(
+    context,
+    builder: (context) => SheetList(
       title: Text(l10n.menuLanguage),
       children: [
         for (final MapEntry(key: code, value: name) in uiLanguages.entries)
@@ -43,7 +44,8 @@ Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
   if (!context.mounted) return;
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => AppAlert(
+      destructive: true,
       title: Text(l10n.logoutConfirmTitle),
       content: Text(pending > 0 ? l10n.logoutPendingBody(pending) : l10n.logoutConfirmBody),
       actions: [

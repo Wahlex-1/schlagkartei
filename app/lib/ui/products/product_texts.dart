@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
+import '../widgets/sheet.dart';
 
 String productKindText(AppLocalizations l10n, ProductKind kind) => switch (kind) {
   ProductKind.ppp => l10n.productKindPpp,
@@ -160,7 +161,7 @@ class RestrictionChip extends StatelessWidget {
       visualDensity: VisualDensity.compact,
       onPressed: () => showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => AppAlert(
           title: Text(r.code),
           content: SingleChildScrollView(child: Text([?r.text, ?r.reducedDistances].join('\n\n'))),
           actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.close))],

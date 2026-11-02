@@ -18,6 +18,7 @@ import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../spray/spray_texts.dart';
 import '../tasks/task_texts.dart';
+import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'work_session_texts.dart';
 
@@ -179,7 +180,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
 
   Future<void> _pickDay() async {
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final picked = await showDatePicker(
+    final picked = await pickDate(
       context: context,
       initialDate: DateTime(_day.year, _day.month, _day.day),
       firstDate: DateTime(_day.year - 1),
@@ -190,7 +191,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   }
 
   Future<void> _pickTime(_Segment s, {required bool start}) async {
-    final picked = await showTimePicker(context: context, initialTime: start ? s.start : s.end);
+    final picked = await pickTime(context: context, initialTime: start ? s.start : s.end);
     if (picked == null) return;
     setState(() {
       if (start) {
@@ -202,8 +203,8 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   }
 
   Future<void> _chooseCrew(List<CrewMember> candidates) async {
-    final chosen = await showDialog<List<String>>(
-      context: context,
+    final chosen = await showAppSheet<List<String>>(
+      context,
       builder: (_) => _CrewPicker(candidates: candidates, selected: _crew),
     );
     if (chosen == null || chosen.isEmpty) return;
@@ -535,7 +536,7 @@ class _CrewPickerState extends State<_CrewPicker> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
+    return SheetForm(
       title: Text(l10n.workCrewChoose),
       content: SizedBox(
         width: 360,

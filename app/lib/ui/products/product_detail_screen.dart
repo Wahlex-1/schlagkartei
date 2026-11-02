@@ -12,6 +12,7 @@ import '../stock/stock_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/sheet.dart';
 import 'product_dialogs.dart';
 import 'product_texts.dart';
 import 'products_screen.dart';
@@ -80,7 +81,8 @@ class _AdminActions extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppAlert(
+        destructive: true,
         content: Text(l10n.productDeactivateConfirm(product.name)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),

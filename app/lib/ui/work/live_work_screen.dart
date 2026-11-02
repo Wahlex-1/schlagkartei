@@ -20,6 +20,7 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../tasks/task_texts.dart';
+import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'live_work_map.dart';
 import 'work_session_texts.dart';
@@ -49,9 +50,9 @@ Future<(String?,)?> pickLivePlot(
   if (task == null && countsArea) return any();
   final byId = {for (final p in plots) p.id: p};
   final progress = task == null ? null : ref.read(taskProgressProvider)[task.id];
-  final choice = await showDialog<Object>(
-    context: context,
-    builder: (context) => SimpleDialog(
+  final choice = await showAppSheet<Object>(
+    context,
+    builder: (context) => SheetList(
       title: Text(l10n.livePickPlot),
       children: [
         if (task != null)
@@ -126,8 +127,8 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
 
   Future<void> _chooseCrew(List<CrewMember> candidates) async {
     final l10n = AppLocalizations.of(context);
-    final chosen = await showDialog<Set<String>>(
-      context: context,
+    final chosen = await showAppSheet<Set<String>>(
+      context,
       builder: (context) => _CrewDialog(candidates: candidates, selected: {..._crew}, l10n: l10n),
     );
     if (chosen == null || chosen.isEmpty) return;
@@ -315,7 +316,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
                   ],
                 ),
               ),
-          SwitchListTile(
+          SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.gpsUse),
             subtitle: Text(l10n.gpsUseHint),
@@ -356,7 +357,7 @@ class _CrewDialogState extends State<_CrewDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = widget.l10n;
-    return AlertDialog(
+    return SheetForm(
       title: Text(l10n.workCrewChoose),
       content: SizedBox(
         width: 360,
@@ -490,7 +491,8 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppAlert(
+        destructive: true,
         content: Text(l10n.liveDiscardConfirm),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
