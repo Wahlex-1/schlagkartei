@@ -676,5 +676,10 @@
   "outlineTooFewPoints": "An outline needs at least three points.",
   "saved": "Saved.",
   "add": "Add",
-  "versionConflict": "Someone has changed the plot in the meantime. Please reload."
+  "versionConflict": "Someone has changed the plot in the meantime. Please reload.",
+  "farmTitle": "Farm",
+  "farmHint": "Shown in the plant protection export.",
+  "farmName": "Name of the farm",
+  "farmAddress": "Address",
+  "farmNumber": "Farm number"
 }

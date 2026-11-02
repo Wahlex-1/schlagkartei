@@ -674,5 +674,10 @@
   "maintenanceLast": "ostatnio {date}",
   "menuLanguage": "Język",
   "languageNeedsNetwork": "Język można zmienić tylko przy połączeniu z siecią.",
-  "nameInLanguage": "Nazwa ({language}, opcjonalnie)"
+  "nameInLanguage": "Nazwa ({language}, opcjonalnie)",
+  "farmTitle": "Gospodarstwo",
+  "farmHint": "Pojawia się w eksporcie ochrony roślin.",
+  "farmName": "Nazwa gospodarstwa",
+  "farmAddress": "Adres",
+  "farmNumber": "Numer gospodarstwa"
 }

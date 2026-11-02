@@ -674,5 +674,10 @@
   "maintenanceLast": "ultima dată {date}",
   "menuLanguage": "Limbă",
   "languageNeedsNetwork": "Limba se poate schimba doar cu conexiune la rețea.",
-  "nameInLanguage": "Nume ({language}, opțional)"
+  "nameInLanguage": "Nume ({language}, opțional)",
+  "farmTitle": "Fermă",
+  "farmHint": "Apare în exportul de protecția plantelor.",
+  "farmName": "Numele fermei",
+  "farmAddress": "Adresă",
+  "farmNumber": "Numărul fermei"
 }

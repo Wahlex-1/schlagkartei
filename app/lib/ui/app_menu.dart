@@ -23,6 +23,7 @@ class AppMenu extends ConsumerWidget {
         'reports' => context.push('/reports'),
         'cost-rates' => context.push('/admin/cost-rates'),
         'gps' => context.push('/admin/gps'),
+        'farm' => context.push('/admin/farm'),
         'alert-subtypes' => context.push('/admin/alert-subtypes'),
         'probes' => context.push('/probes'),
         'language' => _language(context, ref),
@@ -36,6 +37,7 @@ class AppMenu extends ConsumerWidget {
           PopupMenuItem(value: 'reports', child: Text(l10n.reportsTitle)),
           PopupMenuItem(value: 'cost-rates', child: Text(l10n.costRatesTitle)),
           PopupMenuItem(value: 'gps', child: Text(l10n.gpsSettingsTitle)),
+          PopupMenuItem(value: 'farm', child: Text(l10n.farmTitle)),
           PopupMenuItem(value: 'alert-subtypes', child: Text(l10n.alertSubtypesTitle)),
         ],
         // Readings and defects come from everyone (ADR-039).

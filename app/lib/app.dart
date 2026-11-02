@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'auth/auth_controller.dart';
 import 'auth/enroll_link.dart';
 import 'l10n/gen/app_localizations.dart';
+import 'ui/admin/farm_screen.dart';
 import 'ui/admin/user_detail_screen.dart';
 import 'ui/admin/users_screen.dart';
 import 'ui/alerts/alert_edit_screen.dart';
@@ -240,6 +241,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'machines', builder: (_, _) => const MachinesScreen()),
           GoRoute(path: 'cost-rates', builder: (_, _) => const CostRatesScreen()),
           GoRoute(path: 'gps', builder: (_, _) => const GpsSettingsScreen()),
+          GoRoute(path: 'farm', builder: (_, _) => const FarmScreen()),
           GoRoute(path: 'alert-subtypes', builder: (_, _) => const AlertSubtypesScreen()),
           GoRoute(
             path: 'users/:id',

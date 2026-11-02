@@ -2346,4 +2346,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String nameInLanguage(String language) {
     return 'Name ($language, optional)';
   }
+
+  @override
+  String get farmTitle => 'Betrieb';
+
+  @override
+  String get farmHint => 'Erscheint im Pflanzenschutz-Export.';
+
+  @override
+  String get farmName => 'Name des Betriebs';
+
+  @override
+  String get farmAddress => 'Anschrift';
+
+  @override
+  String get farmNumber => 'Betriebsnummer';
 }

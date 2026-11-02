@@ -2356,4 +2356,19 @@ class AppLocalizationsRo extends AppLocalizations {
   String nameInLanguage(String language) {
     return 'Nume ($language, opțional)';
   }
+
+  @override
+  String get farmTitle => 'Fermă';
+
+  @override
+  String get farmHint => 'Apare în exportul de protecția plantelor.';
+
+  @override
+  String get farmName => 'Numele fermei';
+
+  @override
+  String get farmAddress => 'Adresă';
+
+  @override
+  String get farmNumber => 'Numărul fermei';
 }

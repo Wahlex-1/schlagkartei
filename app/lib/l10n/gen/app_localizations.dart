@@ -4149,6 +4149,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Name ({language}, optional)'**
   String nameInLanguage(String language);
+
+  /// No description provided for @farmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Betrieb'**
+  String get farmTitle;
+
+  /// No description provided for @farmHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Erscheint im Pflanzenschutz-Export.'**
+  String get farmHint;
+
+  /// No description provided for @farmName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name des Betriebs'**
+  String get farmName;
+
+  /// No description provided for @farmAddress.
+  ///
+  /// In de, this message translates to:
+  /// **'Anschrift'**
+  String get farmAddress;
+
+  /// No description provided for @farmNumber.
+  ///
+  /// In de, this message translates to:
+  /// **'Betriebsnummer'**
+  String get farmNumber;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

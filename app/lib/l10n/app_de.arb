@@ -781,5 +781,10 @@
   "menuLanguage": "Sprache",
   "languageNeedsNetwork": "Die Sprache lässt sich nur mit Netz umstellen.",
   "nameInLanguage": "Name ({language}, optional)",
-  "@nameInLanguage": {"placeholders": {"language": {"type": "String"}}}
+  "@nameInLanguage": {"placeholders": {"language": {"type": "String"}}},
+  "farmTitle": "Betrieb",
+  "farmHint": "Erscheint im Pflanzenschutz-Export.",
+  "farmName": "Name des Betriebs",
+  "farmAddress": "Anschrift",
+  "farmNumber": "Betriebsnummer"
 }
