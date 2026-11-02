@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../machines/machine_upkeep.dart';
 import '../../plots/plot.dart';
 import '../../tasks/task.dart';
 import '../../work/gps_assignment.dart';
@@ -13,6 +14,7 @@ import '../../work/live_work.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../../work/work_session_repository.dart';
+import '../machines/machine_texts.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
@@ -195,6 +197,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     final running = ref.watch(liveWorkProvider).value;
     final types = ref.watch(workTypesProvider).value ?? const <WorkTypeInfo>[];
     final machines = ref.watch(machinesProvider).value ?? const <MachineInfo>[];
+    final validDefects = ref.watch(validMachineEventsProvider);
     final plots = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
     final candidates = ref.watch(crewCandidatesProvider).value ?? const <CrewMember>[];
     final names = {for (final c in candidates) c.id: c.name};
@@ -291,6 +294,27 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
                 onChanged: (v) => setState(() => set(v)),
               ),
             ),
+          // A warning only; the machine may still be used (ADR-039).
+          for (final id in {?_machineId, ?_implementId})
+            for (final d in openDefects(id, validDefects))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    Icon(Icons.report_problem, color: theme.colorScheme.error),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l10n.machineDefectWarning(
+                          machines.where((m) => m.id == id).firstOrNull?.name ?? '',
+                          d.text ?? '',
+                        ),
+                        style: TextStyle(color: theme.colorScheme.error),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.gpsUse),

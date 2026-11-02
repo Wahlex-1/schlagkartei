@@ -1,9 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../../alerts/alert.dart';
@@ -19,9 +17,7 @@ import '../messages.dart';
 import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
 import 'alert_texts.dart';
-
-/// Photos per alert; enough to show the problem, small for private phones.
-const maxAlertPhotos = 5;
+import 'photo_picker.dart';
 
 /// A new alert: tap the spot on the map, say what it is, add photos (ADR-038).
 /// Works offline; the position never comes from GPS (rule 6).
@@ -40,7 +36,7 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
   final _text = TextEditingController();
   final _incidence = TextEditingController();
   final _description = TextEditingController();
-  final _photos = <PreparedPhoto>[];
+  var _photos = <PreparedPhoto>[];
   LatLng? _point;
   String? _plotId;
   AlertCategory? _category;
@@ -78,24 +74,6 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
       _point = point;
       if (hit.isNotEmpty) _plotId = hit.first;
     });
-  }
-
-  Future<void> _addPhoto(ImageSource source) async {
-    final l10n = AppLocalizations.of(context);
-    try {
-      final file = await ImagePicker().pickImage(
-        source: source,
-        maxWidth: 2048,
-        maxHeight: 2048,
-        imageQuality: 85,
-      );
-      if (file == null) return;
-      final photo = await preparePhoto(await file.readAsBytes());
-      if (_photos.any((p) => p.sha256 == photo.sha256)) return;
-      setState(() => _photos.add(photo));
-    } on Object catch (e) {
-      if (mounted) showSnack(context, alertErrorText(l10n, e));
-    }
   }
 
   double? get _incidenceValue => Units.parse(_incidence.text);
@@ -291,43 +269,10 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
           const SizedBox(height: 16),
           Text(l10n.alertPhotos, style: theme.textTheme.titleSmall),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final p in _photos)
-                Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.memory(p.bytes, width: 96, height: 96, fit: BoxFit.cover),
-                    ),
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      child: IconButton.filledTonal(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: l10n.alertPhotoRemove,
-                        icon: const Icon(Icons.close, size: 16),
-                        onPressed: () => setState(() => _photos.remove(p)),
-                      ),
-                    ),
-                  ],
-                ),
-              if (_photos.length < maxAlertPhotos) ...[
-                if (!kIsWeb)
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.photo_camera),
-                    label: Text(l10n.alertPhotoCamera),
-                    onPressed: _busy ? null : () => _addPhoto(ImageSource.camera),
-                  ),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.photo_library_outlined),
-                  label: Text(l10n.alertPhotoGallery),
-                  onPressed: _busy ? null : () => _addPhoto(ImageSource.gallery),
-                ),
-              ],
-            ],
+          PhotoPicker(
+            photos: _photos,
+            enabled: !_busy,
+            onChanged: (photos) => setState(() => _photos = photos),
           ),
           const SizedBox(height: 24),
           FilledButton.icon(

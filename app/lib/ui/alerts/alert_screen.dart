@@ -19,6 +19,7 @@ import '../text_input_dialog.dart';
 import '../work/work_session_texts.dart';
 import 'alert_texts.dart';
 import 'alerts_screen.dart';
+import 'photo_picker.dart';
 
 /// One alert with photos and history; admin and staff set the status (ADR-038).
 class AlertScreen extends ConsumerStatefulWidget {
@@ -106,28 +107,6 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
     );
     if (mounted) context.pop();
   }
-
-  void _showPhoto(AlertPhotoInfo photo) => showDialog<void>(
-    context: context,
-    builder: (context) => Dialog.fullscreen(
-      child: Stack(
-        children: [
-          InteractiveViewer(
-            maxScale: 6,
-            child: Center(child: AlertPhotoView(photo, fit: BoxFit.contain)),
-          ),
-          Positioned(
-            top: 8,
-            right: 8,
-            child: IconButton.filledTonal(
-              icon: const Icon(Icons.close),
-              onPressed: () => Navigator.pop(context),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 
   @override
   Widget build(BuildContext context) {
@@ -226,20 +205,7 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
             ),
           if (a.validPhotos.isNotEmpty) ...[
             const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final p in a.validPhotos)
-                  InkWell(
-                    onTap: () => _showPhoto(p),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: SizedBox(width: 110, height: 110, child: AlertPhotoView(p)),
-                    ),
-                  ),
-              ],
-            ),
+            PhotoThumbnails(a.validPhotos),
           ],
           if (point != null) ...[
             const SizedBox(height: 12),

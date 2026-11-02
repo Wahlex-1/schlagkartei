@@ -17,7 +17,7 @@ class AppMenu extends ConsumerWidget {
       onSelected: (value) => switch (value) {
         'admin' => context.push('/admin'),
         'work-types' => context.push('/admin/work-types'),
-        'machines' => context.push('/admin/machines'),
+        'machines' => context.push('/machines'),
         'reports' => context.push('/reports'),
         'cost-rates' => context.push('/admin/cost-rates'),
         'gps' => context.push('/admin/gps'),
@@ -30,12 +30,13 @@ class AppMenu extends ConsumerWidget {
         if (services?.session.isAdmin ?? false) ...[
           PopupMenuItem(value: 'admin', child: Text(l10n.menuAdmin)),
           PopupMenuItem(value: 'work-types', child: Text(l10n.workTypesTitle)),
-          PopupMenuItem(value: 'machines', child: Text(l10n.machinesTitle)),
           PopupMenuItem(value: 'reports', child: Text(l10n.reportsTitle)),
           PopupMenuItem(value: 'cost-rates', child: Text(l10n.costRatesTitle)),
           PopupMenuItem(value: 'gps', child: Text(l10n.gpsSettingsTitle)),
           PopupMenuItem(value: 'alert-subtypes', child: Text(l10n.alertSubtypesTitle)),
         ],
+        // Readings and defects come from everyone (ADR-039).
+        PopupMenuItem(value: 'machines', child: Text(l10n.machinesTitle)),
         PopupMenuItem(value: 'probes', child: Text(l10n.menuProbes)),
         PopupMenuItem(value: 'logout', child: Text(l10n.menuLogout)),
       ],

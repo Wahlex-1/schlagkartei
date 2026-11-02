@@ -2155,4 +2155,180 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alertPhotoPending => 'Photo still on its way';
+
+  @override
+  String get machinesMasterData => 'Edit master data';
+
+  @override
+  String get machineReading => 'Hour meter reading';
+
+  @override
+  String get machineReadingAdd => 'Enter hour meter';
+
+  @override
+  String get machineMaintenanceDone => 'Maintenance done';
+
+  @override
+  String get machineDefect => 'Defect';
+
+  @override
+  String get machineDefectResolved => 'Defect fixed';
+
+  @override
+  String get machineDefectReport => 'Report defect';
+
+  @override
+  String get machineDefectResolve => 'Fixed';
+
+  @override
+  String get machineDefectSaved => 'Defect reported.';
+
+  @override
+  String get machineDefectText => 'What is broken?';
+
+  @override
+  String get machineDefectTextHint => 'e.g. hydraulics losing oil';
+
+  @override
+  String get machineDefectTextMissing => 'Please describe briefly what is broken.';
+
+  @override
+  String machineDefectWarning(String machine, String text) {
+    return '$machine has an open defect: $text';
+  }
+
+  @override
+  String get machineEventReverseConfirm => 'Cancel this entry? It stays in the history.';
+
+  @override
+  String get machineHourMeter => 'Hour meter';
+
+  @override
+  String get machineHourMeterOptional => 'Hour meter (optional)';
+
+  @override
+  String get machineHoursEstimateHint => 'The proposal is the reading from the work entries.';
+
+  @override
+  String get machineHoursInvalid => 'Please enter a number above 0.';
+
+  @override
+  String machineHoursNow(String hours) {
+    return 'Operating hours approx. $hours';
+  }
+
+  @override
+  String machineLastReading(String hours, String date) {
+    return 'Last read: $hours on $date';
+  }
+
+  @override
+  String get machineNoReading => 'No reading yet; estimated from the start value and work entries.';
+
+  @override
+  String get machineNote => 'Note (optional)';
+
+  @override
+  String get machineOpenDefects => 'Open defects';
+
+  @override
+  String get machineNoDefects => 'No open defects.';
+
+  @override
+  String get machineNoEvents => 'No entries yet.';
+
+  @override
+  String get maintenanceTitle => 'Maintenance';
+
+  @override
+  String get maintenanceEmpty => 'No maintenance items.';
+
+  @override
+  String get maintenanceAdd => 'Add maintenance item';
+
+  @override
+  String get maintenanceEdit => 'Edit maintenance item';
+
+  @override
+  String get maintenanceItemTitle => 'Title';
+
+  @override
+  String get maintenanceItemTitleHint => 'e.g. oil change';
+
+  @override
+  String get maintenanceIntervalHours => 'Every … hours';
+
+  @override
+  String get maintenanceIntervalDays => 'Every … days';
+
+  @override
+  String get maintenanceIntervalHint => 'Hours, days or both; due is whatever comes first.';
+
+  @override
+  String get maintenanceIntervalMissing => 'Please enter hours or days.';
+
+  @override
+  String maintenanceEvery(String interval) {
+    return 'every $interval';
+  }
+
+  @override
+  String maintenanceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get maintenanceDue => 'due';
+
+  @override
+  String get maintenanceSoon => 'due soon';
+
+  @override
+  String get maintenanceOk => 'ok';
+
+  @override
+  String get maintenanceNotRecorded => 'never recorded';
+
+  @override
+  String maintenanceHoursLeft(String hours) {
+    return '$hours h left';
+  }
+
+  @override
+  String maintenanceHoursOver(String hours) {
+    return '$hours h overdue';
+  }
+
+  @override
+  String maintenanceDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String maintenanceDaysOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days overdue',
+      one: '1 day overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String maintenanceLast(String date) {
+    return 'last $date';
+  }
 }

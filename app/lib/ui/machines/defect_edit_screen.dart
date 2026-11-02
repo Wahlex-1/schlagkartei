@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../alerts/photo_store.dart';
+import '../../auth/auth_controller.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../machines/machine_upkeep.dart';
+import '../alerts/alert_texts.dart';
+import '../alerts/photo_picker.dart';
+import '../messages.dart';
+import '../work/work_session_texts.dart';
+
+/// Reports a defect with description and photos; works offline (ADR-039).
+class DefectEditScreen extends ConsumerStatefulWidget {
+  const DefectEditScreen({required this.machineId, super.key});
+
+  final String machineId;
+
+  @override
+  ConsumerState<DefectEditScreen> createState() => _DefectEditScreenState();
+}
+
+class _DefectEditScreenState extends ConsumerState<DefectEditScreen> {
+  final _text = TextEditingController();
+  var _photos = <PreparedPhoto>[];
+  var _busy = false;
+  var _submitted = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _submitted = true);
+    final text = _text.text.trim();
+    final services = ref.read(servicesProvider);
+    if (text.isEmpty || services == null) return;
+    final l10n = AppLocalizations.of(context);
+    final defect = MachineBookings(userId: services.session.user.id)
+        .create(widget.machineId, MachineEventKind.defect, text: text);
+    setState(() => _busy = true);
+    try {
+      await services.machineUpkeep.record(defect, photos: _photos);
+      if (!mounted) return;
+      showSnack(context, l10n.machineDefectSaved);
+      context.pop();
+    } on Object catch (e) {
+      if (mounted) showSnack(context, alertErrorText(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final machine = ref
+        .watch(machinesProvider)
+        .value
+        ?.where((m) => m.id == widget.machineId)
+        .firstOrNull;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.machineDefectReport),
+        actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (machine != null) Text(machine.name, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _text,
+            autofocus: true,
+            minLines: 3,
+            maxLines: 8,
+            decoration: InputDecoration(
+              labelText: l10n.machineDefectText,
+              hintText: l10n.machineDefectTextHint,
+              errorText: _submitted && _text.text.trim().isEmpty
+                  ? l10n.machineDefectTextMissing
+                  : null,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 16),
+          Text(l10n.alertPhotos, style: theme.textTheme.titleSmall),
+          const SizedBox(height: 8),
+          PhotoPicker(
+            photos: _photos,
+            enabled: !_busy,
+            onChanged: (photos) => setState(() => _photos = photos),
+          ),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            icon: const Icon(Icons.save),
+            label: Text(l10n.save),
+            onPressed: _busy ? null : _save,
+          ),
+        ],
+      ),
+    );
+  }
+}

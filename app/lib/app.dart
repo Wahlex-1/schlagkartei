@@ -19,6 +19,9 @@ import 'ui/alerts/alerts_screen.dart';
 import 'ui/enroll_screen.dart';
 import 'ui/home_screen.dart';
 import 'ui/login_screen.dart';
+import 'ui/machines/defect_edit_screen.dart';
+import 'ui/machines/machine_list_screen.dart';
+import 'ui/machines/machine_screen.dart';
 import 'ui/plots/outline_editor_screen.dart';
 import 'ui/plots/plot_detail_screen.dart';
 import 'ui/plots/plot_edit_screens.dart';
@@ -209,6 +212,22 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: ':id',
             builder: (_, state) => AlertScreen(alertId: state.pathParameters['id']!),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/machines',
+        builder: (_, _) => const MachineListScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (_, state) => MachineScreen(machineId: state.pathParameters['id']!),
+            routes: [
+              GoRoute(
+                path: 'defect',
+                builder: (_, state) => DefectEditScreen(machineId: state.pathParameters['id']!),
+              ),
+            ],
           ),
         ],
       ),

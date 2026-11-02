@@ -2159,4 +2159,183 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get alertPhotoPending => 'Foto wird noch übertragen';
+
+  @override
+  String get machinesMasterData => 'Stammdaten bearbeiten';
+
+  @override
+  String get machineReading => 'Zählerstand';
+
+  @override
+  String get machineReadingAdd => 'Zählerstand eintragen';
+
+  @override
+  String get machineMaintenanceDone => 'Wartung erledigt';
+
+  @override
+  String get machineDefect => 'Defekt';
+
+  @override
+  String get machineDefectResolved => 'Defekt behoben';
+
+  @override
+  String get machineDefectReport => 'Defekt melden';
+
+  @override
+  String get machineDefectResolve => 'Behoben';
+
+  @override
+  String get machineDefectSaved => 'Defekt gemeldet.';
+
+  @override
+  String get machineDefectText => 'Was ist kaputt?';
+
+  @override
+  String get machineDefectTextHint => 'z. B. Hydraulik verliert Öl';
+
+  @override
+  String get machineDefectTextMissing => 'Bitte kurz beschreiben, was kaputt ist.';
+
+  @override
+  String machineDefectWarning(String machine, String text) {
+    return '$machine hat einen offenen Defekt: $text';
+  }
+
+  @override
+  String get machineEventReverseConfirm =>
+      'Diesen Eintrag stornieren? Er bleibt im Verlauf erhalten.';
+
+  @override
+  String get machineHourMeter => 'Zählerstand';
+
+  @override
+  String get machineHourMeterOptional => 'Zählerstand (freiwillig)';
+
+  @override
+  String get machineHoursEstimateHint => 'Vorgeschlagen ist der Stand laut Arbeitseinträgen.';
+
+  @override
+  String get machineHoursInvalid => 'Bitte eine Zahl größer als 0 eingeben.';
+
+  @override
+  String machineHoursNow(String hours) {
+    return 'Betriebsstunden ca. $hours';
+  }
+
+  @override
+  String machineLastReading(String hours, String date) {
+    return 'Zuletzt abgelesen: $hours am $date';
+  }
+
+  @override
+  String get machineNoReading =>
+      'Noch kein Zählerstand eingetragen; geschätzt aus Anfangsstand und Arbeitseinträgen.';
+
+  @override
+  String get machineNote => 'Bemerkung (freiwillig)';
+
+  @override
+  String get machineOpenDefects => 'Offene Defekte';
+
+  @override
+  String get machineNoDefects => 'Keine offenen Defekte.';
+
+  @override
+  String get machineNoEvents => 'Noch keine Einträge.';
+
+  @override
+  String get maintenanceTitle => 'Wartung';
+
+  @override
+  String get maintenanceEmpty => 'Keine Wartungspunkte angelegt.';
+
+  @override
+  String get maintenanceAdd => 'Wartungspunkt hinzufügen';
+
+  @override
+  String get maintenanceEdit => 'Wartungspunkt bearbeiten';
+
+  @override
+  String get maintenanceItemTitle => 'Bezeichnung';
+
+  @override
+  String get maintenanceItemTitleHint => 'z. B. Ölwechsel';
+
+  @override
+  String get maintenanceIntervalHours => 'Alle … Stunden';
+
+  @override
+  String get maintenanceIntervalDays => 'Alle … Tage';
+
+  @override
+  String get maintenanceIntervalHint =>
+      'Stunden, Tage oder beides; fällig ist, was zuerst erreicht ist.';
+
+  @override
+  String get maintenanceIntervalMissing => 'Bitte Stunden oder Tage angeben.';
+
+  @override
+  String maintenanceEvery(String interval) {
+    return 'alle $interval';
+  }
+
+  @override
+  String maintenanceDays(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage',
+      one: '1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get maintenanceDue => 'fällig';
+
+  @override
+  String get maintenanceSoon => 'bald fällig';
+
+  @override
+  String get maintenanceOk => 'in Ordnung';
+
+  @override
+  String get maintenanceNotRecorded => 'noch nie eingetragen';
+
+  @override
+  String maintenanceHoursLeft(String hours) {
+    return 'noch $hours h';
+  }
+
+  @override
+  String maintenanceHoursOver(String hours) {
+    return '$hours h drüber';
+  }
+
+  @override
+  String maintenanceDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'noch $count Tage',
+      one: 'noch 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String maintenanceDaysOver(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tage drüber',
+      one: '1 Tag drüber',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String maintenanceLast(String date) {
+    return 'zuletzt $date';
+  }
 }

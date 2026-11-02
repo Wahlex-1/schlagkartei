@@ -3854,6 +3854,282 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Foto wird noch übertragen'**
   String get alertPhotoPending;
+
+  /// No description provided for @machinesMasterData.
+  ///
+  /// In de, this message translates to:
+  /// **'Stammdaten bearbeiten'**
+  String get machinesMasterData;
+
+  /// No description provided for @machineReading.
+  ///
+  /// In de, this message translates to:
+  /// **'Zählerstand'**
+  String get machineReading;
+
+  /// No description provided for @machineReadingAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Zählerstand eintragen'**
+  String get machineReadingAdd;
+
+  /// No description provided for @machineMaintenanceDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartung erledigt'**
+  String get machineMaintenanceDone;
+
+  /// No description provided for @machineDefect.
+  ///
+  /// In de, this message translates to:
+  /// **'Defekt'**
+  String get machineDefect;
+
+  /// No description provided for @machineDefectResolved.
+  ///
+  /// In de, this message translates to:
+  /// **'Defekt behoben'**
+  String get machineDefectResolved;
+
+  /// No description provided for @machineDefectReport.
+  ///
+  /// In de, this message translates to:
+  /// **'Defekt melden'**
+  String get machineDefectReport;
+
+  /// No description provided for @machineDefectResolve.
+  ///
+  /// In de, this message translates to:
+  /// **'Behoben'**
+  String get machineDefectResolve;
+
+  /// No description provided for @machineDefectSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Defekt gemeldet.'**
+  String get machineDefectSaved;
+
+  /// No description provided for @machineDefectText.
+  ///
+  /// In de, this message translates to:
+  /// **'Was ist kaputt?'**
+  String get machineDefectText;
+
+  /// No description provided for @machineDefectTextHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Hydraulik verliert Öl'**
+  String get machineDefectTextHint;
+
+  /// No description provided for @machineDefectTextMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte kurz beschreiben, was kaputt ist.'**
+  String get machineDefectTextMissing;
+
+  /// No description provided for @machineDefectWarning.
+  ///
+  /// In de, this message translates to:
+  /// **'{machine} hat einen offenen Defekt: {text}'**
+  String machineDefectWarning(String machine, String text);
+
+  /// No description provided for @machineEventReverseConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Eintrag stornieren? Er bleibt im Verlauf erhalten.'**
+  String get machineEventReverseConfirm;
+
+  /// No description provided for @machineHourMeter.
+  ///
+  /// In de, this message translates to:
+  /// **'Zählerstand'**
+  String get machineHourMeter;
+
+  /// No description provided for @machineHourMeterOptional.
+  ///
+  /// In de, this message translates to:
+  /// **'Zählerstand (freiwillig)'**
+  String get machineHourMeterOptional;
+
+  /// No description provided for @machineHoursEstimateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorgeschlagen ist der Stand laut Arbeitseinträgen.'**
+  String get machineHoursEstimateHint;
+
+  /// No description provided for @machineHoursInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zahl größer als 0 eingeben.'**
+  String get machineHoursInvalid;
+
+  /// No description provided for @machineHoursNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Betriebsstunden ca. {hours}'**
+  String machineHoursNow(String hours);
+
+  /// No description provided for @machineLastReading.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuletzt abgelesen: {hours} am {date}'**
+  String machineLastReading(String hours, String date);
+
+  /// No description provided for @machineNoReading.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Zählerstand eingetragen; geschätzt aus Anfangsstand und Arbeitseinträgen.'**
+  String get machineNoReading;
+
+  /// No description provided for @machineNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Bemerkung (freiwillig)'**
+  String get machineNote;
+
+  /// No description provided for @machineOpenDefects.
+  ///
+  /// In de, this message translates to:
+  /// **'Offene Defekte'**
+  String get machineOpenDefects;
+
+  /// No description provided for @machineNoDefects.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine offenen Defekte.'**
+  String get machineNoDefects;
+
+  /// No description provided for @machineNoEvents.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Einträge.'**
+  String get machineNoEvents;
+
+  /// No description provided for @maintenanceTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartung'**
+  String get maintenanceTitle;
+
+  /// No description provided for @maintenanceEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Wartungspunkte angelegt.'**
+  String get maintenanceEmpty;
+
+  /// No description provided for @maintenanceAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartungspunkt hinzufügen'**
+  String get maintenanceAdd;
+
+  /// No description provided for @maintenanceEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartungspunkt bearbeiten'**
+  String get maintenanceEdit;
+
+  /// No description provided for @maintenanceItemTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezeichnung'**
+  String get maintenanceItemTitle;
+
+  /// No description provided for @maintenanceItemTitleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Ölwechsel'**
+  String get maintenanceItemTitleHint;
+
+  /// No description provided for @maintenanceIntervalHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle … Stunden'**
+  String get maintenanceIntervalHours;
+
+  /// No description provided for @maintenanceIntervalDays.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle … Tage'**
+  String get maintenanceIntervalDays;
+
+  /// No description provided for @maintenanceIntervalHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Stunden, Tage oder beides; fällig ist, was zuerst erreicht ist.'**
+  String get maintenanceIntervalHint;
+
+  /// No description provided for @maintenanceIntervalMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte Stunden oder Tage angeben.'**
+  String get maintenanceIntervalMissing;
+
+  /// No description provided for @maintenanceEvery.
+  ///
+  /// In de, this message translates to:
+  /// **'alle {interval}'**
+  String maintenanceEvery(String interval);
+
+  /// No description provided for @maintenanceDays.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Tag} other{{count} Tage}}'**
+  String maintenanceDays(int count);
+
+  /// No description provided for @maintenanceDue.
+  ///
+  /// In de, this message translates to:
+  /// **'fällig'**
+  String get maintenanceDue;
+
+  /// No description provided for @maintenanceSoon.
+  ///
+  /// In de, this message translates to:
+  /// **'bald fällig'**
+  String get maintenanceSoon;
+
+  /// No description provided for @maintenanceOk.
+  ///
+  /// In de, this message translates to:
+  /// **'in Ordnung'**
+  String get maintenanceOk;
+
+  /// No description provided for @maintenanceNotRecorded.
+  ///
+  /// In de, this message translates to:
+  /// **'noch nie eingetragen'**
+  String get maintenanceNotRecorded;
+
+  /// No description provided for @maintenanceHoursLeft.
+  ///
+  /// In de, this message translates to:
+  /// **'noch {hours} h'**
+  String maintenanceHoursLeft(String hours);
+
+  /// No description provided for @maintenanceHoursOver.
+  ///
+  /// In de, this message translates to:
+  /// **'{hours} h drüber'**
+  String maintenanceHoursOver(String hours);
+
+  /// No description provided for @maintenanceDaysLeft.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{noch 1 Tag} other{noch {count} Tage}}'**
+  String maintenanceDaysLeft(int count);
+
+  /// No description provided for @maintenanceDaysOver.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Tag drüber} other{{count} Tage drüber}}'**
+  String maintenanceDaysOver(int count);
+
+  /// No description provided for @maintenanceLast.
+  ///
+  /// In de, this message translates to:
+  /// **'zuletzt {date}'**
+  String maintenanceLast(String date);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

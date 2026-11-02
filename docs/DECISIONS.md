@@ -344,13 +344,13 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Maschinenereignisse sind keine personenbezogenen Daten über die Arbeit. Alle Rollen bekommen sie, damit die Warnung beim Arbeitsstart auch bei Saisonkräften offline funktioniert.
 - `machine_event_photos` funktionieren wie `alert_photos`: Beschreibung per Sync, Datei per `PUT /api/v1/machine-event-photos/{id}/content`. Das Ablegen der Dateien teilen sich beide Fotoarten (`app/photos.py`, gleiches `PHOTO_DIR`). Fotos gibt es nur an Defekten.
 - **Stunden** rechnet die App aus den lokalen Daten:
-  - Grundlage ist der letzte gültige Zählerstand. Dazu kommen Feld- und Wegzeit aller nicht stornierten Arbeitseinträge mit dieser Maschine als Schlepper oder Anbaugerät, die danach begonnen haben. Gezählt wird einmal je Eintrag, nicht je Person (wie §9).
+  - Grundlage ist der letzte gültige Zählerstand. Eine Wartung mit eingetragenen Stunden zählt dabei auch als Zählerstand. Dazu kommen Feld- und Wegzeit aller nicht stornierten Arbeitseinträge mit dieser Maschine als Schlepper oder Anbaugerät, die danach begonnen haben. Gezählt wird einmal je Eintrag, nicht je Person (wie §9).
   - Ohne Zählerstand gilt `hour_meter_start` (sonst 0) plus alle Einträge.
   - Stunden und Fälligkeiten sehen nur `admin` und `staff`, denn nur sie haben alle Arbeitseinträge.
 - **Fälligkeit:** Maßgeblich ist die letzte gültige Wartung des Punkts, mit ihren Stunden (eingetragen oder errechnet) und ihrem Datum. Fällig ist der Punkt, sobald Stunden- oder Tagesintervall erreicht ist. „Bald fällig“ heißt: höchstens 10 % des Stundenintervalls oder 14 Tage übrig. Ein nie gewarteter Punkt gilt als „noch nicht eingetragen“.
 
 **Folgen:**
-- Keine Benachrichtigungen. Fälliges zeigt die App in der Maschinenliste.
+- Keine Benachrichtigungen. Fälliges zeigt die App in der Maschinenliste (Menü „Maschinen“, für alle Rollen). Die Betriebsleitung legt dort die Wartungspunkte an; die Stammdaten der Maschinen erreicht sie über die Liste.
 - Arbeitseinträge ohne Maschine zählen nicht. Ein später eingetragener Zählerstand überholt die Schätzung.
 
 ---
