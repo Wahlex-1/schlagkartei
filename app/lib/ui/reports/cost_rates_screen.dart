@@ -12,6 +12,8 @@ import '../../work/work_master.dart';
 import '../admin/users_screen.dart';
 import '../messages.dart';
 import '../products/product_texts.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 import '../work/machines_screen.dart';
 
 /// Hourly rates of roles, people and machines; admin, online (ADR-034).
@@ -54,39 +56,32 @@ class CostRatesScreen extends ConsumerWidget {
             final c = subjectName(a).compareTo(subjectName(b));
             return c != 0 ? c : b.validFrom.compareTo(a.validFrom);
           });
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      return InsetGroup(
+        header: title,
+        footer: hint,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: Text(title, style: theme.textTheme.titleMedium),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(hint, style: theme.textTheme.bodySmall),
-          ),
           if (mine.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.costRatesNone, style: theme.textTheme.bodySmall),
-            ),
+            ListTile(title: Text(l10n.costRatesNone, style: theme.textTheme.bodySmall)),
           for (final r in mine)
             ListTile(
               title: Text(subjectName(r)),
               subtitle: Text(_rateText(r, locale, l10n)),
-              trailing: const Icon(Icons.edit_outlined),
+              trailing: const Icon(Icons.chevron_right),
               onTap: () => _edit(context, ref, r, subjectName(r)),
             ),
         ],
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.costRatesTitle)),
+    return AppPage(
+      title: l10n.costRatesTitle,
+      actions: [
+        AddAction(tooltip: l10n.costRateAdd, onPressed: () => _add(context, ref, users, machines)),
+      ],
       body: switch (rates) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
         AsyncData(:final value) => ListView(
-          padding: const EdgeInsets.only(bottom: 88),
+          padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             section(CostSubject.role, l10n.costRatesRoles, l10n.costRatesRolesHint, value),
             section(CostSubject.user, l10n.costRatesPeople, l10n.costRatesPeopleHint, value),
@@ -95,11 +90,6 @@ class CostRatesScreen extends ConsumerWidget {
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _add(context, ref, users, machines),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.costRateAdd),
-      ),
     );
   }
 

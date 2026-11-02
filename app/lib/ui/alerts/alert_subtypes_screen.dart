@@ -8,6 +8,8 @@ import '../../auth/auth_controller.dart';
 import '../../core/languages.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 import 'alert_texts.dart';
 
 const _path = '/api/v1/admin/alert-subtypes';
@@ -32,45 +34,46 @@ class AlertSubtypesScreen extends ConsumerWidget {
     final language = Localizations.localeOf(context).languageCode;
     final subtypes = ref.watch(adminAlertSubtypesProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.alertSubtypesTitle)),
+    return AppPage(
+      title: l10n.alertSubtypesTitle,
+      actions: [
+        AddAction(
+          tooltip: l10n.alertSubtypeAdd,
+          onPressed: () => _edit(context, ref, null, AlertCategory.disease),
+        ),
+      ],
       body: switch (subtypes) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
         AsyncData(:final value) => ListView(
-          padding: const EdgeInsets.only(bottom: 88),
+          padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
           children: [
-            ListTile(subtitle: Text(l10n.alertSubtypesHint)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(32, 8, 32, 0),
+              child: Text(l10n.alertSubtypesHint, style: Theme.of(context).textTheme.bodySmall),
+            ),
             for (final category in AlertCategory.values)
-              if (category != AlertCategory.other) ...[
-                ListTile(
-                  leading: Icon(categoryIcon(category)),
-                  title: Text(
-                    categoryLabel(l10n, category),
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
+              if (category != AlertCategory.other)
+                InsetGroup(
+                  header: categoryLabel(l10n, category),
+                  children: [
+                    for (final s in value.where((s) => s.category == category))
+                      ListTile(
+                        enabled: s.active,
+                        title: Text(s.nameIn(language)),
+                        subtitle: Text(
+                          [
+                            if (language != 'en' && s.names['en'] != null) s.names['en']!,
+                            if (!s.active) l10n.workInactive,
+                          ].join(' · '),
+                        ),
+                        onTap: () => _edit(context, ref, s, category),
+                      ),
+                  ],
                 ),
-                for (final s in value.where((s) => s.category == category))
-                  ListTile(
-                    enabled: s.active,
-                    title: Text(s.nameIn(language)),
-                    subtitle: Text(
-                      [
-                        if (language != 'en' && s.names['en'] != null) s.names['en']!,
-                        if (!s.active) l10n.workInactive,
-                      ].join(' · '),
-                    ),
-                    onTap: () => _edit(context, ref, s, category),
-                  ),
-              ],
           ],
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _edit(context, ref, null, AlertCategory.disease),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.alertSubtypeAdd),
-      ),
     );
   }
 

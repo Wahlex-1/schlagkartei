@@ -9,6 +9,8 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../work/work_master.dart';
 import '../messages.dart';
 import '../products/product_texts.dart';
+import '../widgets/app_page.dart';
+import '../widgets/grouped_list.dart';
 import 'work_texts.dart';
 
 /// All machines with purchase data; admin, online (rule 4, ADR-030).
@@ -27,15 +29,14 @@ class MachinesScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final machines = ref.watch(adminMachinesProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.machinesTitle)),
+    return AppPage(
+      title: l10n.machinesTitle,
+      actions: [AddAction(tooltip: l10n.machineAdd, onPressed: () => _edit(context, ref, null))],
       body: switch (machines) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
         AsyncData(:final value) when value.isEmpty => Center(child: Text(l10n.machinesEmpty)),
-        AsyncData(:final value) => ListView.separated(
-          padding: const EdgeInsets.only(bottom: 88),
+        AsyncData(:final value) => GroupedList(
           itemCount: value.length,
-          separatorBuilder: (_, _) => const Divider(height: 1),
           itemBuilder: (context, i) {
             final m = value[i];
             return ListTile(
@@ -61,11 +62,6 @@ class MachinesScreen extends ConsumerWidget {
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _edit(context, ref, null),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.machineAdd),
-      ),
     );
   }
 

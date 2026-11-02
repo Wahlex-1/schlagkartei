@@ -14,6 +14,9 @@ import '../../machines/machine_upkeep.dart';
 import '../alerts/alert_texts.dart';
 import '../alerts/photo_picker.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
+import '../widgets/grouped_list.dart';
+import '../widgets/inset_group.dart';
 import '../work/work_session_texts.dart';
 import '../work/work_texts.dart';
 import 'machine_texts.dart';
@@ -190,65 +193,66 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
     ];
     final itemTitles = {for (final i in items) i.id: i.title};
 
-    Widget section(String title) => Padding(
-      padding: const EdgeInsets.only(top: 20, bottom: 4),
-      child: Text(title, style: theme.textTheme.titleMedium),
-    );
-
-    return Scaffold(
-      appBar: AppBar(title: Text(machine.name)),
+    return AppPage(
+      title: machine.name,
+      large: false,
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          Text(machineKindText(l10n, machine.kind), style: theme.textTheme.bodySmall),
-          if (estimate != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              l10n.machineHoursNow(formatMeter(estimate, locale)),
-              style: theme.textTheme.titleLarge,
-            ),
-            Text(switch (meter?.lastReading) {
-              final r? => l10n.machineLastReading(
-                formatMeter(r.hours!, locale),
-                AppTime.formatDate(r.ts, locale),
-              ),
-              null => l10n.machineNoReading,
-            }, style: theme.textTheme.bodySmall),
-          ],
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          InsetGroup(
             children: [
-              OutlinedButton.icon(
-                icon: const Icon(Icons.speed),
-                label: Text(l10n.machineReadingAdd),
-                onPressed: _busy ? null : () => _reading(estimate),
+              ListTile(
+                leading: const Icon(Icons.agriculture),
+                title: Text(
+                  estimate == null
+                      ? machineKindText(l10n, machine.kind)
+                      : l10n.machineHoursNow(formatMeter(estimate, locale)),
+                  style: estimate == null ? null : theme.textTheme.titleMedium,
+                ),
+                subtitle: estimate == null
+                    ? null
+                    : Text(
+                        [
+                          machineKindText(l10n, machine.kind),
+                          switch (meter?.lastReading) {
+                            final r? => l10n.machineLastReading(
+                              formatMeter(r.hours!, locale),
+                              AppTime.formatDate(r.ts, locale),
+                            ),
+                            null => l10n.machineNoReading,
+                          },
+                        ].join(' · '),
+                      ),
               ),
-              FilledButton.tonalIcon(
-                icon: const Icon(Icons.report_problem_outlined),
-                label: Text(l10n.machineDefectReport),
-                onPressed: _busy ? null : () => context.push('/machines/${machine.id}/defect'),
+              InsetRow(
+                icon: Icons.speed,
+                title: l10n.machineReadingAdd,
+                onTap: _busy ? null : () => _reading(estimate),
+              ),
+              InsetRow(
+                icon: Icons.report_problem_outlined,
+                iconColor: Colors.orange.shade700,
+                title: l10n.machineDefectReport,
+                onTap: _busy ? null : () => context.push('/machines/${machine.id}/defect'),
               ),
             ],
           ),
           for (final e in pending)
             if (e.syncState == RowSyncState.rejected)
-              Card(
-                color: theme.colorScheme.errorContainer,
-                child: ListTile(
-                  title: Text(machineEventLabel(l10n, e.kind)),
-                  subtitle: Text(l10n.alertRejected(e.rejectReason ?? '')),
-                ),
+              StatusBanner(
+                error: true,
+                text:
+                    '${machineEventLabel(l10n, e.kind)} · ${l10n.alertRejected(e.rejectReason ?? '')}',
               ),
-          section(l10n.machineOpenDefects),
-          if (defects.isEmpty)
-            Text(l10n.machineNoDefects, style: theme.textTheme.bodySmall)
-          else
-            for (final d in defects)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
+          InsetGroup(
+            header: l10n.machineOpenDefects,
+            dividerIndent: 16,
+            children: [
+              if (defects.isEmpty)
+                ListTile(title: Text(l10n.machineNoDefects, style: theme.textTheme.bodySmall)),
+              for (final d in defects)
+                Padding(
+                  padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -277,76 +281,88 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
                     ],
                   ),
                 ),
-              ),
-          if (!seasonal) ...[
-            section(l10n.maintenanceTitle),
-            if (items.isEmpty) Text(l10n.maintenanceEmpty, style: theme.textTheme.bodySmall),
-            for (final item in items)
-              if (meter != null)
-                Builder(
-                  builder: (context) {
-                    final state = maintenanceState(item, valid, meter, now);
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: Icon(Icons.build, color: dueColor(state.due)),
-                      title: Text(item.title),
-                      subtitle: Text(
-                        [
-                          intervalText(l10n, item, locale),
-                          dueText(l10n, state, locale),
-                          if (state.last case final last?)
-                            l10n.maintenanceLast(AppTime.formatDate(last.ts, locale)),
-                        ].join(' · '),
-                      ),
-                      onTap: isAdmin ? () => _editItem(item) : null,
-                      trailing: IconButton(
-                        tooltip: l10n.machineMaintenanceDone,
-                        icon: const Icon(Icons.task_alt),
-                        onPressed: _busy ? null : () => _maintenance(item, estimate),
-                      ),
-                    );
-                  },
-                ),
-            if (isAdmin)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.maintenanceAdd),
-                  onPressed: () => _editItem(null),
-                ),
-              ),
-          ],
-          section(l10n.alertHistory),
-          if (mine.isEmpty) Text(l10n.machineNoEvents, style: theme.textTheme.bodySmall),
-          for (final e in mine)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(machineEventIcon(e.kind)),
-              title: Text(
-                [
-                  machineEventLabel(l10n, e.kind),
-                  if (e.maintenanceItemId case final id?) itemTitles[id] ?? '',
-                  if (e.hours case final h?) formatMeter(h, locale),
-                ].where((s) => s.isNotEmpty).join(' · '),
-              ),
-              subtitle: Text(
-                [
-                  if (e.text case final t? when t.isNotEmpty) t,
-                  '${AppTime.formatDateTime(e.ts, locale)} · ${person(e.createdBy)}',
-                  if (e.syncState == RowSyncState.pending) l10n.stockPending,
-                ].join('\n'),
-              ),
-              trailing: mayReverseMachineEvent(e, userId: userId, isAdmin: isAdmin)
-                  ? IconButton(
-                      tooltip: l10n.applReverse,
-                      icon: const Icon(Icons.undo),
-                      onPressed: _busy ? null : () => _reverse(e),
-                    )
-                  : null,
+            ],
+          ),
+          if (!seasonal)
+            InsetGroup(
+              header: l10n.maintenanceTitle,
+              children: [
+                if (items.isEmpty)
+                  ListTile(title: Text(l10n.maintenanceEmpty, style: theme.textTheme.bodySmall)),
+                for (final item in items)
+                  if (meter != null)
+                    Builder(
+                      builder: (context) {
+                        final state = maintenanceState(item, valid, meter, now);
+                        return ListTile(
+                          leading: Icon(Icons.build, color: dueColor(state.due)),
+                          title: Text(item.title),
+                          subtitle: Text(
+                            [
+                              intervalText(l10n, item, locale),
+                              dueText(l10n, state, locale),
+                              if (state.last case final last?)
+                                l10n.maintenanceLast(AppTime.formatDate(last.ts, locale)),
+                            ].join(' · '),
+                          ),
+                          onTap: isAdmin ? () => _editItem(item) : null,
+                          trailing: IconButton(
+                            tooltip: l10n.machineMaintenanceDone,
+                            icon: const Icon(Icons.task_alt),
+                            onPressed: _busy ? null : () => _maintenance(item, estimate),
+                          ),
+                        );
+                      },
+                    ),
+                if (isAdmin)
+                  ListTile(
+                    leading: const Icon(Icons.add),
+                    title: Text(
+                      l10n.maintenanceAdd,
+                      style: TextStyle(color: theme.colorScheme.primary),
+                    ),
+                    onTap: () => _editItem(null),
+                  ),
+              ],
             ),
-          const SizedBox(height: 24),
+          InsetGroup(
+            header: l10n.alertHistory,
+            children: [
+              if (mine.isEmpty)
+                ListTile(title: Text(l10n.machineNoEvents, style: theme.textTheme.bodySmall)),
+              for (final e in mine)
+                SwipeToReverse(
+                  key: ValueKey('reverse-${e.id}'),
+                  enabled: !_busy && mayReverseMachineEvent(e, userId: userId, isAdmin: isAdmin),
+                  onReverse: () => _reverse(e),
+                  child: ListTile(
+                    leading: Icon(machineEventIcon(e.kind)),
+                    title: Text(
+                      [
+                        machineEventLabel(l10n, e.kind),
+                        if (e.maintenanceItemId case final id?) itemTitles[id] ?? '',
+                        if (e.hours case final h?) formatMeter(h, locale),
+                      ].where((s) => s.isNotEmpty).join(' · '),
+                    ),
+                    subtitle: Text(
+                      [
+                        if (e.text case final t? when t.isNotEmpty) t,
+                        '${AppTime.formatDateTime(e.ts, locale)} · ${person(e.createdBy)}',
+                        if (e.syncState == RowSyncState.pending) l10n.stockPending,
+                      ].join('\n'),
+                    ),
+                    trailing: mayReverseMachineEvent(e, userId: userId, isAdmin: isAdmin)
+                        ? IconButton(
+                            tooltip: l10n.applReverse,
+                            icon: const Icon(Icons.undo),
+                            onPressed: _busy ? null : () => _reverse(e),
+                          )
+                        : null,
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
         ],
       ),
     );

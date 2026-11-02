@@ -16,8 +16,11 @@ import '../home_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/products_screen.dart';
+import '../widgets/app_page.dart';
+import '../widgets/grouped_list.dart';
 import 'application_texts.dart';
 import 'export_dialog.dart';
+import 'spray_application_screen.dart';
 import 'spray_area_switcher.dart';
 
 /// Plant protection applications, newest first (docs/SPEC.md §8, ADR-028).
@@ -30,25 +33,24 @@ class SprayApplicationsScreen extends ConsumerWidget {
     final services = ref.watch(servicesProvider);
     final applications = ref.watch(sprayApplicationsProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.sprayAreaTitle),
-        bottom: const SprayAreaSwitcher(current: SprayPart.applications),
-        actions: [
-          if (services?.session.isAdmin ?? false)
-            IconButton(
-              tooltip: l10n.exportTitle,
-              icon: const Icon(Icons.download_outlined),
-              onPressed: () => showExportDialog(context),
-            ),
-          if (services?.scheduler != null)
-            IconButton(
-              tooltip: l10n.syncNow,
-              icon: const Icon(Icons.sync),
-              onPressed: () => unawaited(services!.scheduler!.runNow()),
-            ),
-        ],
-      ),
+    return AppPage(
+      title: l10n.sprayAreaTitle,
+      bottom: const SprayAreaSwitcher(current: SprayPart.applications),
+      actions: [
+        if (services?.session.isAdmin ?? false)
+          IconButton(
+            tooltip: l10n.exportTitle,
+            icon: const Icon(Icons.download_outlined),
+            onPressed: () => showExportDialog(context),
+          ),
+        if (services?.scheduler != null)
+          IconButton(
+            tooltip: l10n.syncNow,
+            icon: const Icon(Icons.sync),
+            onPressed: () => unawaited(services!.scheduler!.runNow()),
+          ),
+        AddAction(tooltip: l10n.applAdd, onPressed: () => context.push('/spray-applications/new')),
+      ],
       body: Column(
         children: [
           if (services?.sync != null) const SyncStatusBar(),
@@ -61,11 +63,6 @@ class SprayApplicationsScreen extends ConsumerWidget {
             },
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/spray-applications/new'),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.applAdd),
       ),
     );
   }
@@ -84,47 +81,52 @@ class _ApplicationList extends ConsumerWidget {
     final products = {
       for (final p in ref.watch(productsProvider).value ?? const <ProductInfo>[]) p.id: p,
     };
+    final services = ref.watch(servicesProvider);
     final reversed = reversedApplications(applications);
-    return ListView.separated(
+    return GroupedList(
       itemCount: applications.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         final a = applications[i];
         final strike = reversed.contains(a.id)
             ? const TextStyle(decoration: TextDecoration.lineThrough)
             : null;
         final plotNames = [for (final p in a.plots) plots[p.plotId]?.name ?? l10n.sprayUnknown];
-        return ListTile(
-          leading: Icon(switch (a.syncState) {
-            RowSyncState.rejected => Icons.error_outline,
-            RowSyncState.pending => Icons.cloud_upload_outlined,
-            _ when a.isReversal => Icons.undo,
-            _ => Icons.water_drop_outlined,
-          }),
-          title: Text(
-            [
-              if (a.isReversal) l10n.applReversal,
-              AppTime.formatDateTime(a.startedAt, locale),
-              Units.area(a.treatedAreaM2, locale),
-              if (reversed.contains(a.id)) l10n.applReversed,
-            ].join(' · '),
-            style: strike,
-          ),
-          subtitle: Text(
-            [
-              plotNames.join(', '),
+        return SwipeToReverse(
+          key: ValueKey('reverse-${a.id}'),
+          enabled: canReverseApplication(services, a, reversed),
+          onReverse: () => reverseApplication(context, ref, a),
+          child: ListTile(
+            leading: Icon(switch (a.syncState) {
+              RowSyncState.rejected => Icons.error_outline,
+              RowSyncState.pending => Icons.cloud_upload_outlined,
+              _ when a.isReversal => Icons.undo,
+              _ => Icons.water_drop_outlined,
+            }),
+            title: Text(
               [
-                for (final item in a.items)
-                  products[item.productId]?.name ?? item.productName ?? l10n.sprayUnknown,
-              ].join(', '),
-              if (a.syncState == RowSyncState.rejected) l10n.applRejected(a.rejectReason ?? ''),
-            ].join('\n'),
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: strike,
+                if (a.isReversal) l10n.applReversal,
+                AppTime.formatDateTime(a.startedAt, locale),
+                Units.area(a.treatedAreaM2, locale),
+                if (reversed.contains(a.id)) l10n.applReversed,
+              ].join(' · '),
+              style: strike,
+            ),
+            subtitle: Text(
+              [
+                plotNames.join(', '),
+                [
+                  for (final item in a.items)
+                    products[item.productId]?.name ?? item.productName ?? l10n.sprayUnknown,
+                ].join(', '),
+                if (a.syncState == RowSyncState.rejected) l10n.applRejected(a.rejectReason ?? ''),
+              ].join('\n'),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: strike,
+            ),
+            isThreeLine: true,
+            onTap: () => context.push('/spray-applications/${a.id}'),
           ),
-          isThreeLine: true,
-          onTap: () => context.push('/spray-applications/${a.id}'),
         );
       },
     );

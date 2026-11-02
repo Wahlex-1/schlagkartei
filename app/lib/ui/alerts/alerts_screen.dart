@@ -16,6 +16,8 @@ import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
 import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
+import '../widgets/app_page.dart';
+import '../widgets/grouped_list.dart';
 import 'alert_texts.dart';
 
 /// Where an alert sits on the map: tapped there, or in the middle of its plot.
@@ -105,86 +107,82 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         ),
       );
     } else {
-      body = ListView(
-        children: [
-          for (final a in alerts)
-            ListTile(
-              leading: Icon(categoryIcon(a.category), color: statusColor(a.status)),
-              title: Text(alertTitle(a, subtypes, language, l10n)),
-              subtitle: Text(
-                [
-                  ?plots[a.plotId]?.name,
-                  AppTime.formatDateTime(a.ts, locale),
-                  if (a.severity != null) l10n.alertSeverityShort(a.severity!),
-                  if (a.syncState == RowSyncState.pending) l10n.stockPending,
-                ].join(' · '),
-              ),
-              trailing: AlertStatusChip(a.status),
-              onTap: () => context.push('/alerts/${a.id}'),
+      body = GroupedList(
+        itemCount: alerts.length,
+        itemBuilder: (context, i) {
+          final a = alerts[i];
+          return ListTile(
+            leading: Icon(categoryIcon(a.category), color: statusColor(a.status)),
+            title: Text(alertTitle(a, subtypes, language, l10n)),
+            subtitle: Text(
+              [
+                ?plots[a.plotId]?.name,
+                AppTime.formatDateTime(a.ts, locale),
+                if (a.severity != null) l10n.alertSeverityShort(a.severity!),
+                if (a.syncState == RowSyncState.pending) l10n.stockPending,
+              ].join(' · '),
             ),
-        ],
+            trailing: AlertStatusChip(a.status),
+            onTap: () => context.push('/alerts/${a.id}'),
+          );
+        },
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.alertsTitle),
-        actions: [
+    return AppPage(
+      title: l10n.alertsTitle,
+      large: !_map,
+      grouped: !_map,
+      actions: [
+        IconButton(
+          tooltip: _map ? l10n.alertsAsList : l10n.alertsOnMap,
+          icon: Icon(_map ? Icons.list : Icons.map_outlined),
+          onPressed: () => setState(() => _map = !_map),
+        ),
+        if (services?.scheduler != null)
           IconButton(
-            tooltip: _map ? l10n.alertsAsList : l10n.alertsOnMap,
-            icon: Icon(_map ? Icons.list : Icons.map_outlined),
-            onPressed: () => setState(() => _map = !_map),
+            tooltip: l10n.syncNow,
+            icon: const Icon(Icons.sync),
+            onPressed: () => unawaited(services!.scheduler!.runNow()),
           ),
-          if (services?.scheduler != null)
-            IconButton(
-              tooltip: l10n.syncNow,
-              icon: const Icon(Icons.sync),
-              onPressed: () => unawaited(services!.scheduler!.runNow()),
-            ),
-          if (services?.db case final db?)
-            PopupMenuButton<bool>(
-              icon: const Icon(Icons.photo_camera_back_outlined),
-              tooltip: l10n.alertPhotosOnMobileData,
-              onSelected: (v) async {
-                await db.setKeyValue(AppDatabase.photosOnMobileDataKey, v ? 'true' : null);
-                ref.invalidate(_photosOnMobileDataProvider);
-                if (v) unawaited(services!.scheduler?.runNow());
-              },
-              itemBuilder: (_) {
-                final on = ref.read(_photosOnMobileDataProvider).value ?? false;
-                return [
-                  CheckedPopupMenuItem(
-                    value: !on,
-                    checked: on,
-                    child: Text(l10n.alertPhotosOnMobileData),
-                  ),
-                ];
-              },
-            ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                FilterChip(
-                  label: Text(l10n.alertsShowResolved),
-                  selected: _showResolved,
-                  onSelected: (v) => setState(() => _showResolved = v),
+        if (services?.db case final db?)
+          PopupMenuButton<bool>(
+            icon: const Icon(Icons.photo_camera_back_outlined),
+            tooltip: l10n.alertPhotosOnMobileData,
+            onSelected: (v) async {
+              await db.setKeyValue(AppDatabase.photosOnMobileDataKey, v ? 'true' : null);
+              ref.invalidate(_photosOnMobileDataProvider);
+              if (v) unawaited(services!.scheduler?.runNow());
+            },
+            itemBuilder: (_) {
+              final on = ref.read(_photosOnMobileDataProvider).value ?? false;
+              return [
+                CheckedPopupMenuItem(
+                  value: !on,
+                  checked: on,
+                  child: Text(l10n.alertPhotosOnMobileData),
                 ),
-              ],
-            ),
+              ];
+            },
+          ),
+        AddAction(tooltip: l10n.alertNew, onPressed: () => context.push('/alerts/new')),
+      ],
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(48),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: Row(
+            children: [
+              FilterChip(
+                label: Text(l10n.alertsShowResolved),
+                selected: _showResolved,
+                onSelected: (v) => setState(() => _showResolved = v),
+              ),
+            ],
           ),
         ),
       ),
       body: body,
-      floatingActionButton: FloatingActionButton.extended(
-        heroTag: null,
-        icon: const Icon(Icons.add_alert),
-        label: Text(l10n.alertNew),
-        onPressed: () => context.push('/alerts/new'),
-      ),
     );
   }
 }

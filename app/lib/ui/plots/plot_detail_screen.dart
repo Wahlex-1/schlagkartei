@@ -12,6 +12,8 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/plot.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 import 'plot_admin_dialogs.dart';
 import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
@@ -31,11 +33,10 @@ class PlotDetailScreen extends ConsumerWidget {
     final isAdmin = ref.watch(servicesProvider)?.session.isAdmin ?? false;
     final plot = plots.value?.where((p) => p.id == plotId).firstOrNull;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(plot?.name ?? l10n.plotsTitle),
-        actions: [if (plot != null && isAdmin) _AdminActions(plot: plot)],
-      ),
+    return AppPage(
+      title: plot?.name ?? l10n.plotsTitle,
+      large: false,
+      actions: [if (plot != null && isAdmin) _AdminActions(plot: plot)],
       body: switch (plots) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
         _ when plot == null => const Center(child: CircularProgressIndicator()),
@@ -115,12 +116,18 @@ class _PlotBodyState extends State<_PlotBody> {
   @override
   Widget build(BuildContext context) {
     final plot = widget.plot;
-    final map = SizedBox(
-      height: 320,
-      child: BaseMap(
-        controller: _controller,
-        initialFit: fitPlots([plot], padding: 32),
-        layers: parcelLayers(plot),
+    final map = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: SizedBox(
+          height: 320,
+          child: BaseMap(
+            controller: _controller,
+            initialFit: fitPlots([plot], padding: 32),
+            layers: parcelLayers(plot),
+          ),
+        ),
       ),
     );
     return ListView(
@@ -130,7 +137,7 @@ class _PlotBodyState extends State<_PlotBody> {
         _Facts(plot: plot),
         _Parcels(plot: plot),
         if (plot.kind == PlotKind.arable) _Crops(plot: plot, isAdmin: widget.isAdmin),
-        const SizedBox(height: 24),
+        SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),
       ],
     );
   }
@@ -145,17 +152,17 @@ class _ReviewBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return MaterialBanner(
-      leading: const Icon(Icons.edit_location_alt_outlined, color: Colors.orange),
-      content: Text(l10n.plotNeedsReviewHint),
-      actions: [
+    return InsetGroup(
+      children: [
+        ListTile(
+          leading: const Icon(Icons.edit_location_alt_outlined, color: Colors.orange),
+          title: Text(l10n.plotNeedsReviewHint),
+        ),
         if (isAdmin)
-          TextButton(
-            onPressed: () => context.push('/plots/$plotId/outline'),
-            child: Text(l10n.plotEditOutline),
-          )
-        else
-          const SizedBox.shrink(),
+          InsetRow(
+            title: l10n.plotEditOutline,
+            onTap: () => context.push('/plots/$plotId/outline'),
+          ),
       ],
     );
   }
@@ -197,27 +204,10 @@ class _Facts extends ConsumerWidget {
       if (groups.isNotEmpty) (l10n.plotGroups, groups.join(', ')),
       (l10n.plotNotes, plot.notes),
     ];
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Wrap(
-        spacing: 32,
-        runSpacing: 12,
-        children: [
-          for (final (label, value) in facts)
-            if (value != null && value.isNotEmpty)
-              SizedBox(
-                width: 200,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label, style: Theme.of(context).textTheme.labelMedium),
-                    Text(value, style: Theme.of(context).textTheme.bodyLarge),
-                  ],
-                ),
-              ),
-        ],
-      ),
-    );
+    return FactGroup([
+      for (final (label, value) in facts)
+        if (value != null && value.isNotEmpty) (label, value),
+    ]);
   }
 }
 
@@ -230,18 +220,16 @@ class _Parcels extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final text = Theme.of(context).textTheme;
     if (plot.parcels.isEmpty) {
-      return ListTile(title: Text(l10n.plotParcels), subtitle: Text(l10n.plotNoParcels));
+      return InsetGroup(
+        header: l10n.plotParcels,
+        children: [ListTile(title: Text(l10n.plotNoParcels))],
+      );
     }
     String yesNo(bool? v) => v == null ? '–' : (v ? l10n.yes : l10n.no);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return InsetGroup(
+      header: l10n.plotParcels,
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Text(l10n.plotParcels, style: text.titleMedium),
-        ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -304,22 +292,11 @@ class _Crops extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return InsetGroup(
+      header: l10n.plotCrops,
       children: [
-        ListTile(
-          title: Text(l10n.plotCrops, style: Theme.of(context).textTheme.titleMedium),
-          trailing: isAdmin
-              ? TextButton.icon(
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.plotAddCrop),
-                  onPressed: () => _addCrop(context, ref),
-                )
-              : null,
-        ),
         for (final crop in plot.crops)
           ListTile(
-            dense: true,
             leading: Text('${crop.season}'),
             title: Text(crop.cropName),
             subtitle: Text(crop.cropEppoCode),
@@ -331,6 +308,15 @@ class _Crops extends ConsumerWidget {
                         _run(context, ref, (api) => api.removeCrop(crop.id, crop.version)),
                   )
                 : null,
+          ),
+        if (isAdmin)
+          ListTile(
+            leading: const Icon(Icons.add),
+            title: Text(
+              l10n.plotAddCrop,
+              style: TextStyle(color: Theme.of(context).colorScheme.primary),
+            ),
+            onTap: () => _addCrop(context, ref),
           ),
       ],
     );

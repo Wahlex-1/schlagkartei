@@ -13,6 +13,10 @@ import '../../plots/plot.dart';
 import '../../plots/plot_group.dart';
 import '../home_screen.dart';
 import '../messages.dart';
+import '../shell/app_shell.dart';
+import '../theme.dart';
+import '../widgets/app_page.dart';
+import '../widgets/grouped_list.dart';
 import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
 import 'plot_texts.dart';
@@ -64,25 +68,28 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
     final groupId = ref.watch(plotGroupFilterProvider);
     final group = groups.where((g) => g.id == groupId).firstOrNull;
     final isAdmin = services?.session.isAdmin ?? false;
+    final wide = isWide(context);
+    final listOnly = !wide && !_showMap;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.plotsTitle),
-        actions: [
-          if (services?.scheduler != null)
-            IconButton(
-              tooltip: l10n.syncNow,
-              icon: const Icon(Icons.sync),
-              onPressed: () => unawaited(services!.scheduler!.runNow()),
-            ),
-          if (isAdmin)
-            IconButton(
-              tooltip: l10n.plotGroupsTitle,
-              icon: const Icon(Icons.workspaces_outline),
-              onPressed: () => context.push('/plots/groups'),
-            ),
-        ],
-      ),
+    return AppPage(
+      title: l10n.plotsTitle,
+      large: listOnly,
+      grouped: listOnly,
+      actions: [
+        if (services?.scheduler != null)
+          IconButton(
+            tooltip: l10n.syncNow,
+            icon: const Icon(Icons.sync),
+            onPressed: () => unawaited(services!.scheduler!.runNow()),
+          ),
+        if (isAdmin)
+          IconButton(
+            tooltip: l10n.plotGroupsTitle,
+            icon: const Icon(Icons.workspaces_outline),
+            onPressed: () => context.push('/plots/groups'),
+          ),
+        if (isAdmin) AddAction(tooltip: l10n.plotAdd, onPressed: () => context.push('/plots/new')),
+      ],
       body: Column(
         children: [
           if (services?.sync != null) const SyncStatusBar(),
@@ -106,38 +113,29 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
                         (_query.isEmpty || p.name.toLowerCase().contains(_query)))
                       p,
                 ];
-                return LayoutBuilder(
-                  builder: (context, size) {
-                    final wide = size.maxWidth >= 900;
-                    final list = _PlotList(plots: shown);
-                    final map = _PlotMap(plots: shown, all: all);
-                    if (wide) {
-                      return Row(
-                        children: [
-                          SizedBox(width: 380, child: list),
-                          const VerticalDivider(width: 1),
-                          Expanded(child: map),
-                        ],
-                      );
-                    }
-                    return _showMap ? map : list;
-                  },
-                );
+                final list = _PlotList(plots: shown);
+                final map = _PlotMap(plots: shown, all: all);
+                if (wide) {
+                  return Row(
+                    children: [
+                      SizedBox(width: 380, child: list),
+                      const VerticalDivider(width: 1),
+                      Expanded(child: map),
+                    ],
+                  );
+                }
+                return _showMap ? map : list;
               },
             ),
           ),
         ],
       ),
-      floatingActionButton: isAdmin
-          ? FloatingActionButton.extended(
-              onPressed: () => context.push('/plots/new'),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.plotAdd),
-            )
-          : null,
     );
   }
 }
+
+/// List and map side by side once the page has room for both.
+bool isWide(BuildContext context) => AppShell.contentWidth(context) >= 900;
 
 class _FilterBar extends ConsumerWidget {
   const _FilterBar({
@@ -159,7 +157,7 @@ class _FilterBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final wide = MediaQuery.sizeOf(context).width >= 900;
+    final wide = isWide(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
       child: Wrap(
@@ -226,7 +224,6 @@ class _FilterBar extends ConsumerWidget {
                 isDense: true,
                 prefixIcon: const Icon(Icons.search),
                 hintText: l10n.plotsSearch,
-                border: const OutlineInputBorder(),
               ),
               onChanged: onQuery,
             ),
@@ -248,37 +245,27 @@ class _PlotList extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     if (plots.isEmpty) return Center(child: Text(l10n.plotsEmpty));
     final total = plots.fold<double>(0, (sum, p) => sum + p.areaM2Calc);
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(8),
-          child: Text(
-            l10n.plotsSummary(plots.length, Units.hectares(total, locale)),
-            style: Theme.of(context).textTheme.labelLarge,
-          ),
-        ),
-        Expanded(
-          child: ListView.separated(
-            itemCount: plots.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (context, i) {
-              final plot = plots[i];
-              return ListTile(
-                leading: CircleAvatar(backgroundColor: plotColor(plot), radius: 10),
-                title: Text(plot.name),
-                subtitle: Text(plotSubtitle(l10n, plot, locale)),
-                trailing: plot.needsReview
-                    ? Tooltip(
-                        message: l10n.plotNeedsReview,
-                        child: const Icon(Icons.edit_location_alt_outlined, color: Colors.orange),
-                      )
-                    : null,
-                onTap: () => context.push('/plots/${plot.id}'),
-              );
-            },
-          ),
-        ),
-      ],
+    return ColoredBox(
+      color: AppTheme.groupedBackground(context),
+      child: GroupedList(
+        header: l10n.plotsSummary(plots.length, Units.hectares(total, locale)),
+        itemCount: plots.length,
+        itemBuilder: (context, i) {
+          final plot = plots[i];
+          return ListTile(
+            leading: CircleAvatar(backgroundColor: plotColor(plot), radius: 10),
+            title: Text(plot.name),
+            subtitle: Text(plotSubtitle(l10n, plot, locale)),
+            trailing: plot.needsReview
+                ? Tooltip(
+                    message: l10n.plotNeedsReview,
+                    child: const Icon(Icons.edit_location_alt_outlined, color: Colors.orange),
+                  )
+                : null,
+            onTap: () => context.push('/plots/${plot.id}'),
+          );
+        },
+      ),
     );
   }
 }

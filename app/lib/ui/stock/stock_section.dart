@@ -9,6 +9,8 @@ import '../../products/product.dart';
 import '../../stock/stock.dart';
 import '../../stock/stock_repository.dart';
 import '../messages.dart';
+import '../widgets/grouped_list.dart';
+import '../widgets/inset_group.dart';
 import 'stock_dialogs.dart';
 import 'stock_texts.dart';
 
@@ -68,69 +70,70 @@ class StockSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.stockTitle, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Card(
-          color: stock < 0 ? theme.colorScheme.errorContainer : null,
-          child: ListTile(
-            leading: const Icon(Icons.warehouse_outlined),
-            title: Text(l10n.stockQuantity(quantityText(stock, product.unit, l10n, locale))),
-            subtitle: stock < 0 ? Text(l10n.stockNegative) : null,
-          ),
+        InsetGroup(
+          header: l10n.stockTitle,
+          children: [
+            ListTile(
+              tileColor: stock < 0 ? theme.colorScheme.errorContainer : null,
+              leading: const Icon(Icons.warehouse_outlined),
+              title: Text(l10n.stockQuantity(quantityText(stock, product.unit, l10n, locale))),
+              subtitle: stock < 0 ? Text(l10n.stockNegative) : null,
+            ),
+            if (isAdmin) ...[
+              InsetRow(
+                icon: Icons.add,
+                title: l10n.stockPurchase,
+                onTap: () => book(BookingMode.purchase),
+              ),
+              InsetRow(
+                icon: Icons.fact_check_outlined,
+                title: l10n.stockInventory,
+                onTap: () => book(BookingMode.inventory),
+              ),
+              InsetRow(
+                icon: Icons.keyboard_return,
+                iconColor: Colors.blueGrey,
+                title: l10n.stockGiveBack,
+                onTap: () => book(BookingMode.giveBack),
+              ),
+              InsetRow(
+                icon: Icons.delete_outline,
+                iconColor: Colors.blueGrey,
+                title: l10n.stockDisposal,
+                onTap: () => book(BookingMode.disposal),
+              ),
+            ],
+          ],
         ),
-        if (isAdmin)
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              FilledButton.icon(
-                icon: const Icon(Icons.add),
-                label: Text(l10n.stockPurchase),
-                onPressed: () => book(BookingMode.purchase),
-              ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.fact_check_outlined),
-                label: Text(l10n.stockInventory),
-                onPressed: () => book(BookingMode.inventory),
-              ),
-              MenuAnchor(
-                menuChildren: [
-                  MenuItemButton(
-                    onPressed: () => book(BookingMode.giveBack),
-                    child: Text(l10n.stockGiveBack),
-                  ),
-                  MenuItemButton(
-                    onPressed: () => book(BookingMode.disposal),
-                    child: Text(l10n.stockDisposal),
-                  ),
+        InsetGroup(
+          children: [
+            switch (movements) {
+              AsyncError(:final error) => ListTile(title: Text(errorText(l10n, error))),
+              AsyncData() when all.isEmpty => ListTile(title: Text(l10n.stockEmpty)),
+              AsyncData() => Column(
+                children: [
+                  for (final (i, m) in all.indexed) ...[
+                    if (i > 0) const Divider(indent: 56, height: 0.5),
+                    SwipeToReverse(
+                      key: ValueKey('reverse-${m.id}'),
+                      enabled: isAdmin && !m.isReversal && !reversed.contains(m.id),
+                      onReverse: () => reverse(m),
+                      child: _MovementTile(
+                        movement: m,
+                        unit: product.unit,
+                        isReversed: reversed.contains(m.id),
+                        onReverse: isAdmin && !m.isReversal && !reversed.contains(m.id)
+                            ? () => reverse(m)
+                            : null,
+                      ),
+                    ),
+                  ],
                 ],
-                builder: (context, controller, _) => OutlinedButton.icon(
-                  icon: const Icon(Icons.more_horiz),
-                  label: Text(l10n.stockMore),
-                  onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-                ),
               ),
-            ],
-          ),
-        const SizedBox(height: 8),
-        switch (movements) {
-          AsyncError(:final error) => Text(errorText(l10n, error)),
-          AsyncData() when all.isEmpty => Text(l10n.stockEmpty),
-          AsyncData() => Column(
-            children: [
-              for (final m in all)
-                _MovementTile(
-                  movement: m,
-                  unit: product.unit,
-                  isReversed: reversed.contains(m.id),
-                  onReverse: isAdmin && !m.isReversal && !reversed.contains(m.id)
-                      ? () => reverse(m)
-                      : null,
-                ),
-            ],
-          ),
-          _ => const LinearProgressIndicator(),
-        },
+              _ => const LinearProgressIndicator(),
+            },
+          ],
+        ),
       ],
     );
   }

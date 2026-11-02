@@ -8,6 +8,8 @@ import '../../core/languages.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../work/work_master.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 import 'work_texts.dart';
 
 /// All work types, also deactivated ones; admin, online (rule 4, ADR-030).
@@ -25,45 +27,39 @@ class WorkTypesScreen extends ConsumerWidget {
     final language = Localizations.localeOf(context).languageCode;
     final types = ref.watch(adminWorkTypesProvider);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.workTypesTitle)),
+    return AppPage(
+      title: l10n.workTypesTitle,
+      actions: [AddAction(tooltip: l10n.workTypeAdd, onPressed: () => _edit(context, ref, null))],
       body: switch (types) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
         AsyncData(:final value) => ListView(
-          padding: const EdgeInsets.only(bottom: 88),
+          padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
           children: [
-            for (final category in WorkCategory.values) ...[
-              ListTile(
-                title: Text(
-                  workCategoryText(l10n, category),
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
+            for (final category in WorkCategory.values)
+              InsetGroup(
+                header: workCategoryText(l10n, category),
+                children: [
+                  for (final t
+                      in value.where((t) => t.category == category).toList()
+                        ..sort((a, b) => a.nameIn(language).compareTo(b.nameIn(language))))
+                    ListTile(
+                      enabled: t.active,
+                      title: Text(t.nameIn(language)),
+                      subtitle: Text(
+                        [
+                          if (language != 'en' && t.names['en'] != null) t.names['en']!,
+                          if (!t.countsArea) l10n.workTypeNoArea,
+                          if (!t.active) l10n.workInactive,
+                        ].join(' · '),
+                      ),
+                      onTap: () => _edit(context, ref, t),
+                    ),
+                ],
               ),
-              for (final t
-                  in value.where((t) => t.category == category).toList()
-                    ..sort((a, b) => a.nameIn(language).compareTo(b.nameIn(language))))
-                ListTile(
-                  enabled: t.active,
-                  title: Text(t.nameIn(language)),
-                  subtitle: Text(
-                    [
-                      if (language != 'en' && t.names['en'] != null) t.names['en']!,
-                      if (!t.countsArea) l10n.workTypeNoArea,
-                      if (!t.active) l10n.workInactive,
-                    ].join(' · '),
-                  ),
-                  onTap: () => _edit(context, ref, t),
-                ),
-            ],
           ],
         ),
         _ => const Center(child: CircularProgressIndicator()),
       },
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _edit(context, ref, null),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.workTypeAdd),
-      ),
     );
   }
 

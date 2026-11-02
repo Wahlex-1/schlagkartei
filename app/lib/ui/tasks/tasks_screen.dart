@@ -13,6 +13,8 @@ import '../home_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 import '../work/live_work_banner.dart';
 import '../work/work_session_texts.dart';
 import 'task_texts.dart';
@@ -40,19 +42,18 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
       _ => false,
     };
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navWork),
-        bottom: const WorkAreaSwitch(tasks: true),
-        actions: [
-          if (services?.scheduler != null)
-            IconButton(
-              tooltip: l10n.syncNow,
-              icon: const Icon(Icons.sync),
-              onPressed: () => unawaited(services!.scheduler!.runNow()),
-            ),
-        ],
-      ),
+    return AppPage(
+      title: l10n.navWork,
+      bottom: const WorkAreaSwitch(tasks: true),
+      actions: [
+        if (services?.scheduler != null)
+          IconButton(
+            tooltip: l10n.syncNow,
+            icon: const Icon(Icons.sync),
+            onPressed: () => unawaited(services!.scheduler!.runNow()),
+          ),
+        if (isAdmin) AddAction(tooltip: l10n.taskAdd, onPressed: () => context.push('/tasks/new')),
+      ],
       body: Column(
         children: [
           if (services?.sync != null) const SyncStatusBar(),
@@ -71,19 +72,24 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 ];
                 if (value.isEmpty) return Center(child: Text(l10n.tasksEmpty));
                 return ListView(
+                  padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
                   children: [
-                    for (final t in open) _TaskTile(task: t),
                     if (open.isEmpty)
-                      Padding(padding: const EdgeInsets.all(16), child: Text(l10n.tasksAllDone)),
+                      Padding(padding: const EdgeInsets.all(32), child: Text(l10n.tasksAllDone))
+                    else
+                      InsetGroup(children: [for (final t in open) _TaskTile(task: t)]),
                     if (done.isNotEmpty)
-                      SwitchListTile(
-                        value: _showFinished,
-                        title: Text(l10n.tasksShowFinished(done.length)),
-                        onChanged: (v) => setState(() => _showFinished = v),
+                      InsetGroup(
+                        children: [
+                          SwitchListTile(
+                            value: _showFinished,
+                            title: Text(l10n.tasksShowFinished(done.length)),
+                            onChanged: (v) => setState(() => _showFinished = v),
+                          ),
+                          if (_showFinished)
+                            for (final t in done) _TaskTile(task: t),
+                        ],
                       ),
-                    if (_showFinished)
-                      for (final t in done) _TaskTile(task: t),
-                    const SizedBox(height: 80),
                   ],
                 );
               }(),
@@ -92,13 +98,6 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
           ),
         ],
       ),
-      floatingActionButton: isAdmin
-          ? FloatingActionButton.extended(
-              onPressed: () => context.push('/tasks/new'),
-              icon: const Icon(Icons.add_task),
-              label: Text(l10n.taskAdd),
-            )
-          : null,
     );
   }
 }

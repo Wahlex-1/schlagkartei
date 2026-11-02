@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../auth/app_services.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../core/units.dart';
@@ -16,6 +17,8 @@ import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../stock/stock_texts.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 import 'application_texts.dart';
 
 /// One application with all record fields of docs/SPEC.md §8; reversal by
@@ -29,7 +32,6 @@ class SprayApplicationScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final theme = Theme.of(context);
     final services = ref.watch(servicesProvider);
     final all = ref.watch(sprayApplicationsProvider);
     final a = all.value?.where((x) => x.id == applicationId).firstOrNull;
@@ -52,13 +54,9 @@ class SprayApplicationScreen extends ConsumerWidget {
       );
     }
 
-    final me = services?.session.user.id;
-    final isReversed = reversedApplications(all.value!).contains(a.id);
-    final canReverse =
-        !a.isReversal &&
-        !isReversed &&
-        a.syncState != RowSyncState.rejected &&
-        ((services?.session.isAdmin ?? false) || a.applicatorUserId == me);
+    final reversed = reversedApplications(all.value!);
+    final isReversed = reversed.contains(a.id);
+    final canReverse = canReverseApplication(services, a, reversed);
     final facts = <(String, String)>[
       (l10n.applApplicator, applicatorName(l10n, applicators, a.applicatorUserId)),
       (l10n.applStart, AppTime.formatDateTime(a.startedAt, locale)),
@@ -71,130 +69,121 @@ class SprayApplicationScreen extends ConsumerWidget {
       if (a.notes != null) (l10n.sprayNotes, a.notes!),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.applTitleOne(AppTime.formatDate(a.startedAt, locale))),
-        actions: [
-          if (canReverse)
-            IconButton(
-              tooltip: l10n.applReverse,
-              icon: const Icon(Icons.undo),
-              onPressed: () => _reverse(context, ref, a),
-            ),
-        ],
-      ),
+    return AppPage(
+      title: l10n.applTitleOne(AppTime.formatDate(a.startedAt, locale)),
+      large: false,
+      actions: [
+        if (canReverse)
+          IconButton(
+            tooltip: l10n.applReverse,
+            icon: const Icon(Icons.undo),
+            onPressed: () => reverseApplication(context, ref, a),
+          ),
+      ],
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           if (a.isReversal || isReversed || a.syncState != RowSyncState.synced)
-            Card(
-              color: a.syncState == RowSyncState.rejected ? theme.colorScheme.errorContainer : null,
-              child: ListTile(
-                title: Text(
-                  [
-                    if (a.isReversal) l10n.applReversal,
-                    if (isReversed) l10n.applReversed,
-                    if (a.syncState == RowSyncState.pending) l10n.stockPending,
-                    if (a.syncState == RowSyncState.rejected)
-                      l10n.applRejected(a.rejectReason ?? ''),
-                  ].join(' · '),
-                ),
-              ),
+            StatusBanner(
+              error: a.syncState == RowSyncState.rejected,
+              text: [
+                if (a.isReversal) l10n.applReversal,
+                if (isReversed) l10n.applReversed,
+                if (a.syncState == RowSyncState.pending) l10n.stockPending,
+                if (a.syncState == RowSyncState.rejected) l10n.applRejected(a.rejectReason ?? ''),
+              ].join(' · '),
             ),
-          for (final (label, value) in facts)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: 180, child: Text(label, style: theme.textTheme.bodySmall)),
-                  Expanded(child: SelectableText(value)),
-                ],
-              ),
-            ),
+          FactGroup(facts),
           if (a.planId != null)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                icon: const Icon(Icons.water_drop_outlined),
-                label: Text(l10n.applOpenPlan),
-                onPressed: () => context.push('/spray-plans/${a.planId}'),
-              ),
+            InsetGroup(
+              children: [
+                InsetRow(
+                  icon: Icons.water_drop_outlined,
+                  title: l10n.applOpenPlan,
+                  onTap: () => context.push('/spray-plans/${a.planId}'),
+                ),
+              ],
             ),
-          const SizedBox(height: 12),
-          Text(
-            '${l10n.sprayPlots} · ${Units.area(a.treatedAreaM2, locale)}',
-            style: theme.textTheme.titleMedium,
+          InsetGroup(
+            header: '${l10n.sprayPlots} · ${Units.area(a.treatedAreaM2, locale)}',
+            dividerIndent: 16,
+            children: [
+              for (final p in a.plots)
+                ListTile(
+                  title: Text(plots[p.plotId]?.name ?? l10n.sprayUnknown),
+                  subtitle: Text('${l10n.applCrop}: ${p.cropEppoCode}'),
+                  trailing: Text(Units.area(p.treatedAreaM2, locale)),
+                ),
+            ],
           ),
-          for (final p in a.plots)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text(plots[p.plotId]?.name ?? l10n.sprayUnknown),
-              subtitle: Text('${l10n.applCrop}: ${p.cropEppoCode}'),
-              trailing: Text(Units.area(p.treatedAreaM2, locale)),
-            ),
-          const SizedBox(height: 12),
-          Text(l10n.sprayProducts, style: theme.textTheme.titleMedium),
-          for (final i in a.items)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                [
-                  products[i.productId]?.name ?? i.productName ?? l10n.sprayUnknown,
-                  ?(i.registrationNumber ?? products[i.productId]?.registrationNumber),
-                ].join(' · '),
-              ),
-              subtitle: switch (products[i.productId]) {
-                final p? => Text(
-                  l10n.sprayProductTotal(
-                    quantityText(i.dosePerHa, p.unit, l10n, locale),
-                    quantityText(i.totalQuantity, p.unit, l10n, locale),
+          InsetGroup(
+            header: l10n.sprayProducts,
+            dividerIndent: 16,
+            children: [
+              for (final i in a.items)
+                ListTile(
+                  title: Text(
+                    [
+                      products[i.productId]?.name ?? i.productName ?? l10n.sprayUnknown,
+                      ?(i.registrationNumber ?? products[i.productId]?.registrationNumber),
+                    ].join(' · '),
                   ),
+                  subtitle: switch (products[i.productId]) {
+                    final p? => Text(
+                      l10n.sprayProductTotal(
+                        quantityText(i.dosePerHa, p.unit, l10n, locale),
+                        quantityText(i.totalQuantity, p.unit, l10n, locale),
+                      ),
+                    ),
+                    null => Text(
+                      '${formatNumber(i.dosePerHa, locale)} · ${formatNumber(i.totalQuantity, locale)}',
+                    ),
+                  },
                 ),
-                null => Text(
-                  '${formatNumber(i.dosePerHa, locale)} · ${formatNumber(i.totalQuantity, locale)}',
-                ),
-              },
-            ),
-          const SizedBox(height: 24),
+            ],
+          ),
+          SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
         ],
       ),
     );
   }
+}
 
-  Future<void> _reverse(BuildContext context, WidgetRef ref, SprayApplicationInfo a) async {
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        content: Text(l10n.applReverseConfirm(AppTime.formatDateTime(a.startedAt, locale))),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.applReverse),
-          ),
-        ],
-      ),
-    );
-    if (!(confirmed ?? false)) return;
-    final services = ref.read(servicesProvider);
-    if (services == null) return;
-    try {
-      final booked = await services.sprayApplications.consumptionOf(a.id);
-      final reversed = reversedIds(booked);
-      final open = [
-        for (final m in booked)
-          if (!m.isReversal && !reversed.contains(m.id) && m.syncState != RowSyncState.rejected) m,
-      ];
-      final record = ApplicationBookings(userId: services.session.user.id).reversal(a, open);
-      await services.sprayApplications.record(record);
-      if (context.mounted) showSnack(context, l10n.applReversedSnack);
-    } on Object catch (e) {
-      if (context.mounted) showSnack(context, applicationErrorText(l10n, e));
-    }
+/// Reversal by `admin` or the applicator, not of a reversal or a rejected entry.
+bool canReverseApplication(AppServices? services, SprayApplicationInfo a, Set<String> reversed) =>
+    !a.isReversal &&
+    !reversed.contains(a.id) &&
+    a.syncState != RowSyncState.rejected &&
+    ((services?.session.isAdmin ?? false) || a.applicatorUserId == services?.session.user.id);
+
+/// Asks, then books the reversal with the stock it gives back (rule 2).
+Future<void> reverseApplication(BuildContext context, WidgetRef ref, SprayApplicationInfo a) async {
+  final l10n = AppLocalizations.of(context);
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      content: Text(l10n.applReverseConfirm(AppTime.formatDateTime(a.startedAt, locale))),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+        FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.applReverse)),
+      ],
+    ),
+  );
+  if (!(confirmed ?? false)) return;
+  final services = ref.read(servicesProvider);
+  if (services == null) return;
+  try {
+    final booked = await services.sprayApplications.consumptionOf(a.id);
+    final reversed = reversedIds(booked);
+    final open = [
+      for (final m in booked)
+        if (!m.isReversal && !reversed.contains(m.id) && m.syncState != RowSyncState.rejected) m,
+    ];
+    final record = ApplicationBookings(userId: services.session.user.id).reversal(a, open);
+    await services.sprayApplications.record(record);
+    if (context.mounted) showSnack(context, l10n.applReversedSnack);
+  } on Object catch (e) {
+    if (context.mounted) showSnack(context, applicationErrorText(l10n, e));
   }
 }

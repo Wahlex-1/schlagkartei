@@ -14,6 +14,8 @@ import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../text_input_dialog.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 import '../work/work_session_texts.dart';
 import 'task_texts.dart';
 
@@ -28,7 +30,6 @@ class TaskScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final language = Localizations.localeOf(context).languageCode;
-    final theme = Theme.of(context);
     final services = ref.watch(servicesProvider);
     final me = services?.session.user;
     final isAdmin = services?.session.isAdmin ?? false;
@@ -85,135 +86,127 @@ class TaskScreen extends ConsumerWidget {
       if (task.notes != null) (l10n.sprayNotes, task.notes!),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(taskTitle(task, types, language, l10n)),
-        actions: [
-          if (mayWork)
-            IconButton(
-              tooltip: l10n.taskComment,
-              icon: const Icon(Icons.add_comment_outlined),
-              onPressed: () => _comment(context, ref, task),
-            ),
-          if (isAdmin)
-            PopupMenuButton<String>(
-              onSelected: (v) => switch (v) {
-                'edit' => context.push('/tasks/${task.id}/edit'),
-                'done' => _event(context, ref, task, TaskEventKind.done),
-                'cancel' => _event(context, ref, task, TaskEventKind.cancelled),
-                'reopen' => _reopen(context, ref, closing),
-                'delete' => _delete(context, ref, task),
-                _ => null,
-              },
-              itemBuilder: (_) => [
-                PopupMenuItem(value: 'edit', child: Text(l10n.taskEdit)),
-                if (closing.isEmpty) ...[
-                  PopupMenuItem(value: 'done', child: Text(l10n.taskMarkDone)),
-                  PopupMenuItem(value: 'cancel', child: Text(l10n.taskCancel)),
-                ] else
-                  PopupMenuItem(value: 'reopen', child: Text(l10n.taskReopen)),
-                if (!isSpray) PopupMenuItem(value: 'delete', child: Text(l10n.taskDelete)),
-              ],
-            ),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          for (final (label, value) in facts)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: 160, child: Text(label, style: theme.textTheme.bodySmall)),
-                  Expanded(child: SelectableText(value)),
-                ],
-              ),
-            ),
-          const SizedBox(height: 12),
-          if (open && mayWork)
-            Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                if (isSpray)
-                  FilledButton.icon(
-                    icon: const Icon(Icons.water_drop_outlined),
-                    label: Text(l10n.taskRecordApplication),
-                    onPressed: me.role == Role.seasonal
-                        ? null
-                        : () => context.push('/spray-applications/new?plan=${task.sprayPlanId}'),
-                  )
-                else ...[
-                  if (!kIsWeb)
-                    FilledButton.icon(
-                      icon: const Icon(Icons.play_arrow),
-                      label: Text(live == null ? l10n.liveStartButton : l10n.liveOpen),
-                      onPressed: () =>
-                          context.push(live == null ? '/live/start?task=${task.id}' : '/live'),
-                    ),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.edit_calendar),
-                    label: Text(l10n.workAdd),
-                    onPressed: () => context.push('/work/new?task=${task.id}'),
-                  ),
-                ],
-              ],
-            ),
-          const SizedBox(height: 16),
-          Text(
-            '${l10n.sprayPlots} · ${l10n.taskPlotsDone(progress?.doneCount ?? 0, task.plotIds.length)}',
-            style: theme.textTheme.titleMedium,
+    return AppPage(
+      title: taskTitle(task, types, language, l10n),
+      large: false,
+      actions: [
+        if (mayWork)
+          IconButton(
+            tooltip: l10n.taskComment,
+            icon: const Icon(Icons.add_comment_outlined),
+            onPressed: () => _comment(context, ref, task),
           ),
-          if (mayWork && open) Text(l10n.taskTickHint, style: theme.textTheme.bodySmall),
-          for (final id in task.plotIds)
-            () {
-              final state = progress?.plots[id] ?? PlotProgress.open;
-              final by = progress?.doneBy[id];
-              final tick = progress?.manualDone[id];
-              final canUntick =
-                  tick != null && (isAdmin || tick.createdBy == me.id) && by == DoneBy.manual;
-              return CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                value: state == PlotProgress.done,
-                tristate: false,
-                title: Text(plots[id]?.name ?? l10n.sprayUnknown),
-                subtitle: Text(switch ((state, by)) {
-                  (PlotProgress.done, DoneBy.work) => l10n.taskPlotDoneByWork,
-                  (PlotProgress.done, DoneBy.application) => l10n.taskPlotDoneByApplication,
-                  (PlotProgress.done, _) => l10n.taskPlotDoneByHand(
-                    tick == null ? '' : person(tick.createdBy),
-                  ),
-                  (PlotProgress.started, _) => l10n.taskPlotStarted,
-                  _ => l10n.taskPlotOpen,
-                }),
-                secondary: Icon(switch (state) {
-                  PlotProgress.done => Icons.check_circle,
-                  PlotProgress.started => Icons.timelapse,
-                  PlotProgress.open => Icons.radio_button_unchecked,
-                }),
-                onChanged: !mayWork || !open
-                    ? null
-                    : state == PlotProgress.done
-                    ? (canUntick ? (_) => _untick(context, ref, tick) : null)
-                    : (_) => _event(context, ref, task, TaskEventKind.plotDone, plotId: id),
-              );
-            }(),
-          if (comments.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(l10n.taskComments, style: theme.textTheme.titleMedium),
-            for (final c in comments.reversed)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.comment_outlined, size: 20),
-                title: Text(c.text ?? ''),
-                subtitle: Text('${person(c.createdBy)} · ${AppTime.formatDateTime(c.ts, locale)}'),
+        if (isAdmin)
+          PopupMenuButton<String>(
+            onSelected: (v) => switch (v) {
+              'edit' => context.push('/tasks/${task.id}/edit'),
+              'done' => _event(context, ref, task, TaskEventKind.done),
+              'cancel' => _event(context, ref, task, TaskEventKind.cancelled),
+              'reopen' => _reopen(context, ref, closing),
+              'delete' => _delete(context, ref, task),
+              _ => null,
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'edit', child: Text(l10n.taskEdit)),
+              if (closing.isEmpty) ...[
+                PopupMenuItem(value: 'done', child: Text(l10n.taskMarkDone)),
+                PopupMenuItem(value: 'cancel', child: Text(l10n.taskCancel)),
+              ] else
+                PopupMenuItem(value: 'reopen', child: Text(l10n.taskReopen)),
+              if (!isSpray) PopupMenuItem(value: 'delete', child: Text(l10n.taskDelete)),
+            ],
+          ),
+      ],
+      body: ListView(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        children: [
+          FactGroup(facts),
+          if (open && mayWork)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  if (isSpray)
+                    FilledButton.icon(
+                      icon: const Icon(Icons.water_drop_outlined),
+                      label: Text(l10n.taskRecordApplication),
+                      onPressed: me.role == Role.seasonal
+                          ? null
+                          : () => context.push('/spray-applications/new?plan=${task.sprayPlanId}'),
+                    )
+                  else ...[
+                    if (!kIsWeb)
+                      FilledButton.icon(
+                        icon: const Icon(Icons.play_arrow),
+                        label: Text(live == null ? l10n.liveStartButton : l10n.liveOpen),
+                        onPressed: () =>
+                            context.push(live == null ? '/live/start?task=${task.id}' : '/live'),
+                      ),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.edit_calendar),
+                      label: Text(l10n.workAdd),
+                      onPressed: () => context.push('/work/new?task=${task.id}'),
+                    ),
+                  ],
+                ],
               ),
-          ],
-          const SizedBox(height: 24),
+            ),
+          InsetGroup(
+            header:
+                '${l10n.sprayPlots} · ${l10n.taskPlotsDone(progress?.doneCount ?? 0, task.plotIds.length)}',
+            footer: mayWork && open ? l10n.taskTickHint : null,
+            children: [
+              for (final id in task.plotIds)
+                () {
+                  final state = progress?.plots[id] ?? PlotProgress.open;
+                  final by = progress?.doneBy[id];
+                  final tick = progress?.manualDone[id];
+                  final canUntick =
+                      tick != null && (isAdmin || tick.createdBy == me.id) && by == DoneBy.manual;
+                  return CheckboxListTile(
+                    value: state == PlotProgress.done,
+                    tristate: false,
+                    title: Text(plots[id]?.name ?? l10n.sprayUnknown),
+                    subtitle: Text(switch ((state, by)) {
+                      (PlotProgress.done, DoneBy.work) => l10n.taskPlotDoneByWork,
+                      (PlotProgress.done, DoneBy.application) => l10n.taskPlotDoneByApplication,
+                      (PlotProgress.done, _) => l10n.taskPlotDoneByHand(
+                        tick == null ? '' : person(tick.createdBy),
+                      ),
+                      (PlotProgress.started, _) => l10n.taskPlotStarted,
+                      _ => l10n.taskPlotOpen,
+                    }),
+                    secondary: Icon(switch (state) {
+                      PlotProgress.done => Icons.check_circle,
+                      PlotProgress.started => Icons.timelapse,
+                      PlotProgress.open => Icons.radio_button_unchecked,
+                    }),
+                    onChanged: !mayWork || !open
+                        ? null
+                        : state == PlotProgress.done
+                        ? (canUntick ? (_) => _untick(context, ref, tick) : null)
+                        : (_) => _event(context, ref, task, TaskEventKind.plotDone, plotId: id),
+                  );
+                }(),
+            ],
+          ),
+          if (comments.isNotEmpty)
+            InsetGroup(
+              header: l10n.taskComments,
+              children: [
+                for (final c in comments.reversed)
+                  ListTile(
+                    leading: const Icon(Icons.comment_outlined, size: 20),
+                    title: Text(c.text ?? ''),
+                    subtitle: Text(
+                      '${person(c.createdBy)} · ${AppTime.formatDateTime(c.ts, locale)}',
+                    ),
+                  ),
+              ],
+            ),
+          SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
         ],
       ),
     );

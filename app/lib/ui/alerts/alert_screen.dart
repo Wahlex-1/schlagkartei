@@ -16,6 +16,8 @@ import '../messages.dart';
 import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
 import '../text_input_dialog.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 import '../work/work_session_texts.dart';
 import 'alert_texts.dart';
 import 'alerts_screen.dart';
@@ -113,7 +115,6 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final language = Localizations.localeOf(context).languageCode;
-    final theme = Theme.of(context);
     final services = ref.watch(servicesProvider);
     final all = ref.watch(alertsProvider);
     final a = all.value?.where((x) => x.id == widget.alertId).firstOrNull;
@@ -161,142 +162,133 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
       (l10n.workRecordedBy, person(a.createdBy)),
     ];
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(alertTitle(a, subtypes, language, l10n)),
-        actions: [
-          if (canReverse)
-            IconButton(
-              tooltip: l10n.applReverse,
-              icon: const Icon(Icons.undo),
-              onPressed: _busy ? null : () => _reverse(a),
-            ),
-        ],
-      ),
+    return AppPage(
+      title: alertTitle(a, subtypes, language, l10n),
+      large: false,
+      actions: [
+        if (canReverse)
+          IconButton(
+            tooltip: l10n.applReverse,
+            icon: const Icon(Icons.undo),
+            onPressed: _busy ? null : () => _reverse(a),
+          ),
+      ],
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           if (reversed || a.syncState != RowSyncState.synced)
-            Card(
-              color: a.syncState == RowSyncState.rejected ? theme.colorScheme.errorContainer : null,
-              child: ListTile(
-                title: Text(
-                  [
-                    if (reversed) l10n.applReversed,
-                    if (a.syncState == RowSyncState.pending) l10n.stockPending,
-                    if (a.syncState == RowSyncState.rejected)
-                      l10n.alertRejected(a.rejectReason ?? ''),
-                  ].join(' · '),
-                ),
-              ),
+            StatusBanner(
+              error: a.syncState == RowSyncState.rejected,
+              text: [
+                if (reversed) l10n.applReversed,
+                if (a.syncState == RowSyncState.pending) l10n.stockPending,
+                if (a.syncState == RowSyncState.rejected) l10n.alertRejected(a.rejectReason ?? ''),
+              ].join(' · '),
             ),
-          Row(children: [AlertStatusChip(status)]),
-          const SizedBox(height: 8),
-          for (final (label, value) in facts)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+            child: Row(children: [AlertStatusChip(status)]),
+          ),
+          FactGroup(facts),
+          if (a.validPhotos.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: 140, child: Text(label, style: theme.textTheme.bodySmall)),
-                  Expanded(child: SelectableText(value)),
-                ],
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: PhotoThumbnails(a.validPhotos),
             ),
-          if (a.validPhotos.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            PhotoThumbnails(a.validPhotos),
-          ],
           if (point != null) ...[
-            const SizedBox(height: 12),
-            SizedBox(
-              height: 220,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: BaseMap(
-                  controller: _controller,
-                  initialFit: CameraFit.coordinates(
-                    coordinates: [point],
-                    padding: const EdgeInsets.all(48),
-                    maxZoom: 17,
-                  ),
-                  layers: [
-                    ...plotLayers(plotList, selectedId: a.plotId),
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: point,
-                          width: 40,
-                          height: 40,
-                          alignment: Alignment.topCenter,
-                          child: Icon(Icons.location_on, size: 40, color: statusColor(status)),
-                        ),
-                      ],
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: SizedBox(
+                height: 220,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: BaseMap(
+                    controller: _controller,
+                    initialFit: CameraFit.coordinates(
+                      coordinates: [point],
+                      padding: const EdgeInsets.all(48),
+                      maxZoom: 17,
                     ),
-                  ],
+                    layers: [
+                      ...plotLayers(plotList, selectedId: a.plotId),
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: point,
+                            width: 40,
+                            height: 40,
+                            alignment: Alignment.topCenter,
+                            child: Icon(Icons.location_on, size: 40, color: statusColor(status)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ],
           if (!reversed && a.syncState != RowSyncState.rejected) ...[
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (maySetStatus(seasonal: seasonal) && status == AlertStatus.open)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (maySetStatus(seasonal: seasonal) && status == AlertStatus.open)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.visibility),
+                      label: Text(l10n.alertMarkSeen),
+                      onPressed: _busy ? null : () => _event(a, AlertEventKind.seen),
+                    ),
+                  if (maySetStatus(seasonal: seasonal) && status != AlertStatus.resolved)
+                    FilledButton.icon(
+                      icon: const Icon(Icons.check),
+                      label: Text(l10n.alertMarkResolved),
+                      onPressed: _busy ? null : () => _event(a, AlertEventKind.resolved),
+                    ),
+                  if (maySetStatus(seasonal: seasonal) && lastStatus != null)
+                    TextButton.icon(
+                      icon: const Icon(Icons.undo),
+                      label: Text(l10n.alertUndoStatus(statusLabel(l10n, status))),
+                      onPressed: _busy ? null : () => _undoStatus(lastStatus),
+                    ),
                   OutlinedButton.icon(
-                    icon: const Icon(Icons.visibility),
-                    label: Text(l10n.alertMarkSeen),
-                    onPressed: _busy ? null : () => _event(a, AlertEventKind.seen),
+                    icon: const Icon(Icons.comment_outlined),
+                    label: Text(l10n.alertComment),
+                    onPressed: _busy ? null : () => _event(a, AlertEventKind.comment),
                   ),
-                if (maySetStatus(seasonal: seasonal) && status != AlertStatus.resolved)
-                  FilledButton.icon(
-                    icon: const Icon(Icons.check),
-                    label: Text(l10n.alertMarkResolved),
-                    onPressed: _busy ? null : () => _event(a, AlertEventKind.resolved),
-                  ),
-                if (maySetStatus(seasonal: seasonal) && lastStatus != null)
-                  TextButton.icon(
-                    icon: const Icon(Icons.undo),
-                    label: Text(l10n.alertUndoStatus(statusLabel(l10n, status))),
-                    onPressed: _busy ? null : () => _undoStatus(lastStatus),
-                  ),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.comment_outlined),
-                  label: Text(l10n.alertComment),
-                  onPressed: _busy ? null : () => _event(a, AlertEventKind.comment),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
-          if (valid.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(l10n.alertHistory, style: theme.textTheme.titleMedium),
-            for (final e in valid.reversed)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(switch (e.kind) {
-                  AlertEventKind.seen => Icons.visibility,
-                  AlertEventKind.resolved => Icons.check_circle_outline,
-                  AlertEventKind.comment => Icons.comment_outlined,
-                }),
-                title: Text(switch (e.kind) {
-                  AlertEventKind.seen => l10n.alertStatusSeen,
-                  AlertEventKind.resolved => l10n.alertStatusResolved,
-                  AlertEventKind.comment => e.text ?? '',
-                }),
-                subtitle: Text(
-                  [
-                    person(e.createdBy),
-                    AppTime.formatDateTime(e.ts, locale),
-                    if (e.syncState == RowSyncState.pending) l10n.stockPending,
-                  ].join(' · '),
-                ),
-              ),
-          ],
-          const SizedBox(height: 24),
+          if (valid.isNotEmpty)
+            InsetGroup(
+              header: l10n.alertHistory,
+              children: [
+                for (final e in valid.reversed)
+                  ListTile(
+                    leading: Icon(switch (e.kind) {
+                      AlertEventKind.seen => Icons.visibility,
+                      AlertEventKind.resolved => Icons.check_circle_outline,
+                      AlertEventKind.comment => Icons.comment_outlined,
+                    }),
+                    title: Text(switch (e.kind) {
+                      AlertEventKind.seen => l10n.alertStatusSeen,
+                      AlertEventKind.resolved => l10n.alertStatusResolved,
+                      AlertEventKind.comment => e.text ?? '',
+                    }),
+                    subtitle: Text(
+                      [
+                        person(e.createdBy),
+                        AppTime.formatDateTime(e.ts, locale),
+                        if (e.syncState == RowSyncState.pending) l10n.stockPending,
+                      ].join(' · '),
+                    ),
+                  ),
+              ],
+            ),
+          SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
         ],
       ),
     );

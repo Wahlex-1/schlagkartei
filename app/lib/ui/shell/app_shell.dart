@@ -22,6 +22,15 @@ class AppShell extends ConsumerWidget {
   /// From here on the sidebar replaces the tab bar, e.g. tablet across, web.
   static const sidebarWidth = 900.0;
 
+  /// Width of the sidebar itself, including its hairline.
+  static const sidebarSize = 250.5;
+
+  /// Room left for the page next to the sidebar.
+  static double contentWidth(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return width >= sidebarWidth ? width - sidebarSize : width;
+  }
+
   /// Space the floating tab bar takes above the safe area.
   static const barHeight = 62.0;
   static const barGap = 8.0;

@@ -7,6 +7,8 @@ import '../../auth/auth_controller.dart';
 import '../../core/languages.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 
 /// Online-only, admin manages master data on the server (rule 4).
 final adminUsersProvider = FutureProvider.autoDispose<List<AdminUser>>((ref) async {
@@ -27,8 +29,9 @@ class UsersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final users = ref.watch(adminUsersProvider);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.adminUsersTitle)),
+    return AppPage(
+      title: l10n.adminUsersTitle,
+      actions: [AddAction(tooltip: l10n.adminAddUser, onPressed: () => _create(context, ref))],
       body: users.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(errorText(l10n, e))),
@@ -36,24 +39,23 @@ class UsersScreen extends ConsumerWidget {
           onRefresh: () => ref.refresh(adminUsersProvider.future),
           child: ListView(
             children: [
-              for (final u in items)
-                ListTile(
-                  leading: const Icon(Icons.person_outline),
-                  title: Text(u.displayName),
-                  subtitle: Text(
-                    [roleLabel(l10n, u.role), if (!u.active) l10n.adminInactive].join(' · '),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/admin/users/${u.id}'),
-                ),
+              InsetGroup(
+                children: [
+                  for (final u in items)
+                    ListTile(
+                      leading: const Icon(Icons.person_outline),
+                      title: Text(u.displayName),
+                      subtitle: Text(
+                        [roleLabel(l10n, u.role), if (!u.active) l10n.adminInactive].join(' · '),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/admin/users/${u.id}'),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _create(context, ref),
-        icon: const Icon(Icons.person_add_alt),
-        label: Text(l10n.adminAddUser),
       ),
     );
   }

@@ -15,7 +15,10 @@ import '../home_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../tasks/task_texts.dart';
+import '../widgets/app_page.dart';
+import '../widgets/grouped_list.dart';
 import 'live_work_banner.dart';
+import 'work_session_screen.dart';
 import 'work_session_texts.dart';
 
 /// Recorded work, newest first (docs/SPEC.md §2, ADR-031).
@@ -28,19 +31,18 @@ class WorkSessionsScreen extends ConsumerWidget {
     final services = ref.watch(servicesProvider);
     final sessions = ref.watch(workSessionsProvider);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.navWork),
-        bottom: const WorkAreaSwitch(tasks: false),
-        actions: [
-          if (services?.scheduler != null)
-            IconButton(
-              tooltip: l10n.syncNow,
-              icon: const Icon(Icons.sync),
-              onPressed: () => unawaited(services!.scheduler!.runNow()),
-            ),
-        ],
-      ),
+    return AppPage(
+      title: l10n.navWork,
+      bottom: const WorkAreaSwitch(tasks: false),
+      actions: [
+        if (services?.scheduler != null)
+          IconButton(
+            tooltip: l10n.syncNow,
+            icon: const Icon(Icons.sync),
+            onPressed: () => unawaited(services!.scheduler!.runNow()),
+          ),
+        AddAction(tooltip: l10n.workAdd, onPressed: () => context.push('/work/new')),
+      ],
       body: Column(
         children: [
           if (services?.sync != null) const SyncStatusBar(),
@@ -54,11 +56,6 @@ class WorkSessionsScreen extends ConsumerWidget {
             },
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/work/new'),
-        icon: const Icon(Icons.edit_calendar),
-        label: Text(l10n.workAdd),
       ),
     );
   }
@@ -77,10 +74,10 @@ class _SessionList extends ConsumerWidget {
     final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
     final types = ref.watch(workTypesProvider).value ?? const <WorkTypeInfo>[];
     final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
+    final services = ref.watch(servicesProvider);
     final reversed = reversedSessions(sessions);
-    return ListView.separated(
+    return GroupedList(
       itemCount: sessions.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, i) {
         final s = sessions[i];
         final strike = reversed.contains(s.id)
@@ -91,39 +88,49 @@ class _SessionList extends ConsumerWidget {
             if (r.plotId case final id?) plots[id]?.name ?? l10n.sprayUnknown,
         };
         final crew = [for (final id in s.crewUserIds) names[id] ?? l10n.sprayUnknown];
-        return ListTile(
-          leading: Icon(switch (s.syncState) {
-            RowSyncState.rejected => Icons.error_outline,
-            RowSyncState.pending => Icons.cloud_upload_outlined,
-            _ when s.isReversal => Icons.undo,
-            _ => Icons.work_outline,
-          }),
-          title: Text(
-            [
-              if (s.isReversal) l10n.applReversal,
-              workTypeName(types, s.workTypeId, language, l10n),
-              AppTime.formatDate(s.startedAt, locale),
-              if (reversed.contains(s.id)) l10n.applReversed,
-            ].join(' · '),
-            style: strike,
+        return SwipeToReverse(
+          key: ValueKey('reverse-${s.id}'),
+          enabled: canReverseSession(
+            s,
+            userId: services?.session.user.id ?? '',
+            isAdmin: services?.session.isAdmin ?? false,
+            reversed: reversed,
           ),
-          subtitle: Text(
-            [
+          onReverse: () => reverseSession(context, ref, s),
+          child: ListTile(
+            leading: Icon(switch (s.syncState) {
+              RowSyncState.rejected => Icons.error_outline,
+              RowSyncState.pending => Icons.cloud_upload_outlined,
+              _ when s.isReversal => Icons.undo,
+              _ => Icons.work_outline,
+            }),
+            title: Text(
               [
-                '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
-                formatHours(s.fieldTime),
-                if (s.crewUserIds.length > 1) l10n.workCrewCount(s.crewUserIds.length),
+                if (s.isReversal) l10n.applReversal,
+                workTypeName(types, s.workTypeId, language, l10n),
+                AppTime.formatDate(s.startedAt, locale),
+                if (reversed.contains(s.id)) l10n.applReversed,
               ].join(' · '),
-              if (plotNames.isNotEmpty) plotNames.join(', '),
-              if (s.crewUserIds.length > 1) crew.join(', '),
-              if (s.syncState == RowSyncState.rejected) l10n.workRejected(s.rejectReason ?? ''),
-            ].join('\n'),
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            style: strike,
+              style: strike,
+            ),
+            subtitle: Text(
+              [
+                [
+                  '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
+                  formatHours(s.fieldTime),
+                  if (s.crewUserIds.length > 1) l10n.workCrewCount(s.crewUserIds.length),
+                ].join(' · '),
+                if (plotNames.isNotEmpty) plotNames.join(', '),
+                if (s.crewUserIds.length > 1) crew.join(', '),
+                if (s.syncState == RowSyncState.rejected) l10n.workRejected(s.rejectReason ?? ''),
+              ].join('\n'),
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: strike,
+            ),
+            isThreeLine: true,
+            onTap: () => context.push('/work/${s.id}'),
           ),
-          isThreeLine: true,
-          onTap: () => context.push('/work/${s.id}'),
         );
       },
     );

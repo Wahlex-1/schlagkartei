@@ -9,6 +9,9 @@ import '../../products/product.dart';
 import '../messages.dart';
 import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
+import '../widgets/app_page.dart';
+import '../widgets/grouped_list.dart';
+import '../widgets/inset_group.dart';
 import 'product_dialogs.dart';
 import 'product_texts.dart';
 import 'products_screen.dart';
@@ -26,11 +29,10 @@ class ProductDetailScreen extends ConsumerWidget {
     final isAdmin = ref.watch(servicesProvider)?.session.isAdmin ?? false;
     final product = products.value?.where((p) => p.id == productId).firstOrNull;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(product?.name ?? l10n.productsTitle),
-        actions: [if (product != null && isAdmin) _AdminActions(product: product)],
-      ),
+    return AppPage(
+      title: product?.name ?? l10n.productsTitle,
+      large: false,
+      actions: [if (product != null && isAdmin) _AdminActions(product: product)],
       body: switch (products) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
         AsyncData() when product == null => Center(child: Text(l10n.productsEmpty)),
@@ -128,52 +130,52 @@ class ProductBody extends StatelessWidget {
         ),
       if (p.notes != null) (l10n.productNotes, p.notes!),
     ];
+    const inset = EdgeInsets.symmetric(horizontal: 16, vertical: 6);
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
         if (approval != null)
-          Card(
-            color: approval.warn ? theme.colorScheme.errorContainer : null,
-            child: ListTile(
-              leading: Icon(approval.warn ? Icons.block : Icons.verified_outlined),
-              title: Text(approval.text),
-            ),
+          InsetGroup(
+            children: [
+              ListTile(
+                tileColor: approval.warn ? theme.colorScheme.errorContainer : null,
+                leading: Icon(approval.warn ? Icons.block : Icons.verified_outlined),
+                title: Text(approval.text),
+              ),
+            ],
           )
         else
-          Chip(label: Text(l10n.productOwn)),
-        const SizedBox(height: 8),
-        for (final (label, value) in facts)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(width: 180, child: Text(label, style: theme.textTheme.bodySmall)),
-                Expanded(child: SelectableText(value)),
-              ],
-            ),
+            padding: inset,
+            child: Row(children: [Chip(label: Text(l10n.productOwn))]),
           ),
-        if (showStock) ...[const SizedBox(height: 16), StockSection(product: p)],
+        FactGroup(facts),
+        if (showStock) StockSection(product: p),
         if (p.isFromBvl) ...[
-          const SizedBox(height: 16),
-          Text(l10n.productUses, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          if (p.uses.isEmpty) Text(l10n.productNoUses),
-          for (final use in p.uses) UseCard(use: use),
+          GroupHeader(l10n.productUses),
+          if (p.uses.isEmpty) Padding(padding: inset, child: Text(l10n.productNoUses)),
+          for (final use in p.uses)
+            Padding(
+              padding: inset,
+              child: UseCard(use: use),
+            ),
           if (p.restrictions.isNotEmpty) ...[
-            const SizedBox(height: 16),
-            Text(l10n.productRestrictions, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [for (final r in p.restrictions) RestrictionChip(restriction: r)],
+            GroupHeader(l10n.productRestrictions),
+            Padding(
+              padding: inset,
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [for (final r in p.restrictions) RestrictionChip(restriction: r)],
+              ),
             ),
           ],
-          const SizedBox(height: 16),
-          Text(l10n.bvlSource, style: theme.textTheme.bodySmall),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(32, 12, 32, 0),
+            child: Text(l10n.bvlSource, style: theme.textTheme.bodySmall),
+          ),
         ],
-        const SizedBox(height: 24),
+        SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),
       ],
     );
   }

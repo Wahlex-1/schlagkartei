@@ -10,6 +10,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../sync/sync_service.dart';
 import 'messages.dart';
 import 'text_input_dialog.dart';
+import 'widgets/app_page.dart';
+import 'widgets/grouped_list.dart';
 
 final probesProvider = StreamProvider<List<SyncProbe>>((ref) {
   final services = ref.watch(servicesProvider);
@@ -47,18 +49,20 @@ class HomeScreen extends ConsumerWidget {
     final names = ref.watch(userNamesProvider).value ?? const {};
     final locale = Localizations.localeOf(context).toLanguageTag();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.homeTitle),
-        actions: [
-          if (services?.sync != null)
-            IconButton(
-              tooltip: l10n.syncNow,
-              icon: const Icon(Icons.sync),
-              onPressed: () => unawaited(services!.scheduler!.runNow()),
-            ),
-        ],
-      ),
+    return AppPage(
+      title: l10n.homeTitle,
+      actions: [
+        if (services?.sync != null)
+          IconButton(
+            tooltip: l10n.syncNow,
+            icon: const Icon(Icons.sync),
+            onPressed: () => unawaited(services!.scheduler!.runNow()),
+          ),
+        AddAction(
+          tooltip: l10n.probeAdd,
+          onPressed: services == null ? null : () => _addProbe(context, ref),
+        ),
+      ],
       body: Column(
         children: [
           if (services?.sync != null) const SyncStatusBar(),
@@ -68,9 +72,8 @@ class HomeScreen extends ConsumerWidget {
               error: (e, _) => Center(child: Text(errorText(l10n, e))),
               data: (items) => items.isEmpty
                   ? Center(child: Text(l10n.homeEmpty))
-                  : ListView.separated(
+                  : GroupedList(
                       itemCount: items.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (context, i) {
                         final p = items[i];
                         return ListTile(
@@ -90,11 +93,6 @@ class HomeScreen extends ConsumerWidget {
             ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: services == null ? null : () => _addProbe(context, ref),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.probeAdd),
       ),
     );
   }

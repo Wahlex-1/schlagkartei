@@ -15,6 +15,8 @@ import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
+import '../widgets/app_page.dart';
+import '../widgets/grouped_list.dart';
 import 'spray_area_switcher.dart';
 import 'spray_texts.dart';
 
@@ -41,19 +43,19 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
     };
     final isAdmin = services?.session.isAdmin ?? false;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.sprayAreaTitle),
-        bottom: const SprayAreaSwitcher(current: SprayPart.plans),
-        actions: [
-          if (services?.scheduler != null)
-            IconButton(
-              tooltip: l10n.syncNow,
-              icon: const Icon(Icons.sync),
-              onPressed: () => unawaited(services!.scheduler!.runNow()),
-            ),
-        ],
-      ),
+    return AppPage(
+      title: l10n.sprayAreaTitle,
+      bottom: const SprayAreaSwitcher(current: SprayPart.plans),
+      actions: [
+        if (services?.scheduler != null)
+          IconButton(
+            tooltip: l10n.syncNow,
+            icon: const Icon(Icons.sync),
+            onPressed: () => unawaited(services!.scheduler!.runNow()),
+          ),
+        if (isAdmin)
+          AddAction(tooltip: l10n.sprayPlanAdd, onPressed: () => context.push('/spray-plans/new')),
+      ],
       body: Column(
         children: [
           if (services?.sync != null) const SyncStatusBar(),
@@ -85,10 +87,8 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
                     if (_status == null || p.status == _status) p,
                 ];
                 if (shown.isEmpty) return Center(child: Text(l10n.sprayPlansEmpty));
-                return ListView.separated(
-                  padding: EdgeInsets.only(bottom: 88 + MediaQuery.paddingOf(context).bottom),
+                return GroupedList(
                   itemCount: shown.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) {
                     final plan = shown[i];
                     final area = tankOf(draftOf(plan), plots).totalM2;
@@ -121,13 +121,6 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
           ),
         ],
       ),
-      floatingActionButton: isAdmin
-          ? FloatingActionButton.extended(
-              onPressed: () => context.push('/spray-plans/new'),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.sprayPlanAdd),
-            )
-          : null,
     );
   }
 }

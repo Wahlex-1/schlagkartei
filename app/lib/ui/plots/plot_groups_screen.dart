@@ -10,6 +10,8 @@ import '../../plots/plot.dart';
 import '../../plots/plot_group.dart';
 import '../messages.dart';
 import '../spray/spray_texts.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 import 'plot_picker_dialog.dart';
 import 'plots_screen.dart';
 
@@ -77,36 +79,32 @@ class PlotGroupsScreen extends ConsumerWidget {
       );
     }
 
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.plotGroupsTitle)),
+    return AppPage(
+      title: l10n.plotGroupsTitle,
+      actions: [
+        AddAction(tooltip: l10n.plotGroupAdd, onPressed: () => _edit(context, ref, null, plots)),
+      ],
       body: groups.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(errorText(l10n, e))),
         data: (own) => ListView(
-          padding: const EdgeInsets.only(bottom: 88),
+          padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
           children: [
-            _Header(l10n.plotGroupsOwn),
-            if (own.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Text(l10n.plotGroupsEmpty),
+            InsetGroup(
+              header: l10n.plotGroupsOwn,
+              children: [
+                if (own.isEmpty) ListTile(title: Text(l10n.plotGroupsEmpty)),
+                for (final g in own) tile(g),
+              ],
+            ),
+            if (auto.isNotEmpty)
+              InsetGroup(
+                header: l10n.plotGroupsAuto,
+                footer: l10n.plotGroupsAutoHint,
+                children: [for (final g in auto) tile(g)],
               ),
-            for (final g in own) tile(g),
-            if (auto.isNotEmpty) ...[
-              _Header(l10n.plotGroupsAuto),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(l10n.plotGroupsAutoHint, style: Theme.of(context).textTheme.bodySmall),
-              ),
-              for (final g in auto) tile(g),
-            ],
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _edit(context, ref, null, plots),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.plotGroupAdd),
       ),
     );
   }
@@ -301,16 +299,4 @@ class _GroupDialogState extends ConsumerState<_GroupDialog> {
       ],
     );
   }
-}
-
-class _Header extends StatelessWidget {
-  const _Header(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-    child: Text(text, style: Theme.of(context).textTheme.titleSmall),
-  );
 }

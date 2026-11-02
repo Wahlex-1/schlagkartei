@@ -9,6 +9,8 @@ import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 import 'users_screen.dart';
 
 final _devicesProvider = FutureProvider.autoDispose.family<List<AdminDevice>, String>((
@@ -106,86 +108,104 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
     final code = _code;
     final expired = code != null && DateTime.now().isAfter(code.expiresAt);
 
-    return Scaffold(
-      appBar: AppBar(title: Text(user?.displayName ?? '')),
+    return AppPage(
+      title: user?.displayName ?? '',
+      large: false,
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          if (user != null) Text(roleLabel(l10n, user.role)),
-          if (user != null && user.role == 'seasonal')
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: user.canLeadCrew,
-              title: Text(l10n.adminCanLeadCrew),
-              subtitle: Text(l10n.adminCanLeadCrewHint),
-              onChanged: (v) => _setCanLeadCrew(user, v),
+          if (user != null)
+            InsetGroup(
+              children: [
+                ListTile(title: Text(roleLabel(l10n, user.role))),
+                if (user.role == 'seasonal')
+                  SwitchListTile(
+                    value: user.canLeadCrew,
+                    title: Text(l10n.adminCanLeadCrew),
+                    subtitle: Text(l10n.adminCanLeadCrewHint),
+                    onChanged: (v) => _setCanLeadCrew(user, v),
+                  ),
+              ],
             ),
-          const SizedBox(height: 16),
-          if (code != null && !expired) ...[
-            Center(
-              child: QrImageView(data: code.url, size: 260, backgroundColor: Colors.white),
-            ),
-            const SizedBox(height: 8),
-            Text(l10n.adminCodeHint, textAlign: TextAlign.center),
-            Text(
-              l10n.adminCodeValidUntil(AppTime.formatTime(code.expiresAt, locale)),
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            // For devices without camera access, e.g. the iOS simulator.
-            SelectableText(
-              code.url,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            const SizedBox(height: 16),
-          ],
-          if (expired) Text(l10n.adminCodeExpired, textAlign: TextAlign.center),
-          FilledButton.icon(
-            onPressed: (user?.active ?? false) ? _createCode : null,
-            icon: const Icon(Icons.qr_code_2),
-            label: Text(l10n.adminCreateCode),
-          ),
-          const SizedBox(height: 24),
-          Text(l10n.adminDevices, style: Theme.of(context).textTheme.titleMedium),
-          devices.when(
-            loading: () => const LinearProgressIndicator(),
-            error: (e, _) => Text(errorText(l10n, e)),
-            data: (items) => items.isEmpty
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Text(l10n.adminNoDevices),
-                  )
-                : Column(
+          InsetGroup(
+            dividerIndent: 16,
+            children: [
+              if (code != null && !expired)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
                     children: [
-                      for (final d in items)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          leading: Icon(
-                            d.revokedAt != null
-                                ? Icons.block
-                                : d.platform == 'web'
-                                ? Icons.computer
-                                : Icons.smartphone,
-                          ),
-                          title: Text(d.name),
-                          subtitle: Text(
-                            d.revokedAt != null
-                                ? l10n.adminRevokedAt(AppTime.formatDateTime(d.revokedAt!, locale))
-                                : d.lastSeenAt != null
-                                ? l10n.adminLastSeen(AppTime.formatDateTime(d.lastSeenAt!, locale))
-                                : l10n.adminNeverSeen,
-                          ),
-                          trailing: d.revokedAt == null
-                              ? TextButton(
-                                  onPressed: () => _revoke(d),
-                                  child: Text(l10n.adminRevoke),
-                                )
-                              : null,
-                        ),
+                      QrImageView(data: code.url, size: 260, backgroundColor: Colors.white),
+                      const SizedBox(height: 8),
+                      Text(l10n.adminCodeHint, textAlign: TextAlign.center),
+                      Text(
+                        l10n.adminCodeValidUntil(AppTime.formatTime(code.expiresAt, locale)),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      // For devices without camera access, e.g. the iOS simulator.
+                      SelectableText(
+                        code.url,
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
                     ],
                   ),
+                ),
+              if (expired) ListTile(title: Text(l10n.adminCodeExpired)),
+              InsetRow(
+                icon: Icons.qr_code_2,
+                title: l10n.adminCreateCode,
+                onTap: (user?.active ?? false) ? _createCode : null,
+              ),
+            ],
           ),
+          InsetGroup(
+            header: l10n.adminDevices,
+            children: [
+              devices.when(
+                loading: () => const LinearProgressIndicator(),
+                error: (e, _) => ListTile(title: Text(errorText(l10n, e))),
+                data: (items) => items.isEmpty
+                    ? ListTile(title: Text(l10n.adminNoDevices))
+                    : Column(
+                        children: [
+                          for (final (i, d) in items.indexed) ...[
+                            if (i > 0) const Divider(indent: 56, height: 0.5),
+                            ListTile(
+                              leading: Icon(
+                                d.revokedAt != null
+                                    ? Icons.block
+                                    : d.platform == 'web'
+                                    ? Icons.computer
+                                    : Icons.smartphone,
+                              ),
+                              title: Text(d.name),
+                              subtitle: Text(
+                                d.revokedAt != null
+                                    ? l10n.adminRevokedAt(
+                                        AppTime.formatDateTime(d.revokedAt!, locale),
+                                      )
+                                    : d.lastSeenAt != null
+                                    ? l10n.adminLastSeen(
+                                        AppTime.formatDateTime(d.lastSeenAt!, locale),
+                                      )
+                                    : l10n.adminNeverSeen,
+                              ),
+                              trailing: d.revokedAt == null
+                                  ? TextButton(
+                                      onPressed: () => _revoke(d),
+                                      child: Text(l10n.adminRevoke),
+                                    )
+                                  : null,
+                            ),
+                          ],
+                        ],
+                      ),
+              ),
+            ],
+          ),
+          SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
         ],
       ),
     );

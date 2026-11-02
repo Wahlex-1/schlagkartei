@@ -12,6 +12,8 @@ import '../messages.dart';
 import '../spray/spray_area_switcher.dart';
 import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
+import '../widgets/app_page.dart';
+import '../widgets/grouped_list.dart';
 import 'product_dialogs.dart';
 import 'product_texts.dart';
 
@@ -39,19 +41,18 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final products = ref.watch(productsProvider);
     final isAdmin = services?.session.isAdmin ?? false;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.sprayAreaTitle),
-        bottom: const SprayAreaSwitcher(current: SprayPart.products),
-        actions: [
-          if (services?.scheduler != null)
-            IconButton(
-              tooltip: l10n.syncNow,
-              icon: const Icon(Icons.sync),
-              onPressed: () => unawaited(services!.scheduler!.runNow()),
-            ),
-        ],
-      ),
+    return AppPage(
+      title: l10n.sprayAreaTitle,
+      bottom: const SprayAreaSwitcher(current: SprayPart.products),
+      actions: [
+        if (services?.scheduler != null)
+          IconButton(
+            tooltip: l10n.syncNow,
+            icon: const Icon(Icons.sync),
+            onPressed: () => unawaited(services!.scheduler!.runNow()),
+          ),
+        if (isAdmin) const _AddButton(),
+      ],
       body: Column(
         children: [
           if (services?.sync != null) const SyncStatusBar(),
@@ -95,10 +96,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                     if ((_kind == null || p.kind == _kind) && _matches(p)) p,
                 ];
                 if (shown.isEmpty) return Center(child: Text(l10n.productsEmpty));
-                return ListView.separated(
-                  padding: EdgeInsets.only(bottom: 88 + MediaQuery.paddingOf(context).bottom),
+                return GroupedList(
                   itemCount: shown.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, i) => _ProductTile(product: shown[i]),
                 );
               },
@@ -106,7 +105,6 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
           ),
         ],
       ),
-      floatingActionButton: isAdmin ? const _AddButton() : null,
     );
   }
 
@@ -191,10 +189,9 @@ class _AddButton extends ConsumerWidget {
           child: Text(l10n.productAddManual),
         ),
       ],
-      builder: (context, controller, _) => FloatingActionButton.extended(
+      builder: (context, controller, _) => AddAction(
+        tooltip: l10n.productAdd,
         onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-        icon: const Icon(Icons.add),
-        label: Text(l10n.productAdd),
       ),
     );
   }

@@ -13,6 +13,8 @@ import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
+import '../widgets/app_page.dart';
+import '../widgets/inset_group.dart';
 import 'application_texts.dart';
 import 'spray_texts.dart';
 
@@ -26,7 +28,6 @@ class SprayPlanScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final theme = Theme.of(context);
     final plans = ref.watch(sprayPlansProvider);
     final plan = plans.value?.where((p) => p.id == planId).firstOrNull;
     final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
@@ -56,51 +57,49 @@ class SprayPlanScreen extends ConsumerWidget {
       (l10n.sprayTank, Units.decimal(plan.tankVolumeL, locale, digits: 0)),
       if (plan.notes != null) (l10n.sprayNotes, plan.notes!),
     ];
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.sprayPlanTitle(formatDate(plan.plannedDate, locale))),
-        actions: [
-          if (isAdmin)
-            IconButton(
-              tooltip: l10n.sprayEdit,
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: () => context.push('/spray-plans/${plan.id}/edit'),
-            ),
-          if (isAdmin)
-            PopupMenuButton<String>(
-              onSelected: (_) => _delete(context, ref, plan),
-              itemBuilder: (context) => [
-                PopupMenuItem(value: 'delete', child: Text(l10n.sprayDelete)),
-              ],
-            ),
-        ],
-      ),
+    return AppPage(
+      title: l10n.sprayPlanTitle(formatDate(plan.plannedDate, locale)),
+      large: false,
+      actions: [
+        if (isAdmin)
+          IconButton(
+            tooltip: l10n.sprayEdit,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => context.push('/spray-plans/${plan.id}/edit'),
+          ),
+        if (isAdmin)
+          PopupMenuButton<String>(
+            onSelected: (_) => _delete(context, ref, plan),
+            itemBuilder: (context) => [
+              PopupMenuItem(value: 'delete', child: Text(l10n.sprayDelete)),
+            ],
+          ),
+      ],
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          Card(
-            child: ListTile(
-              title: Text(sprayStatusText(l10n, plan.status)),
-              subtitle: plan.status == SprayPlanStatus.released ? Text(l10n.sprayDoneLater) : null,
-              trailing: isAdmin ? _StatusButtons(plan: plan) : null,
-            ),
+          InsetGroup(
+            children: [
+              ListTile(
+                title: Text(sprayStatusText(l10n, plan.status)),
+                subtitle: plan.status == SprayPlanStatus.released
+                    ? Text(l10n.sprayDoneLater)
+                    : null,
+                trailing: isAdmin ? _StatusButtons(plan: plan) : null,
+              ),
+            ],
           ),
           if (plan.status != SprayPlanStatus.draft)
-            _Progress(plan: plan, recorded: recordedPlots(applications, plan.id)),
-          const SizedBox(height: 8),
-          for (final (label, value) in facts)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(width: 180, child: Text(label, style: theme.textTheme.bodySmall)),
-                  Expanded(child: Text(value)),
-                ],
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: _Progress(plan: plan, recorded: recordedPlots(applications, plan.id)),
             ),
-          const SizedBox(height: 8),
-          PlanEvaluation(plan: draftOf(plan), plots: plots, products: products),
+          FactGroup(facts),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: PlanEvaluation(plan: draftOf(plan), plots: plots, products: products),
+          ),
+          SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
         ],
       ),
     );

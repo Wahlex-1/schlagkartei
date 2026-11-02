@@ -7,6 +7,8 @@ import '../../auth/session.dart';
 import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../machines/machine_upkeep.dart';
+import '../widgets/app_page.dart';
+import '../widgets/grouped_list.dart';
 import '../work/work_session_texts.dart';
 import '../work/work_texts.dart';
 import 'machine_texts.dart';
@@ -31,25 +33,22 @@ class MachineListScreen extends ConsumerWidget {
     final list = [...?machines.value?.where((m) => m.active)]
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.machinesTitle),
-        actions: [
-          if (services?.session.isAdmin ?? false)
-            IconButton(
-              tooltip: l10n.machinesMasterData,
-              icon: const Icon(Icons.edit_note),
-              onPressed: () => context.push('/admin/machines'),
-            ),
-        ],
-      ),
+    return AppPage(
+      title: l10n.machinesTitle,
+      actions: [
+        if (services?.session.isAdmin ?? false)
+          IconButton(
+            tooltip: l10n.machinesMasterData,
+            icon: const Icon(Icons.edit_note),
+            onPressed: () => context.push('/admin/machines'),
+          ),
+      ],
       body: machines.value == null
           ? const Center(child: CircularProgressIndicator())
           : list.isEmpty
           ? Center(child: Text(l10n.machinesEmpty))
-          : ListView.separated(
+          : GroupedList(
               itemCount: list.length,
-              separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, i) {
                 final m = list[i];
                 final defects = openDefects(m.id, valid).length;
