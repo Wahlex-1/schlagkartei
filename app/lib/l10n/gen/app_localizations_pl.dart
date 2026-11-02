@@ -2399,4 +2399,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get navSectionOther => 'Inne';
+
+  @override
+  String get done => 'Gotowe';
 }

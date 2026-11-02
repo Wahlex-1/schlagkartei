@@ -4215,6 +4215,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Weiteres'**
   String get navSectionOther;
+
+  /// No description provided for @done.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get done;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

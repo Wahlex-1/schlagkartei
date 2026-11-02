@@ -89,6 +89,8 @@ abstract final class AppTheme {
     final text = base.textTheme;
     const pill = StadiumBorder();
     const buttonSize = Size(64, 48);
+    // From the text theme, so buttons keep the app's font (Inter off Apple).
+    final buttonText = text.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w600);
     return base.copyWith(
       // Large page titles (SliverAppBar.large) as Apple's 34 pt bold.
       textTheme: text.copyWith(
@@ -124,25 +126,18 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: buttonSize,
-          shape: pill,
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
+        style: FilledButton.styleFrom(minimumSize: buttonSize, shape: pill, textStyle: buttonText),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: buttonSize,
           shape: pill,
           side: BorderSide(color: separator),
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: buttonText,
         ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(
-          foregroundColor: tint,
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
+        style: TextButton.styleFrom(foregroundColor: tint, textStyle: buttonText),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: tint,

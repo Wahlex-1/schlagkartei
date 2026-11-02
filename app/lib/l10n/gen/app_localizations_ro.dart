@@ -2389,4 +2389,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get navSectionOther => 'Altele';
+
+  @override
+  String get done => 'Gata';
 }

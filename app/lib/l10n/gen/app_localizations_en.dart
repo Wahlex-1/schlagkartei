@@ -2372,4 +2372,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get navSectionOther => 'Other';
+
+  @override
+  String get done => 'Done';
 }
