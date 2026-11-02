@@ -409,7 +409,9 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 - Bereiche, Reiter und Rechte stehen an einer Stelle (`lib/ui/shell/destinations.dart`); der Rahmen ist eine `ShellRoute` um alle angemeldeten Seiten (`lib/ui/shell/app_shell.dart`).
 
 **Folgen:**
-- Die Seiten selbst werden in weiteren Schritten umgestellt: große Titel und gruppierte Listen, Plus oben rechts, Dialoge als Blätter von unten, Karte mit Glas-Knöpfen.
+- **Listen und Detailseiten** (`lib/ui/widgets/`): Jede Hauptliste hat einen großen Titel, der beim Scrollen in die Leiste wandert (`AppPage`). Einträge stehen in weißen Blöcken auf grauem Grund (`GroupedList`, `InsetGroup`), Detailseiten zeigen ihre Angaben als Zeilen „Bezeichnung – Wert“ (`FactGroup`). „Neu“ sitzt als Plus oben rechts statt als schwebender Knopf.
+- **Wischen zum Stornieren:** Anwendungen, Arbeitseinträge, Lagerbuchungen und Maschinen-Ereignisse lassen sich in der Liste nach links wischen. Es erscheint dieselbe Rückfrage wie auf der Detailseite, danach wird ein Storno gebucht; der Eintrag bleibt sichtbar (Regel 2).
+- Dialoge als Blätter von unten und die Karte mit Glas-Knöpfen folgen in weiteren Schritten.
 - Wer zuerst die Material-Optik gewohnt war, findet Maschinen, Auswertungen und Verwaltung jetzt unter „Mehr“ bzw. in der Seitenleiste.
 
 ---
