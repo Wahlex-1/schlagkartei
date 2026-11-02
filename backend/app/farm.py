@@ -1,0 +1,29 @@
+"""Name, address and farm number of the business, e.g. for the plant protection record.
+
+Master data of `admin` in `farm_settings` (rule 4, ADR-041).
+"""
+
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import FarmSetting
+
+FARM_SETTINGS_KEY = "farm"
+
+
+class FarmDetails(BaseModel):
+    name: str = Field(default="", max_length=200)
+    address: str = Field(default="", max_length=500)
+    # Betriebsnummer, as issued by the agricultural administration.
+    farm_number: str = Field(default="", max_length=50)
+
+
+async def load_farm(
+    session: AsyncSession, fallback_name: str = ""
+) -> tuple[FarmDetails, int | None]:
+    """The stored details and their version; null while nothing is stored."""
+    row = await session.scalar(select(FarmSetting).where(FarmSetting.key == FARM_SETTINGS_KEY))
+    if row is None:
+        return FarmDetails(name=fallback_name), None
+    return FarmDetails.model_validate(row.value), row.version

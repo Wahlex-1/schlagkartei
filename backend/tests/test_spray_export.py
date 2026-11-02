@@ -5,7 +5,10 @@ import io
 from typing import Any
 
 from httpx import AsyncClient
+from sqlalchemy import update
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.models import Product
 from tests.conftest import AdminLogin
 from tests.test_spray_applications import application, mirror, record
 from tests.test_spray_applications import refs as refs  # fixture
@@ -70,8 +73,10 @@ async def test_csv_has_one_row_per_plot_and_product_without_reversed(
     assert first["BBCH"] == "61"
     assert first["Mittel"] == refs["products"][0]["name"]
     assert first["Aufwandmenge je ha"] == "3,2"
-    assert first["Menge gesamt"] == "1,600"
-    assert first["Wasser (l/ha)"] == "400"
+    # 1.6 for both plots of 0.25 ha each, half of it on this plot.
+    assert first["Menge"] == "0,800"
+    assert "Wasser (l/ha)" not in first
+    assert first["Anwendungsbereich"] == "Freiland"
     assert first["Schaderreger"] == "Oidium"
     assert first["Anwender"]
     assert first["Flurstücke"]
@@ -128,3 +133,51 @@ async def test_export_is_admin_only_and_checks_the_period(
     assert (await client.get(EXPORT, params=query, headers=headers)).status_code == 403
     wrong = await export(client, admin, None, **{"from": "2026-06-30", "to": "2026-06-01"})
     assert wrong.status_code == 422
+
+
+async def test_substances_bee_class_and_farm_details(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    staff: dict[str, Any],
+    sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    async with sessionmaker() as session:
+        await session.execute(
+            update(Product)
+            .where(Product.id == refs["products"][0]["id"])
+            .values(
+                active_substances=[{"name": "Schwefel", "content": 800.0, "unit": "g/kg"}],
+                restrictions=[{"code": "NB6641", "text": "… als nicht bienengefährlich (B4)."}],
+            )
+        )
+        await session.commit()
+    farm = {
+        "name": "Musterbetrieb GbR",
+        "address": "Hauptstraße 1\n12345 Musterdorf",
+        "farm_number": "07 337 1234",
+    }
+    saved = await client.put(
+        "/api/v1/admin/settings/farm",
+        json={"version": None, "details": farm},
+        headers=admin.headers,
+    )
+    assert saved.status_code == 200
+    await recorded(refs, client, staff)
+
+    row = csv_rows((await export(client, admin, refs)).content)[0]
+
+    assert row["Wirkstoffe"] == "Schwefel 800 g/kg"
+    assert row["Bienengefährdung"] == "B4"
+    assert row["Betrieb"] == "Musterbetrieb GbR"
+    assert row["Anschrift"] == "Hauptstraße 1, 12345 Musterdorf"
+    assert row["Betriebsnummer"] == "07 337 1234"
+    body = (await export(client, admin, refs, format="json")).json()
+    assert body["farm"] == farm
+    assert body["rows"][0]["bee_hazard"] == "B4"
+    again = await client.put(
+        "/api/v1/admin/settings/farm",
+        json={"version": None, "details": farm},
+        headers=admin.headers,
+    )
+    assert again.status_code == 409

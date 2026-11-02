@@ -13,6 +13,7 @@ from sqlalchemy import select
 
 from app.auth.deps import AdminDep, SessionDep, SettingsDep
 from app.errors import ApiError
+from app.farm import load_farm
 from app.models import SprayApplication, User
 from app.spray.export import ExportFormat, ExportOrder, export_rows, to_csv, to_json, to_pdf
 from app.spray.service import APPLICATOR_ROLES
@@ -90,11 +91,11 @@ async def export_spray_applications(
     if last_day < first_day:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_period")
     rows = await export_rows(session, first_day, last_day, plot_ids, order)
-    farm = settings.farm_name
+    farm, _version = await load_farm(session, settings.farm_name)
     created = datetime.now(UTC)
     match format:
         case ExportFormat.csv:
-            body = to_csv(rows)
+            body = to_csv(rows, farm)
         case ExportFormat.json:
             body = to_json(rows, farm, first_day, last_day, created)
         case ExportFormat.pdf:
