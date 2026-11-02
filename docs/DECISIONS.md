@@ -397,6 +397,23 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 ---
 
+## ADR-042 · Aussehen nach Apples Gestaltungsregeln, neue Navigation (02.11.2026)
+
+**Kontext:** Die Betriebsleitung möchte, dass die App aussieht und sich bedient wie eine Apple-App (Human Interface Guidelines), auf allen Geräten gleich. Das Weingrün des Betriebs bleibt. Bisher gab es eine Material-Leiste unten mit wechselnden Reitern und ein Menü oben rechts.
+
+**Entscheidung:**
+- **Ein Erscheinungsbild für alle Geräte** in `lib/ui/theme.dart` (`AppTheme`): Apples Systemfarben für Hintergrund, gruppierte Flächen und Trennlinien, Weingrün (`#4F7A22`, dunkel `#8FC35A`) als Akzentfarbe, hell und dunkel nach Geräteeinstellung. Knöpfe als Pillen, Eingabefelder ohne Rahmen, Titel mittig.
+- **Schrift:** Auf iPhone und iPad die Systemschrift (SF Pro). Sie darf nicht mitgeliefert werden; Android und Web bekommen deshalb **Inter** (SIL Open Font License 1.1, Lizenztext in `app/assets/fonts/Inter-LICENSE.txt`), die SF Pro sehr nahe kommt.
+- **Navigation am Handy:** eine schwebende, durchscheinende Reiterleiste mit höchstens fünf Reitern: Schläge · Arbeit · Spritzen · Hinweise · Mehr. Saisonkräfte sehen „Spritzen“ nicht. Pflanzenschutz bündelt Pläne, Anwendungen und Mittel über einen Umschalter oben. Alles Übrige (Maschinen, Auswertungen, Verwaltung, Sprache, Abmelden) steht unter „Mehr“ wie in den iOS-Einstellungen. Die Leiste erscheint nur auf den Startseiten der Reiter und verschwindet bei offener Tastatur.
+- **Navigation auf Tablet quer und im Web** (ab 900 Punkten Breite): Seitenleiste links mit allen Bereichen in Gruppen.
+- Bereiche, Reiter und Rechte stehen an einer Stelle (`lib/ui/shell/destinations.dart`); der Rahmen ist eine `ShellRoute` um alle angemeldeten Seiten (`lib/ui/shell/app_shell.dart`).
+
+**Folgen:**
+- Die Seiten selbst werden in weiteren Schritten umgestellt: große Titel und gruppierte Listen, Plus oben rechts, Dialoge als Blätter von unten, Karte mit Glas-Knöpfen.
+- Wer zuerst die Material-Optik gewohnt war, findet Maschinen, Auswertungen und Verwaltung jetzt unter „Mehr“ bzw. in der Seitenleiste.
+
+---
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.
