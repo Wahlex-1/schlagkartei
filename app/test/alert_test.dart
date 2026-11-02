@@ -30,7 +30,8 @@ class _Uploads implements PhotoUploadApi {
   final sent = <String, Uint8List>{};
 
   @override
-  Future<void> upload(String photoId, Uint8List bytes) async => sent[photoId] = bytes;
+  Future<void> upload(PhotoKind kind, String photoId, Uint8List bytes) async =>
+      sent[photoId] = bytes;
 }
 
 const _anna = AlertBookings(userId: 'anna');

@@ -7,7 +7,7 @@ import 'photo_store.dart';
 
 /// Sends the file of a photo whose description the server has accepted.
 abstract class PhotoUploadApi {
-  Future<void> upload(String photoId, Uint8List bytes);
+  Future<void> upload(PhotoKind kind, String photoId, Uint8List bytes);
 }
 
 class HttpPhotoUploadApi implements PhotoUploadApi {
@@ -16,13 +16,13 @@ class HttpPhotoUploadApi implements PhotoUploadApi {
   final ApiClient api;
 
   @override
-  Future<void> upload(String photoId, Uint8List bytes) async {
-    await api.putBytes('/api/v1/alert-photos/$photoId/content', bytes, contentType: 'image/jpeg');
+  Future<void> upload(PhotoKind kind, String photoId, Uint8List bytes) async {
+    await api.putBytes(kind.contentUrl(photoId), bytes, contentType: 'image/jpeg');
   }
 }
 
 /// Uploads photos taken on this device after each push (docs/SPEC.md §5,
-/// ADR-038), over mobile data only when [allowed] says so.
+/// ADR-038, ADR-039), over mobile data only when [allowed] says so.
 class PhotoUploader {
   PhotoUploader({required this.db, required this.api, required this.store, required this.allowed});
 
@@ -34,25 +34,37 @@ class PhotoUploader {
   final Future<bool> Function() allowed;
 
   Future<void> run() async {
-    final waiting = await (db.select(
+    final alerts = await (db.select(
       db.localAlertPhotos,
     )..where((p) => p.uploaded.equals(false) & p.syncState.equalsValue(RowSyncState.synced))).get();
-    if (waiting.isEmpty || !await allowed()) return;
-    for (final p in waiting) {
-      final bytes = await store.read(p.sha256);
-      if (bytes != null) {
-        try {
-          await api.upload(p.id, bytes);
-        } on DeviceRevokedException {
-          rethrow;
-        } on ApiException catch (e) {
-          // Server errors are tried again; a refused file would be refused again.
-          if (e.statusCode >= 500) rethrow;
-        }
-      }
+    final defects = await (db.select(
+      db.localMachineEventPhotos,
+    )..where((p) => p.uploaded.equals(false) & p.syncState.equalsValue(RowSyncState.synced))).get();
+    if ((alerts.isEmpty && defects.isEmpty) || !await allowed()) return;
+    for (final p in alerts) {
+      await _send(PhotoKind.alert, p.id, p.sha256);
       await (db.update(db.localAlertPhotos)..where((r) => r.id.equals(p.id))).write(
         const LocalAlertPhotosCompanion(uploaded: Value(true)),
       );
+    }
+    for (final p in defects) {
+      await _send(PhotoKind.machineEvent, p.id, p.sha256);
+      await (db.update(db.localMachineEventPhotos)..where((r) => r.id.equals(p.id))).write(
+        const LocalMachineEventPhotosCompanion(uploaded: Value(true)),
+      );
+    }
+  }
+
+  Future<void> _send(PhotoKind kind, String id, String sha256) async {
+    final bytes = await store.read(sha256);
+    if (bytes == null) return;
+    try {
+      await api.upload(kind, id, bytes);
+    } on DeviceRevokedException {
+      rethrow;
+    } on ApiException catch (e) {
+      // Server errors are tried again; a refused file would be refused again.
+      if (e.statusCode >= 500) rethrow;
     }
   }
 }

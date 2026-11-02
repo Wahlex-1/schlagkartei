@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import '../alerts/alert_repository.dart';
 import '../alerts/photo_store_open.dart';
 import '../alerts/photo_uploader.dart';
-
 import '../api/admin_api.dart';
 import '../api/api_client.dart';
 import '../api/plot_admin_api.dart';
@@ -19,6 +18,7 @@ import '../data/database.dart';
 import '../data/database_files.dart';
 import '../data/probe_repository.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../machines/machine_repository.dart';
 import '../plots/plot_group_repository.dart';
 import '../plots/plot_repository.dart';
 import '../products/product_repository.dart';
@@ -61,6 +61,7 @@ class AppServices {
     required this.tasks,
     required this.reports,
     required this.alerts,
+    required this.machineUpkeep,
     this.liveWork,
     this.tracks,
     this.gpsRecorder,
@@ -90,6 +91,9 @@ class AppServices {
   final TaskRepository tasks;
   final ReportApi reports;
   final AlertRepository alerts;
+
+  /// Readings, maintenance and defects of the machines (ADR-039).
+  final MachineUpkeepRepository machineUpkeep;
 
   /// Live work runs only on mobile, where it survives restarts (ADR-032).
   final LiveWorkStore? liveWork;
@@ -147,6 +151,11 @@ class AppServices {
         tasks: RemoteTaskRepository(api),
         reports: ReportApi(api),
         alerts: RemoteAlertRepository(api, userId: session.user.id, isAdmin: session.isAdmin),
+        machineUpkeep: RemoteMachineUpkeepRepository(
+          api,
+          userId: session.user.id,
+          isAdmin: session.isAdmin,
+        ),
       );
     }
 
@@ -226,6 +235,12 @@ class AppServices {
         api: api,
         onWritten: scheduler.requestSoon,
       ),
+      machineUpkeep: LocalMachineUpkeepRepository(
+        db: db,
+        deviceId: session.deviceId,
+        store: photos,
+        onWritten: scheduler.requestSoon,
+      ),
       liveWork: liveWork,
       tracks: tracks,
       gpsRecorder: gpsRecorder,
@@ -258,6 +273,7 @@ class AppServices {
     workSessions.dispose();
     tasks.dispose();
     alerts.dispose();
+    machineUpkeep.dispose();
     await sync?.dispose();
     await db?.close();
     api.close();

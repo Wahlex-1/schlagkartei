@@ -475,6 +475,68 @@ class LocalAlertPhotos extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Recurring upkeep of a machine (master data, admin and staff only, ADR-039).
+class LocalMaintenanceItems extends Table {
+  TextColumn get id => text()();
+  TextColumn get machineId => text()();
+  TextColumn get title => text()();
+  RealColumn get intervalHours => real().nullable()();
+  IntColumn get intervalDays => integer().nullable()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Hour meter reading, maintenance, defect or its resolution (movement data,
+/// ADR-039).
+class LocalMachineEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get machineId => text()();
+  TextColumn get kind => text()();
+  DateTimeColumn get ts => dateTime()();
+  RealColumn get hours => real().nullable()();
+  TextColumn get maintenanceItemId => text().nullable()();
+  TextColumn get defectId => text().nullable()();
+  TextColumn get eventText => text().named('text').nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  TextColumn get deviceId => text().nullable()();
+  TextColumn get correctsId => text().nullable()();
+  BoolColumn get isReversal => boolean().withDefault(const Constant(false))();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Description of a defect photo, like [LocalAlertPhotos] (ADR-039).
+class LocalMachineEventPhotos extends Table {
+  TextColumn get id => text()();
+  TextColumn get machineEventId => text()();
+  TextColumn get sha256 => text()();
+  TextColumn get contentType => text()();
+  IntColumn get sizeBytes => integer()();
+  IntColumn get width => integer()();
+  IntColumn get height => integer()();
+  BoolColumn get uploaded => boolean().withDefault(const Constant(true))();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  TextColumn get deviceId => text().nullable()();
+  TextColumn get correctsId => text().nullable()();
+  BoolColumn get isReversal => boolean().withDefault(const Constant(false))();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 enum OutboxStatus { pending, rejected }
 
 /// Local writes waiting for push (docs/SPEC.md §5).
@@ -524,6 +586,9 @@ class SyncKeyValues extends Table {
     LocalAlerts,
     LocalAlertEvents,
     LocalAlertPhotos,
+    LocalMaintenanceItems,
+    LocalMachineEvents,
+    LocalMachineEventPhotos,
     Outbox,
     SyncKeyValues,
   ],
@@ -533,7 +598,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -587,6 +652,11 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(localAlerts);
         await m.createTable(localAlertEvents);
         await m.createTable(localAlertPhotos);
+      }
+      if (from < 13) {
+        await m.createTable(localMaintenanceItems);
+        await m.createTable(localMachineEvents);
+        await m.createTable(localMachineEventPhotos);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

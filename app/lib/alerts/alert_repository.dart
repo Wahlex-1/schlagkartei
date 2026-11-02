@@ -59,7 +59,7 @@ Future<Uint8List?> _fetch(ApiClient? api, PhotoStore store, AlertPhotoInfo photo
   final local = await store.read(photo.sha256);
   if (local != null || api == null) return local;
   try {
-    final bytes = await api.getBytes('/api/v1/alert-photos/${photo.id}/content');
+    final bytes = await api.getBytes(photo.kind.contentUrl(photo.id));
     if (sha256Of(bytes) != photo.sha256) return null;
     await store.write(photo.sha256, bytes);
     return bytes;
@@ -345,11 +345,7 @@ class RemoteAlertRepository implements AlertRepository {
       for (final p in photos) {
         final row = _photoOf(a.id, userId, p);
         await _push('alert_photos', row.id, row.toPayload());
-        await api.putBytes(
-          '/api/v1/alert-photos/${row.id}/content',
-          p.bytes,
-          contentType: 'image/jpeg',
-        );
+        await api.putBytes(PhotoKind.alert.contentUrl(row.id), p.bytes, contentType: 'image/jpeg');
         await _store.write(p.sha256, p.bytes);
       }
     } finally {

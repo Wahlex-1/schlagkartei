@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../core/ids.dart';
 import '../data/database.dart';
+import 'photo_store.dart';
 
 /// Kinds of alerts (docs/SPEC.md §4, ADR-038).
 enum AlertCategory { disease, pest, damage, infrastructure, other }
@@ -98,27 +99,35 @@ class AlertPhotoInfo {
     required this.width,
     required this.height,
     required this.createdBy,
+    this.kind = PhotoKind.alert,
     this.uploaded = true,
     this.isReversal = false,
     this.correctsId,
     this.syncState = RowSyncState.synced,
   });
 
-  factory AlertPhotoInfo.fromJson(Map<String, dynamic> j, {required String alertId}) =>
-      AlertPhotoInfo(
-        id: j['id'] as String,
-        alertId: alertId,
-        sha256: j['sha256'] as String,
-        sizeBytes: j['size_bytes'] as int? ?? 0,
-        width: j['width'] as int,
-        height: j['height'] as int,
-        createdBy: j['created_by'] as String? ?? '',
-        isReversal: j['is_reversal'] as bool? ?? false,
-        correctsId: j['corrects_id'] as String?,
-      );
+  factory AlertPhotoInfo.fromJson(
+    Map<String, dynamic> j, {
+    required String alertId,
+    PhotoKind kind = PhotoKind.alert,
+  }) => AlertPhotoInfo(
+    kind: kind,
+    id: j['id'] as String,
+    alertId: alertId,
+    sha256: j['sha256'] as String,
+    sizeBytes: j['size_bytes'] as int? ?? 0,
+    width: j['width'] as int,
+    height: j['height'] as int,
+    createdBy: j['created_by'] as String? ?? '',
+    isReversal: j['is_reversal'] as bool? ?? false,
+    correctsId: j['corrects_id'] as String?,
+  );
 
   final String id;
+
+  /// The alert, or the defect for [PhotoKind.machineEvent] (ADR-039).
   final String alertId;
+  final PhotoKind kind;
   final String sha256;
   final int sizeBytes;
   final int width;

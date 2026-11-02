@@ -62,3 +62,15 @@ Future<PreparedPhoto> preparePhoto(Uint8List bytes) async {
   buffer.dispose();
   return photo;
 }
+
+/// Which description a photo belongs to; each has its own upload path.
+enum PhotoKind {
+  alert('alert-photos'),
+  machineEvent('machine-event-photos');
+
+  const PhotoKind(this.path);
+
+  final String path;
+
+  String contentUrl(String photoId) => '/api/v1/$path/$photoId/content';
+}

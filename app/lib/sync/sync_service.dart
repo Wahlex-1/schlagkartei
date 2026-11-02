@@ -135,6 +135,14 @@ class SyncService {
         await (db.update(db.localAlertPhotos)..where((r) => r.id.equals(id))).write(
           LocalAlertPhotosCompanion(syncState: Value(state), rejectReason: Value(reason)),
         );
+      case 'machine_events':
+        await (db.update(db.localMachineEvents)..where((r) => r.id.equals(id))).write(
+          LocalMachineEventsCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
+      case 'machine_event_photos':
+        await (db.update(db.localMachineEventPhotos)..where((r) => r.id.equals(id))).write(
+          LocalMachineEventPhotosCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
       case 'work_sessions':
         await (db.update(db.localWorkSessions)..where((s) => s.id.equals(id))).write(
           LocalWorkSessionsCompanion(syncState: Value(state), rejectReason: Value(reason)),
@@ -601,6 +609,67 @@ class SyncService {
               LocalAlertPhotosCompanion.insert(
                 id: change.id,
                 alertId: d['alert_id'] as String,
+                sha256: d['sha256'] as String,
+                contentType: d['content_type'] as String,
+                sizeBytes: d['size_bytes'] as int,
+                width: d['width'] as int,
+                height: d['height'] as int,
+                createdAt: DateTime.parse(d['created_at'] as String),
+                createdBy: d['created_by'] as String,
+                deviceId: Value(d['device_id'] as String?),
+                correctsId: Value(d['corrects_id'] as String?),
+                isReversal: Value(d['is_reversal'] as bool),
+                serverSeq: Value(change.serverSeq),
+                syncState: RowSyncState.synced,
+                rejectReason: const Value(null),
+              ),
+            );
+      case 'maintenance_items':
+        await db
+            .into(db.localMaintenanceItems)
+            .insertOnConflictUpdate(
+              LocalMaintenanceItemsCompanion.insert(
+                id: change.id,
+                machineId: d['machine_id'] as String,
+                title: d['title'] as String,
+                intervalHours: Value(_double(d['interval_hours'])),
+                intervalDays: Value(d['interval_days'] as int?),
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
+      case 'machine_events':
+        await db
+            .into(db.localMachineEvents)
+            .insertOnConflictUpdate(
+              LocalMachineEventsCompanion.insert(
+                id: change.id,
+                machineId: d['machine_id'] as String,
+                kind: d['kind'] as String,
+                ts: DateTime.parse(d['ts'] as String),
+                hours: Value(_double(d['hours'])),
+                maintenanceItemId: Value(d['maintenance_item_id'] as String?),
+                defectId: Value(d['defect_id'] as String?),
+                eventText: Value(d['text'] as String?),
+                createdAt: DateTime.parse(d['created_at'] as String),
+                createdBy: d['created_by'] as String,
+                deviceId: Value(d['device_id'] as String?),
+                correctsId: Value(d['corrects_id'] as String?),
+                isReversal: Value(d['is_reversal'] as bool),
+                serverSeq: Value(change.serverSeq),
+                syncState: RowSyncState.synced,
+                rejectReason: const Value(null),
+              ),
+            );
+      case 'machine_event_photos':
+        // `uploaded` is left out, as with alert photos.
+        await db
+            .into(db.localMachineEventPhotos)
+            .insertOnConflictUpdate(
+              LocalMachineEventPhotosCompanion.insert(
+                id: change.id,
+                machineEventId: d['machine_event_id'] as String,
                 sha256: d['sha256'] as String,
                 contentType: d['content_type'] as String,
                 sizeBytes: d['size_bytes'] as int,
