@@ -34,6 +34,27 @@ abstract final class AppTheme {
   static Color groupedCell(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? _groupedDark : _backgroundLight;
 
+  /// For [SliverAppBar.large]: the bar's title style would apply to the large
+  /// and the shrunk title alike, so it moves to titleLarge (shrunk) and the
+  /// large one takes headlineMedium.
+  static ThemeData largeTitle(ThemeData theme) {
+    final bar = theme.appBarTheme;
+    return theme.copyWith(
+      appBarTheme: AppBarThemeData(
+        backgroundColor: bar.backgroundColor,
+        foregroundColor: bar.foregroundColor,
+        surfaceTintColor: bar.surfaceTintColor,
+        elevation: bar.elevation,
+        scrolledUnderElevation: bar.scrolledUnderElevation,
+        shadowColor: bar.shadowColor,
+        centerTitle: bar.centerTitle,
+        actionsIconTheme: bar.actionsIconTheme,
+        iconTheme: bar.iconTheme,
+      ),
+      textTheme: theme.textTheme.copyWith(titleLarge: bar.titleTextStyle),
+    );
+  }
+
   static ThemeData light() => _build(Brightness.light);
 
   static ThemeData dark() => _build(Brightness.dark);
@@ -69,6 +90,10 @@ abstract final class AppTheme {
     const pill = StadiumBorder();
     const buttonSize = Size(64, 48);
     return base.copyWith(
+      // Large page titles (SliverAppBar.large) as Apple's 34 pt bold.
+      textTheme: text.copyWith(
+        headlineMedium: text.headlineMedium?.copyWith(fontSize: 32, fontWeight: FontWeight.w700),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: background,
         foregroundColor: scheme.onSurface,
@@ -85,8 +110,9 @@ abstract final class AppTheme {
         actionsIconTheme: IconThemeData(color: tint),
         iconTheme: IconThemeData(color: tint),
       ),
+      // Cards are the white blocks on grey grouped pages.
       cardTheme: CardThemeData(
-        color: grouped,
+        color: dark ? _groupedDark : _backgroundLight,
         elevation: 0,
         margin: const EdgeInsets.symmetric(vertical: 6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),

@@ -5,9 +5,18 @@ import '../theme.dart';
 /// A block of rows with rounded corners on a grouped page, like iOS settings
 /// (ADR-042). Rows are separated by a hairline that starts after the icon.
 class InsetGroup extends StatelessWidget {
-  const InsetGroup({required this.children, this.header, this.footer, super.key});
+  const InsetGroup({
+    required this.children,
+    this.header,
+    this.footer,
+    this.dividerIndent = 56,
+    super.key,
+  });
 
   final String? header;
+
+  /// Where the hairline starts: after the icon, or at the text for [FactRow]s.
+  final double dividerIndent;
   final String? footer;
   final List<Widget> children;
 
@@ -29,13 +38,16 @@ class InsetGroup extends StatelessWidget {
             color: AppTheme.groupedCell(context),
             borderRadius: BorderRadius.circular(12),
             clipBehavior: Clip.antiAlias,
-            child: Column(
-              children: [
-                for (final (i, child) in children.indexed) ...[
-                  if (i > 0) const Divider(indent: 56, height: 0.5),
-                  child,
+            child: ListTileTheme.merge(
+              shape: const RoundedRectangleBorder(),
+              child: Column(
+                children: [
+                  for (final (i, child) in children.indexed) ...[
+                    if (i > 0) Divider(indent: dividerIndent, height: 0.5),
+                    child,
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           if (footer != null)
@@ -99,6 +111,103 @@ class InsetRow extends StatelessWidget {
         ],
       ),
       onTap: onTap,
+    );
+  }
+}
+
+/// One fact of a detail page: label left, value right; long values go below
+/// the label. The value can be selected and copied.
+class FactRow extends StatelessWidget {
+  const FactRow(this.label, this.value, {this.valueColor, super.key});
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final muted = theme.textTheme.bodyLarge?.copyWith(
+      color: valueColor ?? theme.colorScheme.onSurfaceVariant,
+    );
+    final long = value.length > 28 || value.contains('\n');
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+      child: long
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: theme.textTheme.bodyLarge),
+                const SizedBox(height: 2),
+                SelectableText(value, style: muted),
+              ],
+            )
+          : Row(
+              children: [
+                Text(label, style: theme.textTheme.bodyLarge),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: SelectableText(value, textAlign: TextAlign.end, style: muted),
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+/// A block of [FactRow]s.
+class FactGroup extends StatelessWidget {
+  const FactGroup(this.facts, {this.header, this.footer, super.key});
+
+  final List<(String, String)> facts;
+  final String? header;
+  final String? footer;
+
+  @override
+  Widget build(BuildContext context) => InsetGroup(
+    header: header,
+    footer: footer,
+    dividerIndent: 16,
+    children: [for (final (label, value) in facts) FactRow(label, value)],
+  );
+}
+
+/// A coloured note at the top of a detail page, e.g. "Reversed" or "Rejected".
+class StatusBanner extends StatelessWidget {
+  const StatusBanner({required this.text, this.error = false, super.key});
+
+  final String text;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: Material(
+        color: error ? scheme.errorContainer : scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Icon(
+                error ? Icons.error_outline : Icons.info_outline,
+                color: error ? scheme.onErrorContainer : scheme.onSecondaryContainer,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  text,
+                  style: TextStyle(
+                    color: error ? scheme.onErrorContainer : scheme.onSecondaryContainer,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
