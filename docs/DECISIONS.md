@@ -411,7 +411,9 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 **Folgen:**
 - **Listen und Detailseiten** (`lib/ui/widgets/`): Jede Hauptliste hat einen großen Titel, der beim Scrollen in die Leiste wandert (`AppPage`). Einträge stehen in weißen Blöcken auf grauem Grund (`GroupedList`, `InsetGroup`), Detailseiten zeigen ihre Angaben als Zeilen „Bezeichnung – Wert“ (`FactGroup`). „Neu“ sitzt als Plus oben rechts statt als schwebender Knopf.
 - **Wischen zum Stornieren:** Anwendungen, Arbeitseinträge, Lagerbuchungen und Maschinen-Ereignisse lassen sich in der Liste nach links wischen. Es erscheint dieselbe Rückfrage wie auf der Detailseite, danach wird ein Storno gebucht; der Eintrag bleibt sichtbar (Regel 2).
-- Dialoge als Blätter von unten und die Karte mit Glas-Knöpfen folgen in weiteren Schritten.
+- **Eingaben als Blätter** (`lib/ui/widgets/sheet.dart`): Formulare und Auswahllisten fahren am Handy als Blatt von unten hoch, mit „Abbrechen“ links, Titel in der Mitte und „Speichern“ rechts. Weitere Knöpfe wie „Löschen“ stehen rot unter dem Formular. Ab 700 Punkten Breite (Tablet, Web) öffnen sie als Karte in der Mitte wie am iPad. Kurze Rückfragen („Stornieren?“) bleiben kleine Fenster, auf Apple-Geräten als Apple-Rückfrage; löschende oder stornierende Antworten sind rot.
+- **Apple-Bedienelemente auf Apple-Geräten:** Schalter und Datums-/Zeitauswahl (Drehräder mit „Fertig“) erscheinen auf iPhone und iPad im Apple-Stil, auf Android und im Web wie bisher. Zeiten immer im 24-Stunden-Format.
+- Die Karte mit Glas-Knöpfen folgt in einem weiteren Schritt.
 - Wer zuerst die Material-Optik gewohnt war, findet Maschinen, Auswertungen und Verwaltung jetzt unter „Mehr“ bzw. in der Seitenleiste.
 
 ---
