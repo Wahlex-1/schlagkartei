@@ -5,12 +5,9 @@ movement data; the photo file follows here as the raw JPEG body (PUT), stored
 once per SHA-256.
 """
 
-import hashlib
-import os
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from pathlib import Path
 
 from fastapi import APIRouter, Request, Response, status
 from fastapi.responses import FileResponse
@@ -28,9 +25,8 @@ from app.models import (
     AlertEventKind,
     AlertPhoto,
     AlertSubtype,
-    UserRole,
 )
-from app.sync.registry import PHOTO_MAX_BYTES
+from app.photos import serve_photo, store_photo
 
 router = APIRouter(tags=["alerts"])
 
@@ -161,10 +157,6 @@ async def list_alerts(principal: PrincipalDep, session: SessionDep) -> list[Aler
     ]
 
 
-def photo_path(photo_dir: str, sha256: str) -> Path:
-    return Path(photo_dir) / sha256[:2] / f"{sha256}.jpg"
-
-
 @router.put("/alert-photos/{photo_id}/content", status_code=status.HTTP_204_NO_CONTENT)
 async def upload_photo(
     photo_id: uuid.UUID,
@@ -175,27 +167,7 @@ async def upload_photo(
 ) -> Response:
     """The JPEG of a pushed photo description; repeating it is harmless."""
     photo = await session.get(AlertPhoto, photo_id)
-    if photo is None:
-        raise ApiError(status.HTTP_404_NOT_FOUND, "photo_unknown")
-    if photo.created_by != principal.user.id and principal.user.role != UserRole.admin:
-        raise ApiError(status.HTTP_403_FORBIDDEN, "forbidden")
-    target = photo_path(settings.photo_dir, photo.sha256)
-    if target.is_file():
-        return Response(status_code=status.HTTP_204_NO_CONTENT)
-    body = bytearray()
-    async for part in request.stream():
-        body += part
-        if len(body) > PHOTO_MAX_BYTES:
-            raise ApiError(status.HTTP_413_CONTENT_TOO_LARGE, "photo_too_large")
-    if len(body) != photo.size_bytes or hashlib.sha256(body).hexdigest() != photo.sha256:
-        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "photo_mismatch")
-    if not body.startswith(b"\xff\xd8\xff"):
-        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "photo_not_jpeg")
-    target.parent.mkdir(parents=True, exist_ok=True)
-    partial = target.with_suffix(f".{uuid.uuid4().hex}.part")
-    partial.write_bytes(body)
-    os.replace(partial, target)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+    return await store_photo(photo, request, principal, settings.photo_dir)
 
 
 @router.get("/alert-photos/{photo_id}/content")
@@ -205,12 +177,4 @@ async def download_photo(
     photo = await session.get(AlertPhoto, photo_id)
     if photo is None or not await may_see(session, principal, photo.alert_id):
         raise ApiError(status.HTTP_404_NOT_FOUND, "photo_unknown")
-    path = photo_path(settings.photo_dir, photo.sha256)
-    if not path.is_file():
-        # Described by sync, the file is still on its way from the device.
-        raise ApiError(status.HTTP_404_NOT_FOUND, "photo_missing")
-    return FileResponse(
-        path,
-        media_type="image/jpeg",
-        headers={"Cache-Control": "private, max-age=31536000, immutable"},
-    )
+    return serve_photo(photo.sha256, settings.photo_dir)

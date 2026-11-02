@@ -142,8 +142,9 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 | `alerts` | `created_by`, `ts`, `lat`/`lon` (auf der Karte getippt, ADR-038), `plot_id`, `category` (`disease`/`pest`/`damage`/`infrastructure`/`other`), `subtype_id` (Liste `alert_subtypes`) oder `subtype_text`, `severity` (0–5), `incidence_pct`, `description` |
 | `alert_events` | `alert_id`, `user_id`, `kind` (`seen`/`resolved`/`comment`), `ts`, `text` |
 | `alert_photos` | `alert_id`, `file_key`, `sha256`, `width`, `height` |
-| `maintenance_items` | `machine_id`, `title`, `interval_hours`, `interval_days` |
-| `machine_events` | `machine_id`, `kind` (`hour_meter_reading`/`maintenance_done`/`defect`/`defect_resolved`), `ts`, `hours`, `maintenance_item_id`, `text` |
+| `maintenance_items` | `machine_id`, `title`, `interval_hours`, `interval_days` (mindestens eins; Stammdaten, nur `admin`, ADR-039) |
+| `machine_events` | `machine_id`, `kind` (`hour_meter_reading`/`maintenance_done`/`defect`/`defect_resolved`), `ts`, `hours`, `maintenance_item_id`, `defect_id` (der behobene Defekt), `text`; Zählerstand und Defekt melden alle Rollen, Wartung und Behebung nur `admin`/`staff` (ADR-039) |
+| `machine_event_photos` | `machine_event_id` (nur Defekte), `sha256`, `width`, `height` (wie `alert_photos`) |
 
 ## 5. Synchronisation
 

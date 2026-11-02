@@ -6,6 +6,7 @@ from app.api.v1 import (
     auth,
     costs,
     health,
+    machines,
     plot_groups,
     plots,
     products,
@@ -33,6 +34,7 @@ router.include_router(spray_applications.router)
 router.include_router(tasks.router)
 router.include_router(alerts.router)
 router.include_router(work.router)
+router.include_router(machines.router)
 router.include_router(work_sessions.router)
 router.include_router(costs.router)
 router.include_router(reports.router)

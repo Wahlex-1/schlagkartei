@@ -20,6 +20,12 @@ from app.models.auth import (
 from app.models.base import Base, MasterDataMixin, MovementMixin, SyncedMixin
 from app.models.cadastre import CadastralParcel, District
 from app.models.costs import CostRate, CostSubject
+from app.models.machines import (
+    MachineEvent,
+    MachineEventKind,
+    MachineEventPhoto,
+    MaintenanceItem,
+)
 from app.models.plots import (
     Plot,
     PlotCrop,
@@ -87,7 +93,11 @@ __all__ = [
     "EnrollmentToken",
     "FarmSetting",
     "Machine",
+    "MachineEvent",
+    "MachineEventKind",
+    "MachineEventPhoto",
     "MachineKind",
+    "MaintenanceItem",
     "MasterDataMixin",
     "MovementMixin",
     "Platform",

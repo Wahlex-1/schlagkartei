@@ -26,6 +26,7 @@ from app.alerts.service import (
     check_alert_photo,
 )
 from app.auth.deps import Principal
+from app.machines.service import check_machine_event, check_machine_event_photo
 from app.models import (
     Alert,
     AlertCategory,
@@ -36,6 +37,10 @@ from app.models import (
     Base,
     FarmSetting,
     Machine,
+    MachineEvent,
+    MachineEventKind,
+    MachineEventPhoto,
+    MaintenanceItem,
     Plot,
     PlotCrop,
     PlotGroup,
@@ -444,6 +449,46 @@ class AlertPhotoPayload(MovementPayload):
     height: int = Field(gt=0, le=10000)
 
 
+# --- machine upkeep (ADR-039) -------------------------------------------------
+
+
+class MachineEventPayload(MovementPayload):
+    machine_id: uuid.UUID
+    kind: MachineEventKind
+    ts: AwareDatetime
+    hours: Decimal | None = Field(default=None, ge=0, max_digits=8, decimal_places=1)
+    maintenance_item_id: uuid.UUID | None = None
+    defect_id: uuid.UUID | None = None
+    text: str | None = Field(default=None, max_length=5000)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "MachineEventPayload":
+        kind = MachineEventKind
+        if self.kind == kind.hour_meter_reading and self.hours is None:
+            raise ValueError("a reading needs hours")
+        if self.hours is not None and self.kind not in (
+            kind.hour_meter_reading,
+            kind.maintenance_done,
+        ):
+            raise ValueError("hours belong to a reading or a maintenance")
+        if (self.kind == kind.maintenance_done) != (self.maintenance_item_id is not None):
+            raise ValueError("a maintenance names its item")
+        if (self.kind == kind.defect_resolved) != (self.defect_id is not None):
+            raise ValueError("a resolution names its defect")
+        if self.kind == kind.defect and not (self.text or "").strip():
+            raise ValueError("a defect needs a description")
+        return self
+
+
+class MachineEventPhotoPayload(MovementPayload):
+    machine_event_id: uuid.UUID
+    sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    content_type: Literal["image/jpeg"]
+    size_bytes: int = Field(gt=0, le=PHOTO_MAX_BYTES)
+    width: int = Field(gt=0, le=10000)
+    height: int = Field(gt=0, le=10000)
+
+
 # --- plots (master data, read-only for clients) -------------------------------
 
 
@@ -764,6 +809,54 @@ SYNC_TABLES: dict[str, SyncTable] = {
             push_payload=AlertPhotoPayload,
             push_roles=frozenset(UserRole),
             push_check=check_alert_photo,
+        ),
+        # Upkeep is planned by admin and done by admin or staff (§2).
+        SyncTable(
+            name="maintenance_items",
+            model=MaintenanceItem,
+            pull_fields=(
+                *MASTER_FIELDS,
+                "machine_id",
+                "title",
+                "interval_hours",
+                "interval_days",
+            ),
+            visible=_not_for_seasonal,
+        ),
+        # Machine state is no personal data: everyone sees readings and open
+        # defects, e.g. to be warned before starting work (ADR-039).
+        SyncTable(
+            name="machine_events",
+            model=MachineEvent,
+            pull_fields=(
+                *MOVEMENT_FIELDS,
+                "machine_id",
+                "kind",
+                "ts",
+                "hours",
+                "maintenance_item_id",
+                "defect_id",
+                "text",
+            ),
+            push_payload=MachineEventPayload,
+            push_roles=frozenset(UserRole),
+            push_check=check_machine_event,
+        ),
+        SyncTable(
+            name="machine_event_photos",
+            model=MachineEventPhoto,
+            pull_fields=(
+                *MOVEMENT_FIELDS,
+                "machine_event_id",
+                "sha256",
+                "content_type",
+                "size_bytes",
+                "width",
+                "height",
+            ),
+            push_payload=MachineEventPhotoPayload,
+            push_roles=frozenset(UserRole),
+            push_check=check_machine_event_photo,
         ),
         SyncTable(
             name="track_chunks",

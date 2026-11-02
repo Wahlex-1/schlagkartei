@@ -330,6 +330,31 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 
 ---
 
+## ADR-039 · Maschinen: Betriebsstunden, Wartung, Defekte (02.11.2026)
+
+**Kontext:** Phase 3 bringt die Pflege der Maschinen. Entscheidungen der Betriebsleitung:
+- Betriebsstunden ergeben sich aus dem zuletzt abgelesenen Zählerstand plus den Stunden aus den Arbeitseinträgen danach.
+- Zählerstände und Defekte darf jeder melden, auch Saisonkräfte. Erledigte Wartungen und behobene Defekte tragen nur Betriebsleitung und feste Mitarbeiter ein.
+- Ist eine Maschine mit offenem Defekt gewählt, warnt die App beim Arbeitsstart, sperrt aber nicht.
+- Defekte können wie Hinweise Fotos haben.
+
+**Entscheidung:**
+- `maintenance_items` sind Stammdaten (nur `admin`, online). Jeder Punkt hat Titel und Intervall in Stunden und/oder Tagen. Saisonkräfte bekommen sie nicht.
+- `machine_events` sind Bewegungsdaten (Regel 2) mit den Arten `hour_meter_reading` (Stunden Pflicht), `maintenance_done` (Wartungspunkt Pflicht, Stunden freiwillig), `defect` (Beschreibung Pflicht) und `defect_resolved` (Verweis `defect_id`). Je Defekt gibt es höchstens eine gültige Behebung. Eine versehentliche Behebung wird storniert, dann ist der Defekt wieder offen.
+- Maschinenereignisse sind keine personenbezogenen Daten über die Arbeit. Alle Rollen bekommen sie, damit die Warnung beim Arbeitsstart auch bei Saisonkräften offline funktioniert.
+- `machine_event_photos` funktionieren wie `alert_photos`: Beschreibung per Sync, Datei per `PUT /api/v1/machine-event-photos/{id}/content`. Das Ablegen der Dateien teilen sich beide Fotoarten (`app/photos.py`, gleiches `PHOTO_DIR`). Fotos gibt es nur an Defekten.
+- **Stunden** rechnet die App aus den lokalen Daten:
+  - Grundlage ist der letzte gültige Zählerstand. Dazu kommen Feld- und Wegzeit aller nicht stornierten Arbeitseinträge mit dieser Maschine als Schlepper oder Anbaugerät, die danach begonnen haben. Gezählt wird einmal je Eintrag, nicht je Person (wie §9).
+  - Ohne Zählerstand gilt `hour_meter_start` (sonst 0) plus alle Einträge.
+  - Stunden und Fälligkeiten sehen nur `admin` und `staff`, denn nur sie haben alle Arbeitseinträge.
+- **Fälligkeit:** Maßgeblich ist die letzte gültige Wartung des Punkts, mit ihren Stunden (eingetragen oder errechnet) und ihrem Datum. Fällig ist der Punkt, sobald Stunden- oder Tagesintervall erreicht ist. „Bald fällig“ heißt: höchstens 10 % des Stundenintervalls oder 14 Tage übrig. Ein nie gewarteter Punkt gilt als „noch nicht eingetragen“.
+
+**Folgen:**
+- Keine Benachrichtigungen. Fälliges zeigt die App in der Maschinenliste.
+- Arbeitseinträge ohne Maschine zählen nicht. Ein später eingetragener Zählerstand überholt die Schätzung.
+
+---
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.

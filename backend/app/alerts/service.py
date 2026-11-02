@@ -61,7 +61,7 @@ async def _reversed(session: AsyncSession, model: Any, row_id: uuid.UUID) -> boo
     return bool(found)
 
 
-async def _check_reversal(
+async def check_reversal(
     session: AsyncSession, principal: Principal, model: Any, payload: Any, fields: tuple[str, ...]
 ) -> str | None:
     original = await session.get(model, payload.corrects_id)
@@ -94,7 +94,7 @@ ALERT_FIELDS = (
 
 async def check_alert(session: AsyncSession, principal: Principal, payload: Any) -> str | None:
     if payload.is_reversal:
-        return await _check_reversal(session, principal, Alert, payload, ALERT_FIELDS)
+        return await check_reversal(session, principal, Alert, payload, ALERT_FIELDS)
     if payload.plot_id is not None and await session.get(Plot, payload.plot_id) is None:
         return "plot_unknown"
     if payload.subtype_id is not None:
@@ -112,7 +112,7 @@ async def check_alert_event(
     if not await may_see(session, principal, payload.alert_id):
         return "alert_unknown"
     if payload.is_reversal:
-        return await _check_reversal(
+        return await check_reversal(
             session, principal, AlertEvent, payload, ("alert_id", "kind", "ts", "text")
         )
     if payload.kind in STATUS_KINDS and principal.user.role == UserRole.seasonal:
@@ -127,9 +127,7 @@ async def check_alert_photo(
     if alert is None:
         return "alert_unknown"
     if payload.is_reversal:
-        return await _check_reversal(
-            session, principal, AlertPhoto, payload, ("alert_id", "sha256")
-        )
+        return await check_reversal(session, principal, AlertPhoto, payload, ("alert_id", "sha256"))
     # Photos belong to the person who recorded the alert, or admin.
     if principal.user.role != UserRole.admin and alert.created_by != principal.user.id:
         return "forbidden"
