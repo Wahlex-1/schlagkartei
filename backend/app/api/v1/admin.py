@@ -13,7 +13,7 @@ from app.auth.deps import AdminDep, SessionDep, SettingsDep
 from app.auth.rate_limit import client_ip
 from app.auth.security import hash_password
 from app.errors import ApiError
-from app.models import AuthEventKind, Device, Platform, User, UserRole
+from app.models import AuthEventKind, Device, Language, Platform, User, UserRole
 from app.work.service import may_lead_crew, resend_users
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -52,7 +52,7 @@ class UserOut(BaseModel):
 class UserCreate(BaseModel):
     display_name: str = Field(min_length=1, max_length=200)
     role: UserRole
-    language: str = Field(default="de", min_length=2, max_length=8)
+    language: Language = "de"
     can_lead_crew: bool = False
     username: str | None = Field(default=None, min_length=1, max_length=64)
     password: str | None = Field(default=None, min_length=PASSWORD_MIN_LENGTH, max_length=1024)
@@ -63,7 +63,7 @@ class UserUpdate(BaseModel):
     version: int
     display_name: str | None = Field(default=None, min_length=1, max_length=200)
     role: UserRole | None = None
-    language: str | None = Field(default=None, min_length=2, max_length=8)
+    language: Language | None = None
     can_lead_crew: bool | None = None
     username: str | None = Field(default=None, min_length=1, max_length=64)
     active: bool | None = None

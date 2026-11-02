@@ -3,7 +3,7 @@
 import uuid
 from datetime import datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import ForeignKey, String, func, text
 from sqlalchemy.dialects.postgresql import JSONB
@@ -11,6 +11,9 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.ids import uuid7
 from app.models.base import Base, MasterDataMixin, str_enum
+
+# UI languages of the app; German is the reference (ADR-009, ADR-040).
+Language = Literal["de", "en", "pl", "ro"]
 
 
 class UserRole(StrEnum):

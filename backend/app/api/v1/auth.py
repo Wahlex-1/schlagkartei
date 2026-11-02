@@ -11,7 +11,7 @@ from app.auth.deps import PrincipalDep, SessionDep, SettingsDep
 from app.auth.rate_limit import client_ip, limit_auth_requests
 from app.config import Settings
 from app.errors import ApiError
-from app.models import Platform, User, UserRole
+from app.models import Language, Platform, User, UserRole
 
 router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(limit_auth_requests)])
 
@@ -136,3 +136,17 @@ async def logout(
 @router.get("/me")
 async def me(principal: PrincipalDep) -> UserInfo:
     return UserInfo.of(principal.user)
+
+
+class LanguageSet(BaseModel):
+    language: Language
+
+
+@router.put("/me/language")
+async def set_language(body: LanguageSet, principal: PrincipalDep, session: SessionDep) -> UserInfo:
+    """Everyone may switch their own UI language (ADR-040)."""
+    user = principal.user
+    user.language = body.language
+    await session.commit()
+    await session.refresh(user)
+    return UserInfo.of(user)

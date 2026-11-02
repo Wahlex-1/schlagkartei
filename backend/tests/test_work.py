@@ -25,7 +25,12 @@ async def test_start_list_reaches_every_role(
     ]
 
     by_key = {c["data"]["key"]: c["data"] for c in rows}
-    assert by_key["pruning"]["name_l10n"] == {"de": "Rebschnitt", "en": "Pruning"}
+    assert by_key["pruning"]["name_l10n"] == {
+        "de": "Rebschnitt",
+        "en": "Pruning",
+        "pl": "Cięcie winorośli",
+        "ro": "Tăierea viței",
+    }
     assert by_key["plant_protection"]["category"] == "spray"
     assert by_key["workshop"]["counts_area"] is False
     assert len([k for k in by_key if k]) == 24

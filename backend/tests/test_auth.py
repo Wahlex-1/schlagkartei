@@ -281,3 +281,36 @@ async def test_auth_endpoints_are_rate_limited(client: AsyncClient) -> None:
 
     assert statuses[:20] == [401] * 20
     assert statuses[20] == 429
+
+
+async def test_seasonal_worker_switches_own_language(
+    client: AsyncClient, admin: AdminLogin, sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    device = await enrolled_device(client, admin, sessionmaker)
+    headers = bearer(device["access_token"])
+
+    response = await client.put(
+        "/api/v1/auth/me/language", json={"language": "ro"}, headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["language"] == "ro"
+    assert (await client.get("/api/v1/auth/me", headers=headers)).json()["language"] == "ro"
+    unknown = await client.put("/api/v1/auth/me/language", json={"language": "xx"}, headers=headers)
+    assert unknown.status_code == 422
+
+
+async def test_admin_sets_only_supported_languages(client: AsyncClient, admin: AdminLogin) -> None:
+    ok = await client.post(
+        "/api/v1/admin/users",
+        json={"display_name": "Ana", "role": "seasonal", "language": "pl"},
+        headers=admin.headers,
+    )
+    bad = await client.post(
+        "/api/v1/admin/users",
+        json={"display_name": "Ion", "role": "seasonal", "language": "fr"},
+        headers=admin.headers,
+    )
+
+    assert ok.json()["language"] == "pl"
+    assert bad.status_code == 422
