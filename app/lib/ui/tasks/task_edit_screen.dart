@@ -13,6 +13,7 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import 'task_texts.dart';
@@ -173,7 +174,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
         actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Readable.padding(context, const EdgeInsets.all(16)),
         children: [
           if (_fromPlan)
             Padding(

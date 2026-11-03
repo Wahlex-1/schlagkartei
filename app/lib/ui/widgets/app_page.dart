@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'readable.dart';
 
 /// A page after Apple's pattern (ADR-042): a large title that shrinks into the
 /// bar on scrolling, actions such as "New" top right, and the grey ground of
@@ -55,7 +56,12 @@ class AppPage extends StatelessWidget {
                 child: SliverAppBar.large(
                   // Apple: a 44 pt bar plus a 52 pt line for the large title.
                   expandedHeight: 112 + (bottom?.preferredSize.height ?? 0),
-                  title: Text(title),
+                  // In line with the content on wide screens; even on both
+                  // sides, so the shrunk title stays in the middle.
+                  title: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: Readable.inset(context)),
+                    child: Text(title),
+                  ),
                   actions: [...actions, const SizedBox(width: 4)],
                   bottom: bottom,
                   backgroundColor: background,

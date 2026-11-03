@@ -18,6 +18,7 @@ import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../spray/spray_texts.dart';
 import '../tasks/task_texts.dart';
+import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'work_session_texts.dart';
@@ -275,7 +276,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
         actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Readable.padding(context, const EdgeInsets.all(16)),
         children: [
           if (widget.task case final task?)
             Padding(

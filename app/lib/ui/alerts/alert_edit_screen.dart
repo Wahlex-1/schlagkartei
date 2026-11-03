@@ -16,6 +16,7 @@ import '../../work/gps_assignment.dart';
 import '../messages.dart';
 import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
+import '../widgets/readable.dart';
 import 'alert_texts.dart';
 import 'photo_picker.dart';
 
@@ -138,7 +139,7 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
         actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Readable.padding(context, const EdgeInsets.all(16)),
         children: [
           Text(l10n.alertTapMap, style: theme.textTheme.bodySmall),
           const SizedBox(height: 8),

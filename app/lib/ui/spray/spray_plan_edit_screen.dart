@@ -15,6 +15,7 @@ import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
+import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'spray_texts.dart';
 
@@ -218,7 +219,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
         key: _form,
         onChanged: () => setState(() {}),
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: Readable.padding(context, const EdgeInsets.all(16)),
           children: [
             Align(
               alignment: Alignment.centerLeft,

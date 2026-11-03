@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 import '../theme.dart';
+import 'readable.dart';
 
 /// A long list as one rounded block on the grey ground (ADR-042), built lazily.
 class GroupedList extends StatelessWidget {
@@ -43,7 +44,7 @@ class GroupHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(32, 10, 32, 6),
+      padding: Readable.padding(context, const EdgeInsets.fromLTRB(32, 10, 32, 6)),
       child: Text(
         text.toUpperCase(),
         style: theme.textTheme.bodySmall?.copyWith(
@@ -67,7 +68,7 @@ class GroupedCell extends StatelessWidget {
   Widget build(BuildContext context) {
     const radius = Radius.circular(12);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, last ? 12 : 0),
+      padding: Readable.padding(context, EdgeInsets.fromLTRB(16, 0, 16, last ? 12 : 0)),
       child: Material(
         color: AppTheme.groupedCell(context),
         borderRadius: BorderRadius.vertical(

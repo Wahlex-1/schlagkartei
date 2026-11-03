@@ -9,6 +9,7 @@ import '../../machines/machine_upkeep.dart';
 import '../alerts/alert_texts.dart';
 import '../alerts/photo_picker.dart';
 import '../messages.dart';
+import '../widgets/readable.dart';
 import '../work/work_session_texts.dart';
 
 /// Reports a defect with description and photos; works offline (ADR-039).
@@ -69,7 +70,7 @@ class _DefectEditScreenState extends ConsumerState<DefectEditScreen> {
         actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Readable.padding(context, const EdgeInsets.all(16)),
         children: [
           if (machine != null) Text(machine.name, style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),

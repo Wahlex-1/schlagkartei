@@ -415,6 +415,8 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 - **Apple-Bedienelemente auf Apple-Geräten:** Schalter und Datums-/Zeitauswahl (Drehräder mit „Fertig“) erscheinen auf iPhone und iPad im Apple-Stil, auf Android und im Web wie bisher. Zeiten immer im 24-Stunden-Format.
 - **Karten mit Glas-Knöpfen** (`lib/ui/widgets/glass.dart`): Knöpfe über der Karte sind durchscheinend und verschwommen wie die Reiterleiste. Karte/Luftbild wählt man oben rechts, darunter stehen weitere Knöpfe der Seite (Flurstücke zeigen, auf mich zentrieren). Die Karte reicht bis an den Rand, ihre Knöpfe und die Quellenangabe bleiben frei von Reiterleiste und Bildschirmrand.
 - **Laufende Arbeit über den ganzen Bildschirm:** oben Zurück und eine Statuszeile (Schlag, Arbeitsart, GPS, Zeit), unten drei große Knöpfe Pause/Weiter · Hinweis · Beenden (Beenden in kräftigem Rot), ohne GPS zusätzlich Liste und Unterwegs. Groß genug für Handschuhe. „Verwerfen“ liegt im Menü „…“, damit es nicht aus Versehen getroffen wird. Zurück lässt die Arbeit weiterlaufen.
+- **Lesbare Breite auf Tablet und im Web** (`lib/ui/widgets/readable.dart`): Listen, Detailseiten und Formulare sind höchstens 720 Punkte breit und stehen in der Mitte, der große Titel bündig darüber. Gescrollt wird trotzdem über die ganze Breite. Karten und die Tabellen der Auswertungen nutzen weiter die volle Breite.
+- **Eigenes App-Symbol:** weiße Traube mit Weinblatt auf Weingrün, erzeugt von `app/tool/make_icon.py` für iOS, Android (auch als adaptives Symbol) und Web.
 - Wer zuerst die Material-Optik gewohnt war, findet Maschinen, Auswertungen und Verwaltung jetzt unter „Mehr“ bzw. in der Seitenleiste.
 
 ---

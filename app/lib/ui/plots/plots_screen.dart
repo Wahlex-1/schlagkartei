@@ -18,6 +18,7 @@ import '../theme.dart';
 import '../widgets/app_page.dart';
 import '../widgets/glass.dart';
 import '../widgets/grouped_list.dart';
+import '../widgets/readable.dart';
 import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
 import 'plot_texts.dart';
@@ -119,7 +120,7 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
                 if (wide) {
                   return Row(
                     children: [
-                      SizedBox(width: 380, child: list),
+                      SizedBox(width: 380, child: Readable(child: list)),
                       const VerticalDivider(width: 1),
                       Expanded(child: map),
                     ],

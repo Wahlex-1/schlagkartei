@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'readable.dart';
 
 /// A block of rows with rounded corners on a grouped page, like iOS settings
 /// (ADR-042). Rows are separated by a hairline that starts after the icon.
@@ -25,7 +26,7 @@ class InsetGroup extends StatelessWidget {
     final theme = Theme.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: Readable.padding(context, const EdgeInsets.symmetric(horizontal: 16, vertical: 10)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -183,7 +184,7 @@ class StatusBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: Readable.padding(context, const EdgeInsets.symmetric(horizontal: 16, vertical: 10)),
       child: Material(
         color: error ? scheme.errorContainer : scheme.secondaryContainer,
         borderRadius: BorderRadius.circular(12),

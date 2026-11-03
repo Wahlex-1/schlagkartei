@@ -7,6 +7,7 @@ import '../../auth/session.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../admin/users_screen.dart';
 import '../widgets/glass.dart';
+import '../widgets/readable.dart';
 import 'account_actions.dart';
 import 'destinations.dart';
 
@@ -37,6 +38,7 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(currentUserProvider)?.role;
+    final child = Readable(child: this.child);
     if (role == null) return child;
     final media = MediaQuery.of(context);
     if (media.size.width >= sidebarWidth) {

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../widgets/readable.dart';
 
 /// Name, address and farm number for the plant protection record; admin, online
 /// (ADR-041).
@@ -97,7 +98,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
           : !_loaded
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: Readable.padding(context, const EdgeInsets.all(16)),
               children: [
                 Text(l10n.farmHint, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 8),

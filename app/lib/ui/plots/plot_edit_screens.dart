@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/geometry.dart';
 import '../messages.dart';
+import '../widgets/readable.dart';
 import 'parcel_picker.dart';
 import 'plot_fields_form.dart';
 import 'plots_screen.dart';
@@ -146,7 +147,7 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
       body: api == null || varieties == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: Readable.padding(context, const EdgeInsets.all(16)),
               children: [
                 PlotFieldsForm(key: _form, varieties: varieties),
                 const SizedBox(height: 24),
@@ -220,7 +221,7 @@ class _PlotParcelsScreenState extends ConsumerState<PlotParcelsScreen> {
       body: api == null || parcels == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(
-              padding: const EdgeInsets.all(16),
+              padding: Readable.padding(context, const EdgeInsets.all(16)),
               children: [
                 ParcelPicker(api: api, parcels: parcels, onChanged: () => setState(() {})),
                 const SizedBox(height: 12),

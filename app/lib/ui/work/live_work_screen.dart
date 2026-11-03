@@ -21,6 +21,7 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../tasks/task_texts.dart';
+import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'live_work_map.dart';
@@ -232,7 +233,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.liveStart)),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Readable.padding(context, const EdgeInsets.all(16)),
         children: [
           if (task != null)
             Padding(
@@ -654,7 +655,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Readable.padding(context, const EdgeInsets.all(16)),
         children: [
           Text(
             [for (final id in work.crewUserIds) names[id] ?? l10n.sprayUnknown].join(', '),

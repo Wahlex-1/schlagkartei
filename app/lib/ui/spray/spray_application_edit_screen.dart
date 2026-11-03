@@ -19,6 +19,7 @@ import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../stock/stock_section.dart';
+import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'application_texts.dart';
 import 'spray_plan_edit_screen.dart';
@@ -338,7 +339,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
         key: _form,
         onChanged: _changed,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: Readable.padding(context, const EdgeInsets.all(16)),
           children: [
             if (plan != null)
               Padding(

@@ -8,6 +8,7 @@ import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../work/gps_assignment.dart';
 import '../messages.dart';
+import '../widgets/readable.dart';
 
 /// GPS parameters of the farm; admin, online (docs/SPEC.md §7, ADR-035).
 class GpsSettingsScreen extends ConsumerStatefulWidget {
@@ -131,7 +132,7 @@ class _GpsSettingsScreenState extends ConsumerState<GpsSettingsScreen> {
           : Form(
               key: _form,
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: Readable.padding(context, const EdgeInsets.all(16)),
                 children: [
                   Text(l10n.gpsSettingsHint, style: theme.textTheme.bodySmall),
                   const SizedBox(height: 8),

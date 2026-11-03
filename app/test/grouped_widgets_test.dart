@@ -5,6 +5,7 @@ import 'package:schlagkartei/ui/theme.dart';
 import 'package:schlagkartei/ui/widgets/app_page.dart';
 import 'package:schlagkartei/ui/widgets/grouped_list.dart';
 import 'package:schlagkartei/ui/widgets/inset_group.dart';
+import 'package:schlagkartei/ui/widgets/readable.dart';
 
 Widget _app(Widget home) => MaterialApp(
   theme: AppTheme.light(),
@@ -84,4 +85,31 @@ void main() {
     final note = tester.getTopLeft(find.textContaining('Untere Zeilen'));
     expect(note.dy, greaterThan(noteLabel.dy + 10));
   });
+
+  for (final (width, left) in [(390.0, 16.0), (1190.0, 251.0)]) {
+    testWidgets('lists stay readable at $width points', (tester) async {
+      tester.view.physicalSize = Size(width, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light(),
+          home: Readable(
+            child: Scaffold(
+              body: GroupedList(
+                itemCount: 3,
+                itemBuilder: (_, i) => ListTile(title: Text('Zeile $i')),
+              ),
+            ),
+          ),
+        ),
+      );
+      final row = tester.getRect(
+        find.descendant(of: find.byType(GroupedCell), matching: find.byType(Material)).first,
+      );
+      // At most 720 wide in the middle, the usual margin on phones.
+      expect(row.left, left);
+      expect(row.width, width - 2 * left);
+    });
+  }
 }
