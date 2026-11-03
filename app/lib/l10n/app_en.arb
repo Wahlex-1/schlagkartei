@@ -427,7 +427,7 @@
   "liveResume": "Resume",
   "liveFinish": "Finish",
   "liveCheck": "Please check and save",
-  "liveTooShort": "No time of at least one minute recorded.",
+  "liveTooShort": "No plot was worked for at least one minute, so there is nothing to save. You can continue or discard the work.",
   "liveContinue": "Keep working",
   "liveDiscard": "Discard",
   "liveDiscardConfirm": "Discard the running work? The times are lost.",
@@ -493,7 +493,7 @@
   "gpsUse": "Record with GPS",
   "gpsUseHint": "The app recognises the plots itself.",
   "gpsLiveHint": "Location is only recorded while this work runs, not during pauses or afterwards. A plot counts after a short time in it; time on several plots at once is shared.",
-  "gpsNoPlots": "GPS did not recognise any plot.",
+  "gpsNoPlots": "GPS did not find you in any plot, so there is nothing to save. You can continue or discard the work.",
   "gpsVisitTimes": "Field time {field}, transit {transit}",
   "gpsNoPlotNow": "No plot",
   "gpsWaiting": "Waiting for GPS …",
@@ -698,5 +698,6 @@
   "adminDeleteButton": "Delete",
   "adminDeleted": "Person deleted",
   "plotsWhereAmI": "Where am I?",
-  "plotsHideMe": "Hide my location"
+  "plotsHideMe": "Hide my location",
+  "liveCannotSave": "Cannot save yet – please check the details marked in red."
 }

@@ -1666,7 +1666,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveCheck => 'Bitte prüfen und speichern';
 
   @override
-  String get liveTooShort => 'Keine Zeit von mindestens einer Minute erfasst.';
+  String get liveTooShort =>
+      'Auf keinem Schlag wurde mindestens eine Minute erfasst, deshalb gibt es nichts zu speichern. Sie können weiterarbeiten oder die Arbeit verwerfen.';
 
   @override
   String get liveContinue => 'Weiterarbeiten';
@@ -1885,7 +1886,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Standort wird nur erfasst, solange diese Arbeit läuft, nicht in Pausen und nicht danach. Ein Schlag zählt ab einer kurzen Zeit darin; die Zeit an mehreren Schlägen zugleich wird geteilt.';
 
   @override
-  String get gpsNoPlots => 'GPS hat keinen Schlag erkannt.';
+  String get gpsNoPlots =>
+      'GPS hat Sie in keinem Schlag erkannt, deshalb gibt es nichts zu speichern. Sie können weiterarbeiten oder die Arbeit verwerfen.';
 
   @override
   String gpsVisitTimes(String field, String transit) {
@@ -2416,4 +2418,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plotsHideMe => 'Standort ausblenden';
+
+  @override
+  String get liveCannotSave => 'Noch nicht speicherbar – bitte die rot markierten Angaben prüfen.';
 }

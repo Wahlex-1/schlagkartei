@@ -477,7 +477,7 @@
   "liveResume": "Dalej",
   "liveFinish": "Zakończ",
   "liveCheck": "Sprawdź i zapisz",
-  "liveTooShort": "Nie zarejestrowano czasu co najmniej jednej minuty.",
+  "liveTooShort": "Na żadnej działce nie zarejestrowano co najmniej jednej minuty, więc nie ma czego zapisać. Możesz kontynuować lub odrzucić pracę.",
   "liveContinue": "Pracuj dalej",
   "liveDiscard": "Odrzuć",
   "liveDiscardConfirm": "Odrzucić trwającą pracę? Godziny przepadną.",
@@ -543,7 +543,7 @@
   "gpsUse": "Rejestruj z GPS",
   "gpsUseHint": "Aplikacja sama rozpozna działki.",
   "gpsLiveHint": "Lokalizacja jest rejestrowana tylko w trakcie tej pracy, nie w przerwach i nie po jej zakończeniu. Działka liczy się po krótkim czasie na niej; czas na kilku działkach jednocześnie jest dzielony.",
-  "gpsNoPlots": "GPS nie rozpoznał żadnej działki.",
+  "gpsNoPlots": "GPS nie wykrył Cię na żadnej działce, więc nie ma czego zapisać. Możesz kontynuować lub odrzucić pracę.",
   "gpsVisitTimes": "Czas w polu {field}, dojazd {transit}",
   "gpsNoPlotNow": "Brak działki",
   "gpsWaiting": "Czekam na GPS …",
@@ -696,5 +696,6 @@
   "adminDeleteButton": "Usuń",
   "adminDeleted": "Osoba usunięta",
   "plotsWhereAmI": "Gdzie jestem?",
-  "plotsHideMe": "Ukryj moją lokalizację"
+  "plotsHideMe": "Ukryj moją lokalizację",
+  "liveCannotSave": "Nie można jeszcze zapisać – sprawdź dane zaznaczone na czerwono."
 }

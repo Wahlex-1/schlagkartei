@@ -1681,7 +1681,8 @@ class AppLocalizationsPl extends AppLocalizations {
   String get liveCheck => 'Sprawdź i zapisz';
 
   @override
-  String get liveTooShort => 'Nie zarejestrowano czasu co najmniej jednej minuty.';
+  String get liveTooShort =>
+      'Na żadnej działce nie zarejestrowano co najmniej jednej minuty, więc nie ma czego zapisać. Możesz kontynuować lub odrzucić pracę.';
 
   @override
   String get liveContinue => 'Pracuj dalej';
@@ -1900,7 +1901,8 @@ class AppLocalizationsPl extends AppLocalizations {
       'Lokalizacja jest rejestrowana tylko w trakcie tej pracy, nie w przerwach i nie po jej zakończeniu. Działka liczy się po krótkim czasie na niej; czas na kilku działkach jednocześnie jest dzielony.';
 
   @override
-  String get gpsNoPlots => 'GPS nie rozpoznał żadnej działki.';
+  String get gpsNoPlots =>
+      'GPS nie wykrył Cię na żadnej działce, więc nie ma czego zapisać. Możesz kontynuować lub odrzucić pracę.';
 
   @override
   String gpsVisitTimes(String field, String transit) {
@@ -2436,4 +2438,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get plotsHideMe => 'Ukryj moją lokalizację';
+
+  @override
+  String get liveCannotSave => 'Nie można jeszcze zapisać – sprawdź dane zaznaczone na czerwono.';
 }

@@ -556,7 +556,7 @@
   "liveResume": "Weiter",
   "liveFinish": "Beenden",
   "liveCheck": "Bitte prüfen und speichern",
-  "liveTooShort": "Keine Zeit von mindestens einer Minute erfasst.",
+  "liveTooShort": "Auf keinem Schlag wurde mindestens eine Minute erfasst, deshalb gibt es nichts zu speichern. Sie können weiterarbeiten oder die Arbeit verwerfen.",
   "liveContinue": "Weiterarbeiten",
   "liveDiscard": "Verwerfen",
   "liveDiscardConfirm": "Laufende Arbeit verwerfen? Die Zeiten gehen verloren.",
@@ -630,7 +630,7 @@
   "gpsUse": "Mit GPS erfassen",
   "gpsUseHint": "Die App erkennt die Schläge selbst.",
   "gpsLiveHint": "Der Standort wird nur erfasst, solange diese Arbeit läuft, nicht in Pausen und nicht danach. Ein Schlag zählt ab einer kurzen Zeit darin; die Zeit an mehreren Schlägen zugleich wird geteilt.",
-  "gpsNoPlots": "GPS hat keinen Schlag erkannt.",
+  "gpsNoPlots": "GPS hat Sie in keinem Schlag erkannt, deshalb gibt es nichts zu speichern. Sie können weiterarbeiten oder die Arbeit verwerfen.",
   "gpsVisitTimes": "Feldzeit {field}, Weg {transit}",
   "@gpsVisitTimes": {"placeholders": {"field": {"type": "String"}, "transit": {"type": "String"}}},
   "gpsNoPlotNow": "Kein Schlag",
@@ -805,5 +805,6 @@
   "adminDeleteButton": "Löschen",
   "adminDeleted": "Person gelöscht",
   "plotsWhereAmI": "Wo bin ich?",
-  "plotsHideMe": "Standort ausblenden"
+  "plotsHideMe": "Standort ausblenden",
+  "liveCannotSave": "Noch nicht speicherbar – bitte die rot markierten Angaben prüfen."
 }

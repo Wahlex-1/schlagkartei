@@ -1662,7 +1662,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveCheck => 'Please check and save';
 
   @override
-  String get liveTooShort => 'No time of at least one minute recorded.';
+  String get liveTooShort =>
+      'No plot was worked for at least one minute, so there is nothing to save. You can continue or discard the work.';
 
   @override
   String get liveContinue => 'Keep working';
@@ -1881,7 +1882,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Location is only recorded while this work runs, not during pauses or afterwards. A plot counts after a short time in it; time on several plots at once is shared.';
 
   @override
-  String get gpsNoPlots => 'GPS did not recognise any plot.';
+  String get gpsNoPlots =>
+      'GPS did not find you in any plot, so there is nothing to save. You can continue or discard the work.';
 
   @override
   String gpsVisitTimes(String field, String transit) {
@@ -2409,4 +2411,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plotsHideMe => 'Hide my location';
+
+  @override
+  String get liveCannotSave => 'Cannot save yet – please check the details marked in red.';
 }

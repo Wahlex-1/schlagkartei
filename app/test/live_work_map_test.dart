@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:schlagkartei/auth/auth_controller.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/ui/theme.dart';
+import 'package:schlagkartei/ui/work/live_work_banner.dart';
 import 'package:schlagkartei/ui/work/live_work_map.dart';
 import 'package:schlagkartei/work/live_work.dart';
 
@@ -90,6 +91,24 @@ void main() {
     await tester.tap(find.text('Verwerfen'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(calls, ['resume', 'discard']);
+    await done(tester);
+  });
+
+  testWidgets('the total time ticks on by itself', (tester) async {
+    // Five minutes on one plot; nothing else rebuilds the screen.
+    final work = LiveWork.start(
+      crewUserIds: ['u'],
+      workTypeId: 't',
+      plotId: 'p',
+      now: DateTime.now().toUtc().subtract(const Duration(minutes: 5)),
+    );
+    await tester.runAsync(() async {
+      await tester.pumpWidget(MaterialApp(home: LiveElapsed(work: work)));
+      final before = tester.widget<Text>(find.byType(Text)).data;
+      await Future<void>.delayed(const Duration(milliseconds: 1100));
+      await tester.pump();
+      expect(tester.widget<Text>(find.byType(Text)).data, isNot(before));
+    });
     await done(tester);
   });
 }

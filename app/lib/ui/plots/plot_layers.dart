@@ -38,26 +38,29 @@ Polygon<T> _polygon<T extends Object>(
 );
 
 /// Plots as coloured areas; tapping one reports its id via [hits].
+/// [colorOf] replaces the colour of the variety, e.g. by progress.
 List<Widget> plotLayers(
   List<PlotInfo> plots, {
   LayerHitNotifier<String>? hits,
   String? selectedId,
   bool showParcels = false,
   bool showLabels = true,
+  Color Function(PlotInfo plot)? colorOf,
 }) {
+  final color = colorOf ?? plotColor;
   final polygons = <Polygon<String>>[
     for (final plot in plots)
       for (final rings in plot.polygons)
         _polygon(
           rings,
-          color: plotColor(plot),
+          color: color(plot),
           border: plot.id == selectedId
               ? Colors.white
-              : plot.needsReview
+              : plot.needsReview && colorOf == null
               ? _review
-              : plotColor(plot),
+              : color(plot),
           width: plot.id == selectedId ? 4 : 2,
-          dashed: plot.needsReview,
+          dashed: plot.needsReview && colorOf == null,
           hitValue: plot.id,
         ),
   ];

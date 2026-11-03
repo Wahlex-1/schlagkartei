@@ -1675,7 +1675,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get liveCheck => 'Vă rugăm verificați și salvați';
 
   @override
-  String get liveTooShort => 'Nu s-a înregistrat un timp de cel puțin un minut.';
+  String get liveTooShort =>
+      'Pe nicio parcelă nu s-a înregistrat cel puțin un minut, deci nu este nimic de salvat. Puteți continua sau renunța la lucrare.';
 
   @override
   String get liveContinue => 'Continuați lucrul';
@@ -1894,7 +1895,8 @@ class AppLocalizationsRo extends AppLocalizations {
       'Locația este înregistrată doar cât timp rulează acest lucru, nu în pauze și nu după aceea. O parcelă contează după un timp scurt în ea; timpul petrecut simultan pe mai multe parcele se împarte.';
 
   @override
-  String get gpsNoPlots => 'GPS nu a recunoscut nicio parcelă.';
+  String get gpsNoPlots =>
+      'GPS nu v-a detectat în nicio parcelă, deci nu este nimic de salvat. Puteți continua sau renunța la lucrare.';
 
   @override
   String gpsVisitTimes(String field, String transit) {
@@ -2426,4 +2428,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get plotsHideMe => 'Ascundeți locația';
+
+  @override
+  String get liveCannotSave => 'Nu se poate salva încă – verificați datele marcate cu roșu.';
 }

@@ -2965,7 +2965,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveTooShort.
   ///
   /// In de, this message translates to:
-  /// **'Keine Zeit von mindestens einer Minute erfasst.'**
+  /// **'Auf keinem Schlag wurde mindestens eine Minute erfasst, deshalb gibt es nichts zu speichern. Sie können weiterarbeiten oder die Arbeit verwerfen.'**
   String get liveTooShort;
 
   /// No description provided for @liveContinue.
@@ -3361,7 +3361,7 @@ abstract class AppLocalizations {
   /// No description provided for @gpsNoPlots.
   ///
   /// In de, this message translates to:
-  /// **'GPS hat keinen Schlag erkannt.'**
+  /// **'GPS hat Sie in keinem Schlag erkannt, deshalb gibt es nichts zu speichern. Sie können weiterarbeiten oder die Arbeit verwerfen.'**
   String get gpsNoPlots;
 
   /// No description provided for @gpsVisitTimes.
@@ -4281,6 +4281,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Standort ausblenden'**
   String get plotsHideMe;
+
+  /// No description provided for @liveCannotSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht speicherbar – bitte die rot markierten Angaben prüfen.'**
+  String get liveCannotSave;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

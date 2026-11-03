@@ -64,7 +64,14 @@ class LiveElapsed extends StatefulWidget {
 }
 
 class _LiveElapsedState extends State<LiveElapsed> {
-  late final Timer _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  // Started right away; a lazy field would only start on dispose.
+  late final Timer _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+  }
 
   @override
   void dispose() {

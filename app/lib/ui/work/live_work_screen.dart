@@ -527,15 +527,17 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
 
   Future<void> _save(LiveWork work, Map<String, PlotInfo> plots, WorkTypeInfo? type) async {
     final segments = _segments(plots);
+    final l10n = AppLocalizations.of(context);
     if (segments.isEmpty ||
         checkSegments(
           segments,
           countsArea: type?.countsArea ?? true,
           mayOverlap: work.gps,
         ).isNotEmpty) {
+      // Never silently: the red notes on the plots say what is missing.
+      showSnack(context, l10n.liveCannotSave);
       return;
     }
-    final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
     if (services == null) return;
     final session = WorkBookings(userId: services.session.user.id).create(
@@ -671,7 +673,12 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
               ),
             () {
               final segments = _segments(plots);
-              final problems = checkSegments(segments, countsArea: type?.countsArea ?? true);
+              // As on saving: from GPS, plots may overlap in time.
+              final problems = checkSegments(
+                segments,
+                countsArea: type?.countsArea ?? true,
+                mayOverlap: work.gps,
+              );
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -720,11 +727,20 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
               spacing: 12,
               runSpacing: 8,
               children: [
-                FilledButton.icon(
-                  icon: const Icon(Icons.save),
-                  label: Text(l10n.save),
-                  onPressed: _busy || finished.isEmpty ? null : () => _save(work, plots, type),
-                ),
+                // Nothing to book: saving is not possible, discarding is.
+                if (finished.isEmpty)
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
+                    icon: const Icon(Icons.delete_outline),
+                    label: Text(l10n.liveDiscard),
+                    onPressed: _busy ? null : _discard,
+                  )
+                else
+                  FilledButton.icon(
+                    icon: const Icon(Icons.save),
+                    label: Text(l10n.save),
+                    onPressed: _busy ? null : () => _save(work, plots, type),
+                  ),
                 OutlinedButton(
                   onPressed: () async {
                     if (work.gps) await _update((w, now) => w.switchTo(null, now));

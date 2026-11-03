@@ -20,6 +20,7 @@ import '../../work/live_work.dart';
 import '../../work/work_master.dart';
 import '../messages.dart';
 import '../plots/plot_layers.dart';
+import '../tasks/task_texts.dart';
 import '../widgets/glass.dart';
 import 'live_work_banner.dart';
 
@@ -34,8 +35,11 @@ final gpsParamsProvider = FutureProvider.autoDispose<GpsParams>((ref) async {
   return db == null ? const GpsParams() : loadGpsParams(db);
 });
 
-const _current = positionColor;
-const _taskPlot = Color(0xFFFFB300);
+/// Progress of the plots while working, instead of the variety colours:
+/// not started grey, in progress yellow, done green.
+const _open = Color(0xFF9E9E9E);
+const _started = Color(0xFFFFC400);
+const _done = Color(0xFF34A853);
 
 /// A full red in light and dark alike, so "Finish" stands out with white text.
 const _stop = Color(0xFFD92D20);
@@ -157,6 +161,19 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
         for (final p in work.parts) ?p.plotId,
     };
     final taskPlots = {...?widget.task?.plotIds};
+    final progress = widget.task == null
+        ? null
+        : ref.watch(taskProgressProvider)[widget.task!.id]?.plots;
+    Color colorOf(PlotInfo plot) {
+      if (current.contains(plot.id)) return _started;
+      if (worked.contains(plot.id)) return _done;
+      return switch (progress?[plot.id]) {
+        PlotProgress.done => _done,
+        PlotProgress.started => _started,
+        _ => _open,
+      };
+    }
+
     final last = gps?.last;
     final weak = last == null || last.accuracyM > params.maxAccuracyM;
     final names = [for (final id in current) byId[id]?.name ?? l10n.sprayUnknown]..sort();
@@ -177,7 +194,6 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
         Polygon<Object>(
           points: rings.outer,
           holePointsList: rings.holes,
-          color: current.contains(id) ? _current.withValues(alpha: 0.45) : Colors.transparent,
           borderColor: color,
           borderStrokeWidth: width,
         ),
@@ -204,15 +220,14 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
           onTap: _tapped,
           child: Stack(
             children: [
-              ...plotLayers(widget.plots, hits: _hits),
+              ...plotLayers(widget.plots, hits: _hits, colorOf: colorOf),
               IgnorePointer(
                 child: PolygonLayer<Object>(
                   polygons: [
-                    for (final id in taskPlots.difference(current).difference(worked))
-                      ...outline(id, color: _taskPlot, width: 3),
-                    for (final id in worked.difference(current))
+                    // The plots of the task stand out from the others.
+                    for (final id in taskPlots.difference(current))
                       ...outline(id, color: Colors.white, width: 3),
-                    for (final id in current) ...outline(id, color: _current, width: 5),
+                    for (final id in current) ...outline(id, color: _started, width: 5),
                   ],
                 ),
               ),
