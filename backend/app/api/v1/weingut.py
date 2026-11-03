@@ -89,6 +89,7 @@ class OpOut(BaseModel):
     weingut_id: int | None
     field: str | None
     value: Any
+    details: dict[str, Any] | None
     label: str | None
 
     @classmethod
@@ -100,6 +101,7 @@ class OpOut(BaseModel):
             weingut_id=op.weingut_id,
             field=op.field,
             value=op.value,
+            details=op.details,
             label=label,
         )
 

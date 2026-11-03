@@ -190,6 +190,8 @@ async def test_change_in_app_becomes_an_op_for_the_imac(
         f"{URL}/hints/{hint['id']}/apply", json={"choice": "app"}, headers=admin.headers
     )
     [op] = (await client.get(f"{URL}/ops", headers=admin.headers)).json()
+    # What a parcel row in Weingut.db would need, should one be added.
+    assert op["details"][f"parcel:{DISTRICT}/100"]["parcel_area_m2"] == 8100
     assert (op["weingut_id"], op["field"], op["value"], op["label"]) == (
         1,
         "row_count",

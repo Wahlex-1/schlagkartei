@@ -480,6 +480,7 @@ async def apply(
                     weingut_id=hint.weingut_id,
                     field=hint.field,
                     value=hint.app_value,
+                    details=await _parcel_details(session, hint.kind, lk.app_id),
                 )
             )
     elif direction == Direction.new_in_weingut and choice == "weingut":
@@ -490,7 +491,13 @@ async def apply(
         session.add(WeingutLink(kind=hint.kind, weingut_id=hint.weingut_id, app_id=app_id))
     elif direction == Direction.new_in_app and choice == "app":
         session.add(
-            WeingutOp(hint_id=hint.id, kind=hint.kind, weingut_id=None, value=hint.app_value)
+            WeingutOp(
+                hint_id=hint.id,
+                kind=hint.kind,
+                weingut_id=None,
+                value=hint.app_value,
+                details=await _parcel_details(session, hint.kind, hint.app_id),
+            )
         )
     elif direction in (Direction.gone_in_weingut, Direction.gone_in_app) and choice == "unlink":
         if hint.weingut_id is None:
@@ -500,6 +507,18 @@ async def apply(
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "choice_invalid")
     _decide(hint, user, HintStatus.applied)
     await session.flush()
+
+
+async def _parcel_details(
+    session: AsyncSession, kind: WeingutKind, app_id: uuid.UUID | None
+) -> dict[str, Any] | None:
+    """District name and official area per parcel of a plot, for rows in `stück`."""
+    if kind != WeingutKind.plot or app_id is None:
+        return None
+    return {
+        _parcel_key(p): {"district": p.district, "parcel_area_m2": number(p.parcel_area_m2, 0)}
+        for p in await plots.active_parcels(session, app_id)
+    }
 
 
 async def link(

@@ -101,6 +101,9 @@ class WeingutOp(Base):
     weingut_id: Mapped[int | None] = mapped_column(Integer)
     field: Mapped[str | None] = mapped_column(String(100))
     value: Mapped[Any] = mapped_column(JSONB, nullable=True)
+    # What Weingut.db needs beyond the compared value, e.g. district name and
+    # official area of a parcel to add.
+    details: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     status: Mapped[OpStatus] = mapped_column(
         str_enum(OpStatus, "status"), server_default=text("'pending'")
     )

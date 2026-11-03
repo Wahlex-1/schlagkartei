@@ -109,6 +109,7 @@ def upgrade() -> None:
         sa.Column("weingut_id", sa.Integer(), nullable=True),
         sa.Column("field", sa.String(length=100), nullable=True),
         sa.Column("value", postgresql.JSONB(astext_type=sa.Text()), nullable=True),
+        sa.Column("details", postgresql.JSONB(astext_type=sa.Text()), nullable=True),
         sa.Column(
             "status", sa.String(length=7), server_default=sa.text("'pending'"), nullable=False
         ),
