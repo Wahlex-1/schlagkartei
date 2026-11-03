@@ -20,6 +20,10 @@ abstract class LocationSource {
 
   /// Points until the subscription is cancelled; Android shows a notification.
   Stream<TrackPoint> positions(GpsParams params);
+
+  /// Only while the app is in front, without notification, e.g. for "Where
+  /// am I?" on the map (ADR-044). Nothing of it is stored.
+  Stream<TrackPoint> foregroundPositions();
 }
 
 /// The raw points of the running session on this device (ADR-035).

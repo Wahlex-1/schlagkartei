@@ -803,5 +803,7 @@
   "adminDeleteConfirm": "{name} löschen? Die Person kann sich nicht mehr anmelden und verschwindet aus der Liste. Bisherige Einträge behalten ihren Namen.",
   "@adminDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
   "adminDeleteButton": "Löschen",
-  "adminDeleted": "Person gelöscht"
+  "adminDeleted": "Person gelöscht",
+  "plotsWhereAmI": "Wo bin ich?",
+  "plotsHideMe": "Standort ausblenden"
 }

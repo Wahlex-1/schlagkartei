@@ -1,16 +1,21 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
+import '../../map/position_layer.dart';
 import '../../plots/plot.dart';
 import '../../plots/plot_group.dart';
+import '../../work/gps_live.dart';
+import '../../work/where_am_i.dart';
 import '../home_screen.dart';
 import '../messages.dart';
 import '../shell/app_shell.dart';
@@ -272,7 +277,7 @@ class _PlotList extends StatelessWidget {
   }
 }
 
-class _PlotMap extends StatefulWidget {
+class _PlotMap extends ConsumerStatefulWidget {
   const _PlotMap({required this.plots, required this.all});
 
   final List<PlotInfo> plots;
@@ -281,20 +286,42 @@ class _PlotMap extends StatefulWidget {
   final List<PlotInfo> all;
 
   @override
-  State<_PlotMap> createState() => _PlotMapState();
+  ConsumerState<_PlotMap> createState() => _PlotMapState();
 }
 
-class _PlotMapState extends State<_PlotMap> {
+class _PlotMapState extends ConsumerState<_PlotMap> {
   final _controller = MapController();
   final _hits = LayerHitNotifier<String>(null);
   String? _selected;
   var _showParcels = false;
 
+  /// Shown on request only, off again in the background (ADR-044).
+  late final _me = WhereAmI(ref.read(servicesProvider)?.location)
+    ..onFirstFix = (p) =>
+        _controller.move(LatLng(p.lat, p.lon), math.max(_controller.camera.zoom, 16));
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onHide: _me.stop);
+  }
+
   @override
   void dispose() {
+    _lifecycle.dispose();
+    _me.dispose();
     _controller.dispose();
     _hits.dispose();
     super.dispose();
+  }
+
+  Future<void> _toggleMe() async {
+    if (_me.on) return _me.stop();
+    final l10n = AppLocalizations.of(context);
+    final access = await _me.start();
+    if (!mounted || access == LocationAccess.granted) return;
+    showSnack(context, access == LocationAccess.serviceOff ? l10n.gpsServiceOff : l10n.gpsDenied);
   }
 
   @override
@@ -302,55 +329,67 @@ class _PlotMapState extends State<_PlotMap> {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final selected = widget.plots.where((p) => p.id == _selected).firstOrNull;
-    return BaseMap(
-      controller: _controller,
-      initialFit: fitPlots(widget.all),
-      // Above the card of the chosen plot.
-      attributionLift: selected == null ? 0 : 12 + 72,
-      onTap: (_, _) => setState(() => _selected = null),
-      layers: [
-        GestureDetector(
-          onTap: () {
-            final hit = _hits.value?.hitValues.firstOrNull;
-            setState(() => _selected = hit);
-          },
-          child: Stack(
-            children: plotLayers(
-              widget.plots,
-              hits: _hits,
-              selectedId: _selected,
-              showParcels: _showParcels,
-            ),
-          ),
-        ),
-      ],
-      controls: [
-        GlassButton(
-          icon: Icons.grid_on,
-          tooltip: l10n.plotsShowParcels,
-          selected: _showParcels,
-          onPressed: () => setState(() => _showParcels = !_showParcels),
-        ),
-      ],
-      overlays: [
-        if (selected != null)
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Glass(
-                radius: 18,
-                child: ListTile(
-                  leading: CircleAvatar(backgroundColor: plotColor(selected), radius: 10),
-                  title: Text(selected.name),
-                  subtitle: Text(plotSubtitle(l10n, selected, locale)),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () => context.push('/plots/${selected.id}'),
-                ),
+    final canLocate = ref.watch(servicesProvider)?.location != null;
+    return ListenableBuilder(
+      listenable: _me,
+      builder: (context, _) => BaseMap(
+        controller: _controller,
+        initialFit: fitPlots(widget.all),
+        // Above the card of the chosen plot.
+        attributionLift: selected == null ? 0 : 12 + 72,
+        onTap: (_, _) => setState(() => _selected = null),
+        layers: [
+          GestureDetector(
+            onTap: () {
+              final hit = _hits.value?.hitValues.firstOrNull;
+              setState(() => _selected = hit);
+            },
+            child: Stack(
+              children: plotLayers(
+                widget.plots,
+                hits: _hits,
+                selectedId: _selected,
+                showParcels: _showParcels,
               ),
             ),
           ),
-      ],
+          if (_me.position case final p?) ...positionLayers(p),
+        ],
+        controls: [
+          GlassButton(
+            icon: Icons.grid_on,
+            tooltip: l10n.plotsShowParcels,
+            selected: _showParcels,
+            onPressed: () => setState(() => _showParcels = !_showParcels),
+          ),
+          if (canLocate)
+            GlassButton(
+              icon: _me.on && _me.position == null ? Icons.location_searching : Icons.near_me,
+              tooltip: _me.on ? l10n.plotsHideMe : l10n.plotsWhereAmI,
+              selected: _me.on,
+              onPressed: _toggleMe,
+            ),
+        ],
+        overlays: [
+          if (selected != null)
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Glass(
+                  radius: 18,
+                  child: ListTile(
+                    leading: CircleAvatar(backgroundColor: plotColor(selected), radius: 10),
+                    title: Text(selected.name),
+                    subtitle: Text(plotSubtitle(l10n, selected, locale)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/plots/${selected.id}'),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

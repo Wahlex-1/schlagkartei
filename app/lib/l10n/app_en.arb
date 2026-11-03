@@ -696,5 +696,7 @@
   "adminDelete": "Delete person",
   "adminDeleteConfirm": "Delete {name}? They can no longer sign in and disappear from the list. Earlier records keep their name.",
   "adminDeleteButton": "Delete",
-  "adminDeleted": "Person deleted"
+  "adminDeleted": "Person deleted",
+  "plotsWhereAmI": "Where am I?",
+  "plotsHideMe": "Hide my location"
 }

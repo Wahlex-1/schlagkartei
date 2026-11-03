@@ -2430,4 +2430,10 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get adminDeleted => 'Osoba usunięta';
+
+  @override
+  String get plotsWhereAmI => 'Gdzie jestem?';
+
+  @override
+  String get plotsHideMe => 'Ukryj moją lokalizację';
 }

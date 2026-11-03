@@ -4269,6 +4269,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Person gelöscht'**
   String get adminDeleted;
+
+  /// No description provided for @plotsWhereAmI.
+  ///
+  /// In de, this message translates to:
+  /// **'Wo bin ich?'**
+  String get plotsWhereAmI;
+
+  /// No description provided for @plotsHideMe.
+  ///
+  /// In de, this message translates to:
+  /// **'Standort ausblenden'**
+  String get plotsHideMe;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

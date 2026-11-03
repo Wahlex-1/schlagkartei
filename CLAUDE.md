@@ -85,7 +85,7 @@ Diese Regeln nicht ohne Rückfrage brechen. Wenn eine Aufgabe sie zu verletzen s
 3. **IDs sind UUIDv7 und werden auf dem Client erzeugt.** Der Server verarbeitet Uploads idempotent: gleiche ID mit gleichem Inhalt ist ein No-op, gleiche ID mit anderem Inhalt ist ein Konflikt (ablehnen und protokollieren).
 4. **Stammdaten verwaltet nur `admin`, und zwar online.** Für `plots`, `products`, `machines`, `work_types`, `users` ist der Server maßgeblich. Versionierung über `version` und `updated_at`.
 5. **Keine hartkodierten UI-Texte.** Alle Texte über ARB-Dateien in `app/lib/l10n/`. Deutsch ist Referenzsprache; fehlende Übersetzungen fallen auf Deutsch zurück.
-6. **GPS nur im aktiven Arbeitsmodus.** Kein Standort-Tracking außerhalb einer gestarteten Arbeitssitzung. Rohpunkte unterliegen der Löschfrist aus `docs/SPEC.md` §12.
+6. **GPS nur im aktiven Arbeitsmodus.** Kein Standort-Tracking außerhalb einer gestarteten Arbeitssitzung. Rohpunkte unterliegen der Löschfrist aus `docs/SPEC.md` §12. Einzige Ausnahme: „Wo bin ich?“ auf der Schläge-Karte zeigt den Standort auf Knopfdruck an, nur im Vordergrund, ohne ihn zu speichern oder zu senden (ADR-044).
 7. **Einheiten und Koordinaten.** Zeiten in UTC speichern, in `Europe/Berlin` anzeigen. Flächen intern in m², Anzeige in ha bzw. a. Geometrien in EPSG:4326 speichern; Flächen und Abstände in EPSG:25832 (ETRS89 / UTM 32N) berechnen.
 8. **Pflanzenschutz-Pflichtfelder** aus `docs/SPEC.md` §8 sind nie optional, weder in der UI noch in der API noch im Export.
 9. **Keine Secrets im Repository.** Konfiguration über `.env`, Vorlage in `.env.example`.

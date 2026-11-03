@@ -48,6 +48,9 @@ class _FakeSource implements LocationSource {
     listening++;
     return controller.stream;
   }
+
+  @override
+  Stream<TrackPoint> foregroundPositions() => controller.stream;
 }
 
 void main() {

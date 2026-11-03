@@ -28,15 +28,20 @@ class GeolocatorSource implements LocationSource {
 
   @override
   Stream<TrackPoint> positions(GpsParams params) =>
-      Geolocator.getPositionStream(locationSettings: _settings(params)).map(
-        (p) => TrackPoint(
-          ts: p.timestamp.toUtc(),
-          lat: p.latitude,
-          lon: p.longitude,
-          accuracyM: p.accuracy,
-          speedMps: p.speed >= 0 ? p.speed : null,
-        ),
-      );
+      Geolocator.getPositionStream(locationSettings: _settings(params)).map(_point);
+
+  @override
+  Stream<TrackPoint> foregroundPositions() =>
+      Geolocator.getPositionStream(locationSettings: const LocationSettings(distanceFilter: 2))
+          .map(_point);
+
+  static TrackPoint _point(Position p) => TrackPoint(
+    ts: p.timestamp.toUtc(),
+    lat: p.latitude,
+    lon: p.longitude,
+    accuracyM: p.accuracy,
+    speedMps: p.speed >= 0 ? p.speed : null,
+  );
 
   LocationSettings _settings(GpsParams params) => switch (defaultTargetPlatform) {
     TargetPlatform.android => AndroidSettings(

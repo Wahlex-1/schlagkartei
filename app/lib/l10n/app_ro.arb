@@ -694,5 +694,7 @@
   "adminDelete": "Ștergeți persoana",
   "adminDeleteConfirm": "Ștergeți {name}? Persoana nu se mai poate autentifica și dispare din listă. Înregistrările anterioare își păstrează numele.",
   "adminDeleteButton": "Ștergeți",
-  "adminDeleted": "Persoană ștearsă"
+  "adminDeleted": "Persoană ștearsă",
+  "plotsWhereAmI": "Unde sunt?",
+  "plotsHideMe": "Ascundeți locația"
 }

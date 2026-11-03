@@ -10,6 +10,7 @@ import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
+import '../../map/position_layer.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
 import '../../tasks/task.dart';
@@ -33,7 +34,7 @@ final gpsParamsProvider = FutureProvider.autoDispose<GpsParams>((ref) async {
   return db == null ? const GpsParams() : loadGpsParams(db);
 });
 
-const _current = Color(0xFF1E88E5);
+const _current = positionColor;
 const _taskPlot = Color(0xFFFFB300);
 
 /// A full red in light and dark alike, so "Finish" stands out with white text.
@@ -218,36 +219,7 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
             ],
           ),
         ),
-        if (last != null) ...[
-          CircleLayer(
-            circles: [
-              CircleMarker(
-                point: LatLng(last.lat, last.lon),
-                radius: last.accuracyM,
-                useRadiusInMeter: true,
-                color: _current.withValues(alpha: 0.15),
-                borderColor: _current.withValues(alpha: 0.5),
-                borderStrokeWidth: 1,
-              ),
-            ],
-          ),
-          MarkerLayer(
-            markers: [
-              Marker(
-                point: LatLng(last.lat, last.lon),
-                width: 22,
-                height: 22,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: _current,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 3),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
+        if (last != null) ...positionLayers(last),
       ],
       controls: [
         if (work.gps && last != null && !_follow)

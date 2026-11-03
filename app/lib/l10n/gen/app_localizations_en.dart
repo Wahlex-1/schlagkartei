@@ -2403,4 +2403,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adminDeleted => 'Person deleted';
+
+  @override
+  String get plotsWhereAmI => 'Where am I?';
+
+  @override
+  String get plotsHideMe => 'Hide my location';
 }

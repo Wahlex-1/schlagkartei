@@ -436,6 +436,21 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 ---
 
+## ADR-044 · „Wo bin ich?“ auf der Schläge-Karte (03.11.2026)
+
+**Kontext:** Die Betriebsleitung möchte auf der Schläge-Karte sehen, wo sie gerade steht, auch ohne laufende Arbeit. Regel 6 erlaubte GPS bisher nur im aktiven Arbeitsmodus, wegen des Datenschutzes, gerade bei Saisonkräften mit privaten Handys.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt, für alle Rollen):**
+- Auf der Schläge-Karte gibt es den Glas-Knopf **„Wo bin ich?“**. Erst ein Tippen schaltet den Standort ein. Die Karte springt einmal dorthin und zeigt einen blauen Punkt mit Genauigkeitskreis.
+- Der Standort wird **nur angezeigt**. Er wird weder in der lokalen Datenbank gespeichert noch an den Server geschickt. Er läuft nur, solange die App vorne ist: kein Hintergrund-Standort, keine Benachrichtigung.
+- Er geht aus bei erneutem Tippen, beim Verlassen der Karte und sobald die App in den Hintergrund geht.
+- Technik: `LocationSource.foregroundPositions()` und `WhereAmI` (`lib/work/where_am_i.dart`). Den blauen Punkt teilen sich die Schläge-Karte und die laufende Arbeit (`lib/map/position_layer.dart`).
+- Regel 6 in `CLAUDE.md` nennt diese Ausnahme. Erfasst und gespeichert wird der Standort weiterhin nur während einer gestarteten Arbeitssitzung.
+
+**Folgen:** Der Text der iOS-Standortabfrage erwähnt die Anzeige auf der Karte.
+
+---
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.

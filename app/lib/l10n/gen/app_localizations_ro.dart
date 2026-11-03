@@ -2420,4 +2420,10 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get adminDeleted => 'Persoană ștearsă';
+
+  @override
+  String get plotsWhereAmI => 'Unde sunt?';
+
+  @override
+  String get plotsHideMe => 'Ascundeți locația';
 }
