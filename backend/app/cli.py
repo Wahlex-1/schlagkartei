@@ -12,6 +12,8 @@ Takeover from Weingut.db (ADR-022), same way with the file's folder mounted:
     python -m app.cli import-weingut --source /import/Weingut.db --dry-run
 Machines from Weingut.db (ADR-030), same way:
     python -m app.cli import-machines --source /import/Weingut.db --dry-run
+Preview of the reconciliation with Weingut.db (ADR-045), nothing is stored:
+    python -m app.cli weingut-preview --source /import/Weingut.db
 Removing the test phase before live operation (ADR-041), counts only without --confirm:
     python -m app.cli purge-test-data [--confirm]
 """
@@ -34,8 +36,10 @@ from app.config import get_settings
 from app.db import create_engine, create_sessionmaker
 from app.importers.machines import import_machines
 from app.importers.weingut import WeingutReport, import_weingut
-from app.models import User, UserRole
+from app.models import HintStatus, User, UserRole, WeingutHint, WeingutLink
 from app.purge import purge_test_data, remove_photo_files
+from app.weingut.service import reconcile
+from app.weingut.snapshot import read_snapshot
 
 
 async def create_admin(username: str, display_name: str, password: str) -> None:
@@ -128,6 +132,30 @@ async def run_import_machines(source: Path, dry_run: bool) -> None:
         print("Probelauf: nichts gespeichert.")
 
 
+async def run_weingut_preview(source: Path) -> None:
+    """What the first upload would link and show, rolled back afterwards."""
+    engine = create_engine(get_settings().database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            await reconcile(session, read_snapshot(source))
+            links = len((await session.scalars(select(WeingutLink.id))).all())
+            hints = list(
+                await session.scalars(
+                    select(WeingutHint)
+                    .where(WeingutHint.status == HintStatus.open)
+                    .order_by(WeingutHint.kind, WeingutHint.direction, WeingutHint.label)
+                )
+            )
+            await session.rollback()
+    finally:
+        await engine.dispose()
+    print(f"{links} verknüpft, {len(hints)} Hinweise:")
+    for h in hints:
+        detail = f" {h.field}: Weingut {h.weingut_value!r} / App {h.app_value!r}" if h.field else ""
+        print(f"  [{h.kind}] {h.direction:15} {h.label}{detail}")
+    print("Probelauf: nichts gespeichert.")
+
+
 async def run_sync_bvl(force: bool) -> None:
     settings = get_settings()
     engine = create_engine(settings.database_url)
@@ -194,6 +222,10 @@ def main() -> None:
     machines = commands.add_parser("import-machines", help="Maschinen aus Weingut.db übernehmen")
     machines.add_argument("--source", type=Path, required=True, help="Pfad zur Weingut.db")
     machines.add_argument("--dry-run", action="store_true", help="nur prüfen, nichts speichern")
+    preview = commands.add_parser(
+        "weingut-preview", help="Abgleich mit Weingut.db ansehen, nichts speichern"
+    )
+    preview.add_argument("--source", type=Path, required=True, help="Pfad zur Weingut.db")
     bvl = commands.add_parser("sync-bvl", help="BVL-Zulassungsdaten abgleichen")
     bvl.add_argument("--force", action="store_true", help="auch bei unverändertem Stand laden")
     purge = commands.add_parser(
@@ -211,6 +243,8 @@ def main() -> None:
         asyncio.run(run_import_weingut(args.source, args.dry_run))
     elif args.command == "import-machines":
         asyncio.run(run_import_machines(args.source, args.dry_run))
+    elif args.command == "weingut-preview":
+        asyncio.run(run_weingut_preview(args.source))
     elif args.command == "sync-bvl":
         logging.basicConfig(level=logging.INFO, format="%(message)s")
         asyncio.run(run_sync_bvl(args.force))

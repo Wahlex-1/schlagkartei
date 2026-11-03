@@ -451,6 +451,24 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 ---
 
+## ADR-045 · Abgleich mit der Weingut.db (03.11.2026)
+
+**Kontext:** Die Betriebsleitung pflegt ihre Daten weiter in der eigenen SQLite-Datenbank `Weingut.db` auf dem iMac (Jupyter). Schläge, Rebsorten und Maschinen wurden einmalig übernommen (ADR-022, ADR-030). Seitdem laufen beide Seiten auseinander. Gewünscht ist ein Abgleich in beide Richtungen: Wird auf einer Seite etwas geändert, erscheint auf der anderen ein Hinweis zum Übernehmen.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- **Beide Seiten sind gleichberechtigt.** Nichts wird ohne Klick übernommen. Abgeglichen werden nur die gemeinsamen Daten: Rebsorten (Name, Farbe), Schläge (Name, Rebsorte, Unterlage, Pflanzjahr, Zeilen, Stockabstand), deren Flurstücke (Anteil, Lage, Eigentum, ZGM) und Maschinen (Name, Kaufdatum, Preis, Nutzungsdauer). Pacht, Verpächter, Ernte, Rechnungen und Kosten gibt es nur in der Weingut.db; Umrisse und Ackerbau nur in der App.
+- **Ein Programm auf dem iMac** schickt die Weingut.db jeden Abend um 20 Uhr an den Server (`PUT /admin/weingut/upload`). War der iMac aus, holt es das beim nächsten Start nach. Es meldet sich wie ein Gerät an, mit einer Anmeldung der Betriebsleitung (Plattform `macos`). Die Kopie auf dem Server ist zugleich die Sicherung: 90 Tage im Volume `weingut` und mit restic extern (ADR-037). Zusätzlich sichert das Programm die Datei täglich auf dem iMac, ebenfalls 90 Tage.
+- **Verknüpfung:** `weingut_links` merkt sich zu jeder Zeile der Weingut.db (Einheit, Rebsorte, Maschine) ihr Gegenstück in der App. Neue Paare entstehen beim Hochladen automatisch, aber nur, wenn es eindeutig ist: gleicher Name, bei Maschinen zuerst Name und Kaufdatum, bei Schlägen sonst die Mehrheit gemeinsamer Flurstücke. Alles andere wird von Hand verknüpft. Bei Schlägen folgt die Verknüpfung neuen Bewirtschaftungsperioden (ADR-021).
+- **Flurstücke** werden je Schlag über Gemarkung und amtliche Nummer verglichen. Mehrere Zeilen in `stück`, die Anteile desselben Flurstücks sind, zählen zusammen, wie bei der Übernahme. Wird ein Flurstück in der Weingut.db einer anderen Einheit zugeordnet, gibt es zwei Hinweise: bei einem Schlag weg, beim anderen dazu.
+- **Wer hat geändert?** Jede Verknüpfung hält je Feld den Wert, auf den sich beide zuletzt geeinigt haben (`base`). Weicht nur die Weingut.db davon ab, schlägt der Hinweis „in die App übernehmen“ vor; weicht nur die App ab, „in die Weingut.db schreiben“; weichen beide ab, ist es ein Konflikt mit beiden Werten. Beim allerersten Vergleich fehlt dieser Stand. Unterschiede werden dann nur gezeigt, und die Betriebsleitung wählt.
+- **Übernehmen in die App** macht der Server sofort, über dieselben Wege wie die Stammdatenpflege. Ändern sich dabei die Flurstücke, wird der Umriss aus dem Kataster neu gebildet. **Schreiben in die Weingut.db** legt der Server als Auftrag ab (`weingut_ops`). Das Programm auf dem iMac führt ihn aus, legt vorher eine Sicherung an und meldet ihn als erledigt. Erst dann gilt der Wert als geeinigt.
+- **Ignorieren** blendet einen Hinweis aus, bis sich einer der beiden Werte wieder ändert. Gelöschte Zeilen werden nie automatisch auf der anderen Seite gelöscht. Es gibt nur den Hinweis und die Möglichkeit, die Verknüpfung zu lösen. In der Weingut.db würde das Löschen eines Flurstücks die Pacht mitlöschen.
+- `python -m app.cli weingut-preview --source …` zeigt vorab, was ein Hochladen verknüpfen und melden würde, ohne etwas zu speichern.
+
+**Folgen:** Neue Tabellen `weingut_uploads`, `weingut_links`, `weingut_hints`, `weingut_ops` (Migration 0019). Sie sind nur auf dem Server und werden nicht mit den Geräten synchronisiert. Einstellungen: `WEINGUT_DIR`, `WEINGUT_KEEP_DAYS`. Das Programm auf dem iMac (Hinweise, Sicherungen, Chat mit Claude) folgt als eigene Entscheidung.
+
+---
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.

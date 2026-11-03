@@ -60,6 +60,15 @@ from app.models.spray import (
 from app.models.stock import StockMovement, StockMovementKind
 from app.models.sync import SyncConflict, SyncProbe
 from app.models.tasks import Task, TaskEvent, TaskEventKind, TaskPriority
+from app.models.weingut import (
+    HintStatus,
+    OpStatus,
+    WeingutHint,
+    WeingutKind,
+    WeingutLink,
+    WeingutOp,
+    WeingutUpload,
+)
 from app.models.work import (
     Machine,
     MachineKind,
@@ -93,6 +102,7 @@ __all__ = [
     "District",
     "EnrollmentToken",
     "FarmSetting",
+    "HintStatus",
     "Language",
     "Machine",
     "MachineEvent",
@@ -102,6 +112,7 @@ __all__ = [
     "MaintenanceItem",
     "MasterDataMixin",
     "MovementMixin",
+    "OpStatus",
     "Platform",
     "Plot",
     "PlotCrop",
@@ -133,6 +144,11 @@ __all__ = [
     "UserRole",
     "Variety",
     "VarietyColor",
+    "WeingutHint",
+    "WeingutKind",
+    "WeingutLink",
+    "WeingutOp",
+    "WeingutUpload",
     "WorkCategory",
     "WorkRecord",
     "WorkSession",

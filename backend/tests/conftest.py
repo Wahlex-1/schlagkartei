@@ -55,6 +55,7 @@ def settings(database_url: str, tmp_path_factory: pytest.TempPathFactory) -> Set
     return Settings(
         database_url=database_url,
         photo_dir=str(tmp_path_factory.mktemp("photos")),
+        weingut_dir=str(tmp_path_factory.mktemp("weingut")),
         jwt_secret="test-secret-" + "x" * 32,
         public_base_url="https://schlagkartei.test",
         bvl_sync_enabled=False,

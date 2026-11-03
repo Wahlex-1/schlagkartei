@@ -26,6 +26,8 @@ class Platform(StrEnum):
     android = "android"
     ios = "ios"
     web = "web"
+    # The reconciliation program on the iMac (ADR-045).
+    macos = "macos"
 
 
 class User(MasterDataMixin, Base):

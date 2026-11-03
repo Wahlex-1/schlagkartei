@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs in the backup container (docker-compose.prod.yml), started by infra/backup.sh:
-# /dump holds the fresh dump from the host, /backup/photos the photo volume.
+# /dump holds the fresh dump from the host, /backup/photos the photo volume,
+# /backup/weingut the copies of Weingut.db (ADR-045).
 set -eu
 
 # Copied first: restic opens files with O_NOATIME, which some bind mounts
@@ -16,7 +17,7 @@ if ! restic cat config >/dev/null 2>&1; then
   restic init
 fi
 
-restic backup --host schlagkartei --tag nightly /backup/db /backup/photos
+restic backup --host schlagkartei --tag nightly /backup/db /backup/photos /backup/weingut
 restic forget --host schlagkartei --tag nightly --prune \
   --keep-daily "${KEEP_DAILY}" --keep-weekly "${KEEP_WEEKLY}" \
   --keep-monthly "${KEEP_MONTHLY}" --keep-yearly "${KEEP_YEARLY}"

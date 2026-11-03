@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     farm_name: str = ""
     # Alert photos, stored by their SHA-256 (ADR-038); a volume in production
     photo_dir: str = "/srv/photos"
+    # Copies of Weingut.db sent by the iMac, kept this many days (ADR-045)
+    weingut_dir: str = "/srv/weingut"
+    weingut_keep_days: int = Field(default=90, ge=1)
 
 
 @lru_cache

@@ -17,6 +17,7 @@ from app.api.v1 import (
     stock,
     sync,
     tasks,
+    weingut,
     work,
     work_sessions,
 )
@@ -40,3 +41,4 @@ router.include_router(costs.router)
 router.include_router(reports.router)
 router.include_router(settings.router)
 router.include_router(sync.router)
+router.include_router(weingut.router)

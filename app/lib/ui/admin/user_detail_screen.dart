@@ -236,7 +236,7 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
                               leading: Icon(
                                 d.revokedAt != null
                                     ? Icons.block
-                                    : d.platform == 'web'
+                                    : d.platform == 'web' || d.platform == 'macos'
                                     ? Icons.computer
                                     : Icons.smartphone,
                               ),

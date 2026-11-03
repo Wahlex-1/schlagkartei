@@ -50,6 +50,8 @@ services:
       TRACK_RETENTION_DAYS: ${TRACK_RETENTION_DAYS:-90}
     volumes:
       - photos:/srv/photos
+      # Kopien der Weingut.db vom iMac, 90 Tage (ADR-045)
+      - weingut:/srv/weingut
     depends_on:
       db:
         condition: service_healthy
@@ -107,6 +109,7 @@ services:
     volumes:
       - ./backup/restic.sh:/scripts/restic.sh:ro
       - photos:/backup/photos:ro
+      - weingut:/backup/weingut:ro
       - restic-cache:/root/.cache/restic
       # SFTP-Ziele: Schlüssel des Server-Benutzers
       - ${RESTIC_SSH_DIR:-./backup/no-ssh}:/root/.ssh:ro
@@ -116,6 +119,7 @@ services:
 volumes:
   db-data:
   photos:
+  weingut:
   restic-cache:
 
 networks:
