@@ -1,5 +1,6 @@
 """Enrollment, login, refresh and revocation (docs/SPEC.md §6, Phase 0 acceptance)."""
 
+import uuid
 from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlparse
 
@@ -7,7 +8,7 @@ from httpx import AsyncClient
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.models import AuthEvent, AuthEventKind, EnrollmentToken, UserRole
+from app.models import AuthEvent, AuthEventKind, EnrollmentToken, User, UserRole
 from tests.conftest import (
     AdminLogin,
     bearer,
@@ -174,6 +175,36 @@ async def test_deactivating_user_revokes_all_devices(
     # Reactivation does not revive old devices; the person needs a new QR code.
     me = await client.get("/api/v1/auth/me", headers=bearer(device["access_token"]))
     assert me.json() == {"code": "device_revoked"}
+
+
+async def test_deleting_user_hides_them_and_keeps_the_row(
+    client: AsyncClient, admin: AdminLogin, sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    device = await enrolled_device(client, admin, sessionmaker)
+    user_id = device["user"]["id"]
+
+    deleted = await client.delete(f"/api/v1/admin/users/{user_id}", headers=admin.headers)
+    assert deleted.status_code == 204
+
+    users = (await client.get("/api/v1/admin/users", headers=admin.headers)).json()
+    assert user_id not in {u["id"] for u in users}
+    me = await client.get("/api/v1/auth/me", headers=bearer(device["access_token"]))
+    assert me.json() == {"code": "device_revoked"}
+    again = await client.delete(f"/api/v1/admin/users/{user_id}", headers=admin.headers)
+    assert again.status_code == 404
+    async with sessionmaker() as session:
+        # Old records keep their name; the audit log tells who deleted.
+        user = await session.get(User, uuid.UUID(user_id))
+        assert user is not None
+        assert user.deleted_at is not None
+        assert not user.active
+        kinds = await session.scalars(select(AuthEvent.kind).where(AuthEvent.user_id == user.id))
+        assert AuthEventKind.user_deleted in set(kinds)
+
+
+async def test_admin_cannot_delete_themselves(client: AsyncClient, admin: AdminLogin) -> None:
+    response = await client.delete(f"/api/v1/admin/users/{admin.user_id}", headers=admin.headers)
+    assert response.status_code == 409
 
 
 async def test_logout_revokes_own_device(

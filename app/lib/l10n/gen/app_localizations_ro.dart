@@ -2392,4 +2392,32 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get done => 'Gata';
+
+  @override
+  String get adminActive => 'Activ';
+
+  @override
+  String get adminActiveHint => 'Doar persoanele active se pot autentifica.';
+
+  @override
+  String adminDeactivateConfirm(String name) {
+    return 'Dezactivați $name? Toate dispozitivele persoanei vor fi deconectate.';
+  }
+
+  @override
+  String get adminDeactivate => 'Dezactivați';
+
+  @override
+  String get adminDelete => 'Ștergeți persoana';
+
+  @override
+  String adminDeleteConfirm(String name) {
+    return 'Ștergeți $name? Persoana nu se mai poate autentifica și dispare din listă. Înregistrările anterioare își păstrează numele.';
+  }
+
+  @override
+  String get adminDeleteButton => 'Ștergeți';
+
+  @override
+  String get adminDeleted => 'Persoană ștearsă';
 }

@@ -72,6 +72,55 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
     }
   }
 
+  Future<bool> _confirm(String text, String action) async =>
+      await showDialog<bool>(
+        context: context,
+        builder: (context) => AppAlert(
+          destructive: true,
+          content: Text(text),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(AppLocalizations.of(context).cancel),
+            ),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
+          ],
+        ),
+      ) ??
+      false;
+
+  Future<void> _setActive(AdminUser user, bool value) async {
+    final l10n = AppLocalizations.of(context);
+    if (!value &&
+        !await _confirm(l10n.adminDeactivateConfirm(user.displayName), l10n.adminDeactivate)) {
+      return;
+    }
+    try {
+      await ref.read(servicesProvider)!.admin.setActive(user, value);
+      ref
+        ..invalidate(adminUsersProvider)
+        ..invalidate(_devicesProvider(widget.userId));
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    }
+  }
+
+  Future<void> _delete(AdminUser user) async {
+    final l10n = AppLocalizations.of(context);
+    if (!await _confirm(l10n.adminDeleteConfirm(user.displayName), l10n.adminDeleteButton)) {
+      return;
+    }
+    try {
+      await ref.read(servicesProvider)!.admin.deleteUser(user.id);
+      ref.invalidate(adminUsersProvider);
+      if (!mounted) return;
+      showSnack(context, l10n.adminDeleted);
+      Navigator.pop(context);
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    }
+  }
+
   Future<void> _revoke(AdminDevice device) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
@@ -107,6 +156,8 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
         ?.where((u) => u.id == widget.userId)
         .firstOrNull;
     final devices = ref.watch(_devicesProvider(widget.userId));
+    // Nobody locks themselves out.
+    final isSelf = ref.watch(servicesProvider)?.session.user.id == widget.userId;
     final code = _code;
     final expired = code != null && DateTime.now().isAfter(code.expiresAt);
 
@@ -120,6 +171,13 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
             InsetGroup(
               children: [
                 ListTile(title: Text(roleLabel(l10n, user.role))),
+                if (!isSelf)
+                  SwitchListTile.adaptive(
+                    value: user.active,
+                    title: Text(l10n.adminActive),
+                    subtitle: Text(l10n.adminActiveHint),
+                    onChanged: (v) => _setActive(user, v),
+                  ),
                 if (user.role == 'seasonal')
                   SwitchListTile.adaptive(
                     value: user.canLeadCrew,
@@ -207,6 +265,18 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
               ),
             ],
           ),
+          if (user != null && !isSelf)
+            InsetGroup(
+              children: [
+                InsetRow(
+                  icon: Icons.delete_outline,
+                  title: l10n.adminDelete,
+                  destructive: true,
+                  chevron: false,
+                  onTap: () => _delete(user),
+                ),
+              ],
+            ),
           SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
         ],
       ),

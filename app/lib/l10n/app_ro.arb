@@ -686,5 +686,13 @@
   "navMore": "Mai mult",
   "navSectionReports": "Rapoarte",
   "navSectionOther": "Altele",
-  "done": "Gata"
+  "done": "Gata",
+  "adminActive": "Activ",
+  "adminActiveHint": "Doar persoanele active se pot autentifica.",
+  "adminDeactivateConfirm": "Dezactivați {name}? Toate dispozitivele persoanei vor fi deconectate.",
+  "adminDeactivate": "Dezactivați",
+  "adminDelete": "Ștergeți persoana",
+  "adminDeleteConfirm": "Ștergeți {name}? Persoana nu se mai poate autentifica și dispare din listă. Înregistrările anterioare își păstrează numele.",
+  "adminDeleteButton": "Ștergeți",
+  "adminDeleted": "Persoană ștearsă"
 }

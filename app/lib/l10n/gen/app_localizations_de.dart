@@ -2382,4 +2382,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get done => 'Fertig';
+
+  @override
+  String get adminActive => 'Aktiv';
+
+  @override
+  String get adminActiveHint => 'Nur aktive Personen können sich anmelden.';
+
+  @override
+  String adminDeactivateConfirm(String name) {
+    return '$name deaktivieren? Alle Geräte der Person werden abgemeldet.';
+  }
+
+  @override
+  String get adminDeactivate => 'Deaktivieren';
+
+  @override
+  String get adminDelete => 'Person löschen';
+
+  @override
+  String adminDeleteConfirm(String name) {
+    return '$name löschen? Die Person kann sich nicht mehr anmelden und verschwindet aus der Liste. Bisherige Einträge behalten ihren Namen.';
+  }
+
+  @override
+  String get adminDeleteButton => 'Löschen';
+
+  @override
+  String get adminDeleted => 'Person gelöscht';
 }

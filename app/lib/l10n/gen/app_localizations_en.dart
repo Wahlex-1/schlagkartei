@@ -2375,4 +2375,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get done => 'Done';
+
+  @override
+  String get adminActive => 'Active';
+
+  @override
+  String get adminActiveHint => 'Only active people can sign in.';
+
+  @override
+  String adminDeactivateConfirm(String name) {
+    return 'Deactivate $name? All of their devices will be signed out.';
+  }
+
+  @override
+  String get adminDeactivate => 'Deactivate';
+
+  @override
+  String get adminDelete => 'Delete person';
+
+  @override
+  String adminDeleteConfirm(String name) {
+    return 'Delete $name? They can no longer sign in and disappear from the list. Earlier records keep their name.';
+  }
+
+  @override
+  String get adminDeleteButton => 'Delete';
+
+  @override
+  String get adminDeleted => 'Person deleted';
 }

@@ -57,6 +57,8 @@ class ApiClient {
 
   Future<Object?> put(String path, {Object? body}) => _send('PUT', path, body: body);
 
+  Future<Object?> delete(String path) => _send('DELETE', path);
+
   /// A file upload as the raw body, e.g. an alert photo (ADR-038).
   Future<Object?> putBytes(String path, Uint8List bytes, {required String contentType}) =>
       _send('PUT', path, body: _Upload(bytes, contentType));

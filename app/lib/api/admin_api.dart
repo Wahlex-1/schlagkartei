@@ -100,6 +100,17 @@ class AdminApi {
     ) as Map<String, dynamic>,
   );
 
+  /// Switching off signs out all devices of the person.
+  Future<AdminUser> setActive(AdminUser user, bool value) async => AdminUser.fromJson(
+    await _api.patch(
+      '/api/v1/admin/users/${user.id}',
+      body: {'version': user.version, 'active': value},
+    ) as Map<String, dynamic>,
+  );
+
+  /// Removes the person from the list; their records keep the name (ADR-043).
+  Future<void> deleteUser(String userId) => _api.delete('/api/v1/admin/users/$userId');
+
   Future<EnrollmentCode> createEnrollmentCode(String userId) async {
     final json =
         await _api.post('/api/v1/admin/users/$userId/enrollment-tokens') as Map<String, dynamic>;

@@ -688,5 +688,13 @@
   "navMore": "More",
   "navSectionReports": "Reports",
   "navSectionOther": "Other",
-  "done": "Done"
+  "done": "Done",
+  "adminActive": "Active",
+  "adminActiveHint": "Only active people can sign in.",
+  "adminDeactivateConfirm": "Deactivate {name}? All of their devices will be signed out.",
+  "adminDeactivate": "Deactivate",
+  "adminDelete": "Delete person",
+  "adminDeleteConfirm": "Delete {name}? They can no longer sign in and disappear from the list. Earlier records keep their name.",
+  "adminDeleteButton": "Delete",
+  "adminDeleted": "Person deleted"
 }

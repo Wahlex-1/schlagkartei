@@ -421,6 +421,21 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 ---
 
+## ADR-043 · Personen deaktivieren und löschen (03.11.2026)
+
+**Kontext:** In der App gab es keinen Knopf, um eine Person zu deaktivieren oder zu löschen, etwa das Testkonto „Smoke Admin“. Der Server konnte schon deaktivieren. Ein echtes Entfernen der Zeile ginge nicht gut: Arbeitseinträge, Spritz-Anwendungen (Anwender ist Pflichtfeld, Regel 8) und das Anmeldeprotokoll verweisen auf die Person. Außerdem erführen die Geräte über die Synchronisation nichts davon.
+
+**Entscheidung:**
+- Auf der Seite einer Person gibt es den Schalter **„Aktiv“**. Beim Ausschalten fragt die App nach, denn alle Geräte der Person werden abgemeldet.
+- **„Person löschen“** (rot, mit Rückfrage) setzt `users.deleted_at`, deaktiviert die Person, meldet ihre Geräte ab und gibt den Anmeldenamen frei (Name und Passwort werden geleert). Die Zeile bleibt erhalten, damit alte Einträge ihren Namen behalten. In der Personenliste der Verwaltung erscheint sie nicht mehr, alle Verwaltungsaufrufe für sie antworten mit 404. Das Protokoll vermerkt `user_deleted` mit der löschenden Person.
+- Die Geräte erhalten die Person über die normale Synchronisation als inaktiv. Inaktive Personen stehen dort schon heute nicht in der Auswahl für Kolonnen.
+- Das eigene Konto kann man weder deaktivieren noch löschen. Der Server lehnt das ab, die App zeigt beides dort nicht an.
+- Ein Löschen lässt sich in der App nicht rückgängig machen. Wer doch wieder dabei ist, wird neu angelegt.
+
+**Folgen:** Migration 0018 (`users.deleted_at`, neuer Protokoll-Typ). Neuer Aufruf `DELETE /api/v1/admin/users/{id}`.
+
+---
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.

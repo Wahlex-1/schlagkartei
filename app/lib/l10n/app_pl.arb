@@ -686,5 +686,13 @@
   "navMore": "Więcej",
   "navSectionReports": "Raporty",
   "navSectionOther": "Inne",
-  "done": "Gotowe"
+  "done": "Gotowe",
+  "adminActive": "Aktywny",
+  "adminActiveHint": "Tylko aktywne osoby mogą się zalogować.",
+  "adminDeactivateConfirm": "Dezaktywować {name}? Wszystkie urządzenia tej osoby zostaną wylogowane.",
+  "adminDeactivate": "Dezaktywuj",
+  "adminDelete": "Usuń osobę",
+  "adminDeleteConfirm": "Usunąć {name}? Osoba nie będzie mogła się zalogować i zniknie z listy. Dotychczasowe wpisy zachowają jej nazwisko.",
+  "adminDeleteButton": "Usuń",
+  "adminDeleted": "Osoba usunięta"
 }

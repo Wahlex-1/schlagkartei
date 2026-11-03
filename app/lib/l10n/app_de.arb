@@ -793,5 +793,15 @@
   "navMore": "Mehr",
   "navSectionReports": "Auswertung",
   "navSectionOther": "Weiteres",
-  "done": "Fertig"
+  "done": "Fertig",
+  "adminActive": "Aktiv",
+  "adminActiveHint": "Nur aktive Personen können sich anmelden.",
+  "adminDeactivateConfirm": "{name} deaktivieren? Alle Geräte der Person werden abgemeldet.",
+  "@adminDeactivateConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "adminDeactivate": "Deaktivieren",
+  "adminDelete": "Person löschen",
+  "adminDeleteConfirm": "{name} löschen? Die Person kann sich nicht mehr anmelden und verschwindet aus der Liste. Bisherige Einträge behalten ihren Namen.",
+  "@adminDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "adminDeleteButton": "Löschen",
+  "adminDeleted": "Person gelöscht"
 }

@@ -2402,4 +2402,32 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get done => 'Gotowe';
+
+  @override
+  String get adminActive => 'Aktywny';
+
+  @override
+  String get adminActiveHint => 'Tylko aktywne osoby mogą się zalogować.';
+
+  @override
+  String adminDeactivateConfirm(String name) {
+    return 'Dezaktywować $name? Wszystkie urządzenia tej osoby zostaną wylogowane.';
+  }
+
+  @override
+  String get adminDeactivate => 'Dezaktywuj';
+
+  @override
+  String get adminDelete => 'Usuń osobę';
+
+  @override
+  String adminDeleteConfirm(String name) {
+    return 'Usunąć $name? Osoba nie będzie mogła się zalogować i zniknie z listy. Dotychczasowe wpisy zachowają jej nazwisko.';
+  }
+
+  @override
+  String get adminDeleteButton => 'Usuń';
+
+  @override
+  String get adminDeleted => 'Osoba usunięta';
 }

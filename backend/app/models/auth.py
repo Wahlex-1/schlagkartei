@@ -39,6 +39,9 @@ class User(MasterDataMixin, Base):
     # Seasonal workers record for a crew only with this (ADR-031); admin and staff always may.
     can_lead_crew: Mapped[bool] = mapped_column(server_default=text("false"))
     password_hash: Mapped[str | None] = mapped_column(String(255))
+    # Deleted by admin: hidden from the user list, kept for the names in old
+    # records (ADR-043).
+    deleted_at: Mapped[datetime | None]
 
 
 class Device(Base):
@@ -83,6 +86,7 @@ class AuthEventKind(StrEnum):
     device_revoked = "device_revoked"
     user_deactivated = "user_deactivated"
     user_reactivated = "user_reactivated"
+    user_deleted = "user_deleted"
 
 
 class AuthEvent(Base):

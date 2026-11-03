@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:schlagkartei/api/admin_api.dart';
 import 'package:schlagkartei/api/api_client.dart';
 import 'package:schlagkartei/api/api_exception.dart';
 import 'package:schlagkartei/auth/session.dart';
@@ -52,6 +53,42 @@ void main() {
     expect(await api.get('/api/v1/auth/me'), {'ok': true});
     expect(calls, ['/api/v1/auth/refresh', '/api/v1/auth/me']);
     expect((await tokens.read())!.refreshToken, 'r2');
+  });
+
+  test('admin deactivates and deletes a person', () async {
+    final calls = <String>[];
+    final admin = AdminApi(
+      client((request) async {
+        if (request.url.path == '/api/v1/auth/refresh') {
+          return json(200, {'access_token': 'a2', 'expires_in': 900, 'refresh_token': 'r2'});
+        }
+        calls.add('${request.method} ${request.url.path} ${request.body}');
+        if (request.method == 'DELETE') return http.Response('', 204);
+        return json(200, {
+          'id': 'p1',
+          'display_name': 'Smoke Admin',
+          'role': 'admin',
+          'language': 'de',
+          'active': false,
+          'version': 4,
+        });
+      }),
+    );
+    const user = AdminUser(
+      id: 'p1',
+      displayName: 'Smoke Admin',
+      role: 'admin',
+      language: 'de',
+      active: true,
+      version: 3,
+    );
+
+    expect((await admin.setActive(user, false)).active, isFalse);
+    await admin.deleteUser('p1');
+    expect(calls, [
+      'PATCH /api/v1/admin/users/p1 {"version":3,"active":false}',
+      'DELETE /api/v1/admin/users/p1 ',
+    ]);
   });
 
   test('retries once after token_expired', () async {

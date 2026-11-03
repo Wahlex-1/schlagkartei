@@ -4221,6 +4221,54 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Fertig'**
   String get done;
+
+  /// No description provided for @adminActive.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktiv'**
+  String get adminActive;
+
+  /// No description provided for @adminActiveHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur aktive Personen können sich anmelden.'**
+  String get adminActiveHint;
+
+  /// No description provided for @adminDeactivateConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} deaktivieren? Alle Geräte der Person werden abgemeldet.'**
+  String adminDeactivateConfirm(String name);
+
+  /// No description provided for @adminDeactivate.
+  ///
+  /// In de, this message translates to:
+  /// **'Deaktivieren'**
+  String get adminDeactivate;
+
+  /// No description provided for @adminDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Person löschen'**
+  String get adminDelete;
+
+  /// No description provided for @adminDeleteConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} löschen? Die Person kann sich nicht mehr anmelden und verschwindet aus der Liste. Bisherige Einträge behalten ihren Namen.'**
+  String adminDeleteConfirm(String name);
+
+  /// No description provided for @adminDeleteButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get adminDeleteButton;
+
+  /// No description provided for @adminDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Person gelöscht'**
+  String get adminDeleted;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

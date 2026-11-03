@@ -1,7 +1,7 @@
 """User and device management for `admin` (docs/SPEC.md §2, §6)."""
 
 import uuid
-from datetime import datetime
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Request, status
 from pydantic import BaseModel, Field
@@ -103,7 +103,7 @@ class EnrollmentOut(BaseModel):
 
 async def _get_user(session: SessionDep, user_id: uuid.UUID) -> User:
     user = await session.get(User, user_id)
-    if user is None:
+    if user is None or user.deleted_at is not None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "user_not_found")
     return user
 
@@ -120,7 +120,9 @@ async def _commit_user(session: SessionDep, user: User) -> UserOut:
 
 @router.get("/users")
 async def list_users(_: AdminDep, session: SessionDep) -> list[UserOut]:
-    users = await session.scalars(select(User).order_by(User.display_name))
+    users = await session.scalars(
+        select(User).where(User.deleted_at.is_(None)).order_by(User.display_name)
+    )
     return [UserOut.of(u) for u in users]
 
 
@@ -172,6 +174,30 @@ async def update_user(
             ip=client_ip(request),
         )
     return await _commit_user(session, user)
+
+
+@router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_user(
+    user_id: uuid.UUID, admin: AdminDep, request: Request, session: SessionDep
+) -> None:
+    """Removes a person from the list. Their records keep the name (ADR-043)."""
+    user = await _get_user(session, user_id)
+    if user.id == admin.user.id:
+        raise ApiError(status.HTTP_409_CONFLICT, "cannot_demote_self")
+    user.deleted_at = datetime.now(UTC)
+    user.active = False
+    # The login name becomes free for someone else.
+    user.username = None
+    user.password_hash = None
+    await service.revoke_all_devices(session, user)
+    service.log_event(
+        session,
+        AuthEventKind.user_deleted,
+        user_id=user.id,
+        actor_user_id=admin.user.id,
+        ip=client_ip(request),
+    )
+    await session.commit()
 
 
 @router.put("/users/{user_id}/password", status_code=status.HTTP_204_NO_CONTENT)
