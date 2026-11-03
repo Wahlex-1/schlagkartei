@@ -30,6 +30,7 @@ Versionen in `pubspec.yaml` bzw. `pyproject.toml` pinnen; Container-Images mit f
 
 ```
 app/        Flutter-App (Mobil + Web)
+desktop/    Weingut-Abgleich für den iMac (Flutter macOS, ADR-046)
 backend/    FastAPI-Anwendung, Alembic-Migrationen, Tests
 infra/      docker-compose.yml, Proxy-/Tunnel-Konfiguration, Backup-Skripte
 docs/       SPEC.md, DECISIONS.md
@@ -67,6 +68,9 @@ docker compose -f infra/docker-compose.yml --profile backup run --rm backup
 infra/deploy.sh                   # pull, bauen (inkl. Web), starten, aufräumen
 infra/backup.sh                   # pg_dump + Fotos mit restic, nächtlich per cron
 flutter build apk --release --dart-define=SERVER_URL=https://schlagkartei.example.de
+
+# Weingut-Abgleich auf dem iMac (ADR-046): bauen, nach /Applications, Start bei Anmeldung
+cd desktop && flutter analyze && flutter test && ./install.sh
 
 # BVL-Zulassungsdaten sofort abgleichen (sonst nachts automatisch, ADR-024)
 docker compose -f infra/docker-compose.yml exec api python -m app.cli sync-bvl [--force]

@@ -465,7 +465,30 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 - **Ignorieren** blendet einen Hinweis aus, bis sich einer der beiden Werte wieder ändert. Gelöschte Zeilen werden nie automatisch auf der anderen Seite gelöscht. Es gibt nur den Hinweis und die Möglichkeit, die Verknüpfung zu lösen. In der Weingut.db würde das Löschen eines Flurstücks die Pacht mitlöschen.
 - `python -m app.cli weingut-preview --source …` zeigt vorab, was ein Hochladen verknüpfen und melden würde, ohne etwas zu speichern.
 
-**Folgen:** Neue Tabellen `weingut_uploads`, `weingut_links`, `weingut_hints`, `weingut_ops` (Migration 0019). Sie sind nur auf dem Server und werden nicht mit den Geräten synchronisiert. Einstellungen: `WEINGUT_DIR`, `WEINGUT_KEEP_DAYS`. Das Programm auf dem iMac (Hinweise, Sicherungen, Chat mit Claude) folgt als eigene Entscheidung.
+**Folgen:** Neue Tabellen `weingut_uploads`, `weingut_links`, `weingut_hints`, `weingut_ops` (Migration 0019). Sie sind nur auf dem Server und werden nicht mit den Geräten synchronisiert. Einstellungen: `WEINGUT_DIR`, `WEINGUT_KEEP_DAYS`. Das Programm auf dem iMac beschreibt ADR-046.
+
+---
+
+## ADR-046 · Programm „Weingut-Abgleich“ auf dem iMac (03.11.2026)
+
+**Kontext:** Für den Abgleich nach ADR-045 braucht es ein Programm auf dem iMac. Es soll die Weingut.db täglich sichern, Fortschritt und Hinweise anzeigen, gewählte Änderungen in die Weingut.db schreiben und Fragen an Claude zu den eigenen Daten beantworten.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- **Flutter für macOS** in `desktop/`, ohne Sandbox. Das Programm liegt in `/Applications`, mit einer Verknüpfung auf dem Schreibtisch. Ein LaunchAgent (`de.wahl.weingut-abgleich`) startet es bei der Anmeldung unauffällig in der Menüleiste. Schließen blendet nur das Fenster aus. `desktop/install.sh` baut und installiert.
+- **Anzeige:** Ein Symbol in der Menüleiste zeigt die Zahl offener Hinweise und einen Statuseintrag. Dazu kommen ein Zähler am Dock-Symbol und eine Mitteilung bei neuen Hinweisen. Das Fenster hat die Bereiche Übersicht (Schritte des Abgleichs, Sicherungen), Hinweise (beide Werte, der zuletzt geeinigte Wert, Auswahl und „Ignorieren“), Fragen an Claude und Einstellungen.
+- **Ablauf jeden Abend um 20 Uhr** (einstellbar), nachgeholt beim nächsten Start: Sicherung, Aufträge schreiben, Hochladen, Hinweise holen.
+  - Die Sicherung ist eine Kopie mit `VACUUM INTO` im Ordner `Sicherungen` neben der Weingut.db, 90 Kalendertage lang. Sie läuft auch ohne Anmeldung.
+  - Vor dem Schreiben gibt es eine zusätzliche Sicherung „vor-Aenderung“. Jeder Auftrag läuft in einer eigenen Transaktion. Zeilen in `stück` werden nie gelöscht, weil an ihnen die Pacht hängt. Was sich nicht eindeutig schreiben lässt, lehnt das Programm mit einer Erklärung ab, etwa ein Flächenwechsel bei mehreren Anteilen eines Flurstücks.
+- **Anmeldung** wie ein Gerät, mit einem Anmelde-Code der Betriebsleitung (Plattform `macos`). Die Anmeldung und der Claude-Schlüssel liegen in `~/Library/Application Support/Weingut-Abgleich/settings.json`, nur für den Benutzer lesbar.
+- **Fragen an Claude** gehen direkt an die Claude-API (`claude-opus-5-5`) mit dem eigenen Schlüssel der Betriebsleitung. Claude hat zwei Werkzeuge, beide **nur lesend**:
+  - `weingut_sql`: eine einzelne SELECT-Abfrage. Die Weingut.db wird schreibgeschützt und mit `query_only` geöffnet.
+  - `app_daten`: eine feste Liste von GET-Abfragen der API. Umrisse werden weggelassen.
+  - Ergebnisse werden gekürzt.
+  - Ist das Modell überlastet, springt die API auf ein anderes Claude-Modell um (`fallbacks: default`).
+
+**Folgen:**
+- Die Teile der Daten, die Claude für eine Antwort abfragt, gehen an Anthropic. Das steht in den Einstellungen des Programms. Die Kosten entstehen nach Verbrauch auf dem Konto der Betriebsleitung.
+- macOS fragt beim ersten Zugriff, ob das Programm den Schreibtisch-Ordner lesen darf. Nach einem Neubau kann diese Frage wiederkommen, weil das Programm nur lokal signiert ist.
 
 ---
 
