@@ -1,0 +1,136 @@
+"""Draws the app icon (grape bunch with vine leaf on vineyard green) and
+writes every size for iOS, Android and the web.
+
+Run from app/: python3 tool/make_icon.py  (needs Pillow)
+"""
+
+import math
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+TOP = (0x7F, 0xAE, 0x45)
+BOTTOM = (0x3F, 0x6A, 0x1C)
+WHITE = (255, 255, 255, 255)
+SUPERSAMPLE = 4
+
+
+def lerp(a, b, t):
+    return tuple(round(x + (y - x) * t) for x, y in zip(a, b))
+
+
+def ellipse(cx, cy, rx, ry, angle, n=90):
+    a = math.radians(angle)
+    return [
+        (
+            cx + rx * math.cos(t) * math.cos(a) - ry * math.sin(t) * math.sin(a),
+            cy + rx * math.cos(t) * math.sin(a) + ry * math.sin(t) * math.cos(a),
+        )
+        for t in (2 * math.pi * i / n for i in range(n))
+    ]
+
+
+def render(size, scale=1.0, background=True, motif=True):
+    """The icon at [size] pixels; [scale] shrinks the motif into a safe zone."""
+    s = size * SUPERSAMPLE
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    if background:
+        grad = Image.new("RGBA", (1, s))
+        for y in range(s):
+            grad.putpixel((0, y), lerp(TOP, BOTTOM, y / (s - 1)) + (255,))
+        img.paste(grad.resize((s, s)))
+    if not motif:
+        return img.resize((size, size), Image.LANCZOS)
+    d = ImageDraw.Draw(img)
+    k = s / 1024 * scale
+
+    def p(x, y):
+        return (s / 2 + (x - 512) * k, s / 2 + (y - 512) * k)
+
+    # Bunch: rows of 4, 3, 2, 1 berries.
+    r, dx = 60, 128
+    dy = dx * math.sin(math.radians(60))
+    top = 495
+    for row, count in enumerate([4, 3, 2, 1]):
+        y = top + row * dy
+        for i in range(count):
+            x = 512 + (i - (count - 1) / 2) * dx
+            cx, cy = p(x, y)
+            d.ellipse([cx - r * k, cy - r * k, cx + r * k, cy + r * k], fill=WHITE)
+
+    # Stalk from the top of the bunch to the leaf.
+    leaf_base = (590, 330)
+    stalk = [
+        p(512 + (leaf_base[0] - 512) * t, top - 70 + (leaf_base[1] - top + 70) * t - 25 * math.sin(math.pi * t))
+        for t in (i / 20 for i in range(21))
+    ]
+    d.line(stalk, fill=WHITE, width=round(28 * k), joint="curve")
+    for x, y in (stalk[0], stalk[-1]):
+        w = 14 * k
+        d.ellipse([x - w, y - w, x + w, y + w], fill=WHITE)
+
+    # Vine leaf: five pointed lobes, a notch at the stalk, tilted to the right.
+    tilt = math.radians(42)
+    size_leaf = 170
+    outline = []
+    for i in range(1441):
+        phi = -math.pi + 2 * math.pi * i / 1440  # 0 is the middle tip
+        lobes = 1 - abs(math.sin(2.5 * phi))  # pointed tips at 0, ±72°, ±144°
+        notch = min(1.0, (math.pi - abs(phi)) / 0.45)
+        radius = size_leaf * (0.6 + 0.4 * lobes**1.2) * notch**0.5
+        radius *= 1 - 0.42 * (abs(phi) / math.pi) ** 2  # lower lobes smaller
+        a = phi + tilt - math.pi / 2
+        outline.append(p(leaf_base[0] + radius * math.cos(a), leaf_base[1] + radius * math.sin(a)))
+    # A thin gap in the ground colour sets the leaf off the bunch.
+    gap = (lerp(TOP, BOTTOM, 0.3) + (255,)) if background else (0, 0, 0, 0)
+    d.line(outline + outline[:1], fill=gap, width=round(20 * k), joint="curve")
+    d.polygon(outline, fill=WHITE)
+    # Main veins in the ground colour.
+    if background:
+        vein = lerp(TOP, BOTTOM, leaf_base[1] / 1024) + (255,)
+    else:
+        vein = (0, 0, 0, 0)
+    for angle in (0, math.radians(72), -math.radians(72)):
+        a = angle + tilt - math.pi / 2
+        d.line(
+            [
+                p(leaf_base[0] + 22 * math.cos(a), leaf_base[1] + 22 * math.sin(a)),
+                p(leaf_base[0] + 120 * math.cos(a), leaf_base[1] + 120 * math.sin(a)),
+            ],
+            fill=vein,
+            width=round(11 * k),
+        )
+
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def save(img, path, opaque=False):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    (img.convert("RGB") if opaque else img).save(path)
+
+
+def main():
+    # iOS: opaque squares, the system rounds the corners.
+    ios = Path("ios/Runner/Assets.xcassets/AppIcon.appiconset")
+    for f in ios.glob("Icon-App-*.png"):
+        pt, factor = f.stem.removeprefix("Icon-App-").split("@")
+        px = round(float(pt.split("x")[0]) * int(factor.removesuffix("x")))
+        save(render(px), f, opaque=True)
+
+    # Android: legacy icon plus adaptive icon (motif within the 66 of 108 dp).
+    res = Path("android/app/src/main/res")
+    for density, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
+        save(render(px), res / f"mipmap-{density}/ic_launcher.png")
+        save(render(px * 108 // 48, scale=0.62, background=False), res / f"mipmap-{density}/ic_launcher_foreground.png")
+        save(render(px * 108 // 48, motif=False), res / f"mipmap-{density}/ic_launcher_background.png")
+
+    # Web: plain and maskable (motif within the inner 80 %).
+    save(render(16), "web/favicon.png")
+    for px in (192, 512):
+        save(render(px), f"web/icons/Icon-{px}.png")
+        save(render(px, scale=0.8), f"web/icons/Icon-maskable-{px}.png")
+
+
+if __name__ == "__main__":
+    main()

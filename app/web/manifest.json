@@ -1,12 +1,12 @@
 {
-    "name": "schlagkartei",
-    "short_name": "schlagkartei",
+    "name": "Schlagkartei",
+    "short_name": "Schlagkartei",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
+    "background_color": "#4F7A22",
+    "theme_color": "#4F7A22",
     "description": "Schlagkartei der Musterbetrieb GbR",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
