@@ -4,6 +4,7 @@ writes every size for iOS, Android and the web.
 Run from app/: python3 tool/make_icon.py  (needs Pillow)
 """
 
+import json
 import math
 from pathlib import Path
 
@@ -11,6 +12,9 @@ from PIL import Image, ImageDraw
 
 TOP = (0x7F, 0xAE, 0x45)
 BOTTOM = (0x3F, 0x6A, 0x1C)
+# Dark mode: the motif itself in the light vineyard green of the dark theme.
+DARK_TOP = (0xB2, 0xDD, 0x7A)
+DARK_BOTTOM = (0x7F, 0xB5, 0x48)
 WHITE = (255, 255, 255, 255)
 SUPERSAMPLE = 4
 
@@ -104,6 +108,34 @@ def render(size, scale=1.0, background=True, motif=True):
     return img.resize((size, size), Image.LANCZOS)
 
 
+def colorize(motif, top, bottom):
+    """The motif's shape filled with a gradient from [top] to [bottom]."""
+    size = motif.size[0]
+    grad = Image.new("RGBA", (1, size))
+    for y in range(size):
+        grad.putpixel((0, y), lerp(top, bottom, y / (size - 1)) + (255,))
+    out = grad.resize(motif.size)
+    out.putalpha(motif.getchannel("A"))
+    return out
+
+
+def _ios_image(filename, appearance=None):
+    image = {"filename": filename, "idiom": "universal", "platform": "ios", "size": "1024x1024"}
+    if appearance:
+        image["appearances"] = [{"appearance": "luminosity", "value": appearance}]
+    return image
+
+
+IOS_CONTENTS = {
+    "images": [
+        _ios_image("Icon-App-1024x1024@1x.png"),
+        _ios_image("Icon-App-Dark-1024x1024@1x.png", "dark"),
+        _ios_image("Icon-App-Tinted-1024x1024@1x.png", "tinted"),
+    ],
+    "info": {"author": "xcode", "version": 1},
+}
+
+
 def save(img, path, opaque=False):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -111,12 +143,17 @@ def save(img, path, opaque=False):
 
 
 def main():
-    # iOS: opaque squares, the system rounds the corners.
+    # iOS: one opaque square, the system rounds the corners and makes the
+    # small sizes. Since iOS 18 also a dark and a tinted variant: the motif on
+    # a transparent ground, the system lays its own dark ground beneath.
     ios = Path("ios/Runner/Assets.xcassets/AppIcon.appiconset")
     for f in ios.glob("Icon-App-*.png"):
-        pt, factor = f.stem.removeprefix("Icon-App-").split("@")
-        px = round(float(pt.split("x")[0]) * int(factor.removesuffix("x")))
-        save(render(px), f, opaque=True)
+        f.unlink()
+    save(render(1024), ios / "Icon-App-1024x1024@1x.png", opaque=True)
+    motif = render(1024, background=False)
+    save(colorize(motif, DARK_TOP, DARK_BOTTOM), ios / "Icon-App-Dark-1024x1024@1x.png")
+    save(motif, ios / "Icon-App-Tinted-1024x1024@1x.png")
+    (ios / "Contents.json").write_text(json.dumps(IOS_CONTENTS, indent=2) + "\n")
 
     # Android: legacy icon plus adaptive icon (motif within the 66 of 108 dp).
     res = Path("android/app/src/main/res")
