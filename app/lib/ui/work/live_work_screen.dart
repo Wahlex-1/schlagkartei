@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -617,27 +618,26 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     final task = ref.watch(tasksProvider).value?.where((t) => t.id == work.taskId).firstOrNull;
 
     if (finished == null) {
-      return Scaffold(
-        appBar: AppBar(
-          title: Text(workTypeName(types, work.workTypeId, language, l10n)),
-          actions: [
-            IconButton(
-              tooltip: l10n.liveDiscard,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _discard,
-            ),
-          ],
-        ),
-        body: LiveWorkMap(
-          work: work,
-          type: type,
-          plots: plotList,
-          task: task,
-          onSwitch: (id) => _update((w, now) => w.switchTo(id, now)),
-          onPause: () => _update((w, now) => w.pause(now)),
-          onResume: () => _update((w, now) => w.switchTo(w.gps ? null : w.parts.last.plotId, now)),
-          onFinish: () => _finish(work),
-          onList: () => _switch(work, plotList, type),
+      // The map fills the screen; its controls float over it as glass.
+      final dark = theme.brightness == Brightness.dark;
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+        child: Scaffold(
+          body: LiveWorkMap(
+            work: work,
+            title: workTypeName(types, work.workTypeId, language, l10n),
+            type: type,
+            plots: plotList,
+            task: task,
+            onSwitch: (id) => _update((w, now) => w.switchTo(id, now)),
+            onPause: () => _update((w, now) => w.pause(now)),
+            onResume: () =>
+                _update((w, now) => w.switchTo(w.gps ? null : w.parts.last.plotId, now)),
+            onFinish: () => _finish(work),
+            onList: () => _switch(work, plotList, type),
+            onBack: () => context.canPop() ? context.pop() : context.go('/tasks'),
+            onDiscard: _discard,
+          ),
         ),
       );
     }

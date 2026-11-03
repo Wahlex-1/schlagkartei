@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../ui/widgets/glass.dart';
 import 'place_names.dart';
 import 'tile_cache.dart';
 
@@ -122,6 +123,8 @@ class BaseMap extends StatelessWidget {
     required this.controller,
     this.layers = const [],
     this.overlays = const [],
+    this.controls = const [],
+    this.attributionLift = 0,
     this.initialFit,
     this.onTap,
     this.onPositionChanged,
@@ -133,8 +136,15 @@ class BaseMap extends StatelessWidget {
   /// Map content (polygons, markers), between background and controls.
   final List<Widget> layers;
 
-  /// Controls on top, e.g. buttons aligned in a corner.
+  /// Controls on top, e.g. buttons aligned in a corner. They keep clear of
+  /// the floating tab bar and the screen's edges.
   final List<Widget> overlays;
+
+  /// Round glass buttons top right, below the map/aerial switch.
+  final List<Widget> controls;
+
+  /// Raises the source notice above buttons along the bottom edge.
+  final double attributionLift;
   final CameraFit? initialFit;
   final TapCallback? onTap;
   final PositionCallback? onPositionChanged;
@@ -164,9 +174,28 @@ class BaseMap extends StatelessWidget {
           ..._backgroundLayers(style, retina: retina),
           ...layers,
           if (style == MapStyle.aerial) const PlaceNamesLayer(),
-          _StyleSwitch(style),
-          ...overlays,
-          _attribution(),
+          // The map runs to the edges; its controls stay in the safe area.
+          for (final overlay in [
+            Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _StyleSwitch(style),
+                    for (final c in controls) ...[const SizedBox(height: 10), c],
+                  ],
+                ),
+              ),
+            ),
+            ...overlays,
+            Padding(
+              padding: EdgeInsets.only(bottom: attributionLift),
+              child: _attribution(),
+            ),
+          ])
+            Padding(padding: MediaQuery.paddingOf(context), child: overlay),
         ],
       ),
     );
@@ -181,37 +210,46 @@ class _StyleSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colors = Theme.of(context).colorScheme;
-    return Align(
-      alignment: Alignment.topRight,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Material(
-          elevation: 3,
-          borderRadius: BorderRadius.circular(24),
-          child: SegmentedButton<MapStyle>(
-            showSelectedIcon: false,
-            style: SegmentedButton.styleFrom(
-              backgroundColor: colors.surface,
-              selectedBackgroundColor: colors.primary,
-              selectedForegroundColor: colors.onPrimary,
+    final scheme = Theme.of(context).colorScheme;
+    return Glass(
+      radius: GlassButton.size / 2,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (value, icon, label) in [
+            (MapStyle.map, Icons.map_outlined, l10n.mapStyleMap),
+            (MapStyle.aerial, Icons.satellite_alt_outlined, l10n.mapStyleAerial),
+          ])
+            Tooltip(
+              message: label,
+              child: Semantics(
+                button: true,
+                selected: value == style,
+                child: InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => mapStyle.value = value,
+                  child: SizedBox.square(
+                    dimension: GlassButton.size,
+                    child: Center(
+                      child: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: value == style ? scheme.primary : null,
+                        ),
+                        child: Icon(
+                          icon,
+                          size: 22,
+                          color: value == style ? scheme.onPrimary : scheme.primary,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ),
-            segments: [
-              ButtonSegment(
-                value: MapStyle.map,
-                icon: const Icon(Icons.map_outlined),
-                label: Text(l10n.mapStyleMap),
-              ),
-              ButtonSegment(
-                value: MapStyle.aerial,
-                icon: const Icon(Icons.satellite_alt_outlined),
-                label: Text(l10n.mapStyleAerial),
-              ),
-            ],
-            selected: {style},
-            onSelectionChanged: (s) => mapStyle.value = s.first,
-          ),
-        ),
+        ],
       ),
     );
   }

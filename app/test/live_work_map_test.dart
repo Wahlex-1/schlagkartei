@@ -1,0 +1,95 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:schlagkartei/auth/auth_controller.dart';
+import 'package:schlagkartei/l10n/gen/app_localizations.dart';
+import 'package:schlagkartei/ui/theme.dart';
+import 'package:schlagkartei/ui/work/live_work_map.dart';
+import 'package:schlagkartei/work/live_work.dart';
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() {
+    // The tile cache asks for its folder.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (_) async => Directory.systemTemp.path,
+    );
+  });
+
+  Future<List<String>> pumpMap(WidgetTester tester, {required bool running}) async {
+    tester.view.physicalSize = const Size(390 * 3, 844 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final calls = <String>[];
+    var work = LiveWork.start(
+      crewUserIds: ['u'],
+      workTypeId: 't',
+      plotId: 'p',
+      now: DateTime.now().toUtc().subtract(const Duration(minutes: 5)),
+    );
+    if (!running) work = work.pause(DateTime.now().toUtc());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [servicesProvider.overrideWithValue(null)],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: LiveWorkMap(
+              work: work,
+              title: 'Laubarbeit',
+              type: null,
+              plots: const [],
+              task: null,
+              onSwitch: (id) => calls.add('switch:$id'),
+              onPause: () => calls.add('pause'),
+              onResume: () => calls.add('resume'),
+              onFinish: () => calls.add('finish'),
+              onList: () => calls.add('list'),
+              onBack: () => calls.add('back'),
+              onDiscard: () => calls.add('discard'),
+            ),
+          ),
+        ),
+      ),
+    );
+    // The source notice opens for a moment at first.
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(seconds: 1));
+    return calls;
+  }
+
+  Future<void> done(WidgetTester tester) => tester.pumpWidget(const SizedBox());
+
+  testWidgets('running work: large buttons pause, finish and go on the way', (tester) async {
+    final calls = await pumpMap(tester, running: true);
+    expect(find.text('Laubarbeit'), findsOneWidget);
+    await tester.tap(find.text('Pause'));
+    await tester.tap(find.text('Beenden'));
+    await tester.tap(find.text('Unterwegs'));
+    await tester.tap(find.text('Liste'));
+    await tester.tap(find.byTooltip('Zurück'));
+    expect(calls, ['pause', 'finish', 'switch:null', 'list', 'back']);
+    await done(tester);
+  });
+
+  testWidgets('paused work offers to go on; discarding sits in the menu', (tester) async {
+    final calls = await pumpMap(tester, running: false);
+    expect(find.text('Pause'), findsOneWidget); // the status
+    expect(find.text('Unterwegs'), findsNothing);
+    await tester.tap(find.text('Weiter'));
+    await tester.tap(find.byIcon(Icons.more_horiz));
+    // Not pumpAndSettle: the elapsed time ticks every second.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Verwerfen'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(calls, ['resume', 'discard']);
+    await done(tester);
+  });
+}

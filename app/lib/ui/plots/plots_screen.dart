@@ -16,6 +16,7 @@ import '../messages.dart';
 import '../shell/app_shell.dart';
 import '../theme.dart';
 import '../widgets/app_page.dart';
+import '../widgets/glass.dart';
 import '../widgets/grouped_list.dart';
 import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
@@ -303,6 +304,8 @@ class _PlotMapState extends State<_PlotMap> {
     return BaseMap(
       controller: _controller,
       initialFit: fitPlots(widget.all),
+      // Above the card of the chosen plot.
+      attributionLift: selected == null ? 0 : 12 + 72,
       onTap: (_, _) => setState(() => _selected = null),
       layers: [
         GestureDetector(
@@ -320,28 +323,22 @@ class _PlotMapState extends State<_PlotMap> {
           ),
         ),
       ],
-      overlays: [
-        Align(
-          alignment: Alignment.topLeft,
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Material(
-              elevation: 3,
-              borderRadius: BorderRadius.circular(24),
-              child: FilterChip(
-                label: Text(l10n.plotsShowParcels),
-                selected: _showParcels,
-                onSelected: (v) => setState(() => _showParcels = v),
-              ),
-            ),
-          ),
+      controls: [
+        GlassButton(
+          icon: Icons.grid_on,
+          tooltip: l10n.plotsShowParcels,
+          selected: _showParcels,
+          onPressed: () => setState(() => _showParcels = !_showParcels),
         ),
+      ],
+      overlays: [
         if (selected != null)
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 12, 12, 36),
-              child: Card(
+              padding: const EdgeInsets.all(12),
+              child: Glass(
+                radius: 18,
                 child: ListTile(
                   leading: CircleAvatar(backgroundColor: plotColor(selected), radius: 10),
                   title: Text(selected.name),

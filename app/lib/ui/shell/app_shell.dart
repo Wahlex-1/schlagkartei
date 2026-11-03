@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +6,7 @@ import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../admin/users_screen.dart';
+import '../widgets/glass.dart';
 import 'account_actions.dart';
 import 'destinations.dart';
 
@@ -83,8 +82,6 @@ class GlassTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final tabs = tabsFor(role);
     final current = Area.of(location);
     final selected = tabs.contains(current) ? current : Area.more;
@@ -95,35 +92,22 @@ class GlassTabBar extends StatelessWidget {
         heightFactor: 1,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppShell.barHeight / 2),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.surfaceContainerHigh.withValues(alpha: 0.72),
-                  borderRadius: BorderRadius.circular(AppShell.barHeight / 2),
-                  border: Border.all(color: scheme.onSurface.withValues(alpha: 0.08)),
-                ),
-                child: Material(
-                  type: MaterialType.transparency,
-                  child: SizedBox(
-                    height: AppShell.barHeight,
-                    child: Row(
-                      children: [
-                        for (final tab in tabs)
-                          Expanded(
-                            child: _TabButton(
-                              area: tab,
-                              label: tab.label(l10n),
-                              selected: tab == selected,
-                              onTap: () => context.go(tab.path),
-                            ),
-                          ),
-                      ],
+          child: Glass(
+            radius: AppShell.barHeight / 2,
+            child: SizedBox(
+              height: AppShell.barHeight,
+              child: Row(
+                children: [
+                  for (final tab in tabs)
+                    Expanded(
+                      child: _TabButton(
+                        area: tab,
+                        label: tab.label(l10n),
+                        selected: tab == selected,
+                        onTap: () => context.go(tab.path),
+                      ),
                     ),
-                  ),
-                ),
+                ],
               ),
             ),
           ),

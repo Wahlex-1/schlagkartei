@@ -19,6 +19,7 @@ import '../../work/live_work.dart';
 import '../../work/work_master.dart';
 import '../messages.dart';
 import '../plots/plot_layers.dart';
+import '../widgets/glass.dart';
 import 'live_work_banner.dart';
 
 /// Raw points of the running GPS work (ADR-035).
@@ -35,11 +36,15 @@ final gpsParamsProvider = FutureProvider.autoDispose<GpsParams>((ref) async {
 const _current = Color(0xFF1E88E5);
 const _taskPlot = Color(0xFFFFB300);
 
+/// A full red in light and dark alike, so "Finish" stands out with white text.
+const _stop = Color(0xFFD92D20);
+
 /// The running live work on the map (ADR-036): with GPS the plots are
 /// recognised and the position is shown; without, the person taps the plot.
 class LiveWorkMap extends ConsumerStatefulWidget {
   const LiveWorkMap({
     required this.work,
+    required this.title,
     required this.type,
     required this.plots,
     required this.task,
@@ -48,10 +53,15 @@ class LiveWorkMap extends ConsumerStatefulWidget {
     required this.onResume,
     required this.onFinish,
     required this.onList,
+    required this.onBack,
+    required this.onDiscard,
     super.key,
   });
 
   final LiveWork work;
+
+  /// Name of the work type, shown under the status.
+  final String title;
   final WorkTypeInfo? type;
   final List<PlotInfo> plots;
   final TaskInfo? task;
@@ -64,6 +74,10 @@ class LiveWorkMap extends ConsumerStatefulWidget {
 
   /// Choosing from a list, e.g. when the plot is hard to hit on the map.
   final VoidCallback onList;
+
+  /// Leaves the map; the work keeps running.
+  final VoidCallback onBack;
+  final VoidCallback onDiscard;
 
   @override
   ConsumerState<LiveWorkMap> createState() => _LiveWorkMapState();
@@ -175,6 +189,8 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
     return BaseMap(
       controller: _controller,
       initialFit: fit,
+      // The source notice sits above the buttons.
+      attributionLift: 12 + 76 + (work.gps ? 0 : 48 + 10),
       onMapReady: () {
         _ready = true;
         if (last != null) _centerOn(last);
@@ -233,125 +249,190 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
           ),
         ],
       ],
+      controls: [
+        if (work.gps && last != null && !_follow)
+          GlassButton(
+            icon: Icons.my_location,
+            tooltip: l10n.liveCenterMe,
+            onPressed: () {
+              setState(() => _follow = true);
+              _centerOn(last);
+            },
+          ),
+        MenuAnchor(
+          menuChildren: [
+            MenuItemButton(
+              leadingIcon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              onPressed: widget.onDiscard,
+              child: Text(l10n.liveDiscard, style: TextStyle(color: theme.colorScheme.error)),
+            ),
+          ],
+          builder: (context, controller, _) => GlassButton(
+            icon: Icons.more_horiz,
+            tooltip: MaterialLocalizations.of(context).showMenuTooltip,
+            onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+          ),
+        ),
+      ],
       overlays: [
         Align(
-          alignment: Alignment.topCenter,
+          alignment: Alignment.topLeft,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 64, 0),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                child: Row(
-                  children: [
-                    Icon(
-                      !work.running
-                          ? Icons.pause_circle
-                          : work.gps
-                          ? (weak ? Icons.gps_not_fixed : Icons.gps_fixed)
-                          : Icons.touch_app,
-                      color: work.gps && weak && work.running
-                          ? theme.colorScheme.error
-                          : theme.colorScheme.primary,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
+            // Room on the right for the map's own buttons.
+            padding: const EdgeInsets.fromLTRB(12, 12, 12 + GlassButton.size + 10, 0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                GlassButton(
+                  icon: Icons.arrow_back,
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: widget.onBack,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Glass(
+                    radius: 22,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
+                      child: Row(
                         children: [
-                          Text(status, style: theme.textTheme.titleMedium),
-                          if (work.gps)
-                            Text(
-                              last == null
-                                  ? l10n.gpsWaiting
-                                  : l10n.gpsStatus(
-                                      points.length,
-                                      last.accuracyM.round(),
-                                      AppTime.formatTime(last.ts, locale),
-                                    ),
-                              style: theme.textTheme.bodySmall,
+                          Icon(
+                            !work.running
+                                ? Icons.pause_circle
+                                : work.gps
+                                ? (weak ? Icons.gps_not_fixed : Icons.gps_fixed)
+                                : Icons.touch_app,
+                            color: work.gps && weak && work.running
+                                ? theme.colorScheme.error
+                                : theme.colorScheme.primary,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  status,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  [
+                                    widget.title,
+                                    if (work.gps)
+                                      last == null
+                                          ? l10n.gpsWaiting
+                                          : l10n.gpsStatus(
+                                              points.length,
+                                              last.accuracyM.round(),
+                                              AppTime.formatTime(last.ts, locale),
+                                            ),
+                                  ].join(' · '),
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.bodySmall,
+                                ),
+                              ],
                             ),
+                          ),
+                          const SizedBox(width: 8),
+                          LiveElapsed(
+                            work: work,
+                            style: theme.textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
                         ],
                       ),
                     ),
-                    LiveElapsed(work: work, style: theme.textTheme.titleLarge),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ),
-        if (work.gps && last != null && !_follow)
-          Align(
-            alignment: Alignment.centerRight,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: FloatingActionButton.small(
-                heroTag: null,
-                tooltip: l10n.liveCenterMe,
-                onPressed: () {
-                  setState(() => _follow = true);
-                  _centerOn(last);
-                },
-                child: const Icon(Icons.my_location),
-              ),
-            ),
-          ),
         Align(
           alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 36),
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (work.running)
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.pause),
-                        label: Text(l10n.livePause),
-                        onPressed: widget.onPause,
-                      )
-                    else
-                      FilledButton.icon(
-                        icon: const Icon(Icons.play_arrow),
-                        label: Text(l10n.liveResume),
-                        onPressed: widget.onResume,
-                      ),
-                    if (!work.gps) ...[
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.list),
-                        label: Text(l10n.liveList),
-                        onPressed: widget.onList,
-                      ),
-                      if (work.running && work.current?.plotId != null)
-                        OutlinedButton.icon(
-                          icon: Icon(countsArea ? Icons.directions_car : Icons.do_not_disturb_on),
-                          label: Text(countsArea ? l10n.liveOnTheWay : l10n.workNoPlot),
-                          onPressed: () => widget.onSwitch(null),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (!work.gps) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GlassAction(
+                            compact: true,
+                            icon: Icons.list,
+                            label: l10n.liveList,
+                            onPressed: widget.onList,
+                          ),
                         ),
-                    ],
-                    // Something seen on the way; the plot worked on is preselected (ADR-038).
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.add_alert),
-                      label: Text(l10n.liveAlert),
-                      onPressed: () => context.push(
-                        Uri(
-                          path: '/alerts/new',
-                          queryParameters: {'plot': ?current.firstOrNull},
-                        ).toString(),
-                      ),
+                        if (work.running && work.current?.plotId != null) ...[
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: GlassAction(
+                              compact: true,
+                              icon: countsArea ? Icons.directions_car : Icons.do_not_disturb_on,
+                              label: countsArea ? l10n.liveOnTheWay : l10n.workNoPlot,
+                              onPressed: () => widget.onSwitch(null),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                    FilledButton.tonalIcon(
-                      icon: const Icon(Icons.stop),
-                      label: Text(l10n.liveFinish),
-                      onPressed: widget.onFinish,
-                    ),
+                    const SizedBox(height: 10),
                   ],
-                ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: work.running
+                            ? GlassAction(
+                                icon: Icons.pause,
+                                label: l10n.livePause,
+                                onPressed: widget.onPause,
+                              )
+                            : GlassAction(
+                                icon: Icons.play_arrow,
+                                label: l10n.liveResume,
+                                color: theme.colorScheme.primary,
+                                onPressed: widget.onResume,
+                              ),
+                      ),
+                      const SizedBox(width: 10),
+                      // Something seen on the way; the plot worked on is preselected (ADR-038).
+                      Expanded(
+                        child: GlassAction(
+                          icon: Icons.add_alert,
+                          label: l10n.liveAlert,
+                          onPressed: () => context.push(
+                            Uri(
+                              path: '/alerts/new',
+                              queryParameters: {'plot': ?current.firstOrNull},
+                            ).toString(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: GlassAction(
+                          icon: Icons.stop,
+                          label: l10n.liveFinish,
+                          color: _stop,
+                          onPressed: widget.onFinish,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),
