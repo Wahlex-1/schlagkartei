@@ -324,3 +324,29 @@ async def test_live_entries_start_before_the_first_plot_with_the_way_as_transit(
     too_much = entry(work_types["pruning"], me, [(plot, NOON)], source="live")
     too_much["records"][0]["transit_time_s"] = 600
     assert (await record(client, token, too_much))[1] == "rejected"
+
+
+async def test_work_ticked_off_has_no_times(
+    client: AsyncClient,
+    refs: dict[str, Any],
+    work_types: dict[str, str],
+    staff: dict[str, Any],
+) -> None:
+    """Only ticked off (ADR-047): each plot once, at the moment it was ticked."""
+    plots = [p["id"] for p in refs["plots"]]
+    me = [staff["user"]["id"]]
+    token = staff["access_token"]
+    first, second = ("2026-05-05T10:00:00+02:00",) * 2, ("2026-05-05T10:05:00+02:00",) * 2
+    ticked = entry(work_types["pruning"], me, [(plots[0], first), (plots[1], second)])
+    assert (await record(client, token, {**ticked, "source": "check"}))[1] == "accepted"
+
+    # Without times only as "check", and then really without.
+    assert (await record(client, token, entry(work_types["pruning"], me, [(plots[0], first)])))[
+        1
+    ] == "rejected"
+    timed = entry(work_types["pruning"], me, [(plots[0], MORNING)], source="check")
+    assert (await record(client, token, timed))[1] == "rejected"
+    twice = entry(work_types["pruning"], me, [(plots[0], first), (plots[0], second)])
+    assert (await record(client, token, {**twice, "source": "check"}))[1] == "rejected"
+    no_plot = entry(work_types["pruning"], me, [(None, first)], source="check")
+    assert (await record(client, token, no_plot))[1] == "rejected"

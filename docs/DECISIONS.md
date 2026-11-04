@@ -492,6 +492,30 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 ---
 
+## ADR-047 · Arbeit nur abhaken, ohne Zeiten (04.11.2026)
+
+**Kontext:** Manchmal soll eine Arbeit nur als erledigt vermerkt werden, ohne dass die genauen Zeiten bekannt sind. Solche Einträge dürfen die Auswertung nicht verfälschen.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Neue Quelle `check` für Arbeitsgänge (`work_sessions`, `work_records`; Migration 0020).
+  - Jeder Schlag steht genau einmal darin, als Zeitpunkt (Beginn = Ende) ohne Feld- und Wegzeit.
+  - Ein Schlag ist Pflicht. Arbeit ohne Schlag gibt es beim Abhaken nicht.
+  - Der Server prüft das beim Hochladen. Jede andere Quelle braucht weiterhin eine Dauer.
+- **Im Arbeitsmodus** gibt es beim Start den Schalter „Nur abhaken“.
+  - Auf der Karte hakt ein Tippen den Schlag ab, ein zweites Tippen nimmt das zurück. Mehrere Schläge gehen auch über die Liste.
+  - Es gibt keine Uhr und kein GPS.
+  - Bei „Fertig“ kommt die übliche Prüfung. Dort lässt sich bei Bedarf auch nur ein Teil der Fläche angeben.
+  - Gespeichert wird jeder Schlag mit dem Zeitpunkt, zu dem er abgehakt wurde.
+- **Beim Eintragen von Hand** gibt es den Schalter „Ohne Zeiten – nur abhaken“. Die Schläge stehen dann auf 12 Uhr des gewählten Tages, damit sie beim richtigen Tag bleiben.
+- **Wo abgehakte Arbeit zählt:**
+  - Bei Aufgaben zählt sie wie jede andere Arbeit: Ein ganz abgehakter Schlag ist erledigt.
+  - Sie steht in den Arbeitsgängen mit dem Hinweis „Abgehakt – ohne Zeiten“.
+  - In der Auswertung zählt sie nicht: keine Stunden, Kosten oder Flächen. Auch der Stundenzähler der Maschinen läuft dadurch nicht weiter.
+
+**Folgen:** Korrekturen gehen wie sonst über Storno (Regel 2).
+
+---
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.

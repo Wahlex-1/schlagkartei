@@ -72,6 +72,8 @@ class WorkSource(StrEnum):
     # Start/stop tapped live on the device, without GPS (ADR-032).
     live = "live"
     gps = "gps"
+    # Only ticked off, without times; not in the reports (ADR-047).
+    check = "check"
 
 
 class WorkSession(MovementMixin, Base):

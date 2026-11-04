@@ -274,8 +274,9 @@ class WorkRecordPayload(PushPayload):
 
     @model_validator(mode="after")
     def _consistent(self) -> "WorkRecordPayload":
-        if self.ended_at <= self.started_at:
-            raise ValueError("ended_at must be after started_at")
+        # Equal only for work ticked off without times; the session checks that.
+        if self.ended_at < self.started_at:
+            raise ValueError("ended_at must not be before started_at")
         if self.field_time_s is None:
             self.field_time_s = self.duration_s
         if self.field_time_s > self.duration_s:
@@ -306,6 +307,14 @@ class WorkSessionPayload(MovementPayload):
         crew = set(self.crew_user_ids)
         if len(crew) != len(self.crew_user_ids):
             raise ValueError("crew must be unique")
+        check = self.source == WorkSource.check
+        for r in self.records:
+            if check and (r.duration_s != 0 or r.field_time_s or r.transit_time_s):
+                raise ValueError("work ticked off has no times")
+            if check and r.plot_id is None:
+                raise ValueError("work ticked off needs a plot")
+            if not check and r.duration_s == 0:
+                raise ValueError("ended_at must be after started_at")
         segments: dict[uuid.UUID, list[tuple[Any, ...]]] = {u: [] for u in crew}
         for r in self.records:
             if r.user_id not in crew:
@@ -328,6 +337,8 @@ class WorkSessionPayload(MovementPayload):
         if any(lst != lists[0] for lst in lists):
             raise ValueError("every person needs the same plots and times")
         first = lists[0]
+        if check and len({x[2] for x in first}) != len(first):
+            raise ValueError("a plot is ticked off once")
         # From GPS, plots can be worked at the same time (border row, ADR-033).
         if self.source != WorkSource.gps and any(a[1] > b[0] for a, b in pairwise(first)):
             raise ValueError("times overlap")

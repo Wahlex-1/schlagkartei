@@ -31,6 +31,7 @@ from app.models import (
     UserRole,
     Variety,
     WorkSession,
+    WorkSource,
     WorkType,
 )
 
@@ -183,6 +184,8 @@ async def build_report(
             WorkSession.started_at < end,
             WorkSession.is_reversal.is_(False),
             WorkSession.id.not_in(reversed_sessions),
+            # Ticked off without times: no hours, costs or area (ADR-047).
+            WorkSession.source != WorkSource.check,
         )
         .options(selectinload(WorkSession.records))
     )

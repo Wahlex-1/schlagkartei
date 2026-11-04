@@ -196,6 +196,23 @@ async def test_hours_without_a_rate_are_shown(
     assert line["hours_without_rate"] == 1
 
 
+async def test_work_ticked_off_is_not_in_the_report(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],  # noqa: F811
+    people: dict[str, dict[str, Any]],
+) -> None:
+    plots = [p["id"] for p in refs["plots"]]
+    me = [people["staff"]["user"]["id"]]
+    moment = ("2031-03-04T10:00:00+01:00",) * 2
+    payload = entry(work_types["pruning"], me, [(plots[0], moment)], source="check")
+    assert (await record(client, people["staff"]["access_token"], payload))[1] == "accepted"
+
+    r = await report(client, admin, **{"from": "2031-03-04", "to": "2031-03-04"})
+    assert lines(r["labour"], plot_id=plots[0]) == []
+
+
 async def test_material_costs_at_the_moving_average_price(
     client: AsyncClient,
     admin: AdminLogin,
