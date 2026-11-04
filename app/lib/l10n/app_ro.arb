@@ -698,5 +698,18 @@
   "plotsWhereAmI": "Unde sunt?",
   "plotsHideMe": "Ascundeți locația",
   "liveCannotSave": "Nu se poate salva încă – verificați datele marcate cu roșu.",
-  "liveProgress": "{done} din {total}"
+  "liveProgress": "{done} din {total}",
+  "checkMode": "Doar bifare",
+  "checkModeHint": "Fără ore: atingeți parcelele terminate. Contează la sarcini, dar nu în rapoarte.",
+  "checkTapPlot": "Atingeți parcelele terminate",
+  "checkCount": "{count, plural, =1{1 parcelă bifată} few{{count} parcele bifate} other{{count} de parcele bifate}}",
+  "checkOn": "{name} bifată",
+  "checkOff": "{name} nu mai este bifată",
+  "checkFinish": "Gata",
+  "checkNone": "Nicio parcelă bifată încă.",
+  "checkTickedAt": "bifat la {time}",
+  "checkTicked": "Bifat – fără ore",
+  "checkNotInReports": "Doar bifat: fără ore, nu în rapoarte.",
+  "workCheckOnly": "Fără ore – doar bifare",
+  "workCheckOnlyHint": "Contează la sarcini, dar nu în rapoarte."
 }

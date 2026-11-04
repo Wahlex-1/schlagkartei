@@ -2446,4 +2446,60 @@ class AppLocalizationsPl extends AppLocalizations {
   String liveProgress(String done, String total) {
     return '$done z $total';
   }
+
+  @override
+  String get checkMode => 'Tylko odhaczyć';
+
+  @override
+  String get checkModeHint =>
+      'Bez czasów: dotknij wykonanych działek. Liczy się w zadaniach, ale nie w raportach.';
+
+  @override
+  String get checkTapPlot => 'Dotknij wykonanych działek';
+
+  @override
+  String checkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count działki odhaczone',
+      many: '$count działek odhaczonych',
+      few: '$count działki odhaczone',
+      one: '1 działka odhaczona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkOn(String name) {
+    return '$name odhaczona';
+  }
+
+  @override
+  String checkOff(String name) {
+    return '$name już nie odhaczona';
+  }
+
+  @override
+  String get checkFinish => 'Gotowe';
+
+  @override
+  String get checkNone => 'Żadna działka nie jest jeszcze odhaczona.';
+
+  @override
+  String checkTickedAt(String time) {
+    return 'odhaczono $time';
+  }
+
+  @override
+  String get checkTicked => 'Odhaczone – bez czasów';
+
+  @override
+  String get checkNotInReports => 'Tylko odhaczone: bez czasów, nie w raportach.';
+
+  @override
+  String get workCheckOnly => 'Bez czasów – tylko odhaczyć';
+
+  @override
+  String get workCheckOnlyHint => 'Liczy się w zadaniach, ale nie w raportach.';
 }

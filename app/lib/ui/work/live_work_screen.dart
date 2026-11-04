@@ -120,6 +120,9 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
 
   /// Null follows the work type: GPS for work on plots (ADR-035).
   bool? _gpsChoice;
+
+  /// Only ticking off plots, without times (ADR-047).
+  var _check = false;
   late final _crew = <String>[ref.read(servicesProvider)!.session.user.id];
   var _submitted = false;
   var _busy = false;
@@ -152,7 +155,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     if (type == null || services == null || store == null) return;
     final task = _task;
     final l10n = AppLocalizations.of(context);
-    final gps = _gpsChoice ?? type.countsArea;
+    final gps = !_check && (_gpsChoice ?? type.countsArea);
     if (gps) {
       final access = await services.location?.ensureAccess() ?? LocationAccess.denied;
       if (!mounted) return;
@@ -175,6 +178,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
           implementId: _implementId,
           taskId: task?.id,
           gps: gps,
+          check: _check,
           now: now,
         ),
       );
@@ -320,16 +324,25 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
               ),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
-            title: Text(l10n.gpsUse),
-            subtitle: Text(l10n.gpsUseHint),
-            value: _gpsChoice ?? _type?.countsArea ?? true,
-            onChanged: (v) => setState(() => _gpsChoice = v),
+            title: Text(l10n.checkMode),
+            subtitle: Text(l10n.checkModeHint),
+            value: _check,
+            onChanged: (v) => setState(() => _check = v),
           ),
-          const SizedBox(height: 8),
-          Text(
-            (_gpsChoice ?? _type?.countsArea ?? true) ? l10n.gpsLiveHint : l10n.liveHint,
-            style: theme.textTheme.bodySmall,
-          ),
+          if (!_check) ...[
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.gpsUse),
+              subtitle: Text(l10n.gpsUseHint),
+              value: _gpsChoice ?? _type?.countsArea ?? true,
+              onChanged: (v) => setState(() => _gpsChoice = v),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              (_gpsChoice ?? _type?.countsArea ?? true) ? l10n.gpsLiveHint : l10n.liveHint,
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
           const SizedBox(height: 16),
           FilledButton.icon(
             icon: const Icon(Icons.play_arrow),
@@ -444,8 +457,38 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     await _update((w, now) => w.switchTo(plot.$1, now));
   }
 
+  /// Ticking off: chooses the plots from a list, e.g. several at once.
+  Future<void> _pickChecks(LiveWork work, List<PlotInfo> plots) async {
+    final chosen = await showPlotPicker(
+      context,
+      plots: plots,
+      selected: work.checked.keys.toList(),
+      groups: ref.read(allPlotGroupsProvider),
+    );
+    if (chosen == null) return;
+    await _update((w, now) {
+      var next = w;
+      for (final id in {...w.checked.keys, ...chosen}) {
+        if (w.checked.containsKey(id) != chosen.contains(id)) next = next.toggle(id, now);
+      }
+      return next;
+    });
+  }
+
   Future<void> _finish(LiveWork work) async {
     final now = AppTime.nowUtc();
+    if (work.check) {
+      // Each plot at the moment it was ticked off, in that order.
+      final ticks = work.checked.entries.toList()..sort((a, b) => a.value.compareTo(b.value));
+      setState(() {
+        _finishedAt = null;
+        _finished = [
+          for (final t in ticks)
+            _Finished(LivePart(plotId: t.key, startedAt: t.value, endedAt: t.value)),
+        ];
+      });
+      return;
+    }
     if (!work.gps) {
       final type = ref
           .read(workTypesProvider)
@@ -533,6 +576,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
           segments,
           countsArea: type?.countsArea ?? true,
           mayOverlap: work.gps,
+          untimed: work.check,
         ).isNotEmpty) {
       // Never silently: the red notes on the plots say what is missing.
       showSnack(context, l10n.liveCannotSave);
@@ -546,14 +590,19 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
       machineId: work.machineId,
       implementId: work.implementId,
       taskId: work.taskId,
-      source: work.gps ? 'gps' : 'live',
+      source: work.check
+          ? checkSource
+          : work.gps
+          ? 'gps'
+          : 'live',
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
       segments: segments,
       // The entry runs from start to stop (ADR-036); from GPS it keeps the id
       // of its points.
       id: work.gps ? work.sessionId : null,
-      startedAt: work.startedAt,
-      endedAt: _finishedAt,
+      // Ticked off: from the first to the last tick, like the plots.
+      startedAt: work.check ? null : work.startedAt,
+      endedAt: work.check ? null : _finishedAt,
     );
     if (!await confirmNotBookedTwice(context, ref, session) || !mounted) return;
     setState(() => _busy = true);
@@ -639,7 +688,8 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
             onResume: () =>
                 _update((w, now) => w.switchTo(w.gps ? null : w.parts.last.plotId, now)),
             onFinish: () => _finish(work),
-            onList: () => _switch(work, plotList, type),
+            onList: () => work.check ? _pickChecks(work, plotList) : _switch(work, plotList, type),
+            onToggle: (id) => _update((w, now) => w.toggle(id, now)),
             onBack: () => context.canPop() ? context.pop() : context.go('/tasks'),
             onDiscard: _discard,
           ),
@@ -671,7 +721,13 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
             if (finished.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(work.gps ? l10n.gpsNoPlots : l10n.liveTooShort),
+                child: Text(
+                  work.check
+                      ? l10n.checkNone
+                      : work.gps
+                      ? l10n.gpsNoPlots
+                      : l10n.liveTooShort,
+                ),
               ),
             () {
               final segments = _segments(plots);
@@ -680,6 +736,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
                 segments,
                 countsArea: type?.countsArea ?? true,
                 mayOverlap: work.gps,
+                untimed: work.check,
               );
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -692,8 +749,11 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              '${plotName(f.part.plotId)} · ${times(f.part)} · '
-                              '${f.fieldTime == null ? formatHours(f.part.durationAt(f.part.endedAt!)) : l10n.gpsVisitTimes(formatHours(f.fieldTime!), formatHours(f.transitTime))}',
+                              work.check
+                                  ? '${plotName(f.part.plotId)} · '
+                                        '${l10n.checkTickedAt(AppTime.formatTime(f.part.startedAt, locale))}'
+                                  : '${plotName(f.part.plotId)} · ${times(f.part)} · '
+                                        '${f.fieldTime == null ? formatHours(f.part.durationAt(f.part.endedAt!)) : l10n.gpsVisitTimes(formatHours(f.fieldTime!), formatHours(f.transitTime))}',
                               style: theme.textTheme.titleSmall,
                             ),
                             if (plots[f.part.plotId] case final plot?) ...[

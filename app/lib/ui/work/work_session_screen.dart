@@ -64,13 +64,15 @@ class WorkSessionScreen extends ConsumerWidget {
     final facts = <(String, String)>[
       (l10n.workType, workTypeName(types, s.workTypeId, language, l10n)),
       (l10n.workDay, AppTime.formatDate(s.startedAt, locale)),
-      (
-        l10n.workTimes,
-        '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
-      ),
-      (l10n.workFieldTimeLabel, formatHours(s.fieldTime)),
+      if (!s.isCheck) ...[
+        (
+          l10n.workTimes,
+          '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
+        ),
+        (l10n.workFieldTimeLabel, formatHours(s.fieldTime)),
+      ],
       (l10n.workCrew, [for (final id in s.crewUserIds) person(id)].join(', ')),
-      if (s.crewUserIds.length > 1) (l10n.workCrewTimeLabel, formatHours(s.crewTime)),
+      if (s.crewUserIds.length > 1 && !s.isCheck) (l10n.workCrewTimeLabel, formatHours(s.crewTime)),
       if (s.machineId != null) (l10n.workMachine, machines[s.machineId] ?? l10n.sprayUnknown),
       if (s.implementId != null) (l10n.workImplement, machines[s.implementId] ?? l10n.sprayUnknown),
       if (s.workedAreaM2 > 0) (l10n.workArea, Units.area(s.workedAreaM2, locale)),
@@ -92,6 +94,7 @@ class WorkSessionScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
+          if (s.isCheck) StatusBanner(text: l10n.checkNotInReports),
           if (s.isReversal || isReversed || s.syncState != RowSyncState.synced)
             StatusBanner(
               error: s.syncState == RowSyncState.rejected,
@@ -115,8 +118,12 @@ class WorkSessionScreen extends ConsumerWidget {
                   }),
                   subtitle: Text(
                     [
-                      '${AppTime.formatTime(r.startedAt, locale)}–${AppTime.formatTime(r.endedAt, locale)}',
-                      formatHours(r.fieldTime),
+                      if (s.isCheck)
+                        l10n.checkTickedAt(AppTime.formatTime(r.startedAt, locale))
+                      else ...[
+                        '${AppTime.formatTime(r.startedAt, locale)}–${AppTime.formatTime(r.endedAt, locale)}',
+                        formatHours(r.fieldTime),
+                      ],
                       if (r.workedRows != null) l10n.workRowsCount(r.workedRows!),
                       if (r.workedSharePct != null)
                         '${Units.decimal(r.workedSharePct!, locale, digits: 0)} %',

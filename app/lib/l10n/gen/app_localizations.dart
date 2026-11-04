@@ -4293,6 +4293,84 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{done} von {total}'**
   String liveProgress(String done, String total);
+
+  /// No description provided for @checkMode.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur abhaken'**
+  String get checkMode;
+
+  /// No description provided for @checkModeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Zeiten: Sie tippen die erledigten Schläge an. Zählt bei Aufgaben, aber nicht in der Auswertung.'**
+  String get checkModeHint;
+
+  /// No description provided for @checkTapPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigte Schläge antippen'**
+  String get checkTapPlot;
+
+  /// No description provided for @checkCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Schlag abgehakt} other{{count} Schläge abgehakt}}'**
+  String checkCount(int count);
+
+  /// No description provided for @checkOn.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} abgehakt'**
+  String checkOn(String name);
+
+  /// No description provided for @checkOff.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} nicht mehr abgehakt'**
+  String checkOff(String name);
+
+  /// No description provided for @checkFinish.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig'**
+  String get checkFinish;
+
+  /// No description provided for @checkNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Schlag abgehakt.'**
+  String get checkNone;
+
+  /// No description provided for @checkTickedAt.
+  ///
+  /// In de, this message translates to:
+  /// **'abgehakt {time}'**
+  String checkTickedAt(String time);
+
+  /// No description provided for @checkTicked.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgehakt – ohne Zeiten'**
+  String get checkTicked;
+
+  /// No description provided for @checkNotInReports.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur abgehakt: ohne Zeiten, nicht in der Auswertung.'**
+  String get checkNotInReports;
+
+  /// No description provided for @workCheckOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Zeiten – nur abhaken'**
+  String get workCheckOnly;
+
+  /// No description provided for @workCheckOnlyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zählt bei Aufgaben, aber nicht in der Auswertung.'**
+  String get workCheckOnlyHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

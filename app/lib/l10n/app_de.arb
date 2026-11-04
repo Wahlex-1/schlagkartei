@@ -808,5 +808,22 @@
   "plotsHideMe": "Standort ausblenden",
   "liveCannotSave": "Noch nicht speicherbar – bitte die rot markierten Angaben prüfen.",
   "liveProgress": "{done} von {total}",
-  "@liveProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}}
+  "@liveProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "checkMode": "Nur abhaken",
+  "checkModeHint": "Ohne Zeiten: Sie tippen die erledigten Schläge an. Zählt bei Aufgaben, aber nicht in der Auswertung.",
+  "checkTapPlot": "Erledigte Schläge antippen",
+  "checkCount": "{count, plural, =1{1 Schlag abgehakt} other{{count} Schläge abgehakt}}",
+  "@checkCount": {"placeholders": {"count": {"type": "int"}}},
+  "checkOn": "{name} abgehakt",
+  "@checkOn": {"placeholders": {"name": {"type": "String"}}},
+  "checkOff": "{name} nicht mehr abgehakt",
+  "@checkOff": {"placeholders": {"name": {"type": "String"}}},
+  "checkFinish": "Fertig",
+  "checkNone": "Noch kein Schlag abgehakt.",
+  "checkTickedAt": "abgehakt {time}",
+  "@checkTickedAt": {"placeholders": {"time": {"type": "String"}}},
+  "checkTicked": "Abgehakt – ohne Zeiten",
+  "checkNotInReports": "Nur abgehakt: ohne Zeiten, nicht in der Auswertung.",
+  "workCheckOnly": "Ohne Zeiten – nur abhaken",
+  "workCheckOnlyHint": "Zählt bei Aufgaben, aber nicht in der Auswertung."
 }

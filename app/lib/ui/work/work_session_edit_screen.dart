@@ -23,8 +23,8 @@ import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'work_session_texts.dart';
 
-/// Enters work afterwards for oneself or a crew, always with from-to times
-/// (ADR-031). Writes locally on mobile (rule 1).
+/// Enters work afterwards for oneself or a crew, with from-to times (ADR-031)
+/// or only ticked off without them (ADR-047). Writes locally on mobile (rule 1).
 class WorkSessionEditScreen extends ConsumerWidget {
   const WorkSessionEditScreen({this.taskId, super.key});
 
@@ -114,6 +114,9 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   var _busy = false;
   var _submitted = false;
 
+  /// Only ticked off, without times (ADR-047).
+  var _check = false;
+
   late final _plotById = {for (final p in widget.plots) p.id: p};
 
   static DateTime _today() {
@@ -144,10 +147,16 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   DateTime _at(TimeOfDay t) =>
       AppTime.fromBerlin(_day.year, _day.month, _day.day, t.hour, t.minute);
 
+  /// Ticked off: every plot at noon of the day, so it stays on that day.
   List<WorkSegment> get _workSegments => [
     for (final s in _segments)
-      workSegment(s.plot, s.area, startedAt: _at(s.start), endedAt: _at(s.end)),
+      if (_check)
+        workSegment(s.plot, s.area, startedAt: _at(_noon), endedAt: _at(_noon))
+      else
+        workSegment(s.plot, s.area, startedAt: _at(s.start), endedAt: _at(s.end)),
   ];
+
+  static const _noon = TimeOfDay(hour: 12, minute: 0);
 
   /// New segments start where the latest one ended.
   TimeOfDay get _nextStart {
@@ -221,7 +230,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     final type = _type;
     final segments = _workSegments;
     if (type == null || segments.isEmpty || _crew.isEmpty) return;
-    if (checkSegments(segments, countsArea: type.countsArea).isNotEmpty) return;
+    if (checkSegments(segments, countsArea: type.countsArea, untimed: _check).isNotEmpty) return;
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
     if (services == null) return;
@@ -231,6 +240,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
       machineId: _machineId,
       implementId: _implementId,
       taskId: widget.task?.id,
+      source: _check ? checkSource : 'manual',
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
       segments: segments,
     );
@@ -263,7 +273,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     final segments = _workSegments;
     final problems = type == null
         ? const <SegmentProblem>[]
-        : checkSegments(segments, countsArea: type.countsArea);
+        : checkSegments(segments, countsArea: type.countsArea, untimed: _check);
     final fieldTime = segments.fold(Duration.zero, (s, x) => s + x.endedAt.difference(x.startedAt));
     final area = segments.fold<double>(0, (s, x) => s + (x.workedAreaM2 ?? 0));
     final types = [...widget.types]
@@ -305,7 +315,23 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
             label: Text('${l10n.workDay}: ${formatDate(_day, locale)}'),
             onPressed: _pickDay,
           ),
-          const SizedBox(height: 16),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.workCheckOnly),
+            subtitle: Text(l10n.workCheckOnlyHint),
+            value: _check,
+            onChanged: (v) => setState(() {
+              _check = v;
+              // Ticked off only on plots; time spans without one go.
+              if (v) {
+                for (final s in _segments.where((s) => s.plot == null).toList()) {
+                  _segments.remove(s);
+                  s.dispose();
+                }
+              }
+            }),
+          ),
+          const SizedBox(height: 8),
           Row(
             children: [
               Text(l10n.workCrew, style: theme.textTheme.titleMedium),
@@ -365,7 +391,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
             children: [
               Text(l10n.workSegments, style: theme.textTheme.titleMedium),
               const Spacer(),
-              if (type != null && !type.countsArea)
+              if (type != null && !type.countsArea && !_check)
                 TextButton.icon(
                   icon: const Icon(Icons.more_time),
                   label: Text(l10n.workAddTimeSpan),
@@ -398,8 +424,12 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
             const SizedBox(height: 8),
             Text(
               [
-                l10n.workFieldTime(formatHours(fieldTime)),
-                if (_crew.length > 1) l10n.workCrewTime(formatHours(fieldTime * _crew.length)),
+                if (_check)
+                  l10n.checkTicked
+                else ...[
+                  l10n.workFieldTime(formatHours(fieldTime)),
+                  if (_crew.length > 1) l10n.workCrewTime(formatHours(fieldTime * _crew.length)),
+                ],
                 if (area > 0) Units.area(area, locale),
               ].join(' · '),
               style: theme.textTheme.titleSmall,
@@ -454,22 +484,23 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                 ),
               ],
             ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                OutlinedButton(
-                  onPressed: () => _pickTime(s, start: true),
-                  child: Text('${l10n.workFrom} ${s.start.format(context)}'),
-                ),
-                OutlinedButton(
-                  onPressed: () => _pickTime(s, start: false),
-                  child: Text('${l10n.workTo} ${s.end.format(context)}'),
-                ),
-                if (duration > Duration.zero) Text(formatHours(duration)),
-              ],
-            ),
+            if (!_check)
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  OutlinedButton(
+                    onPressed: () => _pickTime(s, start: true),
+                    child: Text('${l10n.workFrom} ${s.start.format(context)}'),
+                  ),
+                  OutlinedButton(
+                    onPressed: () => _pickTime(s, start: false),
+                    child: Text('${l10n.workTo} ${s.end.format(context)}'),
+                  ),
+                  if (duration > Duration.zero) Text(formatHours(duration)),
+                ],
+              ),
             if (plot != null) ...[
               const SizedBox(height: 8),
               AreaModeEditor(

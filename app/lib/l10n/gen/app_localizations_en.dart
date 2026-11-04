@@ -2419,4 +2419,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String liveProgress(String done, String total) {
     return '$done of $total';
   }
+
+  @override
+  String get checkMode => 'Tick off only';
+
+  @override
+  String get checkModeHint =>
+      'Without times: tap the plots that are done. Counts for tasks, but not in the reports.';
+
+  @override
+  String get checkTapPlot => 'Tap the plots that are done';
+
+  @override
+  String checkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plots ticked off',
+      one: '1 plot ticked off',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkOn(String name) {
+    return '$name ticked off';
+  }
+
+  @override
+  String checkOff(String name) {
+    return '$name no longer ticked off';
+  }
+
+  @override
+  String get checkFinish => 'Done';
+
+  @override
+  String get checkNone => 'No plot ticked off yet.';
+
+  @override
+  String checkTickedAt(String time) {
+    return 'ticked off $time';
+  }
+
+  @override
+  String get checkTicked => 'Ticked off – without times';
+
+  @override
+  String get checkNotInReports => 'Only ticked off: without times, not in the reports.';
+
+  @override
+  String get workCheckOnly => 'Without times – tick off only';
+
+  @override
+  String get workCheckOnlyHint => 'Counts for tasks, but not in the reports.';
 }

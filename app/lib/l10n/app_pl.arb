@@ -698,5 +698,18 @@
   "plotsWhereAmI": "Gdzie jestem?",
   "plotsHideMe": "Ukryj moją lokalizację",
   "liveCannotSave": "Nie można jeszcze zapisać – sprawdź dane zaznaczone na czerwono.",
-  "liveProgress": "{done} z {total}"
+  "liveProgress": "{done} z {total}",
+  "checkMode": "Tylko odhaczyć",
+  "checkModeHint": "Bez czasów: dotknij wykonanych działek. Liczy się w zadaniach, ale nie w raportach.",
+  "checkTapPlot": "Dotknij wykonanych działek",
+  "checkCount": "{count, plural, =1{1 działka odhaczona} few{{count} działki odhaczone} many{{count} działek odhaczonych} other{{count} działki odhaczone}}",
+  "checkOn": "{name} odhaczona",
+  "checkOff": "{name} już nie odhaczona",
+  "checkFinish": "Gotowe",
+  "checkNone": "Żadna działka nie jest jeszcze odhaczona.",
+  "checkTickedAt": "odhaczono {time}",
+  "checkTicked": "Odhaczone – bez czasów",
+  "checkNotInReports": "Tylko odhaczone: bez czasów, nie w raportach.",
+  "workCheckOnly": "Bez czasów – tylko odhaczyć",
+  "workCheckOnlyHint": "Liczy się w zadaniach, ale nie w raportach."
 }

@@ -132,6 +132,23 @@ void main() {
     await done(tester);
   });
 
+  testWidgets('ticking off: a tap ticks the plot, no clock, done instead of stop', (tester) async {
+    final work = LiveWork.start(
+      crewUserIds: ['u'],
+      workTypeId: 't',
+      check: true,
+      now: DateTime.now().toUtc(),
+    ).toggle('a', DateTime.now().toUtc());
+    final calls = await pumpMap(tester, running: true, started: work);
+    expect(find.text('1 Schlag abgehakt'), findsOneWidget);
+    expect(find.byType(LiveElapsed), findsNothing);
+    expect(find.text('Pause'), findsNothing);
+    await tester.tap(find.text('Fertig'));
+    await tester.tap(find.text('Liste'));
+    expect(calls, ['finish', 'list']);
+    await done(tester);
+  });
+
   testWidgets('the total time ticks on by itself', (tester) async {
     // Five minutes on one plot; nothing else rebuilds the screen.
     final work = LiveWork.start(

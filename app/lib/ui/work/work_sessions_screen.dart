@@ -102,6 +102,7 @@ class _SessionList extends ConsumerWidget {
               RowSyncState.rejected => Icons.error_outline,
               RowSyncState.pending => Icons.cloud_upload_outlined,
               _ when s.isReversal => Icons.undo,
+              _ when s.isCheck => Icons.checklist,
               _ => Icons.work_outline,
             }),
             title: Text(
@@ -116,8 +117,12 @@ class _SessionList extends ConsumerWidget {
             subtitle: Text(
               [
                 [
-                  '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
-                  formatHours(s.fieldTime),
+                  if (s.isCheck)
+                    l10n.checkTicked
+                  else ...[
+                    '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
+                    formatHours(s.fieldTime),
+                  ],
                   if (s.crewUserIds.length > 1) l10n.workCrewCount(s.crewUserIds.length),
                 ].join(' · '),
                 if (plotNames.isNotEmpty) plotNames.join(', '),

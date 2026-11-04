@@ -49,6 +49,7 @@ const _stop = Color(0xFFD92D20);
 
 /// The running live work on the map (ADR-036): with GPS the plots are
 /// recognised and the position is shown; without, the person taps the plot.
+/// Ticking off only (ADR-047): a tap ticks the plot off or takes it back.
 class LiveWorkMap extends ConsumerStatefulWidget {
   const LiveWorkMap({
     required this.work,
@@ -63,6 +64,7 @@ class LiveWorkMap extends ConsumerStatefulWidget {
     required this.onList,
     required this.onBack,
     required this.onDiscard,
+    this.onToggle,
     super.key,
   });
 
@@ -86,6 +88,9 @@ class LiveWorkMap extends ConsumerStatefulWidget {
   /// Leaves the map; the work keeps running.
   final VoidCallback onBack;
   final VoidCallback onDiscard;
+
+  /// Ticking off only: ticks [plotId] off or takes it back.
+  final ValueChanged<String>? onToggle;
 
   @override
   ConsumerState<LiveWorkMap> createState() => _LiveWorkMapState();
@@ -111,6 +116,12 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
     if (id == null) return;
     final l10n = AppLocalizations.of(context);
     final name = widget.plots.where((p) => p.id == id).firstOrNull?.name ?? l10n.sprayUnknown;
+    if (widget.work.check) {
+      final ticked = widget.work.checked.containsKey(id);
+      widget.onToggle?.call(id);
+      showSnack(context, ticked ? l10n.checkOff(name) : l10n.checkOn(name));
+      return;
+    }
     if (widget.work.gps) {
       showSnack(context, name);
       return;
@@ -154,11 +165,13 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
         : null;
 
     final current = <String>{
-      if (work.running)
+      if (work.running && !work.check)
         if (gps != null) ...gps.activePlots else ?work.current?.plotId,
     };
     final worked = <String>{
-      if (gps != null)
+      if (work.check)
+        ...work.checked.keys
+      else if (gps != null)
         for (final v in gps.visits) v.plotId
       else
         for (final p in work.parts) ?p.plotId,
@@ -191,7 +204,9 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
     final names = [for (final id in current) byId[id]?.name ?? l10n.sprayUnknown]..sort();
     final countsArea = widget.type?.countsArea ?? true;
 
-    final status = !work.running
+    final status = work.check
+        ? (work.checked.isEmpty ? l10n.checkTapPlot : l10n.checkCount(work.checked.length))
+        : !work.running
         ? l10n.livePaused
         : names.isNotEmpty
         ? names.join(', ')
@@ -219,7 +234,7 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
       controller: _controller,
       initialFit: fit,
       // The source notice sits above the buttons.
-      attributionLift: 12 + 76 + (work.gps ? 0 : 48 + 10),
+      attributionLift: 12 + 76 + (work.gps || work.check ? 0 : 48 + 10),
       onMapReady: () {
         _ready = true;
         if (last != null) _centerOn(last);
@@ -300,7 +315,9 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                           Row(
                             children: [
                               Icon(
-                                !work.running
+                                work.check
+                                    ? Icons.checklist
+                                    : !work.running
                                     ? Icons.pause_circle
                                     : work.gps
                                     ? (weak ? Icons.gps_not_fixed : Icons.gps_fixed)
@@ -342,14 +359,17 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                                   ],
                                 ),
                               ),
-                              const SizedBox(width: 8),
-                              LiveElapsed(
-                                work: work,
-                                style: theme.textTheme.titleLarge?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                  fontFeatures: const [FontFeature.tabularFigures()],
+                              // Ticking off has no times, so no clock either.
+                              if (!work.check) ...[
+                                const SizedBox(width: 8),
+                                LiveElapsed(
+                                  work: work,
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                    fontFeatures: const [FontFeature.tabularFigures()],
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
                           ),
                           if (countsArea && hectares.values.any((m2) => m2 > 0))
@@ -379,7 +399,7 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (!work.gps) ...[
+                  if (!work.gps && !work.check) ...[
                     Row(
                       children: [
                         Expanded(
@@ -408,7 +428,13 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                   Row(
                     children: [
                       Expanded(
-                        child: work.running
+                        child: work.check
+                            ? GlassAction(
+                                icon: Icons.list,
+                                label: l10n.liveList,
+                                onPressed: widget.onList,
+                              )
+                            : work.running
                             ? GlassAction(
                                 icon: Icons.pause,
                                 label: l10n.livePause,
@@ -437,12 +463,19 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                       ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: GlassAction(
-                          icon: Icons.stop,
-                          label: l10n.liveFinish,
-                          color: _stop,
-                          onPressed: widget.onFinish,
-                        ),
+                        child: work.check
+                            ? GlassAction(
+                                icon: Icons.check,
+                                label: l10n.checkFinish,
+                                color: _done,
+                                onPressed: widget.onFinish,
+                              )
+                            : GlassAction(
+                                icon: Icons.stop,
+                                label: l10n.liveFinish,
+                                color: _stop,
+                                onPressed: widget.onFinish,
+                              ),
                       ),
                     ],
                   ),

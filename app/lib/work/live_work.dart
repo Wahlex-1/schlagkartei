@@ -30,7 +30,8 @@ class LivePart {
 
 /// Work started on the device and tapped along live (ADR-032), or recorded with
 /// GPS (ADR-035): then the parts are the times of recording without plot, a gap
-/// between them is a pause, and the plots come from the track.
+/// between them is a pause, and the plots come from the track. With [check] the
+/// plots are only ticked off, without times (ADR-047).
 /// The device keeps the state across restarts.
 class LiveWork {
   const LiveWork({
@@ -42,6 +43,8 @@ class LiveWork {
     this.implementId,
     this.taskId,
     this.gps = false,
+    this.check = false,
+    this.checked = const {},
   });
 
   factory LiveWork.start({
@@ -53,9 +56,11 @@ class LiveWork {
     String? implementId,
     String? taskId,
     bool gps = false,
+    bool check = false,
   }) => LiveWork(
     sessionId: newId(),
-    gps: gps,
+    gps: gps && !check,
+    check: check,
     crewUserIds: crewUserIds,
     workTypeId: workTypeId,
     machineId: machineId,
@@ -68,6 +73,12 @@ class LiveWork {
     // Live work from before GPS has no id yet.
     sessionId: j['session_id'] as String? ?? newId(),
     gps: j['gps'] as bool? ?? false,
+    check: j['check'] as bool? ?? false,
+    checked: {
+      for (final MapEntry(:key, :value)
+          in (j['checked'] as Map<String, dynamic>? ?? const {}).entries)
+        key: DateTime.parse(value as String).toUtc(),
+    },
     crewUserIds: [for (final id in j['crew_user_ids'] as List<dynamic>) id as String],
     workTypeId: j['work_type_id'] as String,
     machineId: j['machine_id'] as String?,
@@ -89,6 +100,10 @@ class LiveWork {
   final String sessionId;
   final bool gps;
 
+  /// Only ticking off (ADR-047): the plots ticked off and when.
+  final bool check;
+  final Map<String, DateTime> checked;
+
   DateTime get startedAt => parts.first.startedAt;
 
   /// A part is running; otherwise the work is paused.
@@ -98,9 +113,11 @@ class LiveWork {
 
   Duration elapsedAt(DateTime now) => parts.fold(Duration.zero, (s, p) => s + p.durationAt(now));
 
-  LiveWork _with(List<LivePart> parts) => LiveWork(
+  LiveWork _with(List<LivePart> parts, {Map<String, DateTime>? checked}) => LiveWork(
     sessionId: sessionId,
     gps: gps,
+    check: check,
+    checked: checked ?? this.checked,
     crewUserIds: crewUserIds,
     workTypeId: workTypeId,
     machineId: machineId,
@@ -116,6 +133,14 @@ class LiveWork {
     final t = _seconds(now);
     return _with([..._closed(t), LivePart(plotId: plotId, startedAt: t)]);
   }
+
+  /// Ticks [plotId] off now, or takes the tick back.
+  LiveWork toggle(String plotId, DateTime now) => _with(
+    parts,
+    checked: checked.containsKey(plotId)
+        ? ({...checked}..remove(plotId))
+        : {...checked, plotId: _seconds(now)},
+  );
 
   /// Ends the running part; [switchTo] goes on.
   LiveWork pause(DateTime now) => _with(_closed(_seconds(now)));
@@ -137,6 +162,8 @@ class LiveWork {
   Map<String, Object?> toJson() => {
     'session_id': sessionId,
     'gps': gps,
+    'check': check,
+    'checked': {for (final e in checked.entries) e.key: e.value.toIso8601String()},
     'crew_user_ids': crewUserIds,
     'work_type_id': workTypeId,
     'machine_id': machineId,

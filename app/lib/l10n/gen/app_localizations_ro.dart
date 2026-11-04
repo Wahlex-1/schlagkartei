@@ -2436,4 +2436,59 @@ class AppLocalizationsRo extends AppLocalizations {
   String liveProgress(String done, String total) {
     return '$done din $total';
   }
+
+  @override
+  String get checkMode => 'Doar bifare';
+
+  @override
+  String get checkModeHint =>
+      'Fără ore: atingeți parcelele terminate. Contează la sarcini, dar nu în rapoarte.';
+
+  @override
+  String get checkTapPlot => 'Atingeți parcelele terminate';
+
+  @override
+  String checkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de parcele bifate',
+      few: '$count parcele bifate',
+      one: '1 parcelă bifată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkOn(String name) {
+    return '$name bifată';
+  }
+
+  @override
+  String checkOff(String name) {
+    return '$name nu mai este bifată';
+  }
+
+  @override
+  String get checkFinish => 'Gata';
+
+  @override
+  String get checkNone => 'Nicio parcelă bifată încă.';
+
+  @override
+  String checkTickedAt(String time) {
+    return 'bifat la $time';
+  }
+
+  @override
+  String get checkTicked => 'Bifat – fără ore';
+
+  @override
+  String get checkNotInReports => 'Doar bifat: fără ore, nu în rapoarte.';
+
+  @override
+  String get workCheckOnly => 'Fără ore – doar bifare';
+
+  @override
+  String get workCheckOnlyHint => 'Contează la sarcini, dar nu în rapoarte.';
 }

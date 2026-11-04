@@ -124,7 +124,8 @@ class WorkSessionInfo {
   final DateTime startedAt;
   final DateTime endedAt;
 
-  /// `manual` (entered afterwards), `live` (start/stop tapped) or `gps` (work mode).
+  /// `manual` (entered afterwards), `live` (start/stop tapped), `gps` (work mode)
+  /// or `check` (only ticked off, without times; ADR-047).
   final String source;
   final String? note;
   final bool isReversal;
@@ -135,6 +136,9 @@ class WorkSessionInfo {
   final List<WorkRecordInfo> records;
   final RowSyncState syncState;
   final String? rejectReason;
+
+  /// Only ticked off: no times, not in the reports (ADR-047).
+  bool get isCheck => source == checkSource;
 
   /// The plots and times, the same for every person; taken from one of them.
   List<WorkRecordInfo> get segments {
@@ -245,16 +249,21 @@ class ShareInvalid extends SegmentProblem {
   const ShareInvalid(super.index);
 }
 
-/// What blocks saving; the server checks the same (ADR-031).
+/// Source of work only ticked off, without times (ADR-047).
+const checkSource = 'check';
+
+/// What blocks saving; the server checks the same (ADR-031). Work ticked off
+/// ([untimed]) has no times, but always a plot (ADR-047).
 List<SegmentProblem> checkSegments(
   List<WorkSegment> segments, {
   required bool countsArea,
   bool mayOverlap = false,
+  bool untimed = false,
 }) {
   final problems = <SegmentProblem>[];
   for (final (i, s) in segments.indexed) {
-    if (!s.endedAt.isAfter(s.startedAt)) problems.add(EndNotAfterStart(i));
-    if (countsArea && s.plotId == null) problems.add(PlotMissing(i));
+    if (!untimed && !s.endedAt.isAfter(s.startedAt)) problems.add(EndNotAfterStart(i));
+    if ((countsArea || untimed) && s.plotId == null) problems.add(PlotMissing(i));
     if (s.plotId != null && s.areaMode == AreaMode.rows) {
       final rows = s.rows;
       final total = s.plotRowCount;
@@ -267,7 +276,7 @@ List<SegmentProblem> checkSegments(
   }
   final order = [for (var i = 0; i < segments.length; i++) i]
     ..sort((a, b) => segments[a].startedAt.compareTo(segments[b].startedAt));
-  for (var k = 1; k < order.length && !mayOverlap; k++) {
+  for (var k = 1; k < order.length && !mayOverlap && !untimed; k++) {
     if (segments[order[k]].startedAt.isBefore(segments[order[k - 1]].endedAt)) {
       problems.add(SegmentOverlap(order[k]));
     }

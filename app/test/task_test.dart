@@ -276,6 +276,59 @@ void main() {
       expect(LiveWork.fromJson(work.toJson()).toJson(), work.toJson());
     });
 
+    test('ticking off keeps the plots and when, without times', () {
+      var work = LiveWork.start(
+        crewUserIds: ['anna'],
+        workTypeId: 'pruning',
+        taskId: 't1',
+        check: true,
+        gps: true,
+        now: _at(6),
+      );
+      expect(work.gps, isFalse);
+      work = work.toggle('p1', _at(7)).toggle('p2', _at(8)).toggle('p1', _at(9));
+      work = work.toggle('p3', _at(10, 0, 0).add(const Duration(milliseconds: 700)));
+      expect(work.checked, {'p2': _at(8), 'p3': _at(10)});
+      expect(LiveWork.fromJson(work.toJson()).toJson(), work.toJson());
+
+      // Booked like the work mode does: one moment per plot, nothing in the reports.
+      final segments = [
+        for (final e in work.checked.entries)
+          WorkSegment(
+            plotId: e.key,
+            plotAreaM2: 1000,
+            plotRowCount: 10,
+            startedAt: e.value,
+            endedAt: e.value,
+          ),
+      ];
+      expect(checkSegments(segments, countsArea: true, untimed: true), isEmpty);
+      expect(checkSegments(segments, countsArea: true), hasLength(2));
+      expect(
+        checkSegments(
+          [WorkSegment(startedAt: _at(8), endedAt: _at(8))],
+          countsArea: false,
+          untimed: true,
+        ),
+        [isA<PlotMissing>()],
+      );
+      final session = _leader.create(
+        crewUserIds: ['anna'],
+        workTypeId: 'pruning',
+        taskId: 't1',
+        source: checkSource,
+        segments: segments,
+      );
+      expect(session.isCheck, isTrue);
+      expect((session.startedAt, session.endedAt), (_at(8), _at(10)));
+      expect(session.fieldTime, Duration.zero);
+      expect(session.toPayload()['source'], 'check');
+
+      // It still finishes the plots of the task.
+      final p = taskProgress(_task, events: const [], sessions: [session]);
+      expect(p.plots, {'p1': PlotProgress.open, 'p2': PlotProgress.done, 'p3': PlotProgress.done});
+    });
+
     test('survives a restart in the local database', () async {
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);

@@ -2426,4 +2426,58 @@ class AppLocalizationsDe extends AppLocalizations {
   String liveProgress(String done, String total) {
     return '$done von $total';
   }
+
+  @override
+  String get checkMode => 'Nur abhaken';
+
+  @override
+  String get checkModeHint =>
+      'Ohne Zeiten: Sie tippen die erledigten Schläge an. Zählt bei Aufgaben, aber nicht in der Auswertung.';
+
+  @override
+  String get checkTapPlot => 'Erledigte Schläge antippen';
+
+  @override
+  String checkCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schläge abgehakt',
+      one: '1 Schlag abgehakt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String checkOn(String name) {
+    return '$name abgehakt';
+  }
+
+  @override
+  String checkOff(String name) {
+    return '$name nicht mehr abgehakt';
+  }
+
+  @override
+  String get checkFinish => 'Fertig';
+
+  @override
+  String get checkNone => 'Noch kein Schlag abgehakt.';
+
+  @override
+  String checkTickedAt(String time) {
+    return 'abgehakt $time';
+  }
+
+  @override
+  String get checkTicked => 'Abgehakt – ohne Zeiten';
+
+  @override
+  String get checkNotInReports => 'Nur abgehakt: ohne Zeiten, nicht in der Auswertung.';
+
+  @override
+  String get workCheckOnly => 'Ohne Zeiten – nur abhaken';
+
+  @override
+  String get workCheckOnlyHint => 'Zählt bei Aufgaben, aber nicht in der Auswertung.';
 }

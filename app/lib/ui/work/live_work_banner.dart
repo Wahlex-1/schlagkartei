@@ -31,7 +31,9 @@ class LiveWorkBanner extends ConsumerWidget {
       color: theme.colorScheme.primaryContainer,
       child: ListTile(
         leading: Icon(
-          !work.running
+          work.check
+              ? Icons.checklist
+              : !work.running
               ? Icons.pause_circle
               : work.gps
               ? Icons.gps_fixed
@@ -41,10 +43,12 @@ class LiveWorkBanner extends ConsumerWidget {
           [
             workTypeName(types, work.workTypeId, language, l10n),
             if (plot != null) plots[plot]?.name ?? l10n.sprayUnknown,
-            if (!work.running) l10n.livePaused,
+            if (!work.running && !work.check) l10n.livePaused,
           ].join(' · '),
         ),
-        subtitle: LiveElapsed(work: work),
+        subtitle: work.check
+            ? Text(work.checked.isEmpty ? l10n.checkTapPlot : l10n.checkCount(work.checked.length))
+            : LiveElapsed(work: work),
         trailing: const Icon(Icons.chevron_right),
         onTap: () => context.go('/live'),
       ),
