@@ -187,7 +187,8 @@ def auto_links(
     app: dict[Any, tuple[str, Values]],
 ) -> list[tuple[int, uuid.UUID]]:
     """Pairs for rows not linked yet: the same name, unique on both sides; plots
-    without such a name by most shared parcels, if that is clear."""
+    without such a name by most shared parcels, then the same variety and planting
+    year (several units on shares of one parcel), if that is clear."""
     pairs: list[tuple[int, uuid.UUID]] = []
 
     def unique(rows: dict[Any, tuple[str, Values]], key: Any) -> dict[Any, Any]:
@@ -224,14 +225,22 @@ def auto_links(
         if wid in taken_w or not keys:
             continue
         scores = sorted(
-            ((len(keys & _parcel_keys(v)), aid) for aid, (_, v) in rest_a.items()),
-            key=lambda s: -s[0],
+            (
+                (
+                    len(keys & _parcel_keys(v)),
+                    v.get("variety") == values.get("variety"),
+                    v.get("planting_year") == values.get("planting_year"),
+                    aid,
+                )
+                for aid, (_, v) in rest_a.items()
+            ),
+            key=lambda s: (-s[0], not s[1], not s[2]),
         )
         if not scores or scores[0][0] * 2 < len(keys):
             continue
-        if len(scores) > 1 and scores[1][0] == scores[0][0]:
+        if len(scores) > 1 and scores[1][:3] == scores[0][:3]:
             continue
-        aid = scores[0][1]
+        aid = scores[0][3]
         pairs.append((wid, aid))
         rest_a.pop(aid)
     return pairs
@@ -321,6 +330,10 @@ async def reconcile(session: AsyncSession, snap: Snapshot) -> int:
                 )
         linked_w = {w for (k, w) in links if k == kind}
         for wid, (label, values) in wrows.items():
+            # Units without parcels are replaced ones (`ersetzt`), skipped by the
+            # takeover too (ADR-022); they are no new plot.
+            if kind == WeingutKind.plot and not _parcel_keys(values):
+                continue
             if wid not in linked_w:
                 hints.append(
                     _hint(kind, wid, None, label, None, Direction.new_in_weingut, weingut=values)

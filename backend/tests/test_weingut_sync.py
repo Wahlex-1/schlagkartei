@@ -11,8 +11,17 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.importers.weingut import import_weingut
-from app.models import Plot, PlotParcel, WeingutHint, WeingutLink, WeingutOp, WeingutUpload
+from app.models import (
+    Plot,
+    PlotParcel,
+    WeingutHint,
+    WeingutKind,
+    WeingutLink,
+    WeingutOp,
+    WeingutUpload,
+)
 from app.weingut.compare import Direction, compare
+from app.weingut.service import auto_links
 from tests.conftest import DISTRICT, AdminLogin
 from tests.test_weingut_import import SCHEMA
 
@@ -39,6 +48,34 @@ def test_compare_agrees_and_forgets_fields_gone_everywhere() -> None:
     changes, agreed = compare({"a": 2}, {"a": 2}, {"a": 1, "gone": 1})
     assert changes == []
     assert agreed == {"a": 2}
+
+
+def test_units_on_shares_of_one_parcel_link_by_variety() -> None:
+    """Several units with one name on shares of one parcel, as "viele Sorten"."""
+    parcel = {"parcel:5386/1230": {"share_m2": 1000.0}}
+
+    def unit(name: str, variety: str, year: int) -> tuple[str, dict[str, Any]]:
+        return name, {"name": name, "variety": variety, "planting_year": year, **parcel}
+
+    weingut = {
+        30: unit("viele Sorten", "Ortega", 1992),
+        31: unit("viele Sorten", "Huxelrebe", 1999),
+        33: unit("viele Sorten", "Dornfelder", 1992),
+        34: unit("viele Sorten", "Dornfelder", 2010),
+    }
+    ids = [uuid.uuid4() for _ in range(4)]
+    app = {
+        ids[0]: unit("viele Sorten Orthega", "Ortega", 1992),
+        ids[1]: unit("viele Sorten", "Huxelrebe", 1999),
+        ids[2]: unit("viele Sorten", "Dornfelder", 2010),
+        ids[3]: unit("viele Sorten", "Dornfelder", 1992),
+    }
+    pairs = set(auto_links(WeingutKind.plot, weingut, app))
+    assert pairs == {(30, ids[0]), (31, ids[1]), (33, ids[3]), (34, ids[2])}
+
+    # Without anything to tell them apart, nothing is linked.
+    twins = {ids[0]: unit("x", "Ortega", 1992), ids[1]: unit("x", "Ortega", 1992)}
+    assert auto_links(WeingutKind.plot, {40: unit("x", "Ortega", 1992)}, twins) == []
 
 
 class Weingut:
