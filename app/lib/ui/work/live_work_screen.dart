@@ -567,6 +567,8 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
         );
       }
       await services.liveWork?.save(null);
+      // A fresh read, so the list and the entry show it at once.
+      ref.invalidate(workSessionsProvider);
       if (!mounted) return;
       showSnack(context, l10n.workSaved);
       context.go('/work/${session.id}');

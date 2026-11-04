@@ -699,5 +699,6 @@
   "adminDeleted": "Person deleted",
   "plotsWhereAmI": "Where am I?",
   "plotsHideMe": "Hide my location",
-  "liveCannotSave": "Cannot save yet – please check the details marked in red."
+  "liveCannotSave": "Cannot save yet – please check the details marked in red.",
+  "liveProgress": "{done} of {total}"
 }

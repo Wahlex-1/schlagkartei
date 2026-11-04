@@ -697,5 +697,6 @@
   "adminDeleted": "Persoană ștearsă",
   "plotsWhereAmI": "Unde sunt?",
   "plotsHideMe": "Ascundeți locația",
-  "liveCannotSave": "Nu se poate salva încă – verificați datele marcate cu roșu."
+  "liveCannotSave": "Nu se poate salva încă – verificați datele marcate cu roșu.",
+  "liveProgress": "{done} din {total}"
 }

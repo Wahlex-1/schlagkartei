@@ -4287,6 +4287,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Noch nicht speicherbar – bitte die rot markierten Angaben prüfen.'**
   String get liveCannotSave;
+
+  /// No description provided for @liveProgress.
+  ///
+  /// In de, this message translates to:
+  /// **'{done} von {total}'**
+  String liveProgress(String done, String total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

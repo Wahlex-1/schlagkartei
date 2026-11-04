@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schlagkartei/auth/auth_controller.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
+import 'package:schlagkartei/plots/plot.dart';
 import 'package:schlagkartei/ui/theme.dart';
 import 'package:schlagkartei/ui/work/live_work_banner.dart';
 import 'package:schlagkartei/ui/work/live_work_map.dart';
@@ -21,17 +22,24 @@ void main() {
     );
   });
 
-  Future<List<String>> pumpMap(WidgetTester tester, {required bool running}) async {
+  Future<List<String>> pumpMap(
+    WidgetTester tester, {
+    required bool running,
+    LiveWork? started,
+    List<PlotInfo> plots = const [],
+  }) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     final calls = <String>[];
-    var work = LiveWork.start(
-      crewUserIds: ['u'],
-      workTypeId: 't',
-      plotId: 'p',
-      now: DateTime.now().toUtc().subtract(const Duration(minutes: 5)),
-    );
+    var work =
+        started ??
+        LiveWork.start(
+          crewUserIds: ['u'],
+          workTypeId: 't',
+          plotId: 'p',
+          now: DateTime.now().toUtc().subtract(const Duration(minutes: 5)),
+        );
     if (!running) work = work.pause(DateTime.now().toUtc());
     await tester.pumpWidget(
       ProviderScope(
@@ -46,7 +54,7 @@ void main() {
               work: work,
               title: 'Laubarbeit',
               type: null,
-              plots: const [],
+              plots: plots,
               task: null,
               onSwitch: (id) => calls.add('switch:$id'),
               onPause: () => calls.add('pause'),
@@ -91,6 +99,36 @@ void main() {
     await tester.tap(find.text('Verwerfen'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(calls, ['resume', 'discard']);
+    await done(tester);
+  });
+
+  testWidgets('a bar shows the hectares done of all', (tester) async {
+    PlotInfo plot(String id, double m2) => PlotInfo(
+      id: id,
+      name: 'Schlag $id',
+      kind: PlotKind.vineyard,
+      polygons: const [],
+      areaM2Calc: m2,
+      status: PlotStatus.active,
+      validFrom: DateTime.utc(2020),
+      needsReview: false,
+      version: 1,
+    );
+    final now = DateTime.now().toUtc();
+    // Done on a, now on p, c not yet.
+    final work = LiveWork.start(
+      crewUserIds: ['u'],
+      workTypeId: 't',
+      plotId: 'a',
+      now: now.subtract(const Duration(minutes: 10)),
+    ).switchTo('p', now.subtract(const Duration(minutes: 5)));
+    await pumpMap(
+      tester,
+      running: true,
+      started: work,
+      plots: [plot('a', 5000), plot('p', 5000), plot('c', 10000)],
+    );
+    expect(find.text('0,50 von 2,00 ha'), findsOneWidget);
     await done(tester);
   });
 

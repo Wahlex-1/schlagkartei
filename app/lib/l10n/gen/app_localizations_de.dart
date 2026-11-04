@@ -2421,4 +2421,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get liveCannotSave => 'Noch nicht speicherbar – bitte die rot markierten Angaben prüfen.';
+
+  @override
+  String liveProgress(String done, String total) {
+    return '$done von $total';
+  }
 }

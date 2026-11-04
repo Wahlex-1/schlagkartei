@@ -2441,4 +2441,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get liveCannotSave => 'Nie można jeszcze zapisać – sprawdź dane zaznaczone na czerwono.';
+
+  @override
+  String liveProgress(String done, String total) {
+    return '$done z $total';
+  }
 }

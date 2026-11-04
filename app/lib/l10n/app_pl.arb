@@ -697,5 +697,6 @@
   "adminDeleted": "Osoba usunięta",
   "plotsWhereAmI": "Gdzie jestem?",
   "plotsHideMe": "Ukryj moją lokalizację",
-  "liveCannotSave": "Nie można jeszcze zapisać – sprawdź dane zaznaczone na czerwono."
+  "liveCannotSave": "Nie można jeszcze zapisać – sprawdź dane zaznaczone na czerwono.",
+  "liveProgress": "{done} z {total}"
 }

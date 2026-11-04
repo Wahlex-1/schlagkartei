@@ -238,6 +238,8 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     setState(() => _busy = true);
     try {
       await services.workSessions.record(session);
+      // A fresh read, so the list and the entry show it at once.
+      ref.invalidate(workSessionsProvider);
       if (!mounted) return;
       showSnack(context, l10n.workSaved);
       context.pushReplacement('/work/${session.id}');

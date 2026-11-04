@@ -806,5 +806,7 @@
   "adminDeleted": "Person gelöscht",
   "plotsWhereAmI": "Wo bin ich?",
   "plotsHideMe": "Standort ausblenden",
-  "liveCannotSave": "Noch nicht speicherbar – bitte die rot markierten Angaben prüfen."
+  "liveCannotSave": "Noch nicht speicherbar – bitte die rot markierten Angaben prüfen.",
+  "liveProgress": "{done} von {total}",
+  "@liveProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}}
 }

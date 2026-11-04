@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
+import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../map/position_layer.dart';
@@ -20,6 +21,7 @@ import '../../work/live_work.dart';
 import '../../work/work_master.dart';
 import '../messages.dart';
 import '../plots/plot_layers.dart';
+import '../spray/spray_texts.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/glass.dart';
 import 'live_work_banner.dart';
@@ -36,8 +38,9 @@ final gpsParamsProvider = FutureProvider.autoDispose<GpsParams>((ref) async {
 });
 
 /// Progress of the plots while working, instead of the variety colours:
-/// not started grey, in progress yellow, done green.
-const _open = Color(0xFF9E9E9E);
+/// not started grey, in progress yellow, done green. The grey is dark enough to
+/// stand out on the aerial photo.
+const _open = Color(0xFF5F6368);
 const _started = Color(0xFFFFC400);
 const _done = Color(0xFF34A853);
 
@@ -174,6 +177,15 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
       };
     }
 
+    // Hectares by colour: of the task's plots, or of all plots on the map.
+    final hectares = {_done: 0.0, _started: 0.0, _open: 0.0};
+    for (final plot in widget.plots) {
+      final color = colorOf(plot);
+      if (taskPlots.isEmpty || taskPlots.contains(plot.id) || color != _open) {
+        hectares[color] = hectares[color]! + plotAreaM2(plot);
+      }
+    }
+
     final last = gps?.last;
     final weak = last == null || last.accuracyM > params.maxAccuracyM;
     final names = [for (final id in current) byId[id]?.name ?? l10n.sprayUnknown]..sort();
@@ -281,59 +293,74 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                     radius: 22,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(14, 8, 14, 8),
-                      child: Row(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Icon(
-                            !work.running
-                                ? Icons.pause_circle
-                                : work.gps
-                                ? (weak ? Icons.gps_not_fixed : Icons.gps_fixed)
-                                : Icons.touch_app,
-                            color: work.gps && weak && work.running
-                                ? theme.colorScheme.error
-                                : theme.colorScheme.primary,
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  status,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                          Row(
+                            children: [
+                              Icon(
+                                !work.running
+                                    ? Icons.pause_circle
+                                    : work.gps
+                                    ? (weak ? Icons.gps_not_fixed : Icons.gps_fixed)
+                                    : Icons.touch_app,
+                                color: work.gps && weak && work.running
+                                    ? theme.colorScheme.error
+                                    : theme.colorScheme.primary,
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      status,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                    Text(
+                                      [
+                                        widget.title,
+                                        if (work.gps)
+                                          last == null
+                                              ? l10n.gpsWaiting
+                                              : l10n.gpsStatus(
+                                                  points.length,
+                                                  last.accuracyM.round(),
+                                                  AppTime.formatTime(last.ts, locale),
+                                                ),
+                                      ].join(' · '),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ],
                                 ),
-                                Text(
-                                  [
-                                    widget.title,
-                                    if (work.gps)
-                                      last == null
-                                          ? l10n.gpsWaiting
-                                          : l10n.gpsStatus(
-                                              points.length,
-                                              last.accuracyM.round(),
-                                              AppTime.formatTime(last.ts, locale),
-                                            ),
-                                  ].join(' · '),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.bodySmall,
+                              ),
+                              const SizedBox(width: 8),
+                              LiveElapsed(
+                                work: work,
+                                style: theme.textTheme.titleLarge?.copyWith(
+                                  fontWeight: FontWeight.w600,
+                                  fontFeatures: const [FontFeature.tabularFigures()],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 8),
-                          LiveElapsed(
-                            work: work,
-                            style: theme.textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w600,
-                              fontFeatures: const [FontFeature.tabularFigures()],
+                          if (countsArea && hectares.values.any((m2) => m2 > 0))
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: _AreaProgress(
+                                done: hectares[_done]!,
+                                started: hectares[_started]!,
+                                open: hectares[_open]!,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -422,6 +449,58 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                 ],
               ),
             ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Hectares done of all, as a bar in the colours of the plots.
+class _AreaProgress extends StatelessWidget {
+  const _AreaProgress({required this.done, required this.started, required this.open});
+
+  final double done;
+  final double started;
+  final double open;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final total = done + started + open;
+    // Whole square metres as flex, so small plots still get their share.
+    Widget part(double m2, Color color) => Expanded(
+      flex: math.max(1, m2.round()),
+      child: ColoredBox(color: color),
+    );
+    return Row(
+      children: [
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: SizedBox(
+              height: 8,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (done > 0) part(done, _done),
+                  if (started > 0) part(started, _started),
+                  if (open > 0) part(open, _open),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Text(
+          l10n.liveProgress(
+            Units.decimal(done / Units.m2PerHa, locale),
+            Units.hectares(total, locale),
+          ),
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w600,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
       ],

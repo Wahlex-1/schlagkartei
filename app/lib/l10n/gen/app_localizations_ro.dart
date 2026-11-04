@@ -2431,4 +2431,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get liveCannotSave => 'Nu se poate salva încă – verificați datele marcate cu roșu.';
+
+  @override
+  String liveProgress(String done, String total) {
+    return '$done din $total';
+  }
 }

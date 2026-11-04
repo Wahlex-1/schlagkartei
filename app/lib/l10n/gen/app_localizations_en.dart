@@ -2414,4 +2414,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get liveCannotSave => 'Cannot save yet – please check the details marked in red.';
+
+  @override
+  String liveProgress(String done, String total) {
+    return '$done of $total';
+  }
 }
