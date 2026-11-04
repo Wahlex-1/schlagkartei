@@ -516,6 +516,24 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 ---
 
+## ADR-048 · Chat im Weingut-Abgleich über das Claude-Abo (04.11.2026)
+
+**Kontext:** Der Chat aus ADR-046 braucht einen API-Schlüssel, der nach Verbrauch abgerechnet wird und nicht im Pro-Abo der Betriebsleitung enthalten ist. Auf dem iMac ist Claude Code installiert und mit dem Abo angemeldet.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Ist kein Schlüssel hinterlegt, ruft der Chat **Claude Code** auf (`claude -p`, Ausgabe als `stream-json`). Das Gespräch läuft als Claude-Code-Sitzung weiter (`--session-id`, danach `--resume`). Die Sitzungen liegen im Ordner `chat` neben den Einstellungen.
+- Die zwei Werkzeuge `weingut_sql` und `app_daten` bleiben dieselben. Das Programm bietet sie über einen kleinen **MCP-Server** an. Der lauscht nur auf `127.0.0.1` und nimmt nur Anfragen mit einem zufälligen Token an.
+- Alle eingebauten Werkzeuge von Claude Code sind abgeschaltet (`--tools ""`), ebenso Einstellungen, Hooks und andere MCP-Server (`--setting-sources ""`, `--strict-mcp-config`). Erlaubt sind nur die beiden Werkzeuge (`--permission-mode dontAsk`). `ANTHROPIC_API_KEY` wird nicht weitergegeben, damit wirklich das Abo zählt.
+- Ist ein Schlüssel hinterlegt, gilt weiter der direkte Weg aus ADR-046.
+
+**Folgen:**
+- Keine Extrakosten. Die Fragen zählen zum Kontingent des Abos, gemeinsam mit der Arbeit in Claude Code. Ist es aufgebraucht, sagt der Chat das.
+- Das Modell ist das Standardmodell von Claude Code. Ein Umspringen bei Überlastung wie in ADR-046 gibt es hier nicht.
+- Ist Claude Code abgemeldet, erklärt der Chat, wie man sich wieder anmeldet.
+
+---
+
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.
