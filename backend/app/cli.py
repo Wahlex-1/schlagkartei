@@ -146,13 +146,18 @@ async def run_weingut_preview(source: Path) -> None:
                     .order_by(WeingutHint.kind, WeingutHint.direction, WeingutHint.label)
                 )
             )
+            # Printed before the rollback, which expires the loaded hints.
+            print(f"{links} verknüpft, {len(hints)} Hinweise:")
+            for h in hints:
+                detail = (
+                    f" {h.field}: Weingut {h.weingut_value!r} / App {h.app_value!r}"
+                    if h.field
+                    else ""
+                )
+                print(f"  [{h.kind}] {h.direction:15} {h.label}{detail}")
             await session.rollback()
     finally:
         await engine.dispose()
-    print(f"{links} verknüpft, {len(hints)} Hinweise:")
-    for h in hints:
-        detail = f" {h.field}: Weingut {h.weingut_value!r} / App {h.app_value!r}" if h.field else ""
-        print(f"  [{h.kind}] {h.direction:15} {h.label}{detail}")
     print("Probelauf: nichts gespeichert.")
 
 
