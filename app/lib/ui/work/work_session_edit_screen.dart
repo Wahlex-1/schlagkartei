@@ -12,8 +12,7 @@ import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../../work/work_session_repository.dart';
 import '../messages.dart';
-import '../plots/plot_groups_screen.dart';
-import '../plots/plot_picker_dialog.dart';
+import '../plots/plot_map_picker.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../spray/spray_texts.dart';
@@ -168,16 +167,22 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     return _segments.map((s) => s.end).reduce((a, b) => _minutes(a) >= _minutes(b) ? a : b);
   }
 
-  Future<void> _addPlots() async {
-    final taken = {for (final s in _segments) ?s.plot?.id};
-    final chosen = await showPlotPicker(
+  /// Plots on the map or from the list; the whole plot each time, no part of it.
+  Future<void> _choosePlots() async {
+    final chosen = await showPlotMapPicker(
       context,
       plots: widget.plots,
-      selected: const [],
-      groups: ref.read(allPlotGroupsProvider),
+      selected: [for (final s in _segments) ?s.plot?.id],
     );
     if (chosen == null) return;
     setState(() {
+      final keep = chosen.toSet();
+      for (final s
+          in _segments.where((s) => s.plot != null && !keep.contains(s.plot!.id)).toList()) {
+        _segments.remove(s);
+        s.dispose();
+      }
+      final taken = {for (final s in _segments) ?s.plot?.id};
       for (final id in chosen) {
         final plot = _plotById[id];
         if (plot == null || taken.contains(id)) continue;
@@ -407,7 +412,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
               TextButton.icon(
                 icon: const Icon(Icons.add_location_alt_outlined),
                 label: Text(l10n.workAddPlots),
-                onPressed: _addPlots,
+                onPressed: _choosePlots,
               ),
             ],
           ),
@@ -509,15 +514,6 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                   if (duration > Duration.zero) Text(formatHours(duration)),
                 ],
               ),
-            if (plot != null) ...[
-              const SizedBox(height: 8),
-              AreaModeEditor(
-                plot: plot,
-                input: s.area,
-                workedAreaM2: segment.workedAreaM2,
-                onChanged: () => setState(() {}),
-              ),
-            ],
             for (final p in problems)
               Padding(
                 padding: const EdgeInsets.only(top: 4),

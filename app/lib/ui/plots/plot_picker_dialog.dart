@@ -67,27 +67,31 @@ class _PlotPickerState extends State<_PlotPicker> {
       title: Text(widget.title ?? l10n.sprayPlotsChoose),
       content: SizedBox(
         width: 520,
-        height: 560,
+        // Below the sheet's bar on a small phone too.
+        height: (MediaQuery.sizeOf(context).height * 0.7).clamp(320, 560),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (groups.isNotEmpty) ...[
               Text(l10n.plotGroupsHint, style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  for (final g in groups)
-                    FilterChip(
-                      avatar: CircleAvatar(backgroundColor: g.displayColor, radius: 6),
-                      label: Text('${groupName(l10n, g)} (${_members(g).length})'),
-                      selected: _chosen.containsAll(_members(g)),
-                      onSelected: (on) => setState(
-                        () => on ? _chosen.addAll(_members(g)) : _chosen.removeAll(_members(g)),
+              // One row to swipe through, so many groups leave the list its room.
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    for (final g in groups)
+                      FilterChip(
+                        avatar: CircleAvatar(backgroundColor: g.displayColor, radius: 6),
+                        label: Text('${groupName(l10n, g)} (${_members(g).length})'),
+                        selected: _chosen.containsAll(_members(g)),
+                        onSelected: (on) => setState(
+                          () => on ? _chosen.addAll(_members(g)) : _chosen.removeAll(_members(g)),
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 8),
             ],

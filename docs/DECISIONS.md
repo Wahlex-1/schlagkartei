@@ -542,6 +542,17 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 **Folgen:** Migration 0021 und Drift-Schema 14. Ein Storno muss dieselbe Zahl Helfer tragen wie das Original. Ältere App-Stände senden keine Zahl, dann gilt 0.
 
+## ADR-050 · Schläge beim Nachtragen auf der Karte wählen (05.11.2026)
+
+**Kontext:** Beim Nachtragen ließ sich die Schlagliste auf dem Handy nicht scrollen, wenn es viele Gruppen gab: Die Gruppen-Knöpfe nahmen die ganze Höhe ein. Die Betriebsleitung wählt Schläge lieber auf der Karte.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Beim Nachtragen öffnet „Schläge wählen“ eine Seite mit Karte, und die Liste lässt sich oben umschalten. Antippen wählt einen Schlag aus oder nimmt ihn wieder heraus. Die schon gewählten Schläge sind markiert, und abgewählte fallen aus der Arbeit. Gruppen gibt es hier nicht.
+- Beim Nachtragen gibt es keine Teilerfassung (Zeilen oder Anteil) mehr. Es zählt immer der ganze Schlag.
+- In den anderen Schlag-Auswahlen stehen die Gruppen in einer Zeile zum Wischen. Die Höhe richtet sich nach dem Bildschirm, damit die Liste immer Platz hat.
+
+**Folgen:** Schläge ohne Umriss findet man nur in der Liste. Teilflächen erfasst nur noch der Arbeitsmodus.
+
 ---
 
 

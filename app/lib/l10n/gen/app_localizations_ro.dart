@@ -1026,6 +1026,30 @@ class AppLocalizationsRo extends AppLocalizations {
   String get sprayPlotsSearch => 'Căutați parcela';
 
   @override
+  String get plotPickMap => 'Hartă';
+
+  @override
+  String get plotPickList => 'Listă';
+
+  @override
+  String get plotPickTapHint => 'Atingeți parcelele pe hartă';
+
+  @override
+  String get plotPickNone => 'Nicio parcelă aleasă încă';
+
+  @override
+  String plotPickSummary(int count, String area) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de parcele · $area',
+      few: '$count parcele · $area',
+      one: '1 parcelă · $area',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get plotGroups => 'Grupuri';
 
   @override

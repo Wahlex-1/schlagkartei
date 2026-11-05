@@ -1780,6 +1780,36 @@ abstract class AppLocalizations {
   /// **'Schlag suchen'**
   String get sprayPlotsSearch;
 
+  /// No description provided for @plotPickMap.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte'**
+  String get plotPickMap;
+
+  /// No description provided for @plotPickList.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste'**
+  String get plotPickList;
+
+  /// No description provided for @plotPickTapHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge auf der Karte antippen'**
+  String get plotPickTapHint;
+
+  /// No description provided for @plotPickNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Schlag gewählt'**
+  String get plotPickNone;
+
+  /// No description provided for @plotPickSummary.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Schlag · {area}} other{{count} Schläge · {area}}}'**
+  String plotPickSummary(int count, String area);
+
   /// No description provided for @plotGroups.
   ///
   /// In de, this message translates to:

@@ -1033,6 +1033,31 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sprayPlotsSearch => 'Szukaj działki';
 
   @override
+  String get plotPickMap => 'Mapa';
+
+  @override
+  String get plotPickList => 'Lista';
+
+  @override
+  String get plotPickTapHint => 'Dotknij działek na mapie';
+
+  @override
+  String get plotPickNone => 'Nie wybrano jeszcze działki';
+
+  @override
+  String plotPickSummary(int count, String area) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count działki · $area',
+      many: '$count działek · $area',
+      few: '$count działki · $area',
+      one: '1 działka · $area',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get plotGroups => 'Grupy';
 
   @override

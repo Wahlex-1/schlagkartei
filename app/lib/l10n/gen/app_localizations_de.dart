@@ -1017,6 +1017,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sprayPlotsSearch => 'Schlag suchen';
 
   @override
+  String get plotPickMap => 'Karte';
+
+  @override
+  String get plotPickList => 'Liste';
+
+  @override
+  String get plotPickTapHint => 'Schläge auf der Karte antippen';
+
+  @override
+  String get plotPickNone => 'Noch kein Schlag gewählt';
+
+  @override
+  String plotPickSummary(int count, String area) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schläge · $area',
+      one: '1 Schlag · $area',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get plotGroups => 'Gruppen';
 
   @override

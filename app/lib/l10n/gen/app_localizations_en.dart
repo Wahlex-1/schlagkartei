@@ -1016,6 +1016,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sprayPlotsSearch => 'Search plots';
 
   @override
+  String get plotPickMap => 'Map';
+
+  @override
+  String get plotPickList => 'List';
+
+  @override
+  String get plotPickTapHint => 'Tap plots on the map';
+
+  @override
+  String get plotPickNone => 'No plot chosen yet';
+
+  @override
+  String plotPickSummary(int count, String area) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plots · $area',
+      one: '1 plot · $area',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get plotGroups => 'Groups';
 
   @override
