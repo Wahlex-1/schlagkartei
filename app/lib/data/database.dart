@@ -296,6 +296,9 @@ class LocalMachines extends Table {
 class LocalWorkSessions extends Table {
   TextColumn get id => text()();
   TextColumn get crewUserIds => text()();
+
+  /// Helpers without a name, on the same plots and times (ADR-049).
+  IntColumn get helpers => integer().withDefault(const Constant(0))();
   TextColumn get workTypeId => text()();
   TextColumn get machineId => text().nullable()();
   TextColumn get implementId => text().nullable()();
@@ -598,7 +601,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -657,6 +660,9 @@ class AppDatabase extends _$AppDatabase {
         await m.createTable(localMaintenanceItems);
         await m.createTable(localMachineEvents);
         await m.createTable(localMachineEventPhotos);
+      }
+      if (from >= 9 && from < 14 && !await _hasColumn('local_work_sessions', 'helpers')) {
+        await m.addColumn(localWorkSessions, localWorkSessions.helpers);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

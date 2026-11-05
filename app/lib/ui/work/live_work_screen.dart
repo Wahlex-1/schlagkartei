@@ -24,6 +24,7 @@ import '../tasks/task_texts.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
+import 'helper_counter.dart';
 import 'live_work_map.dart';
 import 'work_session_texts.dart';
 
@@ -124,6 +125,9 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
   /// Only ticking off plots, without times (ADR-047).
   var _check = false;
   late final _crew = <String>[ref.read(servicesProvider)!.session.user.id];
+
+  /// Helpers without a name (ADR-049).
+  var _helpers = 0;
   var _submitted = false;
   var _busy = false;
 
@@ -173,6 +177,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
       await store.save(
         LiveWork.start(
           crewUserIds: _crew,
+          helpers: _helpers,
           workTypeId: type.id,
           machineId: _machineId,
           implementId: _implementId,
@@ -283,6 +288,8 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
                 ),
             ],
           ),
+          if (candidates.length > 1)
+            HelperCounter(count: _helpers, onChanged: (v) => setState(() => _helpers = v)),
           const SizedBox(height: 12),
           for (final (label, value, set) in [
             (l10n.workMachine, _machineId, (String? v) => _machineId = v),
@@ -586,6 +593,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     if (services == null) return;
     final session = WorkBookings(userId: services.session.user.id).create(
       crewUserIds: work.crewUserIds,
+      helpers: work.helpers,
       workTypeId: work.workTypeId,
       machineId: work.machineId,
       implementId: work.implementId,
@@ -712,7 +720,9 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
         padding: Readable.padding(context, const EdgeInsets.all(16)),
         children: [
           Text(
-            [for (final id in work.crewUserIds) names[id] ?? l10n.sprayUnknown].join(', '),
+            crewText(l10n, [
+              for (final id in work.crewUserIds) names[id] ?? l10n.sprayUnknown,
+            ], work.helpers),
             style: theme.textTheme.bodySmall,
           ),
           ...[

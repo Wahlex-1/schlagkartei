@@ -21,6 +21,7 @@ import '../tasks/task_texts.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
+import 'helper_counter.dart';
 import 'work_session_texts.dart';
 
 /// Enters work afterwards for oneself or a crew, with from-to times (ADR-031)
@@ -109,6 +110,9 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   String? _implementId;
   late DateTime _day = _today();
   late final _crew = <String>[ref.read(servicesProvider)!.session.user.id];
+
+  /// Helpers without a name (ADR-049).
+  var _helpers = 0;
   final _segments = <_Segment>[];
   final _note = TextEditingController();
   var _busy = false;
@@ -236,6 +240,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     if (services == null) return;
     final session = WorkBookings(userId: services.session.user.id).create(
       crewUserIds: _crew,
+      helpers: _helpers,
       workTypeId: type.id,
       machineId: _machineId,
       implementId: _implementId,
@@ -356,7 +361,9 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                 ),
             ],
           ),
-          if (_crew.length > 1)
+          if (candidates.length > 1)
+            HelperCounter(count: _helpers, onChanged: (v) => setState(() => _helpers = v)),
+          if (_crew.length + _helpers > 1)
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(l10n.workCrewHint, style: theme.textTheme.bodySmall),
@@ -428,7 +435,8 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                   l10n.checkTicked
                 else ...[
                   l10n.workFieldTime(formatHours(fieldTime)),
-                  if (_crew.length > 1) l10n.workCrewTime(formatHours(fieldTime * _crew.length)),
+                  if (_crew.length + _helpers > 1)
+                    l10n.workCrewTime(formatHours(fieldTime * (_crew.length + _helpers))),
                 ],
                 if (area > 0) Units.area(area, locale),
               ].join(' · '),

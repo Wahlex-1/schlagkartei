@@ -46,6 +46,7 @@ class CostRatesScreen extends ConsumerWidget {
       CostSubject.role => roleLabel(l10n, r.role ?? ''),
       CostSubject.user => userNames[r.userId] ?? l10n.sprayUnknown,
       CostSubject.machine => machineNames[r.machineId] ?? l10n.sprayUnknown,
+      CostSubject.helper => l10n.costSubjectHelper,
     };
 
     Widget section(CostSubject type, String title, String hint, List<CostRateInfo> all) {
@@ -87,6 +88,7 @@ class CostRatesScreen extends ConsumerWidget {
             section(CostSubject.role, l10n.costRatesRoles, l10n.costRatesRolesHint, value),
             section(CostSubject.user, l10n.costRatesPeople, l10n.costRatesPeopleHint, value),
             section(CostSubject.machine, l10n.costRatesMachines, l10n.costRatesMachinesHint, value),
+            section(CostSubject.helper, l10n.costRatesHelpers, l10n.costRatesHelpersHint, value),
           ],
         ),
         _ => const Center(child: CircularProgressIndicator()),
@@ -183,6 +185,7 @@ class _RateDialogState extends State<_RateDialog> {
         for (final m in widget.machines)
           if (m.active) (m.id, m.name),
       ],
+      CostSubject.helper => const <(String, String)>[],
     };
 
     return SheetForm(
@@ -208,6 +211,7 @@ class _RateDialogState extends State<_RateDialog> {
                         value: CostSubject.machine,
                         label: Text(l10n.costSubjectMachine),
                       ),
+                      ButtonSegment(value: CostSubject.helper, label: Text(l10n.costSubjectHelper)),
                     ],
                     selected: {_type},
                     onSelectionChanged: (v) => setState(() {
@@ -215,17 +219,19 @@ class _RateDialogState extends State<_RateDialog> {
                       _subject = null;
                     }),
                   ),
-                  DropdownButtonFormField<String>(
-                    key: ValueKey(_type),
-                    initialValue: _subject,
-                    decoration: InputDecoration(labelText: l10n.costRateSubject),
-                    items: [
-                      for (final (id, name) in options)
-                        DropdownMenuItem(value: id, child: Text(name)),
-                    ],
-                    onChanged: (v) => setState(() => _subject = v),
-                    validator: (v) => v == null ? l10n.costRateSubjectRequired : null,
-                  ),
+                  // The helper rate has no subject to choose.
+                  if (_type != CostSubject.helper)
+                    DropdownButtonFormField<String>(
+                      key: ValueKey(_type),
+                      initialValue: _subject,
+                      decoration: InputDecoration(labelText: l10n.costRateSubject),
+                      items: [
+                        for (final (id, name) in options)
+                          DropdownMenuItem(value: id, child: Text(name)),
+                      ],
+                      onChanged: (v) => setState(() => _subject = v),
+                      validator: (v) => v == null ? l10n.costRateSubjectRequired : null,
+                    ),
                 ],
                 TextFormField(
                   controller: _rate,

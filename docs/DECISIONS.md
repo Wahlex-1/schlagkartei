@@ -531,6 +531,17 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 - Das Modell ist das Standardmodell von Claude Code. Ein Umspringen bei Überlastung wie in ADR-046 gibt es hier nicht.
 - Ist Claude Code abgemeldet, erklärt der Chat, wie man sich wieder anmeldet.
 
+## ADR-049 · Helfer ohne Namen (05.11.2026)
+
+**Kontext:** Bei manchen Arbeiten helfen Leute mit, die kein Konto in der App haben. Ihre Stunden sollen trotzdem in der Auswertung zählen.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Eine Arbeit (`work_sessions`) hat neben der Kolonne eine Zahl `helpers` (0 bis 100). Die Helfer arbeiten dieselben Schläge und Zeiten wie die Kolonne, haben aber keine eigenen Arbeitsgänge.
+- Erfassen lässt sich die Zahl beim Start des Arbeitsmodus und beim Nachtragen. Wie bei der Kolonne darf das nur, wer eine Kolonne führen darf.
+- Die Auswertung rechnet je Arbeitsgang der Kolonne die Feld- und Wegzeit mal der Zahl der Helfer dazu. Kosten entstehen mit einem eigenen Stundensatz „Aushilfe“ (`cost_rates.subject_type = 'helper'`, ohne Person oder Rolle). Fehlt der Satz, zählen die Stunden als „ohne Satz“. Die bearbeitete Fläche zählt weiter nur einmal.
+
+**Folgen:** Migration 0021 und Drift-Schema 14. Ein Storno muss dieselbe Zahl Helfer tragen wie das Original. Ältere App-Stände senden keine Zahl, dann gilt 0.
+
 ---
 
 

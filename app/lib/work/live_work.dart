@@ -39,6 +39,7 @@ class LiveWork {
     required this.workTypeId,
     required this.parts,
     required this.sessionId,
+    this.helpers = 0,
     this.machineId,
     this.implementId,
     this.taskId,
@@ -51,6 +52,7 @@ class LiveWork {
     required List<String> crewUserIds,
     required String workTypeId,
     required DateTime now,
+    int helpers = 0,
     String? plotId,
     String? machineId,
     String? implementId,
@@ -62,6 +64,7 @@ class LiveWork {
     gps: gps && !check,
     check: check,
     crewUserIds: crewUserIds,
+    helpers: helpers,
     workTypeId: workTypeId,
     machineId: machineId,
     implementId: implementId,
@@ -80,6 +83,7 @@ class LiveWork {
         key: DateTime.parse(value as String).toUtc(),
     },
     crewUserIds: [for (final id in j['crew_user_ids'] as List<dynamic>) id as String],
+    helpers: j['helpers'] as int? ?? 0,
     workTypeId: j['work_type_id'] as String,
     machineId: j['machine_id'] as String?,
     implementId: j['implement_id'] as String?,
@@ -90,6 +94,9 @@ class LiveWork {
   );
 
   final List<String> crewUserIds;
+
+  /// Helpers without a name (ADR-049).
+  final int helpers;
   final String workTypeId;
   final String? machineId;
   final String? implementId;
@@ -119,6 +126,7 @@ class LiveWork {
     check: check,
     checked: checked ?? this.checked,
     crewUserIds: crewUserIds,
+    helpers: helpers,
     workTypeId: workTypeId,
     machineId: machineId,
     implementId: implementId,
@@ -165,6 +173,7 @@ class LiveWork {
     'check': check,
     'checked': {for (final e in checked.entries) e.key: e.value.toIso8601String()},
     'crew_user_ids': crewUserIds,
+    'helpers': helpers,
     'work_type_id': workTypeId,
     'machine_id': machineId,
     'implement_id': implementId,

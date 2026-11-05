@@ -2428,6 +2428,36 @@ abstract class AppLocalizations {
   /// **'Alle Personen bekommen dieselben Schläge und Zeiten.'**
   String get workCrewHint;
 
+  /// No description provided for @workHelpers.
+  ///
+  /// In de, this message translates to:
+  /// **'Helfer ohne Namen'**
+  String get workHelpers;
+
+  /// No description provided for @workHelpersHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zählen in der Auswertung mit dem Satz „Aushilfe“.'**
+  String get workHelpersHint;
+
+  /// No description provided for @workHelpersCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Helfer} other{{count} Helfer}}'**
+  String workHelpersCount(int count);
+
+  /// No description provided for @workHelpersLess.
+  ///
+  /// In de, this message translates to:
+  /// **'Einer weniger'**
+  String get workHelpersLess;
+
+  /// No description provided for @workHelpersMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Einer mehr'**
+  String get workHelpersMore;
+
   /// No description provided for @workCrewApply.
   ///
   /// In de, this message translates to:
@@ -3087,6 +3117,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Maschine'**
   String get costSubjectMachine;
+
+  /// No description provided for @costSubjectHelper.
+  ///
+  /// In de, this message translates to:
+  /// **'Aushilfe'**
+  String get costSubjectHelper;
+
+  /// No description provided for @costRatesHelpers.
+  ///
+  /// In de, this message translates to:
+  /// **'Aushilfen ohne Namen'**
+  String get costRatesHelpers;
+
+  /// No description provided for @costRatesHelpersHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gilt für alle Helfer, die beim Erfassen nur gezählt werden.'**
+  String get costRatesHelpersHint;
 
   /// No description provided for @costRateSubject.
   ///

@@ -233,6 +233,24 @@ void main() {
       expect((await repo('leader').watchAll().first).single.syncState, RowSyncState.synced);
     });
 
+    test('helpers without a name go along and count in the hours', () async {
+      final s = _bookings.create(
+        crewUserIds: ['leader'],
+        helpers: 2,
+        workTypeId: 'pruning',
+        segments: [_segment('p1', 5, 8)],
+      );
+      // Only the named person has records; the helpers count in the crew time.
+      expect(s.records, hasLength(1));
+      expect((s.people, s.crewTime), (3, const Duration(hours: 9)));
+      expect(_bookings.reversal(s).helpers, 2);
+
+      await repo('leader').record(s);
+      expect((await repo('leader').watchAll().first).single.helpers, 2);
+      await sync.run();
+      expect(server.pushed.single.payload['helpers'], 2);
+    });
+
     test('a seasonal worker picks a crew only with the permission', () async {
       server.changes = [user('anna', 'seasonal'), user('leader', 'staff', seq: 2)];
       await sync.run();
@@ -265,6 +283,7 @@ void main() {
             'device_id': null,
             'corrects_id': null,
             'is_reversal': false,
+            'helpers': 1,
           },
         ),
         const PulledChange(
@@ -288,7 +307,8 @@ void main() {
 
       final [s] = await repo('anna').watchAll().first;
       expect(s.crewUserIds, ['anna', 'leader']);
-      expect(s.crewTime, const Duration(hours: 6));
+      expect(s.crewTime, const Duration(hours: 9));
+      expect(s.helpers, 1);
       expect(s.segments.single.workedAreaM2, 4000);
       expect(s.syncState, RowSyncState.synced);
     });

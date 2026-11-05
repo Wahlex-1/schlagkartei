@@ -1370,6 +1370,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get workCrewHint => 'Alle Personen bekommen dieselben Schläge und Zeiten.';
 
   @override
+  String get workHelpers => 'Helfer ohne Namen';
+
+  @override
+  String get workHelpersHint => 'Zählen in der Auswertung mit dem Satz „Aushilfe“.';
+
+  @override
+  String workHelpersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Helfer',
+      one: '1 Helfer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get workHelpersLess => 'Einer weniger';
+
+  @override
+  String get workHelpersMore => 'Einer mehr';
+
+  @override
   String workCrewApply(int count) {
     return '$count übernehmen';
   }
@@ -1732,6 +1755,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get costSubjectMachine => 'Maschine';
+
+  @override
+  String get costSubjectHelper => 'Aushilfe';
+
+  @override
+  String get costRatesHelpers => 'Aushilfen ohne Namen';
+
+  @override
+  String get costRatesHelpersHint => 'Gilt für alle Helfer, die beim Erfassen nur gezählt werden.';
 
   @override
   String get costRateSubject => 'Für';

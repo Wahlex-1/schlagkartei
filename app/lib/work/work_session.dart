@@ -84,6 +84,7 @@ class WorkSessionInfo {
     required this.endedAt,
     required this.records,
     required this.createdBy,
+    this.helpers = 0,
     this.machineId,
     this.implementId,
     this.taskId,
@@ -98,6 +99,7 @@ class WorkSessionInfo {
   factory WorkSessionInfo.fromJson(Map<String, dynamic> j) => WorkSessionInfo(
     id: j['id'] as String,
     crewUserIds: _ids(j['crew_user_ids']),
+    helpers: j['helpers'] as int? ?? 0,
     workTypeId: j['work_type_id'] as String,
     machineId: j['machine_id'] as String?,
     implementId: j['implement_id'] as String?,
@@ -117,6 +119,9 @@ class WorkSessionInfo {
 
   final String id;
   final List<String> crewUserIds;
+
+  /// Helpers without a name: no records of their own, but the same time (ADR-049).
+  final int helpers;
   final String workTypeId;
   final String? machineId;
   final String? implementId;
@@ -157,13 +162,17 @@ class WorkSessionInfo {
       segments.fold(Duration.zero, (s, r) => s + Duration(seconds: r.transitTimeS));
 
   /// Working hours of the whole crew (AKh).
-  Duration get crewTime => fieldTime * crewUserIds.length;
+  Duration get crewTime => fieldTime * people;
+
+  /// Everyone who worked, the helpers without a name included.
+  int get people => crewUserIds.length + helpers;
 
   double get workedAreaM2 => segments.fold(0, (s, r) => s + (r.workedAreaM2 ?? 0));
 
   /// Body for sync push; the server adds author, device and the derived fields.
   Map<String, Object?> toPayload() => {
     'crew_user_ids': crewUserIds,
+    'helpers': helpers,
     'work_type_id': workTypeId,
     'machine_id': machineId,
     'implement_id': implementId,
@@ -335,6 +344,7 @@ class WorkBookings {
     required List<String> crewUserIds,
     required String workTypeId,
     required List<WorkSegment> segments,
+    int helpers = 0,
     String? machineId,
     String? implementId,
     String? taskId,
@@ -349,6 +359,7 @@ class WorkBookings {
     return WorkSessionInfo(
       id: id ?? newId(),
       crewUserIds: crew,
+      helpers: helpers,
       workTypeId: workTypeId,
       machineId: machineId,
       implementId: implementId,
@@ -386,6 +397,7 @@ class WorkBookings {
   WorkSessionInfo reversal(WorkSessionInfo original) => WorkSessionInfo(
     id: newId(),
     crewUserIds: original.crewUserIds,
+    helpers: original.helpers,
     workTypeId: original.workTypeId,
     machineId: original.machineId,
     implementId: original.implementId,

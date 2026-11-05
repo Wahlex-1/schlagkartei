@@ -17,6 +17,7 @@ import '../plots/plots_screen.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
+import 'helper_counter.dart';
 import 'live_work_banner.dart';
 import 'work_session_screen.dart';
 import 'work_session_texts.dart';
@@ -123,10 +124,10 @@ class _SessionList extends ConsumerWidget {
                     '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
                     formatHours(s.fieldTime),
                   ],
-                  if (s.crewUserIds.length > 1) l10n.workCrewCount(s.crewUserIds.length),
+                  if (s.people > 1) l10n.workCrewCount(s.people),
                 ].join(' · '),
                 if (plotNames.isNotEmpty) plotNames.join(', '),
-                if (s.crewUserIds.length > 1) crew.join(', '),
+                if (s.people > 1) crewText(l10n, crew, s.helpers),
                 if (s.syncState == RowSyncState.rejected) l10n.workRejected(s.rejectReason ?? ''),
               ].join('\n'),
               maxLines: 4,

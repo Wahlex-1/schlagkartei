@@ -78,6 +78,7 @@ class LocalWorkSessionRepository implements WorkSessionRepository {
         WorkSessionInfo(
           id: s.id,
           crewUserIds: [for (final id in jsonDecode(s.crewUserIds) as List<dynamic>) id as String],
+          helpers: s.helpers,
           workTypeId: s.workTypeId,
           machineId: s.machineId,
           implementId: s.implementId,
@@ -126,6 +127,7 @@ class LocalWorkSessionRepository implements WorkSessionRepository {
             LocalWorkSessionsCompanion.insert(
               id: s.id,
               crewUserIds: jsonEncode(s.crewUserIds),
+              helpers: Value(s.helpers),
               workTypeId: s.workTypeId,
               machineId: Value(s.machineId),
               implementId: Value(s.implementId),

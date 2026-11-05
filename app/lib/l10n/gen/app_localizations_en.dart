@@ -1368,6 +1368,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workCrewHint => 'Everyone gets the same plots and times.';
 
   @override
+  String get workHelpers => 'Helpers without a name';
+
+  @override
+  String get workHelpersHint => 'Counted in the report at the helper rate.';
+
+  @override
+  String workHelpersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count helpers',
+      one: '1 helper',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get workHelpersLess => 'One less';
+
+  @override
+  String get workHelpersMore => 'One more';
+
+  @override
   String workCrewApply(int count) {
     return 'Apply $count';
   }
@@ -1728,6 +1751,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get costSubjectMachine => 'Machine';
+
+  @override
+  String get costSubjectHelper => 'Helper';
+
+  @override
+  String get costRatesHelpers => 'Helpers without a name';
+
+  @override
+  String get costRatesHelpersHint => 'For all helpers who are only counted when recording.';
 
   @override
   String get costRateSubject => 'For';

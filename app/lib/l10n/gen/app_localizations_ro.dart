@@ -1380,6 +1380,29 @@ class AppLocalizationsRo extends AppLocalizations {
   String get workCrewHint => 'Toate persoanele primesc aceleași parcele și ore.';
 
   @override
+  String get workHelpers => 'Ajutori fără nume';
+
+  @override
+  String get workHelpersHint => 'În evaluare se socotesc cu tariful „Ajutor”.';
+
+  @override
+  String workHelpersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ajutori',
+      one: '1 ajutor',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get workHelpersLess => 'Unul mai puțin';
+
+  @override
+  String get workHelpersMore => 'Unul în plus';
+
+  @override
   String workCrewApply(int count) {
     return 'Preluați $count';
   }
@@ -1741,6 +1764,16 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get costSubjectMachine => 'Utilaj';
+
+  @override
+  String get costSubjectHelper => 'Ajutor';
+
+  @override
+  String get costRatesHelpers => 'Ajutori fără nume';
+
+  @override
+  String get costRatesHelpersHint =>
+      'Pentru toți ajutorii care sunt doar numărați la înregistrare.';
 
   @override
   String get costRateSubject => 'Pentru';

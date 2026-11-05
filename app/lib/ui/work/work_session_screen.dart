@@ -14,6 +14,7 @@ import '../plots/plots_screen.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
+import 'helper_counter.dart';
 import 'session_track_map.dart';
 import 'work_session_texts.dart';
 
@@ -71,8 +72,8 @@ class WorkSessionScreen extends ConsumerWidget {
         ),
         (l10n.workFieldTimeLabel, formatHours(s.fieldTime)),
       ],
-      (l10n.workCrew, [for (final id in s.crewUserIds) person(id)].join(', ')),
-      if (s.crewUserIds.length > 1 && !s.isCheck) (l10n.workCrewTimeLabel, formatHours(s.crewTime)),
+      (l10n.workCrew, crewText(l10n, [for (final id in s.crewUserIds) person(id)], s.helpers)),
+      if (s.people > 1 && !s.isCheck) (l10n.workCrewTimeLabel, formatHours(s.crewTime)),
       if (s.machineId != null) (l10n.workMachine, machines[s.machineId] ?? l10n.sprayUnknown),
       if (s.implementId != null) (l10n.workImplement, machines[s.implementId] ?? l10n.sprayUnknown),
       if (s.workedAreaM2 > 0) (l10n.workArea, Units.area(s.workedAreaM2, locale)),

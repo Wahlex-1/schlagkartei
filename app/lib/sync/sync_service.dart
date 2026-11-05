@@ -464,6 +464,7 @@ class SyncService {
               LocalWorkSessionsCompanion.insert(
                 id: change.id,
                 crewUserIds: jsonEncode(d['crew_user_ids']),
+                helpers: Value(d['helpers'] as int? ?? 0),
                 workTypeId: d['work_type_id'] as String,
                 machineId: Value(d['machine_id'] as String?),
                 implementId: Value(d['implement_id'] as String?),

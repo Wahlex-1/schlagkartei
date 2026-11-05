@@ -9757,6 +9757,16 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _helpersMeta = const VerificationMeta('helpers');
+  @override
+  late final GeneratedColumn<int> helpers = GeneratedColumn<int>(
+    'helpers',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   static const VerificationMeta _workTypeIdMeta = const VerificationMeta('workTypeId');
   @override
   late final GeneratedColumn<String> workTypeId = GeneratedColumn<String>(
@@ -9907,6 +9917,7 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
   List<GeneratedColumn> get $columns => [
     id,
     crewUserIds,
+    helpers,
     workTypeId,
     machineId,
     implementId,
@@ -9948,6 +9959,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
       );
     } else if (isInserting) {
       context.missing(_crewUserIdsMeta);
+    }
+    if (data.containsKey('helpers')) {
+      context.handle(_helpersMeta, helpers.isAcceptableOrUnknown(data['helpers']!, _helpersMeta));
     }
     if (data.containsKey('work_type_id')) {
       context.handle(
@@ -10053,6 +10067,10 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
         DriftSqlType.string,
         data['${effectivePrefix}crew_user_ids'],
       )!,
+      helpers: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}helpers'],
+      )!,
       workTypeId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}work_type_id'],
@@ -10131,6 +10149,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
 class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession> {
   final String id;
   final String crewUserIds;
+
+  /// Helpers without a name, on the same plots and times (ADR-049).
+  final int helpers;
   final String workTypeId;
   final String? machineId;
   final String? implementId;
@@ -10150,6 +10171,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
   const LocalWorkSession({
     required this.id,
     required this.crewUserIds,
+    required this.helpers,
     required this.workTypeId,
     this.machineId,
     this.implementId,
@@ -10172,6 +10194,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['crew_user_ids'] = Variable<String>(crewUserIds);
+    map['helpers'] = Variable<int>(helpers);
     map['work_type_id'] = Variable<String>(workTypeId);
     if (!nullToAbsent || machineId != null) {
       map['machine_id'] = Variable<String>(machineId);
@@ -10215,6 +10238,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     return LocalWorkSessionsCompanion(
       id: Value(id),
       crewUserIds: Value(crewUserIds),
+      helpers: Value(helpers),
       workTypeId: Value(workTypeId),
       machineId: machineId == null && nullToAbsent ? const Value.absent() : Value(machineId),
       implementId: implementId == null && nullToAbsent ? const Value.absent() : Value(implementId),
@@ -10241,6 +10265,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     return LocalWorkSession(
       id: serializer.fromJson<String>(json['id']),
       crewUserIds: serializer.fromJson<String>(json['crewUserIds']),
+      helpers: serializer.fromJson<int>(json['helpers']),
       workTypeId: serializer.fromJson<String>(json['workTypeId']),
       machineId: serializer.fromJson<String?>(json['machineId']),
       implementId: serializer.fromJson<String?>(json['implementId']),
@@ -10267,6 +10292,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'crewUserIds': serializer.toJson<String>(crewUserIds),
+      'helpers': serializer.toJson<int>(helpers),
       'workTypeId': serializer.toJson<String>(workTypeId),
       'machineId': serializer.toJson<String?>(machineId),
       'implementId': serializer.toJson<String?>(implementId),
@@ -10291,6 +10317,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
   LocalWorkSession copyWith({
     String? id,
     String? crewUserIds,
+    int? helpers,
     String? workTypeId,
     Value<String?> machineId = const Value.absent(),
     Value<String?> implementId = const Value.absent(),
@@ -10310,6 +10337,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
   }) => LocalWorkSession(
     id: id ?? this.id,
     crewUserIds: crewUserIds ?? this.crewUserIds,
+    helpers: helpers ?? this.helpers,
     workTypeId: workTypeId ?? this.workTypeId,
     machineId: machineId.present ? machineId.value : this.machineId,
     implementId: implementId.present ? implementId.value : this.implementId,
@@ -10331,6 +10359,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     return LocalWorkSession(
       id: data.id.present ? data.id.value : this.id,
       crewUserIds: data.crewUserIds.present ? data.crewUserIds.value : this.crewUserIds,
+      helpers: data.helpers.present ? data.helpers.value : this.helpers,
       workTypeId: data.workTypeId.present ? data.workTypeId.value : this.workTypeId,
       machineId: data.machineId.present ? data.machineId.value : this.machineId,
       implementId: data.implementId.present ? data.implementId.value : this.implementId,
@@ -10355,6 +10384,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     return (StringBuffer('LocalWorkSession(')
           ..write('id: $id, ')
           ..write('crewUserIds: $crewUserIds, ')
+          ..write('helpers: $helpers, ')
           ..write('workTypeId: $workTypeId, ')
           ..write('machineId: $machineId, ')
           ..write('implementId: $implementId, ')
@@ -10379,6 +10409,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
   int get hashCode => Object.hash(
     id,
     crewUserIds,
+    helpers,
     workTypeId,
     machineId,
     implementId,
@@ -10402,6 +10433,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
       (other is LocalWorkSession &&
           other.id == this.id &&
           other.crewUserIds == this.crewUserIds &&
+          other.helpers == this.helpers &&
           other.workTypeId == this.workTypeId &&
           other.machineId == this.machineId &&
           other.implementId == this.implementId &&
@@ -10423,6 +10455,7 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
 class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
   final Value<String> id;
   final Value<String> crewUserIds;
+  final Value<int> helpers;
   final Value<String> workTypeId;
   final Value<String?> machineId;
   final Value<String?> implementId;
@@ -10443,6 +10476,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
   const LocalWorkSessionsCompanion({
     this.id = const Value.absent(),
     this.crewUserIds = const Value.absent(),
+    this.helpers = const Value.absent(),
     this.workTypeId = const Value.absent(),
     this.machineId = const Value.absent(),
     this.implementId = const Value.absent(),
@@ -10464,6 +10498,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
   LocalWorkSessionsCompanion.insert({
     required String id,
     required String crewUserIds,
+    this.helpers = const Value.absent(),
     required String workTypeId,
     this.machineId = const Value.absent(),
     this.implementId = const Value.absent(),
@@ -10493,6 +10528,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
   static Insertable<LocalWorkSession> custom({
     Expression<String>? id,
     Expression<String>? crewUserIds,
+    Expression<int>? helpers,
     Expression<String>? workTypeId,
     Expression<String>? machineId,
     Expression<String>? implementId,
@@ -10514,6 +10550,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (crewUserIds != null) 'crew_user_ids': crewUserIds,
+      if (helpers != null) 'helpers': helpers,
       if (workTypeId != null) 'work_type_id': workTypeId,
       if (machineId != null) 'machine_id': machineId,
       if (implementId != null) 'implement_id': implementId,
@@ -10537,6 +10574,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
   LocalWorkSessionsCompanion copyWith({
     Value<String>? id,
     Value<String>? crewUserIds,
+    Value<int>? helpers,
     Value<String>? workTypeId,
     Value<String?>? machineId,
     Value<String?>? implementId,
@@ -10558,6 +10596,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
     return LocalWorkSessionsCompanion(
       id: id ?? this.id,
       crewUserIds: crewUserIds ?? this.crewUserIds,
+      helpers: helpers ?? this.helpers,
       workTypeId: workTypeId ?? this.workTypeId,
       machineId: machineId ?? this.machineId,
       implementId: implementId ?? this.implementId,
@@ -10586,6 +10625,9 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
     }
     if (crewUserIds.present) {
       map['crew_user_ids'] = Variable<String>(crewUserIds.value);
+    }
+    if (helpers.present) {
+      map['helpers'] = Variable<int>(helpers.value);
     }
     if (workTypeId.present) {
       map['work_type_id'] = Variable<String>(workTypeId.value);
@@ -10648,6 +10690,7 @@ class LocalWorkSessionsCompanion extends UpdateCompanion<LocalWorkSession> {
     return (StringBuffer('LocalWorkSessionsCompanion(')
           ..write('id: $id, ')
           ..write('crewUserIds: $crewUserIds, ')
+          ..write('helpers: $helpers, ')
           ..write('workTypeId: $workTypeId, ')
           ..write('machineId: $machineId, ')
           ..write('implementId: $implementId, ')
@@ -23330,6 +23373,7 @@ typedef $$LocalMachinesTableProcessedTableManager =
 typedef $$LocalWorkSessionsTableCreateCompanionBuilder = LocalWorkSessionsCompanion Function({
   required String id,
   required String crewUserIds,
+  Value<int> helpers,
   required String workTypeId,
   Value<String?> machineId,
   Value<String?> implementId,
@@ -23351,6 +23395,7 @@ typedef $$LocalWorkSessionsTableCreateCompanionBuilder = LocalWorkSessionsCompan
 typedef $$LocalWorkSessionsTableUpdateCompanionBuilder = LocalWorkSessionsCompanion Function({
   Value<String> id,
   Value<String> crewUserIds,
+  Value<int> helpers,
   Value<String> workTypeId,
   Value<String?> machineId,
   Value<String?> implementId,
@@ -23384,6 +23429,9 @@ class $$LocalWorkSessionsTableFilterComposer
 
   ColumnFilters<String> get crewUserIds =>
       $composableBuilder(column: $table.crewUserIds, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get helpers =>
+      $composableBuilder(column: $table.helpers, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get workTypeId =>
       $composableBuilder(column: $table.workTypeId, builder: (column) => ColumnFilters(column));
@@ -23452,6 +23500,9 @@ class $$LocalWorkSessionsTableOrderingComposer
   ColumnOrderings<String> get crewUserIds =>
       $composableBuilder(column: $table.crewUserIds, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get helpers =>
+      $composableBuilder(column: $table.helpers, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get workTypeId =>
       $composableBuilder(column: $table.workTypeId, builder: (column) => ColumnOrderings(column));
 
@@ -23515,6 +23566,9 @@ class $$LocalWorkSessionsTableAnnotationComposer
 
   GeneratedColumn<String> get crewUserIds =>
       $composableBuilder(column: $table.crewUserIds, builder: (column) => column);
+
+  GeneratedColumn<int> get helpers =>
+      $composableBuilder(column: $table.helpers, builder: (column) => column);
 
   GeneratedColumn<String> get workTypeId =>
       $composableBuilder(column: $table.workTypeId, builder: (column) => column);
@@ -23598,6 +23652,7 @@ class $$LocalWorkSessionsTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> crewUserIds = const Value.absent(),
+                Value<int> helpers = const Value.absent(),
                 Value<String> workTypeId = const Value.absent(),
                 Value<String?> machineId = const Value.absent(),
                 Value<String?> implementId = const Value.absent(),
@@ -23618,6 +23673,7 @@ class $$LocalWorkSessionsTableTableManager
               }) => LocalWorkSessionsCompanion(
                 id: id,
                 crewUserIds: crewUserIds,
+                helpers: helpers,
                 workTypeId: workTypeId,
                 machineId: machineId,
                 implementId: implementId,
@@ -23640,6 +23696,7 @@ class $$LocalWorkSessionsTableTableManager
               ({
                 required String id,
                 required String crewUserIds,
+                Value<int> helpers = const Value.absent(),
                 required String workTypeId,
                 Value<String?> machineId = const Value.absent(),
                 Value<String?> implementId = const Value.absent(),
@@ -23660,6 +23717,7 @@ class $$LocalWorkSessionsTableTableManager
               }) => LocalWorkSessionsCompanion.insert(
                 id: id,
                 crewUserIds: crewUserIds,
+                helpers: helpers,
                 workTypeId: workTypeId,
                 machineId: machineId,
                 implementId: implementId,

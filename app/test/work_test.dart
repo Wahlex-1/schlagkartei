@@ -120,4 +120,15 @@ void main() {
     expect(await db.pullCursor(), 0);
     expect(await db.select(db.localMachines).get(), isEmpty);
   });
+
+  test('an update from schema 13 adds the helpers to the entries', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.customStatement('ALTER TABLE local_work_sessions DROP COLUMN helpers');
+    await db.migration.onUpgrade(db.createMigrator(), 13, 14);
+
+    final columns = await db.customSelect('PRAGMA table_info(local_work_sessions)').get();
+    expect(columns.map((c) => c.read<String>('name')), contains('helpers'));
+    expect(await db.pullCursor(), 0);
+  });
 }

@@ -1386,6 +1386,31 @@ class AppLocalizationsPl extends AppLocalizations {
   String get workCrewHint => 'Wszystkie osoby otrzymują te same działki i godziny.';
 
   @override
+  String get workHelpers => 'Pomocnicy bez nazwiska';
+
+  @override
+  String get workHelpersHint => 'W rozliczeniu liczeni według stawki „Pomocnik”.';
+
+  @override
+  String workHelpersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pomocników',
+      many: '$count pomocników',
+      few: '$count pomocnicy',
+      one: '1 pomocnik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get workHelpersLess => 'O jednego mniej';
+
+  @override
+  String get workHelpersMore => 'O jednego więcej';
+
+  @override
   String workCrewApply(int count) {
     return 'Przejmij $count';
   }
@@ -1747,6 +1772,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get costSubjectMachine => 'Maszyna';
+
+  @override
+  String get costSubjectHelper => 'Pomocnik';
+
+  @override
+  String get costRatesHelpers => 'Pomocnicy bez nazwiska';
+
+  @override
+  String get costRatesHelpersHint =>
+      'Dotyczy wszystkich pomocników, których przy rejestracji tylko się liczy.';
 
   @override
   String get costRateSubject => 'Dla';

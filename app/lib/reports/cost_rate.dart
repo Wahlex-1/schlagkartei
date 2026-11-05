@@ -1,6 +1,6 @@
-/// An hourly rate of a role, a person or a machine from a day on (docs/SPEC.md
-/// §9, ADR-034); `admin` only, online.
-enum CostSubject { role, user, machine }
+/// An hourly rate of a role, a person, a machine or the helpers without a name
+/// from a day on (docs/SPEC.md §9, ADR-034, ADR-049); `admin` only, online.
+enum CostSubject { role, user, machine, helper }
 
 class CostRateInfo {
   const CostRateInfo({
