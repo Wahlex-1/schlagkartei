@@ -115,7 +115,7 @@ Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geän
 
 | Tabelle | Wichtige Felder |
 |---|---|
-| `work_sessions` | `crew_user_ids` (Kolonne, ADR-031), `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `source` (`gps`/`live`/`manual`), `note` |
+| `work_sessions` | `crew_user_ids` (Kolonne, ADR-031), `helpers` (Helfer ohne Namen, ADR-049), `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `source` (`gps`/`live`/`manual`), `note` |
 | `work_records` | `session_id`, `user_id`, `plot_id`, `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `field_time_s`, `transit_time_s`, `worked_area_m2`, `source`, `note` |
 | `track_chunks` | `session_id`, `started_at`, `ended_at`, `points` (JSON-Liste mit `ts`, `lat`, `lon`, `accuracy_m`, `speed_mps`; bis 1000 Punkte je Paket; nur Push, nur `admin` liest; Löschfrist §12, ADR-035) |
 | `farm_settings` | `key`, `value` (JSON), z. B. die GPS-Parameter; Stammdaten von `admin` (ADR-035) |

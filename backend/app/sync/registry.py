@@ -292,6 +292,7 @@ class WorkSessionPayload(MovementPayload):
     """One entry for a crew; every person gets the same plots and times (ADR-031)."""
 
     crew_user_ids: list[uuid.UUID] = Field(min_length=1, max_length=100)
+    helpers: int = Field(default=0, ge=0, le=100)
     work_type_id: uuid.UUID
     machine_id: uuid.UUID | None = None
     implement_id: uuid.UUID | None = None
@@ -754,6 +755,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
             pull_fields=(
                 *MOVEMENT_FIELDS,
                 "crew_user_ids",
+                "helpers",
                 "work_type_id",
                 "machine_id",
                 "implement_id",

@@ -61,6 +61,7 @@ class Rates:
                 CostSubject.role: r.role,
                 CostSubject.user: r.user_id,
                 CostSubject.machine: r.machine_id,
+                CostSubject.helper: None,
             }[r.subject_type]
             self._rates[(r.subject_type, subject)].append((r.valid_from, r.rate_per_hour))
         for v in self._rates.values():
@@ -74,6 +75,9 @@ class Rates:
     def person(self, user_id: uuid.UUID, role: UserRole | None, day: date) -> Decimal | None:
         own = self._on((CostSubject.user, user_id), day)
         return own if own is not None or role is None else self._on((CostSubject.role, role), day)
+
+    def helper(self, day: date) -> Decimal | None:
+        return self._on((CostSubject.helper, None), day)
 
     def machine(self, machine_id: uuid.UUID, day: date) -> Decimal | None:
         """Entered rate, else depreciation: price / service life / hours per year."""
@@ -212,6 +216,15 @@ async def build_report(
                 line.cost += hours * rate
             if r.user_id != first:
                 continue
+            if s.helpers:
+                # Helpers without a name: the same time as the crew, each (ADR-049).
+                line.field_time_s += s.helpers * r.field_time_s
+                line.transit_time_s += s.helpers * r.transit_time_s
+                helper_rate = rates.helper(day)
+                if helper_rate is None:
+                    line.hours_without_rate += s.helpers * hours
+                else:
+                    line.cost += s.helpers * hours * helper_rate
             if counts_area and r.worked_area_m2 is not None:
                 line.worked_area_m2 += r.worked_area_m2
             for machine_id in (s.machine_id, s.implement_id):

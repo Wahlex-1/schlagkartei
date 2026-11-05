@@ -196,6 +196,38 @@ async def test_hours_without_a_rate_are_shown(
     assert line["hours_without_rate"] == 1
 
 
+async def test_helpers_without_a_name_count_at_the_helper_rate(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],  # noqa: F811
+    people: dict[str, dict[str, Any]],
+) -> None:
+    plots = [p["id"] for p in refs["plots"]]
+    await add_rate(
+        client, admin, subject_type="role", role="staff", rate_per_hour=20, valid_from="2031-01-01"
+    )
+    await add_rate(client, admin, subject_type="helper", rate_per_hour=15, valid_from="2031-01-01")
+    me = [people["staff"]["user"]["id"]]
+    day = ("2031-03-05T08:00:00+01:00", "2031-03-05T09:00:00+01:00")
+    payload = entry(work_types["pruning"], me, [(plots[0], day)], helpers=2)
+    assert (await record(client, people["staff"]["access_token"], payload))[1] == "accepted"
+
+    r = await report(client, admin, **{"from": "2031-03-05", "to": "2031-03-05"})
+    [line] = lines(r["labour"], plot_id=plots[0])
+    assert line["field_time_s"] == 3 * 3600
+    assert (line["cost"], line["hours_without_rate"]) == (50.0, 0)
+    # The area is worked once, however many helped.
+    assert line["worked_area_m2"] == 2500.0
+
+    seasonal = [people["seasonal"]["user"]["id"]]
+    alone = entry(work_types["pruning"], seasonal, [(plots[1], day)], helpers=1)
+    assert (await record(client, people["seasonal"]["access_token"], alone))[1:] == (
+        "rejected",
+        "crew_forbidden",
+    )
+
+
 async def test_work_ticked_off_is_not_in_the_report(
     client: AsyncClient,
     admin: AdminLogin,

@@ -21,6 +21,8 @@ class CostSubject(StrEnum):
     role = "role"
     user = "user"
     machine = "machine"
+    # Helpers without a name in the app, all at one rate (ADR-049).
+    helper = "helper"
 
 
 class CostRate(MasterDataMixin, Base):

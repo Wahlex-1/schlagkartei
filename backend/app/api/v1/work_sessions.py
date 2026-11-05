@@ -33,6 +33,7 @@ class WorkRecordOut(BaseModel):
 class WorkSessionOut(BaseModel):
     id: uuid.UUID
     crew_user_ids: list[uuid.UUID]
+    helpers: int
     work_type_id: uuid.UUID
     machine_id: uuid.UUID | None
     implement_id: uuid.UUID | None

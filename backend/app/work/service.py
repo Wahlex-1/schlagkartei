@@ -76,6 +76,7 @@ def _record_key(r: Any) -> tuple[Any, ...]:
 def _session_key(s: Any) -> tuple[Any, ...]:
     return (
         sorted(s.crew_user_ids),
+        s.helpers,
         s.work_type_id,
         s.machine_id,
         s.implement_id,
@@ -133,7 +134,7 @@ async def check_session(session: AsyncSession, principal: Principal, payload: An
         if await is_reversed(session, original.id):
             return "already_reversed"
     else:
-        if crew != {me.id} and not may_lead_crew(me):
+        if (crew != {me.id} or payload.helpers) and not may_lead_crew(me):
             return "crew_forbidden"
         if any(not u.active for u in users):
             return "crew_inactive"

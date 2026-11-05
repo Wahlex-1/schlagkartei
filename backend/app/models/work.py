@@ -11,7 +11,19 @@ from decimal import Decimal
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import ARRAY, Date, ForeignKey, Index, Integer, Numeric, String, Text, Uuid, text
+from sqlalchemy import (
+    ARRAY,
+    CheckConstraint,
+    Date,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    Uuid,
+    text,
+)
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -80,9 +92,13 @@ class WorkSession(MovementMixin, Base):
     """One entry for a crew: same work and same times for every person (ADR-031)."""
 
     __tablename__ = "work_sessions"
+    __table_args__ = (CheckConstraint("helpers BETWEEN 0 AND 100", name="helpers"),)
 
     # Everyone who worked; the recording person only if they worked too.
     crew_user_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(Uuid))
+    # Helpers without a name who worked the same plots and times; they have no
+    # records, the report counts them at the helper rate (ADR-049).
+    helpers: Mapped[int] = mapped_column(server_default=text("0"))
     work_type_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("work_types.id"), index=True)
     machine_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
     implement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))

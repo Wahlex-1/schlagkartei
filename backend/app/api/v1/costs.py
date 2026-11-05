@@ -31,7 +31,8 @@ class CostRateCreate(BaseModel):
             CostSubject.user: self.user_id is not None,
             CostSubject.machine: self.machine_id is not None,
         }
-        if any(given[s] != (s == self.subject_type) for s in CostSubject):
+        # A helper rate has no subject of its own.
+        if any(given[s] != (s == self.subject_type) for s in given):
             raise ValueError("exactly the subject of subject_type")
         return self
 
