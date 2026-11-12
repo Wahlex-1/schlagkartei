@@ -385,6 +385,8 @@
   "workTitle": "Lucrări",
   "workEmpty": "Încă nu există lucrări înregistrate.",
   "workAdd": "Înregistrați lucrare ulterior",
+  "workChange": "Modificați lucrarea",
+  "workChangeHint": "La salvare, înregistrarea anterioară este stornată, iar cea modificată este înregistrată din nou.",
   "workCrewCount": "{count} persoane",
   "workRejected": "Respins de server: {reason}",
   "workType": "Tip de lucrare",

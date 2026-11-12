@@ -1383,6 +1383,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get workAdd => 'Dopisz pracę';
 
   @override
+  String get workChange => 'Zmień pracę';
+
+  @override
+  String get workChangeHint =>
+      'Przy zapisie poprzedni wpis zostanie anulowany, a zmieniony zaksięgowany na nowo.';
+
+  @override
   String workCrewCount(int count) {
     return '$count os.';
   }

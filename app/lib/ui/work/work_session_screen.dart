@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
@@ -85,6 +86,12 @@ class WorkSessionScreen extends ConsumerWidget {
       title: workTypeName(types, s.workTypeId, language, l10n),
       large: false,
       actions: [
+        if (canReverse)
+          IconButton(
+            tooltip: l10n.workChange,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => context.push('/work/${s.id}/edit'),
+          ),
         if (canReverse)
           IconButton(
             tooltip: l10n.applReverse,

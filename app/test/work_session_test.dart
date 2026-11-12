@@ -342,5 +342,23 @@ void main() {
         isEmpty,
       );
     });
+
+    test('the entry being changed does not count, its reversal is booked with it', () {
+      final earlier = entry(['anna'], [_segment('p1', 7, 9), _segment('p2', 14, 16)]);
+      final changed = _bookings.create(
+        crewUserIds: ['anna'],
+        workTypeId: 'pruning',
+        correctsId: earlier.id,
+        segments: [_segment('p1', 7, 9), _segment('p2', 9, 13)],
+      );
+
+      expect(changed.correctsId, earlier.id);
+      expect(changed.isReversal, isFalse);
+      expect(changed.toPayload()['corrects_id'], earlier.id);
+      expect(crewAlreadyBooked(changed, [earlier, changed]), isEmpty);
+      // Other work at that time still counts.
+      final other = entry(['anna'], [_segment('p3', 10, 11)]);
+      expect(crewAlreadyBooked(changed, [earlier, other, changed]), {'anna'});
+    });
   });
 }

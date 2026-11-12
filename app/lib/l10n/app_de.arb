@@ -451,6 +451,8 @@
   "workTitle": "Arbeitsgänge",
   "workEmpty": "Noch keine Arbeitsgänge erfasst.",
   "workAdd": "Arbeit nachtragen",
+  "workChange": "Arbeit ändern",
+  "workChangeHint": "Beim Speichern wird der bisherige Eintrag storniert und der geänderte neu gebucht.",
   "workCrewCount": "{count} Personen",
   "@workCrewCount": {"placeholders": {"count": {"type": "int"}}},
   "workRejected": "Vom Server abgelehnt: {reason}",

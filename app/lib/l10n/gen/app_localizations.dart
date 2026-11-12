@@ -2410,6 +2410,18 @@ abstract class AppLocalizations {
   /// **'Arbeit nachtragen'**
   String get workAdd;
 
+  /// No description provided for @workChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeit ändern'**
+  String get workChange;
+
+  /// No description provided for @workChangeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim Speichern wird der bisherige Eintrag storniert und der geänderte neu gebucht.'**
+  String get workChangeHint;
+
   /// No description provided for @workCrewCount.
   ///
   /// In de, this message translates to:

@@ -181,6 +181,13 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: ':id',
                 builder: (_, state) => WorkSessionScreen(sessionId: state.pathParameters['id']!),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    builder: (_, state) =>
+                        WorkSessionEditScreen(correctsId: state.pathParameters['id']),
+                  ),
+                ],
               ),
             ],
           ),

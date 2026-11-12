@@ -1376,6 +1376,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get workAdd => 'Înregistrați lucrare ulterior';
 
   @override
+  String get workChange => 'Modificați lucrarea';
+
+  @override
+  String get workChangeHint =>
+      'La salvare, înregistrarea anterioară este stornată, iar cea modificată este înregistrată din nou.';
+
+  @override
   String workCrewCount(int count) {
     return '$count persoane';
   }

@@ -385,6 +385,8 @@
   "workTitle": "Prace",
   "workEmpty": "Brak wpisanych prac.",
   "workAdd": "Dopisz pracę",
+  "workChange": "Zmień pracę",
+  "workChangeHint": "Przy zapisie poprzedni wpis zostanie anulowany, a zmieniony zaksięgowany na nowo.",
   "workCrewCount": "{count} os.",
   "workRejected": "Odrzucone przez serwer: {reason}",
   "workType": "Rodzaj pracy",

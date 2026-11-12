@@ -555,6 +555,22 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 ---
 
+## ADR-051 · Arbeit nachträglich ändern (12.11.2026)
+
+**Kontext:** Bei einem erfassten Arbeitsgang sollen sich die Zeiten der einzelnen Schläge im Nachhinein korrigieren lassen. Bisher ging das nur, indem man den Eintrag storniert und neu nachträgt. Dabei stand nichts vorbefüllt, und es kam die rote Meldung „überschneidet sich“, weil die neuen Schläge mit Vorgabezeiten im Weg lagen. Beim Nachtragen zu einer Aufgabe waren außerdem alle offenen Schläge vorausgewählt.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Im Eintrag gibt es „Arbeit ändern“, für die erfassende Person und `admin`, also dieselben, die stornieren dürfen. Das Formular zum Nachtragen öffnet mit allem, was im Eintrag steht: Arbeitsart, Tag, Kolonne, Helfer, Maschinen, Schläge mit Zeiten und Notiz.
+- Beim Speichern wird der Eintrag storniert, und der geänderte wird mit `corrects_id` auf das Original neu gebucht (Regel 2). Der Server braucht dafür nichts Neues.
+- Die Prüfung „Schon erfasst?“ zählt den Eintrag, der gerade geändert wird, nicht mit.
+- Bleiben die Zeiten eines Schlags gleich, behält er die GPS-Feld- und -Wegzeit. Bei geänderten Zeiten zählt die ganze Spanne. Die Quelle (`live`, `gps`, `manual`) bleibt erhalten, ebenso die Teilfläche (Zeilen oder Anteil).
+- Wird die Zeit eines Schlags länger, rücken die folgenden Schläge dahinter und behalten ihre Dauer.
+- Beim Nachtragen zu einer Aufgabe ist kein Schlag vorausgewählt. Nur die Arbeitsart wird übernommen.
+
+**Folgen:** Der GPS-Track hängt weiter am stornierten Original. Ein geänderter GPS-Eintrag zeigt deshalb keinen Track.
+
+---
+
 
 ## Offen
 

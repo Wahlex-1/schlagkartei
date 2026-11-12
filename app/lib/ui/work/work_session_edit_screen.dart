@@ -25,11 +25,15 @@ import 'work_session_texts.dart';
 
 /// Enters work afterwards for oneself or a crew, with from-to times (ADR-031)
 /// or only ticked off without them (ADR-047). Writes locally on mobile (rule 1).
+/// Changing an entry books its reversal plus the changed entry (rule 2, ADR-051).
 class WorkSessionEditScreen extends ConsumerWidget {
-  const WorkSessionEditScreen({this.taskId, super.key});
+  const WorkSessionEditScreen({this.taskId, this.correctsId, super.key});
 
-  /// Prefills work type and the plots still open from this task.
+  /// Prefills the work type from this task; the plots are chosen one by one.
   final String? taskId;
+
+  /// The entry to change; the form starts with all of it.
+  final String? correctsId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -38,14 +42,22 @@ class WorkSessionEditScreen extends ConsumerWidget {
     final plots = ref.watch(plotsProvider);
     final machines = ref.watch(machinesProvider);
     final tasks = ref.watch(tasksProvider);
-    final ready = types.hasValue && plots.hasValue && machines.hasValue && tasks.hasValue;
-    final error = types.error ?? plots.error ?? machines.error ?? tasks.error;
-    final task = tasks.value?.where((t) => t.id == taskId).firstOrNull;
-    final progress = task == null ? null : ref.watch(taskProgressProvider)[task.id];
+    final sessions = ref.watch(workSessionsProvider);
+    final original = correctsId == null
+        ? null
+        : sessions.value?.where((s) => s.id == correctsId).firstOrNull;
+    final ready =
+        types.hasValue &&
+        plots.hasValue &&
+        machines.hasValue &&
+        tasks.hasValue &&
+        (correctsId == null || original != null);
+    final error = types.error ?? plots.error ?? machines.error ?? tasks.error ?? sessions.error;
+    final task = tasks.value?.where((t) => t.id == (original?.taskId ?? taskId)).firstOrNull;
 
     if (!ready) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.workAdd)),
+        appBar: AppBar(title: Text(correctsId == null ? l10n.workAdd : l10n.workChange)),
         body: Center(
           child: error != null ? Text(errorText(l10n, error)) : const CircularProgressIndicator(),
         ),
@@ -56,23 +68,23 @@ class WorkSessionEditScreen extends ConsumerWidget {
       plots: plots.value!,
       machines: machines.value!,
       task: task,
-      openPlotIds: [
-        if (task != null)
-          for (final id in task.plotIds)
-            if (progress?.plots[id] != PlotProgress.done) id,
-      ],
+      original: original,
     );
   }
 }
 
 /// One plot (or a time span without plot) in the form.
 class _Segment {
-  _Segment({required this.start, required this.end, this.plot});
+  _Segment({required this.start, required this.end, this.plot, this.from});
 
   final PlotInfo? plot;
   TimeOfDay start;
   TimeOfDay end;
   final area = AreaInput();
+
+  /// The record of the entry being changed; its GPS times stay while the
+  /// from-to times do.
+  final WorkRecordInfo? from;
 
   void dispose() => area.dispose();
 }
@@ -89,52 +101,74 @@ class _WorkForm extends ConsumerStatefulWidget {
     required this.types,
     required this.plots,
     required this.machines,
-    required this.openPlotIds,
     this.task,
+    this.original,
   });
 
   final List<WorkTypeInfo> types;
   final List<PlotInfo> plots;
   final List<MachineInfo> machines;
   final TaskInfo? task;
-  final List<String> openPlotIds;
+  final WorkSessionInfo? original;
 
   @override
   ConsumerState<_WorkForm> createState() => _WorkFormState();
 }
 
 class _WorkFormState extends ConsumerState<_WorkForm> {
-  late WorkTypeInfo? _type = widget.types.where((t) => t.id == widget.task?.workTypeId).firstOrNull;
-  String? _machineId;
-  String? _implementId;
-  late DateTime _day = _today();
-  late final _crew = <String>[ref.read(servicesProvider)!.session.user.id];
+  late WorkTypeInfo? _type = widget.types
+      .where((t) => t.id == (widget.original?.workTypeId ?? widget.task?.workTypeId))
+      .firstOrNull;
+  late String? _machineId = widget.original?.machineId;
+  late String? _implementId = widget.original?.implementId;
+  late DateTime _day = switch (widget.original) {
+    final o? => _dayOf(o.startedAt),
+    null => _today(),
+  };
+  late final _crew = <String>[
+    ...(widget.original?.crewUserIds ?? [ref.read(servicesProvider)!.session.user.id]),
+  ];
 
   /// Helpers without a name (ADR-049).
-  var _helpers = 0;
+  late var _helpers = widget.original?.helpers ?? 0;
   final _segments = <_Segment>[];
-  final _note = TextEditingController();
+  late final _note = TextEditingController(text: widget.original?.note);
   var _busy = false;
   var _submitted = false;
 
   /// Only ticked off, without times (ADR-047).
-  var _check = false;
+  late var _check = widget.original?.isCheck ?? false;
 
   late final _plotById = {for (final p in widget.plots) p.id: p};
 
-  static DateTime _today() {
-    final now = AppTime.toBerlin(AppTime.nowUtc());
-    return DateTime.utc(now.year, now.month, now.day);
+  static DateTime _today() => _dayOf(AppTime.nowUtc());
+
+  static DateTime _dayOf(DateTime utc) {
+    final t = AppTime.toBerlin(utc);
+    return DateTime.utc(t.year, t.month, t.day);
+  }
+
+  static TimeOfDay _timeOf(DateTime utc) {
+    final t = AppTime.toBerlin(utc);
+    return TimeOfDay(hour: t.hour, minute: t.minute);
   }
 
   @override
   void initState() {
     super.initState();
-    for (final id in widget.openPlotIds) {
-      final plot = _plotById[id];
-      if (plot == null) continue;
-      final start = _nextStart;
-      _segments.add(_Segment(plot: plot, start: start, end: _plusMinutes(start, 60)));
+    for (final r in widget.original?.segments ?? const <WorkRecordInfo>[]) {
+      final s = _Segment(
+        plot: _plotById[r.plotId],
+        start: _timeOf(r.startedAt),
+        end: _timeOf(r.endedAt),
+        from: r,
+      );
+      s.area.mode = r.areaMode;
+      if (r.workedRows case final rows?) s.area.amount.text = '$rows';
+      if (r.workedSharePct case final pct?) {
+        s.area.amount.text = Units.decimal(pct, 'de', digits: 2);
+      }
+      _segments.add(s);
     }
   }
 
@@ -156,8 +190,28 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
       if (_check)
         workSegment(s.plot, s.area, startedAt: _at(_noon), endedAt: _at(_noon))
       else
-        workSegment(s.plot, s.area, startedAt: _at(s.start), endedAt: _at(s.end)),
+        _timed(s),
   ];
+
+  WorkSegment _timed(_Segment s) {
+    final startedAt = _at(s.start);
+    final endedAt = _at(s.end);
+    final from = s.from;
+    // Field and transit time from GPS only fit the times they were measured in.
+    final same =
+        from != null &&
+        !widget.original!.isCheck &&
+        from.startedAt.difference(startedAt).inMinutes == 0 &&
+        from.endedAt.difference(endedAt).inMinutes == 0;
+    return workSegment(
+      s.plot,
+      s.area,
+      startedAt: same ? from.startedAt : startedAt,
+      endedAt: same ? from.endedAt : endedAt,
+      fieldTime: same && from.fieldTimeS != null ? from.fieldTime : null,
+      transitTime: same ? Duration(seconds: from.transitTimeS) : Duration.zero,
+    );
+  }
 
   static const _noon = TimeOfDay(hour: 12, minute: 0);
 
@@ -214,11 +268,32 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     if (picked == null) return;
     setState(() {
       if (start) {
+        // The end stays unless the span would be gone; then it keeps its length.
+        final length = _minutes(s.end) - _minutes(s.start);
         s.start = picked;
+        if (_minutes(s.end) <= _minutes(picked)) {
+          s.end = _plusMinutes(picked, length > 0 ? length : 60);
+        }
       } else {
         s.end = picked;
       }
+      _shiftFollowing(s);
     });
+  }
+
+  /// Plots after [s] that would now overlap it move behind it, keeping their
+  /// length, so a longer span does not leave an overlap to sort out by hand.
+  void _shiftFollowing(_Segment s) {
+    if (_check) return;
+    var end = s.end;
+    for (final next in _segments.skip(_segments.indexOf(s) + 1)) {
+      if (_minutes(next.start) >= _minutes(end)) break;
+      final length = _minutes(next.end) - _minutes(next.start);
+      next
+        ..start = end
+        ..end = _plusMinutes(end, length > 0 ? length : 60);
+      end = next.end;
+    }
   }
 
   Future<void> _chooseCrew(List<CrewMember> candidates) async {
@@ -243,20 +318,29 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
     if (services == null) return;
-    final session = WorkBookings(userId: services.session.user.id).create(
+    final original = widget.original;
+    final bookings = WorkBookings(userId: services.session.user.id);
+    final session = bookings.create(
+      correctsId: original?.id,
       crewUserIds: _crew,
       helpers: _helpers,
       workTypeId: type.id,
       machineId: _machineId,
       implementId: _implementId,
-      taskId: widget.task?.id,
-      source: _check ? checkSource : 'manual',
+      taskId: original?.taskId ?? widget.task?.id,
+      source: _check
+          ? checkSource
+          : original != null && !original.isCheck
+          ? original.source
+          : 'manual',
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
       segments: segments,
     );
     if (!await confirmNotBookedTwice(context, ref, session) || !mounted) return;
     setState(() => _busy = true);
     try {
+      // First the reversal, so the changed entry never counts twice (rule 2).
+      if (original != null) await services.workSessions.record(bookings.reversal(original));
       await services.workSessions.record(session);
       // A fresh read, so the list and the entry show it at once.
       ref.invalidate(workSessionsProvider);
@@ -294,12 +378,17 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.workAdd),
+        title: Text(widget.original == null ? l10n.workAdd : l10n.workChange),
         actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
       ),
       body: ListView(
         padding: Readable.padding(context, const EdgeInsets.all(16)),
         children: [
+          if (widget.original != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(l10n.workChangeHint, style: theme.textTheme.bodySmall),
+            ),
           if (widget.task case final task?)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),

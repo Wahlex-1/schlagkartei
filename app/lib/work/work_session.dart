@@ -301,6 +301,7 @@ Set<String> reversedSessions(Iterable<WorkSessionInfo> all) => {
 
 /// Crew members of [entry] who have other valid work at the same time, e.g.
 /// when two people booked the same work; only a hint, the entry may be right.
+/// The entry [entry] replaces does not count; it is reversed with it.
 Set<String> crewAlreadyBooked(WorkSessionInfo entry, Iterable<WorkSessionInfo> all) {
   final reversed = reversedSessions(all);
   final crew = entry.crewUserIds.toSet();
@@ -312,6 +313,7 @@ Set<String> crewAlreadyBooked(WorkSessionInfo entry, Iterable<WorkSessionInfo> a
   return {
     for (final other in all)
       if (other.id != entry.id &&
+          other.id != entry.correctsId &&
           !other.isReversal &&
           !reversed.contains(other.id) &&
           other.syncState != RowSyncState.rejected &&
@@ -351,6 +353,7 @@ class WorkBookings {
     String source = 'manual',
     String? note,
     String? id,
+    String? correctsId,
     DateTime? startedAt,
     DateTime? endedAt,
   }) {
@@ -369,6 +372,7 @@ class WorkBookings {
       startedAt: startedAt ?? ordered.first.startedAt,
       endedAt: endedAt ?? ordered.map((s) => s.endedAt).reduce((a, b) => a.isAfter(b) ? a : b),
       note: note,
+      correctsId: correctsId,
       createdBy: userId,
       syncState: RowSyncState.pending,
       records: [

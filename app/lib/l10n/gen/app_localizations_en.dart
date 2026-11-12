@@ -1363,6 +1363,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get workAdd => 'Enter work';
 
   @override
+  String get workChange => 'Change work';
+
+  @override
+  String get workChangeHint => 'Saving reverses the previous entry and books the changed one.';
+
+  @override
   String workCrewCount(int count) {
     return '$count people';
   }

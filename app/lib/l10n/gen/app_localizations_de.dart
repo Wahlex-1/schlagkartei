@@ -1365,6 +1365,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get workAdd => 'Arbeit nachtragen';
 
   @override
+  String get workChange => 'Arbeit ändern';
+
+  @override
+  String get workChangeHint =>
+      'Beim Speichern wird der bisherige Eintrag storniert und der geänderte neu gebucht.';
+
+  @override
   String workCrewCount(int count) {
     return '$count Personen';
   }

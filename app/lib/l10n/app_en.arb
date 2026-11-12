@@ -335,6 +335,8 @@
   "workTitle": "Work records",
   "workEmpty": "No work recorded yet.",
   "workAdd": "Enter work",
+  "workChange": "Change work",
+  "workChangeHint": "Saving reverses the previous entry and books the changed one.",
   "workCrewCount": "{count} people",
   "workRejected": "Rejected by the server: {reason}",
   "workType": "Work type",
