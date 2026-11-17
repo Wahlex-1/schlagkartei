@@ -293,6 +293,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get plotName => 'Nume';
 
   @override
+  String get plotFieldName => 'Gewann (denumirea câmpului)';
+
+  @override
+  String get plotUnitName => 'Numele unității';
+
+  @override
   String get plotKind => 'Utilizare';
 
   @override
@@ -2417,6 +2423,16 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get languageNeedsNetwork => 'Limba se poate schimba doar cu conexiune la rețea.';
+
+  @override
+  String get menuPlotNaming => 'Denumește parcelele după Gewann';
+
+  @override
+  String get menuPlotNamingHint => 'În loc de numele unității, de ex. „Bierkeller Riesling”';
+
+  @override
+  String get plotNamingNeedsNetwork =>
+      'Denumirile parcelelor se pot schimba doar cu conexiune la rețea.';
 
   @override
   String nameInLanguage(String language) {

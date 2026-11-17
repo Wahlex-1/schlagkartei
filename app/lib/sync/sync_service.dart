@@ -221,6 +221,8 @@ class SyncService {
               LocalPlotsCompanion.insert(
                 id: change.id,
                 name: d['name'] as String,
+                fieldName: Value(d['field_name'] as String?),
+                fieldLabel: Value(d['field_label'] as String?),
                 kind: d['kind'] as String,
                 geometry: jsonEncode(d['geometry']),
                 areaM2Calc: (d['area_m2_calc'] as num).toDouble(),

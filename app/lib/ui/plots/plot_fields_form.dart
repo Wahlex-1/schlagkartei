@@ -26,7 +26,8 @@ class PlotFieldsForm extends StatefulWidget {
 
 class PlotFieldsFormState extends State<PlotFieldsForm> {
   final _form = GlobalKey<FormState>();
-  late final _name = TextEditingController(text: widget.initial?.name);
+  late final _name = TextEditingController(text: widget.initial?.unitName);
+  late final _fieldName = TextEditingController(text: widget.initial?.fieldName);
   late final _rootstock = TextEditingController(text: widget.initial?.rootstock);
   late final _plantingYear = TextEditingController(text: _text(widget.initial?.plantingYear));
   late final _rowCount = TextEditingController(text: _text(widget.initial?.rowCount));
@@ -44,6 +45,7 @@ class PlotFieldsFormState extends State<PlotFieldsForm> {
   void dispose() {
     for (final c in [
       _name,
+      _fieldName,
       _rootstock,
       _plantingYear,
       _rowCount,
@@ -70,6 +72,7 @@ class PlotFieldsFormState extends State<PlotFieldsForm> {
     final vineyard = _kind == PlotKind.vineyard;
     return {
       'name': _name.text.trim(),
+      'field_name': _orNull(_fieldName.text),
       'kind': _kind.name,
       'variety_id': vineyard ? _varietyId : null,
       'rootstock': vineyard ? _orNull(_rootstock.text) : null,
@@ -120,6 +123,7 @@ class PlotFieldsFormState extends State<PlotFieldsForm> {
               validator: (v) => v == null || v.trim().isEmpty ? l10n.plotName : null,
             ),
           ),
+          field(_fieldName, l10n.plotFieldName, width: 416),
           if (widget.kindEditable)
             SegmentedButton<PlotKind>(
               segments: [

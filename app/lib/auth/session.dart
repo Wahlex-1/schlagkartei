@@ -12,6 +12,7 @@ class SessionUser {
     required this.displayName,
     required this.role,
     required this.language,
+    this.plotsByField = false,
   });
 
   factory SessionUser.fromJson(Map<String, dynamic> json) => SessionUser(
@@ -19,6 +20,8 @@ class SessionUser {
     displayName: json['display_name'] as String,
     role: Role.parse(json['role'] as String),
     language: json['language'] as String,
+    // Sessions stored before ADR-052 have no such field.
+    plotsByField: json['plot_naming'] == 'field',
   );
 
   final String id;
@@ -26,14 +29,31 @@ class SessionUser {
   final Role role;
   final String language;
 
-  SessionUser withLanguage(String language) =>
-      SessionUser(id: id, displayName: displayName, role: role, language: language);
+  /// Plots are named after their Gewanne instead of the unit name (ADR-052).
+  final bool plotsByField;
+
+  SessionUser withLanguage(String language) => SessionUser(
+    id: id,
+    displayName: displayName,
+    role: role,
+    language: language,
+    plotsByField: plotsByField,
+  );
+
+  SessionUser withPlotsByField(bool byField) => SessionUser(
+    id: id,
+    displayName: displayName,
+    role: role,
+    language: language,
+    plotsByField: byField,
+  );
 
   Map<String, dynamic> toJson() => {
     'id': id,
     'display_name': displayName,
     'role': role.name,
     'language': language,
+    'plot_naming': plotsByField ? 'field' : 'unit',
   };
 }
 

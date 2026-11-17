@@ -125,7 +125,10 @@ class PlotInfo {
     this.notes,
     this.parcels = const [],
     this.crops = const [],
-  });
+    this.fieldName,
+    this.fieldLabel,
+    String? unitName,
+  }) : _unitName = unitName; // ignore: prefer_initializing_formals, named private parameter
 
   /// From the admin API; variety names come from [varieties] (id -> (name, isRed)).
   factory PlotInfo.fromJson(Map<String, dynamic> j, Map<String, (String, bool)> varieties) {
@@ -134,6 +137,8 @@ class PlotInfo {
     return PlotInfo(
       id: j['id'] as String,
       name: j['name'] as String,
+      fieldName: j['field_name'] as String?,
+      fieldLabel: j['field_label'] as String?,
       kind: PlotKind.values.byName(j['kind'] as String),
       polygons: parsePolygons(j['geometry']),
       areaM2Calc: (j['area_m2_calc'] as num).toDouble(),
@@ -168,7 +173,20 @@ class PlotInfo {
   }
 
   final String id;
+
+  /// The name shown to this person: the unit name or, if they chose so, the
+  /// name after the Gewanne (ADR-052).
   final String name;
+
+  /// Gewanne as in Weingut.db, e.g. "Beim Bierkeller".
+  final String? fieldName;
+
+  /// Name after the Gewanne, worked out by the server; null without a Gewanne.
+  final String? fieldLabel;
+  final String? _unitName;
+
+  /// The plot's own name as stored (the unit name in Weingut.db).
+  String get unitName => _unitName ?? name;
   final PlotKind kind;
   final List<PolygonRings> polygons;
   final double areaM2Calc;
@@ -193,6 +211,43 @@ class PlotInfo {
   final int version;
   final List<PlotParcelInfo> parcels;
   final List<PlotCropInfo> crops;
+
+  /// This plot as the person sees it; [byField] shows [fieldLabel] where there is one.
+  PlotInfo named({required bool byField}) {
+    final shown = byField ? fieldLabel ?? unitName : unitName;
+    if (shown == name) return this;
+    return PlotInfo(
+      id: id,
+      name: shown,
+      unitName: unitName,
+      fieldName: fieldName,
+      fieldLabel: fieldLabel,
+      kind: kind,
+      polygons: polygons,
+      areaM2Calc: areaM2Calc,
+      areaM2Official: areaM2Official,
+      varietyId: varietyId,
+      varietyName: varietyName,
+      varietyIsRed: varietyIsRed,
+      rootstock: rootstock,
+      plantingYear: plantingYear,
+      rowSpacingM: rowSpacingM,
+      vineSpacingM: vineSpacingM,
+      rowCount: rowCount,
+      rowAzimuthDeg: rowAzimuthDeg,
+      trainingSystem: trainingSystem,
+      cropEppoCode: cropEppoCode,
+      status: status,
+      validFrom: validFrom,
+      validTo: validTo,
+      predecessorId: predecessorId,
+      needsReview: needsReview,
+      notes: notes,
+      version: version,
+      parcels: parcels,
+      crops: crops,
+    );
+  }
 
   /// Crop of an arable plot in [season] (harvest year).
   PlotCropInfo? cropIn(int season) => crops.where((c) => c.season == season).firstOrNull;

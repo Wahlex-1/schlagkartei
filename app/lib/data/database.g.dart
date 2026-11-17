@@ -1494,6 +1494,24 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _fieldNameMeta = const VerificationMeta('fieldName');
+  @override
+  late final GeneratedColumn<String> fieldName = GeneratedColumn<String>(
+    'field_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fieldLabelMeta = const VerificationMeta('fieldLabel');
+  @override
+  late final GeneratedColumn<String> fieldLabel = GeneratedColumn<String>(
+    'field_label',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _kindMeta = const VerificationMeta('kind');
   @override
   late final GeneratedColumn<String> kind = GeneratedColumn<String>(
@@ -1702,6 +1720,8 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
   List<GeneratedColumn> get $columns => [
     id,
     name,
+    fieldName,
+    fieldLabel,
     kind,
     geometry,
     areaM2Calc,
@@ -1746,6 +1766,18 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
       context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('field_name')) {
+      context.handle(
+        _fieldNameMeta,
+        fieldName.isAcceptableOrUnknown(data['field_name']!, _fieldNameMeta),
+      );
+    }
+    if (data.containsKey('field_label')) {
+      context.handle(
+        _fieldLabelMeta,
+        fieldLabel.isAcceptableOrUnknown(data['field_label']!, _fieldLabelMeta),
+      );
     }
     if (data.containsKey('kind')) {
       context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
@@ -1893,6 +1925,14 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     return LocalPlot(
       id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
       name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      fieldName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}field_name'],
+      ),
+      fieldLabel: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}field_label'],
+      ),
       kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
       geometry: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -1990,6 +2030,8 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
 class LocalPlot extends DataClass implements Insertable<LocalPlot> {
   final String id;
   final String name;
+  final String? fieldName;
+  final String? fieldLabel;
   final String kind;
   final String geometry;
   final double areaM2Calc;
@@ -2015,6 +2057,8 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
   const LocalPlot({
     required this.id,
     required this.name,
+    this.fieldName,
+    this.fieldLabel,
     required this.kind,
     required this.geometry,
     required this.areaM2Calc,
@@ -2043,6 +2087,12 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
     map['name'] = Variable<String>(name);
+    if (!nullToAbsent || fieldName != null) {
+      map['field_name'] = Variable<String>(fieldName);
+    }
+    if (!nullToAbsent || fieldLabel != null) {
+      map['field_label'] = Variable<String>(fieldLabel);
+    }
     map['kind'] = Variable<String>(kind);
     map['geometry'] = Variable<String>(geometry);
     map['area_m2_calc'] = Variable<double>(areaM2Calc);
@@ -2098,6 +2148,8 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
     return LocalPlotsCompanion(
       id: Value(id),
       name: Value(name),
+      fieldName: fieldName == null && nullToAbsent ? const Value.absent() : Value(fieldName),
+      fieldLabel: fieldLabel == null && nullToAbsent ? const Value.absent() : Value(fieldLabel),
       kind: Value(kind),
       geometry: Value(geometry),
       areaM2Calc: Value(areaM2Calc),
@@ -2142,6 +2194,8 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
     return LocalPlot(
       id: serializer.fromJson<String>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      fieldName: serializer.fromJson<String?>(json['fieldName']),
+      fieldLabel: serializer.fromJson<String?>(json['fieldLabel']),
       kind: serializer.fromJson<String>(json['kind']),
       geometry: serializer.fromJson<String>(json['geometry']),
       areaM2Calc: serializer.fromJson<double>(json['areaM2Calc']),
@@ -2172,6 +2226,8 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'name': serializer.toJson<String>(name),
+      'fieldName': serializer.toJson<String?>(fieldName),
+      'fieldLabel': serializer.toJson<String?>(fieldLabel),
       'kind': serializer.toJson<String>(kind),
       'geometry': serializer.toJson<String>(geometry),
       'areaM2Calc': serializer.toJson<double>(areaM2Calc),
@@ -2200,6 +2256,8 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
   LocalPlot copyWith({
     String? id,
     String? name,
+    Value<String?> fieldName = const Value.absent(),
+    Value<String?> fieldLabel = const Value.absent(),
     String? kind,
     String? geometry,
     double? areaM2Calc,
@@ -2225,6 +2283,8 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
   }) => LocalPlot(
     id: id ?? this.id,
     name: name ?? this.name,
+    fieldName: fieldName.present ? fieldName.value : this.fieldName,
+    fieldLabel: fieldLabel.present ? fieldLabel.value : this.fieldLabel,
     kind: kind ?? this.kind,
     geometry: geometry ?? this.geometry,
     areaM2Calc: areaM2Calc ?? this.areaM2Calc,
@@ -2252,6 +2312,8 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
     return LocalPlot(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      fieldName: data.fieldName.present ? data.fieldName.value : this.fieldName,
+      fieldLabel: data.fieldLabel.present ? data.fieldLabel.value : this.fieldLabel,
       kind: data.kind.present ? data.kind.value : this.kind,
       geometry: data.geometry.present ? data.geometry.value : this.geometry,
       areaM2Calc: data.areaM2Calc.present ? data.areaM2Calc.value : this.areaM2Calc,
@@ -2284,6 +2346,8 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
     return (StringBuffer('LocalPlot(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('fieldName: $fieldName, ')
+          ..write('fieldLabel: $fieldLabel, ')
           ..write('kind: $kind, ')
           ..write('geometry: $geometry, ')
           ..write('areaM2Calc: $areaM2Calc, ')
@@ -2314,6 +2378,8 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
   int get hashCode => Object.hashAll([
     id,
     name,
+    fieldName,
+    fieldLabel,
     kind,
     geometry,
     areaM2Calc,
@@ -2343,6 +2409,8 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
       (other is LocalPlot &&
           other.id == this.id &&
           other.name == this.name &&
+          other.fieldName == this.fieldName &&
+          other.fieldLabel == this.fieldLabel &&
           other.kind == this.kind &&
           other.geometry == this.geometry &&
           other.areaM2Calc == this.areaM2Calc &&
@@ -2370,6 +2438,8 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
 class LocalPlotsCompanion extends UpdateCompanion<LocalPlot> {
   final Value<String> id;
   final Value<String> name;
+  final Value<String?> fieldName;
+  final Value<String?> fieldLabel;
   final Value<String> kind;
   final Value<String> geometry;
   final Value<double> areaM2Calc;
@@ -2396,6 +2466,8 @@ class LocalPlotsCompanion extends UpdateCompanion<LocalPlot> {
   const LocalPlotsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.fieldName = const Value.absent(),
+    this.fieldLabel = const Value.absent(),
     this.kind = const Value.absent(),
     this.geometry = const Value.absent(),
     this.areaM2Calc = const Value.absent(),
@@ -2423,6 +2495,8 @@ class LocalPlotsCompanion extends UpdateCompanion<LocalPlot> {
   LocalPlotsCompanion.insert({
     required String id,
     required String name,
+    this.fieldName = const Value.absent(),
+    this.fieldLabel = const Value.absent(),
     required String kind,
     required String geometry,
     required double areaM2Calc,
@@ -2460,6 +2534,8 @@ class LocalPlotsCompanion extends UpdateCompanion<LocalPlot> {
   static Insertable<LocalPlot> custom({
     Expression<String>? id,
     Expression<String>? name,
+    Expression<String>? fieldName,
+    Expression<String>? fieldLabel,
     Expression<String>? kind,
     Expression<String>? geometry,
     Expression<double>? areaM2Calc,
@@ -2487,6 +2563,8 @@ class LocalPlotsCompanion extends UpdateCompanion<LocalPlot> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (fieldName != null) 'field_name': fieldName,
+      if (fieldLabel != null) 'field_label': fieldLabel,
       if (kind != null) 'kind': kind,
       if (geometry != null) 'geometry': geometry,
       if (areaM2Calc != null) 'area_m2_calc': areaM2Calc,
@@ -2516,6 +2594,8 @@ class LocalPlotsCompanion extends UpdateCompanion<LocalPlot> {
   LocalPlotsCompanion copyWith({
     Value<String>? id,
     Value<String>? name,
+    Value<String?>? fieldName,
+    Value<String?>? fieldLabel,
     Value<String>? kind,
     Value<String>? geometry,
     Value<double>? areaM2Calc,
@@ -2543,6 +2623,8 @@ class LocalPlotsCompanion extends UpdateCompanion<LocalPlot> {
     return LocalPlotsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      fieldName: fieldName ?? this.fieldName,
+      fieldLabel: fieldLabel ?? this.fieldLabel,
       kind: kind ?? this.kind,
       geometry: geometry ?? this.geometry,
       areaM2Calc: areaM2Calc ?? this.areaM2Calc,
@@ -2577,6 +2659,12 @@ class LocalPlotsCompanion extends UpdateCompanion<LocalPlot> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (fieldName.present) {
+      map['field_name'] = Variable<String>(fieldName.value);
+    }
+    if (fieldLabel.present) {
+      map['field_label'] = Variable<String>(fieldLabel.value);
     }
     if (kind.present) {
       map['kind'] = Variable<String>(kind.value);
@@ -2655,6 +2743,8 @@ class LocalPlotsCompanion extends UpdateCompanion<LocalPlot> {
     return (StringBuffer('LocalPlotsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('fieldName: $fieldName, ')
+          ..write('fieldLabel: $fieldLabel, ')
           ..write('kind: $kind, ')
           ..write('geometry: $geometry, ')
           ..write('areaM2Calc: $areaM2Calc, ')
@@ -19687,6 +19777,8 @@ typedef $$LocalVarietiesTableProcessedTableManager =
 typedef $$LocalPlotsTableCreateCompanionBuilder = LocalPlotsCompanion Function({
   required String id,
   required String name,
+  Value<String?> fieldName,
+  Value<String?> fieldLabel,
   required String kind,
   required String geometry,
   required double areaM2Calc,
@@ -19714,6 +19806,8 @@ typedef $$LocalPlotsTableCreateCompanionBuilder = LocalPlotsCompanion Function({
 typedef $$LocalPlotsTableUpdateCompanionBuilder = LocalPlotsCompanion Function({
   Value<String> id,
   Value<String> name,
+  Value<String?> fieldName,
+  Value<String?> fieldLabel,
   Value<String> kind,
   Value<String> geometry,
   Value<double> areaM2Calc,
@@ -19752,6 +19846,12 @@ class $$LocalPlotsTableFilterComposer extends Composer<_$AppDatabase, $LocalPlot
 
   ColumnFilters<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get fieldName =>
+      $composableBuilder(column: $table.fieldName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get fieldLabel =>
+      $composableBuilder(column: $table.fieldLabel, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
@@ -19835,6 +19935,12 @@ class $$LocalPlotsTableOrderingComposer extends Composer<_$AppDatabase, $LocalPl
 
   ColumnOrderings<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get fieldName =>
+      $composableBuilder(column: $table.fieldName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get fieldLabel =>
+      $composableBuilder(column: $table.fieldLabel, builder: (column) => ColumnOrderings(column));
 
   ColumnOrderings<String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
@@ -19926,6 +20032,12 @@ class $$LocalPlotsTableAnnotationComposer extends Composer<_$AppDatabase, $Local
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get fieldName =>
+      $composableBuilder(column: $table.fieldName, builder: (column) => column);
+
+  GeneratedColumn<String> get fieldLabel =>
+      $composableBuilder(column: $table.fieldLabel, builder: (column) => column);
 
   GeneratedColumn<String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
@@ -20022,6 +20134,8 @@ class $$LocalPlotsTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String?> fieldName = const Value.absent(),
+                Value<String?> fieldLabel = const Value.absent(),
                 Value<String> kind = const Value.absent(),
                 Value<String> geometry = const Value.absent(),
                 Value<double> areaM2Calc = const Value.absent(),
@@ -20048,6 +20162,8 @@ class $$LocalPlotsTableTableManager
               }) => LocalPlotsCompanion(
                 id: id,
                 name: name,
+                fieldName: fieldName,
+                fieldLabel: fieldLabel,
                 kind: kind,
                 geometry: geometry,
                 areaM2Calc: areaM2Calc,
@@ -20076,6 +20192,8 @@ class $$LocalPlotsTableTableManager
               ({
                 required String id,
                 required String name,
+                Value<String?> fieldName = const Value.absent(),
+                Value<String?> fieldLabel = const Value.absent(),
                 required String kind,
                 required String geometry,
                 required double areaM2Calc,
@@ -20102,6 +20220,8 @@ class $$LocalPlotsTableTableManager
               }) => LocalPlotsCompanion.insert(
                 id: id,
                 name: name,
+                fieldName: fieldName,
+                fieldLabel: fieldLabel,
                 kind: kind,
                 geometry: geometry,
                 areaM2Calc: areaM2Calc,

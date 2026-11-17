@@ -296,6 +296,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get plotName => 'Nazwa';
 
   @override
+  String get plotFieldName => 'Gewann (nazwa pola)';
+
+  @override
+  String get plotUnitName => 'Nazwa jednostki';
+
+  @override
   String get plotKind => 'Użytkowanie';
 
   @override
@@ -2430,6 +2436,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get languageNeedsNetwork => 'Język można zmienić tylko przy połączeniu z siecią.';
+
+  @override
+  String get menuPlotNaming => 'Nazwy działek według Gewann';
+
+  @override
+  String get menuPlotNamingHint => 'Zamiast nazwy jednostki, np. „Bierkeller Riesling”';
+
+  @override
+  String get plotNamingNeedsNetwork =>
+      'Nazwy działek można przełączyć tylko przy połączeniu z siecią.';
 
   @override
   String nameInLanguage(String language) {

@@ -37,6 +37,16 @@ Future<void> chooseLanguage(BuildContext context, WidgetRef ref) async {
   }
 }
 
+/// Plot names after the Gewanne or the unit name; needs the network (ADR-052).
+Future<void> choosePlotNaming(BuildContext context, WidgetRef ref, {required bool byField}) async {
+  final l10n = AppLocalizations.of(context);
+  try {
+    await ref.read(authControllerProvider.notifier).setPlotsByField(byField);
+  } on Object {
+    if (context.mounted) showSnack(context, l10n.plotNamingNeedsNetwork);
+  }
+}
+
 /// Logout deletes all local data, so it asks first (docs/SPEC.md §6).
 Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);

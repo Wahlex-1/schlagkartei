@@ -290,6 +290,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plotName => 'Name';
 
   @override
+  String get plotFieldName => 'Gewanne';
+
+  @override
+  String get plotUnitName => 'Einheitsname';
+
+  @override
   String get plotKind => 'Nutzung';
 
   @override
@@ -2405,6 +2411,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get languageNeedsNetwork => 'Die Sprache lässt sich nur mit Netz umstellen.';
+
+  @override
+  String get menuPlotNaming => 'Schläge nach Gewanne benennen';
+
+  @override
+  String get menuPlotNamingHint => 'Statt des Einheitsnamens, z. B. „Bierkeller Riesling“';
+
+  @override
+  String get plotNamingNeedsNetwork => 'Die Schlagnamen lassen sich nur mit Netz umstellen.';
 
   @override
   String nameInLanguage(String language) {

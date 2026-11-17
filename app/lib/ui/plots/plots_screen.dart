@@ -28,9 +28,19 @@ import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
 import 'plot_texts.dart';
 
-final plotsProvider = StreamProvider<List<PlotInfo>>((ref) {
+final _storedPlotsProvider = StreamProvider<List<PlotInfo>>((ref) {
   final plots = ref.watch(servicesProvider)?.plots;
   return plots?.watchCurrent() ?? Stream.value(const []);
+});
+
+/// Current plots, named as the person chose: unit name or Gewanne (ADR-052).
+final plotsProvider = Provider<AsyncValue<List<PlotInfo>>>((ref) {
+  final byField = ref.watch(currentUserProvider.select((u) => u?.plotsByField ?? false));
+  return ref.watch(_storedPlotsProvider).whenData((plots) {
+    if (!byField) return plots;
+    return [for (final p in plots) p.named(byField: true)]
+      ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+  });
 });
 
 /// Show only the plots of one group; null shows all (ADR-027).

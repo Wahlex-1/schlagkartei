@@ -574,6 +574,18 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get plotName;
 
+  /// No description provided for @plotFieldName.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewanne'**
+  String get plotFieldName;
+
+  /// No description provided for @plotUnitName.
+  ///
+  /// In de, this message translates to:
+  /// **'Einheitsname'**
+  String get plotUnitName;
+
   /// No description provided for @plotKind.
   ///
   /// In de, this message translates to:
@@ -4233,6 +4245,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Sprache lässt sich nur mit Netz umstellen.'**
   String get languageNeedsNetwork;
+
+  /// No description provided for @menuPlotNaming.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge nach Gewanne benennen'**
+  String get menuPlotNaming;
+
+  /// No description provided for @menuPlotNamingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Statt des Einheitsnamens, z. B. „Bierkeller Riesling“'**
+  String get menuPlotNamingHint;
+
+  /// No description provided for @plotNamingNeedsNetwork.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Schlagnamen lassen sich nur mit Netz umstellen.'**
+  String get plotNamingNeedsNetwork;
 
   /// No description provided for @nameInLanguage.
   ///

@@ -87,14 +87,41 @@ class AuthController extends Notifier<AuthState> {
     return SignedIn(services);
   }
 
-  /// The admin may have changed the language meanwhile; offline nothing happens.
+  /// The admin may have changed the language meanwhile, or the person their plot
+  /// naming on another device; offline nothing happens.
   Future<void> _followServerLanguage(AppServices services) async {
     try {
       final json = await services.api.get('/api/v1/auth/me') as Map<String, dynamic>;
       final language = json['language'] as String;
       if (language != services.session.user.language) await _applyLanguage(services, language);
+      final byField = json['plot_naming'] == 'field';
+      if (byField != services.session.user.plotsByField) {
+        await _applyUser(services, services.session.user.withPlotsByField(byField));
+      }
     } on Object catch (e) {
       debugPrint('language check failed: $e');
+    }
+  }
+
+  /// Names plots after their Gewanne or by unit name; needs the network (ADR-052).
+  Future<void> setPlotsByField(bool byField) async {
+    final current = state;
+    if (current is! SignedIn) return;
+    final json = await current.services.api.put(
+      '/api/v1/auth/me/plot-naming',
+      body: {'plot_naming': byField ? 'field' : 'unit'},
+    ) as Map<String, dynamic>;
+    await _applyUser(
+      current.services,
+      current.services.session.user.withPlotsByField(json['plot_naming'] == 'field'),
+    );
+  }
+
+  Future<void> _applyUser(AppServices services, SessionUser user) async {
+    if (state case SignedIn(services: final s) when identical(s, services)) {
+      services.session = services.session.withUser(user);
+      await _tokens.updateSession(services.session);
+      state = SignedIn(services);
     }
   }
 

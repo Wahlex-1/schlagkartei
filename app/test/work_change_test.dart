@@ -71,7 +71,7 @@ void main() {
             ]),
           ),
           plotsProvider.overrideWith(
-            (_) => Stream.value([_plot('p1', 'Lotte'), _plot('p2', 'Viele Sorten')]),
+            (_) => AsyncData([_plot('p1', 'Lotte'), _plot('p2', 'Viele Sorten')]),
           ),
           machinesProvider.overrideWith((_) => Stream.value(const <MachineInfo>[])),
           tasksProvider.overrideWith((_) => Stream.value(const <TaskInfo>[])),

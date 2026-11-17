@@ -290,6 +290,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plotName => 'Name';
 
   @override
+  String get plotFieldName => 'Gewann (field name)';
+
+  @override
+  String get plotUnitName => 'Unit name';
+
+  @override
   String get plotKind => 'Use';
 
   @override
@@ -2397,6 +2403,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get languageNeedsNetwork => 'The language can only be changed with a network connection.';
+
+  @override
+  String get menuPlotNaming => 'Name plots by Gewann';
+
+  @override
+  String get menuPlotNamingHint => 'Instead of the unit name, e.g. “Bierkeller Riesling”';
+
+  @override
+  String get plotNamingNeedsNetwork => 'Plot names can only be switched with a network connection.';
 
   @override
   String nameInLanguage(String language) {

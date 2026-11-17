@@ -70,6 +70,13 @@ class MoreScreen extends ConsumerWidget {
                 value: uiLanguages[user.language],
                 onTap: () => chooseLanguage(context, ref),
               ),
+              SwitchListTile(
+                secondary: const Icon(Icons.signpost_outlined, color: Colors.brown),
+                title: Text(l10n.menuPlotNaming),
+                subtitle: Text(l10n.menuPlotNamingHint),
+                value: user.plotsByField,
+                onChanged: (v) => choosePlotNaming(context, ref, byField: v),
+              ),
               InsetRow(
                 title: l10n.menuLogout,
                 destructive: true,

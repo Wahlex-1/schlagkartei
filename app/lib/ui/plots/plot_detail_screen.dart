@@ -184,6 +184,8 @@ class _Facts extends ConsumerWidget {
     String? number(double? v) => v == null ? null : Units.decimal(v, locale);
     final season = DateTime.now().year;
     final facts = <(String, String?)>[
+      if (plot.unitName != plot.name) (l10n.plotUnitName, plot.unitName),
+      (l10n.plotFieldName, plot.fieldName),
       (l10n.plotKind, plotKindText(l10n, plot.kind)),
       if (plot.kind == PlotKind.vineyard) ...[
         (l10n.plotVariety, plot.varietyName),

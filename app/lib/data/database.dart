@@ -55,6 +55,9 @@ class LocalVarieties extends Table {
 class LocalPlots extends Table {
   TextColumn get id => text()();
   TextColumn get name => text()();
+  // Gewanne and the name worked out from it on the server (ADR-052).
+  TextColumn get fieldName => text().nullable()();
+  TextColumn get fieldLabel => text().nullable()();
   TextColumn get kind => text()();
   TextColumn get geometry => text()();
   RealColumn get areaM2Calc => real()();
@@ -601,7 +604,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 14;
+  int get schemaVersion => 15;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -663,6 +666,10 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from >= 9 && from < 14 && !await _hasColumn('local_work_sessions', 'helpers')) {
         await m.addColumn(localWorkSessions, localWorkSessions.helpers);
+      }
+      if (from >= 2 && from < 15 && !await _hasColumn('local_plots', 'field_name')) {
+        await m.addColumn(localPlots, localPlots.fieldName);
+        await m.addColumn(localPlots, localPlots.fieldLabel);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

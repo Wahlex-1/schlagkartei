@@ -93,6 +93,8 @@ class LocalPlotRepository implements PlotRepository {
         PlotInfo(
           id: p.id,
           name: p.name,
+          fieldName: p.fieldName,
+          fieldLabel: p.fieldLabel,
           kind: PlotKind.values.byName(p.kind),
           polygons: parsePolygons(p.geometry),
           areaM2Calc: p.areaM2Calc,
