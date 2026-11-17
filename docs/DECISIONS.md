@@ -572,6 +572,23 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 ---
 
 
+## ADR-052 · Schläge nach Gewanne benennen (17.11.2026)
+
+**Kontext:** In der Weingut.db steht zu jeder Einheit jetzt die Gewanne (`einheit.gewann`). Nicht alle kennen die Schläge unter ihrem Einheitsnamen („Kreuz“, „viele Sorten“). Jede Person soll selbst wählen können, ob sie die Schläge nach der Gewanne benannt sieht.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Der Schlag bekommt das Feld `field_name` (Gewanne). Es wird beim Weingut-Abgleich wie die anderen Felder in beide Richtungen verglichen und ist in den Schlag-Stammdaten änderbar.
+- Der Server leitet daraus `field_label` ab und überträgt es mit dem Schlag. Vorn fallen Füllwörter weg („Im“, „Beim“, „Auf der“, „Südlich vom“ …), ebenso „Gewanne“ und „südl.“. Zum Beispiel wird „Beim Bierkeller“ zu „Bierkeller“ und „Südlich vom Münsterlinger Weg III.Gewanne“ zu „Münsterlinger Weg III“. Wörter wie „oberen“, „links“ oder „I/II/III“ bleiben stehen.
+- Heißen danach mehrere aktuelle Schläge gleich, kommt die Rebsorte in Kurzform dazu („Bierkeller Riesling“, „Weißburgunder“). Sind dann noch welche gleich, folgen die Zeilen („Langenteich Riesling 6Z“). Bleiben trotzdem Doppelte, werden sie nach Pflanzjahr nummeriert („Steinlöchel Chardonnay 6Z (1)“).
+- Die Namen werden nach jeder Änderung an Schlägen, Rebsorten oder einer Übernahme aus dem Abgleich neu berechnet. Abgeschlossene Zeiträume behalten ihren letzten Namen. Schläge ohne Gewanne behalten ihren Einheitsnamen.
+- Die Wahl gilt je Person (`users.plot_naming`). Sie wird wie die Sprache in „Mehr“ mit einem Schalter umgestellt und braucht Netz. Sie wirkt überall: in Listen, auf der Karte, beim Erfassen, in Auswertungen und im Pflanzenschutz-Export.
+- Einmalig übernimmt `python -m app.cli fill-field-names` die Gewannen aus der zuletzt hochgeladenen Weingut.db in alle verknüpften Schläge ohne Gewanne. Ohne diesen Schritt käme beim ersten Vergleich für jede Einheit ein eigener Hinweis.
+
+**Folgen:** Die Namensregeln gibt es nur auf dem Server. Offline geänderte Stammdaten gibt es nicht (Regel 4), darum ist der Name auf dem Gerät nie veraltet, außer bis zum nächsten Sync.
+
+---
+
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.

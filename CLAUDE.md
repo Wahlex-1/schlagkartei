@@ -75,6 +75,9 @@ cd desktop && flutter analyze && flutter test && ./install.sh
 # BVL-Zulassungsdaten sofort abgleichen (sonst nachts automatisch, ADR-024)
 docker compose -f infra/docker-compose.yml exec api python -m app.cli sync-bvl [--force]
 
+# Gewannen einmalig aus der zuletzt hochgeladenen Weingut.db übernehmen (ADR-052)
+docker compose -f infra/docker-compose.yml exec api python -m app.cli fill-field-names
+
 # Kataster einspielen (GeoJSON je Gemarkung, ADR-020), wiederholbar
 docker compose -f infra/docker-compose.yml run --rm --no-deps \
   -v ~/Projekte/Bonitur/daten/flurstuecke:/import:ro api python -m app.cli import-cadastre --source /import
