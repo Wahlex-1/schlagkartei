@@ -37,6 +37,7 @@ from app.models import (
     SprayApplication,
     User,
 )
+from app.plots.naming import plot_label
 
 BERLIN = ZoneInfo("Europe/Berlin")
 # Vineyards carry no crop rows; their crop is always the grapevine.
@@ -135,6 +136,10 @@ def _share(total: Decimal, area_m2: Decimal, all_m2: Decimal) -> Decimal:
     return total * area_m2 / all_m2 if all_m2 > 0 else Decimal(0)
 
 
+def _plot_name(plot: Plot, user: User | None) -> str:
+    return plot.name if user is None else plot_label(plot, user)
+
+
 def _parcel_text(p: PlotParcel) -> str:
     flur = f" Flur {p.flur}" if p.flur else ""
     return f"{p.district}{flur} Nr. {p.parcel_number}"
@@ -146,7 +151,9 @@ async def export_rows(
     last_day: date,
     plot_ids: Iterable[uuid.UUID] | None,
     order: ExportOrder,
+    user: User | None = None,
 ) -> list[ExportRow]:
+    """Rows of the record; plot names as `user` chose to see them (ADR-052)."""
     reversed_ids = select(SprayApplication.corrects_id).where(SprayApplication.is_reversal)
     applications = list(
         await session.scalars(
@@ -183,7 +190,7 @@ async def export_rows(
             ended_at=a.ended_at,
             applicator=users.get(a.applicator_user_id, ""),
             plot_id=ap.plot_id,
-            plot_name=plots[ap.plot_id].name if ap.plot_id in plots else "",
+            plot_name=_plot_name(plots[ap.plot_id], user) if ap.plot_id in plots else "",
             parcels=", ".join(_parcel_text(p) for p in parcels.get(ap.plot_id, [])),
             treated_area_m2=ap.treated_area_m2,
             crop_eppo_code=ap.crop_eppo_code,

@@ -21,6 +21,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import CadastralParcel, Plot, PlotKind, Variety, VarietyColor
 from app.plots import service
+from app.plots.naming import refresh_field_labels
 from app.plots.service import ParcelInput, normalise_parcel_number
 
 # Areas in the old database are rounded; 2 % covers that without mixing up neighbours.
@@ -115,6 +116,7 @@ async def import_weingut(
             await _import_unit(
                 session, unit, name, parcels[unit["id"]], layouts.get(unit["id"]), varieties, report
             )
+        await refresh_field_labels(session)
     finally:
         con.close()
     return report
@@ -139,6 +141,13 @@ async def _import_varieties(
         result[row["id"]] = variety
     await session.flush()
     return result
+
+
+def _field_name(unit: sqlite3.Row) -> str | None:
+    """Gewanne; older copies of Weingut.db have no such column."""
+    if "gewann" not in unit.keys():  # noqa: SIM118  # `in` on a Row looks at the values
+        return None
+    return " ".join((unit["gewann"] or "").split()) or None
 
 
 async def _import_unit(
@@ -183,6 +192,7 @@ async def _import_unit(
     variety = varieties.get(unit["rebsorte_id"])
     plot = Plot(
         name=name,
+        field_name=_field_name(unit),
         kind=PlotKind.vineyard,
         variety_id=variety.id if variety else None,
         rootstock=normalise_rootstock(unit["unterlage"]) or None,

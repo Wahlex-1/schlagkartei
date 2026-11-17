@@ -29,6 +29,7 @@ from app.models import (
     VarietyColor,
 )
 from app.plots import service
+from app.plots.naming import refresh_field_labels
 from app.plots.service import ParcelInput
 
 router = APIRouter(prefix="/admin", tags=["plots"])
@@ -161,6 +162,8 @@ def _variety_out(v: Variety) -> VarietyOut:
 
 async def _commit_variety(session: SessionDep, variety: Variety) -> VarietyOut:
     try:
+        await session.flush()
+        await refresh_field_labels(session)
         await session.commit()
     except IntegrityError as exc:
         await session.rollback()
@@ -219,6 +222,7 @@ class ParcelIn(BaseModel):
 
 class PlotFields(BaseModel):
     name: str = Field(min_length=1, max_length=200)
+    field_name: str | None = Field(default=None, max_length=200)
     kind: PlotKind
     variety_id: uuid.UUID | None = None
     rootstock: str | None = Field(default=None, max_length=100)
@@ -243,6 +247,7 @@ class PlotCreate(PlotFields):
 class PlotUpdate(BaseModel):
     version: int
     name: str | None = Field(default=None, min_length=1, max_length=200)
+    field_name: str | None = Field(default=None, max_length=200)
     variety_id: uuid.UUID | None = None
     rootstock: str | None = Field(default=None, max_length=100)
     planting_year: int | None = Field(default=None, ge=1900, le=2100)
@@ -306,6 +311,7 @@ class PlotOut(PlotFields):
     vine_spacing_m: float | None = None  # type: ignore[assignment]
     row_azimuth_deg: float | None = None  # type: ignore[assignment]
     id: uuid.UUID
+    field_label: str | None
     geometry: GeoJson
     area_m2_calc: float
     area_m2_official: float | None
@@ -356,6 +362,8 @@ def _plot_out(plot: Plot, parcels: list[PlotParcel], crops: list[PlotCrop]) -> P
     return PlotOut(
         id=plot.id,
         name=plot.name,
+        field_name=plot.field_name,
+        field_label=plot.field_label,
         kind=plot.kind,
         variety_id=plot.variety_id,
         rootstock=plot.rootstock,
@@ -446,6 +454,7 @@ async def create_plot(body: PlotCreate, _: AdminDep, session: SessionDep) -> Plo
     plot = _new_plot(body)
     plot.valid_from = body.valid_from or _today()
     await service.create_plot(session, plot, [p.to_input() for p in body.parcels], body.geometry)
+    await refresh_field_labels(session)
     await session.commit()
     return await _load_out(session, plot.id)
 
@@ -460,6 +469,7 @@ async def update_plot(
         await _check_variety(session, changes["variety_id"])
     for field, value in changes.items():
         setattr(plot, field, value)
+    await refresh_field_labels(session)
     await session.commit()
     return await _load_out(session, plot_id)
 
@@ -495,6 +505,7 @@ async def create_successor(
     successor = await service.start_successor(
         session, plot, _new_plot(body), body.valid_from, body.geometry
     )
+    await refresh_field_labels(session)
     await session.commit()
     return await _load_out(session, successor.id)
 

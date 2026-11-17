@@ -46,6 +46,10 @@ class Plot(MasterDataMixin, Base):
     __tablename__ = "plots"
 
     name: Mapped[str] = mapped_column(String(200))
+    # Gewanne as written in Weingut.db, e.g. "Beim Bierkeller" (ADR-052).
+    field_name: Mapped[str | None] = mapped_column(String(200))
+    # Name after the Gewanne, unique among the current plots; set by the server.
+    field_label: Mapped[str | None] = mapped_column(String(300))
     kind: Mapped[PlotKind] = mapped_column(str_enum(PlotKind, "kind"))
     geometry: Mapped[WKBElement] = mapped_column(Geometry("MULTIPOLYGON", srid=4326))
     # Computed by the server in EPSG:25832 (CLAUDE.md rule 7).

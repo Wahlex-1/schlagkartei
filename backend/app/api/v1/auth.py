@@ -11,7 +11,7 @@ from app.auth.deps import PrincipalDep, SessionDep, SettingsDep
 from app.auth.rate_limit import client_ip, limit_auth_requests
 from app.config import Settings
 from app.errors import ApiError
-from app.models import Language, Platform, User, UserRole
+from app.models import Language, Platform, PlotNaming, User, UserRole
 
 router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(limit_auth_requests)])
 
@@ -24,11 +24,16 @@ class UserInfo(BaseModel):
     display_name: str
     role: UserRole
     language: str
+    plot_naming: PlotNaming
 
     @classmethod
     def of(cls, user: User) -> "UserInfo":
         return cls(
-            id=user.id, display_name=user.display_name, role=user.role, language=user.language
+            id=user.id,
+            display_name=user.display_name,
+            role=user.role,
+            language=user.language,
+            plot_naming=user.plot_naming,
         )
 
 
@@ -147,6 +152,22 @@ async def set_language(body: LanguageSet, principal: PrincipalDep, session: Sess
     """Everyone may switch their own UI language (ADR-040)."""
     user = principal.user
     user.language = body.language
+    await session.commit()
+    await session.refresh(user)
+    return UserInfo.of(user)
+
+
+class PlotNamingSet(BaseModel):
+    plot_naming: PlotNaming
+
+
+@router.put("/me/plot-naming")
+async def set_plot_naming(
+    body: PlotNamingSet, principal: PrincipalDep, session: SessionDep
+) -> UserInfo:
+    """Everyone picks for themselves which plot names they see (ADR-052)."""
+    user = principal.user
+    user.plot_naming = body.plot_naming
     await session.commit()
     await session.refresh(user)
     return UserInfo.of(user)

@@ -78,7 +78,7 @@ MEDIA_TYPES = {
 
 @router.get("/spray-applications/export")
 async def export_spray_applications(
-    _: AdminDep,
+    principal: AdminDep,
     session: SessionDep,
     settings: SettingsDep,
     first_day: Annotated[date, Query(alias="from")],
@@ -90,7 +90,7 @@ async def export_spray_applications(
     """Plant protection record for a period (Berlin calendar days) and plots (§8)."""
     if last_day < first_day:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_period")
-    rows = await export_rows(session, first_day, last_day, plot_ids, order)
+    rows = await export_rows(session, first_day, last_day, plot_ids, order, principal.user)
     farm, _version = await load_farm(session, settings.farm_name)
     created = datetime.now(UTC)
     match format:

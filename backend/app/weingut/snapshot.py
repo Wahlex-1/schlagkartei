@@ -104,6 +104,8 @@ def _read(con: sqlite3.Connection) -> Snapshot:
         layout = layouts.get(row["id"])
         snap.units[row["id"]] = {
             "name": clean(row["beschreibung"]),
+            # Gewanne; older copies of Weingut.db have no such column.
+            "field_name": clean(row["gewann"]) if "gewann" in row.keys() else None,  # noqa: SIM118
             "variety": names.get(row["rebsorte_id"]),
             "rootstock": normalise_rootstock(row["unterlage"] or "") or None,
             "planting_year": _year(row["pflanzjahr_id"]),

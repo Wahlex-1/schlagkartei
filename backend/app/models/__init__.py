@@ -15,6 +15,7 @@ from app.models.auth import (
     EnrollmentToken,
     Language,
     Platform,
+    PlotNaming,
     User,
     UserRole,
 )
@@ -118,6 +119,7 @@ __all__ = [
     "PlotCrop",
     "PlotGroup",
     "PlotKind",
+    "PlotNaming",
     "PlotParcel",
     "PlotStatus",
     "Product",

@@ -9,6 +9,7 @@ from pydantic import BaseModel
 
 from app.auth.deps import AdminDep, SessionDep
 from app.errors import ApiError
+from app.plots.naming import plot_label
 from app.reports.service import build_report, season_bounds
 
 router = APIRouter(prefix="/admin", tags=["reports"])
@@ -69,7 +70,7 @@ class ReportOut(BaseModel):
 
 @router.get("/reports")
 async def get_report(
-    _: AdminDep,
+    principal: AdminDep,
     session: SessionDep,
     first_day: Annotated[date | None, Query(alias="from")] = None,
     last_day: Annotated[date | None, Query(alias="to")] = None,
@@ -122,7 +123,7 @@ async def get_report(
         plots=[
             PlotOut(
                 id=p.id,
-                name=p.name,
+                name=plot_label(p, principal.user),
                 variety_id=p.variety_id,
                 area_m2=float(p.area_m2_official or p.area_m2_calc),
             )

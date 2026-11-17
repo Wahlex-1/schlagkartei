@@ -14,6 +14,8 @@ Machines from Weingut.db (ADR-030), same way:
     python -m app.cli import-machines --source /import/Weingut.db --dry-run
 Preview of the reconciliation with Weingut.db (ADR-045), nothing is stored:
     python -m app.cli weingut-preview --source /import/Weingut.db
+Gewanne of all linked plots from the last uploaded Weingut.db, once (ADR-052):
+    python -m app.cli fill-field-names
 Removing the test phase before live operation (ADR-041), counts only without --confirm:
     python -m app.cli purge-test-data [--confirm]
 """
@@ -38,7 +40,7 @@ from app.importers.machines import import_machines
 from app.importers.weingut import WeingutReport, import_weingut
 from app.models import HintStatus, User, UserRole, WeingutHint, WeingutLink
 from app.purge import purge_test_data, remove_photo_files
-from app.weingut.service import reconcile
+from app.weingut.service import fill_field_names, reconcile
 from app.weingut.snapshot import read_snapshot
 
 
@@ -176,6 +178,18 @@ async def run_sync_bvl(force: bool) -> None:
     )
 
 
+async def run_fill_field_names() -> None:
+    settings = get_settings()
+    engine = create_engine(settings.database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            filled = await fill_field_names(session, settings.weingut_dir)
+            await session.commit()
+    finally:
+        await engine.dispose()
+    print(f"Gewanne bei {filled} Schlägen eingetragen.")
+
+
 async def run_purge_test_data(confirm: bool) -> None:
     settings = get_settings()
     engine = create_engine(settings.database_url)
@@ -233,6 +247,9 @@ def main() -> None:
     preview.add_argument("--source", type=Path, required=True, help="Pfad zur Weingut.db")
     bvl = commands.add_parser("sync-bvl", help="BVL-Zulassungsdaten abgleichen")
     bvl.add_argument("--force", action="store_true", help="auch bei unverändertem Stand laden")
+    commands.add_parser(
+        "fill-field-names", help="Gewannen aus der zuletzt hochgeladenen Weingut.db übernehmen"
+    )
     purge = commands.add_parser(
         "purge-test-data", help="Testphase entfernen: alle Buchungen, Geräte, Nicht-Admins"
     )
@@ -253,6 +270,8 @@ def main() -> None:
     elif args.command == "sync-bvl":
         logging.basicConfig(level=logging.INFO, format="%(message)s")
         asyncio.run(run_sync_bvl(args.force))
+    elif args.command == "fill-field-names":
+        asyncio.run(run_fill_field_names())
     elif args.command == "purge-test-data":
         asyncio.run(run_purge_test_data(args.confirm))
 

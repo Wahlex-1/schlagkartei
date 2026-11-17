@@ -540,6 +540,8 @@ SYNC_TABLES: dict[str, SyncTable] = {
             pull_fields=(
                 *MASTER_FIELDS,
                 "name",
+                "field_name",
+                "field_label",
                 "kind",
                 "geometry",
                 "area_m2_calc",

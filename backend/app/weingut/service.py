@@ -38,6 +38,7 @@ from app.models import (
     WeingutUpload,
 )
 from app.plots import service as plots
+from app.plots.naming import refresh_field_labels
 from app.plots.service import ParcelInput
 from app.weingut.compare import Direction, Values, compare
 from app.weingut.snapshot import (
@@ -106,6 +107,7 @@ async def app_side(session: AsyncSession) -> Side:
         variety = varieties.get(plot.variety_id) if plot.variety_id else None
         values: Values = {
             "name": plot.name,
+            "field_name": plot.field_name,
             "variety": variety.name if variety else None,
             "rootstock": plot.rootstock,
             "planting_year": plot.planting_year,
@@ -520,6 +522,30 @@ async def apply(
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "choice_invalid")
     _decide(hint, user, HintStatus.applied)
     await session.flush()
+    await refresh_field_labels(session)
+
+
+async def fill_field_names(session: AsyncSession, directory: str) -> int:
+    """Take the Gewanne of every linked unit into plots that have none yet (ADR-052).
+
+    One-off after the Gewanne came into Weingut.db, so the comparison does not show
+    a hint for every plot. Plots with a Gewanne of their own stay as they are.
+    """
+    snap = await latest_snapshot(session, directory)
+    filled = 0
+    for lk in await session.scalars(
+        select(WeingutLink).where(WeingutLink.kind == WeingutKind.plot)
+    ):
+        unit = snap.units.get(lk.weingut_id)
+        plot = await session.get(Plot, lk.app_id)
+        if unit is None or plot is None or not unit.get("field_name") or plot.field_name:
+            continue
+        plot.field_name = unit["field_name"]
+        lk.base = {**lk.base, "field_name": unit["field_name"]}
+        filled += 1
+    await session.flush()
+    await refresh_field_labels(session)
+    return filled
 
 
 async def _parcel_details(
@@ -736,6 +762,7 @@ async def _create_in_app(
     year = unit["planting_year"]
     plot = Plot(
         name=unit["name"] or f"#{weingut_id}",
+        field_name=unit.get("field_name"),
         kind=PlotKind.vineyard,
         variety_id=planted.id if planted else None,
         rootstock=unit["rootstock"],
