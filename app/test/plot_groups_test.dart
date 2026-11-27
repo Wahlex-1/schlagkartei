@@ -75,23 +75,28 @@ void main() {
     expect(await db.select(db.localPlotGroups).get(), isEmpty);
   });
 
-  test('automatic groups per variety and for plantings of this year', () {
-    PlotInfo plot(String id, {String? variety, int? planted, PlotKind kind = PlotKind.vineyard}) =>
-        PlotInfo(
-          id: id,
-          name: id,
-          kind: kind,
-          polygons: const [],
-          areaM2Calc: 1000,
-          status: PlotStatus.active,
-          validFrom: DateTime.utc(2020),
-          needsReview: false,
-          version: 1,
-          varietyId: variety,
-          varietyName: variety == null ? null : 'Sorte $variety',
-          varietyIsRed: variety == 'red',
-          plantingYear: planted,
-        );
+  test('automatic groups per variety and for plantings of this and last year', () {
+    PlotInfo plot(
+      String id, {
+      String? variety,
+      int? planted,
+      PlotKind kind = PlotKind.vineyard,
+      PlotStatus status = PlotStatus.active,
+    }) => PlotInfo(
+      id: id,
+      name: id,
+      kind: kind,
+      polygons: const [],
+      areaM2Calc: 1000,
+      status: status,
+      validFrom: DateTime.utc(2020),
+      needsReview: false,
+      version: 1,
+      varietyId: variety,
+      varietyName: variety == null ? null : 'Sorte $variety',
+      varietyIsRed: variety == 'red',
+      plantingYear: planted,
+    );
 
     final groups = autoPlotGroups([
       plot('a', variety: 'white', planted: 2026),
@@ -99,16 +104,40 @@ void main() {
       plot('c', variety: 'white'),
       plot('d'),
       plot('e', kind: PlotKind.arable, planted: 2026),
-    ], 2026);
+      plot('f', variety: 'white', planted: 2026, status: PlotStatus.cleared),
+    ], DateTime(2026, 10, 31));
 
     expect(groups.map((g) => (g.auto, g.name, g.plotIds.join(','))), [
       (AutoGroup.newPlanting, '2026', 'a'),
+      (AutoGroup.lastPlanting, '2025', 'b'),
       (AutoGroup.variety, 'Sorte red', 'b'),
       (AutoGroup.variety, 'Sorte white', 'a,c'),
     ]);
     expect(
-      autoPlotGroups([plot('a', variety: 'white', planted: 2025)], 2026).single.auto,
+      autoPlotGroups([plot('a', variety: 'white', planted: 2024)], DateTime(2026, 5)).single.auto,
       AutoGroup.variety,
     );
+  });
+
+  test('from 1 November this year\'s plantings count as last year\'s', () {
+    expect(plantingSeason(DateTime(2026, 10, 31)), 2026);
+    expect(plantingSeason(DateTime(2026, 11, 1)), 2027);
+    expect(plantingSeason(DateTime(2027, 3, 15)), 2027);
+    final groups = autoPlotGroups([
+      PlotInfo(
+        id: 'a',
+        name: 'a',
+        kind: PlotKind.vineyard,
+        polygons: const [],
+        areaM2Calc: 1000,
+        status: PlotStatus.active,
+        validFrom: DateTime.utc(2020),
+        needsReview: false,
+        version: 1,
+        plantingYear: 2026,
+      ),
+    ], DateTime(2026, 11, 27));
+    expect(groups.single.auto, AutoGroup.lastPlanting);
+    expect(groups.single.name, '2026');
   });
 }

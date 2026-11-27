@@ -25,11 +25,14 @@ final plotGroupsProvider = StreamProvider<List<PlotGroupInfo>>((ref) {
 final allPlotGroupsProvider = Provider<List<PlotGroupInfo>>((ref) {
   final own = ref.watch(plotGroupsProvider).value ?? const <PlotGroupInfo>[];
   final plots = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
-  return [...own, ...autoPlotGroups(plots, AppTime.toBerlin(AppTime.nowUtc()).year)];
+  return [...own, ...autoPlotGroups(plots, AppTime.toBerlin(AppTime.nowUtc()))];
 });
 
-String groupName(AppLocalizations l10n, PlotGroupInfo g) =>
-    g.auto == AutoGroup.newPlanting ? l10n.plotGroupNewPlanting(g.name) : g.name;
+String groupName(AppLocalizations l10n, PlotGroupInfo g) => switch (g.auto) {
+  AutoGroup.newPlanting => l10n.plotGroupNewPlanting(g.name),
+  AutoGroup.lastPlanting => l10n.plotGroupLastPlanting(g.name),
+  _ => g.name,
+};
 
 String plotGroupErrorText(AppLocalizations l10n, Object error) => switch (error) {
   ApiException(code: 'plot_group_exists') => l10n.plotGroupExists,

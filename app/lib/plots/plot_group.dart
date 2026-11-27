@@ -3,7 +3,11 @@ import 'dart:ui';
 import 'plot.dart';
 
 /// Groups the app derives from the plot data; they cannot be edited (ADR-027).
-enum AutoGroup { variety, newPlanting }
+enum AutoGroup { variety, newPlanting, lastPlanting }
+
+/// The planting season [day] belongs to: from 1 November on, the coming year,
+/// so this year's plantings then count as last year's (ADR-054).
+int plantingSeason(DateTime day) => day.month >= 11 ? day.year + 1 : day.year;
 
 /// Named set of plots, e.g. a site or a spraying round (ADR-027).
 class PlotGroupInfo {
@@ -52,20 +56,25 @@ const plotGroupColors = [
   '#546E7A',
 ];
 
-/// One group per variety of the current vineyards, plus the vineyards planted in [year].
-List<PlotGroupInfo> autoPlotGroups(List<PlotInfo> plots, int year) {
+/// One group per variety of the current vineyards, plus the vineyards planted
+/// in this and last planting season, counted from [today] (local date).
+/// Fallow plots belong to none of them (ADR-054).
+List<PlotGroupInfo> autoPlotGroups(List<PlotInfo> plots, DateTime today) {
+  final season = plantingSeason(today);
   final vineyards = [
     for (final p in plots)
-      if (p.kind == PlotKind.vineyard) p,
+      if (p.kind == PlotKind.vineyard && p.status != PlotStatus.cleared) p,
   ];
   final byVariety = <String, List<PlotInfo>>{};
   for (final p in vineyards) {
     if (p.varietyId != null && p.varietyName != null) (byVariety[p.varietyId!] ??= []).add(p);
   }
-  final planted = [
+  List<String> plantedIn(int year) => [
     for (final p in vineyards)
       if (p.plantingYear == year) p.id,
   ];
+  final planted = plantedIn(season);
+  final plantedBefore = plantedIn(season - 1);
   final varieties = byVariety.values.toList()
     ..sort(
       (a, b) => a.first.varietyName!.toLowerCase().compareTo(b.first.varietyName!.toLowerCase()),
@@ -73,12 +82,21 @@ List<PlotGroupInfo> autoPlotGroups(List<PlotInfo> plots, int year) {
   return [
     if (planted.isNotEmpty)
       PlotGroupInfo(
-        id: 'auto:planted:$year',
-        name: '$year',
+        id: 'auto:planted:$season',
+        name: '$season',
         color: '#43A047',
         plotIds: planted,
         version: 0,
         auto: AutoGroup.newPlanting,
+      ),
+    if (plantedBefore.isNotEmpty)
+      PlotGroupInfo(
+        id: 'auto:planted:${season - 1}',
+        name: '${season - 1}',
+        color: '#9E9D24',
+        plotIds: plantedBefore,
+        version: 0,
+        auto: AutoGroup.lastPlanting,
       ),
     for (final members in varieties)
       PlotGroupInfo(
