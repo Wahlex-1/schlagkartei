@@ -193,6 +193,12 @@ async def build_report(
         )
         .options(selectinload(WorkSession.records))
     )
+    plot_area = {
+        p.id: p.area_m2_official if p.area_m2_official is not None else p.area_m2_calc
+        for p in await session.scalars(select(Plot))
+    }
+    # Area booked so far per pass over a plot: within a task, else per work type and day.
+    booked: dict[tuple[Any, ...], Decimal] = defaultdict(Decimal)
     labour: dict[tuple[uuid.UUID | None, uuid.UUID], LabourLine] = {}
     machine_lines: dict[tuple[uuid.UUID, uuid.UUID | None, uuid.UUID], MachineLine] = {}
     for s in sessions:
@@ -226,7 +232,19 @@ async def build_report(
                 else:
                     line.cost += s.helpers * hours * helper_rate
             if counts_area and r.worked_area_m2 is not None:
-                line.worked_area_m2 += r.worked_area_m2
+                # Two crews in one plot, or a plot over several days, each booking the
+                # whole plot: one pass counts the plot area at most once (ADR-055).
+                key = (
+                    ("task", s.task_id, r.plot_id)
+                    if s.task_id is not None
+                    else ("day", s.work_type_id, r.plot_id, day)
+                )
+                limit = plot_area.get(r.plot_id) if r.plot_id is not None else None
+                area = r.worked_area_m2
+                if limit is not None:
+                    area = max(Decimal(0), min(area, limit - booked[key]))
+                booked[key] += area
+                line.worked_area_m2 += area
             for machine_id in (s.machine_id, s.implement_id):
                 if machine_id is None:
                     continue

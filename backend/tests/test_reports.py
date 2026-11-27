@@ -17,6 +17,7 @@ from tests.test_spray_applications import application
 from tests.test_spray_applications import record as record_application
 from tests.test_spray_plans import refs as refs  # fixture
 from tests.test_stock import book, movement
+from tests.test_tasks import create_task
 from tests.test_work_sessions import entry, mirror, record, work_types  # noqa: F401
 
 ADMIN = "/api/v1/admin"
@@ -226,6 +227,56 @@ async def test_helpers_without_a_name_count_at_the_helper_rate(
         "rejected",
         "crew_forbidden",
     )
+
+
+async def test_a_plot_booked_whole_twice_counts_once_per_pass(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],  # noqa: F811
+    people: dict[str, dict[str, Any]],
+) -> None:
+    """Two crews or several days each booking the whole plot (ADR-055)."""
+    plot, other = refs["plots"][0]["id"], refs["plots"][1]["id"]
+    area = {p["id"]: p["area_m2_official"] or p["area_m2_calc"] for p in refs["plots"]}
+    staff = people["staff"]
+    me = [staff["user"]["id"]]
+    task = await create_task(
+        client,
+        admin,
+        work_type_id=work_types["pruning"],
+        plot_ids=[plot],
+        assigned_user_ids=me,
+    )
+
+    def work(day: str, start: str, end: str, at: str = plot, **extra: Any) -> dict[str, Any]:
+        times = (f"2031-02-{day}T{start}:00+01:00", f"2031-02-{day}T{end}:00+01:00")
+        payload = entry(work_types["pruning"], me, [(at, times)], **extra)
+        for r in payload["records"]:
+            r["worked_area_m2"] = area[at]
+        return payload
+
+    # Pruning in one task, on two days, each time booked as the whole plot.
+    for payload in (
+        work("10", "08:00", "12:00", task_id=task["id"]),
+        work("11", "08:00", "10:00", task_id=task["id"]),
+    ):
+        assert (await record(client, staff["access_token"], payload))[1] == "accepted"
+    r = await report(client, admin, **{"from": "2031-02-10", "to": "2031-02-11"})
+    [line] = lines(r["labour"], plot_id=plot, work_type_id=work_types["pruning"])
+    assert line["field_time_s"] == 6 * 3600
+    assert line["worked_area_m2"] == area[plot]
+
+    # Without a task: twice on one day is one pass, another day is a new one.
+    for payload in (
+        work("20", "08:00", "09:00", other),
+        work("20", "10:00", "11:00", other),
+        work("21", "08:00", "09:00", other),
+    ):
+        assert (await record(client, staff["access_token"], payload))[1] == "accepted"
+    r = await report(client, admin, **{"from": "2031-02-20", "to": "2031-02-21"})
+    [line] = lines(r["labour"], plot_id=other, work_type_id=work_types["pruning"])
+    assert line["worked_area_m2"] == 2 * area[other]
 
 
 async def test_work_ticked_off_is_not_in_the_report(
