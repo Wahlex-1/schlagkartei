@@ -290,7 +290,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Tylko część działki ewidencyjnej należy do tej działki. Obrysuj ją na mapie.';
 
   @override
-  String get plotStatusCleared => 'wykarczowana';
+  String get plotStatusCleared => 'ugór (wykarczowana)';
+
+  @override
+  String get plotFallow => 'Ugór';
+
+  @override
+  String get plotFallowHint =>
+      'Wykarczowana, ale jeszcze nie obsadzona. Działkę nadal można wybrać, ale nie należy do grup odmian ani nasadzeń.';
 
   @override
   String get plotName => 'Nazwa';
@@ -1110,7 +1117,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String plotGroupNewPlanting(String year) {
-    return 'Nasadzenie $year';
+    return 'Nasadzenie w tym roku ($year)';
+  }
+
+  @override
+  String plotGroupLastPlanting(String year) {
+    return 'Nasadzenie w zeszłym roku ($year)';
   }
 
   @override
@@ -1643,8 +1655,8 @@ class AppLocalizationsPl extends AppLocalizations {
       'Pracownicy sezonowi widzą tylko zadania, do których są przydzieleni. Kierownictwo i pracownicy stali widzą wszystkie.';
 
   @override
-  String taskPlotsDone(int done, int total) {
-    return '$done z $total działek';
+  String taskAreaDone(String done, String total) {
+    return '$done z $total ha';
   }
 
   @override

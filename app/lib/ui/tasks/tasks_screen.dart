@@ -141,7 +141,7 @@ class _TaskTile extends ConsumerWidget {
         [
           [
             if (due != null) l10n.taskDue(formatDate(due, locale)),
-            l10n.taskPlotsDone(p?.doneCount ?? 0, task.plotIds.length),
+            taskAreaText(l10n, p, locale),
             taskStatusText(l10n, status),
           ].join(' · '),
           plotNames.join(', '),
@@ -156,7 +156,7 @@ class _TaskTile extends ConsumerWidget {
       trailing: SizedBox(
         width: 40,
         child: CircularProgressIndicator(
-          value: task.plotIds.isEmpty ? 0 : (p?.doneCount ?? 0) / task.plotIds.length,
+          value: p?.areaFraction ?? 0,
           backgroundColor: theme.colorScheme.surfaceContainerHighest,
         ),
       ),

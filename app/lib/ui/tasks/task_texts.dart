@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../auth/app_services.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
+import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../spray/spray_application.dart';
@@ -15,6 +16,7 @@ import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../plots/plots_screen.dart';
 import '../spray/application_texts.dart';
+import '../spray/spray_texts.dart';
 import '../work/work_session_texts.dart';
 
 /// Active tasks; seasonal workers only see those assigned to them (§2, ADR-032).
@@ -42,9 +44,9 @@ final taskProgressProvider = Provider<Map<String, TaskProgressInfo>>((ref) {
   final events = ref.watch(taskEventsProvider).value ?? const <TaskEventInfo>[];
   final sessions = ref.watch(workSessionsProvider).value ?? const <WorkSessionInfo>[];
   final applications = ref.watch(sprayApplicationsProvider).value ?? const <SprayApplicationInfo>[];
-  final rowCounts = {
-    for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p.rowCount,
-  };
+  final plots = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
+  final rowCounts = {for (final p in plots) p.id: p.rowCount};
+  final areas = {for (final p in plots) p.id: plotAreaM2(p)};
   return {
     for (final t in tasks)
       t.id: taskProgress(
@@ -53,6 +55,7 @@ final taskProgressProvider = Provider<Map<String, TaskProgressInfo>>((ref) {
         sessions: sessions,
         applications: applications,
         rowCounts: rowCounts,
+        areasM2: areas,
       ),
   };
 });
@@ -133,3 +136,9 @@ class WorkAreaSwitch extends StatelessWidget implements PreferredSizeWidget {
     );
   }
 }
+
+/// "0,82 von 1,73 ha" for a task's progress by area.
+String taskAreaText(AppLocalizations l10n, TaskProgressInfo? p, String locale) => l10n.taskAreaDone(
+  Units.decimal((p?.doneAreaM2 ?? 0) / Units.m2PerHa, locale),
+  Units.decimal((p?.totalAreaM2 ?? 0) / Units.m2PerHa, locale),
+);

@@ -565,8 +565,20 @@ abstract class AppLocalizations {
   /// No description provided for @plotStatusCleared.
   ///
   /// In de, this message translates to:
-  /// **'gerodet'**
+  /// **'Brache (gerodet)'**
   String get plotStatusCleared;
+
+  /// No description provided for @plotFallow.
+  ///
+  /// In de, this message translates to:
+  /// **'Brache'**
+  String get plotFallow;
+
+  /// No description provided for @plotFallowHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerodet, aber noch nicht neu gepflanzt. Der Schlag bleibt auswählbar, fällt aber aus den Sorten- und Pflanzungs-Gruppen heraus.'**
+  String get plotFallowHint;
 
   /// No description provided for @plotName.
   ///
@@ -1909,8 +1921,14 @@ abstract class AppLocalizations {
   /// No description provided for @plotGroupNewPlanting.
   ///
   /// In de, this message translates to:
-  /// **'Pflanzung {year}'**
+  /// **'Pflanzung dieses Jahr ({year})'**
   String plotGroupNewPlanting(String year);
+
+  /// No description provided for @plotGroupLastPlanting.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzung letztes Jahr ({year})'**
+  String plotGroupLastPlanting(String year);
 
   /// No description provided for @plotGroupsOwn.
   ///
@@ -2860,11 +2878,11 @@ abstract class AppLocalizations {
   /// **'Saisonkräfte sehen nur Aufgaben, denen sie zugewiesen sind. Betriebsleitung und feste Mitarbeiter sehen alle.'**
   String get taskAssignedHint;
 
-  /// No description provided for @taskPlotsDone.
+  /// No description provided for @taskAreaDone.
   ///
   /// In de, this message translates to:
-  /// **'{done} von {total} Schlägen'**
-  String taskPlotsDone(int done, int total);
+  /// **'{done} von {total} ha'**
+  String taskAreaDone(String done, String total);
 
   /// No description provided for @taskTickHint.
   ///

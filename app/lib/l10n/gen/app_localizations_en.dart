@@ -284,7 +284,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Only part of a cadastral parcel belongs to this plot. Please trace the outline on the map.';
 
   @override
-  String get plotStatusCleared => 'cleared';
+  String get plotStatusCleared => 'fallow (cleared)';
+
+  @override
+  String get plotFallow => 'Fallow';
+
+  @override
+  String get plotFallowHint =>
+      'Cleared but not yet replanted. The plot can still be chosen but leaves the variety and planting groups.';
 
   @override
   String get plotName => 'Name';
@@ -1090,7 +1097,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String plotGroupNewPlanting(String year) {
-    return 'Planted $year';
+    return 'Planted this year ($year)';
+  }
+
+  @override
+  String plotGroupLastPlanting(String year) {
+    return 'Planted last year ($year)';
   }
 
   @override
@@ -1619,8 +1631,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Seasonal workers only see tasks assigned to them. Farm management and staff see all.';
 
   @override
-  String taskPlotsDone(int done, int total) {
-    return '$done of $total plots';
+  String taskAreaDone(String done, String total) {
+    return '$done of $total ha';
   }
 
   @override

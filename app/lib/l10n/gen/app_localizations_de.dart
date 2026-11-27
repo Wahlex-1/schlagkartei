@@ -284,7 +284,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nur ein Teil eines Flurstücks gehört zu diesem Schlag. Bitte den Umriss auf der Karte nachzeichnen.';
 
   @override
-  String get plotStatusCleared => 'gerodet';
+  String get plotStatusCleared => 'Brache (gerodet)';
+
+  @override
+  String get plotFallow => 'Brache';
+
+  @override
+  String get plotFallowHint =>
+      'Gerodet, aber noch nicht neu gepflanzt. Der Schlag bleibt auswählbar, fällt aber aus den Sorten- und Pflanzungs-Gruppen heraus.';
 
   @override
   String get plotName => 'Name';
@@ -1092,7 +1099,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String plotGroupNewPlanting(String year) {
-    return 'Pflanzung $year';
+    return 'Pflanzung dieses Jahr ($year)';
+  }
+
+  @override
+  String plotGroupLastPlanting(String year) {
+    return 'Pflanzung letztes Jahr ($year)';
   }
 
   @override
@@ -1624,8 +1636,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Saisonkräfte sehen nur Aufgaben, denen sie zugewiesen sind. Betriebsleitung und feste Mitarbeiter sehen alle.';
 
   @override
-  String taskPlotsDone(int done, int total) {
-    return '$done von $total Schlägen';
+  String taskAreaDone(String done, String total) {
+    return '$done von $total ha';
   }
 
   @override

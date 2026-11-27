@@ -287,7 +287,14 @@ class AppLocalizationsRo extends AppLocalizations {
       'Doar o parte a parcelei cadastrale aparține acestei parcele. Vă rugăm să trasați conturul pe hartă.';
 
   @override
-  String get plotStatusCleared => 'defrișată';
+  String get plotStatusCleared => 'pârloagă (defrișată)';
+
+  @override
+  String get plotFallow => 'Pârloagă';
+
+  @override
+  String get plotFallowHint =>
+      'Defrișată, dar încă neplantată. Parcela poate fi aleasă în continuare, dar iese din grupurile de soiuri și plantări.';
 
   @override
   String get plotName => 'Nume';
@@ -1102,7 +1109,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String plotGroupNewPlanting(String year) {
-    return 'Plantare $year';
+    return 'Plantare anul acesta ($year)';
+  }
+
+  @override
+  String plotGroupLastPlanting(String year) {
+    return 'Plantare anul trecut ($year)';
   }
 
   @override
@@ -1634,8 +1646,8 @@ class AppLocalizationsRo extends AppLocalizations {
       'Lucrătorii sezonieri văd doar sarcinile la care sunt atribuiți. Conducerea și angajații permanenți le văd pe toate.';
 
   @override
-  String taskPlotsDone(int done, int total) {
-    return '$done din $total parcele';
+  String taskAreaDone(String done, String total) {
+    return '$done din $total ha';
   }
 
   @override

@@ -185,6 +185,8 @@ class TaskProgressInfo {
     required this.doneBy,
     required this.manualDone,
     required this.workTime,
+    this.doneAreaM2 = 0,
+    this.totalAreaM2 = 0,
   });
 
   final TaskStatus status;
@@ -197,7 +199,15 @@ class TaskProgressInfo {
   /// Working hours of everyone on the task (AKh), from the visible records.
   final Duration workTime;
 
+  /// Worked area of the task's plots: done plots in full, started ones by
+  /// their recorded rows or share.
+  final double doneAreaM2;
+  final double totalAreaM2;
+
   int get doneCount => plots.values.where((p) => p == PlotProgress.done).length;
+
+  /// 0 to 1, by area.
+  double get areaFraction => totalAreaM2 <= 0 ? 0 : (doneAreaM2 / totalAreaM2).clamp(0, 1);
 }
 
 Set<String> _reversedEvents(Iterable<TaskEventInfo> events) => {
@@ -229,6 +239,7 @@ TaskProgressInfo taskProgress(
   required Iterable<WorkSessionInfo> sessions,
   Iterable<SprayApplicationInfo> applications = const [],
   Map<String, int?> rowCounts = const {},
+  Map<String, double> areasM2 = const {},
 }) {
   final valid = validEvents(events, task.id);
   final plots = {for (final id in task.plotIds) id: PlotProgress.open};
@@ -289,8 +300,21 @@ TaskProgressInfo taskProgress(
       : kinds.contains(TaskEventKind.started) || plots.values.any((p) => p != PlotProgress.open)
       ? TaskStatus.inProgress
       : TaskStatus.open;
+  var doneArea = 0.0;
+  var totalArea = 0.0;
+  for (final MapEntry(key: id, value: state) in plots.entries) {
+    final area = areasM2[id] ?? 0;
+    totalArea += area;
+    doneArea += switch (state) {
+      PlotProgress.done => area,
+      PlotProgress.started => area * (covered[id] ?? 0).clamp(0, 1),
+      PlotProgress.open => 0,
+    };
+  }
   return TaskProgressInfo(
     status: status,
+    doneAreaM2: doneArea,
+    totalAreaM2: totalArea,
     plots: plots,
     doneBy: doneBy,
     manualDone: manualDone,

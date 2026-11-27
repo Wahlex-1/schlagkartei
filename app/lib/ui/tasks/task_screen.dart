@@ -155,8 +155,7 @@ class TaskScreen extends ConsumerWidget {
               ),
             ),
           InsetGroup(
-            header:
-                '${l10n.sprayPlots} · ${l10n.taskPlotsDone(progress?.doneCount ?? 0, task.plotIds.length)}',
+            header: '${l10n.sprayPlots} · ${taskAreaText(l10n, progress, locale)}',
             footer: mayWork && open ? l10n.taskTickHint : null,
             children: [
               for (final id in task.plotIds)

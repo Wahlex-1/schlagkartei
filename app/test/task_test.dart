@@ -117,6 +117,23 @@ void main() {
       expect(p.doneBy, {'p1': DoneBy.work, 'p2': DoneBy.work});
     });
 
+    test('progress by area: done plots in full, started ones by their share', () {
+      final p = taskProgress(
+        _task,
+        events: const [],
+        sessions: [
+          _work('p1'),
+          _work('p2', mode: AreaMode.rows, amount: 4),
+        ],
+        rowCounts: const {'p2': 10},
+        areasM2: const {'p1': 5000, 'p2': 10000, 'p3': 2000},
+      );
+
+      expect(p.totalAreaM2, 17000);
+      expect(p.doneAreaM2, closeTo(9000, 0.001));
+      expect(p.areaFraction, closeTo(9000 / 17000, 0.001));
+    });
+
     test('a reversed part no longer adds up', () {
       final part = _work('p1', mode: AreaMode.rows, amount: 6);
       final p = taskProgress(
