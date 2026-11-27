@@ -184,6 +184,9 @@ async def test_work_for_a_task_needs_the_assignment_for_seasonal_workers(
         if c["table"] == "work_records" and c["data"]["session_id"] == str(row_id)
     ]
     assert [(r["task_id"], r["source"]) for r in records] == [(task["id"], "live")]
+    # The web reads the entries from the API and counts them towards the task's progress.
+    web = (await client.get("/api/v1/work-sessions", headers=bearer(anna["access_token"]))).json()
+    assert [s["task_id"] for s in web if s["id"] == str(row_id)] == [task["id"]]
 
 
 async def test_a_released_spray_plan_has_a_plant_protection_task(
