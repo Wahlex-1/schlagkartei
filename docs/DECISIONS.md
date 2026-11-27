@@ -588,6 +588,18 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 ---
 
+## ADR-053 · Schläge überall auf Karte oder Liste wählen (27.11.2026)
+
+**Kontext:** Die Karten-Auswahl aus ADR-050 gab es nur beim Nachtragen. Beim Bearbeiten von Aufgaben und in den anderen Schlag-Auswahlen stand nur die Liste zur Verfügung. Die Betriebsleitung möchte die Schläge überall auch auf der Karte wählen.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Jede Schlag-Auswahl öffnet dieselbe Seite mit Karte und Liste zum Umschalten: Aufgaben, Spritzpläne, Anwendungen, Pflanzenschutz-Export, Schlaggruppen, Arbeitsmodus (Schlag wählen, Abhaken) und Nachtragen.
+- Die Gruppen stehen als Zeile zum Wischen über Karte und Liste, wo es sie bisher gab. Beim Nachtragen und beim Bearbeiten einer Gruppe gibt es weiter keine Gruppen-Knöpfe.
+
+**Folgen:** Die reine Listen-Auswahl als Blatt entfällt. Schläge ohne Umriss findet man weiter nur in der Liste. Sind gar keine Umrisse da, öffnet direkt die Liste.
+
+---
+
 
 ## Offen
 
