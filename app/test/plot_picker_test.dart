@@ -78,4 +78,41 @@ void main() {
     await tester.pumpAndSettle();
     expect(result, ['p1', 'p2']);
   });
+
+  testWidgets('every plot choice opens map and list, with the groups as shortcuts', (tester) async {
+    List<String>? result;
+    final group = PlotGroupInfo(
+      id: 'g',
+      name: 'Riesling',
+      color: '#00ff00',
+      plotIds: const ['p2', 'p3'],
+      version: 1,
+    );
+    await tester.pumpWidget(
+      _app(
+        (c) => TextButton(
+          onPressed: () async => result = await showPlotPicker(
+            c,
+            plots: [_plot(1), _plot(2), _plot(3)],
+            selected: const ['p1'],
+            groups: [group],
+          ),
+          child: const Text('öffnen'),
+        ),
+      ),
+    );
+    await tester.tap(find.text('öffnen'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(PlotMapPicker), findsOneWidget);
+    expect(find.text('Karte'), findsOneWidget);
+    expect(find.text('Liste'), findsOneWidget);
+    await tester.tap(find.text('Riesling (2)'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 Schläge · 1,50 ha'), findsOneWidget);
+
+    await tester.tap(find.text('Fertig (3)'));
+    await tester.pumpAndSettle();
+    expect(result, ['p1', 'p2', 'p3']);
+  });
 }

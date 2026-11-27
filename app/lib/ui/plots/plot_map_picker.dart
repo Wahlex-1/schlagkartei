@@ -5,32 +5,42 @@ import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/plot.dart';
+import '../../plots/plot_group.dart';
 import '../spray/spray_texts.dart';
+import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
 
 const _chosenColor = Color(0xFF34A853);
 const _openColor = Color(0xFF5F6368);
 
-/// Plots chosen on the map, or in a list as the other view; without groups
-/// (entering work afterwards, ADR-050). Returns the chosen ids in list order,
-/// or null if cancelled.
+/// Plots chosen on the map, or in a list as the other view (ADR-050, ADR-053);
+/// [groups] are offered as shortcuts above both. Returns the chosen ids in
+/// list order, or null if cancelled.
 Future<List<String>?> showPlotMapPicker(
   BuildContext context, {
   required List<PlotInfo> plots,
   required List<String> selected,
+  List<PlotGroupInfo> groups = const [],
   String? title,
 }) => Navigator.of(context, rootNavigator: true).push(
   MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => PlotMapPicker(plots: plots, selected: selected, title: title),
+    builder: (_) => PlotMapPicker(plots: plots, selected: selected, groups: groups, title: title),
   ),
 );
 
 class PlotMapPicker extends StatefulWidget {
-  const PlotMapPicker({required this.plots, required this.selected, this.title, super.key});
+  const PlotMapPicker({
+    required this.plots,
+    required this.selected,
+    this.groups = const [],
+    this.title,
+    super.key,
+  });
 
   final List<PlotInfo> plots;
   final List<String> selected;
+  final List<PlotGroupInfo> groups;
   final String? title;
 
   @override
@@ -63,6 +73,35 @@ class _PlotMapPickerState extends State<PlotMapPicker> {
     super.dispose();
   }
 
+  /// Current plots of [group]; closed periods in the group are ignored.
+  Set<String> _members(PlotGroupInfo group) {
+    final current = {for (final p in widget.plots) p.id};
+    return {
+      for (final id in group.plotIds)
+        if (current.contains(id)) id,
+    };
+  }
+
+  /// One row to swipe through, so many groups leave the map and list their room.
+  Widget _groups(AppLocalizations l10n, List<PlotGroupInfo> groups) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+    child: Row(
+      spacing: 6,
+      children: [
+        for (final g in groups)
+          FilterChip(
+            avatar: CircleAvatar(backgroundColor: g.displayColor, radius: 6),
+            label: Text('${groupName(l10n, g)} (${_members(g).length})'),
+            tooltip: l10n.plotGroupsHint,
+            selected: _chosen.containsAll(_members(g)),
+            onSelected: (on) =>
+                setState(() => on ? _chosen.addAll(_members(g)) : _chosen.removeAll(_members(g))),
+          ),
+      ],
+    ),
+  );
+
   void _toggle(String id) =>
       setState(() => _chosen.contains(id) ? _chosen.remove(id) : _chosen.add(id));
 
@@ -71,6 +110,10 @@ class _PlotMapPickerState extends State<PlotMapPicker> {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final theme = Theme.of(context);
+    final groups = [
+      for (final g in widget.groups)
+        if (_members(g).isNotEmpty) g,
+    ];
     final area = widget.plots
         .where((p) => _chosen.contains(p.id))
         .fold<double>(0, (s, p) => s + plotAreaM2(p));
@@ -117,6 +160,7 @@ class _PlotMapPickerState extends State<PlotMapPicker> {
               onSelectionChanged: (v) => setState(() => _onMap = v.single),
             ),
           ),
+          if (groups.isNotEmpty) _groups(l10n, groups),
           Expanded(child: _onMap ? _map() : _list(l10n, locale)),
           Material(
             color: theme.colorScheme.surfaceContainer,
