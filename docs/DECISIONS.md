@@ -600,6 +600,19 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 ---
 
+## ADR-054 · Aufgaben-Fortschritt in ha, Pflanzungs-Gruppen, Brache (27.11.2026)
+
+**Kontext:** Die Betriebsleitung möchte den Fortschritt einer Aufgabe nach Fläche sehen, nicht nach Zahl der Schläge. Junge Anlagen sollen sich als Gruppe wählen lassen, und zwar die von diesem und vom letzten Jahr. Gerodete Schläge, die noch nicht neu bepflanzt sind, sollen sich kennzeichnen lassen.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Aufgaben zeigen „x von y ha“. Fertige Schläge zählen ganz, angefangene mit dem erfassten Anteil (Zeilen oder Prozent). Auch der Kreis in der Aufgabenliste folgt der Fläche.
+- Es gibt zwei automatische Gruppen: „Pflanzung dieses Jahr“ und „Pflanzung letztes Jahr“, nach `planting_year`. Das Pflanzjahr wechselt am 1. November. Ab dann gelten die Pflanzungen des laufenden Kalenderjahres als „letztes Jahr“, und „dieses Jahr“ meint die kommende Pflanzsaison.
+- Brache nutzt den vorhandenen Status `cleared`. Die Betriebsleitung schaltet ihn beim Bearbeiten eines Schlags um. Der Schlag bleibt überall wählbar (Bodenbearbeitung, Mulchen), wird aber in Listen als „Brache (gerodet)“ und auf der Karte braun mit gestricheltem Rand gezeigt. Er gehört zu keiner automatischen Gruppe. Die Neupflanzung bleibt ein neuer Zeitraum (Nachfolger), der immer bepflanzt beginnt.
+
+**Folgen:** Der Weingut-Abgleich vergleicht den Status nicht. Eine Brache wird nur in der Schlagkartei gepflegt.
+
+---
+
 
 ## Offen
 
