@@ -613,6 +613,20 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 ---
 
+## ADR-055 · Bearbeitete Fläche je Durchgang nur einmal zählen (28.11.2026)
+
+**Kontext:** Beim Rebschnitt 2027 zeigte die Auswertung „Arbeitsarten“ 12,3 AKh/ha, erwartet waren etwa 20. Ursache: Arbeiteten zwei Kolonnen im selben Schlag oder zog sich ein Schlag über mehrere Tage, buchte jeder Eintrag „ganzer Schlag“. So wurden 10,55 ha gezählt statt 7,96 ha. Abgehakte Einträge waren nicht die Ursache, sie sind schon ausgeschlossen (ADR-047).
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Die Auswertung zählt die bearbeitete Fläche eines Schlags je Durchgang höchstens mit seiner Fläche (amtlich, sonst gezeichnet).
+- Ein Durchgang ist eine Aufgabe. Bei Arbeit ohne Aufgabe ist es die Arbeitsart an einem Tag.
+- Stunden und Kosten bleiben unverändert, nur die Fläche wird begrenzt. Das wirkt auch auf alle bisherigen Einträge, an den Bewegungsdaten ändert sich nichts.
+- Die Erfassung bleibt wie sie ist. Ein Hinweis beim Beenden, dass der Schlag schon gebucht ist, wurde vorgeschlagen und vorerst nicht gewünscht.
+
+**Folgen:** Mehrere Durchgänge (z. B. dreimal Mulchen) zählen weiter mehrfach, wenn sie getrennte Aufgaben oder verschiedene Tage sind. Mehrere Durchgänge am selben Tag ohne Aufgabe zählen nur einmal.
+
+---
+
 
 ## Offen
 
