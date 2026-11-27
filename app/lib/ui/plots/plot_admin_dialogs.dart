@@ -27,6 +27,7 @@ Future<bool?> showPlotFieldsDialog(BuildContext context, PlotAdminApi api, PlotI
               varieties: varieties,
               initial: plot,
               kindEditable: false,
+              statusEditable: true,
             ),
           ),
         ),

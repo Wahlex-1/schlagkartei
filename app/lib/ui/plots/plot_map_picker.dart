@@ -234,7 +234,13 @@ class _PlotMapPickerState extends State<PlotMapPicker> {
                 CheckboxListTile(
                   value: _chosen.contains(p.id),
                   title: Text(p.name),
-                  subtitle: Text([?p.varietyName, Units.area(plotAreaM2(p), locale)].join(' · ')),
+                  subtitle: Text(
+                    [
+                      ?p.varietyName,
+                      Units.area(plotAreaM2(p), locale),
+                      if (p.status == PlotStatus.cleared) l10n.plotStatusCleared,
+                    ].join(' · '),
+                  ),
                   onChanged: (_) => _toggle(p.id),
                 ),
             ],

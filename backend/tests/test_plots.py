@@ -206,6 +206,41 @@ async def test_parcel_outside_cadastre_needs_share(client: AsyncClient, admin: A
 
 
 @pytest.mark.usefixtures("cadastre")
+@pytest.mark.usefixtures("cadastre")
+async def test_fallow_plot_is_marked_and_its_successor_planted_again(
+    client: AsyncClient, admin: AdminLogin, sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """Cleared but not yet replanted (ADR-054); the new period starts planted."""
+    plot = await create_plot(client, admin, "100", valid_from="2010-01-01", planting_year=2010)
+    staff = await enrolled_device(client, admin, sessionmaker, role=UserRole.staff)
+    cursor = max(r["server_seq"] for r in await pull_all(client, staff["access_token"]))
+
+    response = await client.patch(
+        f"/api/v1/admin/plots/{plot['id']}",
+        json={"version": plot["version"], "status": "cleared"},
+        headers=admin.headers,
+    )
+    assert response.status_code == 200, response.text
+    fallow = response.json()
+    assert fallow["status"] == "cleared"
+    changed = await pull_all(client, staff["access_token"], cursor)
+    assert [r["data"]["status"] for r in changed if r["id"] == plot["id"]] == ["cleared"]
+
+    successor = await client.post(
+        f"/api/v1/admin/plots/{plot['id']}/successor",
+        json={
+            "version": fallow["version"],
+            "valid_from": "2027-04-01",
+            "name": "Testschlag neu",
+            "kind": "vineyard",
+            "planting_year": 2027,
+        },
+        headers=admin.headers,
+    )
+    assert successor.status_code == 201, successor.text
+    assert successor.json()["status"] == "active"
+
+
 async def test_successor_closes_previous_period(client: AsyncClient, admin: AdminLogin) -> None:
     plot = await create_plot(client, admin, "100", valid_from="2010-01-01", planting_year=2010)
 

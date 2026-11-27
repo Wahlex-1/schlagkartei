@@ -11,6 +11,7 @@ class PlotFieldsForm extends StatefulWidget {
     required this.varieties,
     this.initial,
     this.kindEditable = true,
+    this.statusEditable = false,
     super.key,
   });
 
@@ -19,6 +20,9 @@ class PlotFieldsForm extends StatefulWidget {
 
   /// The use of a plot is fixed once created; a change needs a new period.
   final bool kindEditable;
+
+  /// Only an existing plot can lie fallow; a new period always starts planted.
+  final bool statusEditable;
 
   @override
   State<PlotFieldsForm> createState() => PlotFieldsFormState();
@@ -38,6 +42,7 @@ class PlotFieldsFormState extends State<PlotFieldsForm> {
   late final _notes = TextEditingController(text: widget.initial?.notes);
   late var _kind = widget.initial?.kind ?? PlotKind.vineyard;
   late String? _varietyId = widget.initial?.varietyId;
+  late var _fallow = widget.initial?.status == PlotStatus.cleared;
 
   static String _text(Object? v) => v == null ? '' : '$v'.replaceAll('.', ',');
 
@@ -83,6 +88,7 @@ class PlotFieldsFormState extends State<PlotFieldsForm> {
       'row_azimuth_deg': vineyard ? _decimal(_azimuth.text) : null,
       'training_system': vineyard ? _orNull(_training.text) : null,
       'notes': _orNull(_notes.text),
+      if (widget.statusEditable) 'status': (_fallow ? PlotStatus.cleared : PlotStatus.active).name,
     };
   }
 
@@ -154,6 +160,17 @@ class PlotFieldsFormState extends State<PlotFieldsForm> {
             field(_azimuth, l10n.plotRowAzimuth, number: true),
             field(_training, l10n.plotTrainingSystem),
           ],
+          if (widget.statusEditable)
+            SizedBox(
+              width: 632,
+              child: SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.plotFallow),
+                subtitle: Text(l10n.plotFallowHint),
+                value: _fallow,
+                onChanged: (v) => setState(() => _fallow = v),
+              ),
+            ),
           SizedBox(
             width: 632,
             child: TextFormField(

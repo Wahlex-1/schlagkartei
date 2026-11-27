@@ -11,8 +11,10 @@ const _redVariety = Color(0xFF9B3D74);
 const _vineyard = Color(0xFF6E9E2E);
 const _arable = Color(0xFFD9A441);
 const _review = Color(0xFFFF6D00);
+const _fallow = Color(0xFF8D6E63);
 
 Color plotColor(PlotInfo plot) => switch (plot.kind) {
+  _ when plot.status == PlotStatus.cleared => _fallow,
   PlotKind.arable => _arable,
   PlotKind.vineyard when plot.varietyIsRed == true => _redVariety,
   PlotKind.vineyard when plot.varietyName != null => _whiteVariety,
@@ -60,7 +62,8 @@ List<Widget> plotLayers(
               ? _review
               : color(plot),
           width: plot.id == selectedId ? 4 : 2,
-          dashed: plot.needsReview && colorOf == null,
+          // Fallow plots keep a dashed edge in every view, also when picking (ADR-054).
+          dashed: plot.needsReview && colorOf == null || plot.status == PlotStatus.cleared,
           hitValue: plot.id,
         ),
   ];
