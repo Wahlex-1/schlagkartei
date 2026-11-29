@@ -127,7 +127,24 @@ docker compose -f infra/docker-compose.prod.yml exec api \
   python -m app.cli create-admin --username chefin --display-name "Erika Muster"
 ```
 
-Das Passwort wird abgefragt. Danach im Browser Ihre Adresse öffnen, anmelden und unter **Mehr → Betrieb** Name, Anschrift und Betriebsnummer eintragen. Dann Schläge, Mittel, Maschinen und Mitarbeiter anlegen.
+Das Passwort wird abgefragt. Danach im Browser Ihre Adresse öffnen, anmelden und unter **Mehr → Betrieb** Name, Anschrift und Betriebsnummer eintragen.
+
+### Schläge aus dem Antrag übernehmen
+
+Statt jeden Schlag von Hand anzulegen:
+
+1. Die beiden PDFs bereitlegen:
+   - den **Flächen- und Nutzungsnachweis (FNN)** des letzten Agrarantrags,
+   - das **Rebflächenverzeichnis** aus der Weinbaukartei (WIP).
+2. In der Web-Oberfläche unter **Schläge** oben auf das Symbol **Schläge aus Antrag übernehmen** tippen und beide PDFs auswählen. Eins davon genügt auch.
+3. **Auslesen** tippen und die Vorschläge prüfen. Einzelne Schläge lassen sich abwählen. Weinberge mit gleicher Sorte, Unterlage und gleichem Pflanzjahr auf benachbarten Flurstücken sind schon zu einem Schlag zusammengefasst.
+4. **Schläge anlegen** tippen.
+
+Danach die mit „Umriss prüfen“ markierten Schläge auf der Karte nachzeichnen. Bei diesen gehört nur ein Teil des Flurstücks zum Schlag. Nach einer Neupflanzung lässt sich der neue Antrag genauso hochladen: Es werden nur die Flurstücke vorgeschlagen, die noch zu keinem Schlag gehören.
+
+Das funktioniert mit den Formularen aus Rheinland-Pfalz und braucht die Flurstücke aus Schritt 6.
+
+Danach Mittel, Maschinen und Mitarbeiter anlegen.
 
 ## 8. Sicherung
 

@@ -640,6 +640,18 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 - Die Paketkennungen (`de.wahlgbr.schlagkartei` usw.) bleiben. Sie bezeichnen den Herausgeber der App, und eine Änderung würde vorhandene Installationen ersetzen.
 **Folgen:** Neue Betriebe richten sich nach `docs/INSTALLATION.md` ein. Luftbild und Flurstücke gibt es weiter nur für Rheinland-Pfalz. Für andere Länder fehlen ein Luftbild-Dienst und ein Kataster-Import.
 
+## ADR-057 · Schläge aus FNN und Weinbaukartei übernehmen (29.11.2026)
+
+**Kontext:** Ein neuer Betrieb soll seine Schläge nicht von Hand anlegen und auch keine KI dafür brauchen. Die Flächen stehen schon in zwei amtlichen Unterlagen: im Flächen- und Nutzungsnachweis (FNN) des Agrarantrags und im Rebflächenverzeichnis der EU-Weinbaukartei (WIP). Beide sind in Rheinland-Pfalz PDFs mit festem Aufbau.
+**Entscheidung:**
+- In der Web-App gibt es unter **Schläge → Aus Antrag übernehmen** einen Upload für beide PDFs. Der Server liest sie mit `pdftotext -bbox` (poppler-utils im Image) und ordnet die Wörter über ihre Position den Spalten zu. Die PDFs werden nicht gespeichert.
+- **Acker:** ein Schlag je FNN-Schlag mit Nutzungscode 100–799, mit der Kultur des Antragsjahres und des Vorjahres (Tabelle Nutzungscode → EPPO-Code). Andere Nutzungen (Hof, Wald) werden nur aufgezählt.
+- **Weinberg:** ein Schlag je Zeile der Weinbaukartei (Flurstück × Sorte × Unterlage × Pflanzjahr). Zeilen mit gleicher Sorte, Unterlage und gleichem Pflanzjahr auf benachbarten Flurstücken (höchstens 1 m Abstand in EPSG:25832) werden ein Schlag. Ohne Weinbaukartei werden die Rebflächen-Schläge des FNN ohne Sorte vorgeschlagen.
+- Gewann und Eigentum/Pacht kommen aus dem FNN, Sorte, Unterlage, Pflanzjahr und Lage aus der Weinbaukartei. Sortennamen werden über Synonyme den vorhandenen Sorten zugeordnet („Weißer Riesling“ = „Riesling“). Fehlende Sorten werden angelegt, ihre Farbe kommt aus einer Liste.
+- Flurstücke, die schon zu einem aktuellen Schlag gehören, werden übersprungen. Ein späterer Antrag bringt so nur Neues. Der Umriss ist das ganze Flurstück. Bei Teilflächen ist der Schlag zum Prüfen markiert (ADR-021).
+- Vorschau und Anlegen sind zwei Aufrufe (`POST /admin/plot-import/preview`, `/apply`). Die Vorschau ist zustandslos, beim Anlegen wird erneut geprüft, ob Flurstücke inzwischen vergeben sind.
+**Folgen:** Andere Bundesländer haben andere Formulare und brauchen eigene Leser. Ändert das Land den Aufbau der PDFs, müssen die Leser angepasst werden. Die Tests nutzen ausgedachte Seiten mit dem Spaltenaufbau der echten Formulare.
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.
