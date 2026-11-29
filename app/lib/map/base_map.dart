@@ -9,9 +9,10 @@ import '../ui/widgets/glass.dart';
 import 'place_names.dart';
 import 'tile_cache.dart';
 
-/// Start view: Landau / Südliche Weinstraße.
-const initialCenter = LatLng(49.13, 8.06);
-const initialZoom = 12.0;
+/// Start view before the farm's plots are known: Rhineland-Palatinate, the area
+/// covered by the aerial image and the cadastre (ADR-020, ADR-023).
+const initialCenter = LatLng(49.9, 7.45);
+const initialZoom = 8.0;
 const minZoom = 7.0;
 const maxZoom = 20.0;
 

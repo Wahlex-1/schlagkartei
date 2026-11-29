@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Fetch place names (settlements incl. districts) from GN250 of the BKG (WFS, INSPIRE
-NamedPlace) for the Southern Palatinate and write app/assets/place_names.json, which labels
+NamedPlace) for Rhineland-Palatinate and write app/assets/place_names.json, which labels
 the aerial image (ADR-023).
 
 Standard library only. Source: © GeoBasis-DE / BKG (GN250), dl-de/by-2-0.
@@ -12,7 +12,7 @@ import re
 import urllib.request
 from pathlib import Path
 
-BBOX = (48.93, 7.75, 49.40, 8.50)  # south, west, north, east (WGS84)
+BBOX = (48.95, 6.10, 50.95, 8.52)  # Rhineland-Palatinate: south, west, north, east (WGS84)
 URL = (
     "https://sgx.geodatenzentrum.de/wfs_gn250_inspire?service=WFS&version=2.0.0"
     "&request=GetFeature&typeNames=gn:NamedPlace&outputFormat=application/geo%2Bjson"
@@ -21,12 +21,18 @@ URL = (
 TARGET = Path(__file__).resolve().parent.parent / "assets" / "place_names.json"
 
 
+def first(value):
+    """A few places near the border carry several names or types; take the first."""
+    return value[0] if isinstance(value, list) else value
+
+
 def name(feature):
-    return feature["properties"]["name"]["GeographicalName"]["spelling"]["SpellingOfName"]["text"]
+    names = first(feature["properties"]["name"])["GeographicalName"]
+    return first(names["spelling"])["SpellingOfName"]["text"]
 
 
 def kind(feature):
-    return feature["properties"]["localType"]["LocalisedCharacterString"]["value"]
+    return first(feature["properties"]["localType"])["LocalisedCharacterString"]["value"]
 
 
 def short(value):
