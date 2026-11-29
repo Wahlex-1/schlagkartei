@@ -8,6 +8,14 @@
 
 name: schlagkartei-prod
 
+# Härtung (Sicherheitsprüfung 29.11.2026): keine zusätzlichen Rechte, keine
+# Linux-Capabilities, Dateisystem schreibgeschützt außer Volumes und /tmp.
+x-hardened: &hardened
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp:size=256m"]
+
 x-logging: &default-logging
   driver: json-file
   options:
@@ -40,7 +48,9 @@ services:
       dockerfile: infra/Dockerfile.prod
     image: schlagkartei-api:prod
     restart: unless-stopped
+    <<: *hardened
     environment:
+      PYTHONDONTWRITEBYTECODE: "1"
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       JWT_SECRET: ${JWT_SECRET:?in infra/.env setzen}
       PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:?in infra/.env setzen}
@@ -76,8 +86,10 @@ services:
     image: schlagkartei-api:prod
     profiles: [research]
     restart: unless-stopped
+    <<: *hardened
     command: ["uvicorn", "app.research_inbox.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
     environment:
+      PYTHONDONTWRITEBYTECODE: "1"
       RESEARCH_INBOX_DIR: /srv/research
       RESEARCH_RESEARCHER: ${RESEARCH_RESEARCHER:-}
       RESEARCH_INSTITUTION: ${RESEARCH_INSTITUTION:-}
@@ -102,6 +114,7 @@ services:
     image: cloudflare/cloudflared:2026.9.3
     restart: unless-stopped
     command: tunnel --no-autoupdate run
+    <<: *hardened
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN:?in infra/.env setzen}
       # Für den Healthcheck (/ready), nur im Container
