@@ -56,9 +56,10 @@ class PlotGroupFilter extends Notifier<String?> {
 final plotKindFilterProvider = NotifierProvider<PlotKindFilter, PlotKind?>(PlotKindFilter.new);
 
 /// Vineyard and arable plots can be looked at separately; null shows both.
+/// Starts on vineyards, the plots worked most often.
 class PlotKindFilter extends Notifier<PlotKind?> {
   @override
-  PlotKind? build() => null;
+  PlotKind? build() => PlotKind.vineyard;
 
   void set(PlotKind? kind) => state = kind;
 }
