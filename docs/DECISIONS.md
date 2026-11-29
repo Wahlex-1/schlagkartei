@@ -93,7 +93,7 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 **Kontext:** Heimserver ohne Portfreigaben (ADR-004), noch keine eigene Domain. Ein benannter Tunnel mit fester Adresse setzt eine bei Cloudflare verwaltete Domain voraus.
 **Entscheidung:** Zugriff über `cloudflared`. In Phase 0 ein Quick Tunnel (`*.trycloudflare.com`) zum Testen; vor dem Echtbetrieb eine eigene Domain registrieren und auf einen benannten Tunnel umstellen.
 **Folgen:** Die Quick-Tunnel-Adresse ändert sich bei jedem Neustart, Testgeräte müssen danach neu angemeldet werden. Mit eigener Domain bleibt die URL auch beim Umzug ins Rechenzentrum gleich. Caddy entfällt vorerst.
-**Nachtrag (28.10.2026):** Domain `schlagkartei.example.de` mit DNS bei Cloudflare, Umstellung auf einen benannten Tunnel. `cloudflared` läuft mit `tunnel run` und dem Token aus `infra/.env` (`TUNNEL_TOKEN`); Public Hostname und Ziel (`http://api:8000`) werden im Cloudflare-Dashboard gepflegt. Die Adresse bleibt über Neustarts gleich, Geräte müssen nur einmal neu angemeldet werden.
+**Nachtrag (28.10.2026):** Eigene Domain mit DNS bei Cloudflare, Umstellung auf einen benannten Tunnel. `cloudflared` läuft mit `tunnel run` und dem Token aus `infra/.env` (`TUNNEL_TOKEN`); Public Hostname und Ziel (`http://api:8000`) werden im Cloudflare-Dashboard gepflegt. Die Adresse bleibt über Neustarts gleich, Geräte müssen nur einmal neu angemeldet werden.
 
 ## ADR-016 · Lückenlose Vergabe von `server_seq` (25.10.2026)
 
@@ -627,6 +627,18 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 ---
 
+
+## ADR-056 · Weitergabe an andere Betriebe: eigene Instanz, eine App, AGPL (29.11.2026)
+
+**Kontext:** Andere Winzer wollen die Schlagkartei für ihren eigenen Betrieb übernehmen. Bisher war sie auf einen Betrieb zugeschnitten: Die Mobil-Apps waren auf dessen Server festgelegt (ADR-037), Texte, Tests und Doku nannten ihn, die Karte startete in der Südpfalz, und das Programm zum Aufbereiten des Katasters lag in einem anderen Projekt.
+**Entscheidung:**
+- **Jeder Betrieb betreibt eine eigene Instanz** mit eigenem Server und eigener Datenbank. Es gibt keine Mandantentrennung in einer gemeinsamen Datenbank. Damit wird niemand Auftragsverarbeiter für fremde Betriebe.
+- **Eine App für alle.** Die verteilte App (TestFlight, APK) wird ohne `SERVER_URL` gebaut. Der Server kommt aus dem Anmelde-QR-Code, der ihn schon immer enthielt. Damit ein fremder Code ein Gerät nicht unbemerkt an einen anderen Server anmeldet, fragt die App vor dem Anmelden mit der Server-Adresse nach. Builds mit `SERVER_URL` bleiben für einen einzelnen Betrieb möglich und fragen nicht.
+- **Betriebsneutraler Code.** Name, Anschrift und Betriebsnummer kommen weiter aus den Einstellungen (ADR-041), Testdaten heißen „Musterweingut“. Die Karte startet auf Rheinland-Pfalz, die Ortsnamen decken das ganze Land ab. Der Weingut-Abgleich (`desktop/`) bleibt als optionales, betriebsspezifisches Programm im Repository und hat keinen fest eingetragenen Server oder Pfad mehr.
+- **Kataster:** `tools/flurstuecke_extrahieren.py` erzeugt die GeoJSON-Dateien für `import-cadastre` (ADR-020) aus `dlkm_cp.gml` für frei wählbare Kreise.
+- **Lizenz:** GNU AGPL v3.0 oder später, mit Haftungsausschluss und Hinweisen zu Pflanzenschutz und Datenschutz in `docs/INSTALLATION.md`.
+- Die Paketkennungen (`de.wahlgbr.schlagkartei` usw.) bleiben. Sie bezeichnen den Herausgeber der App, und eine Änderung würde vorhandene Installationen ersetzen.
+**Folgen:** Neue Betriebe richten sich nach `docs/INSTALLATION.md` ein. Luftbild und Flurstücke gibt es weiter nur für Rheinland-Pfalz. Für andere Länder fehlen ein Luftbild-Dienst und ein Kataster-Import.
 
 ## Offen
 
