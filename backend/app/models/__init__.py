@@ -49,6 +49,7 @@ from app.models.products import (
     ProductSource,
     ProductUnit,
 )
+from app.models.research import ResearchExport, ResearchParticipation, ResearchStatus
 from app.models.settings import FarmSetting
 from app.models.spray import (
     SprayApplication,
@@ -126,6 +127,9 @@ __all__ = [
     "ProductKind",
     "ProductSource",
     "ProductUnit",
+    "ResearchExport",
+    "ResearchParticipation",
+    "ResearchStatus",
     "SprayApplication",
     "SprayApplicationItem",
     "SprayApplicationPlot",

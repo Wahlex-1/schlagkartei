@@ -12,6 +12,7 @@ from app.api.v1 import (
     plots,
     products,
     reports,
+    research,
     settings,
     spray_applications,
     spray_plans,
@@ -29,6 +30,7 @@ router.include_router(auth.router)
 router.include_router(admin.router)
 router.include_router(plots.router)
 router.include_router(plot_import.router)
+router.include_router(research.router)
 router.include_router(plot_groups.router)
 router.include_router(products.router)
 router.include_router(stock.router)

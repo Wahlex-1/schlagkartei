@@ -17,6 +17,7 @@ from app.bvl.scheduler import run_nightly
 from app.config import Settings, get_settings
 from app.db import create_engine, create_sessionmaker
 from app.errors import register_error_handlers
+from app.research.service import inbox_for, run_loop
 from app.work.gps import run_retention_nightly
 
 
@@ -48,7 +49,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 app.state.sessionmaker, settings.track_retention_days, settings.bvl_sync_hour
             )
         )
+        inbox = inbox_for(settings, None)
+        research_task = (
+            asyncio.create_task(run_loop(app.state.sessionmaker, inbox)) if inbox else None
+        )
         yield
+        if research_task is not None:
+            research_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await research_task
         retention_task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await retention_task
@@ -60,6 +69,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = FastAPI(title="Schlagkartei", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
+    # Tests replace the connection to the research inbox (ADR-058).
+    app.state.research_transport = None
     app.state.auth_rate_limiter = RateLimiter(settings.auth_rate_limit_per_minute)
     # The home upload is the bottleneck behind the tunnel; compress web build and sync JSON.
     app.add_middleware(GZipMiddleware, minimum_size=1024)
