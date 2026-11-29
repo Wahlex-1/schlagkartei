@@ -688,6 +688,24 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 - Abhängigkeiten werden mit `pip-audit` geprüft. `opentelemetry-api` wurde auf 1.45.2 aktualisiert (GHSA-mf5v-w3w3-f6cg).
 **Folgen:** Auf dem Server sind SSH nur per Schlüssel, ufw und automatische Updates aktiv, es gibt keine Portfreigabe im Router, und Cloudflare leitet http auf https um. Offen ist die externe Sicherung mit restic, die noch kein Ziel hat.
 
+## ADR-061 · Weinbau, Ackerbau oder beides (29.11.2026)
+
+**Kontext:** Andere Betriebe sollen die Schlagkartei selbst aufsetzen. Nicht jeder hat Weinberge und Äcker. Ein reiner Ackerbaubetrieb braucht weder Rebschnitt noch Weinbaukartei, ein reines Weingut keinen Acker-Umschalter.
+**Entscheidung:**
+- In `farm_settings` liegt unter dem Schlüssel `farm_type` `{"vineyard": bool, "arable": bool}`. Mindestens eins von beiden muss gesetzt sein.
+  - Lesen dürfen alle angemeldeten Personen (`GET /settings/farm-type`).
+  - Ändern darf nur `admin` (`PUT /admin/settings/farm-type`).
+  - Geräte bekommen die Auswahl per Pull wie die GPS-Parameter.
+- **Erste Anmeldung:** Fehlt der Eintrag, sieht die Betriebsleitung nach der ersten Anmeldung statt der App zuerst „Wofür nutzen Sie die Schlagkartei?“ mit den drei Karten Weinbau, Ackerbau und Beides, darunter Name, Anschrift und Betriebsnummer. Andere Rollen werden nie gefragt und sehen bis dahin alles. Die Frage nach der Datenspende (ADR-058) kommt erst danach.
+- **Ändern:** unter Mehr → Betrieb.
+- **Wirkung:** Die Auswahl blendet nur ein und aus, Daten hängen nicht daran.
+  - Bei nur einer Sparte verschwindet der Umschalter Weinbau/Ackerbau in der Schlagliste, neue Schläge bekommen die passende Art.
+  - Die Übernahme aus dem Antrag bietet nur passende Flächen an und bei reinem Ackerbau keine Weinbaukartei.
+  - Bei der Erfassung werden Arbeitsarten mit festem Schlüssel ausgeblendet, die nur zur anderen Sparte gehören, etwa Rebschnitt oder Ernte (Acker). Allgemeine und eigene Arbeitsarten bleiben, ebenso die Arbeitsart eines bestehenden Eintrags.
+  - Datenspende und Vergleich gibt es nur, wenn Weinbau gewählt ist.
+- **Bestehende Betriebe:** Die Migration 0025 setzt „beides“, sobald es Schläge gibt. Sie werden also nicht gefragt.
+**Folgen:** Kommt die Auswahl bei einem Gerät nicht an, zum Beispiel bei einer älteren App, zeigt es alles. Wer die Auswahl ändert, sieht ausgeblendete Daten wieder, sobald er die Sparte erneut wählt.
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.

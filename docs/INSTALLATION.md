@@ -127,13 +127,13 @@ docker compose -f infra/docker-compose.prod.yml exec api \
   python -m app.cli create-admin --username chefin --display-name "Erika Muster"
 ```
 
-Das Passwort wird abgefragt. Danach im Browser Ihre Adresse öffnen, anmelden und unter **Mehr → Betrieb** Name, Anschrift und Betriebsnummer eintragen.
+Das Passwort wird abgefragt. Danach im Browser Ihre Adresse öffnen und anmelden. Als Erstes fragt die Schlagkartei, wofür Sie sie nutzen: **Weinbau**, **Ackerbau** oder **beides**. Danach zeigt sie nur, was Sie brauchen. Auf derselben Seite tragen Sie Name, Anschrift und Betriebsnummer ein. Beides lässt sich später unter **Mehr → Betrieb** ändern.
 
 ### Schläge aus dem Antrag übernehmen
 
 Statt jeden Schlag von Hand anzulegen:
 
-1. Die beiden PDFs bereitlegen:
+1. Die PDFs bereitlegen (bei reinem Ackerbau genügt der FNN):
    - den **Flächen- und Nutzungsnachweis (FNN)** des letzten Agrarantrags,
    - das **Rebflächenverzeichnis** aus der Weinbaukartei (WIP).
 2. In der Web-Oberfläche unter **Schläge** oben auf das Symbol **Schläge aus Antrag übernehmen** tippen und beide PDFs auswählen. Eins davon genügt auch.
