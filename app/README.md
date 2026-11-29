@@ -1,3 +1,3 @@
 # schlagkartei
 
-Schlagkartei der Musterbetrieb GbR
+Schlagkartei für Weinbau- und Ackerbaubetriebe

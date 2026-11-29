@@ -2,7 +2,7 @@
 
 ## Projekt
 
-Selbst gehostete Weinbau-Schlagkartei für einen einzelnen Familienbetrieb (Musterbetrieb GbR, Südpfalz, ca. 50 ha Weinbau und Ackerbau). Vorbild für den Funktionsumfang ist Moosle; es wird **kein** Code, Design oder API von Moosle übernommen – alles ist eine eigenständige Neuentwicklung.
+Selbst gehostete Weinbau-Schlagkartei für einen einzelnen Familienbetrieb mit Weinbau und Ackerbau; jeder Betrieb betreibt eine eigene Instanz (ADR-056). Vorbild für den Funktionsumfang ist Moosle; es wird **kein** Code, Design oder API von Moosle übernommen – alles ist eine eigenständige Neuentwicklung.
 
 Nutzer sind ausschließlich Personen des eigenen Betriebs:
 
@@ -10,7 +10,7 @@ Nutzer sind ausschließlich Personen des eigenen Betriebs:
 - **Feste Mitarbeiter** (`staff`): Arbeitserfassung, Pflanzenschutz-Anwendungen, Meldungen
 - **Saisonkräfte** (`seasonal`): Arbeitserfassung und Meldungen, teils auf privaten Handys, mehrsprachig
 
-Ausführliche Anforderungen: `docs/SPEC.md`. Architekturentscheidungen: `docs/DECISIONS.md`. Vor der Umsetzung eines Features immer den passenden Abschnitt der SPEC lesen.
+Ausführliche Anforderungen: `docs/SPEC.md`. Architekturentscheidungen: `docs/DECISIONS.md`. Einrichtung für neue Betriebe: `docs/INSTALLATION.md`. Vor der Umsetzung eines Features immer den passenden Abschnitt der SPEC lesen.
 
 ## Aktuelle Phase
 
@@ -67,7 +67,7 @@ docker compose -f infra/docker-compose.yml --profile backup run --rm backup
 # Produktion auf dem Heimserver (docs/BETRIEB.md, ADR-037)
 infra/deploy.sh                   # pull, bauen (inkl. Web), starten, aufräumen
 infra/backup.sh                   # pg_dump + Fotos mit restic, nächtlich per cron
-flutter build apk --release --dart-define=SERVER_URL=https://schlagkartei.example.de
+flutter build apk --release                               # gemeinsame App für alle Betriebe (ADR-056)
 
 # Weingut-Abgleich auf dem iMac (ADR-046): bauen, nach /Applications, Start bei Anmeldung
 cd desktop && flutter analyze && flutter test && ./install.sh

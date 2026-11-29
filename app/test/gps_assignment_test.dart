@@ -6,7 +6,7 @@ import 'package:schlagkartei/core/utm.dart';
 import 'package:schlagkartei/plots/geometry.dart';
 import 'package:schlagkartei/work/gps_assignment.dart';
 
-// A local metre grid in the Südpfalz; small plots near the origin keep the
+// A local metre grid in the Palatinate; small plots near the origin keep the
 // difference to UTM (scale, grid convergence) well below the buffer.
 const _lat0 = 49.15;
 const _lon0 = 8.05;

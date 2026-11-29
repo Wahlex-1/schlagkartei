@@ -7,7 +7,7 @@ Abnahmekriterien: `docs/SPEC.md` §3, Phase 0. Getestet vom 26. bis 29.10.2026, 
 | | |
 |---|---|
 | Server | iMac (Intel), Docker Compose: `postgis/postgis:18-3.6`, API (FastAPI), `cloudflare/cloudflared:2026.9.3` |
-| Erreichbarkeit | Quick Tunnel (26.–28.10.), danach benannter Tunnel `https://schlagkartei.example.de` (ADR-015) |
+| Erreichbarkeit | Quick Tunnel (26.–28.10.), danach benannter Tunnel auf der eigenen Domain (ADR-015) |
 | Android | Tablet P25L, Android 14, Debug-Build per USB |
 | iOS | iPhone 17 Pro, iOS 26.7.2, Release-Build, kostenlose Signierung (ADR-018) |
 | Web-Verwaltung | Safari auf macOS, Admin `alex` |
@@ -20,7 +20,7 @@ Abnahmekriterien: `docs/SPEC.md` §3, Phase 0. Getestet vom 26. bis 29.10.2026, 
 | Gerät | Ablauf | Ergebnis |
 |---|---|---|
 | Android | Testperson „Tablet Test“ (`staff`), QR-Code in der Web-Verwaltung erzeugt, mit der Kamera in der App gescannt (zusätzlich per Deep Link `schlagkartei://enroll` geprüft) | bestanden (27.10.) |
-| iOS | Testperson „Test_ios“ (`staff`), QR-Code über `https://schlagkartei.example.de` erzeugt und gescannt; Server protokolliert `enrolled` für Gerät „iPhone“ (`ios`) | bestanden (28.10., 13:02) |
+| iOS | Testperson „Test_ios“ (`staff`), QR-Code über die Produktions-Adresse erzeugt und gescannt; Server protokolliert `enrolled` für Gerät „iPhone“ (`ios`) | bestanden (28.10., 13:02) |
 
 ### 2. Offline-Erfassung und Synchronisation
 

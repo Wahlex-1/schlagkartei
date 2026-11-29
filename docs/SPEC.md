@@ -282,7 +282,7 @@ Es gibt keine Auswertung je Person (§12).
 
 - **Hintergrundkarte:** basemap.de mit Schummerung (BKG, CC BY 4.0), umschaltbar auf die Digitalen Orthophotos DOP20 Rheinland-Pfalz (dl-de/by-2.0) mit Ortsnamen aus GN250 (ADR-023).
 - **Offline-Karten:** Geladene Kacheln werden auf dem Gerät zwischengespeichert; Vorladen für das Betriebsgebiet folgt mit dem Arbeitsmodus. Beide Lizenzen erlauben das mit Quellenangabe.
-- **Flurstücke:** INSPIRE-Flurstücke des LVermGeo RLP (dl-de/by-2.0) für die Kreise SÜW, Landau und Germersheim, auf dem Server importiert (ADR-020).
+- **Flurstücke:** INSPIRE-Flurstücke des LVermGeo RLP (dl-de/by-2.0) für die Kreise des Betriebs, auf dem Server importiert (ADR-020, `tools/flurstuecke_extrahieren.py`).
 - **Schlaggeometrien:** aus den Flurstücken abgeleitet oder im Umriss-Editor gezeichnet; Flächenberechnung in EPSG:25832. Kein Dateiimport (entfallen am 29.10.2026).
 - **Pflanzenschutzmittel:** BVL-Zulassungsdaten über die PSM-API des BVL (`psm-api.bvl.bund.de`, dieselben Daten wie der monatliche Datenbank-Export). Der Server prüft nachts den Datenstand und lädt nur bei neuem Stand neu (ADR-024).
 

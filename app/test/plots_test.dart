@@ -87,7 +87,7 @@ PulledChange _parcel(int seq, String id, String number, {bool active = true}) =>
     'plot_id': 'plot-1',
     'cadastral_parcel_id': '07538600001230______',
     'district_number': '5386',
-    'district': 'Musterdorf',
+    'district': 'Testdorf',
     'flur': 0,
     'parcel_number': number,
     'parcel_area_m2': 11740.0,

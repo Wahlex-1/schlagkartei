@@ -153,7 +153,7 @@ async def test_substances_bee_class_and_farm_details(
         )
         await session.commit()
     farm = {
-        "name": "Musterbetrieb GbR",
+        "name": "Musterweingut GbR",
         "address": "Hauptstraße 1\n12345 Musterdorf",
         "farm_number": "07 337 1234",
     }
@@ -169,7 +169,7 @@ async def test_substances_bee_class_and_farm_details(
 
     assert row["Wirkstoffe"] == "Schwefel 800 g/kg"
     assert row["Bienengefährdung"] == "B4"
-    assert row["Betrieb"] == "Musterbetrieb GbR"
+    assert row["Betrieb"] == "Musterweingut GbR"
     assert row["Anschrift"] == "Hauptstraße 1, 12345 Musterdorf"
     assert row["Betriebsnummer"] == "07 337 1234"
     body = (await export(client, admin, refs, format="json")).json()

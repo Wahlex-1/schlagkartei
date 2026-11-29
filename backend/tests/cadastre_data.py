@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-# Squares of 0.001° (about 73 m x 111 m) in a test area.
+# Squares of 0.001° (about 73 m x 111 m) in the test district.
 ORIGIN_LON, ORIGIN_LAT = 8.08, 49.13
 STEP = 0.001
 

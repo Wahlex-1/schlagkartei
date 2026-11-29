@@ -1,6 +1,6 @@
 """Command line tasks, e.g. creating the first admin.
 
-uv run python -m app.cli create-admin --username alex --display-name "Erika Muster"
+uv run python -m app.cli create-admin --username chefin --display-name "Erika Muster"
 docker compose -f infra/docker-compose.yml exec api python -m app.cli create-admin ...
 
 Cadastre (ADR-020), with the GeoJSON directory mounted into the container:

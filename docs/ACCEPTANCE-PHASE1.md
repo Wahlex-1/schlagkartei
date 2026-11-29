@@ -12,7 +12,7 @@ Zeiten in `Europe/Berlin`. In der Spalte „Ergebnis“ eintragen: bestanden / n
 
 | | |
 |---|---|
-| Web-Verwaltung | Safari, `https://schlagkartei.example.de`, als Admin angemeldet. Vorher Websitedaten löschen oder Cache-TTL in Cloudflare umstellen, damit der neue Stand geladen wird. |
+| Web-Verwaltung | Safari, Produktions-Adresse, als Admin angemeldet. Vorher Websitedaten löschen oder Cache-TTL in Cloudflare umstellen, damit der neue Stand geladen wird. |
 | Mobilgerät | Tablet P25L oder iPhone mit **neuem App-Build** (Stand ab Commit `db309ee`), angemeldet als Testperson `staff`. Ohne neuen Build Abschnitt F überspringen und nachholen. |
 | Testmittel | Zwei Mittel in der Betriebsliste, z. B. ein Fungizid aus der BVL-Suche und Netzschwefel. Bei beiden die Gebindegröße eintragen. |
 | Testschläge | Drei Weinberge, am besten als Gruppe „Abnahme“ angelegt. Ein Ackerschlag ohne Kultur für Schritt D5. |
@@ -115,7 +115,7 @@ Zeitraum: heute, Schläge: Gruppe „Abnahme“.
 
 | Nr. | Schritt | Erwartung | Ergebnis |
 |---|---|---|---|
-| K1 | „Anwendungen“ → Download-Symbol → PDF, nach Datum | PDF lädt herunter, Querformat, „Musterbetrieb GbR“, Zeitraum, Seitenzahl | |
+| K1 | „Anwendungen“ → Download-Symbol → PDF, nach Datum | PDF lädt herunter, Querformat, Name des Betriebs, Zeitraum, Seitenzahl | |
 | K2 | Im PDF jede Zeile prüfen: Anwender, Beginn/Ende, Schlag mit Flurstücken, Fläche, Kultur mit EPPO-Code und BBCH, Mittel mit Zulassungsnummer, Aufwand je ha, Menge | Alle Pflichtfelder aus §8 in jeder Zeile (**Kriterium 2**) | |
 | K3 | Stornierte Anwendungen (G3, E1, H1) suchen | Nicht im Export, die Neuerfassung aus G4 schon | |
 | K4 | PDF nach Schlag | Je Schlag ein Abschnitt mit Flurstücken als Überschrift | |

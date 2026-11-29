@@ -1,6 +1,6 @@
-# Betrieb auf dem Heimserver
+# Betrieb auf dem eigenen Server
 
-Anleitung für den Produktionsbetrieb auf einem Ubuntu-Server mit Docker Compose (ADR-037). Von außen ist der Server nur über den Cloudflare Tunnel erreichbar (ADR-015). Für die Entwicklung bleibt `infra/docker-compose.yml`.
+Ersteinrichtung für einen neuen Betrieb: [`INSTALLATION.md`](INSTALLATION.md). Hier: Anleitung für den Produktionsbetrieb auf einem Ubuntu-Server mit Docker Compose (ADR-037). Von außen ist der Server nur über den Cloudflare Tunnel erreichbar (ADR-015). Für die Entwicklung bleibt `infra/docker-compose.yml`.
 
 | Datei | Zweck |
 |---|---|
@@ -21,14 +21,14 @@ Anleitung für den Produktionsbetrieb auf einem Ubuntu-Server mit Docker Compose
 
 ```bash
 sudo mkdir -p /opt/schlagkartei && sudo chown "$USER" /opt/schlagkartei
-git clone git@github.com:Wahlex-1/schlagkartei.git /opt/schlagkartei   # Deploy-Key mit Lesezugriff
+git clone <Adresse des Repositorys> /opt/schlagkartei
 cd /opt/schlagkartei
 cp .env.example infra/.env
 chmod 600 infra/.env
 nano infra/.env
 ```
 
-In `infra/.env` mindestens setzen: `POSTGRES_PASSWORD`, `JWT_SECRET` (je `openssl rand -hex 32`), `PUBLIC_BASE_URL=https://schlagkartei.example.de`, `FARM_NAME`, `TUNNEL_TOKEN` sowie `RESTIC_REPOSITORY` und `RESTIC_PASSWORD` mit den Zugangsdaten des Sicherungsziels.
+In `infra/.env` mindestens setzen: `POSTGRES_PASSWORD`, `JWT_SECRET` (je `openssl rand -hex 32`), `PUBLIC_BASE_URL` (z. B. `https://schlagkartei.example.de`), `FARM_NAME`, `TUNNEL_TOKEN` sowie `RESTIC_REPOSITORY` und `RESTIC_PASSWORD` mit den Zugangsdaten des Sicherungsziels.
 
 **Wichtig:** `RESTIC_PASSWORD` und eine Kopie von `infra/.env` zusätzlich außerhalb des Servers aufbewahren. Ohne den restic-Schlüssel lässt sich keine Sicherung wiederherstellen.
 
@@ -60,12 +60,12 @@ Nur bei einer leeren Datenbank nötig. Das Passwort wird abgefragt und nicht ang
 
 ```bash
 docker compose -f infra/docker-compose.prod.yml exec api \
-  python -m app.cli create-admin --username alex --display-name "Erika Muster"
+  python -m app.cli create-admin --username chefin --display-name "Erika Muster"
 ```
 
 ## 5. Tunnel
 
-Im Cloudflare-Dashboard (Zero Trust → Networks → Tunnels) zeigt der Public Hostname `schlagkartei.example.de` auf `http://api:8000`. Der Dienst `tunnel` startet erst, wenn die API gesund ist.
+Im Cloudflare-Dashboard (Zero Trust → Networks → Tunnels) zeigt der Public Hostname (z. B. `schlagkartei.example.de`) auf `http://api:8000`. Der Dienst `tunnel` startet erst, wenn die API gesund ist.
 
 ## 6. Updates einspielen
 
@@ -122,12 +122,18 @@ Für einen reinen Test lässt sich der Dump auch in eine zweite, leere Datenbank
 
 ## 9. App-Builds
 
-Die Mobil-Apps bekommen die Server-Adresse beim Bauen. Sie nehmen dann nur Anmelde-Codes dieses Servers an:
+Die gemeinsame App für alle Betriebe (TestFlight, APK zum Weitergeben) wird **ohne** `SERVER_URL` gebaut. Sie nimmt Codes jedes Servers an und fragt beim Anmelden mit der Server-Adresse nach (ADR-056):
 
 ```bash
 cd app
-flutter build apk --release --dart-define=SERVER_URL=https://schlagkartei.example.de
-flutter build ios --release --dart-define=SERVER_URL=https://schlagkartei.example.de
+flutter build apk --release
+flutter build ipa --release
 ```
 
-Ohne `SERVER_URL` nimmt die App Codes jedes Servers an (Entwicklung). Die Web-Oberfläche spricht immer mit dem Server, von dem sie geladen wurde, und braucht die Angabe nicht.
+Ein Build nur für den eigenen Betrieb bekommt die Server-Adresse und nimmt dann nur Anmelde-Codes dieses Servers an:
+
+```bash
+flutter build apk --release --dart-define=SERVER_URL=https://schlagkartei.example.de
+```
+
+ Die Web-Oberfläche spricht immer mit dem Server, von dem sie geladen wurde, und braucht die Angabe nicht.

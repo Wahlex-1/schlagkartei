@@ -5,7 +5,7 @@
     "display": "standalone",
     "background_color": "#4F7A22",
     "theme_color": "#4F7A22",
-    "description": "Schlagkartei der Musterbetrieb GbR",
+    "description": "Schlagkartei für Weinbau- und Ackerbaubetriebe",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
