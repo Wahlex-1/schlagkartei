@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     # Copies of Weingut.db sent by the iMac, kept this many days (ADR-045)
     weingut_dir: str = "/srv/weingut"
     weingut_keep_days: int = Field(default=90, ge=1)
+    # Demo server with made-up data (ADR-062); allows app.demo to seed and hand out codes.
+    demo_mode: bool = False
     # /docs, /redoc and /openapi.json; off in production, they map the whole API.
     api_docs: bool = False
     # Research inbox for the voluntary data donation (ADR-058); empty switches it off.

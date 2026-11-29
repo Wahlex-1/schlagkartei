@@ -211,6 +211,35 @@ async def run_purge_test_data(confirm: bool) -> None:
         print("Probelauf: nichts gelöscht. Mit --confirm wirklich löschen.")
 
 
+async def run_demo_seed(password: str) -> None:
+    from app import demo
+
+    settings = get_settings()
+    engine = create_engine(settings.database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            print(await demo.seed(session, settings, password))
+    except demo.NotDemo as error:
+        sys.exit(str(error))
+    finally:
+        await engine.dispose()
+
+
+async def run_demo_codes(count: int, days: int) -> None:
+    from app import demo
+
+    settings = get_settings()
+    engine = create_engine(settings.database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            for link in await demo.codes(session, settings, count, days):
+                print(link)
+    except demo.NotDemo as error:
+        sys.exit(str(error))
+    finally:
+        await engine.dispose()
+
+
 def _read_password() -> str:
     password = getpass.getpass("Passwort: ")
     if len(password) < PASSWORD_MIN_LENGTH:
@@ -254,9 +283,17 @@ def main() -> None:
         "purge-test-data", help="Testphase entfernen: alle Buchungen, Geräte, Nicht-Admins"
     )
     purge.add_argument("--confirm", action="store_true", help="wirklich löschen")
+    commands.add_parser("demo-seed", help="Musterbetrieb anlegen (nur DEMO_MODE, ADR-062)")
+    demo_codes = commands.add_parser("demo-codes", help="Anmelde-Links für den Musterbetrieb")
+    demo_codes.add_argument("--count", type=int, default=3)
+    demo_codes.add_argument("--days", type=int, default=30)
     args = parser.parse_args()
 
-    if args.command == "create-admin":
+    if args.command == "demo-seed":
+        asyncio.run(run_demo_seed(_read_password()))
+    elif args.command == "demo-codes":
+        asyncio.run(run_demo_codes(args.count, args.days))
+    elif args.command == "create-admin":
         asyncio.run(create_admin(args.username, args.display_name, _read_password()))
     elif args.command == "import-cadastre":
         logging.basicConfig(level=logging.INFO, format="%(message)s")
