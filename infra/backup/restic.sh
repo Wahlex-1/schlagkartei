@@ -1,7 +1,8 @@
 #!/bin/sh
 # Runs in the backup container (docker-compose.prod.yml), started by infra/backup.sh:
 # /dump holds the fresh dump from the host, /backup/photos the photo volume,
-# /backup/weingut the copies of Weingut.db (ADR-045).
+# /backup/weingut the copies of Weingut.db (ADR-045), /backup/research the research inbox
+# (ADR-058, empty on farms without it; its snapshots are kept without limit).
 set -eu
 
 # Copied first: restic opens files with O_NOATIME, which some bind mounts
@@ -18,6 +19,8 @@ if ! restic cat config >/dev/null 2>&1; then
 fi
 
 restic backup --host schlagkartei --tag nightly /backup/db /backup/photos /backup/weingut
+# Research inbox (ADR-058): own tag, never forgotten, so every snapshot is kept.
+restic backup --host schlagkartei --tag research /backup/research
 restic forget --host schlagkartei --tag nightly --prune \
   --keep-daily "${KEEP_DAILY}" --keep-weekly "${KEEP_WEEKLY}" \
   --keep-monthly "${KEEP_MONTHLY}" --keep-yearly "${KEEP_YEARLY}"

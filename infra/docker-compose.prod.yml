@@ -48,6 +48,8 @@ services:
       REFRESH_COOKIE_SECURE: "true"
       FARM_NAME: ${FARM_NAME:-}
       TRACK_RETENTION_DAYS: ${TRACK_RETENTION_DAYS:-90}
+      # Forschungs-Eingang für die freiwillige Datenspende (ADR-058); leer schaltet sie ab
+      RESEARCH_URL: ${RESEARCH_URL-https://forschung.schlagkartei.example.de}
     volumes:
       - photos:/srv/photos
       # Kopien der Weingut.db vom iMac, 90 Tage (ADR-045)
@@ -67,6 +69,34 @@ services:
       retries: 3
     logging: *default-logging
 
+  research:
+    # Forschungs-Eingang (ADR-058): nimmt die freiwillig gespendeten Datensätze anderer
+    # Betriebe an. Nur beim Forschenden: COMPOSE_PROFILES=research in infra/.env.
+    # Eigenes Netz ohne Datenbank; Public Hostname im Dashboard zeigt auf http://research:8000
+    image: schlagkartei-api:prod
+    profiles: [research]
+    restart: unless-stopped
+    command: ["uvicorn", "app.research_inbox.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers"]
+    environment:
+      RESEARCH_INBOX_DIR: /srv/research
+      RESEARCH_RESEARCHER: ${RESEARCH_RESEARCHER:-}
+      RESEARCH_INSTITUTION: ${RESEARCH_INSTITUTION:-}
+      RESEARCH_CONTACT: ${RESEARCH_CONTACT:-}
+      RESEARCH_PURPOSE: ${RESEARCH_PURPOSE:-}
+    volumes:
+      - research:/srv/research
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [research]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    logging: *default-logging
+
   tunnel:
     # Benannter Tunnel (ADR-015); Public Hostname im Dashboard zeigt auf http://api:8000
     image: cloudflare/cloudflared:2026.9.3
@@ -79,7 +109,7 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    networks: [internal]
+    networks: [internal, research]
     healthcheck:
       test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:20241", "ready"]
       interval: 30s
@@ -110,6 +140,7 @@ services:
       - ./backup/restic.sh:/scripts/restic.sh:ro
       - photos:/backup/photos:ro
       - weingut:/backup/weingut:ro
+      - research:/backup/research:ro
       - restic-cache:/root/.cache/restic
       # SFTP-Ziele: Schlüssel des Server-Benutzers
       - ${RESTIC_SSH_DIR:-./backup/no-ssh}:/root/.ssh:ro
@@ -121,6 +152,8 @@ volumes:
   photos:
   weingut:
   restic-cache:
+  research:
 
 networks:
   internal:
+  research:
