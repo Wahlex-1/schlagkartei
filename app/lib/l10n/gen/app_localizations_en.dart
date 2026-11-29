@@ -2572,4 +2572,116 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workCheckOnlyHint => 'Counts for tasks, but not in the reports.';
+
+  @override
+  String get plotImportAction => 'Import plots from applications';
+
+  @override
+  String get plotImportTitle => 'Import from applications';
+
+  @override
+  String get plotImportHint =>
+      'Upload the land use statement (FNN) of the agricultural application and the vineyard register of the Weinbaukartei as PDF. The app proposes plots from them; parcels that already belong to a plot are skipped.';
+
+  @override
+  String get plotImportFnn => 'Land use statement (FNN)';
+
+  @override
+  String get plotImportWip => 'Weinbaukartei: vineyard register';
+
+  @override
+  String get plotImportChoose => 'Choose PDF';
+
+  @override
+  String get plotImportPrivacy =>
+      'The PDFs are only read, not stored. This works with the forms of Rhineland-Palatinate.';
+
+  @override
+  String get plotImportRead => 'Read';
+
+  @override
+  String get plotImportReading => 'Reading the PDFs …';
+
+  @override
+  String get plotImportVineyards => 'Vineyards';
+
+  @override
+  String get plotImportArable => 'Arable land';
+
+  @override
+  String plotImportExisting(int count) {
+    return 'Already there: $count';
+  }
+
+  @override
+  String get plotImportNothing => 'No new plots found.';
+
+  @override
+  String plotImportSkipped(String uses) {
+    return 'Not taken over: $uses';
+  }
+
+  @override
+  String plotImportSelected(int count, String area) {
+    return 'Selected: $count plots, $area';
+  }
+
+  @override
+  String plotImportCreate(int count) {
+    return 'Create plots: $count';
+  }
+
+  @override
+  String plotImportCreated(int count) {
+    return 'Plots created: $count';
+  }
+
+  @override
+  String plotImportParcels(String parcels) {
+    return 'Parcels $parcels';
+  }
+
+  @override
+  String get plotImportNewVariety => 'new variety';
+
+  @override
+  String get plotImportWarnParcelNotInCadastre => 'Parcel not in the cadastre';
+
+  @override
+  String get plotImportWarnPartialParcel => 'only part of a parcel, check the outline';
+
+  @override
+  String get plotImportWarnParcelTaken => 'Parcel already belongs to a plot';
+
+  @override
+  String get plotImportWarnVarietyColourUnknown =>
+      'Colour of the variety unknown, created as white';
+
+  @override
+  String get plotImportWarnVarietyMissing => 'without variety, please add it';
+
+  @override
+  String get plotImportWarnCropUnknown => 'Crop unknown, please add it';
+
+  @override
+  String get plotImportWarnNoGeometry => 'no outline in the cadastre, not created';
+
+  @override
+  String get plotImportWarnVineCleared => 'cleared according to the Weinbaukartei';
+
+  @override
+  String get plotImportPdfUnreadable => 'The file cannot be read as a PDF.';
+
+  @override
+  String get plotImportPdfTooLarge => 'The file is too large (30 MB at most).';
+
+  @override
+  String get plotImportNotFnn => 'This is not a land use statement (FNN).';
+
+  @override
+  String get plotImportNotWip => 'This is not a vineyard register of the Weinbaukartei.';
+
+  @override
+  String get plotImportParcelTaken =>
+      'A parcel has been added to a plot in the meantime. Please read the PDFs again.';
 }

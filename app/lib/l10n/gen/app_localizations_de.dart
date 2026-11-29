@@ -2580,4 +2580,115 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get workCheckOnlyHint => 'Zählt bei Aufgaben, aber nicht in der Auswertung.';
+
+  @override
+  String get plotImportAction => 'Schläge aus Antrag übernehmen';
+
+  @override
+  String get plotImportTitle => 'Aus Antrag übernehmen';
+
+  @override
+  String get plotImportHint =>
+      'Laden Sie den Flächen- und Nutzungsnachweis (FNN) des Agrarantrags und das Rebflächenverzeichnis der Weinbaukartei als PDF hoch. Die Schlagkartei schlägt daraus Schläge vor; Flurstücke, die schon zu einem Schlag gehören, werden übersprungen.';
+
+  @override
+  String get plotImportFnn => 'Flächen- und Nutzungsnachweis (FNN)';
+
+  @override
+  String get plotImportWip => 'Weinbaukartei: Rebflächenverzeichnis';
+
+  @override
+  String get plotImportChoose => 'PDF wählen';
+
+  @override
+  String get plotImportPrivacy =>
+      'Die PDFs werden nur ausgelesen und nicht gespeichert. Das funktioniert mit den Formularen aus Rheinland-Pfalz.';
+
+  @override
+  String get plotImportRead => 'Auslesen';
+
+  @override
+  String get plotImportReading => 'PDFs werden ausgelesen …';
+
+  @override
+  String get plotImportVineyards => 'Weinberge';
+
+  @override
+  String get plotImportArable => 'Acker';
+
+  @override
+  String plotImportExisting(int count) {
+    return 'Schon vorhanden: $count';
+  }
+
+  @override
+  String get plotImportNothing => 'Keine neuen Schläge gefunden.';
+
+  @override
+  String plotImportSkipped(String uses) {
+    return 'Nicht übernommen: $uses';
+  }
+
+  @override
+  String plotImportSelected(int count, String area) {
+    return 'Ausgewählt: $count Schläge, $area';
+  }
+
+  @override
+  String plotImportCreate(int count) {
+    return 'Schläge anlegen: $count';
+  }
+
+  @override
+  String plotImportCreated(int count) {
+    return 'Angelegte Schläge: $count';
+  }
+
+  @override
+  String plotImportParcels(String parcels) {
+    return 'Flurstücke $parcels';
+  }
+
+  @override
+  String get plotImportNewVariety => 'neue Sorte';
+
+  @override
+  String get plotImportWarnParcelNotInCadastre => 'Flurstück nicht im Kataster';
+
+  @override
+  String get plotImportWarnPartialParcel => 'nur Teil eines Flurstücks, Umriss prüfen';
+
+  @override
+  String get plotImportWarnParcelTaken => 'Flurstück gehört schon zu einem Schlag';
+
+  @override
+  String get plotImportWarnVarietyColourUnknown => 'Farbe der Sorte unbekannt, als weiß angelegt';
+
+  @override
+  String get plotImportWarnVarietyMissing => 'ohne Sorte, bitte nachtragen';
+
+  @override
+  String get plotImportWarnCropUnknown => 'Kultur unbekannt, bitte nachtragen';
+
+  @override
+  String get plotImportWarnNoGeometry => 'kein Umriss im Kataster, wird nicht angelegt';
+
+  @override
+  String get plotImportWarnVineCleared => 'laut Weinbaukartei gerodet';
+
+  @override
+  String get plotImportPdfUnreadable => 'Die Datei lässt sich nicht als PDF lesen.';
+
+  @override
+  String get plotImportPdfTooLarge => 'Die Datei ist zu groß (höchstens 30 MB).';
+
+  @override
+  String get plotImportNotFnn => 'Das ist kein Flächen- und Nutzungsnachweis.';
+
+  @override
+  String get plotImportNotWip => 'Das ist kein Rebflächenverzeichnis der Weinbaukartei.';
+
+  @override
+  String get plotImportParcelTaken =>
+      'Ein Flurstück ist inzwischen schon einem Schlag zugeordnet. Bitte neu auslesen.';
 }

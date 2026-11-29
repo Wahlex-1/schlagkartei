@@ -27,6 +27,7 @@ import 'ui/plots/outline_editor_screen.dart';
 import 'ui/plots/plot_detail_screen.dart';
 import 'ui/plots/plot_edit_screens.dart';
 import 'ui/plots/plot_groups_screen.dart';
+import 'ui/plots/plot_import_screen.dart';
 import 'ui/plots/plots_screen.dart';
 import 'ui/products/bvl_search_screen.dart';
 import 'ui/products/product_detail_screen.dart';
@@ -71,6 +72,7 @@ bool _adminOnly(String path) =>
     path.startsWith('/admin') ||
     path == '/plots/new' ||
     path == '/plots/groups' ||
+    path == '/plots/import' ||
     path == '/products/bvl' ||
     path == '/reports' ||
     path == '/spray-plans/new' ||
@@ -111,6 +113,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/probes', builder: (_, _) => const HomeScreen()),
           GoRoute(path: '/plots/new', builder: (_, _) => const PlotCreateScreen()),
           GoRoute(path: '/plots/groups', builder: (_, _) => const PlotGroupsScreen()),
+          GoRoute(path: '/plots/import', builder: (_, _) => const PlotImportScreen()),
           GoRoute(
             path: '/plots/:id',
             builder: (_, state) => PlotDetailScreen(plotId: state.pathParameters['id']!),

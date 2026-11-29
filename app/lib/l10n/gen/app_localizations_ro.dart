@@ -2594,4 +2594,115 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get workCheckOnlyHint => 'Contează la sarcini, dar nu în rapoarte.';
+
+  @override
+  String get plotImportAction => 'Preluați parcele din cerere';
+
+  @override
+  String get plotImportTitle => 'Preluare din cerere';
+
+  @override
+  String get plotImportHint =>
+      'Încărcați ca PDF declarația de suprafețe și utilizare (FNN) din cererea agricolă și registrul viilor din Weinbaukartei. Aplicația propune parcele din acestea; parcelele cadastrale care aparțin deja unei parcele sunt omise.';
+
+  @override
+  String get plotImportFnn => 'Declarație de suprafețe și utilizare (FNN)';
+
+  @override
+  String get plotImportWip => 'Weinbaukartei: registrul viilor';
+
+  @override
+  String get plotImportChoose => 'Alegeți PDF';
+
+  @override
+  String get plotImportPrivacy =>
+      'PDF-urile sunt doar citite, nu salvate. Funcționează cu formularele din Renania-Palatinat.';
+
+  @override
+  String get plotImportRead => 'Citire';
+
+  @override
+  String get plotImportReading => 'Se citesc PDF-urile …';
+
+  @override
+  String get plotImportVineyards => 'Vii';
+
+  @override
+  String get plotImportArable => 'Teren arabil';
+
+  @override
+  String plotImportExisting(int count) {
+    return 'Există deja: $count';
+  }
+
+  @override
+  String get plotImportNothing => 'Nu s-au găsit parcele noi.';
+
+  @override
+  String plotImportSkipped(String uses) {
+    return 'Nepreluate: $uses';
+  }
+
+  @override
+  String plotImportSelected(int count, String area) {
+    return 'Selectate: $count parcele, $area';
+  }
+
+  @override
+  String plotImportCreate(int count) {
+    return 'Creați parcele: $count';
+  }
+
+  @override
+  String plotImportCreated(int count) {
+    return 'Parcele create: $count';
+  }
+
+  @override
+  String plotImportParcels(String parcels) {
+    return 'Parcele cadastrale $parcels';
+  }
+
+  @override
+  String get plotImportNewVariety => 'soi nou';
+
+  @override
+  String get plotImportWarnParcelNotInCadastre => 'Parcela nu este în cadastru';
+
+  @override
+  String get plotImportWarnPartialParcel => 'doar o parte a parcelei, verificați conturul';
+
+  @override
+  String get plotImportWarnParcelTaken => 'Parcela aparține deja unei parcele';
+
+  @override
+  String get plotImportWarnVarietyColourUnknown => 'Culoarea soiului necunoscută, creat ca alb';
+
+  @override
+  String get plotImportWarnVarietyMissing => 'fără soi, completați';
+
+  @override
+  String get plotImportWarnCropUnknown => 'Cultură necunoscută, completați';
+
+  @override
+  String get plotImportWarnNoGeometry => 'fără contur în cadastru, nu se creează';
+
+  @override
+  String get plotImportWarnVineCleared => 'defrișată conform Weinbaukartei';
+
+  @override
+  String get plotImportPdfUnreadable => 'Fișierul nu poate fi citit ca PDF.';
+
+  @override
+  String get plotImportPdfTooLarge => 'Fișierul este prea mare (maximum 30 MB).';
+
+  @override
+  String get plotImportNotFnn => 'Aceasta nu este o declarație de suprafețe (FNN).';
+
+  @override
+  String get plotImportNotWip => 'Acesta nu este un registru al viilor din Weinbaukartei.';
+
+  @override
+  String get plotImportParcelTaken =>
+      'O parcelă a fost între timp atribuită. Citiți din nou PDF-urile.';
 }

@@ -106,6 +106,12 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
             icon: const Icon(Icons.workspaces_outline),
             onPressed: () => context.push('/plots/groups'),
           ),
+        if (isAdmin)
+          IconButton(
+            tooltip: l10n.plotImportAction,
+            icon: const Icon(Icons.upload_file_outlined),
+            onPressed: () => context.push('/plots/import'),
+          ),
         if (isAdmin) AddAction(tooltip: l10n.plotAdd, onPressed: () => context.push('/plots/new')),
       ],
       body: Column(

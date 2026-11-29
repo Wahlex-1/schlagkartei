@@ -1,6 +1,10 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import '../plots/geometry.dart';
 import '../plots/plot.dart';
 import '../plots/plot_group.dart';
+import '../plots/plot_import.dart';
 import 'api_client.dart';
 
 class District {
@@ -190,6 +194,29 @@ class PlotAdminApi {
           body: {'name': name, 'color': color, 'plot_ids': plotIds},
         ) as Map<String, dynamic>,
       );
+
+  /// Plots proposed from the PDFs of the FNN and the Weinbaukartei (ADR-057).
+  Future<ImportPreview> importPreview({Uint8List? fnn, Uint8List? wip}) async =>
+      ImportPreview.fromJson(
+        await _api.post(
+          '/api/v1/admin/plot-import/preview',
+          body: {
+            if (fnn != null) 'fnn_pdf': base64Encode(fnn),
+            if (wip != null) 'wip_pdf': base64Encode(wip),
+          },
+        ) as Map<String, dynamic>,
+      );
+
+  /// Creates the chosen proposals; returns how many plots were created.
+  Future<int> importApply(List<ImportProposal> proposals) async {
+    final json = await _api.post(
+      '/api/v1/admin/plot-import/apply',
+      body: {
+        'proposals': [for (final p in proposals) p.json],
+      },
+    ) as Map<String, dynamic>;
+    return json['created'] as int;
+  }
 
   /// [changes] as in the API: `name`, `color`, `plot_ids`, `active`.
   Future<PlotGroupInfo> updateGroup(String id, int version, Map<String, Object?> changes) async =>

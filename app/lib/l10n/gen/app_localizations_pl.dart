@@ -2608,4 +2608,115 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get workCheckOnlyHint => 'Liczy się w zadaniach, ale nie w raportach.';
+
+  @override
+  String get plotImportAction => 'Przejmij działki z wniosku';
+
+  @override
+  String get plotImportTitle => 'Przejmij z wniosku';
+
+  @override
+  String get plotImportHint =>
+      'Prześlij jako PDF wykaz powierzchni i użytkowania (FNN) z wniosku rolnego oraz wykaz winnic z rejestru Weinbaukartei. Aplikacja zaproponuje z nich działki; działki ewidencyjne, które już należą do działki, zostaną pominięte.';
+
+  @override
+  String get plotImportFnn => 'Wykaz powierzchni i użytkowania (FNN)';
+
+  @override
+  String get plotImportWip => 'Weinbaukartei: wykaz winnic';
+
+  @override
+  String get plotImportChoose => 'Wybierz PDF';
+
+  @override
+  String get plotImportPrivacy =>
+      'Pliki PDF są tylko odczytywane, nie zapisywane. Działa to z formularzami z Nadrenii-Palatynatu.';
+
+  @override
+  String get plotImportRead => 'Odczytaj';
+
+  @override
+  String get plotImportReading => 'Odczytywanie plików PDF …';
+
+  @override
+  String get plotImportVineyards => 'Winnice';
+
+  @override
+  String get plotImportArable => 'Grunty orne';
+
+  @override
+  String plotImportExisting(int count) {
+    return 'Już istnieją: $count';
+  }
+
+  @override
+  String get plotImportNothing => 'Nie znaleziono nowych działek.';
+
+  @override
+  String plotImportSkipped(String uses) {
+    return 'Nie przejęto: $uses';
+  }
+
+  @override
+  String plotImportSelected(int count, String area) {
+    return 'Wybrano: $count działek, $area';
+  }
+
+  @override
+  String plotImportCreate(int count) {
+    return 'Utwórz działki: $count';
+  }
+
+  @override
+  String plotImportCreated(int count) {
+    return 'Utworzone działki: $count';
+  }
+
+  @override
+  String plotImportParcels(String parcels) {
+    return 'Działki ewid. $parcels';
+  }
+
+  @override
+  String get plotImportNewVariety => 'nowa odmiana';
+
+  @override
+  String get plotImportWarnParcelNotInCadastre => 'Działki nie ma w katastrze';
+
+  @override
+  String get plotImportWarnPartialParcel => 'tylko część działki, sprawdź obrys';
+
+  @override
+  String get plotImportWarnParcelTaken => 'Działka już należy do działki';
+
+  @override
+  String get plotImportWarnVarietyColourUnknown => 'Kolor odmiany nieznany, utworzono jako białą';
+
+  @override
+  String get plotImportWarnVarietyMissing => 'bez odmiany, uzupełnij';
+
+  @override
+  String get plotImportWarnCropUnknown => 'Uprawa nieznana, uzupełnij';
+
+  @override
+  String get plotImportWarnNoGeometry => 'brak obrysu w katastrze, nie zostanie utworzona';
+
+  @override
+  String get plotImportWarnVineCleared => 'według Weinbaukartei wykarczowana';
+
+  @override
+  String get plotImportPdfUnreadable => 'Nie można odczytać pliku jako PDF.';
+
+  @override
+  String get plotImportPdfTooLarge => 'Plik jest za duży (maks. 30 MB).';
+
+  @override
+  String get plotImportNotFnn => 'To nie jest wykaz powierzchni i użytkowania (FNN).';
+
+  @override
+  String get plotImportNotWip => 'To nie jest wykaz winnic z Weinbaukartei.';
+
+  @override
+  String get plotImportParcelTaken =>
+      'Działka została w międzyczasie przypisana. Odczytaj pliki ponownie.';
 }

@@ -4527,6 +4527,198 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Zählt bei Aufgaben, aber nicht in der Auswertung.'**
   String get workCheckOnlyHint;
+
+  /// No description provided for @plotImportAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge aus Antrag übernehmen'**
+  String get plotImportAction;
+
+  /// No description provided for @plotImportTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus Antrag übernehmen'**
+  String get plotImportTitle;
+
+  /// No description provided for @plotImportHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Laden Sie den Flächen- und Nutzungsnachweis (FNN) des Agrarantrags und das Rebflächenverzeichnis der Weinbaukartei als PDF hoch. Die Schlagkartei schlägt daraus Schläge vor; Flurstücke, die schon zu einem Schlag gehören, werden übersprungen.'**
+  String get plotImportHint;
+
+  /// No description provided for @plotImportFnn.
+  ///
+  /// In de, this message translates to:
+  /// **'Flächen- und Nutzungsnachweis (FNN)'**
+  String get plotImportFnn;
+
+  /// No description provided for @plotImportWip.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinbaukartei: Rebflächenverzeichnis'**
+  String get plotImportWip;
+
+  /// No description provided for @plotImportChoose.
+  ///
+  /// In de, this message translates to:
+  /// **'PDF wählen'**
+  String get plotImportChoose;
+
+  /// No description provided for @plotImportPrivacy.
+  ///
+  /// In de, this message translates to:
+  /// **'Die PDFs werden nur ausgelesen und nicht gespeichert. Das funktioniert mit den Formularen aus Rheinland-Pfalz.'**
+  String get plotImportPrivacy;
+
+  /// No description provided for @plotImportRead.
+  ///
+  /// In de, this message translates to:
+  /// **'Auslesen'**
+  String get plotImportRead;
+
+  /// No description provided for @plotImportReading.
+  ///
+  /// In de, this message translates to:
+  /// **'PDFs werden ausgelesen …'**
+  String get plotImportReading;
+
+  /// No description provided for @plotImportVineyards.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinberge'**
+  String get plotImportVineyards;
+
+  /// No description provided for @plotImportArable.
+  ///
+  /// In de, this message translates to:
+  /// **'Acker'**
+  String get plotImportArable;
+
+  /// No description provided for @plotImportExisting.
+  ///
+  /// In de, this message translates to:
+  /// **'Schon vorhanden: {count}'**
+  String plotImportExisting(int count);
+
+  /// No description provided for @plotImportNothing.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine neuen Schläge gefunden.'**
+  String get plotImportNothing;
+
+  /// No description provided for @plotImportSkipped.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht übernommen: {uses}'**
+  String plotImportSkipped(String uses);
+
+  /// No description provided for @plotImportSelected.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgewählt: {count} Schläge, {area}'**
+  String plotImportSelected(int count, String area);
+
+  /// No description provided for @plotImportCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge anlegen: {count}'**
+  String plotImportCreate(int count);
+
+  /// No description provided for @plotImportCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'Angelegte Schläge: {count}'**
+  String plotImportCreated(int count);
+
+  /// No description provided for @plotImportParcels.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücke {parcels}'**
+  String plotImportParcels(String parcels);
+
+  /// No description provided for @plotImportNewVariety.
+  ///
+  /// In de, this message translates to:
+  /// **'neue Sorte'**
+  String get plotImportNewVariety;
+
+  /// No description provided for @plotImportWarnParcelNotInCadastre.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstück nicht im Kataster'**
+  String get plotImportWarnParcelNotInCadastre;
+
+  /// No description provided for @plotImportWarnPartialParcel.
+  ///
+  /// In de, this message translates to:
+  /// **'nur Teil eines Flurstücks, Umriss prüfen'**
+  String get plotImportWarnPartialParcel;
+
+  /// No description provided for @plotImportWarnParcelTaken.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstück gehört schon zu einem Schlag'**
+  String get plotImportWarnParcelTaken;
+
+  /// No description provided for @plotImportWarnVarietyColourUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Farbe der Sorte unbekannt, als weiß angelegt'**
+  String get plotImportWarnVarietyColourUnknown;
+
+  /// No description provided for @plotImportWarnVarietyMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'ohne Sorte, bitte nachtragen'**
+  String get plotImportWarnVarietyMissing;
+
+  /// No description provided for @plotImportWarnCropUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Kultur unbekannt, bitte nachtragen'**
+  String get plotImportWarnCropUnknown;
+
+  /// No description provided for @plotImportWarnNoGeometry.
+  ///
+  /// In de, this message translates to:
+  /// **'kein Umriss im Kataster, wird nicht angelegt'**
+  String get plotImportWarnNoGeometry;
+
+  /// No description provided for @plotImportWarnVineCleared.
+  ///
+  /// In de, this message translates to:
+  /// **'laut Weinbaukartei gerodet'**
+  String get plotImportWarnVineCleared;
+
+  /// No description provided for @plotImportPdfUnreadable.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei lässt sich nicht als PDF lesen.'**
+  String get plotImportPdfUnreadable;
+
+  /// No description provided for @plotImportPdfTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist zu groß (höchstens 30 MB).'**
+  String get plotImportPdfTooLarge;
+
+  /// No description provided for @plotImportNotFnn.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist kein Flächen- und Nutzungsnachweis.'**
+  String get plotImportNotFnn;
+
+  /// No description provided for @plotImportNotWip.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist kein Rebflächenverzeichnis der Weinbaukartei.'**
+  String get plotImportNotWip;
+
+  /// No description provided for @plotImportParcelTaken.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Flurstück ist inzwischen schon einem Schlag zugeordnet. Bitte neu auslesen.'**
+  String get plotImportParcelTaken;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
