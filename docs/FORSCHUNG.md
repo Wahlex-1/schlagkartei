@@ -52,9 +52,20 @@ Das ergibt vier Tabellen, z. B. für pandas im Jupyter-Notebook:
 
 Jede Spalte ist in der `README.md` in jedem ZIP beschrieben. Schlag-Pseudonyme bleiben je Betrieb über alle Quartale gleich. `session` fasst die Personen eines Trupps zusammen. Für die Datenprüfung wie in der Masterarbeit sind `source` (gps, live, manual, check) und `correction` dabei.
 
+## Betriebe freigeben
+
+Neue Betriebe zählen für die Vergleichswerte erst und bekommen sie erst, wenn du sie freigegeben hast. So kann niemand mit ausgedachten Betrieben den Wert eines echten Betriebs herauslesen.
+
+```bash
+docker compose -f infra/docker-compose.prod.yml exec research python -m app.research_inbox.participants list
+docker compose -f infra/docker-compose.prod.yml exec research python -m app.research_inbox.participants approve <Kennung>
+```
+
+Vorher die Daten ansehen: Passen Landkreis, Größe und Arbeitszeiten zu einem echten Betrieb? Wenn du einen Betrieb kennst, frag ihn nach der Kennung, die bei ihm auf der Seite Forschung steht. `revoke` nimmt eine Freigabe zurück.
+
 ## Vergleichswerte für die Betriebe
 
-Spendende Betriebe sehen unter **Auswertungen → Vergleich** ihre AKh/ha je Arbeitsart neben dem Median der anderen Betriebe, den Werten der Masterarbeit und den KTBL-Richtwerten (ADR-059). Der Eingang gibt dafür nur Median und mittlere Hälfte heraus, und nur ab drei Betrieben mit mindestens 0,5 ha in der Saison. Einzelwerte verlassen den Eingang nie. Die festen Werte stehen in `backend/app/research/references.py`.
+Spendende Betriebe sehen unter **Auswertungen → Vergleich** ihre AKh/ha je Arbeitsart neben dem Median der anderen Betriebe, den Werten der Masterarbeit und den KTBL-Richtwerten (ADR-059). Der Eingang gibt dafür nur Median und mittlere Hälfte heraus, und nur ab fünf freigegebenen Betrieben mit mindestens 0,5 ha in der Saison. Einzelwerte verlassen den Eingang nie. Die festen Werte stehen in `backend/app/research/references.py`.
 
 ## Entwurf: Einwilligung (Text in der App)
 

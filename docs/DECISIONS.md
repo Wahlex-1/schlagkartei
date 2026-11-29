@@ -671,10 +671,22 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 **Kontext:** Betriebe sollen sehen, wie ihr Arbeitszeitbedarf im Vergleich liegt, ohne dass Einzelwerte anderer Betriebe sichtbar werden. Erste Vergleichswerte liefert die Masterarbeit (zwei Betriebe der Südpfalz, Tabelle 11) mit den dort zitierten KTBL-Richtwerten (Becker et al., 2017).
 **Entscheidung:**
 - **Kennzahl:** AKh/ha je Durchgang = Feldzeit aller Personen samt Helfern (ohne Wegzeit) geteilt durch die bearbeitete Fläche, wobei jeder Durchgang eine Fläche höchstens einmal zählt. Gerechnet wird wie in der Auswertung (ADR-034, ADR-055), je Saison (November bis Oktober) und feste Arbeitsart (`work_types.key`). Eigene Arbeitsarten ohne festen Schlüssel werden nicht verglichen.
-- **Andere Betriebe:** Der Forschungs-Eingang rechnet je Betrieb, Saison und Arbeitsart aus den gespendeten Datensätzen (ADR-058) mindestens 0,5 ha. Er gibt nur Median und mittlere Hälfte (25.–75. Perzentil) heraus, und nur bei mindestens drei Betrieben (`GET /v1/benchmarks`). Abrufen dürfen das nur Betriebe, die selbst spenden („wer gibt, bekommt“), mit ihrem Geheimnis.
+- **Andere Betriebe:** Der Forschungs-Eingang rechnet je Betrieb, Saison und Arbeitsart aus den gespendeten Datensätzen (ADR-058) mindestens 0,5 ha. Er gibt nur Median und mittlere Hälfte (25.–75. Perzentil) heraus, und nur bei mindestens fünf freigegebenen Betrieben (`GET /v1/benchmarks`, ADR-060). Abrufen dürfen das nur Betriebe, die selbst spenden („wer gibt, bekommt“), mit ihrem Geheimnis.
 - **Feste Werte:** Messwerte der Masterarbeit (Betrieb a und c) und KTBL-Richtwerte stehen in `app/research/references.py`, zugeordnet zu den festen Arbeitsarten (z. B. Kreiseln → Bodenbearbeitung, Rebholzmulchen → Mulchen, Ausheben → Rebholz ausräumen, Doppeltriebe ausbrechen → Ausbrechen). Heften: KTBL 15–20 AKh/ha für drei Durchgänge, also 5–6,7 je Durchgang. Stockputzen (`trunk_cleaning`) und Fräsen (`rotary_tillage`) sind dafür neue feste Arbeitsarten (Migration 0024). Eine gleichnamige eigene Art bekommt den Schlüssel, statt doppelt angelegt zu werden.
 - **Anzeige:** **Auswertungen → Vergleich** für `admin` auf allen Geräten (online), je Arbeitsart der eigene Wert mit Stunden und Fläche, andere Betriebe, Masterarbeit und KTBL mit Annahme, dazu eine Skala. Wer nicht spendet, sieht nur Masterarbeit und KTBL und einen Hinweis.
 **Folgen:** Die Masterarbeit-Werte beruhen auf einer Saison und zwei Betrieben, und KTBL setzt Standardbedingungen voraus. Beides ist nur ein grober Anhalt und wird mit wachsender Zahl spendender Betriebe durch deren Median abgelöst. Mittelwerte je Eintrag (Masterarbeit) und Summe/Fläche (hier) unterscheiden sich leicht.
+
+## ADR-060 · Härtung nach der Sicherheitsprüfung (29.11.2026)
+
+**Kontext:** Bevor die Schlagkartei an andere Betriebe weitergegeben wird und der Forschungs-Eingang Daten fremder Betriebe annimmt, wurden Server und Anwendung geprüft.
+**Entscheidung:**
+- **API:** `/docs`, `/redoc` und `/openapi.json` sind aus (`API_DOCS=true` schaltet sie für die Entwicklung ein). Jede Antwort von API und Eingang trägt Sicherheits-Header: HSTS, `X-Frame-Options: DENY` und `frame-ancestors 'none'` gegen Einbetten, `nosniff`, Referrer- und Permissions-Policy.
+- **Anmeldung:** Nach 10 Fehlversuchen für einen Benutzernamen innerhalb von 15 Minuten wird dieser Name für den Rest des Fensters gesperrt (`login_locked`), unabhängig von der IP. Das kommt zur Begrenzung je IP hinzu. Gezählt werden die Fehlversuche seit der letzten erfolgreichen Anmeldung aus `auth_events`.
+- **Vergleichswerte (ADR-059):** Nur Betriebe, die der Forschende nach Sichtung freigegeben hat (`python -m app.research_inbox.participants approve <id>`), zählen mit und erhalten Werte. Mindestens 5 Betriebe, Werte gerundet. So kann niemand mit ausgedachten Betrieben über den Median den Wert eines echten Betriebs herauslesen.
+- **Forschungs-Eingang:** nur Quartale ab 2000 bis zum laufenden Jahr, höchstens 300 MB je Betrieb, und es müssen 2 GB auf der Platte frei bleiben.
+- **Container:** API, Eingang und Tunnel laufen mit `no-new-privileges`, ohne Linux-Capabilities und mit schreibgeschütztem Dateisystem (außer Volumes und `/tmp`). Die Datenbank bleibt unverändert.
+- Abhängigkeiten werden mit `pip-audit` geprüft. `opentelemetry-api` wurde auf 1.45.2 aktualisiert (GHSA-mf5v-w3w3-f6cg).
+**Folgen:** Auf dem Server sind SSH nur per Schlüssel, ufw und automatische Updates aktiv, es gibt keine Portfreigabe im Router, und Cloudflare leitet http auf https um. Offen ist die externe Sicherung mit restic, die noch kein Ziel hat.
 
 ## Offen
 

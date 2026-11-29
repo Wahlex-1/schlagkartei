@@ -78,6 +78,9 @@ docker compose -f infra/docker-compose.yml exec api python -m app.cli sync-bvl [
 # Forschungs-Eingang: gespendete Datensätze zu Tabellen zusammenführen (ADR-058, docs/FORSCHUNG.md)
 docker compose -f infra/docker-compose.prod.yml exec research python -m app.research_inbox.collect --out /srv/research/auswertung
 
+# Forschungs-Eingang: Betriebe auflisten und für die Vergleichswerte freigeben (ADR-059, ADR-060)
+docker compose -f infra/docker-compose.prod.yml exec research python -m app.research_inbox.participants list|approve <id>
+
 # Gewannen einmalig aus der zuletzt hochgeladenen Weingut.db übernehmen (ADR-052)
 docker compose -f infra/docker-compose.yml exec api python -m app.cli fill-field-names
 
