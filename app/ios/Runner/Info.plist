@@ -2,27 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>NSCameraUsageDescription</key>
-	<string>Die Kamera wird zum Scannen des Anmeldecodes und für Fotos zu Hinweisen verwendet.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Fotos aus der Galerie können einem Hinweis beigefügt werden.</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Der Standort wird nur während einer gestarteten Arbeit mit GPS erfasst, um die bearbeiteten Schläge zu erkennen. Auf der Karte wird er auf Wunsch angezeigt, aber nicht gespeichert.</string>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>location</string>
-	</array>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLName</key>
-			<string>de.wahlgbr.schlagkartei.enroll</string>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>schlagkartei</string>
-			</array>
-		</dict>
-	</array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -43,10 +22,29 @@
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>de.wahlgbr.schlagkartei.enroll</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>schlagkartei</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Die Kamera wird zum Scannen des Anmeldecodes und für Fotos zu Hinweisen verwendet.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Der Standort wird nur während einer gestarteten Arbeit mit GPS erfasst, um die bearbeiteten Schläge zu erkennen. Auf der Karte wird er auf Wunsch angezeigt, aber nicht gespeichert.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Fotos aus der Galerie können einem Hinweis beigefügt werden.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -70,6 +68,10 @@
 	</dict>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

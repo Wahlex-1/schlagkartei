@@ -127,8 +127,13 @@ Die gemeinsame App für alle Betriebe (TestFlight, APK zum Weitergeben) wird **o
 ```bash
 cd app
 flutter build apk --release
-flutter build ipa --release
+flutter build ipa --release --build-number=<n> --export-options-plist=ios/ExportOptions.plist
 ```
+
+Der iOS-Build wird damit gleich zu App Store Connect hochgeladen und erscheint nach der Verarbeitung bei Apple in TestFlight. Voraussetzungen:
+- In Xcode ist das Team des bezahlten Apple Developer Program angemeldet.
+- In App Store Connect gibt es die App mit der Bundle-ID `de.wahlgbr.schlagkartei`.
+- Jeder Upload braucht eine höhere Build-Nummer `<n>`.
 
 Ein Build nur für den eigenen Betrieb bekommt die Server-Adresse und nimmt dann nur Anmelde-Codes dieses Servers an:
 
