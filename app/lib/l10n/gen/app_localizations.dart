@@ -3640,6 +3640,24 @@ abstract class AppLocalizations {
   /// **'Dieser Code gehört zu einem anderen Server. Bitte scannen Sie einen Code aus Ihrer Schlagkartei.'**
   String get enrollOtherServer;
 
+  /// No description provided for @enrollConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit diesem Server verbinden?'**
+  String get enrollConfirmTitle;
+
+  /// No description provided for @enrollConfirmBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Code meldet dieses Gerät an bei:\n{server}\n\nVerbinden Sie sich nur, wenn das der Server Ihres Betriebs ist.'**
+  String enrollConfirmBody(String server);
+
+  /// No description provided for @enrollConfirmAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinden'**
+  String get enrollConfirmAction;
+
   /// No description provided for @navAlerts.
   ///
   /// In de, this message translates to:

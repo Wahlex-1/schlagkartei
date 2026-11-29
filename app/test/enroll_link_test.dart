@@ -45,4 +45,17 @@ void main() {
     expect(link.isFor(Uri.parse('https://other.example.de')), isFalse);
     expect(link.isFor(Uri.parse('http://api.example.de')), isFalse);
   });
+
+  test('shows the server by its host, with an unusual port', () {
+    final plain = EnrollLink.tryParse(
+      'schlagkartei://enroll?server=https://api.example.de&token=$token',
+    );
+    final port = EnrollLink.tryParse(
+      'schlagkartei://enroll?server=http://192.168.1.10:8000&token=$token',
+      allowHttp: true,
+    );
+
+    expect(plain!.serverLabel, 'api.example.de');
+    expect(port!.serverLabel, '192.168.1.10:8000');
+  });
 }

@@ -686,6 +686,14 @@
   "@workAlreadyBooked": {"placeholders": {"names": {"type": "String"}}},
   "workSaveAnyway": "Trotzdem speichern",
   "enrollOtherServer": "Dieser Code gehört zu einem anderen Server. Bitte scannen Sie einen Code aus Ihrer Schlagkartei.",
+  "enrollConfirmTitle": "Mit diesem Server verbinden?",
+  "enrollConfirmBody": "Der Code meldet dieses Gerät an bei:\n{server}\n\nVerbinden Sie sich nur, wenn das der Server Ihres Betriebs ist.",
+  "enrollConfirmAction": "Verbinden",
+  "@enrollConfirmBody": {
+    "placeholders": {
+      "server": {"type": "String"}
+    }
+  },
   "navAlerts": "Hinweise",
   "alertsTitle": "Hinweise",
   "alertsEmpty": "Keine offenen Hinweise. Wenn Ihnen draußen etwas auffällt, können Sie es hier eintragen.",

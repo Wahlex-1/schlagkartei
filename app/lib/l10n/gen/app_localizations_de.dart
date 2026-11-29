@@ -2063,6 +2063,17 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieser Code gehört zu einem anderen Server. Bitte scannen Sie einen Code aus Ihrer Schlagkartei.';
 
   @override
+  String get enrollConfirmTitle => 'Mit diesem Server verbinden?';
+
+  @override
+  String enrollConfirmBody(String server) {
+    return 'Der Code meldet dieses Gerät an bei:\n$server\n\nVerbinden Sie sich nur, wenn das der Server Ihres Betriebs ist.';
+  }
+
+  @override
+  String get enrollConfirmAction => 'Verbinden';
+
+  @override
   String get navAlerts => 'Hinweise';
 
   @override

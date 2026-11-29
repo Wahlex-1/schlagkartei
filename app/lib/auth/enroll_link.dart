@@ -24,6 +24,9 @@ class EnrollLink {
     return EnrollLink(server: server, token: token);
   }
 
+  /// The server as people know it: host, with the port only when it is unusual.
+  String get serverLabel => server.hasPort ? '${server.host}:${server.port}' : server.host;
+
   /// Whether the code belongs to [expected]; any server when none is set.
   bool isFor(Uri? expected) => expected == null || server.origin == expected.origin;
 }

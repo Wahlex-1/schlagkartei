@@ -2058,6 +2058,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'This code belongs to another server. Please scan a code from your own farm records.';
 
   @override
+  String get enrollConfirmTitle => 'Connect to this server?';
+
+  @override
+  String enrollConfirmBody(String server) {
+    return 'This code signs the device in at:\n$server\n\nOnly connect if this is your farm\'s server.';
+  }
+
+  @override
+  String get enrollConfirmAction => 'Connect';
+
+  @override
   String get navAlerts => 'Notes';
 
   @override

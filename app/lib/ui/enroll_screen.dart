@@ -13,6 +13,7 @@ import '../core/app_config.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'messages.dart';
 import 'text_input_dialog.dart';
+import 'widgets/sheet.dart';
 
 /// QR enrollment for all roles on mobile devices (docs/SPEC.md §6).
 class EnrollScreen extends ConsumerStatefulWidget {
@@ -24,6 +25,8 @@ class EnrollScreen extends ConsumerStatefulWidget {
 
 class _EnrollScreenState extends ConsumerState<EnrollScreen> {
   bool _busy = false;
+  // The scanner keeps reporting the code while the question is open.
+  bool _confirming = false;
   String? _error;
 
   @override
@@ -37,11 +40,19 @@ class _EnrollScreenState extends ConsumerState<EnrollScreen> {
   }
 
   Future<void> _enroll(EnrollLink link) async {
-    if (_busy) return;
+    if (_busy || _confirming) return;
     ref.read(pendingEnrollLinkProvider.notifier).set(null);
     if (!link.isFor(AppConfig.server)) {
       setState(() => _error = AppLocalizations.of(context).enrollOtherServer);
       return;
+    }
+    // A build for every farm takes any server, so a foreign code must not
+    // sign the device in unnoticed (ADR-056).
+    if (AppConfig.server == null) {
+      _confirming = true;
+      final ok = await _confirmServer(link);
+      _confirming = false;
+      if (!ok || !mounted) return;
     }
     setState(() {
       _busy = true;
@@ -60,6 +71,25 @@ class _EnrollScreenState extends ConsumerState<EnrollScreen> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Future<bool> _confirmServer(EnrollLink link) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AppAlert(
+        title: Text(l10n.enrollConfirmTitle),
+        content: Text(l10n.enrollConfirmBody(link.serverLabel)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.enrollConfirmAction),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
   }
 
   void _onRaw(String? raw) {

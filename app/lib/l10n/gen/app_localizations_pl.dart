@@ -2083,6 +2083,17 @@ class AppLocalizationsPl extends AppLocalizations {
       'Ten kod należy do innego serwera. Zeskanuj kod ze swojej Schlagkartei.';
 
   @override
+  String get enrollConfirmTitle => 'Połączyć z tym serwerem?';
+
+  @override
+  String enrollConfirmBody(String server) {
+    return 'Ten kod zarejestruje urządzenie na serwerze:\n$server\n\nPołącz się tylko wtedy, gdy jest to serwer Twojego gospodarstwa.';
+  }
+
+  @override
+  String get enrollConfirmAction => 'Połącz';
+
+  @override
   String get navAlerts => 'Zgłoszenia';
 
   @override

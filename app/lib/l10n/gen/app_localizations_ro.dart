@@ -2074,6 +2074,17 @@ class AppLocalizationsRo extends AppLocalizations {
       'Acest cod aparține altui server. Vă rugăm scanați un cod din Schlagkartei dumneavoastră.';
 
   @override
+  String get enrollConfirmTitle => 'Vă conectați la acest server?';
+
+  @override
+  String enrollConfirmBody(String server) {
+    return 'Acest cod înregistrează dispozitivul la:\n$server\n\nConectați-vă doar dacă acesta este serverul fermei dumneavoastră.';
+  }
+
+  @override
+  String get enrollConfirmAction => 'Conectare';
+
+  @override
   String get navAlerts => 'Semnalări';
 
   @override
