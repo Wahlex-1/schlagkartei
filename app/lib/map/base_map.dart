@@ -107,7 +107,10 @@ Widget _attribution() {
   final year = DateTime.now().year;
   return RichAttributionWidget(
     alignment: AttributionAlignment.bottomLeft,
-    popupInitialDisplayDuration: const Duration(seconds: 3),
+    // No popup on every load; the notices open from the info button.
+    popupInitialDisplayDuration: Duration.zero,
+    // Leave out the library's own advert in the popup.
+    showFlutterMapAttribution: false,
     attributions: [
       TextSourceAttribution('basemap.de © GeoBasis-DE / BKG $year, CC BY 4.0'),
       TextSourceAttribution('DOP20, Flurstücke © GeoBasis-DE / LVermGeoRP $year, dl-de/by-2-0'),
