@@ -96,6 +96,7 @@ class MoreScreen extends ConsumerWidget {
     Area.machines => Colors.orange.shade700,
     Area.reports || Area.costRates => Colors.blue.shade600,
     Area.users => Colors.teal.shade600,
+    Area.research => Colors.pink.shade400,
     Area.probes => Colors.grey.shade600,
     _ => theme.colorScheme.primary,
   };

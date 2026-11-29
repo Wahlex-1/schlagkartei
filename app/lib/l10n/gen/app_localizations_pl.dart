@@ -2719,4 +2719,151 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get plotImportParcelTaken =>
       'Działka została w międzyczasie przypisana. Odczytaj pliki ponownie.';
+
+  @override
+  String get researchTitle => 'Badania';
+
+  @override
+  String get researchPromptTitle => 'Przekazać dane na badania?';
+
+  @override
+  String researchPromptIntro(String researcher) {
+    return '$researcher bada, ile czasu pracy wymaga uprawa winorośli i roli w różnych gospodarstwach, aby można je było porównywać. Możesz dobrowolnie udostępnić w tym celu dane ze swojej kartoteki. Bez Twojej zgody nic nie zostanie wysłane.';
+  }
+
+  @override
+  String get researchWhatTitle => 'Co jest wysyłane';
+
+  @override
+  String get researchWhat =>
+      '• Czas pracy: rodzaj pracy, data, czas w polu i dojazdu, powierzchnia, rodzaj maszyny i rola osoby (kierownictwo, stały, sezonowy)\n• Działki: zaokrąglona powierzchnia, odmiana, podkładka, rok sadzenia, rozstawa, system prowadzenia, uprawa\n• Gospodarstwo: powiat i klasa wielkości';
+
+  @override
+  String get researchNotTitle => 'Czego nigdy się nie wysyła';
+
+  @override
+  String get researchNot =>
+      'Nazwiska osób, nazwa gospodarstwa i działek, adres, numer gospodarstwa, działki ewidencyjne, mapy i ślady GPS, notatki oraz ochrona roślin.';
+
+  @override
+  String get researchSecurityTitle => 'Jak chronione są Twoje dane';
+
+  @override
+  String researchSecurity(String researcher) {
+    return '• Pseudonimizacja: gospodarstwo, działki i wpisy występują tylko pod losowymi identyfikatorami. Klucz pozostaje na Twoim serwerze; badacz nie może przypisać danych do Ciebie.\n• Przesyłane w formie zaszyfrowanej (HTTPS) i tylko do skrzynki badawczej $researcher.\n• Wykorzystywane wyłącznie do badań, nie są sprzedawane ani przekazywane osobom trzecim. Publikowane są tylko zbiorcze wyniki, z których nie da się rozpoznać pojedynczego gospodarstwa.\n• W każdej chwili możesz zrezygnować w sekcji Badania. Wszystko, co już wysłano, zostanie wtedy usunięte ze skrzynki badawczej.';
+  }
+
+  @override
+  String get researchWhenTitle => 'Kiedy dane są wysyłane';
+
+  @override
+  String get researchWhen =>
+      'Automatycznie raz na kwartał, w nocy w stałym dniu Twojego gospodarstwa. Za pierwszym razem także dotychczas zapisany czas pracy.';
+
+  @override
+  String researchPurpose(String purpose) {
+    return 'Cel: $purpose';
+  }
+
+  @override
+  String researchContact(String contact) {
+    return 'Kontakt: $contact';
+  }
+
+  @override
+  String get researchJoin => 'Tak, biorę udział';
+
+  @override
+  String get researchDecline => 'Nie, dziękuję';
+
+  @override
+  String get researchStatusJoined => 'Twoje gospodarstwo bierze udział.';
+
+  @override
+  String get researchStatusDeclined => 'Twoje gospodarstwo nie bierze udziału.';
+
+  @override
+  String get researchStatusWithdrawn => 'Twoje gospodarstwo zakończyło udział.';
+
+  @override
+  String get researchStatusUndecided => 'Jeszcze nie zdecydowano.';
+
+  @override
+  String researchDecided(String date, String name) {
+    return 'Zdecydowano $date, osoba: $name';
+  }
+
+  @override
+  String researchNextSend(String date) {
+    return 'Następna wysyłka: $date';
+  }
+
+  @override
+  String researchLastError(String date, String error) {
+    return 'Ostatnia próba $date nie powiodła się, zostanie powtórzona: $error';
+  }
+
+  @override
+  String get researchDeletePending =>
+      'Usunięcie w skrzynce badawczej jeszcze trwa i zostanie powtórzone.';
+
+  @override
+  String researchParticipant(String id) {
+    return 'Identyfikator gospodarstwa: $id';
+  }
+
+  @override
+  String get researchParticipantHint =>
+      'Pod tym identyfikatorem Twoje dane znajdują się w skrzynce badawczej. Na życzenie badacz może je też usunąć ręcznie.';
+
+  @override
+  String get researchWithdraw => 'Zakończ udział';
+
+  @override
+  String get researchWithdrawBody =>
+      'Nic więcej nie zostanie wysłane, a wszystko, co już wysłano, zostanie usunięte ze skrzynki badawczej.';
+
+  @override
+  String get researchSent => 'Wysłano';
+
+  @override
+  String researchSentRow(int count) {
+    return 'Wpisy pracy: $count';
+  }
+
+  @override
+  String get researchDeleted => 'Usunięto ze skrzynki badawczej';
+
+  @override
+  String get researchNothingSent => 'Jeszcze nic nie wysłano.';
+
+  @override
+  String get researchPreview => 'Podgląd zbioru danych';
+
+  @override
+  String researchPreviewTitle(String quarter) {
+    return 'Zbiór danych $quarter';
+  }
+
+  @override
+  String researchPreviewRows(int count) {
+    return 'Wiersze: $count';
+  }
+
+  @override
+  String get researchPreviewHint =>
+      'Tak wygląda zbiór danych z ostatniego kwartału, pierwsze wiersze każdego pliku.';
+
+  @override
+  String get researchUnavailable => 'Na tym serwerze nie skonfigurowano przekazywania danych.';
+
+  @override
+  String get researchUnreachable => 'Skrzynka badawcza jest teraz niedostępna. Spróbuj później.';
+
+  @override
+  String get researchConsentOutdated => 'Tekst zgody został zmieniony. Załaduj stronę ponownie.';
+
+  @override
+  String get researchDeleteStillPending =>
+      'Usuwanie wcześniejszych danych jeszcze trwa. Dołącz ponownie później.';
 }

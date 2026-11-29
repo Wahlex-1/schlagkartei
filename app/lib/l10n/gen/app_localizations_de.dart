@@ -2691,4 +2691,153 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get plotImportParcelTaken =>
       'Ein Flurstück ist inzwischen schon einem Schlag zugeordnet. Bitte neu auslesen.';
+
+  @override
+  String get researchTitle => 'Forschung';
+
+  @override
+  String get researchPromptTitle => 'Daten für die Forschung spenden?';
+
+  @override
+  String researchPromptIntro(String researcher) {
+    return '$researcher erforscht, wie viel Arbeitszeit Weinbau und Ackerbau in verschiedenen Betrieben brauchen, um Betriebe miteinander vergleichen zu können. Dafür können Sie freiwillig Daten Ihrer Schlagkartei zur Verfügung stellen. Ohne Ihre Zustimmung wird nichts gesendet.';
+  }
+
+  @override
+  String get researchWhatTitle => 'Was gesendet wird';
+
+  @override
+  String get researchWhat =>
+      '• Arbeitszeiten: Arbeitsart, Datum, Feld- und Wegzeit, Fläche, Art der Maschine und Rolle der Person (Betriebsleitung, fest, Saison)\n• Schläge: Fläche gerundet, Sorte, Unterlage, Pflanzjahr, Abstände, Erziehung, Kultur\n• Betrieb: Landkreis und Größenklasse';
+
+  @override
+  String get researchNotTitle => 'Was nie gesendet wird';
+
+  @override
+  String get researchNot =>
+      'Namen von Personen, Betrieb und Schlägen, Anschrift, Betriebsnummer, Flurstücke, Karten und GPS-Spuren, Notizen und der Pflanzenschutz.';
+
+  @override
+  String get researchSecurityTitle => 'So sind Ihre Daten geschützt';
+
+  @override
+  String researchSecurity(String researcher) {
+    return '• Pseudonymisiert: Betrieb, Schläge und Einträge erscheinen nur unter Zufallskennungen. Den Schlüssel dazu behält Ihr eigener Server, die Forschung kann die Daten Ihnen nicht zuordnen.\n• Verschlüsselt übertragen (HTTPS) und nur an den Forschungs-Eingang von $researcher.\n• Nur für die Forschung genutzt, nicht verkauft und nicht an Dritte weitergegeben. Veröffentlicht werden nur zusammengefasste Ergebnisse, aus denen kein einzelner Betrieb erkennbar ist.\n• Sie können jederzeit unter Forschung aufhören. Dann wird alles bereits Gesendete beim Forschungs-Eingang gelöscht.';
+  }
+
+  @override
+  String get researchWhenTitle => 'Wann gesendet wird';
+
+  @override
+  String get researchWhen =>
+      'Einmal im Quartal automatisch, nachts an einem festen Tag Ihres Betriebs. Beim ersten Mal auch die bisher erfassten Arbeitszeiten.';
+
+  @override
+  String researchPurpose(String purpose) {
+    return 'Zweck: $purpose';
+  }
+
+  @override
+  String researchContact(String contact) {
+    return 'Kontakt: $contact';
+  }
+
+  @override
+  String get researchJoin => 'Ja, mitmachen';
+
+  @override
+  String get researchDecline => 'Nein, danke';
+
+  @override
+  String get researchStatusJoined => 'Ihr Betrieb macht mit.';
+
+  @override
+  String get researchStatusDeclined => 'Ihr Betrieb macht nicht mit.';
+
+  @override
+  String get researchStatusWithdrawn => 'Ihr Betrieb hat die Teilnahme beendet.';
+
+  @override
+  String get researchStatusUndecided => 'Noch nicht entschieden.';
+
+  @override
+  String researchDecided(String date, String name) {
+    return 'Entschieden am $date von $name';
+  }
+
+  @override
+  String researchNextSend(String date) {
+    return 'Nächste Sendung: $date';
+  }
+
+  @override
+  String researchLastError(String date, String error) {
+    return 'Letzter Versuch am $date fehlgeschlagen, wird wiederholt: $error';
+  }
+
+  @override
+  String get researchDeletePending =>
+      'Die Löschung beim Forschungs-Eingang steht noch aus und wird wiederholt.';
+
+  @override
+  String researchParticipant(String id) {
+    return 'Kennung Ihres Betriebs: $id';
+  }
+
+  @override
+  String get researchParticipantHint =>
+      'Unter dieser Kennung liegen Ihre Daten beim Forschungs-Eingang. Mit ihr kann die Forschung sie auf Wunsch auch von Hand löschen.';
+
+  @override
+  String get researchWithdraw => 'Teilnahme beenden';
+
+  @override
+  String get researchWithdrawBody =>
+      'Es wird nichts mehr gesendet, und alles bereits Gesendete wird beim Forschungs-Eingang gelöscht.';
+
+  @override
+  String get researchSent => 'Gesendet';
+
+  @override
+  String researchSentRow(int count) {
+    return 'Arbeitsgänge: $count';
+  }
+
+  @override
+  String get researchDeleted => 'Beim Forschungs-Eingang gelöscht';
+
+  @override
+  String get researchNothingSent => 'Noch nichts gesendet.';
+
+  @override
+  String get researchPreview => 'Vorschau des Datensatzes';
+
+  @override
+  String researchPreviewTitle(String quarter) {
+    return 'Datensatz $quarter';
+  }
+
+  @override
+  String researchPreviewRows(int count) {
+    return 'Zeilen: $count';
+  }
+
+  @override
+  String get researchPreviewHint =>
+      'So sieht der Datensatz des letzten Quartals aus, die ersten Zeilen je Datei.';
+
+  @override
+  String get researchUnavailable => 'Auf diesem Server ist keine Datenspende eingerichtet.';
+
+  @override
+  String get researchUnreachable =>
+      'Der Forschungs-Eingang ist gerade nicht erreichbar. Bitte später noch einmal versuchen.';
+
+  @override
+  String get researchConsentOutdated =>
+      'Der Einwilligungstext wurde geändert. Bitte die Seite neu laden.';
+
+  @override
+  String get researchDeleteStillPending =>
+      'Die Löschung der früheren Daten läuft noch. Bitte später erneut mitmachen.';
 }

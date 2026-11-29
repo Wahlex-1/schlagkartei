@@ -34,6 +34,7 @@ import 'ui/products/product_detail_screen.dart';
 import 'ui/products/products_screen.dart';
 import 'ui/reports/cost_rates_screen.dart';
 import 'ui/reports/reports_screen.dart';
+import 'ui/research/research_screen.dart';
 import 'ui/shell/app_shell.dart';
 import 'ui/shell/more_screen.dart';
 import 'ui/splash_screen.dart';
@@ -262,6 +263,7 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'cost-rates', builder: (_, _) => const CostRatesScreen()),
               GoRoute(path: 'gps', builder: (_, _) => const GpsSettingsScreen()),
               GoRoute(path: 'farm', builder: (_, _) => const FarmScreen()),
+              GoRoute(path: 'research', builder: (_, _) => const ResearchScreen()),
               GoRoute(path: 'alert-subtypes', builder: (_, _) => const AlertSubtypesScreen()),
               GoRoute(
                 path: 'users/:id',

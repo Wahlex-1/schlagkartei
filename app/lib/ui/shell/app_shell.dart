@@ -6,6 +6,7 @@ import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../admin/users_screen.dart';
+import '../research/research_consent.dart';
 import '../widgets/glass.dart';
 import '../widgets/readable.dart';
 import 'account_actions.dart';
@@ -38,8 +39,10 @@ class AppShell extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(currentUserProvider)?.role;
-    final child = Readable(child: this.child);
-    if (role == null) return child;
+    final readable = Readable(child: this.child);
+    if (role == null) return readable;
+    // Asks the farm manager once about the data donation (ADR-058).
+    final child = role == Role.admin ? ResearchPrompt(child: readable) : readable;
     final media = MediaQuery.of(context);
     if (media.size.width >= sidebarWidth) {
       return Row(
@@ -258,7 +261,12 @@ class Sidebar extends ConsumerWidget {
   /// Header of a group, found by its first area: daily work has none.
   static String? _header(List<String?> headers, List<Area> group) => switch (group.first) {
     Area.reports || Area.costRates => headers[1],
-    Area.users || Area.farm || Area.gps || Area.workTypes || Area.alertSubtypes => headers[2],
+    Area.users ||
+    Area.farm ||
+    Area.gps ||
+    Area.workTypes ||
+    Area.alertSubtypes ||
+    Area.research => headers[2],
     Area.probes => headers[3],
     _ => headers[0],
   };

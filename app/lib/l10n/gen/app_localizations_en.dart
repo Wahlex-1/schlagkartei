@@ -2684,4 +2684,152 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get plotImportParcelTaken =>
       'A parcel has been added to a plot in the meantime. Please read the PDFs again.';
+
+  @override
+  String get researchTitle => 'Research';
+
+  @override
+  String get researchPromptTitle => 'Donate data to research?';
+
+  @override
+  String researchPromptIntro(String researcher) {
+    return '$researcher studies how much working time viticulture and arable farming take on different farms, so that farms can be compared. You can voluntarily provide data from your field records for this. Nothing is sent without your consent.';
+  }
+
+  @override
+  String get researchWhatTitle => 'What is sent';
+
+  @override
+  String get researchWhat =>
+      '• Working times: type of work, date, field and travel time, area, kind of machine and the person\'s role (management, permanent, seasonal)\n• Plots: rounded area, variety, rootstock, planting year, spacing, training system, crop\n• Farm: district and size class';
+
+  @override
+  String get researchNotTitle => 'What is never sent';
+
+  @override
+  String get researchNot =>
+      'Names of people, farm and plots, address, farm number, cadastral parcels, maps and GPS tracks, notes and plant protection.';
+
+  @override
+  String get researchSecurityTitle => 'How your data is protected';
+
+  @override
+  String researchSecurity(String researcher) {
+    return '• Pseudonymised: farm, plots and entries appear only under random identifiers. The key stays on your own server; the research cannot link the data to you.\n• Sent encrypted (HTTPS), only to the research inbox of $researcher.\n• Used only for research, never sold or passed on to third parties. Only aggregated results are published, in which no single farm can be recognised.\n• You can stop at any time under Research. Everything already sent is then deleted from the research inbox.';
+  }
+
+  @override
+  String get researchWhenTitle => 'When data is sent';
+
+  @override
+  String get researchWhen =>
+      'Automatically once a quarter, at night on a fixed day of your farm. The first time also the working times recorded so far.';
+
+  @override
+  String researchPurpose(String purpose) {
+    return 'Purpose: $purpose';
+  }
+
+  @override
+  String researchContact(String contact) {
+    return 'Contact: $contact';
+  }
+
+  @override
+  String get researchJoin => 'Yes, take part';
+
+  @override
+  String get researchDecline => 'No, thanks';
+
+  @override
+  String get researchStatusJoined => 'Your farm takes part.';
+
+  @override
+  String get researchStatusDeclined => 'Your farm does not take part.';
+
+  @override
+  String get researchStatusWithdrawn => 'Your farm has stopped taking part.';
+
+  @override
+  String get researchStatusUndecided => 'Not decided yet.';
+
+  @override
+  String researchDecided(String date, String name) {
+    return 'Decided on $date by $name';
+  }
+
+  @override
+  String researchNextSend(String date) {
+    return 'Next sending: $date';
+  }
+
+  @override
+  String researchLastError(String date, String error) {
+    return 'Last attempt on $date failed, will be repeated: $error';
+  }
+
+  @override
+  String get researchDeletePending =>
+      'Deletion at the research inbox is still pending and will be repeated.';
+
+  @override
+  String researchParticipant(String id) {
+    return 'Your farm\'s identifier: $id';
+  }
+
+  @override
+  String get researchParticipantHint =>
+      'Your data is stored at the research inbox under this identifier. With it, the research can also delete it by hand on request.';
+
+  @override
+  String get researchWithdraw => 'Stop taking part';
+
+  @override
+  String get researchWithdrawBody =>
+      'Nothing more is sent, and everything already sent is deleted from the research inbox.';
+
+  @override
+  String get researchSent => 'Sent';
+
+  @override
+  String researchSentRow(int count) {
+    return 'Work records: $count';
+  }
+
+  @override
+  String get researchDeleted => 'Deleted from the research inbox';
+
+  @override
+  String get researchNothingSent => 'Nothing sent yet.';
+
+  @override
+  String get researchPreview => 'Preview of the dataset';
+
+  @override
+  String researchPreviewTitle(String quarter) {
+    return 'Dataset $quarter';
+  }
+
+  @override
+  String researchPreviewRows(int count) {
+    return 'Rows: $count';
+  }
+
+  @override
+  String get researchPreviewHint =>
+      'This is how the dataset of the last quarter looks, the first rows of each file.';
+
+  @override
+  String get researchUnavailable => 'No data donation is set up on this server.';
+
+  @override
+  String get researchUnreachable =>
+      'The research inbox cannot be reached right now. Please try again later.';
+
+  @override
+  String get researchConsentOutdated => 'The consent text has changed. Please reload the page.';
+
+  @override
+  String get researchDeleteStillPending =>
+      'Deletion of the earlier data is still running. Please join again later.';
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../auth/session.dart';
@@ -18,6 +19,7 @@ enum Area {
   gps,
   workTypes,
   alertSubtypes,
+  research,
   probes,
   more;
 
@@ -34,6 +36,7 @@ enum Area {
     gps => l10n.gpsSettingsTitle,
     workTypes => l10n.workTypesTitle,
     alertSubtypes => l10n.alertSubtypesTitle,
+    research => l10n.researchTitle,
     probes => l10n.menuProbes,
     more => l10n.navMore,
   };
@@ -54,6 +57,7 @@ enum Area {
     gps => Icons.satellite_alt_outlined,
     workTypes => Icons.category_outlined,
     alertSubtypes => Icons.checklist_outlined,
+    research => Icons.volunteer_activism_outlined,
     probes => Icons.science_outlined,
     more => Icons.more_horiz,
   };
@@ -71,6 +75,7 @@ enum Area {
     gps => Icons.satellite_alt,
     workTypes => Icons.category,
     alertSubtypes => Icons.checklist,
+    research => Icons.volunteer_activism,
     probes => Icons.science,
     more => Icons.more_horiz,
   };
@@ -88,6 +93,7 @@ enum Area {
     gps => '/admin/gps',
     workTypes => '/admin/work-types',
     alertSubtypes => '/admin/alert-subtypes',
+    research => '/admin/research',
     probes => '/probes',
     more => '/more',
   };
@@ -101,6 +107,8 @@ enum Area {
     gps ||
     workTypes ||
     alertSubtypes => role == Role.admin,
+    // The data donation is decided in the web app only (ADR-058).
+    research => kIsWeb && role == Role.admin,
     _ => true,
   };
 
@@ -120,6 +128,7 @@ enum Area {
     if (under('/admin/gps')) return gps;
     if (under('/admin/work-types')) return workTypes;
     if (under('/admin/alert-subtypes')) return alertSubtypes;
+    if (under('/admin/research')) return research;
     if (under('/admin')) return users;
     if (under('/probes')) return probes;
     if (under('/more')) return more;
@@ -153,7 +162,7 @@ List<List<Area>> groupsFor(Role role, {required bool withTabs}) => [
   for (final group in const [
     [Area.plots, Area.work, Area.spray, Area.alerts, Area.machines],
     [Area.reports, Area.costRates],
-    [Area.users, Area.farm, Area.gps, Area.workTypes, Area.alertSubtypes],
+    [Area.users, Area.farm, Area.gps, Area.workTypes, Area.alertSubtypes, Area.research],
     [Area.probes],
   ])
     [

@@ -4719,6 +4719,240 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ein Flurstück ist inzwischen schon einem Schlag zugeordnet. Bitte neu auslesen.'**
   String get plotImportParcelTaken;
+
+  /// No description provided for @researchTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Forschung'**
+  String get researchTitle;
+
+  /// No description provided for @researchPromptTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Daten für die Forschung spenden?'**
+  String get researchPromptTitle;
+
+  /// No description provided for @researchPromptIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'{researcher} erforscht, wie viel Arbeitszeit Weinbau und Ackerbau in verschiedenen Betrieben brauchen, um Betriebe miteinander vergleichen zu können. Dafür können Sie freiwillig Daten Ihrer Schlagkartei zur Verfügung stellen. Ohne Ihre Zustimmung wird nichts gesendet.'**
+  String researchPromptIntro(String researcher);
+
+  /// No description provided for @researchWhatTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Was gesendet wird'**
+  String get researchWhatTitle;
+
+  /// No description provided for @researchWhat.
+  ///
+  /// In de, this message translates to:
+  /// **'• Arbeitszeiten: Arbeitsart, Datum, Feld- und Wegzeit, Fläche, Art der Maschine und Rolle der Person (Betriebsleitung, fest, Saison)\n• Schläge: Fläche gerundet, Sorte, Unterlage, Pflanzjahr, Abstände, Erziehung, Kultur\n• Betrieb: Landkreis und Größenklasse'**
+  String get researchWhat;
+
+  /// No description provided for @researchNotTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Was nie gesendet wird'**
+  String get researchNotTitle;
+
+  /// No description provided for @researchNot.
+  ///
+  /// In de, this message translates to:
+  /// **'Namen von Personen, Betrieb und Schlägen, Anschrift, Betriebsnummer, Flurstücke, Karten und GPS-Spuren, Notizen und der Pflanzenschutz.'**
+  String get researchNot;
+
+  /// No description provided for @researchSecurityTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'So sind Ihre Daten geschützt'**
+  String get researchSecurityTitle;
+
+  /// No description provided for @researchSecurity.
+  ///
+  /// In de, this message translates to:
+  /// **'• Pseudonymisiert: Betrieb, Schläge und Einträge erscheinen nur unter Zufallskennungen. Den Schlüssel dazu behält Ihr eigener Server, die Forschung kann die Daten Ihnen nicht zuordnen.\n• Verschlüsselt übertragen (HTTPS) und nur an den Forschungs-Eingang von {researcher}.\n• Nur für die Forschung genutzt, nicht verkauft und nicht an Dritte weitergegeben. Veröffentlicht werden nur zusammengefasste Ergebnisse, aus denen kein einzelner Betrieb erkennbar ist.\n• Sie können jederzeit unter Forschung aufhören. Dann wird alles bereits Gesendete beim Forschungs-Eingang gelöscht.'**
+  String researchSecurity(String researcher);
+
+  /// No description provided for @researchWhenTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wann gesendet wird'**
+  String get researchWhenTitle;
+
+  /// No description provided for @researchWhen.
+  ///
+  /// In de, this message translates to:
+  /// **'Einmal im Quartal automatisch, nachts an einem festen Tag Ihres Betriebs. Beim ersten Mal auch die bisher erfassten Arbeitszeiten.'**
+  String get researchWhen;
+
+  /// No description provided for @researchPurpose.
+  ///
+  /// In de, this message translates to:
+  /// **'Zweck: {purpose}'**
+  String researchPurpose(String purpose);
+
+  /// No description provided for @researchContact.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakt: {contact}'**
+  String researchContact(String contact);
+
+  /// No description provided for @researchJoin.
+  ///
+  /// In de, this message translates to:
+  /// **'Ja, mitmachen'**
+  String get researchJoin;
+
+  /// No description provided for @researchDecline.
+  ///
+  /// In de, this message translates to:
+  /// **'Nein, danke'**
+  String get researchDecline;
+
+  /// No description provided for @researchStatusJoined.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihr Betrieb macht mit.'**
+  String get researchStatusJoined;
+
+  /// No description provided for @researchStatusDeclined.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihr Betrieb macht nicht mit.'**
+  String get researchStatusDeclined;
+
+  /// No description provided for @researchStatusWithdrawn.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihr Betrieb hat die Teilnahme beendet.'**
+  String get researchStatusWithdrawn;
+
+  /// No description provided for @researchStatusUndecided.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht entschieden.'**
+  String get researchStatusUndecided;
+
+  /// No description provided for @researchDecided.
+  ///
+  /// In de, this message translates to:
+  /// **'Entschieden am {date} von {name}'**
+  String researchDecided(String date, String name);
+
+  /// No description provided for @researchNextSend.
+  ///
+  /// In de, this message translates to:
+  /// **'Nächste Sendung: {date}'**
+  String researchNextSend(String date);
+
+  /// No description provided for @researchLastError.
+  ///
+  /// In de, this message translates to:
+  /// **'Letzter Versuch am {date} fehlgeschlagen, wird wiederholt: {error}'**
+  String researchLastError(String date, String error);
+
+  /// No description provided for @researchDeletePending.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Löschung beim Forschungs-Eingang steht noch aus und wird wiederholt.'**
+  String get researchDeletePending;
+
+  /// No description provided for @researchParticipant.
+  ///
+  /// In de, this message translates to:
+  /// **'Kennung Ihres Betriebs: {id}'**
+  String researchParticipant(String id);
+
+  /// No description provided for @researchParticipantHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Unter dieser Kennung liegen Ihre Daten beim Forschungs-Eingang. Mit ihr kann die Forschung sie auf Wunsch auch von Hand löschen.'**
+  String get researchParticipantHint;
+
+  /// No description provided for @researchWithdraw.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilnahme beenden'**
+  String get researchWithdraw;
+
+  /// No description provided for @researchWithdrawBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Es wird nichts mehr gesendet, und alles bereits Gesendete wird beim Forschungs-Eingang gelöscht.'**
+  String get researchWithdrawBody;
+
+  /// No description provided for @researchSent.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesendet'**
+  String get researchSent;
+
+  /// No description provided for @researchSentRow.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitsgänge: {count}'**
+  String researchSentRow(int count);
+
+  /// No description provided for @researchDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim Forschungs-Eingang gelöscht'**
+  String get researchDeleted;
+
+  /// No description provided for @researchNothingSent.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nichts gesendet.'**
+  String get researchNothingSent;
+
+  /// No description provided for @researchPreview.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschau des Datensatzes'**
+  String get researchPreview;
+
+  /// No description provided for @researchPreviewTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Datensatz {quarter}'**
+  String researchPreviewTitle(String quarter);
+
+  /// No description provided for @researchPreviewRows.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilen: {count}'**
+  String researchPreviewRows(int count);
+
+  /// No description provided for @researchPreviewHint.
+  ///
+  /// In de, this message translates to:
+  /// **'So sieht der Datensatz des letzten Quartals aus, die ersten Zeilen je Datei.'**
+  String get researchPreviewHint;
+
+  /// No description provided for @researchUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf diesem Server ist keine Datenspende eingerichtet.'**
+  String get researchUnavailable;
+
+  /// No description provided for @researchUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Forschungs-Eingang ist gerade nicht erreichbar. Bitte später noch einmal versuchen.'**
+  String get researchUnreachable;
+
+  /// No description provided for @researchConsentOutdated.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Einwilligungstext wurde geändert. Bitte die Seite neu laden.'**
+  String get researchConsentOutdated;
+
+  /// No description provided for @researchDeleteStillPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Löschung der früheren Daten läuft noch. Bitte später erneut mitmachen.'**
+  String get researchDeleteStillPending;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

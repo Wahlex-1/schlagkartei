@@ -2705,4 +2705,152 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get plotImportParcelTaken =>
       'O parcelă a fost între timp atribuită. Citiți din nou PDF-urile.';
+
+  @override
+  String get researchTitle => 'Cercetare';
+
+  @override
+  String get researchPromptTitle => 'Donați date pentru cercetare?';
+
+  @override
+  String researchPromptIntro(String researcher) {
+    return '$researcher cercetează cât timp de lucru necesită viticultura și agricultura în diferite ferme, pentru a le putea compara. Puteți pune la dispoziție voluntar date din registrul dumneavoastră. Fără acordul dumneavoastră nu se trimite nimic.';
+  }
+
+  @override
+  String get researchWhatTitle => 'Ce se trimite';
+
+  @override
+  String get researchWhat =>
+      '• Timp de lucru: tipul lucrării, data, timpul pe câmp și pe drum, suprafața, tipul mașinii și rolul persoanei (conducere, permanent, sezonier)\n• Parcele: suprafață rotunjită, soi, portaltoi, anul plantării, distanțe, sistem de conducere, cultură\n• Ferma: districtul și clasa de mărime';
+
+  @override
+  String get researchNotTitle => 'Ce nu se trimite niciodată';
+
+  @override
+  String get researchNot =>
+      'Numele persoanelor, ale fermei și parcelelor, adresa, numărul fermei, parcelele cadastrale, hărțile și traseele GPS, notițele și protecția plantelor.';
+
+  @override
+  String get researchSecurityTitle => 'Cum sunt protejate datele dumneavoastră';
+
+  @override
+  String researchSecurity(String researcher) {
+    return '• Pseudonimizate: ferma, parcelele și înregistrările apar doar sub identificatori aleatori. Cheia rămâne pe serverul dumneavoastră; cercetarea nu poate asocia datele cu dumneavoastră.\n• Transmise criptat (HTTPS), doar către căsuța de cercetare a lui $researcher.\n• Folosite doar pentru cercetare, nu sunt vândute și nu sunt transmise terților. Se publică doar rezultate agregate, din care nu se poate recunoaște nicio fermă.\n• Puteți renunța oricând la Cercetare. Tot ce s-a trimis deja este atunci șters din căsuța de cercetare.';
+  }
+
+  @override
+  String get researchWhenTitle => 'Când se trimit datele';
+
+  @override
+  String get researchWhen =>
+      'Automat o dată pe trimestru, noaptea, într-o zi fixă a fermei dumneavoastră. Prima dată și timpul de lucru înregistrat până atunci.';
+
+  @override
+  String researchPurpose(String purpose) {
+    return 'Scop: $purpose';
+  }
+
+  @override
+  String researchContact(String contact) {
+    return 'Contact: $contact';
+  }
+
+  @override
+  String get researchJoin => 'Da, particip';
+
+  @override
+  String get researchDecline => 'Nu, mulțumesc';
+
+  @override
+  String get researchStatusJoined => 'Ferma dumneavoastră participă.';
+
+  @override
+  String get researchStatusDeclined => 'Ferma dumneavoastră nu participă.';
+
+  @override
+  String get researchStatusWithdrawn => 'Ferma dumneavoastră a încetat participarea.';
+
+  @override
+  String get researchStatusUndecided => 'Încă nedecis.';
+
+  @override
+  String researchDecided(String date, String name) {
+    return 'Decis la $date de $name';
+  }
+
+  @override
+  String researchNextSend(String date) {
+    return 'Următoarea trimitere: $date';
+  }
+
+  @override
+  String researchLastError(String date, String error) {
+    return 'Ultima încercare din $date a eșuat, se va repeta: $error';
+  }
+
+  @override
+  String get researchDeletePending =>
+      'Ștergerea din căsuța de cercetare este încă în așteptare și se va repeta.';
+
+  @override
+  String researchParticipant(String id) {
+    return 'Identificatorul fermei: $id';
+  }
+
+  @override
+  String get researchParticipantHint =>
+      'Datele dumneavoastră sunt stocate la căsuța de cercetare sub acest identificator. Cu el, cercetarea le poate șterge și manual, la cerere.';
+
+  @override
+  String get researchWithdraw => 'Încetați participarea';
+
+  @override
+  String get researchWithdrawBody =>
+      'Nu se mai trimite nimic, iar tot ce s-a trimis deja este șters din căsuța de cercetare.';
+
+  @override
+  String get researchSent => 'Trimis';
+
+  @override
+  String researchSentRow(int count) {
+    return 'Înregistrări de lucru: $count';
+  }
+
+  @override
+  String get researchDeleted => 'Șters din căsuța de cercetare';
+
+  @override
+  String get researchNothingSent => 'Încă nu s-a trimis nimic.';
+
+  @override
+  String get researchPreview => 'Previzualizarea setului de date';
+
+  @override
+  String researchPreviewTitle(String quarter) {
+    return 'Set de date $quarter';
+  }
+
+  @override
+  String researchPreviewRows(int count) {
+    return 'Rânduri: $count';
+  }
+
+  @override
+  String get researchPreviewHint =>
+      'Așa arată setul de date al ultimului trimestru, primele rânduri din fiecare fișier.';
+
+  @override
+  String get researchUnavailable => 'Pe acest server nu este configurată donarea de date.';
+
+  @override
+  String get researchUnreachable =>
+      'Căsuța de cercetare nu este accesibilă acum. Încercați mai târziu.';
+
+  @override
+  String get researchConsentOutdated => 'Textul acordului s-a schimbat. Reîncărcați pagina.';
+
+  @override
+  String get researchDeleteStillPending =>
+      'Ștergerea datelor anterioare este încă în curs. Reveniți mai târziu.';
 }
