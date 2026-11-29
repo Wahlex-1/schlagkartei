@@ -8,13 +8,22 @@ from fastapi import APIRouter, status
 from pydantic import BaseModel
 from sqlalchemy import select
 
-from app.auth.deps import AdminDep, SessionDep, SettingsDep
+from app.auth.deps import AdminDep, PrincipalDep, SessionDep, SettingsDep
 from app.errors import ApiError
-from app.farm import FARM_SETTINGS_KEY, FarmDetails, load_farm
+from app.farm import (
+    FARM_SETTINGS_KEY,
+    FARM_TYPE_KEY,
+    FarmDetails,
+    FarmType,
+    load_farm,
+    load_farm_type,
+)
 from app.models import FarmSetting
 from app.work.gps import GPS_SETTINGS_KEY, GpsParams
 
 router = APIRouter(prefix="/admin/settings", tags=["settings"])
+# Readable for every signed-in person, e.g. the web client of `staff`.
+public_router = APIRouter(prefix="/settings", tags=["settings"])
 
 
 class GpsSettingsOut(BaseModel):
@@ -86,3 +95,48 @@ async def put_farm(body: FarmUpdate, _: AdminDep, session: SessionDep) -> FarmOu
     await session.commit()
     await session.refresh(row)
     return FarmOut(details=FarmDetails.model_validate(row.value), version=row.version)
+
+
+class FarmTypeOut(BaseModel):
+    # False until the farm manager has chosen (first sign-in, ADR-061).
+    chosen: bool
+    vineyard: bool
+    arable: bool
+    version: int | None
+
+
+class FarmTypeUpdate(BaseModel):
+    version: int | None
+    vineyard: bool
+    arable: bool
+
+
+def _farm_type_out(value: FarmType | None, version: int | None) -> FarmTypeOut:
+    # Until chosen everything is shown.
+    shown = value or FarmType(vineyard=True, arable=True)
+    return FarmTypeOut(
+        chosen=value is not None, vineyard=shown.vineyard, arable=shown.arable, version=version
+    )
+
+
+@public_router.get("/farm-type")
+async def get_farm_type(_: PrincipalDep, session: SessionDep) -> FarmTypeOut:
+    return _farm_type_out(*await load_farm_type(session))
+
+
+@router.put("/farm-type")
+async def put_farm_type(body: FarmTypeUpdate, _: AdminDep, session: SessionDep) -> FarmTypeOut:
+    if not (body.vineyard or body.arable):
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "farm_type_empty")
+    row = await session.scalar(select(FarmSetting).where(FarmSetting.key == FARM_TYPE_KEY))
+    if (row.version if row is not None else None) != body.version:
+        raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
+    value = FarmType(vineyard=body.vineyard, arable=body.arable).model_dump()
+    if row is None:
+        row = FarmSetting(key=FARM_TYPE_KEY, value=value)
+        session.add(row)
+    else:
+        row.value = value
+    await session.commit()
+    await session.refresh(row)
+    return _farm_type_out(FarmType.model_validate(row.value), row.version)

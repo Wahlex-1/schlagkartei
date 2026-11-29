@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import FarmSetting
 
 FARM_SETTINGS_KEY = "farm"
+FARM_TYPE_KEY = "farm_type"
 
 
 class FarmDetails(BaseModel):
@@ -27,3 +28,18 @@ async def load_farm(
     if row is None:
         return FarmDetails(name=fallback_name), None
     return FarmDetails.model_validate(row.value), row.version
+
+
+class FarmType(BaseModel):
+    """What the farm uses the Schlagkartei for (ADR-061); at least one of both."""
+
+    vineyard: bool
+    arable: bool
+
+
+async def load_farm_type(session: AsyncSession) -> tuple[FarmType | None, int | None]:
+    """The choice and its version; null until the farm manager has chosen."""
+    row = await session.scalar(select(FarmSetting).where(FarmSetting.key == FARM_TYPE_KEY))
+    if row is None:
+        return None, None
+    return FarmType.model_validate(row.value), row.version
