@@ -2840,4 +2840,64 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get researchDeleteStillPending =>
       'Die Löschung der früheren Daten läuft noch. Bitte später erneut mitmachen.';
+
+  @override
+  String get benchmarkTitle => 'Vergleich';
+
+  @override
+  String get benchmarkHint =>
+      'Arbeitskraftstunden je Hektar und Durchgang (AKh/ha), nur Feldzeit ohne Wegzeit. Die KTBL-Werte gelten für Standardbedingungen: Zeilenlänge 100 m, Schlag 0,2 ha, Stockabstand 1 m, 1 km zum Hof.';
+
+  @override
+  String get benchmarkOwn => 'Ihr Betrieb';
+
+  @override
+  String get benchmarkOwnNone => 'keine Einträge';
+
+  @override
+  String benchmarkOwnDetail(String hours, String area) {
+    return '$hours h auf $area ha';
+  }
+
+  @override
+  String get benchmarkOthers => 'Andere Betriebe';
+
+  @override
+  String benchmarkOthersValue(String median, String p25, String p75, int farms) {
+    return 'Median $median, mittlere Hälfte $p25–$p75 · Betriebe: $farms';
+  }
+
+  @override
+  String get benchmarkOthersTooFew => 'noch zu wenige Betriebe';
+
+  @override
+  String get benchmarkThesis => 'Masterarbeit (2 Betriebe Südpfalz)';
+
+  @override
+  String get benchmarkKtbl => 'KTBL';
+
+  @override
+  String get benchmarkBelow => 'unter KTBL';
+
+  @override
+  String get benchmarkWithin => 'im KTBL-Bereich';
+
+  @override
+  String get benchmarkAbove => 'über KTBL';
+
+  @override
+  String get benchmarkJoinHint =>
+      'Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst Daten für die Forschung spenden (in der Web-Version unter Forschung).';
+
+  @override
+  String get benchmarkUnreachable => 'Die Werte anderer Betriebe sind gerade nicht erreichbar.';
+
+  @override
+  String benchmarkPrivacy(int count) {
+    return 'Von anderen Betrieben gibt es nur Median und mittlere Hälfte, erst ab $count Betrieben, sodass kein einzelner Betrieb erkennbar ist.';
+  }
+
+  @override
+  String get researchBenefit =>
+      'Dafür sehen Sie unter Auswertungen → Vergleich, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Betrieben liegen. Von den anderen Betrieben gibt es dabei nur zusammengefasste Werte ab drei Betrieben.';
 }

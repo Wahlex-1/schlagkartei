@@ -808,5 +808,22 @@
   "researchUnavailable": "Pe acest server nu este configurată donarea de date.",
   "researchUnreachable": "Căsuța de cercetare nu este accesibilă acum. Încercați mai târziu.",
   "researchConsentOutdated": "Textul acordului s-a schimbat. Reîncărcați pagina.",
-  "researchDeleteStillPending": "Ștergerea datelor anterioare este încă în curs. Reveniți mai târziu."
+  "researchDeleteStillPending": "Ștergerea datelor anterioare este încă în curs. Reveniți mai târziu.",
+  "benchmarkTitle": "Comparație",
+  "benchmarkHint": "Ore de muncă pe hectar și trecere (AKh/ha), doar timpul pe câmp, fără drum. Valorile KTBL presupun condiții standard: lungimea rândului 100 m, parcela 0,2 ha, distanța între butuci 1 m, 1 km până la fermă.",
+  "benchmarkOwn": "Ferma dumneavoastră",
+  "benchmarkOwnNone": "fără înregistrări",
+  "benchmarkOwnDetail": "{hours} h pe {area} ha",
+  "benchmarkOthers": "Alte ferme",
+  "benchmarkOthersValue": "Mediana {median}, jumătatea de mijloc {p25}–{p75} · ferme: {farms}",
+  "benchmarkOthersTooFew": "încă prea puține ferme",
+  "benchmarkThesis": "Teză de master (2 ferme, Palatinatul de Sud)",
+  "benchmarkKtbl": "KTBL",
+  "benchmarkBelow": "sub KTBL",
+  "benchmarkWithin": "în intervalul KTBL",
+  "benchmarkAbove": "peste KTBL",
+  "benchmarkJoinHint": "Comparația cu alte ferme o văd doar fermele care donează ele însele date pentru cercetare (în versiunea web, la Cercetare).",
+  "benchmarkUnreachable": "Valorile altor ferme nu sunt accesibile acum.",
+  "benchmarkPrivacy": "Celelalte ferme apar doar ca mediană și jumătate de mijloc, de la {count} ferme în sus, astfel încât nicio fermă nu poate fi recunoscută.",
+  "researchBenefit": "În schimb vedeți la Rapoarte → Comparație cum se situează orele de lucru pe hectar față de alte ferme. Se afișează doar valori agregate de la cel puțin trei ferme."
 }

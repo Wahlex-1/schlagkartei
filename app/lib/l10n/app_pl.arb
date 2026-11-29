@@ -808,5 +808,22 @@
   "researchUnavailable": "Na tym serwerze nie skonfigurowano przekazywania danych.",
   "researchUnreachable": "Skrzynka badawcza jest teraz niedostępna. Spróbuj później.",
   "researchConsentOutdated": "Tekst zgody został zmieniony. Załaduj stronę ponownie.",
-  "researchDeleteStillPending": "Usuwanie wcześniejszych danych jeszcze trwa. Dołącz ponownie później."
+  "researchDeleteStillPending": "Usuwanie wcześniejszych danych jeszcze trwa. Dołącz ponownie później.",
+  "benchmarkTitle": "Porównanie",
+  "benchmarkHint": "Roboczogodziny na hektar i przejazd (AKh/ha), tylko czas w polu bez dojazdu. Wartości KTBL dotyczą warunków standardowych: długość rzędu 100 m, działka 0,2 ha, rozstawa 1 m, 1 km do gospodarstwa.",
+  "benchmarkOwn": "Twoje gospodarstwo",
+  "benchmarkOwnNone": "brak wpisów",
+  "benchmarkOwnDetail": "{hours} h na {area} ha",
+  "benchmarkOthers": "Inne gospodarstwa",
+  "benchmarkOthersValue": "Mediana {median}, środkowa połowa {p25}–{p75} · gospodarstwa: {farms}",
+  "benchmarkOthersTooFew": "jeszcze za mało gospodarstw",
+  "benchmarkThesis": "Praca magisterska (2 gospodarstwa, Południowy Palatynat)",
+  "benchmarkKtbl": "KTBL",
+  "benchmarkBelow": "poniżej KTBL",
+  "benchmarkWithin": "w zakresie KTBL",
+  "benchmarkAbove": "powyżej KTBL",
+  "benchmarkJoinHint": "Porównanie z innymi gospodarstwami widzą tylko gospodarstwa, które same przekazują dane na badania (w wersji web w sekcji Badania).",
+  "benchmarkUnreachable": "Wartości innych gospodarstw są teraz niedostępne.",
+  "benchmarkPrivacy": "Inne gospodarstwa są pokazywane tylko jako mediana i środkowa połowa, od {count} gospodarstw, aby nie dało się rozpoznać pojedynczego.",
+  "researchBenefit": "W zamian w sekcji Raporty → Porównanie widzisz, jak Twój czas pracy na hektar wypada na tle innych gospodarstw. Pokazywane są tylko wartości zbiorcze z co najmniej trzech gospodarstw."
 }

@@ -4953,6 +4953,108 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Löschung der früheren Daten läuft noch. Bitte später erneut mitmachen.'**
   String get researchDeleteStillPending;
+
+  /// No description provided for @benchmarkTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Vergleich'**
+  String get benchmarkTitle;
+
+  /// No description provided for @benchmarkHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitskraftstunden je Hektar und Durchgang (AKh/ha), nur Feldzeit ohne Wegzeit. Die KTBL-Werte gelten für Standardbedingungen: Zeilenlänge 100 m, Schlag 0,2 ha, Stockabstand 1 m, 1 km zum Hof.'**
+  String get benchmarkHint;
+
+  /// No description provided for @benchmarkOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihr Betrieb'**
+  String get benchmarkOwn;
+
+  /// No description provided for @benchmarkOwnNone.
+  ///
+  /// In de, this message translates to:
+  /// **'keine Einträge'**
+  String get benchmarkOwnNone;
+
+  /// No description provided for @benchmarkOwnDetail.
+  ///
+  /// In de, this message translates to:
+  /// **'{hours} h auf {area} ha'**
+  String benchmarkOwnDetail(String hours, String area);
+
+  /// No description provided for @benchmarkOthers.
+  ///
+  /// In de, this message translates to:
+  /// **'Andere Betriebe'**
+  String get benchmarkOthers;
+
+  /// No description provided for @benchmarkOthersValue.
+  ///
+  /// In de, this message translates to:
+  /// **'Median {median}, mittlere Hälfte {p25}–{p75} · Betriebe: {farms}'**
+  String benchmarkOthersValue(String median, String p25, String p75, int farms);
+
+  /// No description provided for @benchmarkOthersTooFew.
+  ///
+  /// In de, this message translates to:
+  /// **'noch zu wenige Betriebe'**
+  String get benchmarkOthersTooFew;
+
+  /// No description provided for @benchmarkThesis.
+  ///
+  /// In de, this message translates to:
+  /// **'Masterarbeit (2 Betriebe Südpfalz)'**
+  String get benchmarkThesis;
+
+  /// No description provided for @benchmarkKtbl.
+  ///
+  /// In de, this message translates to:
+  /// **'KTBL'**
+  String get benchmarkKtbl;
+
+  /// No description provided for @benchmarkBelow.
+  ///
+  /// In de, this message translates to:
+  /// **'unter KTBL'**
+  String get benchmarkBelow;
+
+  /// No description provided for @benchmarkWithin.
+  ///
+  /// In de, this message translates to:
+  /// **'im KTBL-Bereich'**
+  String get benchmarkWithin;
+
+  /// No description provided for @benchmarkAbove.
+  ///
+  /// In de, this message translates to:
+  /// **'über KTBL'**
+  String get benchmarkAbove;
+
+  /// No description provided for @benchmarkJoinHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst Daten für die Forschung spenden (in der Web-Version unter Forschung).'**
+  String get benchmarkJoinHint;
+
+  /// No description provided for @benchmarkUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Werte anderer Betriebe sind gerade nicht erreichbar.'**
+  String get benchmarkUnreachable;
+
+  /// No description provided for @benchmarkPrivacy.
+  ///
+  /// In de, this message translates to:
+  /// **'Von anderen Betrieben gibt es nur Median und mittlere Hälfte, erst ab {count} Betrieben, sodass kein einzelner Betrieb erkennbar ist.'**
+  String benchmarkPrivacy(int count);
+
+  /// No description provided for @researchBenefit.
+  ///
+  /// In de, this message translates to:
+  /// **'Dafür sehen Sie unter Auswertungen → Vergleich, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Betrieben liegen. Von den anderen Betrieben gibt es dabei nur zusammengefasste Werte ab drei Betrieben.'**
+  String get researchBenefit;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

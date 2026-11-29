@@ -41,6 +41,19 @@ class InboxClient:
         data = response.json()
         return data if isinstance(data, dict) else {}
 
+    async def benchmarks(self, participant_id: uuid.UUID, secret: str) -> dict[str, Any]:
+        response = await self._call(
+            "GET",
+            "/v1/benchmarks",
+            params={"participant": str(participant_id)},
+            headers={"Authorization": f"Bearer {secret}"},
+            timeout=INFO_TIMEOUT_S,
+        )
+        if response.status_code == 404:
+            raise InboxError("HTTP 404")
+        data = response.json()
+        return data if isinstance(data, dict) else {}
+
     async def register(self, participant_id: uuid.UUID, secret: str) -> None:
         response = await self._call(
             "POST",

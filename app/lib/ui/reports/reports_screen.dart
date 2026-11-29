@@ -158,6 +158,11 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
         title: Text(l10n.reportsTitle),
         actions: [
           IconButton(
+            tooltip: l10n.benchmarkTitle,
+            icon: const Icon(Icons.leaderboard_outlined),
+            onPressed: () => context.push('/reports/benchmark'),
+          ),
+          IconButton(
             tooltip: l10n.costRatesTitle,
             icon: const Icon(Icons.euro),
             onPressed: () async {

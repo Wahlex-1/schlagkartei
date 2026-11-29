@@ -810,5 +810,22 @@
   "researchUnavailable": "No data donation is set up on this server.",
   "researchUnreachable": "The research inbox cannot be reached right now. Please try again later.",
   "researchConsentOutdated": "The consent text has changed. Please reload the page.",
-  "researchDeleteStillPending": "Deletion of the earlier data is still running. Please join again later."
+  "researchDeleteStillPending": "Deletion of the earlier data is still running. Please join again later.",
+  "benchmarkTitle": "Comparison",
+  "benchmarkHint": "Working hours per hectare and pass (AKh/ha), field time only, without travel. The KTBL values assume standard conditions: row length 100 m, plot 0.2 ha, vine spacing 1 m, 1 km to the yard.",
+  "benchmarkOwn": "Your farm",
+  "benchmarkOwnNone": "no entries",
+  "benchmarkOwnDetail": "{hours} h on {area} ha",
+  "benchmarkOthers": "Other farms",
+  "benchmarkOthersValue": "Median {median}, middle half {p25}–{p75} · farms: {farms}",
+  "benchmarkOthersTooFew": "too few farms yet",
+  "benchmarkThesis": "Master's thesis (2 farms, Southern Palatinate)",
+  "benchmarkKtbl": "KTBL",
+  "benchmarkBelow": "below KTBL",
+  "benchmarkWithin": "within KTBL",
+  "benchmarkAbove": "above KTBL",
+  "benchmarkJoinHint": "Only farms that donate data to research themselves see the comparison with other farms (in the web version under Research).",
+  "benchmarkUnreachable": "The values of other farms cannot be reached right now.",
+  "benchmarkPrivacy": "Other farms are shown only as median and middle half, from {count} farms on, so no single farm can be recognised.",
+  "researchBenefit": "In return you see under Reports → Comparison how your working hours per hectare compare with other farms. Only aggregated values of at least three farms are shown."
 }

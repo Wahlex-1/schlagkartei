@@ -2853,4 +2853,64 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get researchDeleteStillPending =>
       'Ștergerea datelor anterioare este încă în curs. Reveniți mai târziu.';
+
+  @override
+  String get benchmarkTitle => 'Comparație';
+
+  @override
+  String get benchmarkHint =>
+      'Ore de muncă pe hectar și trecere (AKh/ha), doar timpul pe câmp, fără drum. Valorile KTBL presupun condiții standard: lungimea rândului 100 m, parcela 0,2 ha, distanța între butuci 1 m, 1 km până la fermă.';
+
+  @override
+  String get benchmarkOwn => 'Ferma dumneavoastră';
+
+  @override
+  String get benchmarkOwnNone => 'fără înregistrări';
+
+  @override
+  String benchmarkOwnDetail(String hours, String area) {
+    return '$hours h pe $area ha';
+  }
+
+  @override
+  String get benchmarkOthers => 'Alte ferme';
+
+  @override
+  String benchmarkOthersValue(String median, String p25, String p75, int farms) {
+    return 'Mediana $median, jumătatea de mijloc $p25–$p75 · ferme: $farms';
+  }
+
+  @override
+  String get benchmarkOthersTooFew => 'încă prea puține ferme';
+
+  @override
+  String get benchmarkThesis => 'Teză de master (2 ferme, Palatinatul de Sud)';
+
+  @override
+  String get benchmarkKtbl => 'KTBL';
+
+  @override
+  String get benchmarkBelow => 'sub KTBL';
+
+  @override
+  String get benchmarkWithin => 'în intervalul KTBL';
+
+  @override
+  String get benchmarkAbove => 'peste KTBL';
+
+  @override
+  String get benchmarkJoinHint =>
+      'Comparația cu alte ferme o văd doar fermele care donează ele însele date pentru cercetare (în versiunea web, la Cercetare).';
+
+  @override
+  String get benchmarkUnreachable => 'Valorile altor ferme nu sunt accesibile acum.';
+
+  @override
+  String benchmarkPrivacy(int count) {
+    return 'Celelalte ferme apar doar ca mediană și jumătate de mijloc, de la $count ferme în sus, astfel încât nicio fermă nu poate fi recunoscută.';
+  }
+
+  @override
+  String get researchBenefit =>
+      'În schimb vedeți la Rapoarte → Comparație cum se situează orele de lucru pe hectar față de alte ferme. Se afișează doar valori agregate de la cel puțin trei ferme.';
 }

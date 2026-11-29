@@ -53,6 +53,8 @@ class ResearchConsentText extends StatelessWidget {
         Text(l10n.researchSecurity(who)),
         heading(l10n.researchWhenTitle),
         Text(l10n.researchWhen),
+        const SizedBox(height: 8),
+        Text(l10n.researchBenefit),
         if (researcher.contact.isNotEmpty) ...[
           const SizedBox(height: 14),
           SelectableText(l10n.researchContact(researcher.contact)),

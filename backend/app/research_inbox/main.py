@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.auth.rate_limit import RateLimiter, client_ip
+from app.research_inbox.benchmark import MIN_FARMS, benchmarks
 
 QUARTER = re.compile(r"^\d{4}-Q[1-4]$")
 MAX_DATASET_BYTES = 25 * 1024 * 1024
@@ -93,6 +94,21 @@ def create_app(settings: InboxSettings | None = None) -> FastAPI:
             "contact": settings.contact,
             "purpose": settings.purpose,
         }
+
+    cache: dict[str, Any] = {}
+
+    @app.get("/v1/benchmarks")
+    async def get_benchmarks(
+        participant: uuid.UUID, authorization: Annotated[str | None, Header()] = None
+    ) -> dict[str, Any]:
+        """Only for farms that donate data themselves (ADR-059)."""
+        authorise(participant, authorization)
+        stamp = max((p.stat().st_mtime for p in participants.glob("*/*.zip")), default=0.0) + sum(
+            1 for _ in participants.iterdir()
+        )
+        if cache.get("stamp") != stamp:
+            cache["stamp"], cache["value"] = stamp, benchmarks(participants)
+        return {"min_farms": MIN_FARMS, "seasons": cache["value"]}
 
     @app.post("/v1/participants", status_code=status.HTTP_201_CREATED)
     async def register(body: Registration, request: Request, response: Response) -> None:

@@ -666,6 +666,16 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Löschfrist mit.
 **Folgen:** Wer forscht, ist für die Daten der spendenden Betriebe verantwortlich (DSGVO, bei Einzelunternehmen und GbR sind auch Betriebsdaten personenbezogen). Einwilligung und Datenschutzhinweis stehen als Entwurf in `docs/FORSCHUNG.md`; bei Forschung über eine Hochschule mit deren Datenschutzbeauftragten abstimmen. Ändert sich der Einwilligungstext inhaltlich, wird `CONSENT_VERSION` erhöht.
 
+## ADR-059 · AKh/ha im Vergleich zu anderen Betrieben, Masterarbeit und KTBL (29.11.2026)
+
+**Kontext:** Betriebe sollen sehen, wie ihr Arbeitszeitbedarf im Vergleich liegt, ohne dass Einzelwerte anderer Betriebe sichtbar werden. Erste Vergleichswerte liefert die Masterarbeit (zwei Betriebe der Südpfalz, Tabelle 11) mit den dort zitierten KTBL-Richtwerten (Becker et al., 2017).
+**Entscheidung:**
+- **Kennzahl:** AKh/ha je Durchgang = Feldzeit aller Personen samt Helfern (ohne Wegzeit) geteilt durch die bearbeitete Fläche, wobei jeder Durchgang eine Fläche höchstens einmal zählt. Gerechnet wird wie in der Auswertung (ADR-034, ADR-055), je Saison (November bis Oktober) und feste Arbeitsart (`work_types.key`). Eigene Arbeitsarten ohne festen Schlüssel werden nicht verglichen.
+- **Andere Betriebe:** Der Forschungs-Eingang rechnet je Betrieb, Saison und Arbeitsart aus den gespendeten Datensätzen (ADR-058) mindestens 0,5 ha. Er gibt nur Median und mittlere Hälfte (25.–75. Perzentil) heraus, und nur bei mindestens drei Betrieben (`GET /v1/benchmarks`). Abrufen dürfen das nur Betriebe, die selbst spenden („wer gibt, bekommt“), mit ihrem Geheimnis.
+- **Feste Werte:** Messwerte der Masterarbeit (Betrieb a und c) und KTBL-Richtwerte stehen in `app/research/references.py`, zugeordnet zu den festen Arbeitsarten (z. B. Kreiseln → Bodenbearbeitung, Rebholzmulchen → Mulchen, Ausheben → Rebholz ausräumen, Doppeltriebe ausbrechen → Ausbrechen). Heften: KTBL 15–20 AKh/ha für drei Durchgänge, also 5–6,7 je Durchgang.
+- **Anzeige:** **Auswertungen → Vergleich** für `admin` auf allen Geräten (online), je Arbeitsart der eigene Wert mit Stunden und Fläche, andere Betriebe, Masterarbeit und KTBL mit Annahme, dazu eine Skala. Wer nicht spendet, sieht nur Masterarbeit und KTBL und einen Hinweis.
+**Folgen:** Die Masterarbeit-Werte beruhen auf einer Saison und zwei Betrieben, und KTBL setzt Standardbedingungen voraus. Beides ist nur ein grober Anhalt und wird mit wachsender Zahl spendender Betriebe durch deren Median abgelöst. Mittelwerte je Eintrag (Masterarbeit) und Summe/Fläche (hier) unterscheiden sich leicht.
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.

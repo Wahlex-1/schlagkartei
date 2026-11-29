@@ -2866,4 +2866,64 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get researchDeleteStillPending =>
       'Usuwanie wcześniejszych danych jeszcze trwa. Dołącz ponownie później.';
+
+  @override
+  String get benchmarkTitle => 'Porównanie';
+
+  @override
+  String get benchmarkHint =>
+      'Roboczogodziny na hektar i przejazd (AKh/ha), tylko czas w polu bez dojazdu. Wartości KTBL dotyczą warunków standardowych: długość rzędu 100 m, działka 0,2 ha, rozstawa 1 m, 1 km do gospodarstwa.';
+
+  @override
+  String get benchmarkOwn => 'Twoje gospodarstwo';
+
+  @override
+  String get benchmarkOwnNone => 'brak wpisów';
+
+  @override
+  String benchmarkOwnDetail(String hours, String area) {
+    return '$hours h na $area ha';
+  }
+
+  @override
+  String get benchmarkOthers => 'Inne gospodarstwa';
+
+  @override
+  String benchmarkOthersValue(String median, String p25, String p75, int farms) {
+    return 'Mediana $median, środkowa połowa $p25–$p75 · gospodarstwa: $farms';
+  }
+
+  @override
+  String get benchmarkOthersTooFew => 'jeszcze za mało gospodarstw';
+
+  @override
+  String get benchmarkThesis => 'Praca magisterska (2 gospodarstwa, Południowy Palatynat)';
+
+  @override
+  String get benchmarkKtbl => 'KTBL';
+
+  @override
+  String get benchmarkBelow => 'poniżej KTBL';
+
+  @override
+  String get benchmarkWithin => 'w zakresie KTBL';
+
+  @override
+  String get benchmarkAbove => 'powyżej KTBL';
+
+  @override
+  String get benchmarkJoinHint =>
+      'Porównanie z innymi gospodarstwami widzą tylko gospodarstwa, które same przekazują dane na badania (w wersji web w sekcji Badania).';
+
+  @override
+  String get benchmarkUnreachable => 'Wartości innych gospodarstw są teraz niedostępne.';
+
+  @override
+  String benchmarkPrivacy(int count) {
+    return 'Inne gospodarstwa są pokazywane tylko jako mediana i środkowa połowa, od $count gospodarstw, aby nie dało się rozpoznać pojedynczego.';
+  }
+
+  @override
+  String get researchBenefit =>
+      'W zamian w sekcji Raporty → Porównanie widzisz, jak Twój czas pracy na hektar wypada na tle innych gospodarstw. Pokazywane są tylko wartości zbiorcze z co najmniej trzech gospodarstw.';
 }

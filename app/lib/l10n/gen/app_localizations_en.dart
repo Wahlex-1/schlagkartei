@@ -2832,4 +2832,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get researchDeleteStillPending =>
       'Deletion of the earlier data is still running. Please join again later.';
+
+  @override
+  String get benchmarkTitle => 'Comparison';
+
+  @override
+  String get benchmarkHint =>
+      'Working hours per hectare and pass (AKh/ha), field time only, without travel. The KTBL values assume standard conditions: row length 100 m, plot 0.2 ha, vine spacing 1 m, 1 km to the yard.';
+
+  @override
+  String get benchmarkOwn => 'Your farm';
+
+  @override
+  String get benchmarkOwnNone => 'no entries';
+
+  @override
+  String benchmarkOwnDetail(String hours, String area) {
+    return '$hours h on $area ha';
+  }
+
+  @override
+  String get benchmarkOthers => 'Other farms';
+
+  @override
+  String benchmarkOthersValue(String median, String p25, String p75, int farms) {
+    return 'Median $median, middle half $p25–$p75 · farms: $farms';
+  }
+
+  @override
+  String get benchmarkOthersTooFew => 'too few farms yet';
+
+  @override
+  String get benchmarkThesis => 'Master\'s thesis (2 farms, Southern Palatinate)';
+
+  @override
+  String get benchmarkKtbl => 'KTBL';
+
+  @override
+  String get benchmarkBelow => 'below KTBL';
+
+  @override
+  String get benchmarkWithin => 'within KTBL';
+
+  @override
+  String get benchmarkAbove => 'above KTBL';
+
+  @override
+  String get benchmarkJoinHint =>
+      'Only farms that donate data to research themselves see the comparison with other farms (in the web version under Research).';
+
+  @override
+  String get benchmarkUnreachable => 'The values of other farms cannot be reached right now.';
+
+  @override
+  String benchmarkPrivacy(int count) {
+    return 'Other farms are shown only as median and middle half, from $count farms on, so no single farm can be recognised.';
+  }
+
+  @override
+  String get researchBenefit =>
+      'In return you see under Reports → Comparison how your working hours per hectare compare with other farms. Only aggregated values of at least three farms are shown.';
 }

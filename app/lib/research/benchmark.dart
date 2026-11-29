@@ -1,0 +1,79 @@
+import '../api/api_client.dart';
+
+/// Other farms' AKh/ha for one work type: only median and middle half (ADR-059).
+class BenchmarkOthers {
+  BenchmarkOthers.fromJson(Map<String, dynamic> j)
+    : farms = j['farms'] as int,
+      median = (j['median'] as num).toDouble(),
+      p25 = (j['p25'] as num).toDouble(),
+      p75 = (j['p75'] as num).toDouble();
+
+  final int farms;
+  final double median;
+  final double p25;
+  final double p75;
+}
+
+class BenchmarkRow {
+  BenchmarkRow.fromJson(Map<String, dynamic> j)
+    : key = j['key'] as String,
+      name = {for (final e in (j['name'] as Map<String, dynamic>).entries) e.key: '${e.value}'},
+      own = (j['own_akh_ha'] as num?)?.toDouble(),
+      ownHours = (j['own_hours'] as num).toDouble(),
+      ownAreaHa = (j['own_area_ha'] as num).toDouble(),
+      others = j['others'] == null
+          ? null
+          : BenchmarkOthers.fromJson(j['others'] as Map<String, dynamic>),
+      thesis = [for (final v in j['thesis'] as List<dynamic>) (v as num?)?.toDouble()],
+      ktblMin = (j['ktbl_min'] as num?)?.toDouble(),
+      ktblMax = (j['ktbl_max'] as num?)?.toDouble(),
+      ktblNote = j['ktbl_note'] as String?;
+
+  final String key;
+  final Map<String, String> name;
+
+  /// AKh/ha per pass, field time without travel; null without own work.
+  final double? own;
+  final double ownHours;
+  final double ownAreaHa;
+  final BenchmarkOthers? others;
+
+  /// Farm a and farm c of the master's thesis; null where not recorded.
+  final List<double?> thesis;
+  final double? ktblMin;
+  final double? ktblMax;
+  final String? ktblNote;
+
+  String label(String language) => name[language] ?? name['de'] ?? key;
+
+  /// Where the own value lies against the KTBL value: -1 below, 0 within, 1 above.
+  int? againstKtbl() {
+    final v = own;
+    if (v == null || ktblMin == null || ktblMax == null) return null;
+    if (v < ktblMin!) return -1;
+    if (v > ktblMax!) return 1;
+    return 0;
+  }
+}
+
+class Benchmark {
+  Benchmark.fromJson(Map<String, dynamic> j)
+    : season = j['season'] as int,
+      joined = j['joined'] as bool,
+      othersReachable = j['others_reachable'] as bool,
+      minFarms = j['min_farms'] as int?,
+      rows = [
+        for (final r in j['rows'] as List<dynamic>)
+          BenchmarkRow.fromJson(r as Map<String, dynamic>),
+      ];
+
+  final int season;
+  final bool joined;
+  final bool othersReachable;
+  final int? minFarms;
+  final List<BenchmarkRow> rows;
+}
+
+Future<Benchmark> loadBenchmark(ApiClient api, int season) async => Benchmark.fromJson(
+  await api.get('/api/v1/admin/benchmark', query: {'season': '$season'}) as Map<String, dynamic>,
+);

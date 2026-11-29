@@ -32,6 +32,7 @@ import 'ui/plots/plots_screen.dart';
 import 'ui/products/bvl_search_screen.dart';
 import 'ui/products/product_detail_screen.dart';
 import 'ui/products/products_screen.dart';
+import 'ui/reports/benchmark_screen.dart';
 import 'ui/reports/cost_rates_screen.dart';
 import 'ui/reports/reports_screen.dart';
 import 'ui/research/research_screen.dart';
@@ -76,6 +77,7 @@ bool _adminOnly(String path) =>
     path == '/plots/import' ||
     path == '/products/bvl' ||
     path == '/reports' ||
+    path == '/reports/benchmark' ||
     path == '/spray-plans/new' ||
     path.endsWith('/edit') ||
     path.endsWith('/parcels') ||
@@ -254,6 +256,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(path: '/reports', builder: (_, _) => const ReportsScreen()),
+          GoRoute(path: '/reports/benchmark', builder: (_, _) => const BenchmarkScreen()),
           GoRoute(
             path: '/admin',
             builder: (_, _) => const UsersScreen(),

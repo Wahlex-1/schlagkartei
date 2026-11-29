@@ -52,6 +52,10 @@ Das ergibt vier Tabellen, z. B. für pandas im Jupyter-Notebook:
 
 Jede Spalte ist in der `README.md` in jedem ZIP beschrieben. Schlag-Pseudonyme bleiben je Betrieb über alle Quartale gleich. `session` fasst die Personen eines Trupps zusammen. Für die Datenprüfung wie in der Masterarbeit sind `source` (gps, live, manual, check) und `correction` dabei.
 
+## Vergleichswerte für die Betriebe
+
+Spendende Betriebe sehen unter **Auswertungen → Vergleich** ihre AKh/ha je Arbeitsart neben dem Median der anderen Betriebe, den Werten der Masterarbeit und den KTBL-Richtwerten (ADR-059). Der Eingang gibt dafür nur Median und mittlere Hälfte heraus, und nur ab drei Betrieben mit mindestens 0,5 ha in der Saison. Einzelwerte verlassen den Eingang nie. Die festen Werte stehen in `backend/app/research/references.py`.
+
 ## Entwurf: Einwilligung (Text in der App)
 
 Der Text steht in den Sprachdateien der App (`research…`-Einträge in `app/lib/l10n/app_de.arb`). Kurzfassung:

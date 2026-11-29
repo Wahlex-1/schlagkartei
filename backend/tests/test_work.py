@@ -33,7 +33,7 @@ async def test_start_list_reaches_every_role(
     }
     assert by_key["plant_protection"]["category"] == "spray"
     assert by_key["workshop"]["counts_area"] is False
-    assert len([k for k in by_key if k]) == 24
+    assert len([k for k in by_key if k]) == 26  # start list and ADR-059
 
 
 async def test_admin_edits_work_types(client: AsyncClient, admin: AdminLogin) -> None:
