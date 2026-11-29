@@ -181,6 +181,22 @@ flutter build apk --release --dart-define=SERVER_URL=https://schlagkartei.ihr-we
 
 Das Skript holt den neuen Stand, baut, startet neu und passt die Datenbank automatisch an. Vorher lohnt ein Blick in die Änderungen (`git log`) und eine frische Sicherung (`infra/backup.sh`).
 
+## 11. Freiwillige Datenspende für die Forschung
+
+Nach der ersten Anmeldung in der Web-Oberfläche fragt die Schlagkartei die Betriebsleitung einmal, ob der Betrieb Daten für die Forschung zu Arbeitszeiten im Weinbau spenden möchte. Ohne „Ja“ wird nichts gesendet.
+
+- Gesendet werden nur pseudonymisierte Arbeitszeiten, Schlagdaten und die Art der Maschine. Personen erscheinen nur mit ihrer Rolle, Namen, Flurstücke, Karten und Notizen nie.
+- Das geschieht einmal im Quartal, nachts.
+- Die Entscheidung lässt sich jederzeit unter **Mehr → Forschung** ändern. Dort gibt es auch eine Vorschau des Datensatzes. Beim Beenden wird alles bereits Gesendete gelöscht.
+
+Wer die Frage gar nicht sehen will, schaltet sie in `infra/.env` ab:
+
+```
+RESEARCH_URL=
+```
+
+Einzelheiten stehen in `docs/FORSCHUNG.md`.
+
 ---
 
 ## Lizenz und Quellen

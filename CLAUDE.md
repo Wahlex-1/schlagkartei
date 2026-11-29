@@ -75,6 +75,9 @@ cd desktop && flutter analyze && flutter test && ./install.sh
 # BVL-Zulassungsdaten sofort abgleichen (sonst nachts automatisch, ADR-024)
 docker compose -f infra/docker-compose.yml exec api python -m app.cli sync-bvl [--force]
 
+# Forschungs-Eingang: gespendete Datensätze zu Tabellen zusammenführen (ADR-058, docs/FORSCHUNG.md)
+docker compose -f infra/docker-compose.prod.yml exec research python -m app.research_inbox.collect --out /srv/research/auswertung
+
 # Gewannen einmalig aus der zuletzt hochgeladenen Weingut.db übernehmen (ADR-052)
 docker compose -f infra/docker-compose.yml exec api python -m app.cli fill-field-names
 

@@ -652,6 +652,20 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 - Vorschau und Anlegen sind zwei Aufrufe (`POST /admin/plot-import/preview`, `/apply`). Die Vorschau ist zustandslos, beim Anlegen wird erneut geprüft, ob Flurstücke inzwischen vergeben sind.
 **Folgen:** Andere Bundesländer haben andere Formulare und brauchen eigene Leser. Ändert das Land den Aufbau der PDFs, müssen die Leser angepasst werden. Die Tests nutzen ausgedachte Seiten mit dem Spaltenaufbau der echten Formulare.
 
+## ADR-058 · Freiwillige Datenspende für die Forschung (29.11.2026)
+
+**Kontext:** Die Masterarbeit „Digitale Schlagkarteisysteme im Weinbau als Grundlage für belastbare betriebliche Kennzahlen“ zeigt, dass Schlagkartei-Daten ihr Potenzial erst im überbetrieblichen Vergleich entfalten. Betriebe, die die Schlagkartei nutzen, sollen ihre Daten freiwillig für diese Forschung spenden können, ohne dass ihre Identität oder die ihrer Beschäftigten preisgegeben wird.
+**Entscheidung:**
+- **Nur mit Einwilligung:** Die Betriebsleitung wird nach der ersten Anmeldung in der Web-App einmal gefragt, mit zwei gleichwertigen Antworten und nichts vorausgewählt. Wird das Fenster ohne Antwort geschlossen, kommt die Frage bei der nächsten Anmeldung wieder. Unter **Mehr → Forschung** (nur Web, nur `admin`) lässt sich die Entscheidung jederzeit ändern. Gespeichert werden Entscheidung, Zeitpunkt, Person und Fassung des Einwilligungstexts (`CONSENT_VERSION`).
+- **Inhalt:** Arbeitsgänge des Quartals mit Arbeitsart, Zeiten, Fläche, Art von Schlepper und Gerät und der **Rolle** der Person (ohne Namen oder Kennung, nach Wunsch des Forschenden). Dazu Schläge mit gerundeter Fläche, Sorte, Unterlage, Pflanzjahr, Abständen, Erziehung und Kultur, und der Betrieb nur mit Landkreis und Größenklasse. Nie dabei: Namen, Notizen, Flurstücke, Geometrien, GPS, Pflanzenschutz, Betriebsnummer. Stornierte Einträge fehlen wie in den Auswertungen.
+- **Pseudonyme:** Schläge (über Neuanlagen hinweg) und Einträge erscheinen unter HMAC-Kennungen mit einem Schlüssel, der den Server des Betriebs nie verlässt. Der Betrieb meldet sich mit einer Zufalls-ID und einem Geheimnis beim Eingang an. Beim erneuten Mitmachen nach einem Widerruf gibt es neue Werte.
+- **Senden:** automatisch einmal im Quartal für jedes abgeschlossene, noch nicht gesendete Quartal; beim ersten Mal auch die früheren. Tag (in den ersten 6 Wochen) und Uhrzeit (01–05 Uhr) folgen fest aus der ID, damit die Betriebe verteilt ankommen. Fehlversuche werden am nächsten Tag zur gleichen Zeit wiederholt. Die Tabellen `research_participation` und `research_exports` werden nicht an die Geräte synchronisiert.
+- **Widerruf:** stoppt das Senden und schickt sofort einen Löschauftrag an den Eingang, der den Ordner des Betriebs löscht. Schlägt das fehl, wird stündlich wiederholt.
+- **Forschungs-Eingang:** ein eigener kleiner Dienst (`app.research_inbox`, gleiches Image, Profil `research`) ohne Datenbank und in einem eigenen Netz ohne Zugriff auf die Schlagkartei. Er speichert ein ZIP je Betrieb und Quartal, prüft das Geheimnis (nur der Hash liegt dort) und nimmt nur die erwarteten Dateien an. `python -m app.research_inbox.collect` führt alles zu Tabellen für die Auswertung zusammen. Wer forscht und wofür, liefert der Eingang selbst (`/v1/info`), damit kein Name im Code steht.
+- Die Adresse des Eingangs ist voreingestellt (`RESEARCH_URL`). Leer gesetzt, fragt eine Instanz nie.
+Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Löschfrist mit.
+**Folgen:** Wer forscht, ist für die Daten der spendenden Betriebe verantwortlich (DSGVO, bei Einzelunternehmen und GbR sind auch Betriebsdaten personenbezogen). Einwilligung und Datenschutzhinweis stehen als Entwurf in `docs/FORSCHUNG.md`; bei Forschung über eine Hochschule mit deren Datenschutzbeauftragten abstimmen. Ändert sich der Einwilligungstext inhaltlich, wird `CONSENT_VERSION` erhöht.
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.
