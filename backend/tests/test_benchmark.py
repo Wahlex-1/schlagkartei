@@ -12,6 +12,7 @@ from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.research.benchmark import _cache as benchmark_cache
 from app.research.client import InboxClient
 from app.research.dataset import CONSENT_VERSION, WORK_COLUMNS
 from app.research.service import run_due
@@ -46,13 +47,16 @@ def write_farm(participants: Path, rows: list[dict[str, Any]], plot_m2: int = 10
     return folder
 
 
-def pruning(participants: Path, hours_per_ha: float) -> Path:
+def pruning(participants: Path, hours_per_ha: float, *, approved: bool = True) -> Path:
     """One farm that pruned 1 ha with two people."""
     seconds = int(hours_per_ha / 2 * 3600)
-    return write_farm(participants, [
+    folder = write_farm(participants, [
         work_row(session="s1", plot="P1", field_time_s=seconds, worked_area_m2=10_000),
         work_row(session="s1", plot="P1", field_time_s=seconds, worked_area_m2=10_000),
     ])  # fmt: skip
+    if approved:
+        (folder / "approved").write_text("x")
+    return folder
 
 
 def test_a_farm_value_counts_helpers_and_each_pass_once(tmp_path: Path) -> None:
@@ -74,15 +78,16 @@ def test_a_farm_value_counts_helpers_and_each_pass_once(tmp_path: Path) -> None:
     assert values[(2035, "pruning")] == 1.0
 
 
-def test_only_the_median_of_at_least_three_farms_leaves_the_inbox(tmp_path: Path) -> None:
-    pruning(tmp_path, 10)
-    pruning(tmp_path, 20)
+def test_only_the_median_of_five_approved_farms_leaves_the_inbox(tmp_path: Path) -> None:
+    for value in (10, 20, 30, 40):
+        pruning(tmp_path, value)
+    # Made-up farms the researcher has not approved do not count.
+    unchecked = pruning(tmp_path, 1000, approved=False)
     assert benchmarks(tmp_path) == {}
 
-    pruning(tmp_path, 30)
-    pruning(tmp_path, 40)
+    (unchecked / "approved").write_text("x")
     result = benchmarks(tmp_path)["2034"]["pruning"]
-    assert result == {"farms": 4, "median": 25.0, "p25": 17.5, "p75": 32.5}
+    assert result == {"farms": 5, "median": 30.0, "p25": 20.0, "p75": 40.0}
 
 
 async def test_own_value_next_to_others_thesis_and_ktbl(
@@ -124,14 +129,22 @@ async def test_own_value_next_to_others_thesis_and_ktbl(
     async with sessionmaker() as session:
         sent = await run_due(session, inbox, datetime(2034, 7, 20, tzinfo=UTC), force=True)
     assert "2034-Q2" in sent.sent
-    pruning(inbox_dir / "participants", 10)
-    pruning(inbox_dir / "participants", 30)
+    for value in (10, 30, 40, 50):
+        pruning(inbox_dir / "participants", value)
 
+    waiting = (await client.get(BENCHMARK, params={"season": 2034}, headers=admin.headers)).json()
+    assert (waiting["joined"], waiting["approved"]) == (True, False)
+    assert all(r["others"] is None for r in waiting["rows"])
+
+    # The researcher approves the farm; the farm server caches for an hour.
+    farm = (await client.get("/api/v1/admin/research", headers=admin.headers)).json()
+    (inbox_dir / "participants" / farm["participant_id"] / "approved").write_text("x")
+    benchmark_cache.clear()
     after = (await client.get(BENCHMARK, params={"season": 2034}, headers=admin.headers)).json()
-    assert after["joined"] is True
+    assert after["approved"] is True
     assert after["others_reachable"] is True
     row = next(r for r in after["rows"] if r["key"] == "pruning")
-    assert row["others"] == {"farms": 3, "median": 20.0, "p25": 15.0, "p75": 25.0}
+    assert row["others"] == {"farms": 5, "median": 30.0, "p25": 20.0, "p75": 40.0}
 
 
 async def test_benchmarks_only_for_farms_that_take_part(inbox_app: FastAPI) -> None:  # noqa: F811

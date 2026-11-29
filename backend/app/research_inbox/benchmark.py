@@ -15,7 +15,10 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-MIN_FARMS = 3
+MIN_FARMS = 5
+# Only farms the researcher has checked count, so made-up farms cannot single
+# out a real one through the median.
+APPROVED = "approved"
 # Less area than this in a season makes a farm's value too random to count.
 MIN_AREA_M2 = 5000
 
@@ -73,11 +76,18 @@ def farm_values(archives: list[Path]) -> dict[tuple[int, str], float]:
     }
 
 
+def coarse(value: float) -> float:
+    """Rounded, so small shifts cannot be traced back to one farm."""
+    return round(value, 2 if value < 1 else 1)
+
+
 def benchmarks(participants: Path) -> dict[str, dict[str, dict[str, Any]]]:
     """{season: {work type key: {farms, median, p25, p75}}} with enough farms."""
     values: dict[tuple[int, str], list[float]] = defaultdict(list)
     if participants.is_dir():
         for folder in participants.iterdir():
+            if not (folder / APPROVED).is_file():
+                continue
             archives = list(folder.glob("*.zip"))
             if archives:
                 for k, v in farm_values(archives).items():
@@ -89,8 +99,8 @@ def benchmarks(participants: Path) -> dict[str, dict[str, dict[str, Any]]]:
         q1, median, q3 = statistics.quantiles(farms, n=4, method="inclusive")
         out[str(season)][key] = {
             "farms": len(farms),
-            "median": round(median, 2),
-            "p25": round(q1, 2),
-            "p75": round(q3, 2),
+            "median": coarse(median),
+            "p25": coarse(q1),
+            "p75": coarse(q3),
         }
     return dict(out)

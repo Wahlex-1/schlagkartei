@@ -18,6 +18,7 @@ from app.config import Settings, get_settings
 from app.db import create_engine, create_sessionmaker
 from app.errors import register_error_handlers
 from app.research.service import inbox_for, run_loop
+from app.security_headers import SecurityHeaders
 from app.work.gps import run_retention_nightly
 
 
@@ -67,11 +68,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 await bvl_task
         await engine.dispose()
 
-    app = FastAPI(title="Schlagkartei", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(
+        title="Schlagkartei",
+        version="0.1.0",
+        lifespan=lifespan,
+        docs_url="/docs" if settings.api_docs else None,
+        redoc_url="/redoc" if settings.api_docs else None,
+        openapi_url="/openapi.json" if settings.api_docs else None,
+    )
     app.state.settings = settings
     # Tests replace the connection to the research inbox (ADR-058).
     app.state.research_transport = None
     app.state.auth_rate_limiter = RateLimiter(settings.auth_rate_limit_per_minute)
+    app.add_middleware(SecurityHeaders)
     # The home upload is the bottleneck behind the tunnel; compress web build and sync JSON.
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     register_error_handlers(app)

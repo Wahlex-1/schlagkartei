@@ -36,6 +36,8 @@ class Benchmark:
     # Null while the farm does not take part or the inbox cannot be reached.
     others: dict[str, dict[str, Any]] | None
     min_farms: int | None
+    # False until the researcher has approved the farm in the inbox.
+    approved: bool = False
     own: dict[str, Own] = field(default_factory=dict)
     names: dict[str, dict[str, str]] = field(default_factory=dict)
 
@@ -94,6 +96,7 @@ async def build_benchmark(
         joined=joined,
         others=seasons.get(str(season), {}) if data is not None else None,
         min_farms=(data or {}).get("min_farms"),
+        approved=bool((data or {}).get("approved", False)),
         own=own,
         names={k: v for k, v in names.items() if k in own or k in REFERENCES},
     )

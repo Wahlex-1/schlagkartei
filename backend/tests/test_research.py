@@ -81,7 +81,10 @@ def inbox_dir(tmp_path: Path) -> Path:
 def inbox_app(inbox_dir: Path) -> FastAPI:
     return create_inbox(
         InboxSettings(
-            inbox_dir=str(inbox_dir), researcher="Forscherin Test", purpose="Benchmarking"
+            inbox_dir=str(inbox_dir),
+            researcher="Forscherin Test",
+            purpose="Benchmarking",
+            max_future_years=100,
         )
     )
 

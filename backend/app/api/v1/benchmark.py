@@ -40,6 +40,8 @@ class BenchmarkOut(BaseModel):
     # False while the farm takes part but the inbox cannot be reached.
     others_reachable: bool
     min_farms: int | None
+    # The researcher has not approved the farm yet: no values of others.
+    approved: bool
     rows: list[BenchmarkRow]
 
 
@@ -83,5 +85,6 @@ async def get_benchmark(
         joined=b.joined,
         others_reachable=b.others is not None,
         min_farms=b.min_farms,
+        approved=b.approved,
         rows=rows,
     )

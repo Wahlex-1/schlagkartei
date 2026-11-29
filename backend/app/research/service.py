@@ -95,7 +95,8 @@ async def pending_quarters(
         select(func.min(WorkSession.started_at)).where(WorkSession.is_reversal.is_(False))
     )
     starts = [row.decided_at] + ([first_work] if first_work else [])
-    first = quarter_of(min(starts).astimezone(BERLIN).date())
+    # The inbox takes nothing before 2000, e.g. from mistyped old entries.
+    first = max(quarter_of(min(starts).astimezone(BERLIN).date()), (2000, 1))
     last = previous_quarter(quarter_of(now.astimezone(BERLIN).date()))
     sent = await sent_quarters(session, participant_id)
     return [q for q in quarters_between(first, last) if label(q) not in sent]

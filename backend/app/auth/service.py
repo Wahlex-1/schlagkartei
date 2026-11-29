@@ -8,7 +8,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from fastapi import status
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.security import (
@@ -177,9 +177,35 @@ async def enroll(
 # --- Web login ---------------------------------------------------------------
 
 
+# After this many failed logins for one user name within the window, further
+# attempts are refused until the window has passed (brute force, independent of IP).
+LOGIN_MAX_FAILURES = 10
+LOGIN_LOCK_WINDOW = timedelta(minutes=15)
+
+
+async def _login_locked(session: AsyncSession, username: str) -> bool:
+    since = datetime.now(UTC) - LOGIN_LOCK_WINDOW
+    last_ok = (
+        select(func.max(AuthEvent.ts))
+        .join(User, User.id == AuthEvent.user_id)
+        .where(AuthEvent.kind == AuthEventKind.login, User.username == username)
+        .scalar_subquery()
+    )
+    failures = await session.scalar(
+        select(func.count()).where(
+            AuthEvent.kind == AuthEventKind.login_failed,
+            AuthEvent.detail["username"].astext == username,
+            AuthEvent.ts > func.greatest(since, func.coalesce(last_ok, since)),
+        )
+    )
+    return (failures or 0) >= LOGIN_MAX_FAILURES
+
+
 async def login(
     session: AsyncSession, username: str, password: str, settings: Settings, ip: str
 ) -> IssuedTokens:
+    if await _login_locked(session, username):
+        raise ApiError(status.HTTP_429_TOO_MANY_REQUESTS, "login_locked")
     user = await session.scalar(select(User).where(User.username == username))
     password_ok = verify_password(user.password_hash if user else None, password)
     if user is None or not password_ok or not user.active or user.role not in WEB_LOGIN_ROLES:

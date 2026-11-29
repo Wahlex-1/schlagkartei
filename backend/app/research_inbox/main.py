@@ -17,7 +17,7 @@ import re
 import shutil
 import uuid
 import zipfile
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, Any
@@ -27,10 +27,15 @@ from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.auth.rate_limit import RateLimiter, client_ip
-from app.research_inbox.benchmark import MIN_FARMS, benchmarks
+from app.research_inbox.benchmark import APPROVED, MIN_FARMS, benchmarks
+from app.security_headers import SecurityHeaders
 
 QUARTER = re.compile(r"^\d{4}-Q[1-4]$")
 MAX_DATASET_BYTES = 25 * 1024 * 1024
+# All datasets of one farm together, and the space that must stay free on the disk.
+MAX_PARTICIPANT_BYTES = 300 * 1024 * 1024
+MIN_FREE_BYTES = 2 * 1024 * 1024 * 1024
+FIRST_YEAR = 2000
 ALLOWED_FILES = {"meta.json", "README.md", "plots.csv", "plot_crops.csv", "work.csv"}
 
 
@@ -44,6 +49,8 @@ class InboxSettings(BaseSettings):
     contact: str = ""
     purpose: str = ""
     max_participants: int = 5000
+    # Datasets are for finished quarters; tests send quarters far ahead.
+    max_future_years: int = 0
     registrations_per_hour: int = 30
 
 
@@ -68,6 +75,7 @@ def create_app(settings: InboxSettings | None = None) -> FastAPI:
     participants.mkdir(parents=True, exist_ok=True)
     limiter = RateLimiter(settings.registrations_per_hour, window_s=3600)
     app = FastAPI(title="Forschungs-Eingang", docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(SecurityHeaders)
 
     def folder(participant_id: uuid.UUID) -> Path:
         return participants / str(participant_id)
@@ -101,14 +109,16 @@ def create_app(settings: InboxSettings | None = None) -> FastAPI:
     async def get_benchmarks(
         participant: uuid.UUID, authorization: Annotated[str | None, Header()] = None
     ) -> dict[str, Any]:
-        """Only for farms that donate data themselves (ADR-059)."""
-        authorise(participant, authorization)
+        """Only for farms that donate data themselves and were approved (ADR-059)."""
+        path = authorise(participant, authorization)
+        if not (path / APPROVED).is_file():
+            return {"approved": False, "min_farms": MIN_FARMS, "seasons": {}}
         stamp = max((p.stat().st_mtime for p in participants.glob("*/*.zip")), default=0.0) + sum(
             1 for _ in participants.iterdir()
         )
         if cache.get("stamp") != stamp:
             cache["stamp"], cache["value"] = stamp, benchmarks(participants)
-        return {"min_farms": MIN_FARMS, "seasons": cache["value"]}
+        return {"approved": True, "min_farms": MIN_FARMS, "seasons": cache["value"]}
 
     @app.post("/v1/participants", status_code=status.HTTP_201_CREATED)
     async def register(body: Registration, request: Request, response: Response) -> None:
@@ -133,13 +143,19 @@ def create_app(settings: InboxSettings | None = None) -> FastAPI:
         request: Request,
         authorization: Annotated[str | None, Header()] = None,
     ) -> None:
-        if not QUARTER.match(quarter):
+        if (
+            not QUARTER.match(quarter)
+            or not FIRST_YEAR <= int(quarter[:4]) <= date.today().year + settings.max_future_years
+        ):
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "bad quarter")
         path = authorise(participant_id, authorization)
+        if shutil.disk_usage(root).free < MIN_FREE_BYTES:
+            raise HTTPException(status.HTTP_507_INSUFFICIENT_STORAGE, "inbox full")
+        used = sum(p.stat().st_size for p in path.glob("*.zip") if p.name != f"{quarter}.zip")
         data = bytearray()
         async for chunk in request.stream():
             data.extend(chunk)
-            if len(data) > MAX_DATASET_BYTES:
+            if len(data) > MAX_DATASET_BYTES or used + len(data) > MAX_PARTICIPANT_BYTES:
                 raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "dataset too large")
         try:
             with zipfile.ZipFile(io.BytesIO(bytes(data))) as archive:

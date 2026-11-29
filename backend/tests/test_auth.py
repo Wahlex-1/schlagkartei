@@ -305,9 +305,10 @@ async def test_admin_cannot_deactivate_self(client: AsyncClient, admin: AdminLog
 async def test_auth_endpoints_are_rate_limited(client: AsyncClient) -> None:
     statuses = [
         (
-            await client.post("/api/v1/auth/login", json={"username": "x", "password": "y"})
+            # A new name each time, so the per-name lock does not answer first.
+            await client.post("/api/v1/auth/login", json={"username": f"x{i}", "password": "y"})
         ).status_code
-        for _ in range(21)
+        for i in range(21)
     ]
 
     assert statuses[:20] == [401] * 20
