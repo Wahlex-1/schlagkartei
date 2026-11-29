@@ -689,12 +689,15 @@ class SyncService {
               ),
             );
       case 'farm_settings':
-        // Only the GPS parameters so far (ADR-035); defaults apply without them.
-        if (d['key'] == 'gps') {
-          await db.setKeyValue(
-            AppDatabase.gpsParamsKey,
-            (d['active'] as bool? ?? true) ? jsonEncode(d['value']) : null,
-          );
+        // GPS parameters (ADR-035) and the farm type (ADR-061); defaults apply
+        // without them. The farm details are only needed online.
+        final key = switch (d['key']) {
+          'gps' => AppDatabase.gpsParamsKey,
+          'farm_type' => AppDatabase.farmTypeKey,
+          _ => null,
+        };
+        if (key != null) {
+          await db.setKeyValue(key, (d['active'] as bool? ?? true) ? jsonEncode(d['value']) : null);
         }
       default:
         // Table from a newer server. The cursor still advances, so an app update

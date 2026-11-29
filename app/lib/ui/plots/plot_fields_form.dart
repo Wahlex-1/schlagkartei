@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/plot_admin_api.dart';
+import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import 'plot_texts.dart';
 
 /// Editable master data of a plot; [values] returns them as the admin API expects.
-class PlotFieldsForm extends StatefulWidget {
+class PlotFieldsForm extends ConsumerStatefulWidget {
   const PlotFieldsForm({
     required this.varieties,
     this.initial,
@@ -25,10 +27,10 @@ class PlotFieldsForm extends StatefulWidget {
   final bool statusEditable;
 
   @override
-  State<PlotFieldsForm> createState() => PlotFieldsFormState();
+  ConsumerState<PlotFieldsForm> createState() => PlotFieldsFormState();
 }
 
-class PlotFieldsFormState extends State<PlotFieldsForm> {
+class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.initial?.unitName);
   late final _fieldName = TextEditingController(text: widget.initial?.fieldName);
@@ -40,7 +42,9 @@ class PlotFieldsFormState extends State<PlotFieldsForm> {
   late final _azimuth = TextEditingController(text: _text(widget.initial?.rowAzimuthDeg));
   late final _training = TextEditingController(text: widget.initial?.trainingSystem);
   late final _notes = TextEditingController(text: widget.initial?.notes);
-  late var _kind = widget.initial?.kind ?? PlotKind.vineyard;
+  // A farm with one branch only creates plots of that kind (ADR-061).
+  FarmType get _farm => ref.read(farmTypeProvider).value ?? FarmType.all;
+  late var _kind = widget.initial?.kind ?? _farm.onlyKind ?? PlotKind.vineyard;
   late String? _varietyId = widget.initial?.varietyId;
   late var _fallow = widget.initial?.status == PlotStatus.cleared;
 
@@ -130,7 +134,7 @@ class PlotFieldsFormState extends State<PlotFieldsForm> {
             ),
           ),
           field(_fieldName, l10n.plotFieldName, width: 416),
-          if (widget.kindEditable)
+          if (widget.kindEditable && _farm.both)
             SegmentedButton<PlotKind>(
               segments: [
                 for (final k in PlotKind.values)

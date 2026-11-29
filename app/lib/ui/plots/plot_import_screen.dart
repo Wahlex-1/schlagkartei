@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../api/api_exception.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
+import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../plots/plot_import.dart';
@@ -53,6 +54,8 @@ class _PlotImportScreenState extends ConsumerState<PlotImportScreen> {
   final Set<String> _chosen = {};
   bool _busy = false;
 
+  FarmType get _farm => ref.read(farmTypeProvider).value ?? FarmType.all;
+
   Future<_Pdf?> _pick() async {
     final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['pdf']);
     if (file == null) return null;
@@ -91,7 +94,7 @@ class _PlotImportScreenState extends ConsumerState<PlotImportScreen> {
           ..clear()
           ..addAll([
             for (final p in preview.proposals)
-              if (p.creatable) p.key,
+              if (p.creatable && _farm.allows(p.kind)) p.key,
           ]);
       });
     } on Object catch (e) {
@@ -126,11 +129,17 @@ class _PlotImportScreenState extends ConsumerState<PlotImportScreen> {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final preview = _preview;
-    final creatable = [
+    final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
+    // Only the plots of the farm's branches are offered (ADR-061).
+    final offered = [
       for (final p in preview?.proposals ?? const <ImportProposal>[])
+        if (farm.allows(p.kind)) p,
+    ];
+    final creatable = [
+      for (final p in offered)
         if (p.creatable) p,
     ];
-    final existing = (preview?.proposals.length ?? 0) - creatable.length;
+    final existing = offered.length - creatable.length;
     final chosen = [
       for (final p in creatable)
         if (_chosen.contains(p.key)) p,
@@ -197,7 +206,7 @@ class _PlotImportScreenState extends ConsumerState<PlotImportScreen> {
             footer: l10n.plotImportPrivacy,
             children: [
               pdfTile(l10n.plotImportFnn, _fnn, fnn: true),
-              pdfTile(l10n.plotImportWip, _wip, fnn: false),
+              if (farm.vineyard) pdfTile(l10n.plotImportWip, _wip, fnn: false),
             ],
           ),
           Padding(

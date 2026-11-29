@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../core/languages.dart';
+import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../admin/users_screen.dart';
 import '../theme.dart';
@@ -21,7 +22,11 @@ class MoreScreen extends ConsumerWidget {
     final theme = Theme.of(context);
     final user = ref.watch(currentUserProvider);
     if (user == null) return const SizedBox.shrink();
-    final groups = groupsFor(user.role, withTabs: false);
+    final groups = groupsFor(
+      user.role,
+      withTabs: false,
+      farm: ref.watch(farmTypeProvider).value ?? FarmType.all,
+    );
     final headers = {
       Area.reports: l10n.navSectionReports,
       Area.users: l10n.menuAdmin,

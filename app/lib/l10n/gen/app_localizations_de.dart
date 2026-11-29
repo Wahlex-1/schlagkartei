@@ -2908,4 +2908,42 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get benchmarkAwaitingApproval =>
       'Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald die Forschung Ihren Betrieb freigegeben hat.';
+
+  @override
+  String get farmSetupTitle => 'Wofür nutzen Sie die Schlagkartei?';
+
+  @override
+  String get farmSetupHint =>
+      'Danach zeigt die Schlagkartei nur, was Sie brauchen. Sie können das später unter Mehr → Betrieb ändern.';
+
+  @override
+  String get farmTypeVineyard => 'Weinbau';
+
+  @override
+  String get farmTypeArable => 'Ackerbau';
+
+  @override
+  String get farmTypeBoth => 'Beides';
+
+  @override
+  String get farmTypeVineyardHint => 'Weinberge mit Rebsorte, Unterlage und Pflanzjahr';
+
+  @override
+  String get farmTypeArableHint => 'Äcker mit der Kultur je Jahr';
+
+  @override
+  String get farmTypeBothHint => 'Weinberge und Äcker';
+
+  @override
+  String get farmSetupDetails => 'Ihr Betrieb';
+
+  @override
+  String get farmSetupStart => 'Los geht’s';
+
+  @override
+  String get farmTypeLabel => 'Der Betrieb nutzt die Schlagkartei für';
+
+  @override
+  String get farmTypeChangeHint =>
+      'Bestehende Schläge und Einträge bleiben erhalten, sie werden nur ein- oder ausgeblendet.';
 }

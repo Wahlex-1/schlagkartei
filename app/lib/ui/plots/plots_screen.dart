@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
+import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../map/position_layer.dart';
@@ -56,10 +57,12 @@ class PlotGroupFilter extends Notifier<String?> {
 final plotKindFilterProvider = NotifierProvider<PlotKindFilter, PlotKind?>(PlotKindFilter.new);
 
 /// Vineyard and arable plots can be looked at separately; null shows both.
-/// Starts on vineyards, the plots worked most often.
+/// Starts on vineyards, the plots worked most often; a farm with one branch
+/// only sees its own kind (ADR-061).
 class PlotKindFilter extends Notifier<PlotKind?> {
   @override
-  PlotKind? build() => PlotKind.vineyard;
+  PlotKind? build() =>
+      (ref.watch(farmTypeProvider).value ?? FarmType.all).onlyKind ?? PlotKind.vineyard;
 
   void set(PlotKind? kind) => state = kind;
 }
@@ -189,16 +192,17 @@ class _FilterBar extends ConsumerWidget {
         runSpacing: 8,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          SegmentedButton<PlotKind?>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(value: null, label: Text(l10n.plotsFilterAll)),
-              ButtonSegment(value: PlotKind.vineyard, label: Text(l10n.plotKindVineyard)),
-              ButtonSegment(value: PlotKind.arable, label: Text(l10n.plotKindArable)),
-            ],
-            selected: {kind},
-            onSelectionChanged: (s) => ref.read(plotKindFilterProvider.notifier).set(s.first),
-          ),
+          if ((ref.watch(farmTypeProvider).value ?? FarmType.all).both)
+            SegmentedButton<PlotKind?>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: null, label: Text(l10n.plotsFilterAll)),
+                ButtonSegment(value: PlotKind.vineyard, label: Text(l10n.plotKindVineyard)),
+                ButtonSegment(value: PlotKind.arable, label: Text(l10n.plotKindArable)),
+              ],
+              selected: {kind},
+              onSelectionChanged: (s) => ref.read(plotKindFilterProvider.notifier).set(s.first),
+            ),
           if (groups.isNotEmpty)
             MenuAnchor(
               menuChildren: [

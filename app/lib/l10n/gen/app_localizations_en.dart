@@ -2900,4 +2900,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get benchmarkAwaitingApproval =>
       'Your farm takes part. You will see other farms\' values once the research has approved your farm.';
+
+  @override
+  String get farmSetupTitle => 'What do you use the Schlagkartei for?';
+
+  @override
+  String get farmSetupHint =>
+      'The Schlagkartei then only shows what you need. You can change this later under More → Farm.';
+
+  @override
+  String get farmTypeVineyard => 'Viticulture';
+
+  @override
+  String get farmTypeArable => 'Arable farming';
+
+  @override
+  String get farmTypeBoth => 'Both';
+
+  @override
+  String get farmTypeVineyardHint => 'Vineyards with variety, rootstock and planting year';
+
+  @override
+  String get farmTypeArableHint => 'Fields with the crop of each year';
+
+  @override
+  String get farmTypeBothHint => 'Vineyards and fields';
+
+  @override
+  String get farmSetupDetails => 'Your farm';
+
+  @override
+  String get farmSetupStart => 'Get started';
+
+  @override
+  String get farmTypeLabel => 'The farm uses the Schlagkartei for';
+
+  @override
+  String get farmTypeChangeHint =>
+      'Existing plots and entries are kept; they are only shown or hidden.';
 }

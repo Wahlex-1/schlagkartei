@@ -2934,4 +2934,42 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get benchmarkAwaitingApproval =>
       'Twoje gospodarstwo bierze udział. Wartości innych gospodarstw zobaczysz, gdy badacz zatwierdzi Twoje gospodarstwo.';
+
+  @override
+  String get farmSetupTitle => 'Do czego używasz Schlagkartei?';
+
+  @override
+  String get farmSetupHint =>
+      'Schlagkartei pokaże wtedy tylko to, czego potrzebujesz. Możesz to później zmienić w Więcej → Gospodarstwo.';
+
+  @override
+  String get farmTypeVineyard => 'Uprawa winorośli';
+
+  @override
+  String get farmTypeArable => 'Uprawa polowa';
+
+  @override
+  String get farmTypeBoth => 'Oba';
+
+  @override
+  String get farmTypeVineyardHint => 'Winnice z odmianą, podkładką i rokiem nasadzenia';
+
+  @override
+  String get farmTypeArableHint => 'Pola z uprawą w danym roku';
+
+  @override
+  String get farmTypeBothHint => 'Winnice i pola';
+
+  @override
+  String get farmSetupDetails => 'Twoje gospodarstwo';
+
+  @override
+  String get farmSetupStart => 'Zaczynamy';
+
+  @override
+  String get farmTypeLabel => 'Gospodarstwo używa Schlagkartei do';
+
+  @override
+  String get farmTypeChangeHint =>
+      'Istniejące działki i wpisy pozostają; są tylko pokazywane lub ukrywane.';
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
+import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../tasks/task.dart';
@@ -162,7 +163,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     final theme = Theme.of(context);
     final error = theme.colorScheme.error;
     final plotNames = {for (final p in widget.plots) p.id: p.name};
-    final types = [...widget.types]
+    final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
+    final types = [...farm.pickable(widget.types, keep: _workTypeId)]
       ..sort((a, b) {
         final c = a.category.index.compareTo(b.category.index);
         return c != 0 ? c : a.nameIn(language).compareTo(b.nameIn(language));

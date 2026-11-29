@@ -5067,6 +5067,78 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald die Forschung Ihren Betrieb freigegeben hat.'**
   String get benchmarkAwaitingApproval;
+
+  /// No description provided for @farmSetupTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Wofür nutzen Sie die Schlagkartei?'**
+  String get farmSetupTitle;
+
+  /// No description provided for @farmSetupHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Danach zeigt die Schlagkartei nur, was Sie brauchen. Sie können das später unter Mehr → Betrieb ändern.'**
+  String get farmSetupHint;
+
+  /// No description provided for @farmTypeVineyard.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinbau'**
+  String get farmTypeVineyard;
+
+  /// No description provided for @farmTypeArable.
+  ///
+  /// In de, this message translates to:
+  /// **'Ackerbau'**
+  String get farmTypeArable;
+
+  /// No description provided for @farmTypeBoth.
+  ///
+  /// In de, this message translates to:
+  /// **'Beides'**
+  String get farmTypeBoth;
+
+  /// No description provided for @farmTypeVineyardHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinberge mit Rebsorte, Unterlage und Pflanzjahr'**
+  String get farmTypeVineyardHint;
+
+  /// No description provided for @farmTypeArableHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Äcker mit der Kultur je Jahr'**
+  String get farmTypeArableHint;
+
+  /// No description provided for @farmTypeBothHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinberge und Äcker'**
+  String get farmTypeBothHint;
+
+  /// No description provided for @farmSetupDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihr Betrieb'**
+  String get farmSetupDetails;
+
+  /// No description provided for @farmSetupStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Los geht’s'**
+  String get farmSetupStart;
+
+  /// No description provided for @farmTypeLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Betrieb nutzt die Schlagkartei für'**
+  String get farmTypeLabel;
+
+  /// No description provided for @farmTypeChangeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestehende Schläge und Einträge bleiben erhalten, sie werden nur ein- oder ausgeblendet.'**
+  String get farmTypeChangeHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

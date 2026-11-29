@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schlagkartei/auth/auth_controller.dart';
 import 'package:schlagkartei/auth/session.dart';
+import 'package:schlagkartei/farm/farm_type.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
+import 'package:schlagkartei/ui/admin/farm_setup_screen.dart';
 import 'package:schlagkartei/ui/shell/app_shell.dart';
 import 'package:schlagkartei/ui/shell/destinations.dart';
 import 'package:schlagkartei/ui/theme.dart';
@@ -11,13 +13,22 @@ import 'package:schlagkartei/ui/theme.dart';
 SessionUser _user(Role role) =>
     SessionUser(id: 'u1', displayName: 'Erika Muster', role: role, language: 'de');
 
-Future<void> _pump(WidgetTester tester, Role role, Size size, String location) async {
+Future<void> _pump(
+  WidgetTester tester,
+  Role role,
+  Size size,
+  String location, {
+  FarmType farm = FarmType.all,
+}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [currentUserProvider.overrideWithValue(_user(role))],
+      overrides: [
+        currentUserProvider.overrideWithValue(_user(role)),
+        farmTypeProvider.overrideWith((ref) => Stream.value(farm)),
+      ],
       child: MaterialApp(
         theme: AppTheme.light(),
         locale: const Locale('de'),
@@ -30,6 +41,8 @@ Future<void> _pump(WidgetTester tester, Role role, Size size, String location) a
       ),
     ),
   );
+  // The farm type arrives with the next frame.
+  await tester.pump();
 }
 
 void main() {
@@ -40,6 +53,24 @@ void main() {
     expect(seasonal, {Area.plots, Area.work, Area.alerts, Area.machines, Area.probes});
     final staff = groupsFor(Role.staff, withTabs: false).expand((g) => g).toSet();
     expect(staff, {Area.machines, Area.probes});
+  });
+
+  test('the data donation is offered to vineyards only', () {
+    bool research(FarmType farm) =>
+        groupsFor(Role.admin, withTabs: true, farm: farm).expand((g) => g).contains(Area.research);
+    expect(research(const FarmType(vineyard: false, arable: true)), isFalse);
+  });
+
+  testWidgets('a new installation first asks what the farm is used for', (tester) async {
+    const unchosen = FarmType(vineyard: true, arable: true, chosen: false);
+    await _pump(tester, Role.admin, const Size(1200, 800), '/', farm: unchosen);
+    expect(find.byType(FarmSetupScreen), findsOneWidget);
+    expect(find.byType(Sidebar), findsNothing);
+    expect(find.text('Wofür nutzen Sie die Schlagkartei?'), findsOneWidget);
+
+    // Other people are never asked.
+    await _pump(tester, Role.staff, const Size(1200, 800), '/', farm: unchosen);
+    expect(find.byType(FarmSetupScreen), findsNothing);
   });
 
   test('every location belongs to its area', () {

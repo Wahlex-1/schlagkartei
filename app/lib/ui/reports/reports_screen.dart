@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../export/file_saver.dart';
+import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../reports/cost_rate.dart';
 import '../../reports/report.dart';
@@ -157,11 +158,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
       appBar: AppBar(
         title: Text(l10n.reportsTitle),
         actions: [
-          IconButton(
-            tooltip: l10n.benchmarkTitle,
-            icon: const Icon(Icons.leaderboard_outlined),
-            onPressed: () => context.push('/reports/benchmark'),
-          ),
+          // The comparison covers vineyards only (ADR-059, ADR-061).
+          if ((ref.watch(farmTypeProvider).value ?? FarmType.all).vineyard)
+            IconButton(
+              tooltip: l10n.benchmarkTitle,
+              icon: const Icon(Icons.leaderboard_outlined),
+              onPressed: () => context.push('/reports/benchmark'),
+            ),
           IconButton(
             tooltip: l10n.costRatesTitle,
             icon: const Icon(Icons.euro),

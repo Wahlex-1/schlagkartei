@@ -827,5 +827,17 @@
   "benchmarkPrivacy": "Celelalte ferme apar doar ca mediană și jumătate de mijloc, de la {count} ferme în sus, astfel încât nicio fermă nu poate fi recunoscută.",
   "researchBenefit": "În schimb vedeți la Rapoarte → Comparație cum se situează orele de lucru pe hectar față de alte ferme. Se afișează doar valori agregate de la cel puțin cinci ferme.",
   "loginLocked": "Prea multe încercări eșuate. Autentificarea pentru acest nume este blocată 15 minute.",
-  "benchmarkAwaitingApproval": "Ferma dumneavoastră participă. Veți vedea valorile altor ferme după ce cercetarea vă aprobă ferma."
+  "benchmarkAwaitingApproval": "Ferma dumneavoastră participă. Veți vedea valorile altor ferme după ce cercetarea vă aprobă ferma.",
+  "farmSetupTitle": "Pentru ce folosiți Schlagkartei?",
+  "farmSetupHint": "Schlagkartei va afișa apoi doar ce aveți nevoie. Puteți modifica ulterior la Mai mult → Fermă.",
+  "farmTypeVineyard": "Viticultură",
+  "farmTypeArable": "Agricultură de câmp",
+  "farmTypeBoth": "Ambele",
+  "farmTypeVineyardHint": "Vii cu soi, portaltoi și an de plantare",
+  "farmTypeArableHint": "Câmpuri cu cultura fiecărui an",
+  "farmTypeBothHint": "Vii și câmpuri",
+  "farmSetupDetails": "Ferma dumneavoastră",
+  "farmSetupStart": "Să începem",
+  "farmTypeLabel": "Ferma folosește Schlagkartei pentru",
+  "farmTypeChangeHint": "Parcelele și înregistrările existente rămân; doar sunt afișate sau ascunse."
 }

@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
+import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../admin/farm_setup_screen.dart';
 import '../admin/users_screen.dart';
 import '../research/research_consent.dart';
 import '../widgets/glass.dart';
@@ -41,8 +43,16 @@ class AppShell extends ConsumerWidget {
     final role = ref.watch(currentUserProvider)?.role;
     final readable = Readable(child: this.child);
     if (role == null) return readable;
-    // Asks the farm manager once about the data donation (ADR-058).
-    final child = role == Role.admin ? ResearchPrompt(child: readable) : readable;
+    final farmState = ref.watch(farmTypeProvider);
+    // Wait for the answer, so no question of the shell pops up over the setup.
+    if (role == Role.admin && !farmState.hasValue && !farmState.hasError) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    final farm = farmState.value ?? FarmType.all;
+    // A new installation: the farm manager first chooses what it is used for (ADR-061).
+    if (role == Role.admin && !farm.chosen) return const FarmSetupScreen();
+    // Asks the farm manager once about the data donation (ADR-058); vineyards only.
+    final child = role == Role.admin && farm.vineyard ? ResearchPrompt(child: readable) : readable;
     final media = MediaQuery.of(context);
     if (media.size.width >= sidebarWidth) {
       return Row(
@@ -184,7 +194,11 @@ class Sidebar extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     final current = Area.of(location);
     final headers = [null, l10n.navSectionReports, l10n.menuAdmin, l10n.navSectionOther];
-    final groups = groupsFor(role, withTabs: true);
+    final groups = groupsFor(
+      role,
+      withTabs: true,
+      farm: ref.watch(farmTypeProvider).value ?? FarmType.all,
+    );
 
     Widget entry(IconData icon, String label, {bool selected = false, VoidCallback? onTap}) =>
         Padding(

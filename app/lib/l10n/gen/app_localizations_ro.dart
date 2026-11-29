@@ -2921,4 +2921,42 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get benchmarkAwaitingApproval =>
       'Ferma dumneavoastră participă. Veți vedea valorile altor ferme după ce cercetarea vă aprobă ferma.';
+
+  @override
+  String get farmSetupTitle => 'Pentru ce folosiți Schlagkartei?';
+
+  @override
+  String get farmSetupHint =>
+      'Schlagkartei va afișa apoi doar ce aveți nevoie. Puteți modifica ulterior la Mai mult → Fermă.';
+
+  @override
+  String get farmTypeVineyard => 'Viticultură';
+
+  @override
+  String get farmTypeArable => 'Agricultură de câmp';
+
+  @override
+  String get farmTypeBoth => 'Ambele';
+
+  @override
+  String get farmTypeVineyardHint => 'Vii cu soi, portaltoi și an de plantare';
+
+  @override
+  String get farmTypeArableHint => 'Câmpuri cu cultura fiecărui an';
+
+  @override
+  String get farmTypeBothHint => 'Vii și câmpuri';
+
+  @override
+  String get farmSetupDetails => 'Ferma dumneavoastră';
+
+  @override
+  String get farmSetupStart => 'Să începem';
+
+  @override
+  String get farmTypeLabel => 'Ferma folosește Schlagkartei pentru';
+
+  @override
+  String get farmTypeChangeHint =>
+      'Parcelele și înregistrările existente rămân; doar sunt afișate sau ascunse.';
 }

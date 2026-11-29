@@ -695,11 +695,18 @@ class AppDatabase extends _$AppDatabase {
   /// GPS parameters set by `admin` (ADR-035), as JSON; absent means defaults.
   static const gpsParamsKey = 'gps_params';
 
+  /// Vineyard, arable or both (ADR-061), as JSON; absent means both.
+  static const farmTypeKey = 'farm_type';
+
   /// Whether alert photos may be uploaded over mobile data (ADR-038), "true".
   static const photosOnMobileDataKey = 'photos_mobile_data';
 
   Future<String?> keyValue(String key) async =>
       (await (select(syncKeyValues)..where((t) => t.key.equals(key))).getSingleOrNull())?.value;
+
+  Stream<String?> watchKeyValue(String key) => (select(
+    syncKeyValues,
+  )..where((t) => t.key.equals(key))).watchSingleOrNull().map((row) => row?.value);
 
   Future<void> setKeyValue(String key, String? value) => value == null
       ? (delete(syncKeyValues)..where((t) => t.key.equals(key))).go()

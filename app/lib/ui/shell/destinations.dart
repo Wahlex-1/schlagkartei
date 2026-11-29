@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../auth/session.dart';
+import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 /// The areas of the app, from which tab bar, sidebar and "More" are built
@@ -158,7 +159,7 @@ const tabRoots = {
 };
 
 /// Groups of the sidebar and of "More": daily work, reports, administration.
-List<List<Area>> groupsFor(Role role, {required bool withTabs}) => [
+List<List<Area>> groupsFor(Role role, {required bool withTabs, FarmType farm = FarmType.all}) => [
   for (final group in const [
     [Area.plots, Area.work, Area.spray, Area.alerts, Area.machines],
     [Area.reports, Area.costRates],
@@ -167,6 +168,10 @@ List<List<Area>> groupsFor(Role role, {required bool withTabs}) => [
   ])
     [
       for (final a in group)
-        if (a.visibleTo(role) && (withTabs || !tabsFor(role).contains(a))) a,
+        if (a.visibleTo(role) &&
+            (withTabs || !tabsFor(role).contains(a)) &&
+            // Data donation and comparison cover vineyards only (ADR-058, ADR-061).
+            (a != Area.research || farm.vineyard))
+          a,
     ],
 ].where((g) => g.isNotEmpty).toList();

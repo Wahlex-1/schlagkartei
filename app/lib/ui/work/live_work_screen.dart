@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
+import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../machines/machine_upkeep.dart';
 import '../../plots/plot.dart';
@@ -217,7 +218,8 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     if (task != null && _type == null) {
       _type = types.where((t) => t.id == task.workTypeId).firstOrNull;
     }
-    final sorted = [...types]
+    final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
+    final sorted = [...farm.pickable(types, keep: _type?.id)]
       ..sort((a, b) {
         final c = a.category.index.compareTo(b.category.index);
         return c != 0 ? c : a.nameIn(language).compareTo(b.nameIn(language));

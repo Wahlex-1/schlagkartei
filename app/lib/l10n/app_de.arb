@@ -969,5 +969,17 @@
   "@benchmarkPrivacy": {"placeholders": {"count": {"type": "int"}}},
   "researchBenefit": "Dafür sehen Sie unter Auswertungen → Vergleich, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Betrieben liegen. Von den anderen Betrieben gibt es dabei nur zusammengefasste Werte ab fünf Betrieben.",
   "loginLocked": "Zu viele Fehlversuche. Die Anmeldung ist für diesen Namen 15 Minuten gesperrt.",
-  "benchmarkAwaitingApproval": "Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald die Forschung Ihren Betrieb freigegeben hat."
+  "benchmarkAwaitingApproval": "Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald die Forschung Ihren Betrieb freigegeben hat.",
+  "farmSetupTitle": "Wofür nutzen Sie die Schlagkartei?",
+  "farmSetupHint": "Danach zeigt die Schlagkartei nur, was Sie brauchen. Sie können das später unter Mehr → Betrieb ändern.",
+  "farmTypeVineyard": "Weinbau",
+  "farmTypeArable": "Ackerbau",
+  "farmTypeBoth": "Beides",
+  "farmTypeVineyardHint": "Weinberge mit Rebsorte, Unterlage und Pflanzjahr",
+  "farmTypeArableHint": "Äcker mit der Kultur je Jahr",
+  "farmTypeBothHint": "Weinberge und Äcker",
+  "farmSetupDetails": "Ihr Betrieb",
+  "farmSetupStart": "Los geht’s",
+  "farmTypeLabel": "Der Betrieb nutzt die Schlagkartei für",
+  "farmTypeChangeHint": "Bestehende Schläge und Einträge bleiben erhalten, sie werden nur ein- oder ausgeblendet."
 }
