@@ -109,6 +109,57 @@ services:
       retries: 3
     logging: *default-logging
 
+  demo-db:
+    # Demo-Server mit Musterbetrieb (ADR-062), z. B. für Apples Prüfung von TestFlight.
+    # Nur mit COMPOSE_PROFILES=demo; eigene Datenbank, eigenes Netz, keine echten Daten.
+    image: postgis/postgis:18-3.6
+    profiles: [demo]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: ${DEMO_POSTGRES_PASSWORD:-}
+    volumes:
+      - demo-db-data:/var/lib/postgresql
+    networks: [demo-internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U demo -d demo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *default-logging
+
+  demo-api:
+    # Public Hostname im Dashboard (z. B. demo.<domain>) zeigt auf http://demo-api:8000
+    image: schlagkartei-api:prod
+    profiles: [demo]
+    restart: unless-stopped
+    <<: *hardened
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      DATABASE_URL: postgresql+asyncpg://demo:${DEMO_POSTGRES_PASSWORD:-}@demo-db:5432/demo
+      JWT_SECRET: ${DEMO_JWT_SECRET:-}
+      PUBLIC_BASE_URL: ${DEMO_PUBLIC_BASE_URL:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      REFRESH_COOKIE_SECURE: "true"
+      DEMO_MODE: "true"
+      # Ein Musterbetrieb spendet keine Daten.
+      RESEARCH_URL: ""
+      WEINGUT_DIR: /tmp/weingut
+    volumes:
+      - demo-photos:/srv/photos
+    depends_on:
+      demo-db:
+        condition: service_healthy
+    networks: [demo-internal, demo]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    logging: *default-logging
+
   tunnel:
     # Benannter Tunnel (ADR-015); Public Hostname im Dashboard zeigt auf http://api:8000
     image: cloudflare/cloudflared:2026.9.3
@@ -122,7 +173,7 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    networks: [internal, research]
+    networks: [internal, research, demo]
     healthcheck:
       test: ["CMD", "cloudflared", "tunnel", "--metrics", "127.0.0.1:20241", "ready"]
       interval: 30s
@@ -166,7 +217,12 @@ volumes:
   weingut:
   restic-cache:
   research:
+  demo-db-data:
+  demo-photos:
 
 networks:
   internal:
   research:
+  # Nur Tunnel und Demo-API; die Demo-Datenbank liegt in demo-internal (ADR-062).
+  demo:
+  demo-internal:
