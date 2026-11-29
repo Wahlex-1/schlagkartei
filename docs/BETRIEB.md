@@ -144,3 +144,26 @@ flutter build apk --release --dart-define=SERVER_URL=https://schlagkartei.exampl
 ```
 
  Die Web-Oberfläche spricht immer mit dem Server, von dem sie geladen wurde, und braucht die Angabe nicht.
+
+## 10. Demo-Server (optional, ADR-062)
+
+Ein getrennter Musterbetrieb zum Vorführen und für Apples Prüfung der App, ohne echte Daten.
+
+1. In `infra/.env` setzen:
+   - `COMPOSE_PROFILES=demo`, beziehungsweise `research,demo` zusammen mit dem Forschungs-Eingang
+   - `DEMO_POSTGRES_PASSWORD` und `DEMO_JWT_SECRET`, je mit `openssl rand -hex 32` erzeugt
+   - `DEMO_PUBLIC_BASE_URL`, zum Beispiel `https://demo.schlagkartei.example.de`
+2. `infra/deploy.sh`
+3. Im Cloudflare-Dashboard beim Tunnel einen Public Hostname anlegen: `demo.…` → **HTTP** `demo-api:8000`.
+4. Musterbetrieb anlegen. Das Passwort ist das Web-Passwort des Benutzers `demo`:
+   ```bash
+   docker compose -f infra/docker-compose.prod.yml exec demo-api python -m app.cli demo-seed
+   ```
+5. Anmelde-Links für Handys, 30 Tage gültig und je einmal nutzbar:
+   ```bash
+   docker compose -f infra/docker-compose.prod.yml exec demo-api python -m app.cli demo-codes --count 3 --days 30
+   ```
+   In der App unter **Link einfügen** einfügen oder als QR-Code zeigen.
+
+Neu anfangen: `docker compose -f infra/docker-compose.prod.yml rm -sf demo-api demo-db && docker volume rm schlagkartei-prod_demo-db-data schlagkartei-prod_demo-photos`, danach ab Schritt 2.
+

@@ -706,6 +706,21 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 - **Bestehende Betriebe:** Die Migration 0025 setzt „beides“, sobald es Schläge gibt. Sie werden also nicht gefragt.
 **Folgen:** Kommt die Auswahl bei einem Gerät nicht an, zum Beispiel bei einer älteren App, zeigt es alles. Wer die Auswahl ändert, sieht ausgeblendete Daten wieder, sobald er die Sparte erneut wählt.
 
+## ADR-062 · Demo-Server mit Musterbetrieb (29.11.2026)
+
+**Kontext:** Für den öffentlichen TestFlight-Link prüft Apple die App und braucht dafür einen Zugang. Am Handy meldet man sich nur mit einem Anmelde-Code an, der 10 Minuten gilt. Ein Zugang zum echten Server würde fremden Prüfern echte Betriebsdaten zeigen.
+**Entscheidung:**
+- Neben dem echten Betrieb läuft ein getrennter Demo-Server, nur mit `COMPOSE_PROFILES=demo`:
+  - `demo-db` und `demo-api` mit demselben Image.
+  - Eigene Datenbank, eigene Volumes und eigene Geheimnisse.
+  - Die Datenbank liegt in einem eigenen Netz `demo-internal`. Der Tunnel erreicht nur die Demo-API über das Netz `demo`, unter einem eigenen Hostnamen.
+- `DEMO_MODE=true` schaltet `app.demo` frei:
+  - `python -m app.cli demo-seed` legt einmalig einen ausgedachten Musterbetrieb an: Weinberge und Äcker als Rechtecke, Mitarbeiter, Maschinen, ein Jahr Arbeitseinträge, eine Aufgabe und eine Meldung.
+  - `python -m app.cli demo-codes --count 3 --days 30` gibt Anmelde-Links für den Mitarbeiter „Max Muster“ aus, die 30 Tage gelten und je einmal nutzbar sind.
+  - Ohne `DEMO_MODE` verweigern beide Befehle, damit nie ein echter Betrieb verändert wird.
+- Der Demo-Server spendet keine Forschungsdaten (`RESEARCH_URL` leer).
+**Folgen:** Der Demo-Server taugt auch zum Vorführen. Er wird nicht gesichert. Bei Bedarf werden die Volumes gelöscht und der Musterbetrieb neu angelegt.
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.
