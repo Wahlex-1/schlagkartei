@@ -41,6 +41,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Die Kamera wird zum Scannen des Anmeldecodes und für Fotos zu Hinweisen verwendet.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Der Standort wird nur während einer gestarteten Arbeit mit GPS erfasst, auch wenn das Display aus ist, um die bearbeiteten Schläge zu erkennen. Außerhalb einer Arbeit wird er nie erfasst.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Der Standort wird nur während einer gestarteten Arbeit mit GPS erfasst, um die bearbeiteten Schläge zu erkennen. Auf der Karte wird er auf Wunsch angezeigt, aber nicht gespeichert.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

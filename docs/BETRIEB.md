@@ -135,6 +135,8 @@ Der iOS-Build wird damit gleich zu App Store Connect hochgeladen und erscheint n
 - In App Store Connect gibt es die App mit der Bundle-ID `de.wahlgbr.schlagkartei`.
 - Jeder Upload braucht eine höhere Build-Nummer `<n>`.
 
+Am Ende meldet Flutter `PathNotFoundException … build/ios/ipa`. Das ist harmlos: Der Upload ist dann schon durch, es wird nur keine lokale IPA-Datei abgelegt.
+
 Ein Build nur für den eigenen Betrieb bekommt die Server-Adresse und nimmt dann nur Anmelde-Codes dieses Servers an:
 
 ```bash
