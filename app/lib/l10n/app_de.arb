@@ -967,5 +967,7 @@
   "benchmarkUnreachable": "Die Werte anderer Betriebe sind gerade nicht erreichbar.",
   "benchmarkPrivacy": "Von anderen Betrieben gibt es nur Median und mittlere Hälfte, erst ab {count} Betrieben, sodass kein einzelner Betrieb erkennbar ist.",
   "@benchmarkPrivacy": {"placeholders": {"count": {"type": "int"}}},
-  "researchBenefit": "Dafür sehen Sie unter Auswertungen → Vergleich, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Betrieben liegen. Von den anderen Betrieben gibt es dabei nur zusammengefasste Werte ab drei Betrieben."
+  "researchBenefit": "Dafür sehen Sie unter Auswertungen → Vergleich, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Betrieben liegen. Von den anderen Betrieben gibt es dabei nur zusammengefasste Werte ab fünf Betrieben.",
+  "loginLocked": "Zu viele Fehlversuche. Die Anmeldung ist für diesen Namen 15 Minuten gesperrt.",
+  "benchmarkAwaitingApproval": "Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald die Forschung Ihren Betrieb freigegeben hat."
 }

@@ -2925,5 +2925,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get researchBenefit =>
-      'W zamian w sekcji Raporty → Porównanie widzisz, jak Twój czas pracy na hektar wypada na tle innych gospodarstw. Pokazywane są tylko wartości zbiorcze z co najmniej trzech gospodarstw.';
+      'W zamian w sekcji Raporty → Porównanie widzisz, jak Twój czas pracy na hektar wypada na tle innych gospodarstw. Pokazywane są tylko wartości zbiorcze z co najmniej pięciu gospodarstw.';
+
+  @override
+  String get loginLocked =>
+      'Zbyt wiele nieudanych prób. Logowanie dla tej nazwy jest zablokowane na 15 minut.';
+
+  @override
+  String get benchmarkAwaitingApproval =>
+      'Twoje gospodarstwo bierze udział. Wartości innych gospodarstw zobaczysz, gdy badacz zatwierdzi Twoje gospodarstwo.';
 }

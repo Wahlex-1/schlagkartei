@@ -37,7 +37,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await ref.read(authControllerProvider.notifier).login(_username.text.trim(), _password.text);
     } on ApiException catch (e) {
       setState(
-        () => _error = e.code == 'invalid_credentials' ? l10n.loginFailed : errorText(l10n, e),
+        () => _error = switch (e.code) {
+          'invalid_credentials' => l10n.loginFailed,
+          'login_locked' => l10n.loginLocked,
+          _ => errorText(l10n, e),
+        },
       );
     } on Object catch (e) {
       setState(() => _error = errorText(l10n, e));

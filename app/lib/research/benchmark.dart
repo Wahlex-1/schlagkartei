@@ -62,6 +62,7 @@ class Benchmark {
       joined = j['joined'] as bool,
       othersReachable = j['others_reachable'] as bool,
       minFarms = j['min_farms'] as int?,
+      approved = j['approved'] as bool? ?? false,
       rows = [
         for (final r in j['rows'] as List<dynamic>)
           BenchmarkRow.fromJson(r as Map<String, dynamic>),
@@ -71,6 +72,9 @@ class Benchmark {
   final bool joined;
   final bool othersReachable;
   final int? minFarms;
+
+  /// False until the researcher has approved the farm (ADR-059).
+  final bool approved;
   final List<BenchmarkRow> rows;
 }
 

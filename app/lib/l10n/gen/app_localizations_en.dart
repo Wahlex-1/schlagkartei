@@ -2891,5 +2891,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get researchBenefit =>
-      'In return you see under Reports → Comparison how your working hours per hectare compare with other farms. Only aggregated values of at least three farms are shown.';
+      'In return you see under Reports → Comparison how your working hours per hectare compare with other farms. Only aggregated values of at least five farms are shown.';
+
+  @override
+  String get loginLocked =>
+      'Too many failed attempts. Sign-in for this name is locked for 15 minutes.';
+
+  @override
+  String get benchmarkAwaitingApproval =>
+      'Your farm takes part. You will see other farms\' values once the research has approved your farm.';
 }

@@ -96,7 +96,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                         '${verdict == null ? '' : ' · $verdict'}',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            if (data != null && data.joined && data.othersReachable)
+            if (data != null && data.joined && data.othersReachable && data.approved)
               line(
                 l10n.benchmarkOthers,
                 others == null
@@ -164,6 +164,11 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                   child: Text(l10n.benchmarkUnreachable),
+                ),
+              if (data.joined && data.othersReachable && !data.approved)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Text(l10n.benchmarkAwaitingApproval),
                 ),
               InsetGroup(dividerIndent: 16, children: [for (final r in data.rows) row(r)]),
               if (data.joined && data.minFarms != null)

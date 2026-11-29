@@ -5053,8 +5053,20 @@ abstract class AppLocalizations {
   /// No description provided for @researchBenefit.
   ///
   /// In de, this message translates to:
-  /// **'Dafür sehen Sie unter Auswertungen → Vergleich, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Betrieben liegen. Von den anderen Betrieben gibt es dabei nur zusammengefasste Werte ab drei Betrieben.'**
+  /// **'Dafür sehen Sie unter Auswertungen → Vergleich, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Betrieben liegen. Von den anderen Betrieben gibt es dabei nur zusammengefasste Werte ab fünf Betrieben.'**
   String get researchBenefit;
+
+  /// No description provided for @loginLocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu viele Fehlversuche. Die Anmeldung ist für diesen Namen 15 Minuten gesperrt.'**
+  String get loginLocked;
+
+  /// No description provided for @benchmarkAwaitingApproval.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald die Forschung Ihren Betrieb freigegeben hat.'**
+  String get benchmarkAwaitingApproval;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

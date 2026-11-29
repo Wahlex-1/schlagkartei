@@ -2899,5 +2899,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get researchBenefit =>
-      'Dafür sehen Sie unter Auswertungen → Vergleich, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Betrieben liegen. Von den anderen Betrieben gibt es dabei nur zusammengefasste Werte ab drei Betrieben.';
+      'Dafür sehen Sie unter Auswertungen → Vergleich, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Betrieben liegen. Von den anderen Betrieben gibt es dabei nur zusammengefasste Werte ab fünf Betrieben.';
+
+  @override
+  String get loginLocked =>
+      'Zu viele Fehlversuche. Die Anmeldung ist für diesen Namen 15 Minuten gesperrt.';
+
+  @override
+  String get benchmarkAwaitingApproval =>
+      'Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald die Forschung Ihren Betrieb freigegeben hat.';
 }

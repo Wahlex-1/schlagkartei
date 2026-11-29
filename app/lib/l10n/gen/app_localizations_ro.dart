@@ -2912,5 +2912,13 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get researchBenefit =>
-      'În schimb vedeți la Rapoarte → Comparație cum se situează orele de lucru pe hectar față de alte ferme. Se afișează doar valori agregate de la cel puțin trei ferme.';
+      'În schimb vedeți la Rapoarte → Comparație cum se situează orele de lucru pe hectar față de alte ferme. Se afișează doar valori agregate de la cel puțin cinci ferme.';
+
+  @override
+  String get loginLocked =>
+      'Prea multe încercări eșuate. Autentificarea pentru acest nume este blocată 15 minute.';
+
+  @override
+  String get benchmarkAwaitingApproval =>
+      'Ferma dumneavoastră participă. Veți vedea valorile altor ferme după ce cercetarea vă aprobă ferma.';
 }
