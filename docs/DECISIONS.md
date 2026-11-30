@@ -790,6 +790,19 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 - Gespeicherte Karten werden wie bisher beim Abmelden gelöscht.
 - Veraltete Kacheln werden nicht erneuert, das Luftbild ändert sich nur alle paar Jahre.
 
+## ADR-066 · Mietserver für alles, was Fremde aufrufen (30.11.2026)
+
+**Kontext:** Auf dem Heimserver liefen neben dem eigenen Betrieb auch der Forschungs-Eingang (ADR-058) mit Daten *anderer* Betriebe und der Demo-Server (ADR-062) für Apples Prüfung. Für den App Store fehlten außerdem Datenschutz, Impressum und Support als Webseite. Fremde Daten gehören nicht ins Heimnetz, und Prüfung wie Datenspende sollen nicht von Strom und Internet zu Hause abhängen.
+**Entscheidung:**
+- Ein gemieteter Server in Deutschland (netcup-Rechenzentrum Karlsruhe, 4 GB, Ubuntu 26.04, Vertrag zur Auftragsverarbeitung) mit eigenem Compose-Projekt `infra/vps/` (`schlagkartei-vps`): statische Webseite (nginx, `www.schlagkartei.example.de`), Forschungs-Eingang und Demo-Server.
+- Eigener Cloudflare-Tunnel. Der Token des Heimservers wird nie wiederverwendet, sonst verteilt Cloudflare Anfragen auf beide Server.
+- Von außen ist nur SSH offen (ufw, fail2ban, nur Schlüssel). Automatische Sicherheitsupdates mit Neustart um 4 Uhr.
+- Die Angaben fürs Impressum stehen nur in `infra/vps/.env`; `deploy.sh` setzt sie beim Einspielen in die Seiten ein.
+- Der Forschungs-Eingang wird nachts mit restic in ein eigenes Repository auf der Storage Box gesichert, ohne Löschfrist. Der Demo-Server wird weiter nicht gesichert.
+- Der Code kommt per `infra/vps/ship.sh` als `git archive` vom Mac; das Image wird auf dem Mietserver gebaut.
+- Der eigene Betrieb (Datenbank, Fotos, Weingut-Abgleich) bleibt auf dem Heimserver; dort entfallen die Profile `research` und `demo`.
+**Folgen:** Die Demo-Datenbank wurde 1:1 übernommen, samt `DEMO_JWT_SECRET`, damit verschickte Anmeldelinks gültig bleiben. Die Store-URLs zeigen auf `www.schlagkartei.example.de`, nicht auf die Adresse des eigenen Betriebs. Ersetzt den Teil von ADR-063, der die Seiten als statische Webseite auf einen eigenen Server verlegt.
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.
