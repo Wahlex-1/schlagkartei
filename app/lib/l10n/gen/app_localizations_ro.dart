@@ -2964,4 +2964,104 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get farmTypeChangeHint =>
       'Parcelele și înregistrările existente rămân; doar sunt afișate sau ascunse.';
+
+  @override
+  String get navOverview => 'Prezentare';
+
+  @override
+  String overviewNewAlerts(int count) {
+    return 'Noi de ieri: $count';
+  }
+
+  @override
+  String overviewSeenAlerts(int count) {
+    return 'Văzute, nerezolvate: $count';
+  }
+
+  @override
+  String get overviewNoAlerts => 'Nicio semnalare deschisă';
+
+  @override
+  String overviewAllAlerts(int count) {
+    return 'Toate semnalările deschise ($count)';
+  }
+
+  @override
+  String get overviewReportAlert => 'Semnalează o problemă';
+
+  @override
+  String overviewOverdue(int count) {
+    return 'Restante: $count';
+  }
+
+  @override
+  String overviewDueToday(int count) {
+    return 'Azi: $count';
+  }
+
+  @override
+  String overviewDueThisWeek(int count) {
+    return 'Săptămâna aceasta: $count';
+  }
+
+  @override
+  String get overviewNoTasks => 'Nicio sarcină deschisă';
+
+  @override
+  String overviewAllTasks(int count) {
+    return 'Toate sarcinile deschise ($count)';
+  }
+
+  @override
+  String get overviewNoSprayPlans => 'Niciun plan de stropire deschis';
+
+  @override
+  String overviewAllSprayPlans(int count) {
+    return 'Toate planurile de stropire deschise ($count)';
+  }
+
+  @override
+  String overviewStockNegative(String available) {
+    return 'Stoc $available: verificați înregistrările';
+  }
+
+  @override
+  String overviewStockShort(String available, String needed) {
+    return 'Stoc $available, planurile deschise necesită $needed';
+  }
+
+  @override
+  String get overviewStockOk => 'Stocul acoperă toate planurile deschise';
+
+  @override
+  String overviewMaintenanceDue(int count) {
+    return 'Întreținere scadentă: $count';
+  }
+
+  @override
+  String overviewMaintenanceSoon(int count) {
+    return 'Întreținere în curând: $count';
+  }
+
+  @override
+  String overviewOpenDefects(int count) {
+    return 'Defecte deschise: $count';
+  }
+
+  @override
+  String get overviewMachinesOk => 'Nicio întreținere scadentă, niciun defect deschis';
+
+  @override
+  String overviewSeasonSoFar(int season) {
+    return 'Sezonul $season până azi';
+  }
+
+  @override
+  String get overviewIncomplete => 'Costuri incomplete: lipsesc tarife sau prețuri';
+
+  @override
+  String get overviewOnlineOnly => 'Cifrele sezonului necesită conexiune la server.';
+
+  @override
+  String get overviewToReports => 'Mergi la rapoarte';
 }

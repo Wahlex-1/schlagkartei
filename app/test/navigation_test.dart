@@ -47,12 +47,20 @@ Future<void> _pump(
 
 void main() {
   test('at most five tabs; seasonal workers have neither plant protection nor admin pages', () {
-    expect(tabsFor(Role.admin), [Area.plots, Area.work, Area.spray, Area.alerts, Area.more]);
-    expect(tabsFor(Role.seasonal), [Area.plots, Area.work, Area.alerts, Area.more]);
+    expect(tabsFor(Role.admin), [Area.overview, Area.plots, Area.work, Area.spray, Area.more]);
+    expect(tabsFor(Role.seasonal), [Area.overview, Area.plots, Area.work, Area.alerts, Area.more]);
     final seasonal = groupsFor(Role.seasonal, withTabs: true).expand((g) => g).toSet();
-    expect(seasonal, {Area.plots, Area.work, Area.alerts, Area.machines, Area.probes});
+    expect(seasonal, {
+      Area.overview,
+      Area.plots,
+      Area.work,
+      Area.alerts,
+      Area.machines,
+      Area.probes,
+    });
+    // Alerts move to "More" where plant protection takes their tab.
     final staff = groupsFor(Role.staff, withTabs: false).expand((g) => g).toSet();
-    expect(staff, {Area.machines, Area.probes});
+    expect(staff, {Area.alerts, Area.machines, Area.probes});
   });
 
   test('the data donation is offered to vineyards only', () {
@@ -75,6 +83,7 @@ void main() {
 
   test('every location belongs to its area', () {
     expect(Area.of('/'), Area.plots);
+    expect(Area.of('/overview'), Area.overview);
     expect(Area.of('/plots/abc/outline'), Area.plots);
     expect(Area.of('/live/start'), Area.work);
     expect(Area.of('/products/bvl'), Area.spray);

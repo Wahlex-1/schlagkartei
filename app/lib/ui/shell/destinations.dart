@@ -8,6 +8,7 @@ import '../../l10n/gen/app_localizations.dart';
 /// The areas of the app, from which tab bar, sidebar and "More" are built
 /// (ADR-042). Admin-only areas match the router's guard in app.dart.
 enum Area {
+  overview,
   plots,
   work,
   spray,
@@ -25,6 +26,7 @@ enum Area {
   more;
 
   String label(AppLocalizations l10n) => switch (this) {
+    overview => l10n.navOverview,
     plots => l10n.navPlots,
     work => l10n.navWork,
     spray => l10n.navSpray,
@@ -46,6 +48,7 @@ enum Area {
   String title(AppLocalizations l10n) => this == spray ? l10n.sprayAreaTitle : label(l10n);
 
   IconData get icon => switch (this) {
+    overview => Icons.dashboard_outlined,
     plots => Icons.map_outlined,
     work => Icons.schedule_outlined,
     spray => Icons.water_drop_outlined,
@@ -64,6 +67,7 @@ enum Area {
   };
 
   IconData get selectedIcon => switch (this) {
+    overview => Icons.dashboard,
     plots => Icons.map,
     work => Icons.schedule,
     spray => Icons.water_drop,
@@ -82,6 +86,7 @@ enum Area {
   };
 
   String get path => switch (this) {
+    overview => '/overview',
     plots => '/',
     work => '/tasks',
     spray => '/spray-plans',
@@ -116,6 +121,7 @@ enum Area {
   /// The area a location belongs to, for highlighting it.
   static Area? of(String location) {
     bool under(String prefix) => location == prefix || location.startsWith('$prefix/');
+    if (under('/overview')) return overview;
     if (location == '/' || under('/plots')) return plots;
     if (under('/tasks') || under('/work') || under('/live')) return work;
     if (under('/spray-plans') || under('/spray-applications') || under('/products')) {
@@ -137,17 +143,20 @@ enum Area {
   }
 }
 
-/// At most five tabs on the phone, as Apple recommends.
+/// At most five tabs on the phone, as Apple recommends. Where plant protection
+/// takes the fourth tab, alerts move to "More"; the overview lists the open
+/// ones and reports new ones (ADR-067).
 List<Area> tabsFor(Role role) => [
+  Area.overview,
   Area.plots,
   Area.work,
-  if (Area.spray.visibleTo(role)) Area.spray,
-  Area.alerts,
+  if (Area.spray.visibleTo(role)) Area.spray else Area.alerts,
   Area.more,
 ];
 
 /// The places where a tab's own list starts; elsewhere the tab bar steps aside.
 const tabRoots = {
+  '/overview',
   '/',
   '/tasks',
   '/work',
@@ -161,7 +170,7 @@ const tabRoots = {
 /// Groups of the sidebar and of "More": daily work, reports, administration.
 List<List<Area>> groupsFor(Role role, {required bool withTabs, FarmType farm = FarmType.all}) => [
   for (final group in const [
-    [Area.plots, Area.work, Area.spray, Area.alerts, Area.machines],
+    [Area.overview, Area.plots, Area.work, Area.spray, Area.alerts, Area.machines],
     [Area.reports, Area.costRates],
     [Area.users, Area.farm, Area.gps, Area.workTypes, Area.alertSubtypes, Area.research],
     [Area.probes],

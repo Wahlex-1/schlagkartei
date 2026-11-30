@@ -47,9 +47,12 @@ void main() {
     await tester.tap(find.text('Gerät anmelden').last);
     await _until(tester, find.text('Verbinden'));
     await tester.tap(find.text('Verbinden'));
-    await _until(tester, find.text('Hinweise'));
-    // First sync, then aerial imagery with the plots in the middle of the map.
-    await _wait(tester, const Duration(seconds: 10));
+    await _until(tester, find.text('Übersicht'));
+    // The first sync fills the overview (ADR-067).
+    await _shot(tester, '00_uebersicht', settle: 15);
+
+    // Aerial imagery with the plots in the middle of the map.
+    await _tab(tester, 'Schläge');
     await tester.tap(find.byIcon(Icons.satellite_alt_outlined).first);
     await _wait(tester, const Duration(seconds: 1));
     await tester.dragFrom(const Offset(200, 700), const Offset(0, -120));
@@ -66,7 +69,10 @@ void main() {
     await tester.tap(find.text('Aufgaben'));
     await _shot(tester, '04_aufgaben');
 
-    await _tab(tester, 'Hinweise');
+    // Alerts sit under "More" where plant protection has a tab.
+    await _tab(tester, 'Mehr');
+    await tester.tap(find.text('Hinweise').last);
+    await _wait(tester, const Duration(seconds: 1));
     await tester.tap(find.text('Pfahl gebrochen'));
     await _shot(tester, '05_hinweis', settle: 20);
   });

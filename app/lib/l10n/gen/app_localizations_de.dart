@@ -2951,4 +2951,104 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get farmTypeChangeHint =>
       'Bestehende Schläge und Einträge bleiben erhalten, sie werden nur ein- oder ausgeblendet.';
+
+  @override
+  String get navOverview => 'Übersicht';
+
+  @override
+  String overviewNewAlerts(int count) {
+    return 'Neu seit gestern: $count';
+  }
+
+  @override
+  String overviewSeenAlerts(int count) {
+    return 'Gesehen, nicht erledigt: $count';
+  }
+
+  @override
+  String get overviewNoAlerts => 'Keine offenen Hinweise';
+
+  @override
+  String overviewAllAlerts(int count) {
+    return 'Alle offenen Hinweise ($count)';
+  }
+
+  @override
+  String get overviewReportAlert => 'Hinweis melden';
+
+  @override
+  String overviewOverdue(int count) {
+    return 'Überfällig: $count';
+  }
+
+  @override
+  String overviewDueToday(int count) {
+    return 'Heute: $count';
+  }
+
+  @override
+  String overviewDueThisWeek(int count) {
+    return 'Diese Woche: $count';
+  }
+
+  @override
+  String get overviewNoTasks => 'Keine offenen Aufgaben';
+
+  @override
+  String overviewAllTasks(int count) {
+    return 'Alle offenen Aufgaben ($count)';
+  }
+
+  @override
+  String get overviewNoSprayPlans => 'Keine offenen Spritzpläne';
+
+  @override
+  String overviewAllSprayPlans(int count) {
+    return 'Alle offenen Spritzpläne ($count)';
+  }
+
+  @override
+  String overviewStockNegative(String available) {
+    return 'Bestand $available: bitte Buchungen prüfen';
+  }
+
+  @override
+  String overviewStockShort(String available, String needed) {
+    return 'Bestand $available, für offene Pläne nötig $needed';
+  }
+
+  @override
+  String get overviewStockOk => 'Bestand reicht für alle offenen Spritzpläne';
+
+  @override
+  String overviewMaintenanceDue(int count) {
+    return 'Wartung fällig: $count';
+  }
+
+  @override
+  String overviewMaintenanceSoon(int count) {
+    return 'Wartung bald fällig: $count';
+  }
+
+  @override
+  String overviewOpenDefects(int count) {
+    return 'Offene Mängel: $count';
+  }
+
+  @override
+  String get overviewMachinesOk => 'Keine Wartung fällig, keine offenen Mängel';
+
+  @override
+  String overviewSeasonSoFar(int season) {
+    return 'Saison $season bis heute';
+  }
+
+  @override
+  String get overviewIncomplete => 'Kosten unvollständig: Stundensätze oder Preise fehlen';
+
+  @override
+  String get overviewOnlineOnly => 'Die Zahlen der Saison gibt es nur mit Verbindung zum Server.';
+
+  @override
+  String get overviewToReports => 'Zu den Auswertungen';
 }

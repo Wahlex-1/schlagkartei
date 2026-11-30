@@ -23,6 +23,7 @@ import 'ui/login_screen.dart';
 import 'ui/machines/defect_edit_screen.dart';
 import 'ui/machines/machine_list_screen.dart';
 import 'ui/machines/machine_screen.dart';
+import 'ui/overview/overview_screen.dart';
 import 'ui/plots/outline_editor_screen.dart';
 import 'ui/plots/plot_detail_screen.dart';
 import 'ui/plots/plot_edit_screens.dart';
@@ -99,7 +100,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         AuthLoading() => path == '/splash' ? null : '/splash',
         SignedOut() => path == signInPath ? null : signInPath,
         SignedIn(:final session) when _adminOnly(path) && !session.isAdmin => '/',
-        SignedIn() when path == '/splash' || path == signInPath => '/',
+        SignedIn() when path == '/splash' || path == signInPath => '/overview',
         SignedIn() => null,
       };
     },
@@ -111,6 +112,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ShellRoute(
         builder: (_, state, child) => AppShell(location: state.uri.path, child: child),
         routes: [
+          GoRoute(path: '/overview', builder: (_, _) => const OverviewScreen()),
           GoRoute(path: '/', builder: (_, _) => const PlotsScreen()),
           GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
           GoRoute(path: '/probes', builder: (_, _) => const HomeScreen()),

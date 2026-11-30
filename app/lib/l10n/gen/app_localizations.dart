@@ -5145,6 +5145,150 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bestehende Schläge und Einträge bleiben erhalten, sie werden nur ein- oder ausgeblendet.'**
   String get farmTypeChangeHint;
+
+  /// No description provided for @navOverview.
+  ///
+  /// In de, this message translates to:
+  /// **'Übersicht'**
+  String get navOverview;
+
+  /// No description provided for @overviewNewAlerts.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu seit gestern: {count}'**
+  String overviewNewAlerts(int count);
+
+  /// No description provided for @overviewSeenAlerts.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesehen, nicht erledigt: {count}'**
+  String overviewSeenAlerts(int count);
+
+  /// No description provided for @overviewNoAlerts.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine offenen Hinweise'**
+  String get overviewNoAlerts;
+
+  /// No description provided for @overviewAllAlerts.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle offenen Hinweise ({count})'**
+  String overviewAllAlerts(int count);
+
+  /// No description provided for @overviewReportAlert.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweis melden'**
+  String get overviewReportAlert;
+
+  /// No description provided for @overviewOverdue.
+  ///
+  /// In de, this message translates to:
+  /// **'Überfällig: {count}'**
+  String overviewOverdue(int count);
+
+  /// No description provided for @overviewDueToday.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute: {count}'**
+  String overviewDueToday(int count);
+
+  /// No description provided for @overviewDueThisWeek.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Woche: {count}'**
+  String overviewDueThisWeek(int count);
+
+  /// No description provided for @overviewNoTasks.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine offenen Aufgaben'**
+  String get overviewNoTasks;
+
+  /// No description provided for @overviewAllTasks.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle offenen Aufgaben ({count})'**
+  String overviewAllTasks(int count);
+
+  /// No description provided for @overviewNoSprayPlans.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine offenen Spritzpläne'**
+  String get overviewNoSprayPlans;
+
+  /// No description provided for @overviewAllSprayPlans.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle offenen Spritzpläne ({count})'**
+  String overviewAllSprayPlans(int count);
+
+  /// No description provided for @overviewStockNegative.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand {available}: bitte Buchungen prüfen'**
+  String overviewStockNegative(String available);
+
+  /// No description provided for @overviewStockShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand {available}, für offene Pläne nötig {needed}'**
+  String overviewStockShort(String available, String needed);
+
+  /// No description provided for @overviewStockOk.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand reicht für alle offenen Spritzpläne'**
+  String get overviewStockOk;
+
+  /// No description provided for @overviewMaintenanceDue.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartung fällig: {count}'**
+  String overviewMaintenanceDue(int count);
+
+  /// No description provided for @overviewMaintenanceSoon.
+  ///
+  /// In de, this message translates to:
+  /// **'Wartung bald fällig: {count}'**
+  String overviewMaintenanceSoon(int count);
+
+  /// No description provided for @overviewOpenDefects.
+  ///
+  /// In de, this message translates to:
+  /// **'Offene Mängel: {count}'**
+  String overviewOpenDefects(int count);
+
+  /// No description provided for @overviewMachinesOk.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Wartung fällig, keine offenen Mängel'**
+  String get overviewMachinesOk;
+
+  /// No description provided for @overviewSeasonSoFar.
+  ///
+  /// In de, this message translates to:
+  /// **'Saison {season} bis heute'**
+  String overviewSeasonSoFar(int season);
+
+  /// No description provided for @overviewIncomplete.
+  ///
+  /// In de, this message translates to:
+  /// **'Kosten unvollständig: Stundensätze oder Preise fehlen'**
+  String get overviewIncomplete;
+
+  /// No description provided for @overviewOnlineOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zahlen der Saison gibt es nur mit Verbindung zum Server.'**
+  String get overviewOnlineOnly;
+
+  /// No description provided for @overviewToReports.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu den Auswertungen'**
+  String get overviewToReports;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

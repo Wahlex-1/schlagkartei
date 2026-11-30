@@ -2943,4 +2943,104 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get farmTypeChangeHint =>
       'Existing plots and entries are kept; they are only shown or hidden.';
+
+  @override
+  String get navOverview => 'Overview';
+
+  @override
+  String overviewNewAlerts(int count) {
+    return 'New since yesterday: $count';
+  }
+
+  @override
+  String overviewSeenAlerts(int count) {
+    return 'Seen, not resolved: $count';
+  }
+
+  @override
+  String get overviewNoAlerts => 'No open alerts';
+
+  @override
+  String overviewAllAlerts(int count) {
+    return 'All open alerts ($count)';
+  }
+
+  @override
+  String get overviewReportAlert => 'Report an alert';
+
+  @override
+  String overviewOverdue(int count) {
+    return 'Overdue: $count';
+  }
+
+  @override
+  String overviewDueToday(int count) {
+    return 'Today: $count';
+  }
+
+  @override
+  String overviewDueThisWeek(int count) {
+    return 'This week: $count';
+  }
+
+  @override
+  String get overviewNoTasks => 'No open tasks';
+
+  @override
+  String overviewAllTasks(int count) {
+    return 'All open tasks ($count)';
+  }
+
+  @override
+  String get overviewNoSprayPlans => 'No open spray plans';
+
+  @override
+  String overviewAllSprayPlans(int count) {
+    return 'All open spray plans ($count)';
+  }
+
+  @override
+  String overviewStockNegative(String available) {
+    return 'Stock $available: please check the bookings';
+  }
+
+  @override
+  String overviewStockShort(String available, String needed) {
+    return 'Stock $available, open plans need $needed';
+  }
+
+  @override
+  String get overviewStockOk => 'Stock covers all open spray plans';
+
+  @override
+  String overviewMaintenanceDue(int count) {
+    return 'Maintenance due: $count';
+  }
+
+  @override
+  String overviewMaintenanceSoon(int count) {
+    return 'Maintenance due soon: $count';
+  }
+
+  @override
+  String overviewOpenDefects(int count) {
+    return 'Open defects: $count';
+  }
+
+  @override
+  String get overviewMachinesOk => 'No maintenance due, no open defects';
+
+  @override
+  String overviewSeasonSoFar(int season) {
+    return 'Season $season to date';
+  }
+
+  @override
+  String get overviewIncomplete => 'Costs incomplete: rates or prices missing';
+
+  @override
+  String get overviewOnlineOnly => 'Season figures need a connection to the server.';
+
+  @override
+  String get overviewToReports => 'Go to reports';
 }
