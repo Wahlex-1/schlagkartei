@@ -200,6 +200,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminCodeExpired => 'Code expired';
 
   @override
+  String adminDeviceTokenReused(String time) {
+    return 'On $time an old sign-in of this device was used. If the device may be lost or copied: revoke it and sign it in again.';
+  }
+
+  @override
   String get adminDevices => 'Devices';
 
   @override

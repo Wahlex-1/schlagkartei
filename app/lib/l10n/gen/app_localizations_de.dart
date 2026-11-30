@@ -200,6 +200,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get adminCodeExpired => 'Code abgelaufen';
 
   @override
+  String adminDeviceTokenReused(String time) {
+    return 'Am $time wurde eine alte Anmeldung dieses Geräts benutzt. Wenn das Gerät verloren oder kopiert sein könnte: sperren und neu anmelden.';
+  }
+
+  @override
   String get adminDevices => 'Geräte';
 
   @override

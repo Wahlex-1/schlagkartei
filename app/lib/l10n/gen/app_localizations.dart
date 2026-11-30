@@ -424,6 +424,12 @@ abstract class AppLocalizations {
   /// **'Code abgelaufen'**
   String get adminCodeExpired;
 
+  /// No description provided for @adminDeviceTokenReused.
+  ///
+  /// In de, this message translates to:
+  /// **'Am {time} wurde eine alte Anmeldung dieses Geräts benutzt. Wenn das Gerät verloren oder kopiert sein könnte: sperren und neu anmelden.'**
+  String adminDeviceTokenReused(String time);
+
   /// No description provided for @adminDevices.
   ///
   /// In de, this message translates to:

@@ -12,7 +12,7 @@ from app.auth.security import TokenExpiredError, TokenInvalidError, decode_acces
 from app.config import Settings
 from app.db import get_session
 from app.errors import ApiError
-from app.models import Device, User, UserRole
+from app.models import Device, Platform, User, UserRole
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -38,7 +38,18 @@ def device_revoked() -> ApiError:
     return ApiError(status.HTTP_401_UNAUTHORIZED, "device_revoked")
 
 
+# The Weingut sync on the iMac (ADR-046) reads for its chat and writes only its own
+# endpoints; a copied settings file must not be able to change anything else (ADR-064).
+DESKTOP_WRITABLE = ("/api/v1/admin/weingut/", "/api/v1/auth/logout")
+READ_METHODS = frozenset({"GET", "HEAD"})
+
+
+def desktop_may(method: str, path: str) -> bool:
+    return method in READ_METHODS or path.startswith(DESKTOP_WRITABLE)
+
+
 async def get_principal(
+    request: Request,
     session: SessionDep,
     settings: SettingsDep,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
@@ -58,6 +69,8 @@ async def get_principal(
         raise ApiError(status.HTTP_401_UNAUTHORIZED, "invalid_token")
     if device.revoked_at is not None or not device.user.active:
         raise device_revoked()
+    if device.platform == Platform.macos and not desktop_may(request.method, request.url.path):
+        raise ApiError(status.HTTP_403_FORBIDDEN, "device_read_only")
     return Principal(user=device.user, device=device)
 
 

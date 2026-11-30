@@ -61,6 +61,8 @@
   "adminCodeValidUntil": "Gültig bis {time} Uhr, nur einmal verwendbar",
   "@adminCodeValidUntil": {"placeholders": {"time": {"type": "String"}}},
   "adminCodeExpired": "Code abgelaufen",
+  "adminDeviceTokenReused": "Am {time} wurde eine alte Anmeldung dieses Geräts benutzt. Wenn das Gerät verloren oder kopiert sein könnte: sperren und neu anmelden.",
+  "@adminDeviceTokenReused": {"placeholders": {"time": {"type": "String"}}},
   "adminDevices": "Geräte",
   "adminNoDevices": "Keine Geräte angemeldet.",
   "adminRevoke": "Sperren",

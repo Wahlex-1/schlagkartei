@@ -204,6 +204,11 @@ class AppLocalizationsPl extends AppLocalizations {
   String get adminCodeExpired => 'Kod wygasł';
 
   @override
+  String adminDeviceTokenReused(String time) {
+    return '$time użyto starego logowania tego urządzenia. Jeśli urządzenie mogło zostać zgubione lub skopiowane: zablokuj je i zaloguj ponownie.';
+  }
+
+  @override
   String get adminDevices => 'Urządzenia';
 
   @override

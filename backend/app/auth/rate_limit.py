@@ -9,13 +9,26 @@ from app.errors import ApiError
 
 
 class RateLimiter:
+    # Keys without hits in the window are dropped every this many calls, so many
+    # different client addresses cannot fill the memory.
+    SWEEP_EVERY = 1000
+
     def __init__(self, limit: int, window_s: float = 60.0) -> None:
         self.limit = limit
         self.window_s = window_s
         self._hits: defaultdict[str, deque[float]] = defaultdict(deque)
+        self._calls = 0
+
+    def _sweep(self, now: float) -> None:
+        cutoff = now - self.window_s
+        for key in [k for k, hits in self._hits.items() if not hits or hits[-1] <= cutoff]:
+            del self._hits[key]
 
     def allow(self, key: str, now: float | None = None) -> bool:
         now = time.monotonic() if now is None else now
+        self._calls += 1
+        if self._calls % self.SWEEP_EVERY == 0:
+            self._sweep(now)
         hits = self._hits[key]
         while hits and hits[0] <= now - self.window_s:
             hits.popleft()

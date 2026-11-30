@@ -250,6 +250,17 @@ async def refresh(
         device.previous_refresh_token_hash, presented_hash
     )
     if not (is_current or is_previous):
+        # An older token of a known device: someone may hold a copy. Not revoked
+        # automatically, that would wipe unsent entries on the device; the admin
+        # sees a warning at the device and decides (ADR-065).
+        log_event(
+            session,
+            AuthEventKind.refresh_token_reused,
+            user_id=device.user_id,
+            device_id=device.id,
+            ip=ip,
+        )
+        await session.commit()
         raise invalid
     if device.revoked_at is not None or not device.user.active:
         raise ApiError(status.HTTP_401_UNAUTHORIZED, "device_revoked")

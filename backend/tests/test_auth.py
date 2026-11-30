@@ -346,3 +346,27 @@ async def test_admin_sets_only_supported_languages(client: AsyncClient, admin: A
 
     assert ok.json()["language"] == "pl"
     assert bad.status_code == 422
+
+
+async def test_an_outdated_refresh_token_is_logged_and_shown_at_the_device(
+    client: AsyncClient, admin: AdminLogin, sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """Someone with a copy of an old token: warn the admin, do not wipe the device (ADR-065)."""
+    device = await enrolled_device(client, admin, sessionmaker)
+    t1 = device["refresh_token"]
+    t2 = (await client.post("/api/v1/auth/refresh", json={"refresh_token": t1})).json()
+    t3 = (
+        await client.post("/api/v1/auth/refresh", json={"refresh_token": t2["refresh_token"]})
+    ).json()
+
+    stolen = await client.post("/api/v1/auth/refresh", json={"refresh_token": t1})
+
+    assert stolen.status_code == 401
+    assert stolen.json()["code"] == "invalid_token"
+    devices = (await client.get("/api/v1/admin/devices", headers=admin.headers)).json()
+    [shown] = [d for d in devices if d["id"] == device["device_id"]]
+    assert shown["token_reused_at"] is not None
+    assert shown["revoked_at"] is None
+    # The device itself keeps working with its current token.
+    ok = await client.post("/api/v1/auth/refresh", json={"refresh_token": t3["refresh_token"]})
+    assert ok.status_code == 200

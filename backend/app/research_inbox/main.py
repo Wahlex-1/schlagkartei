@@ -32,6 +32,9 @@ from app.security_headers import SecurityHeaders
 
 QUARTER = re.compile(r"^\d{4}-Q[1-4]$")
 MAX_DATASET_BYTES = 25 * 1024 * 1024
+# Unpacked, all files of one dataset together; CSV packs about tenfold, so real
+# datasets stay far below. Guards the benchmark calculation against zip bombs.
+MAX_UNPACKED_BYTES = 200 * 1024 * 1024
 # All datasets of one farm together, and the space that must stay free on the disk.
 MAX_PARTICIPANT_BYTES = 300 * 1024 * 1024
 MIN_FREE_BYTES = 2 * 1024 * 1024 * 1024
@@ -160,8 +163,11 @@ def create_app(settings: InboxSettings | None = None) -> FastAPI:
         try:
             with zipfile.ZipFile(io.BytesIO(bytes(data))) as archive:
                 names = set(archive.namelist())
+                unpacked = sum(info.file_size for info in archive.infolist())
         except zipfile.BadZipFile as e:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "not a zip") from e
+        if unpacked > MAX_UNPACKED_BYTES:
+            raise HTTPException(status.HTTP_413_CONTENT_TOO_LARGE, "dataset too large")
         if not names <= ALLOWED_FILES or "meta.json" not in names:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "unexpected files")
         target = path / f"{quarter}.zip"

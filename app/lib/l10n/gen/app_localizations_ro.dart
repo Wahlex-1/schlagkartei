@@ -202,6 +202,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get adminCodeExpired => 'Cod expirat';
 
   @override
+  String adminDeviceTokenReused(String time) {
+    return 'La $time a fost folosită o autentificare veche a acestui dispozitiv. Dacă dispozitivul ar putea fi pierdut sau copiat: blocați-l și autentificați-l din nou.';
+  }
+
+  @override
   String get adminDevices => 'Dispozitive';
 
   @override

@@ -96,6 +96,8 @@ class AuthEventKind(StrEnum):
     enrolled = "enrolled"
     enroll_failed = "enroll_failed"
     refresh_previous_token_used = "refresh_previous_token_used"
+    # Neither the current nor the previous token: copied, or a race on the device (ADR-065).
+    refresh_token_reused = "refresh_token_reused"
     logout = "logout"
     device_revoked = "device_revoked"
     user_deactivated = "user_deactivated"

@@ -56,3 +56,29 @@ async def test_choose_farm_type_and_devices_receive_it(
         ADMIN_URL, json={"version": 1, "vineyard": True, "arable": True}, headers=admin.headers
     )
     assert changed.json()["version"] == 2
+
+
+async def test_farm_details_stay_on_the_server(
+    client: AsyncClient, admin: AdminLogin, sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """Name, address and Betriebsnummer are not needed on any device."""
+    farm = (await client.get("/api/v1/admin/settings/farm", headers=admin.headers)).json()
+    saved = await client.put(
+        "/api/v1/admin/settings/farm",
+        json={
+            "version": farm["version"],
+            "details": {"name": "Testhof", "address": "Weg 1", "farm_number": "276000000000001"},
+        },
+        headers=admin.headers,
+    )
+    assert saved.status_code == 200, saved.text
+    for role in (UserRole.seasonal, UserRole.staff, UserRole.admin):
+        device = await enrolled_device(client, admin, sessionmaker, role)
+        rows = await pull_all(client, device["access_token"])
+        keys = {r["data"]["key"] for r in rows if r["table"] == "farm_settings"}
+        assert "farm" not in keys, role
+        assert "276000000000001" not in str(rows)
+    # Other tests start without stored farm details.
+    async with sessionmaker() as session:
+        await session.execute(delete(FarmSetting).where(FarmSetting.key == "farm"))
+        await session.commit()

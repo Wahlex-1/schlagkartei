@@ -54,6 +54,7 @@
   "adminCodeHint": "Scan with the Schlagkartei app on the person's device.",
   "adminCodeValidUntil": "Valid until {time}, single use",
   "adminCodeExpired": "Code expired",
+  "adminDeviceTokenReused": "On {time} an old sign-in of this device was used. If the device may be lost or copied: revoke it and sign it in again.",
   "adminDevices": "Devices",
   "adminNoDevices": "No devices signed in.",
   "adminRevoke": "Block",

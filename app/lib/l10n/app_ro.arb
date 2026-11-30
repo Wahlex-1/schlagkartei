@@ -54,6 +54,7 @@
   "adminCodeHint": "Scanați cu aplicația Schlagkartei pe dispozitivul persoanei.",
   "adminCodeValidUntil": "Valabil până la ora {time}, o singură utilizare",
   "adminCodeExpired": "Cod expirat",
+  "adminDeviceTokenReused": "La {time} a fost folosită o autentificare veche a acestui dispozitiv. Dacă dispozitivul ar putea fi pierdut sau copiat: blocați-l și autentificați-l din nou.",
   "adminDevices": "Dispozitive",
   "adminNoDevices": "Niciun dispozitiv înregistrat.",
   "adminRevoke": "Blocați",

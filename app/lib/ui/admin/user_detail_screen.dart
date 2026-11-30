@@ -242,15 +242,20 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
                               ),
                               title: Text(d.name),
                               subtitle: Text(
-                                d.revokedAt != null
-                                    ? l10n.adminRevokedAt(
-                                        AppTime.formatDateTime(d.revokedAt!, locale),
-                                      )
-                                    : d.lastSeenAt != null
-                                    ? l10n.adminLastSeen(
-                                        AppTime.formatDateTime(d.lastSeenAt!, locale),
-                                      )
-                                    : l10n.adminNeverSeen,
+                                [
+                                  if (d.revokedAt != null)
+                                    l10n.adminRevokedAt(
+                                      AppTime.formatDateTime(d.revokedAt!, locale),
+                                    )
+                                  else if (d.lastSeenAt != null)
+                                    l10n.adminLastSeen(
+                                      AppTime.formatDateTime(d.lastSeenAt!, locale),
+                                    )
+                                  else
+                                    l10n.adminNeverSeen,
+                                  if (d.revokedAt == null && d.tokenReusedAt != null)
+                                    '⚠ ${l10n.adminDeviceTokenReused(AppTime.formatDateTime(d.tokenReusedAt!, locale))}',
+                                ].join('\n'),
                               ),
                               trailing: d.revokedAt == null
                                   ? TextButton(

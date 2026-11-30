@@ -44,6 +44,7 @@ class AdminDevice {
     required this.createdAt,
     this.lastSeenAt,
     this.revokedAt,
+    this.tokenReusedAt,
   });
 
   factory AdminDevice.fromJson(Map<String, dynamic> json) => AdminDevice(
@@ -53,6 +54,7 @@ class AdminDevice {
     createdAt: DateTime.parse(json['created_at'] as String),
     lastSeenAt: _date(json['last_seen_at']),
     revokedAt: _date(json['revoked_at']),
+    tokenReusedAt: _date(json['token_reused_at']),
   );
 
   final String id;
@@ -61,6 +63,9 @@ class AdminDevice {
   final DateTime createdAt;
   final DateTime? lastSeenAt;
   final DateTime? revokedAt;
+
+  /// Last time an outdated sign-in of this device was presented, maybe a copy (ADR-065).
+  final DateTime? tokenReusedAt;
 }
 
 class EnrollmentCode {

@@ -54,6 +54,7 @@
   "adminCodeHint": "Zeskanuj aplikacją Schlagkartei na urządzeniu tej osoby.",
   "adminCodeValidUntil": "Ważny do {time}, tylko jednorazowo",
   "adminCodeExpired": "Kod wygasł",
+  "adminDeviceTokenReused": "{time} użyto starego logowania tego urządzenia. Jeśli urządzenie mogło zostać zgubione lub skopiowane: zablokuj je i zaloguj ponownie.",
   "adminDevices": "Urządzenia",
   "adminNoDevices": "Brak zarejestrowanych urządzeń.",
   "adminRevoke": "Zablokuj",

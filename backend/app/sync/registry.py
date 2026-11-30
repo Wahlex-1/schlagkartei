@@ -26,6 +26,7 @@ from app.alerts.service import (
     check_alert_photo,
 )
 from app.auth.deps import Principal
+from app.farm import FARM_TYPE_KEY
 from app.machines.service import check_machine_event, check_machine_event_photo
 from app.models import (
     Alert,
@@ -69,6 +70,7 @@ from app.models import (
 from app.spray.service import check_application, store_application
 from app.stock.service import check_movement
 from app.tasks.service import check_event
+from app.work.gps import GPS_SETTINGS_KEY
 from app.work.service import (
     check_session,
     check_track,
@@ -511,6 +513,13 @@ def _not_for_seasonal(principal: Principal) -> ColumnElement[bool] | None:
     return None
 
 
+DEVICE_SETTING_KEYS = (GPS_SETTINGS_KEY, FARM_TYPE_KEY)
+
+
+def _device_settings(_: Principal) -> ColumnElement[bool]:
+    return FarmSetting.key.in_(DEVICE_SETTING_KEYS)
+
+
 MOVEMENT_FIELDS = ("created_at", "created_by", "device_id", "corrects_id", "is_reversal")
 MASTER_FIELDS = ("created_at", "updated_at", "version", "active")
 
@@ -523,11 +532,13 @@ SYNC_TABLES: dict[str, SyncTable] = {
             pull_fields=(*MASTER_FIELDS, "display_name", "role", "language", "can_lead_crew"),
             visible=users_visible,
         ),
-        # GPS parameters and other farm-wide settings (ADR-035).
+        # Only what devices use (ADR-035, ADR-061); name, address and Betriebsnummer
+        # of the farm stay on the server.
         SyncTable(
             name="farm_settings",
             model=FarmSetting,
             pull_fields=(*MASTER_FIELDS, "key", "value"),
+            visible=_device_settings,
         ),
         SyncTable(
             name="varieties",

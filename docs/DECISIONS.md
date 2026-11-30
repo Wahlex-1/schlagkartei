@@ -727,6 +727,21 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 **Entscheidung:** `app/tool/store_screenshots.sh` setzt einen Simulator zurück, meldet die App mit einem Anmelde-Link am Demo-Server an (ADR-062) und lässt `integration_test/store_screenshots_test.dart` durch die Bereiche tippen. Der Test meldet jedes Bild mit `SHOT <name>`, das Skript nimmt dann mit `simctl` das Bild auf. Die Statusleiste zeigt 9:41 mit vollem Akku, Berechtigungsabfragen werden vorab erteilt. Das Debug-Banner ist in der App abgeschaltet.
 **Folgen:** Neue Screenshots sind ein Befehl je Gerät. Datenschutzerklärung, Impressum und Support kommen nicht in die API, sondern als statische Webseite auf einen eigenen kleinen Server.
 
+## ADR-064 · Weingut-Abgleich darf nur lesen und abgleichen (30.11.2026)
+
+**Kontext:** Der Abgleich auf dem iMac (ADR-046) ist als Gerät einer Person mit Rolle `admin` angemeldet. Sein Refresh-Token liegt in `settings.json` (nur für den Benutzer lesbar, aber nicht im Schlüsselbund, weil das Programm nicht signiert ist und jedes Programm des Benutzers den Eintrag ebenso lesen könnte). Mit einer Kopie der Datei könnte man bisher Benutzer anlegen, Geräte anmelden und Daten ändern.
+**Entscheidung:** Geräte mit Plattform `macos` dürfen alle lesenden Anfragen (`GET`, `HEAD`), schreibend aber nur `/api/v1/admin/weingut/*` und die Abmeldung. Alles andere lehnt `get_principal` mit 403 `device_read_only` ab. Der Chat des Abgleichs liest nur und ist davon nicht betroffen.
+**Folgen:** Eine kopierte Einstellungsdatei erlaubt weiterhin, alle Daten zu lesen, aber nichts mehr zu ändern außer dem Weingut-Abgleich. Das bestehende iMac-Gerät muss nicht neu angemeldet werden.
+
+## ADR-065 · Veraltete Refresh-Tokens werden gemeldet, nicht gesperrt (30.11.2026)
+
+**Kontext:** Refresh-Tokens rotieren, das vorige bleibt gültig, bis das neue benutzt wurde (ADR-017). Ein älteres Token eines bekannten Geräts wurde bisher still abgelehnt. Hat jemand eine Kopie und erneuert zuerst, wird das echte Gerät ausgesperrt, ohne dass es jemand merkt.
+**Entscheidung:**
+- Ein Token, das weder das aktuelle noch das vorige eines bekannten Geräts ist, wird als `refresh_token_reused` mit IP in `auth_events` protokolliert und weiter mit `invalid_token` abgelehnt.
+- Die Geräteliste der Benutzerverwaltung zeigt beim Gerät eine Warnung mit dem Zeitpunkt (`token_reused_at`). Die Betriebsleitung entscheidet, ob sie das Gerät sperrt.
+- Keine automatische Sperre: Eine Sperre löscht auf dem Gerät alle Daten samt ungesendeter Einträge, und ein Wettlauf zweier Erneuerungen auf dem Gerät selbst sähe genauso aus.
+**Folgen:** Migration 0026 erweitert die erlaubten Ereignisarten.
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.

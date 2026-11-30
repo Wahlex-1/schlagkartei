@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Request, status
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app.auth import service
@@ -13,7 +13,7 @@ from app.auth.deps import AdminDep, SessionDep, SettingsDep
 from app.auth.rate_limit import client_ip
 from app.auth.security import hash_password
 from app.errors import ApiError
-from app.models import AuthEventKind, Device, Language, Platform, User, UserRole
+from app.models import AuthEvent, AuthEventKind, Device, Language, Platform, User, UserRole
 from app.work.service import may_lead_crew, resend_users
 
 router = APIRouter(prefix="/admin", tags=["admin"])
@@ -81,9 +81,11 @@ class DeviceOut(BaseModel):
     created_at: datetime
     last_seen_at: datetime | None
     revoked_at: datetime | None
+    # Last time an outdated refresh token of this device was presented (ADR-065).
+    token_reused_at: datetime | None = None
 
     @classmethod
-    def of(cls, device: Device) -> "DeviceOut":
+    def of(cls, device: Device, token_reused_at: datetime | None = None) -> "DeviceOut":
         return cls(
             id=device.id,
             user_id=device.user_id,
@@ -92,6 +94,7 @@ class DeviceOut(BaseModel):
             created_at=device.created_at,
             last_seen_at=device.last_seen_at,
             revoked_at=device.revoked_at,
+            token_reused_at=token_reused_at,
         )
 
 
@@ -235,8 +238,17 @@ async def list_devices(
     query = select(Device).order_by(Device.created_at.desc())
     if user_id is not None:
         query = query.where(Device.user_id == user_id)
-    devices = await session.scalars(query)
-    return [DeviceOut.of(d) for d in devices]
+    devices = list(await session.scalars(query))
+    rows = await session.execute(
+        select(AuthEvent.device_id, func.max(AuthEvent.ts))
+        .where(
+            AuthEvent.kind == AuthEventKind.refresh_token_reused,
+            AuthEvent.device_id.in_([d.id for d in devices]),
+        )
+        .group_by(AuthEvent.device_id)
+    )
+    reused = {device_id: ts for device_id, ts in rows.tuples()}
+    return [DeviceOut.of(d, reused.get(d.id)) for d in devices]
 
 
 @router.post("/devices/{device_id}/revoke")
