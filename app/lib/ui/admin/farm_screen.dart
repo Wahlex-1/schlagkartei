@@ -8,6 +8,7 @@ import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/readable.dart';
+import 'farm_details_form.dart';
 import 'farm_setup_screen.dart';
 
 /// Name, address and farm number for the plant protection record; admin, online
@@ -20,9 +21,7 @@ class FarmScreen extends ConsumerStatefulWidget {
 }
 
 class _FarmScreenState extends ConsumerState<FarmScreen> {
-  final _name = TextEditingController();
-  final _address = TextEditingController();
-  final _number = TextEditingController();
+  final _details = FarmDetailsForm();
   int? _version;
   var _type = FarmTypeChoice.both;
   FarmType _savedType = FarmType.all;
@@ -38,9 +37,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
 
   @override
   void dispose() {
-    _name.dispose();
-    _address.dispose();
-    _number.dispose();
+    _details.dispose();
     super.dispose();
   }
 
@@ -49,10 +46,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
     if (api == null) return;
     try {
       final j = await api.get('/api/v1/admin/settings/farm') as Map<String, dynamic>;
-      final d = j['details'] as Map<String, dynamic>;
-      _name.text = d['name'] as String;
-      _address.text = d['address'] as String;
-      _number.text = d['farm_number'] as String;
+      _details.fill(j['details'] as Map<String, dynamic>);
       final type = await loadFarmType(api);
       setState(() {
         _savedType = type;
@@ -73,14 +67,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
     try {
       final j = await api.put(
         '/api/v1/admin/settings/farm',
-        body: {
-          'version': _version,
-          'details': {
-            'name': _name.text.trim(),
-            'address': _address.text.trim(),
-            'farm_number': _number.text.trim(),
-          },
-        },
+        body: {'version': _version, 'details': _details.toJson()},
       ) as Map<String, dynamic>;
       setState(() => _version = j['version'] as int?);
       if (_type != FarmTypeChoice.of(_savedType) || !_savedType.chosen) {
@@ -132,23 +119,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
                 const SizedBox(height: 24),
                 Text(l10n.farmHint, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 8),
-                TextField(
-                  controller: _name,
-                  maxLength: 200,
-                  decoration: InputDecoration(labelText: l10n.farmName),
-                ),
-                TextField(
-                  controller: _address,
-                  maxLength: 500,
-                  minLines: 2,
-                  maxLines: 4,
-                  decoration: InputDecoration(labelText: l10n.farmAddress),
-                ),
-                TextField(
-                  controller: _number,
-                  maxLength: 50,
-                  decoration: InputDecoration(labelText: l10n.farmNumber),
-                ),
+                ..._details.fields(l10n),
               ],
             ),
     );

@@ -6,6 +6,7 @@ import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/readable.dart';
+import 'farm_details_form.dart';
 
 /// The three choices, also offered under More → Farm.
 enum FarmTypeChoice {
@@ -49,17 +50,13 @@ class FarmSetupScreen extends ConsumerStatefulWidget {
 }
 
 class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
-  final _name = TextEditingController();
-  final _address = TextEditingController();
-  final _number = TextEditingController();
+  final _details = FarmDetailsForm();
   FarmTypeChoice? _choice;
   var _busy = false;
 
   @override
   void dispose() {
-    _name.dispose();
-    _address.dispose();
-    _number.dispose();
+    _details.dispose();
     super.dispose();
   }
 
@@ -71,18 +68,11 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
     setState(() => _busy = true);
     try {
       final farm = await api.get('/api/v1/admin/settings/farm') as Map<String, dynamic>;
-      final details = farm['details'] as Map<String, dynamic>;
-      String or(TextEditingController c, String key) =>
-          c.text.trim().isEmpty ? details[key] as String : c.text.trim();
       await api.put(
         '/api/v1/admin/settings/farm',
         body: {
           'version': farm['version'],
-          'details': {
-            'name': or(_name, 'name'),
-            'address': or(_address, 'address'),
-            'farm_number': or(_number, 'farm_number'),
-          },
+          'details': _details.toJson(keep: farm['details'] as Map<String, dynamic>),
         },
       );
       final current = await loadFarmType(api);
@@ -140,23 +130,7 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
             const SizedBox(height: 16),
             Text(l10n.farmSetupDetails, style: theme.textTheme.titleMedium),
             Text(l10n.farmHint, style: theme.textTheme.bodySmall),
-            TextField(
-              controller: _name,
-              maxLength: 200,
-              decoration: InputDecoration(labelText: l10n.farmName),
-            ),
-            TextField(
-              controller: _address,
-              maxLength: 500,
-              minLines: 2,
-              maxLines: 4,
-              decoration: InputDecoration(labelText: l10n.farmAddress),
-            ),
-            TextField(
-              controller: _number,
-              maxLength: 50,
-              decoration: InputDecoration(labelText: l10n.farmNumber),
-            ),
+            ..._details.fields(l10n),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _busy || _choice == null ? null : _start,

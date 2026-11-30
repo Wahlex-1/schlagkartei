@@ -17,6 +17,7 @@ import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
+import 'spray_form_loading.dart';
 import 'spray_texts.dart';
 
 /// Creates ([planId] null) or edits a spray plan; online, admin only (ADR-026).
@@ -36,16 +37,7 @@ class SprayPlanEditScreen extends ConsumerWidget {
     final error = plans.error ?? plots.error ?? products.error;
 
     if (!ready || (planId != null && plan == null)) {
-      return Scaffold(
-        appBar: AppBar(title: Text(l10n.sprayPlanAdd)),
-        body: Center(
-          child: error != null
-              ? Text(errorText(l10n, error))
-              : ready
-              ? Text(l10n.sprayPlansEmpty)
-              : const CircularProgressIndicator(),
-        ),
-      );
+      return SprayFormLoading(title: l10n.sprayPlanAdd, ready: ready, error: error);
     }
     return _PlanForm(
       plan: plan,
@@ -58,14 +50,11 @@ class SprayPlanEditScreen extends ConsumerWidget {
 
 class _Item {
   _Item(this.product, double? dose)
-    : dose = TextEditingController(text: dose == null ? '' : _plain(dose));
+    : dose = TextEditingController(text: dose == null ? '' : plainNumber(dose));
 
   final ProductInfo product;
   final TextEditingController dose;
 }
-
-String _plain(double v) =>
-    (v == v.roundToDouble() ? v.toInt().toString() : v.toString()).replaceAll('.', ',');
 
 class _PlanForm extends ConsumerStatefulWidget {
   const _PlanForm({
@@ -88,13 +77,13 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
   final _form = GlobalKey<FormState>();
   late DateTime _day = widget.plan?.plannedDate ?? berlinToday();
   late final _plotIds = <String>[...?widget.plan?.plotIds];
-  late final _share = TextEditingController(text: _plain(widget.plan?.treatedSharePct ?? 100));
+  late final _share = TextEditingController(text: plainNumber(widget.plan?.treatedSharePct ?? 100));
   late final _water = TextEditingController(
-    text: widget.plan == null ? '' : _plain(widget.plan!.waterLPerHa),
+    text: widget.plan == null ? '' : plainNumber(widget.plan!.waterLPerHa),
   );
   late final _tank = TextEditingController(
     text: switch (widget.plan?.tankVolumeL ?? widget.lastTankVolume) {
-      final v? => _plain(v),
+      final v? => plainNumber(v),
       null => '',
     },
   );
@@ -366,7 +355,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
                               ActionChip(
                                 visualDensity: VisualDensity.compact,
                                 label: Text(formatDose(item.product, d, l10n, locale)),
-                                onPressed: () => setState(() => item.dose.text = _plain(d)),
+                                onPressed: () => setState(() => item.dose.text = plainNumber(d)),
                               ),
                           ],
                         ),

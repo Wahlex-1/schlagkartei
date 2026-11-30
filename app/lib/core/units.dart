@@ -27,3 +27,13 @@ class Units {
   /// Reads "12,5" as well as "12.5"; null if it is not a number.
   static double? parse(String text) => double.tryParse(text.trim().replaceAll(',', '.'));
 }
+
+/// A number for an input field: no trailing zeros, decimal comma, at most
+/// [digits] decimals; empty for null. Fields accept comma and point alike.
+String plainNumber(num? v, {int digits = 4}) {
+  if (v == null) return '';
+  final text = v == v.roundToDouble()
+      ? v.toInt().toString()
+      : v.toStringAsFixed(digits).replaceFirst(RegExp(r'\.?0+$'), '');
+  return text.replaceAll('.', ',');
+}

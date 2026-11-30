@@ -1,4 +1,3 @@
-import 'dart:convert';
 
 /// `products.kind` (docs/SPEC.md §4).
 enum ProductKind { ppp, fertilizer, other }
@@ -303,10 +302,6 @@ DateTime? parseDate(Object? value) {
   final d = DateTime.parse(value as String);
   return DateTime.utc(d.year, d.month, d.day);
 }
-
-/// JSON columns of the local database are stored as text.
-List<dynamic> decodeList(String? text) =>
-    text == null || text.isEmpty ? const [] : jsonDecode(text) as List<dynamic>;
 
 double? _num(Object? value) => switch (value) {
   final num v => v.toDouble(),

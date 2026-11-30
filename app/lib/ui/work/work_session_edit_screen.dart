@@ -21,7 +21,7 @@ import '../tasks/task_texts.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
-import 'helper_counter.dart';
+import 'crew_field.dart';
 import 'work_session_texts.dart';
 
 /// Enters work afterwards for oneself or a crew, with from-to times (ADR-031)
@@ -297,19 +297,6 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     }
   }
 
-  Future<void> _chooseCrew(List<CrewMember> candidates) async {
-    final chosen = await showAppSheet<List<String>>(
-      context,
-      builder: (_) => _CrewPicker(candidates: candidates, selected: _crew),
-    );
-    if (chosen == null || chosen.isEmpty) return;
-    setState(() {
-      _crew
-        ..clear()
-        ..addAll(chosen);
-    });
-  }
-
   Future<void> _save() async {
     setState(() => _submitted = true);
     final type = _type;
@@ -363,7 +350,6 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     final theme = Theme.of(context);
     final error = theme.colorScheme.error;
     final candidates = ref.watch(crewCandidatesProvider).value ?? const <CrewMember>[];
-    final names = {for (final c in candidates) c.id: c.name};
     final type = _type;
     final segments = _workSegments;
     final problems = type == null
@@ -433,37 +419,18 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
             }),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              Text(l10n.workCrew, style: theme.textTheme.titleMedium),
-              const Spacer(),
-              if (candidates.length > 1)
-                TextButton.icon(
-                  icon: const Icon(Icons.group_add_outlined),
-                  label: Text(l10n.workCrewChoose),
-                  onPressed: () => _chooseCrew(candidates),
-                ),
-            ],
+          CrewField(
+            candidates: candidates,
+            crew: _crew,
+            helpers: _helpers,
+            onCrewChanged: (crew) => setState(() {
+              _crew
+                ..clear()
+                ..addAll(crew);
+            }),
+            onHelpersChanged: (v) => setState(() => _helpers = v),
+            showHint: true,
           ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final id in _crew)
-                InputChip(
-                  avatar: const Icon(Icons.person_outline, size: 18),
-                  label: Text(names[id] ?? l10n.sprayUnknown),
-                  onDeleted: _crew.length > 1 ? () => setState(() => _crew.remove(id)) : null,
-                ),
-            ],
-          ),
-          if (candidates.length > 1)
-            HelperCounter(count: _helpers, onChanged: (v) => setState(() => _helpers = v)),
-          if (_crew.length + _helpers > 1)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(l10n.workCrewHint, style: theme.textTheme.bodySmall),
-            ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 16,
@@ -645,55 +612,6 @@ class _MachineField extends StatelessWidget {
         for (final m in machines) DropdownMenuItem(value: m.id, child: Text(m.name)),
       ],
       onChanged: onChanged,
-    );
-  }
-}
-
-class _CrewPicker extends StatefulWidget {
-  const _CrewPicker({required this.candidates, required this.selected});
-
-  final List<CrewMember> candidates;
-  final List<String> selected;
-
-  @override
-  State<_CrewPicker> createState() => _CrewPickerState();
-}
-
-class _CrewPickerState extends State<_CrewPicker> {
-  late final _chosen = <String>{...widget.selected};
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return SheetForm(
-      title: Text(l10n.workCrewChoose),
-      content: SizedBox(
-        width: 360,
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final c in widget.candidates)
-              CheckboxListTile(
-                value: _chosen.contains(c.id),
-                title: Text(c.name),
-                onChanged: (v) =>
-                    setState(() => v == true ? _chosen.add(c.id) : _chosen.remove(c.id)),
-              ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(
-          onPressed: _chosen.isEmpty
-              ? null
-              : () => Navigator.pop(context, [
-                  for (final c in widget.candidates)
-                    if (_chosen.contains(c.id)) c.id,
-                ]),
-          child: Text(l10n.workCrewApply(_chosen.length)),
-        ),
-      ],
     );
   }
 }

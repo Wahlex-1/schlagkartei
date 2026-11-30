@@ -40,6 +40,22 @@ class ParcelInput:
     owned: bool | None = None
     cooperative_delivery: bool | None = None
 
+    @classmethod
+    def kept(cls, p: PlotParcel) -> "ParcelInput":
+        """A current parcel unchanged, e.g. for a successor or a new parcel set."""
+        return cls(
+            district_number=p.district_number,
+            parcel_number=p.parcel_number,
+            cadastral_parcel_id=p.cadastral_parcel_id,
+            flur=p.flur,
+            district=p.district,
+            share_m2=p.share_m2,
+            site_name=p.site_name,
+            site_number=p.site_number,
+            owned=p.owned,
+            cooperative_delivery=p.cooperative_delivery,
+        )
+
 
 async def find_parcels(
     session: AsyncSession, district_number: str, numbers: list[str]
@@ -264,21 +280,7 @@ async def start_successor(
     plot.valid_to = valid_from - timedelta(days=1)
     successor.predecessor_id = plot.id
     successor.valid_from = valid_from
-    parcels = [
-        ParcelInput(
-            district_number=p.district_number,
-            parcel_number=p.parcel_number,
-            cadastral_parcel_id=p.cadastral_parcel_id,
-            flur=p.flur,
-            district=p.district,
-            share_m2=p.share_m2,
-            site_name=p.site_name,
-            site_number=p.site_number,
-            owned=p.owned,
-            cooperative_delivery=p.cooperative_delivery,
-        )
-        for p in await active_parcels(session, plot.id)
-    ]
+    parcels = [ParcelInput.kept(p) for p in await active_parcels(session, plot.id)]
     if geojson is None:
         geojson = geo.geojson_of(plot.geometry)
         successor.geometry_needs_review = plot.geometry_needs_review

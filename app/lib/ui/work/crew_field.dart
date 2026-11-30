@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+
+import '../../l10n/gen/app_localizations.dart';
+import '../../work/work_session_repository.dart';
+import '../widgets/sheet.dart';
+import 'helper_counter.dart';
+
+/// Who worked: named people of the crew plus helpers without a name
+/// (ADR-031, ADR-049). Used by live work and by the manual entry.
+class CrewField extends StatelessWidget {
+  const CrewField({
+    required this.candidates,
+    required this.crew,
+    required this.helpers,
+    required this.onCrewChanged,
+    required this.onHelpersChanged,
+    this.showHint = false,
+    super.key,
+  });
+
+  /// Everyone this person may put into a crew; one entry means only themselves.
+  final List<CrewMember> candidates;
+  final List<String> crew;
+  final int helpers;
+  final ValueChanged<List<String>> onCrewChanged;
+  final ValueChanged<int> onHelpersChanged;
+
+  /// Explains that every person gets the same plots and times.
+  final bool showHint;
+
+  Future<void> _choose(BuildContext context) async {
+    final chosen = await showAppSheet<List<String>>(
+      context,
+      builder: (_) => _CrewSheet(candidates: candidates, selected: crew),
+    );
+    if (chosen != null && chosen.isNotEmpty) onCrewChanged(chosen);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final names = {for (final c in candidates) c.id: c.name};
+    final canLead = candidates.length > 1;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Text(l10n.workCrew, style: theme.textTheme.titleMedium),
+            const Spacer(),
+            if (canLead)
+              TextButton.icon(
+                icon: const Icon(Icons.group_add_outlined),
+                label: Text(l10n.workCrewChoose),
+                onPressed: () => _choose(context),
+              ),
+          ],
+        ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final id in crew)
+              InputChip(
+                avatar: const Icon(Icons.person_outline, size: 18),
+                label: Text(names[id] ?? l10n.sprayUnknown),
+                onDeleted: crew.length > 1
+                    ? () => onCrewChanged([
+                        for (final c in crew)
+                          if (c != id) c,
+                      ])
+                    : null,
+              ),
+          ],
+        ),
+        if (canLead) HelperCounter(count: helpers, onChanged: onHelpersChanged),
+        if (showHint && crew.length + helpers > 1)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(l10n.workCrewHint, style: theme.textTheme.bodySmall),
+          ),
+      ],
+    );
+  }
+}
+
+/// Picks people from the candidates; returns them in the candidates' order.
+class _CrewSheet extends StatefulWidget {
+  const _CrewSheet({required this.candidates, required this.selected});
+
+  final List<CrewMember> candidates;
+  final List<String> selected;
+
+  @override
+  State<_CrewSheet> createState() => _CrewSheetState();
+}
+
+class _CrewSheetState extends State<_CrewSheet> {
+  late final _chosen = <String>{...widget.selected};
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SheetForm(
+      title: Text(l10n.workCrewChoose),
+      content: SizedBox(
+        width: 360,
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final c in widget.candidates)
+              CheckboxListTile(
+                value: _chosen.contains(c.id),
+                title: Text(c.name),
+                onChanged: (v) =>
+                    setState(() => v == true ? _chosen.add(c.id) : _chosen.remove(c.id)),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(
+          onPressed: _chosen.isEmpty
+              ? null
+              : () => Navigator.pop(context, [
+                  for (final c in widget.candidates)
+                    if (_chosen.contains(c.id)) c.id,
+                ]),
+          child: Text(l10n.workCrewApply(_chosen.length)),
+        ),
+      ],
+    );
+  }
+}

@@ -204,8 +204,6 @@ class TaskProgressInfo {
   final double doneAreaM2;
   final double totalAreaM2;
 
-  int get doneCount => plots.values.where((p) => p == PlotProgress.done).length;
-
   /// 0 to 1, by area.
   double get areaFraction => totalAreaM2 <= 0 ? 0 : (doneAreaM2 / totalAreaM2).clamp(0, 1);
 }

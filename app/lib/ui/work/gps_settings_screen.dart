@@ -42,9 +42,6 @@ class _GpsSettingsScreenState extends ConsumerState<GpsSettingsScreen> {
     super.dispose();
   }
 
-  String _plain(num v) =>
-      (v == v.roundToDouble() ? v.toInt().toString() : '$v').replaceAll('.', ',');
-
   void _show(GpsParams p) {
     final values = {
       _Field.maxAccuracy: p.maxAccuracyM,
@@ -56,7 +53,7 @@ class _GpsSettingsScreenState extends ConsumerState<GpsSettingsScreen> {
       _Field.distance: p.distanceM,
     };
     for (final e in values.entries) {
-      _controllers[e.key]!.text = _plain(e.value);
+      _controllers[e.key]!.text = plainNumber(e.value);
     }
   }
 
@@ -145,7 +142,7 @@ class _GpsSettingsScreenState extends ConsumerState<GpsSettingsScreen> {
                         final value = Units.parse(v ?? '');
                         final (_, min, max) = e.value;
                         return value == null || value < min || value > max
-                            ? l10n.gpsRange(_plain(min), _plain(max))
+                            ? l10n.gpsRange(plainNumber(min), plainNumber(max))
                             : null;
                       },
                     ),

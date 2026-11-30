@@ -236,27 +236,6 @@ class AlertInfo {
   final RowSyncState syncState;
   final String? rejectReason;
 
-  AlertInfo withDetails(List<AlertEventInfo> events, List<AlertPhotoInfo> photos) => AlertInfo(
-    id: id,
-    ts: ts,
-    lat: lat,
-    lon: lon,
-    plotId: plotId,
-    category: category,
-    subtypeId: subtypeId,
-    subtypeText: subtypeText,
-    severity: severity,
-    incidencePct: incidencePct,
-    description: description,
-    createdBy: createdBy,
-    isReversal: isReversal,
-    correctsId: correctsId,
-    events: events,
-    photos: photos,
-    syncState: syncState,
-    rejectReason: rejectReason,
-  );
-
   /// Events that count: neither reversals, reversed nor rejected.
   List<AlertEventInfo> get validEvents {
     final reversed = {

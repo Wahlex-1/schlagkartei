@@ -402,9 +402,9 @@ def _upload_path(directory: str, name: str) -> Path:
 async def store_upload(
     session: AsyncSession, body: bytes, user: User, directory: str, keep_days: int
 ) -> Summary:
-    """Keep the file, then reconcile with it; old copies past `keep_days` are removed."""
-    if len(body) > MAX_BYTES:
-        raise ApiError(status.HTTP_413_CONTENT_TOO_LARGE, "weingut_too_large")
+    """Keep the file, then reconcile with it; old copies past `keep_days` are removed.
+
+    The api reads at most `MAX_BYTES`."""
     if not is_sqlite(body[:16]):
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "weingut_not_sqlite")
     sha = hashlib.sha256(body).hexdigest()
@@ -664,22 +664,7 @@ async def _set_parcel(
 ) -> None:
     """Add, change or remove one parcel of the plot; a new set resets the outline."""
     current = await plots.active_parcels(session, plot.id)
-    inputs = [
-        ParcelInput(
-            district_number=p.district_number,
-            parcel_number=p.parcel_number,
-            cadastral_parcel_id=p.cadastral_parcel_id,
-            flur=p.flur,
-            district=p.district,
-            share_m2=p.share_m2,
-            site_name=p.site_name,
-            site_number=p.site_number,
-            owned=p.owned,
-            cooperative_delivery=p.cooperative_delivery,
-        )
-        for p in current
-        if _parcel_key(p) != key
-    ]
+    inputs = [ParcelInput.kept(p) for p in current if _parcel_key(p) != key]
     added = not any(_parcel_key(p) == key for p in current)
     if value is not None:
         district_number, label = key.removeprefix(PARCEL_PREFIX).split("/", 1)

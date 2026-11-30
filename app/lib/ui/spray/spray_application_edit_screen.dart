@@ -22,6 +22,7 @@ import '../stock/stock_section.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'application_texts.dart';
+import 'spray_form_loading.dart';
 import 'spray_plan_edit_screen.dart';
 import 'spray_texts.dart';
 
@@ -44,16 +45,7 @@ class SprayApplicationEditScreen extends ConsumerWidget {
     final error = plans.error ?? plots.error ?? products.error ?? applications.error;
 
     if (!ready || (planId != null && plan == null)) {
-      return Scaffold(
-        appBar: AppBar(title: Text(l10n.applAdd)),
-        body: Center(
-          child: error != null
-              ? Text(errorText(l10n, error))
-              : ready
-              ? Text(l10n.sprayPlansEmpty)
-              : const CircularProgressIndicator(),
-        ),
-      );
+      return SprayFormLoading(title: l10n.applAdd, ready: ready, error: error);
     }
     return _ApplicationForm(
       plan: plan,
@@ -82,13 +74,6 @@ class _Item {
     dose.dispose();
     total.dispose();
   }
-}
-
-String plainNumber(double v, {int digits = 4}) {
-  final text = v == v.roundToDouble()
-      ? v.toInt().toString()
-      : v.toStringAsFixed(digits).replaceFirst(RegExp(r'0+$'), '');
-  return text.replaceAll('.', ',');
 }
 
 class _ApplicationForm extends ConsumerStatefulWidget {

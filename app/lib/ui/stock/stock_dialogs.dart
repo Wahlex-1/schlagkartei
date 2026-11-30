@@ -68,7 +68,7 @@ class _BookingDialog extends StatefulWidget {
 class _BookingDialogState extends State<_BookingDialog> {
   final _form = GlobalKey<FormState>();
   final _count = TextEditingController(text: '1');
-  late final _size = TextEditingController(text: _plain(widget.product.packageSize));
+  late final _size = TextEditingController(text: plainNumber(widget.product.packageSize));
   final _amount = TextEditingController();
   final _price = TextEditingController();
   final _notes = TextEditingController();
@@ -76,12 +76,6 @@ class _BookingDialogState extends State<_BookingDialog> {
 
   bool get _withPackages =>
       widget.mode == BookingMode.purchase || widget.mode == BookingMode.giveBack;
-
-  static String _plain(double? value) {
-    if (value == null) return '';
-    final text = value == value.roundToDouble() ? value.toInt().toString() : value.toString();
-    return text.replaceAll('.', ',');
-  }
 
   @override
   void dispose() {

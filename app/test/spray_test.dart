@@ -65,7 +65,7 @@ void main() {
         doses: {'p': 0.4, 'q': 3.2},
       );
 
-      expect(r.totalHa, closeTo(1.7, 1e-9));
+      expect(r.totalM2, closeTo(17000, 1e-6));
       expect(r.waterL, closeTo(680, 1e-9));
       expect(r.products['p'], closeTo(0.68, 1e-9));
       expect(r.products['q'], closeTo(5.44, 1e-9));

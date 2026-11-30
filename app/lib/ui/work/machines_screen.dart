@@ -89,10 +89,6 @@ class MachinesScreen extends ConsumerWidget {
   }
 }
 
-String _plain(double? v) => v == null
-    ? ''
-    : (v == v.roundToDouble() ? v.toInt().toString() : v.toString()).replaceAll('.', ',');
-
 class _MachineDialog extends StatefulWidget {
   const _MachineDialog({this.machine});
 
@@ -105,8 +101,8 @@ class _MachineDialog extends StatefulWidget {
 class _MachineDialogState extends State<_MachineDialog> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.machine?.name);
-  late final _hours = TextEditingController(text: _plain(widget.machine?.hourMeterStart));
-  late final _price = TextEditingController(text: _plain(widget.machine?.purchasePrice));
+  late final _hours = TextEditingController(text: plainNumber(widget.machine?.hourMeterStart));
+  late final _price = TextEditingController(text: plainNumber(widget.machine?.purchasePrice));
   late final _life = TextEditingController(text: widget.machine?.serviceLifeYears?.toString());
   late final _annual = TextEditingController(text: widget.machine?.annualHours?.toString());
   late final _notes = TextEditingController(text: widget.machine?.notes);

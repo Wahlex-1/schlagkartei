@@ -192,7 +192,6 @@ void main() {
       );
       expect(openDefects('tractor', validMachineEvents([defect])).single.id, defect.id);
       expect(openDefects('tractor', validMachineEvents([defect, fixed])), isEmpty);
-      expect(resolutionOf(defect, validMachineEvents([defect, fixed]))?.id, fixed.id);
       final undo = _boss.reversal(fixed);
       expect(openDefects('tractor', validMachineEvents([defect, fixed, undo])), hasLength(1));
       expect(openDefects('mulcher', validMachineEvents([defect])), isEmpty);

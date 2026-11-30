@@ -214,11 +214,6 @@ List<MachineEventInfo> openDefects(String machineId, List<MachineEventInfo> vali
   ];
 }
 
-/// The resolution of a defect, if any.
-MachineEventInfo? resolutionOf(MachineEventInfo defect, List<MachineEventInfo> valid) => valid
-    .where((e) => e.kind == MachineEventKind.defectResolved && e.defectId == defect.id)
-    .firstOrNull;
-
 /// Hour meter of one machine at any time: the last reading plus the work
 /// after it (ADR-039). Built once from valid events and work entries.
 class HourMeter {

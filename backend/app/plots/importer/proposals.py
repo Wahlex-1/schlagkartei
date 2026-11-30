@@ -125,10 +125,6 @@ class ImportPreview(BaseModel):
     skipped_uses: list[str]
 
 
-def _label(numerator: int, denominator: int) -> str:
-    return f"{numerator}/{denominator}" if denominator else str(numerator)
-
-
 class _Context:
     """Cadastre, districts and current plots for the parcels of the documents."""
 

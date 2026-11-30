@@ -25,6 +25,7 @@ import '../tasks/task_texts.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
+import 'crew_field.dart';
 import 'helper_counter.dart';
 import 'live_work_map.dart';
 import 'work_session_texts.dart';
@@ -135,23 +136,6 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
   TaskInfo? get _task =>
       ref.read(tasksProvider).value?.where((t) => t.id == widget.taskId).firstOrNull;
 
-  Future<void> _chooseCrew(List<CrewMember> candidates) async {
-    final l10n = AppLocalizations.of(context);
-    final chosen = await showAppSheet<Set<String>>(
-      context,
-      builder: (context) => _CrewDialog(candidates: candidates, selected: {..._crew}, l10n: l10n),
-    );
-    if (chosen == null || chosen.isEmpty) return;
-    setState(() {
-      _crew
-        ..clear()
-        ..addAll([
-          for (final c in candidates)
-            if (chosen.contains(c.id)) c.id,
-        ]);
-    });
-  }
-
   Future<void> _start(List<PlotInfo> plots) async {
     setState(() => _submitted = true);
     final type = _type;
@@ -213,7 +197,6 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     final validDefects = ref.watch(validMachineEventsProvider);
     final plots = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
     final candidates = ref.watch(crewCandidatesProvider).value ?? const <CrewMember>[];
-    final names = {for (final c in candidates) c.id: c.name};
     final task = ref.watch(tasksProvider).value?.where((t) => t.id == widget.taskId).firstOrNull;
     if (task != null && _type == null) {
       _type = types.where((t) => t.id == task.workTypeId).firstOrNull;
@@ -266,32 +249,17 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
             onChanged: task == null ? (v) => setState(() => _type = v) : null,
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Text(l10n.workCrew, style: theme.textTheme.titleMedium),
-              const Spacer(),
-              if (candidates.length > 1)
-                TextButton.icon(
-                  icon: const Icon(Icons.group_add_outlined),
-                  label: Text(l10n.workCrewChoose),
-                  onPressed: () => _chooseCrew(candidates),
-                ),
-            ],
+          CrewField(
+            candidates: candidates,
+            crew: _crew,
+            helpers: _helpers,
+            onCrewChanged: (crew) => setState(() {
+              _crew
+                ..clear()
+                ..addAll(crew);
+            }),
+            onHelpersChanged: (v) => setState(() => _helpers = v),
           ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final id in _crew)
-                InputChip(
-                  avatar: const Icon(Icons.person_outline, size: 18),
-                  label: Text(names[id] ?? l10n.sprayUnknown),
-                  onDeleted: _crew.length > 1 ? () => setState(() => _crew.remove(id)) : null,
-                ),
-            ],
-          ),
-          if (candidates.length > 1)
-            HelperCounter(count: _helpers, onChanged: (v) => setState(() => _helpers = v)),
           const SizedBox(height: 12),
           for (final (label, value, set) in [
             (l10n.workMachine, _machineId, (String? v) => _machineId = v),
@@ -360,51 +328,6 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _CrewDialog extends StatefulWidget {
-  const _CrewDialog({required this.candidates, required this.selected, required this.l10n});
-
-  final List<CrewMember> candidates;
-  final Set<String> selected;
-  final AppLocalizations l10n;
-
-  @override
-  State<_CrewDialog> createState() => _CrewDialogState();
-}
-
-class _CrewDialogState extends State<_CrewDialog> {
-  late final _chosen = {...widget.selected};
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = widget.l10n;
-    return SheetForm(
-      title: Text(l10n.workCrewChoose),
-      content: SizedBox(
-        width: 360,
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            for (final c in widget.candidates)
-              CheckboxListTile(
-                value: _chosen.contains(c.id),
-                title: Text(c.name),
-                onChanged: (v) =>
-                    setState(() => v == true ? _chosen.add(c.id) : _chosen.remove(c.id)),
-              ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
-        FilledButton(
-          onPressed: _chosen.isEmpty ? null : () => Navigator.pop(context, _chosen),
-          child: Text(l10n.workCrewApply(_chosen.length)),
-        ),
-      ],
     );
   }
 }

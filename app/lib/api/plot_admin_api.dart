@@ -107,13 +107,6 @@ class PlotAdminApi {
       Variety.fromJson(v as Map<String, dynamic>),
   ];
 
-  Future<Variety> createVariety(String name, {required bool isRed}) async => Variety.fromJson(
-    await _api.post(
-      '/api/v1/admin/varieties',
-      body: {'name': name, 'color': isRed ? 'red' : 'white'},
-    ) as Map<String, dynamic>,
-  );
-
   Future<Map<String, (String, bool)>> _varietyNames() async => {
     for (final v in await varieties()) v.id: (v.name, v.isRed),
   };

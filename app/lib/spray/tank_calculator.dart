@@ -30,8 +30,6 @@ class TankResult {
   /// Product id -> total quantity.
   final Map<String, double> products;
   final List<TankFill> fills;
-
-  double get totalHa => totalM2 / 10000;
 }
 
 /// Tank mix of a spray plan (docs/SPEC.md §8): full tanks plus a rest filling.
