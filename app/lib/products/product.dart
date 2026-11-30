@@ -1,4 +1,3 @@
-
 /// `products.kind` (docs/SPEC.md §4).
 enum ProductKind { ppp, fertilizer, other }
 
