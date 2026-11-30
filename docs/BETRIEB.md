@@ -167,3 +167,13 @@ Ein getrennter Musterbetrieb zum Vorführen und für Apples Prüfung der App, oh
 
 Neu anfangen: `docker compose -f infra/docker-compose.prod.yml rm -sf demo-api demo-db && docker volume rm schlagkartei-prod_demo-db-data schlagkartei-prod_demo-photos`, danach ab Schritt 2.
 
+
+## 11. Store-Screenshots (ADR-063)
+
+Im Simulator gegen den Demo-Server, je Gerät ein frischer Anmelde-Link (`demo-codes --days 1`):
+
+```bash
+cd app && tool/store_screenshots.sh <simulator-udid> '<anmelde-link>' <ordner>
+```
+
+iPhone 6,9″ (z. B. iPhone 17 Pro Max) ist Pflicht, iPad 13″ nur, solange die App auch fürs iPad gebaut wird.

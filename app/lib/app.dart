@@ -316,6 +316,7 @@ class _SchlagkarteiAppState extends ConsumerState<SchlagkarteiApp> {
     final userLocale = supported.where((l) => l.languageCode == language).firstOrNull;
 
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

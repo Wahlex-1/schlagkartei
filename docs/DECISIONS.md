@@ -721,6 +721,12 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 - Der Demo-Server spendet keine Forschungsdaten (`RESEARCH_URL` leer).
 **Folgen:** Der Demo-Server taugt auch zum Vorführen. Er wird nicht gesichert. Bei Bedarf werden die Volumes gelöscht und der Musterbetrieb neu angelegt.
 
+## ADR-063 · Store-Screenshots aus dem Simulator (30.11.2026)
+
+**Kontext:** Für den App Store braucht es Screenshots in festen Größen (iPhone 6,9″, iPad 13″). Echte Betriebsdaten sollen darauf nicht zu sehen sein.
+**Entscheidung:** `app/tool/store_screenshots.sh` setzt einen Simulator zurück, meldet die App mit einem Anmelde-Link am Demo-Server an (ADR-062) und lässt `integration_test/store_screenshots_test.dart` durch die Bereiche tippen. Der Test meldet jedes Bild mit `SHOT <name>`, das Skript nimmt dann mit `simctl` das Bild auf. Die Statusleiste zeigt 9:41 mit vollem Akku, Berechtigungsabfragen werden vorab erteilt. Das Debug-Banner ist in der App abgeschaltet.
+**Folgen:** Neue Screenshots sind ein Befehl je Gerät. Datenschutzerklärung, Impressum und Support kommen nicht in die API, sondern als statische Webseite auf einen eigenen kleinen Server.
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.
