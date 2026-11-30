@@ -278,6 +278,8 @@ Es gibt keine Auswertung je Person (§12).
 
 **Offen:** Arbeitszeit und Maschine einer PSM-Anwendung fließen nur ein, wenn dafür auch ein Arbeitseintrag erfasst ist.
 
+**Übersicht** (Startseite, ADR-067): offene Hinweise, Aufgaben nach Dringlichkeit, offene Spritzpläne, Lager und Maschinen, für `admin` dazu die Kennzahlen der laufenden Saison bis heute (Arbeitsstunden, Kosten gesamt und je ha, Wegzeitanteil). Alles außer den Kennzahlen funktioniert offline.
+
 ## 10. Karten und Stammdatenquellen
 
 - **Hintergrundkarte:** basemap.de mit Schummerung (BKG, CC BY 4.0), umschaltbar auf die Digitalen Orthophotos DOP20 Rheinland-Pfalz (dl-de/by-2.0) mit Ortsnamen aus GN250 (ADR-023).

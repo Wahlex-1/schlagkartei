@@ -742,6 +742,33 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 - Keine automatische Sperre: Eine Sperre löscht auf dem Gerät alle Daten samt ungesendeter Einträge, und ein Wettlauf zweier Erneuerungen auf dem Gerät selbst sähe genauso aus.
 **Folgen:** Migration 0026 erweitert die erlaubten Ereignisarten.
 
+## ADR-067 · Übersicht als Startseite (30.11.2026)
+
+**Kontext:** Was heute zu tun ist, steht verteilt in Hinweisen, Aufgaben, Spritzplänen, Lager und Maschinen. Wie die Saison läuft, steht nur in den Auswertungen.
+**Entscheidung:**
+- Neue Seite „Übersicht“ (`/overview`). Nach der Anmeldung und beim Start öffnet die App sie statt der Karte.
+- Blöcke von oben nach unten:
+  - Offene Hinweise, die schwersten zuerst.
+  - Offene Aufgaben nach Dringlichkeit (überfällig, heute, diese Woche).
+  - Offene Spritzpläne.
+  - Lager: negative Bestände und Mittel, die für alle offenen Spritzpläne zusammen nicht reichen.
+  - Maschinen: offene Mängel und fällige Wartungen.
+  - Kennzahlen der Saison bis heute.
+- Je Block höchstens drei Einträge, danach ein Link „Alle …“.
+- Rollen:
+  - Saisonkräfte sehen nur Hinweise und ihre Aufgaben (ADR-032).
+  - Spritzpläne, Lager und Maschinen sehen `admin` und `staff`.
+  - Die Saison-Kennzahlen sieht nur `admin`.
+- Alles außer den Kennzahlen kommt aus den Daten auf dem Gerät und funktioniert offline. Es wird nichts gespeichert und es gibt keinen neuen Endpunkt.
+- Die Kennzahlen kommen aus `GET /admin/reports` vom Saisonbeginn bis heute (§9). „Je ha“ bezieht sich auf die Fläche der Schläge, auf denen in der Saison etwas gebucht ist.
+- Keine Angaben je Person (§12), also auch nicht, wer gerade draußen arbeitet.
+- Kein Mindestbestand je Mittel. Knapp heißt: Der Bestand reicht nicht für die offenen Pläne.
+- Auf dem Handy wird die Übersicht der erste Tab. Wer den Pflanzenschutz-Tab hat, findet die Hinweise unter „Mehr“. Die Übersicht zeigt die offenen Hinweise und hat „Hinweis melden“.
+
+**Folgen:**
+- Die Tab-Leiste ändert sich für `admin` und `staff`.
+- Vorjahresvergleich, Wochen-Diagramm, Datenqualität und Karte kommen später.
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.
