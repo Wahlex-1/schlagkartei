@@ -2459,9 +2459,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get farmAddress => 'Address';
 
   @override
-  String get farmNumber => 'Farm number';
-
-  @override
   String get navSpray => 'Spraying';
 
   @override
@@ -2713,7 +2710,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get researchNot =>
-      'Names of people, farm and plots, address, farm number, cadastral parcels, maps and GPS tracks, notes and plant protection.';
+      'Names of people, farm and plots, address, cadastral parcels, maps and GPS tracks, notes and plant protection.';
 
   @override
   String get researchSecurityTitle => 'How your data is protected';

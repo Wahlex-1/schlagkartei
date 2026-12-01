@@ -4336,12 +4336,6 @@ abstract class AppLocalizations {
   /// **'Anschrift'**
   String get farmAddress;
 
-  /// No description provided for @farmNumber.
-  ///
-  /// In de, this message translates to:
-  /// **'Betriebsnummer'**
-  String get farmNumber;
-
   /// No description provided for @navSpray.
   ///
   /// In de, this message translates to:
@@ -4765,7 +4759,7 @@ abstract class AppLocalizations {
   /// No description provided for @researchNot.
   ///
   /// In de, this message translates to:
-  /// **'Namen von Personen, Betrieb und Schlägen, Anschrift, Betriebsnummer, Flurstücke, Karten und GPS-Spuren, Notizen und der Pflanzenschutz.'**
+  /// **'Namen von Personen, Betrieb und Schlägen, Anschrift, Flurstücke, Karten und GPS-Spuren, Notizen und der Pflanzenschutz.'**
   String get researchNot;
 
   /// No description provided for @researchSecurityTitle.

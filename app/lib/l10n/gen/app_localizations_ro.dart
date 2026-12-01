@@ -2480,9 +2480,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get farmAddress => 'Adresă';
 
   @override
-  String get farmNumber => 'Numărul fermei';
-
-  @override
   String get navSpray => 'Stropiri';
 
   @override
@@ -2734,7 +2731,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get researchNot =>
-      'Numele persoanelor, ale fermei și parcelelor, adresa, numărul fermei, parcelele cadastrale, hărțile și traseele GPS, notițele și protecția plantelor.';
+      'Numele persoanelor, ale fermei și parcelelor, adresa, parcelele cadastrale, hărțile și traseele GPS, notițele și protecția plantelor.';
 
   @override
   String get researchSecurityTitle => 'Cum sunt protejate datele dumneavoastră';

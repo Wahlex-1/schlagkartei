@@ -11,7 +11,7 @@ import '../widgets/readable.dart';
 import 'farm_details_form.dart';
 import 'farm_setup_screen.dart';
 
-/// Name, address and farm number for the plant protection record; admin, online
+/// Name and address for the plant protection record; admin, online
 /// (ADR-041).
 class FarmScreen extends ConsumerStatefulWidget {
   const FarmScreen({super.key});

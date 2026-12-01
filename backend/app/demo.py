@@ -155,7 +155,6 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
         FarmSetting(key=FARM_SETTINGS_KEY, value={
             "name": "Musterweingut GbR (Demo)",
             "address": "Musterstraße 1, 55555 Musterdorf",
-            "farm_number": "00 000 0000",
         }),
         FarmSetting(key=FARM_TYPE_KEY, value={"vineyard": True, "arable": True}),
     ])  # fmt: skip

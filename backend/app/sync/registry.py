@@ -532,7 +532,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
             pull_fields=(*MASTER_FIELDS, "display_name", "role", "language", "can_lead_crew"),
             visible=users_visible,
         ),
-        # Only what devices use (ADR-035, ADR-061); name, address and Betriebsnummer
+        # Only what devices use (ADR-035, ADR-061); name and address
         # of the farm stay on the server.
         SyncTable(
             name="farm_settings",

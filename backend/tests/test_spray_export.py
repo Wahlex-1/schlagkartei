@@ -155,11 +155,11 @@ async def test_substances_bee_class_and_farm_details(
     farm = {
         "name": "Musterweingut GbR",
         "address": "Hauptstraße 1\n12345 Musterdorf",
-        "farm_number": "07 337 1234",
     }
     saved = await client.put(
         "/api/v1/admin/settings/farm",
-        json={"version": None, "details": farm},
+        # An older app still sends a Betriebsnummer; it is not kept (ADR-070).
+        json={"version": None, "details": {**farm, "farm_number": "07 337 1234"}},
         headers=admin.headers,
     )
     assert saved.status_code == 200
@@ -171,7 +171,7 @@ async def test_substances_bee_class_and_farm_details(
     assert row["Bienengefährdung"] == "B4"
     assert row["Betrieb"] == "Musterweingut GbR"
     assert row["Anschrift"] == "Hauptstraße 1, 12345 Musterdorf"
-    assert row["Betriebsnummer"] == "07 337 1234"
+    assert "Betriebsnummer" not in row
     body = (await export(client, admin, refs, format="json")).json()
     assert body["farm"] == farm
     assert body["rows"][0]["bee_hazard"] == "B4"

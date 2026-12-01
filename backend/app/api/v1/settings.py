@@ -85,7 +85,6 @@ async def put_farm(body: FarmUpdate, _: AdminDep, session: SessionDep) -> FarmOu
     details = FarmDetails(
         name=body.details.name.strip(),
         address=body.details.address.strip(),
-        farm_number=body.details.farm_number.strip(),
     )
     if row is None:
         row = FarmSetting(key=FARM_SETTINGS_KEY, value=details.model_dump())

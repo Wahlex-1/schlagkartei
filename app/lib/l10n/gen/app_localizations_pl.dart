@@ -2493,9 +2493,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get farmAddress => 'Adres';
 
   @override
-  String get farmNumber => 'Numer gospodarstwa';
-
-  @override
   String get navSpray => 'Opryski';
 
   @override
@@ -2748,7 +2745,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get researchNot =>
-      'Nazwiska osób, nazwa gospodarstwa i działek, adres, numer gospodarstwa, działki ewidencyjne, mapy i ślady GPS, notatki oraz ochrona roślin.';
+      'Nazwiska osób, nazwa gospodarstwa i działek, adres, działki ewidencyjne, mapy i ślady GPS, notatki oraz ochrona roślin.';
 
   @override
   String get researchSecurityTitle => 'Jak chronione są Twoje dane';

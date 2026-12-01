@@ -16,8 +16,7 @@ FARM_TYPE_KEY = "farm_type"
 class FarmDetails(BaseModel):
     name: str = Field(default="", max_length=200)
     address: str = Field(default="", max_length=500)
-    # Betriebsnummer, as issued by the agricultural administration.
-    farm_number: str = Field(default="", max_length=50)
+    # No Betriebsnummer (ADR-070); a stored or sent one is ignored.
 
 
 async def load_farm(

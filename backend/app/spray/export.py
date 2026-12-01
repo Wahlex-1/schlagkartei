@@ -275,7 +275,6 @@ CSV_COLUMNS = (
     "Bemerkung",
     "Betrieb",
     "Anschrift",
-    "Betriebsnummer",
     "Anwendungs-ID",
 )
 
@@ -311,7 +310,6 @@ def to_csv(rows: list[ExportRow], farm: FarmDetails) -> bytes:
                 r.notes or "",
                 farm.name,
                 _one_line(farm.address),
-                farm.farm_number,
                 str(r.application_id),
             )
         )
@@ -426,7 +424,6 @@ def to_pdf(
     business = [
         f"<b>{esc(farm.name)}</b>" if farm.name else "",
         "<br/>".join(esc(line) for line in farm.address.splitlines() if line.strip()),
-        f"Betriebsnummer {esc(farm.farm_number)}" if farm.farm_number else "",
     ]
     story: list[Any] = [
         Paragraph("Pflanzenschutz-Aufzeichnungen", styles["Title"]),
