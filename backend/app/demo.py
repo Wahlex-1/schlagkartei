@@ -49,10 +49,10 @@ DEMO_ADMIN = "demo"
 # The person the demo codes sign in; staff sees work, plant protection and alerts.
 DEMO_STAFF = "Max Muster"
 
-# A made-up corner of Rheinhessen; the outlines are rectangles, not real parcels.
-ORIGIN = (8.0500, 49.8500)  # lon, lat
-M_LON = 1 / 71_700  # degrees per metre at this latitude
-M_LAT = 1 / 111_200
+# Real cadastral parcels in Landau-Nußdorf (Pfalz), about 5 ha, so map, areas and Gewann
+# names look like a real farm. Several neighbouring parcels make one plot where a vineyard
+# spans them. Only outlines and Gewann names of the official cadastre are used, no owners.
+# Source: ALKIS RLP (WFS), © GeoBasis-DE / LVermGeoRP 2026, dl-de/by-2.0.
 
 
 @dataclass(frozen=True)
@@ -60,10 +60,7 @@ class DemoPlot:
     name: str
     field: str
     kind: PlotKind
-    x: float  # metres east of ORIGIN
-    y: float  # metres north of ORIGIN
-    width: float
-    height: float
+    outline: tuple[tuple[float, float], ...]  # lon, lat; open ring
     variety: str | None = None
     rootstock: str | None = None
     planted: int | None = None
@@ -71,22 +68,38 @@ class DemoPlot:
 
 
 PLOTS = [
-    DemoPlot("Sonnenhang Riesling", "Am Sonnenhang", PlotKind.vineyard, 0, 0, 120, 60,
-             "Riesling", "SO 4", 2008),
-    DemoPlot("Sonnenhang Spätburgunder", "Am Sonnenhang", PlotKind.vineyard, 0, 70, 90, 55,
-             "Spätburgunder", "5 BB", 2014),
-    DemoPlot("Kirchberg Riesling", "Am Kirchberg", PlotKind.vineyard, 160, 20, 140, 45,
-             "Riesling", "Binova", 2019),
-    DemoPlot("Kirchberg Dornfelder", "Am Kirchberg", PlotKind.vineyard, 160, 75, 80, 50,
-             "Dornfelder", "SO 4", 2003),
-    DemoPlot("Steinweg Silvaner", "Im Steinweg", PlotKind.vineyard, 320, 0, 100, 70,
-             "Silvaner", "125 AA", 2011),
-    DemoPlot("Steinweg Cabernet Blanc", "Im Steinweg", PlotKind.vineyard, 320, 80, 70, 45,
-             "Cabernet Blanc", "SO 4", 2023),
-    DemoPlot("Langgewann", "Im Langgewann", PlotKind.arable, 0, 160, 260, 110,
-             crop=("TRZAW", "Winterweichweizen")),
-    DemoPlot("Hinterm Hof", "Hinterm Hof", PlotKind.arable, 290, 160, 140, 90,
-             crop=("ZEAMX", "Mais")),
+    DemoPlot("Fünfzehn Morgen Riesling", "In den Fünfzehn Morgen", PlotKind.vineyard,
+             ((8.102986, 49.228227), (8.104656, 49.228384), (8.104749, 49.227275),
+              (8.103088, 49.227022)),
+             "Riesling", "SO 4", 2008),  # Flurstück 1985, 1986, 1987, 1988
+    DemoPlot("Krebsgewanne Spätburgunder", "In der Krebsgewanne", PlotKind.vineyard,
+             ((8.100556, 49.227999), (8.101034, 49.228044), (8.101144, 49.226744),
+              (8.100663, 49.226740)),
+             "Spätburgunder", "5 BB", 2014),  # Flurstück 1972
+    DemoPlot("Krummer Weg Riesling", "Am Krummen Weg", PlotKind.vineyard,
+             ((8.100308, 49.229215), (8.100799, 49.229251), (8.100943, 49.228072),
+              (8.100454, 49.228026)),
+             "Riesling", "Binova", 2019),  # Flurstück 2023
+    DemoPlot("Krummer Weg Dornfelder", "Am Krummen Weg", PlotKind.vineyard,
+             ((8.098573, 49.229088), (8.099008, 49.229120), (8.099156, 49.227908),
+              (8.098719, 49.227888)),
+             "Dornfelder", "SO 4", 2003),  # Flurstück 2032
+    DemoPlot("Böchinger Pfad Silvaner", "Am Böchinger Pfad obere Gewanne", PlotKind.vineyard,
+             ((8.102038, 49.229341), (8.102685, 49.229389), (8.102824, 49.228248),
+              (8.102179, 49.228188)),
+             "Silvaner", "125 AA", 2011),  # Flurstück 2017
+    DemoPlot("Kirchhohl Cabernet Blanc", "An der Kirchhohl", PlotKind.vineyard,
+             ((8.103097, 49.226986), (8.103475, 49.227044), (8.103534, 49.225800),
+              (8.103154, 49.225786)),
+             "Cabernet Blanc", "SO 4", 2023),  # Flurstück 1943
+    DemoPlot("Oberer Rans", "Im oberen Rans Südliche Gewanne", PlotKind.arable,
+             ((8.094016, 49.228888), (8.094649, 49.228919), (8.094934, 49.227722),
+              (8.094288, 49.227700)),
+             crop=("TRZAW", "Winterweichweizen")),  # Flurstück 2440
+    DemoPlot("Oberer Rans Ost", "Im oberen Rans Südliche Gewanne", PlotKind.arable,
+             ((8.095416, 49.228956), (8.095852, 49.228977), (8.096164, 49.227762),
+              (8.095718, 49.227748)),
+             crop=("ZEAMX", "Mais")),  # Flurstück 2445
 ]  # fmt: skip
 
 VARIETIES = {
@@ -129,11 +142,8 @@ def _check(settings: Settings) -> None:
         raise NotDemo("Nur auf einem Demo-Server mit DEMO_MODE=true.")
 
 
-def _rectangle(p: DemoPlot) -> dict[str, object]:
-    lon0, lat0 = ORIGIN
-    x0, y0 = lon0 + p.x * M_LON, lat0 + p.y * M_LAT
-    x1, y1 = x0 + p.width * M_LON, y0 + p.height * M_LAT
-    ring = [[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]
+def _polygon(p: DemoPlot) -> dict[str, object]:
+    ring = [list(point) for point in (*p.outline, p.outline[0])]
     return {"type": "Polygon", "coordinates": [ring]}
 
 
@@ -185,7 +195,7 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
 
     plots: list[tuple[DemoPlot, Plot]] = []
     for p in PLOTS:
-        geometry, area = await measure(session, from_geojson(_rectangle(p)))
+        geometry, area = await measure(session, from_geojson(_polygon(p)))
         plot = Plot(
             name=p.name,
             field_name=p.field,
