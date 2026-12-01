@@ -46,7 +46,7 @@ services:
     build:
       context: ..
       dockerfile: infra/Dockerfile.prod
-    image: schlagkartei-api:prod
+    image: ${SCHLAGKARTEI_IMAGE:-schlagkartei-api:prod}
     restart: unless-stopped
     <<: *hardened
     environment:
@@ -83,7 +83,7 @@ services:
     # Forschungs-Eingang (ADR-058): nimmt die freiwillig gespendeten Datensätze anderer
     # Betriebe an. Nur beim Forschenden: COMPOSE_PROFILES=research in infra/.env.
     # Eigenes Netz ohne Datenbank; Public Hostname im Dashboard zeigt auf http://research:8000
-    image: schlagkartei-api:prod
+    image: ${SCHLAGKARTEI_IMAGE:-schlagkartei-api:prod}
     profiles: [research]
     restart: unless-stopped
     <<: *hardened
@@ -131,7 +131,7 @@ services:
 
   demo-api:
     # Public Hostname im Dashboard (z. B. demo.<domain>) zeigt auf http://demo-api:8000
-    image: schlagkartei-api:prod
+    image: ${SCHLAGKARTEI_IMAGE:-schlagkartei-api:prod}
     profiles: [demo]
     restart: unless-stopped
     <<: *hardened

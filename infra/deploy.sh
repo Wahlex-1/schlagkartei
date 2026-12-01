@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Neuen Stand einspielen (docs/BETRIEB.md): git pull, Images bauen, starten,
-# auf die API warten, alte Images aufräumen. Migrationen laufen beim Start der API.
+# Neuen Stand einspielen (docs/BETRIEB.md): git pull, Image holen oder bauen,
+# starten, auf die API warten, alte Images aufräumen. Migrationen laufen beim Start der API.
+# Steht SCHLAGKARTEI_IMAGE in infra/.env (so richtet infra/install.sh ein), wird das
+# fertige Image von GitHub geladen; sonst wird es hier gebaut (10 bis 20 Minuten).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -9,7 +11,11 @@ compose=(docker compose -f infra/docker-compose.prod.yml)
 [[ -f infra/.env ]] || { echo "infra/.env fehlt (Vorlage: .env.example)" >&2; exit 1; }
 
 git pull --ff-only
-"${compose[@]}" build --pull
+if grep -q '^SCHLAGKARTEI_IMAGE=.' infra/.env; then
+  "${compose[@]}" pull --quiet
+else
+  "${compose[@]}" build --pull
+fi
 "${compose[@]}" up -d --remove-orphans
 
 echo "Warte auf die API …"

@@ -2,9 +2,10 @@
 # Built by docker-compose.prod.yml with the repository root as context.
 
 # --- Flutter web build ------------------------------------------------------
-# No official image for this exact Flutter version: clone the tag, the same
+# Runs on the build machine for every target platform: the web build is the same
+# everywhere. No official image for this exact Flutter version: clone the tag, the same
 # version as in CI (.github/workflows) and on the developer machine.
-FROM python:3.12.13-slim-trixie AS web
+FROM --platform=$BUILDPLATFORM python:3.12.13-slim-trixie AS web
 
 ARG FLUTTER_VERSION=3.47.7
 RUN apt-get update \
