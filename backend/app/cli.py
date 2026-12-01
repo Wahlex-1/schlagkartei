@@ -6,6 +6,8 @@ docker compose -f infra/docker-compose.yml exec api python -m app.cli create-adm
 Cadastre (ADR-020), with the GeoJSON directory mounted into the container:
 docker compose -f infra/docker-compose.yml run --rm -v <dir>:/import:ro api \
     python -m app.cli import-cadastre --source /import
+or, without the 12 GB file, whole districts straight from the ALKIS WFS of RLP (ADR-071):
+    python -m app.cli fetch-cadastre Kapsweyer 5356
 BVL authorisation data (ADR-024), otherwise refreshed nightly by the api:
     python -m app.cli sync-bvl [--force]
 Takeover from Weingut.db (ADR-022), same way with the file's folder mounted:
@@ -26,6 +28,7 @@ import getpass
 import logging
 import sys
 from pathlib import Path
+from typing import Any
 
 from sqlalchemy import select
 
@@ -33,7 +36,8 @@ from app.api.v1.admin import PASSWORD_MIN_LENGTH
 from app.auth.security import hash_password
 from app.bvl.client import HttpBvlFetcher
 from app.bvl.service import sync_bvl
-from app.cadastre.importer import import_cadastre
+from app.cadastre import wfs
+from app.cadastre.importer import import_cadastre, import_districts
 from app.config import get_settings
 from app.db import create_engine, create_sessionmaker
 from app.importers.machines import import_machines
@@ -76,6 +80,37 @@ async def run_import_cadastre(source: Path, districts: list[str]) -> None:
     print(
         f"{result.districts} Gemarkungen, {result.parcels} Flurstücke importiert, "
         f"{result.removed} weggefallene Flurstücke entfernt."
+    )
+
+
+async def run_fetch_cadastre(keys: list[str]) -> None:
+    """Load the named districts from the ALKIS WFS of RLP and import them (ADR-071)."""
+    async with wfs.client() as http:
+        try:
+            districts = [await wfs.find_district(http, key) for key in keys]
+        except ValueError as exc:
+            sys.exit(str(exc))
+        features: list[dict[str, Any]] = []
+        parcels: dict[str, list[dict[str, Any]]] = {}
+        for district in districts:
+            print(f"{district.name} ({district.number}, {district.county}) wird geladen …")
+            parcels[district.number] = await wfs.fetch_parcels(http, district)
+            if not parcels[district.number]:
+                sys.exit(f"{district.name}: keine Flurstücke erhalten")
+            features.append(wfs.district_feature(district, parcels[district.number]))
+
+    engine = create_engine(get_settings().database_url)
+    try:
+        async with engine.begin() as conn:
+            result = await import_districts(
+                conn, features, lambda d: parcels[d["properties"]["gemarkung_nr"]]
+            )
+    finally:
+        await engine.dispose()
+    print(
+        f"{result.districts} Gemarkungen, {result.parcels} Flurstücke übernommen, "
+        f"{result.removed} weggefallene Flurstücke entfernt. "
+        "Quelle: © GeoBasis-DE / LVermGeoRP, dl-de/by-2.0"
     )
 
 
@@ -264,6 +299,13 @@ def main() -> None:
     cadastre.add_argument(
         "--district", action="append", default=[], help="Nummer oder Name, mehrfach möglich"
     )
+    fetch = commands.add_parser(
+        "fetch-cadastre",
+        help="Flurstücke ganzer Gemarkungen aus dem ALKIS-WFS Rheinland-Pfalz laden",
+    )
+    fetch.add_argument(
+        "districts", nargs="+", metavar="GEMARKUNG", help="Name oder vierstellige Nummer"
+    )
     weingut = commands.add_parser("import-weingut", help="Schläge aus Weingut.db übernehmen")
     weingut.add_argument("--source", type=Path, required=True, help="Pfad zur Weingut.db")
     weingut.add_argument("--dry-run", action="store_true", help="nur prüfen, nichts speichern")
@@ -295,6 +337,9 @@ def main() -> None:
         asyncio.run(run_demo_codes(args.count, args.days))
     elif args.command == "create-admin":
         asyncio.run(create_admin(args.username, args.display_name, _read_password()))
+    elif args.command == "fetch-cadastre":
+        logging.basicConfig(level=logging.WARNING, format="%(message)s")
+        asyncio.run(run_fetch_cadastre(args.districts))
     elif args.command == "import-cadastre":
         logging.basicConfig(level=logging.INFO, format="%(message)s")
         asyncio.run(run_import_cadastre(args.source, args.district))

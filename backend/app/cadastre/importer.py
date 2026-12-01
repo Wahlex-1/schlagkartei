@@ -11,7 +11,7 @@ a split) are deleted; plots keep their own copy of the parcel data.
 
 import json
 import logging
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -63,33 +63,53 @@ def select_districts(source: Path, wanted: Iterable[str] = ()) -> list[dict[str,
     return chosen
 
 
-def _parcel_records(source: Path, district: dict[str, Any]) -> Iterator[tuple[Any, ...]]:
-    filename = district["properties"].get("datei")
-    if not filename:
-        return
-    with (source / filename).open(encoding="utf-8") as f:
-        for ft in json.load(f)["features"]:
-            p = ft["properties"]
-            yield (
-                p["kennzeichen"],
-                p["gemarkung_nr"],
-                int(p["flur"] or 0),
-                int(p["zaehler"]),
-                _int_or_none(p["nenner"]),
-                p["label"],
-                float(p["flaeche_m2"]),
-                _multipolygon(ft["geometry"]),
-            )
+def _parcels_from_files(source: Path) -> Callable[[dict[str, Any]], list[dict[str, Any]]]:
+    def parcels(district: dict[str, Any]) -> list[dict[str, Any]]:
+        filename = district["properties"].get("datei")
+        if not filename:
+            return []
+        with (source / filename).open(encoding="utf-8") as f:
+            features: list[dict[str, Any]] = json.load(f)["features"]
+        return features
+
+    return parcels
+
+
+def _parcel_records(features: Iterable[dict[str, Any]]) -> Iterator[tuple[Any, ...]]:
+    for ft in features:
+        p = ft["properties"]
+        yield (
+            p["kennzeichen"],
+            p["gemarkung_nr"],
+            int(p["flur"] or 0),
+            int(p["zaehler"]),
+            _int_or_none(p["nenner"]),
+            p["label"],
+            float(p["flaeche_m2"]),
+            _multipolygon(ft["geometry"]),
+        )
 
 
 async def import_cadastre(
     conn: AsyncConnection, source: Path, wanted: Iterable[str] = ()
 ) -> ImportResult:
-    """Upsert the chosen districts and their parcels in one transaction (caller commits).
+    """Upsert the chosen districts from a folder of GeoJSON files (caller commits)."""
+    return await import_districts(
+        conn, select_districts(source, wanted), _parcels_from_files(source)
+    )
 
-    Some source geometries intersect themselves; they are repaired, not rejected.
+
+async def import_districts(
+    conn: AsyncConnection,
+    districts: list[dict[str, Any]],
+    parcels_of: Callable[[dict[str, Any]], list[dict[str, Any]]],
+) -> ImportResult:
+    """Upsert districts and their parcels in one transaction (caller commits).
+
+    `districts` are features as in `gemarkungen.geojson`, `parcels_of` returns the
+    parcel features of one of them. Some source geometries intersect themselves;
+    they are repaired, not rejected.
     """
-    districts = select_districts(source, wanted)
     raw = (await conn.get_raw_connection()).driver_connection
     if raw is None:
         raise RuntimeError("no asyncpg connection")
@@ -122,7 +142,7 @@ async def import_cadastre(
     )
     parcels = 0
     for district in districts:
-        records = list(_parcel_records(source, district))
+        records = list(_parcel_records(parcels_of(district)))
         await raw.copy_records_to_table("imp_parcels", records=records)
         parcels += len(records)
         logger.info("%s: %d parcels", district["properties"]["gemarkung"], len(records))
