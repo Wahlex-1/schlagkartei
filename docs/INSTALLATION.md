@@ -64,7 +64,7 @@ Die Geräte erreichen Ihren Server über eine eigene Internetadresse, z. B. `sch
 
 ```bash
 sudo mkdir -p /opt/schlagkartei && sudo chown "$USER" /opt/schlagkartei
-git clone <Adresse des Repositorys> /opt/schlagkartei
+git clone https://github.com/Wahlex-1/schlagkartei.git /opt/schlagkartei
 cd /opt/schlagkartei
 cp .env.example infra/.env
 chmod 600 infra/.env
