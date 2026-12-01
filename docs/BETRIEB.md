@@ -184,7 +184,7 @@ Alles, was Fremde aufrufen, läuft auf einem eigenen gemieteten Server (`ssh vps
 
 - **Einspielen** vom Mac: `infra/vps/ship.sh` kopiert den committeten Stand und startet dort `infra/vps/deploy.sh` (Webseite erzeugen, Image bauen, starten, auf Gesundheit warten).
 - **Einstellungen:** `infra/vps/.env` (chmod 600), Vorlage `infra/vps/.env.example`. `SITE_*` sind die Angaben fürs Impressum.
-- **Tunnel:** eigener Tunnel im Cloudflare-Dashboard, Token in `TUNNEL_TOKEN`, `COMPOSE_PROFILES=tunnel`. Public Hostnames: `www.…` → HTTP `web:8080`, `forschung.…` → HTTP `research:8000`, `demo.…` → HTTP `demo-api:8000`.
+- **Tunnel:** eigener Tunnel im Cloudflare-Dashboard, Token in `TUNNEL_TOKEN`, `COMPOSE_PROFILES=tunnel`. Public Hostnames (Domain `open-schlagkartei.de`): leer und `www` → HTTP `web:8080` (nginx hört auch auf 8000), `forschung.…` → HTTP `research:8000`, `demo.…` → HTTP `demo-api:8000`.
 - **Sicherung:** `infra/vps/backup.sh` per cron um 3:15, Log `/var/log/schlagkartei-backup.log`. Nur der Forschungs-Eingang, eigenes restic-Repository auf der Storage Box.
 - **Wiederherstellen** des Forschungs-Eingangs:
   ```bash
