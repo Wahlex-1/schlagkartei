@@ -3,7 +3,8 @@
 # Sicherung:   infra/backup.sh (nächtlich per cron)
 # Admin:       docker compose -f infra/docker-compose.prod.yml exec api \
 #                python -m app.cli create-admin --username <name> --display-name "<Name>"
-# Von außen nur über den Cloudflare Tunnel; keine Ports nach außen.
+# Von außen nur über den Cloudflare Tunnel; keine Ports nach außen. Ausnahme: auf einem
+# gemieteten Server mit COMPOSE_PROFILES=caddy nimmt caddy 80/443 an (ADR-072).
 # Die Entwicklung nutzt weiter infra/docker-compose.yml.
 
 name: schlagkartei-prod
@@ -162,12 +163,14 @@ services:
 
   tunnel:
     # Benannter Tunnel (ADR-015); Public Hostname im Dashboard zeigt auf http://api:8000
+    # Mit direktem Zugang über caddy (ADR-072) steht TUNNEL_SCALE=0 in infra/.env.
     image: cloudflare/cloudflared:2026.9.3
+    scale: ${TUNNEL_SCALE:-1}
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     <<: *hardened
     environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?in infra/.env setzen}
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
       # Für den Healthcheck (/ready), nur im Container
       TUNNEL_METRICS: 127.0.0.1:20241
     depends_on:
@@ -180,6 +183,33 @@ services:
       timeout: 5s
       start_period: 30s
       retries: 3
+    logging: *default-logging
+
+  caddy:
+    # Direkter Zugang ohne Cloudflare auf einem Server mit öffentlicher IP (ADR-072):
+    # COMPOSE_PROFILES=caddy, TUNNEL_SCALE=0 und CADDY_DOMAIN in infra/.env (infra/install.sh).
+    image: caddy:2.11.9-alpine
+    profiles: [caddy]
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    environment:
+      DOMAIN: ${CADDY_DOMAIN:-}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [internal]
     logging: *default-logging
 
   backup:
@@ -219,6 +249,8 @@ volumes:
   research:
   demo-db-data:
   demo-photos:
+  caddy-data:
+  caddy-config:
 
 networks:
   internal:

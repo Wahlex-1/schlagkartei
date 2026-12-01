@@ -1,0 +1,11 @@
+# Direkter Zugang auf einem gemieteten Server, ohne Cloudflare (ADR-072).
+# Caddy holt das Zertifikat bei Let's Encrypt selbst und erneuert es.
+# DOMAIN kommt aus CADDY_DOMAIN in infra/.env (infra/install.sh).
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy api:8000 {
+		# Die API liest die Absenderadresse aus CF-Connecting-IP (Anmelde-Bremse).
+		# Hier setzt Caddy sie selbst; ein vom Aufrufer mitgeschickter Wert wird ersetzt.
+		header_up Cf-Connecting-Ip {remote_host}
+	}
+}

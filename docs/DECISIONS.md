@@ -804,10 +804,6 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 - Der eigene Betrieb (Datenbank, Fotos, Weingut-Abgleich) bleibt auf dem Heimserver; dort entfallen die Profile `research` und `demo`.
 **Folgen:** Die Demo-Datenbank wurde 1:1 übernommen, samt `DEMO_JWT_SECRET`, damit verschickte Anmeldelinks gültig bleiben. Die Store-URLs zeigen auf `open-schlagkartei.de`. Der Heimserver schickt Datenspenden an `forschung.open-schlagkartei.de` (`RESEARCH_URL`). Ersetzt den Teil von ADR-063, der die Seiten als statische Webseite auf einen eigenen Server verlegt.
 
-## Offen
-
-Derzeit keine offenen Architekturentscheidungen.
-
 ## ADR-069 · Betriebsspezifisches in ein privates Repository (01.12.2026)
 
 **Kontext:** Das Repository ist seit dem 01.12.2026 öffentlich, damit andere Betriebe die Schlagkartei selbst einrichten können. Der Weingut-Abgleich (ADR-046) funktioniert nur mit genau einer betriebseigenen Weingut.db, und die Einrichtung des Mietservers (ADR-066) betrifft nur den Betrieb des Projekts. Beides braucht kein anderer Betrieb.
@@ -824,3 +820,26 @@ Derzeit keine offenen Architekturentscheidungen.
 - Die Schlagkartei fragt nirgends mehr nach der Betriebsnummer. Das Feld entfällt in der App, in `FarmDetails` und im Export (CSV-Spalte, JSON, PDF-Kopf).
 - Ein schon gespeicherter oder von einer älteren App gesendeter Wert wird ignoriert und beim nächsten Speichern verworfen. Eine Migration ist nicht nötig.
 **Folgen:** Die CSV des Pflanzenschutz-Exports hat eine Spalte weniger. Der Betrieb ist im Export weiter über Name und Anschrift angegeben. Ändert ADR-041.
+
+## ADR-071 · Flurstücke aus dem ALKIS-WFS statt aus der INSPIRE-Datei (01.12.2026)
+
+**Kontext:** Für die Flurstücke (ADR-020) musste ein neuer Betrieb die 12 GB große INSPIRE-Datei des LVermGeo RLP herunterladen, seine Kreise mit `tools/flurstuecke_extrahieren.py` herausziehen und den Ordner einspielen. Das war der schwerste Schritt der Einrichtung. Das LVermGeo bietet denselben Bestand kostenlos und ohne Anmeldung als WFS an (ALKIS vereinfacht, `ave:Flurstueck`, monatlich aktualisiert, dl-de/by-2.0).
+**Entscheidung:**
+- `python -m app.cli fetch-cadastre <Gemarkung …>` lädt ganze Gemarkungen, per Name wie im Flächennachweis oder per vierstelliger Nummer, als GeoJSON in WGS84 und spielt sie über denselben Import ein (`import_districts`). Gibt es einen Namen mehrmals, nennt der Befehl die Nummern.
+- Die Flurstückskennzeichen sind dieselben wie in der INSPIRE-Datei; bestehende Schläge passen weiter. Geprüft an Kapsweyer: 3600 gemeinsame Flurstücke ohne Abweichung, die übrigen sind Teilungen seit dem alten Stand.
+- Der WFS liefert keine Gemarkungsgrenzen; die Grenze ist die Vereinigung der Flurstücke.
+- `infra/install.sh` fragt bei der Einrichtung nach den Gemarkungen. Der Weg über die INSPIRE-Datei bleibt für ganze Kreise oder ohne Netz.
+**Folgen:** Wiederholen holt den neuen Stand; weggefallene Flurstücke werden wie bisher entfernt. Abhängigkeit von einem weiteren Dienst des LVermGeo; fällt er aus, bleibt der Datei-Weg.
+
+## ADR-072 · Direkter Zugang ohne Cloudflare auf gemieteten Servern (01.12.2026)
+
+**Kontext:** Der Zugang lief bisher immer über einen Cloudflare-Tunnel (ADR-015). Zu Hause ist das richtig, weil kein Port im Router geöffnet werden muss. Ein gemieteter Server hat aber eine eigene öffentliche IP; dort ist das Cloudflare-Konto nur ein zusätzlicher Schritt.
+**Entscheidung:**
+- Neuer Dienst `caddy` im Profil `caddy` von `infra/docker-compose.prod.yml`: nimmt 80/443 an, holt das Zertifikat bei Let's Encrypt und leitet an `api:8000` weiter. Der Tunnel wird mit `TUNNEL_SCALE=0` abgeschaltet, `TUNNEL_TOKEN` ist nicht mehr Pflicht.
+- Caddy setzt `CF-Connecting-IP` selbst auf die Absenderadresse. Die API liest die IP für die Anmelde-Bremse aus diesem Kopf (ADR-004); ein vom Aufrufer mitgeschickter Wert wird so überschrieben.
+- `infra/install.sh` bietet „direkt“ nur auf einem Server mit öffentlicher IP an und öffnet dann 80/443 in der Firewall. `infra/cloud-init.yml` richtet einen bestellten Server damit ohne Anmeldung ein.
+**Folgen:** Bestehende Server ändern sich nicht (ohne die neuen Werte in `infra/.env` läuft der Tunnel wie bisher). Auf einem direkt erreichbaren Server ist die API von außen nur über Caddy erreichbar; Port 8000 bleibt an 127.0.0.1 gebunden. Ergänzt ADR-015.
+
+## Offen
+
+Derzeit keine offenen Architekturentscheidungen.

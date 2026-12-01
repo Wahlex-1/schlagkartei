@@ -41,8 +41,9 @@ class RateLimiter:
 def client_ip(request: Request) -> str:
     """Behind cloudflared the real client address is in CF-Connecting-IP.
 
-    The api is only reachable through the tunnel or from localhost (ADR-004),
-    so the header cannot be set by arbitrary clients.
+    The api is only reachable through the tunnel, through caddy, which sets the
+    header itself (ADR-072), or from localhost (ADR-004), so the header cannot be
+    set by arbitrary clients.
     """
     forwarded = request.headers.get("cf-connecting-ip")
     if forwarded:

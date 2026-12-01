@@ -55,7 +55,7 @@ Für beide Wege gilt: **Ubuntu 22.04 oder neuer** (oder Debian 12 oder neuer), m
 ### A. Eigener Rechner im Betrieb
 
 - Ein kleiner, ständig laufender Rechner, z. B. ein Mini-PC, mit Ubuntu Server LTS.
-- Ein Internetanschluss. Im Router werden **keine** Ports freigegeben, der Zugang läuft über den Tunnel aus Schritt 2.
+- Ein Internetanschluss. Im Router werden **keine** Ports freigegeben, der Zugang läuft über den Cloudflare-Tunnel aus Schritt 2.
 
 ### B. Gemieteter Server
 
@@ -70,15 +70,29 @@ Gemietet wird ein **virtueller Server (VPS)** mit Root-Zugang, kein Webhosting. 
 
 Anbieter mit Rechenzentren in Deutschland, die solche Server anbieten, sind zum Beispiel **hostworld**, **netcup**, **Hetzner**, **IONOS**, **Strato** und **Contabo**. Das ist keine Empfehlung, und die Entwickler bekommen von keinem Anbieter etwas. Preise und Pakete ändern sich, bitte selbst vergleichen.
 
-Die Absicherung (Firewall, Schutz vor Passwort-Raten, Anmeldung nur mit Schlüssel) übernimmt das Einrichtungsskript in Schritt 3. Wie zu Hause werden **keine** Ports für die Schlagkartei geöffnet: Auch auf dem gemieteten Server läuft der Zugang über den Cloudflare-Tunnel.
+Die Absicherung (Firewall, Schutz vor Passwort-Raten, Anmeldung nur mit Schlüssel) übernimmt das Einrichtungsskript in Schritt 3. Von außen sind danach nur SSH und HTTPS offen.
 
 Die Sicherung muss an einem **anderen Ort** liegen als der Server, z. B. auf Speicherplatz eines zweiten Anbieters oder einer NAS im Betrieb. Eine Sicherung auf demselben Server hilft nicht, wenn er ausfällt.
 
-## 2. Adresse und Tunnel
+## 2. Adresse
 
-Die Geräte erreichen Ihren Server über eine eigene Internetadresse, z. B. `schlagkartei.ihr-weingut.de`.
+Die Geräte erreichen Ihren Server über eine eigene Internetadresse, z. B. `schlagkartei.ihr-weingut.de`. Dafür eine Domain registrieren oder eine vorhandene nutzen.
 
-1. Eine Domain registrieren oder eine vorhandene nutzen, und ihr DNS bei **Cloudflare** verwalten. Das kostenlose Konto genügt.
+### Gemieteter Server: direkt
+
+Ein gemieteter Server ist selbst aus dem Internet erreichbar und holt sich sein Zertifikat für HTTPS selbst (Let's Encrypt). Nötig ist nur ein **DNS-Eintrag** beim Anbieter der Domain:
+
+| Name | Typ | Wert |
+|---|---|---|
+| `schlagkartei` (bzw. Ihre Adresse) | `A` | die IP-Adresse des Servers |
+
+Das Einrichtungsskript zeigt die IP-Adresse an und prüft den Eintrag. Ein Cloudflare-Konto ist nicht nötig.
+
+### Eigener Rechner im Betrieb: Cloudflare-Tunnel
+
+Zu Hause soll im Router kein Port geöffnet werden. Der Zugang läuft deshalb über einen kostenlosen Tunnel von Cloudflare. Auf einem gemieteten Server geht das ebenso, falls Sie Cloudflare ohnehin nutzen.
+
+1. Das DNS der Domain bei **Cloudflare** verwalten. Das kostenlose Konto genügt.
 2. Im Cloudflare-Dashboard unter **Zero Trust → Networks → Tunnels** einen Tunnel anlegen (Typ „Cloudflared“). Den angezeigten **Token** kopieren, er beginnt mit `eyJ`. Wird ein ganzer Befehl angezeigt, darf auch der kopiert werden.
 3. Beim Tunnel einen **Public Hostname** anlegen: Ihre Adresse, Dienst `HTTP`, URL `api:8000`.
 
@@ -94,17 +108,30 @@ Wer vorher lesen will, was das Skript tut: [`infra/install.sh`](../infra/install
 
 Das Skript fragt nach
 
-- ob es ein gemieteter Server ist (es schlägt die Antwort selbst vor),
-- der Adresse und dem Token aus Schritt 2,
+- ob es ein gemieteter Server ist (es schlägt die Antwort selbst vor), und dort, ob der Zugang **direkt** oder über einen **Tunnel** laufen soll,
+- der Adresse und beim Tunnel dem Token aus Schritt 2,
 - dem Namen des Betriebs,
 - Benutzername, Name und Passwort der ersten Betriebsleitung,
+- den Gemarkungen Ihrer Flächen (nur Rheinland-Pfalz, siehe Schritt 4),
 - dem Ziel der Sicherung (darf leer bleiben, siehe unten).
 
-Danach erledigt es den Rest in etwa 5 Minuten: Docker installieren, Programm laden, Passwörter erzeugen, starten, Zulassungsdaten des BVL laden, automatische Sicherheitsupdates und auf dem gemieteten Server die Absicherung. Die Programme kommen fertig gebaut von GitHub.
+Danach erledigt es den Rest in etwa 5 Minuten: Docker installieren, Programm laden, Passwörter erzeugen, starten, Zulassungsdaten des BVL und Flurstücke laden, automatische Sicherheitsupdates und auf dem gemieteten Server die Absicherung. Die Programme kommen fertig gebaut von GitHub.
 
 **Am Ende zeigt das Skript das Sicherungspasswort an. Ausdrucken oder abschreiben und im Büro aufbewahren.** Ohne dieses Passwort lässt sich keine Sicherung wiederherstellen. Alle Einstellungen stehen in `/opt/schlagkartei/infra/.env`.
 
 Danach im Browser Ihre Adresse öffnen und anmelden. Als Erstes fragt die Schlagkartei, wofür Sie sie nutzen: **Weinbau**, **Ackerbau** oder **beides**. Danach zeigt sie nur, was Sie brauchen. Auf derselben Seite tragen Sie Name und Anschrift des Betriebs ein. Beides lässt sich später unter **Mehr → Betrieb** ändern.
+
+### Gemieteter Server: ganz ohne Anmelden (cloud-init)
+
+Viele Anbieter (z. B. Hetzner Cloud) haben bei der Bestellung ein Feld **„Cloud-Init“** oder **„User Data“**. Dort die Vorlage [`infra/cloud-init.yml`](../infra/cloud-init.yml) einfügen und Adresse, Betriebsname und Gemarkungen eintragen. Der Server richtet sich dann beim ersten Start selbst ein (direkter Zugang, Absicherung, Flurstücke).
+
+Danach den DNS-Eintrag aus Schritt 2 auf die neue IP-Adresse setzen, nach etwa 10 Minuten einmal am Server anmelden und das Skript starten:
+
+```bash
+sudo /opt/schlagkartei/infra/install.sh
+```
+
+Es fragt dann nur noch nach der Betriebsleitung und der Sicherung und zeigt das Sicherungspasswort an. Was beim ersten Start passiert ist, steht in `/var/log/schlagkartei-install.log`.
 
 ### Sicherung
 
@@ -125,25 +152,28 @@ sudo /opt/schlagkartei/infra/install.sh
 
 **Mindestens einmal im Quartal** die Wiederherstellung testen, wie in [`BETRIEB.md`](BETRIEB.md), Abschnitt 8, beschrieben.
 
-## 4. Flurstücke einspielen (nur Rheinland-Pfalz)
+## 4. Flurstücke (nur Rheinland-Pfalz)
 
-Damit sich Schläge über Gemarkung und Flurstücksnummer anlegen lassen, braucht der Server die Flurstücke Ihrer Gegend.
+Damit sich Schläge über Gemarkung und Flurstücksnummer anlegen lassen, braucht der Server die Flurstücke Ihrer Gegend. Das Einrichtungsskript fragt danach. Weitere Gemarkungen oder einen neuen Stand holen Sie jederzeit so:
 
-1. Den INSPIRE-Datensatz **Flurstücke** des LVermGeo Rheinland-Pfalz herunterladen: die Datei `dlkm_cp.gml`, etwa 12 GB, Lizenz dl-de/by-2.0. Zum Datensatz siehe das Produktblatt <https://lvermgeo.rlp.de/fileadmin/lvermgeo/pdf/produktblaetter/INSPIRE.pdf>.
-2. Die eigenen Kreise herausziehen. Das geht auf jedem Rechner mit Python 3, auch auf dem Server, und dauert etwa eine halbe Stunde. Die Kreisschlüssel stehen z. B. im Gemeindeverzeichnis des Statistischen Landesamts. Beispiele: 07337 Südliche Weinstraße, 07313 Landau, 07334 Germersheim, 07332 Bad Dürkheim, 07338 Rhein-Pfalz-Kreis, 07331 Alzey-Worms, 07339 Mainz-Bingen, 07231 Bernkastel-Wittlich.
+```bash
+cd /opt/schlagkartei
+sudo docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli fetch-cadastre Kapsweyer Steinfeld 5356
+```
 
-   ```bash
-   python3 /opt/schlagkartei/tools/flurstuecke_extrahieren.py --gml ~/kataster/dlkm_cp.gml \
-     --ars 07337 07313 --out ~/kataster/flurstuecke
-   ```
+Gemarkungen schreiben Sie wie im Flächennachweis oder als vierstellige Nummer. Gibt es einen Namen mehrmals in Rheinland-Pfalz, nennt der Befehl die Nummern zur Auswahl. Die Flurstücke kommen über den freien Dienst (WFS) des LVermGeo Rheinland-Pfalz, © GeoBasis-DE / LVermGeoRP, dl-de/by-2.0. Eine Gemarkung dauert wenige Sekunden.
 
-3. In den Server einspielen. Das lässt sich jederzeit mit einem neueren Stand wiederholen:
+**Ganze Kreise auf einmal** gehen auch über die INSPIRE-Datei `dlkm_cp.gml` des LVermGeo (etwa 12 GB, siehe [Produktblatt](https://lvermgeo.rlp.de/fileadmin/lvermgeo/pdf/produktblaetter/INSPIRE.pdf)):
 
-   ```bash
-   cd /opt/schlagkartei
-   docker compose -f infra/docker-compose.prod.yml run --rm --no-deps \
-     -v ~/kataster/flurstuecke:/import:ro api python -m app.cli import-cadastre --source /import
-   ```
+```bash
+python3 /opt/schlagkartei/tools/flurstuecke_extrahieren.py --gml ~/kataster/dlkm_cp.gml \
+  --ars 07337 07313 --out ~/kataster/flurstuecke
+cd /opt/schlagkartei
+sudo docker compose -f infra/docker-compose.prod.yml run --rm --no-deps \
+  -v ~/kataster/flurstuecke:/import:ro api python -m app.cli import-cadastre --source /import
+```
+
+Kreisschlüssel stehen z. B. im Gemeindeverzeichnis des Statistischen Landesamts (07337 Südliche Weinstraße, 07313 Landau, 07334 Germersheim, 07332 Bad Dürkheim, 07338 Rhein-Pfalz-Kreis, 07331 Alzey-Worms, 07339 Mainz-Bingen, 07231 Bernkastel-Wittlich).
 
 ### Schläge aus dem Antrag übernehmen
 
@@ -223,7 +253,8 @@ Wer das Skript nicht nutzen will, macht dieselben Schritte selbst:
    | `POSTGRES_PASSWORD`, `JWT_SECRET`, `RESTIC_PASSWORD` | je ein langes Zufallspasswort, erzeugt mit `openssl rand -hex 32` |
    | `PUBLIC_BASE_URL` | Ihre Adresse aus Schritt 2, z. B. `https://schlagkartei.ihr-weingut.de` |
    | `FARM_NAME` | Name des Betriebs, wie er auf Exporten erscheinen soll |
-   | `TUNNEL_TOKEN` | der Token aus Schritt 2 |
+   | `TUNNEL_TOKEN` | der Token aus Schritt 2 (nur mit Tunnel) |
+   | `COMPOSE_PROFILES`, `TUNNEL_SCALE`, `CADDY_DOMAIN` | nur für den direkten Zugang: `caddy`, `0` und Ihre Adresse ohne `https://`; dazu `ufw allow 80/tcp` und `ufw allow 443` |
    | `RESTIC_REPOSITORY` | Ziel der Sicherung, siehe Schritt 3 |
    | `SCHLAGKARTEI_IMAGE` | `ghcr.io/wahlex-1/schlagkartei-api:latest` lädt die fertigen Programme. Leer lassen, um sie auf dem Server zu bauen (10 bis 20 Minuten, 4 GB RAM nötig). |
 

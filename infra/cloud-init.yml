@@ -1,0 +1,29 @@
+#cloud-config
+# Vorlage für einen gemieteten Server, der sich beim ersten Start selbst einrichtet
+# (docs/INSTALLATION.md, Schritt 3). Bei der Bestellung in das Feld „Cloud-Init“ oder
+# „User Data“ kopieren und die Werte zwischen den Anführungszeichen anpassen.
+#
+# Vorher beim Anbieter der Domain einen DNS-Eintrag anlegen, der auf die IP-Adresse des
+# Servers zeigt (A-Eintrag). Die IP kennt man erst nach der Bestellung; das Zertifikat wird
+# geholt, sobald der Eintrag gilt.
+#
+# Nach etwa 10 Minuten am Server anmelden (ssh root@IP-Adresse) und die Betriebsleitung
+# anlegen. Das Skript fragt nur noch nach dem, was fehlt, und zeigt das Sicherungspasswort:
+#   sudo /opt/schlagkartei/infra/install.sh
+# Protokoll der Einrichtung: /var/log/schlagkartei-install.log
+runcmd:
+  - - bash
+    - -c
+    - |
+      export SK_MIETSERVER=ja
+      export SK_ZUGANG=direkt
+      # Adresse der Schlagkartei
+      export SK_ADRESSE="schlagkartei.ihr-weingut.de"
+      # Name des Betriebs, wie er auf Exporten erscheinen soll
+      export SK_BETRIEB="Weingut Muster"
+      # Gemarkungen Ihrer Flächen (nur Rheinland-Pfalz), Namen oder Nummern, leer = keine
+      export SK_GEMARKUNGEN="Kapsweyer, Steinfeld"
+      # Ziel der Sicherung, leer = später einrichten (siehe docs/INSTALLATION.md)
+      export SK_SICHERUNG=""
+      curl -fsSL https://raw.githubusercontent.com/Wahlex-1/schlagkartei/main/infra/install.sh \
+        | bash >/var/log/schlagkartei-install.log 2>&1

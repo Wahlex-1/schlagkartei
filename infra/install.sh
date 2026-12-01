@@ -4,16 +4,20 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/Wahlex-1/schlagkartei/main/infra/install.sh | sudo bash
 #
-# Fragt nach Adresse, Tunnel-Token, Betriebsname und der ersten Betriebsleitung und
-# erledigt den Rest: Docker, Programm, Passwörter, Start, BVL-Daten, Sicherung per cron,
-# auf einem Mietserver zusätzlich Firewall, fail2ban und Anmeldung nur mit Schlüssel.
+# Fragt nach Adresse, Zugang (Cloudflare-Tunnel oder auf einem gemieteten Server direkt
+# mit eigenem Zertifikat), Betriebsname, Gemarkungen und der ersten Betriebsleitung und
+# erledigt den Rest: Docker, Programm, Passwörter, Start, BVL-Daten, Flurstücke,
+# Sicherung per cron, auf einem Mietserver zusätzlich Firewall, fail2ban und Anmeldung
+# nur mit Schlüssel.
 #
 # Erneut aufrufen ist gefahrlos: Eine vorhandene infra/.env bleibt stehen, das Skript
-# spielt dann nur den neuen Stand ein und fragt, was noch fehlt (z. B. die Sicherung).
+# spielt dann nur den neuen Stand ein und fragt, was noch fehlt (Betriebsleitung,
+# Flurstücke, Sicherung).
 #
-# Ohne Rückfragen (z. B. cloud-init) über Umgebungsvariablen:
-#   SK_ADRESSE  SK_TUNNEL_TOKEN  SK_BETRIEB  SK_MIETSERVER=ja|nein  SK_SICHERUNG
-# Die erste Betriebsleitung wird dann danach mit create-admin angelegt (Passwort nötig).
+# Ohne Rückfragen (z. B. cloud-init, infra/cloud-init.yml) über Umgebungsvariablen:
+#   SK_ADRESSE  SK_BETRIEB  SK_MIETSERVER=ja|nein  SK_ZUGANG=direkt|tunnel
+#   SK_TUNNEL_TOKEN (nur beim Tunnel)  SK_GEMARKUNGEN="Kapsweyer, 5356"  SK_SICHERUNG
+# Die erste Betriebsleitung legt dann ein zweiter Aufruf im Terminal an (Passwort nötig).
 set -euo pipefail
 
 REPO=${SK_REPO:-https://github.com/Wahlex-1/schlagkartei.git}
@@ -66,6 +70,10 @@ setze() {
 }
 wert() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1; }
 zufall() { openssl rand -hex 32; }
+# sql "SELECT …": eine Zahl aus der Datenbank der Schlagkartei
+sql() {
+  "${COMPOSE[@]}" exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -tAc "$1"' _ "$1"
+}
 
 # --- Prüfungen ---------------------------------------------------------------------
 
@@ -112,11 +120,23 @@ oeffentlich=$(ip -4 -o addr show scope global 2>/dev/null | awk '{ split($4, a, 
 
 if $erstinstallation; then
   schritt "Ein paar Angaben"
-  info "Vorher im Cloudflare-Dashboard einen Tunnel anlegen (docs/INSTALLATION.md, Schritt 2)."
-  info "Ein Public Hostname mit Dienst HTTP und URL api:8000 zeigt auf diesen Server."
-  echo
   if [[ -n $oeffentlich ]]; then vorgabe=ja; else vorgabe=nein; fi
   frage SK_MIETSERVER "Ist das ein gemieteter Server im Rechenzentrum? (ja/nein)" "$vorgabe"
+
+  # Direkt geht nur mit öffentlicher IP; zu Hause bleibt der Tunnel (keine Ports im Router).
+  if ja "$SK_MIETSERVER" && [[ -n $oeffentlich ]]; then
+    echo
+    info "Zugang von außen:"
+    info "  direkt  – dieser Server holt sein Zertifikat selbst, nur ein DNS-Eintrag nötig"
+    info "  tunnel  – über einen Cloudflare-Tunnel (Konto bei Cloudflare nötig)"
+    frage SK_ZUGANG "direkt oder tunnel?" direkt
+  else
+    SK_ZUGANG=${SK_ZUGANG:-tunnel}
+  fi
+  case "${SK_ZUGANG,,}" in
+    d*) SK_ZUGANG=direkt ;;
+    *) SK_ZUGANG=tunnel ;;
+  esac
 
   while :; do
     frage SK_ADRESSE "Adresse der Schlagkartei, z. B. schlagkartei.ihr-weingut.de"
@@ -129,7 +149,27 @@ if $erstinstallation; then
     SK_ADRESSE=
   done
 
-  while :; do
+  if [[ $SK_ZUGANG == direkt ]]; then
+    host=${SK_ADRESSE#https://}
+    info "Beim Anbieter der Domain einen DNS-Eintrag anlegen:"
+    info "  ${bold}$host  A  $oeffentlich${off}"
+    if [[ -n $TTY ]]; then
+      read -r -p "   Weiter mit Enter, wenn der Eintrag angelegt ist. " _ <"$TTY"
+    fi
+    aufgeloest=$(getent ahostsv4 "$host" 2>/dev/null | awk 'NR == 1 { print $1 }' || true)
+    if [[ $aufgeloest == "$oeffentlich" ]]; then
+      ok "$host zeigt auf diesen Server"
+    else
+      info "$host zeigt noch nicht auf $oeffentlich (sondern auf ${aufgeloest:-nichts})."
+      info "Kein Problem: Das Zertifikat wird geholt, sobald der Eintrag gilt."
+    fi
+  fi
+
+  while [[ $SK_ZUGANG == tunnel ]]; do
+    if [[ -z ${SK_TUNNEL_TOKEN-} ]]; then
+      info "Im Cloudflare-Dashboard einen Tunnel anlegen (docs/INSTALLATION.md, Schritt 2)."
+      info "Ein Public Hostname mit Dienst HTTP und URL api:8000 zeigt auf diesen Server."
+    fi
     frage SK_TUNNEL_TOKEN "Tunnel-Token (beginnt mit eyJ)"
     # Kopiert man den ganzen Befehl aus dem Dashboard ("cloudflared service install eyJ…"
     # oder "… run --token eyJ…"), ist der Token das Wort, das mit eyJ beginnt.
@@ -177,8 +217,14 @@ if ja "${SK_MIETSERVER:-nein}"; then
   schritt "Gemieteten Server absichern"
   apt-get install -y -qq ufw fail2ban >/dev/null
   ufw allow OpenSSH >/dev/null
+  if [[ ${SK_ZUGANG-} == direkt ]]; then
+    ufw allow 80/tcp >/dev/null
+    ufw allow 443 >/dev/null
+    ok "Firewall: von außen nur SSH und HTTPS"
+  else
+    ok "Firewall: von außen nur SSH (die Schlagkartei läuft über den Tunnel)"
+  fi
   ufw --force enable >/dev/null
-  ok "Firewall: von außen nur SSH (die Schlagkartei läuft über den Tunnel)"
   systemctl enable --now fail2ban >/dev/null 2>&1 || true
   ok "fail2ban sperrt wiederholte Fehlanmeldungen"
 
@@ -227,8 +273,15 @@ if $erstinstallation; then
   setze JWT_SECRET "$(zufall)"
   setze RESTIC_PASSWORD "$(zufall)"
   setze PUBLIC_BASE_URL "$SK_ADRESSE"
-  setze TUNNEL_TOKEN "$SK_TUNNEL_TOKEN"
   setze FARM_NAME "$SK_BETRIEB"
+  if [[ $SK_ZUGANG == direkt ]]; then
+    # caddy nimmt 80/443 an und holt das Zertifikat, der Tunnel läuft nicht (ADR-072)
+    setze COMPOSE_PROFILES caddy
+    setze TUNNEL_SCALE 0
+    setze CADDY_DOMAIN "${SK_ADRESSE#https://}"
+  else
+    setze TUNNEL_TOKEN "$SK_TUNNEL_TOKEN"
+  fi
   umask 022
   ok "Einstellungen in infra/.env, Passwörter zufällig erzeugt"
 fi
@@ -252,6 +305,10 @@ if $erstinstallation; then
     info "Hat nicht geklappt, der Server versucht es heute Nacht erneut."
   fi
 
+fi
+
+admin_neu=false
+if [[ $(sql "SELECT count(*) FROM users WHERE role = 'admin'") == 0 ]]; then
   schritt "Erste Betriebsleitung anlegen"
   if [[ -n $TTY ]]; then
     frage SK_ADMIN_NAME "Benutzername für die Anmeldung" chefin
@@ -262,9 +319,40 @@ if $erstinstallation; then
       info "Bitte nochmal."
     done
     ok "angelegt: $SK_ADMIN_NAME"
+    admin_neu=true
   else
-    info "Ohne Terminal kein Passwort: später anlegen mit"
-    info "sudo ${COMPOSE[*]} exec api python -m app.cli create-admin --username chefin --display-name \"Erika Muster\""
+    info "Ohne Terminal kein Passwort. Später am Server anmelden und dieses Skript"
+    info "erneut starten, es fragt dann nach der Betriebsleitung: sudo $DIR/infra/install.sh"
+  fi
+fi
+
+# --- Flurstücke ------------------------------------------------------------------------------
+
+if [[ $(sql "SELECT count(*) FROM cadastral_parcels") == 0 ]]; then
+  schritt "Flurstücke (nur Rheinland-Pfalz)"
+  SK_GEMARKUNGEN=${SK_GEMARKUNGEN-}
+  if [[ -z $SK_GEMARKUNGEN && -n $TTY ]]; then
+    info "Damit sich Schläge über Flurstücksnummern anlegen lassen, lädt der Server die"
+    info "Flurstücke Ihrer Gemarkungen beim Vermessungsamt (LVermGeo RLP) herunter."
+    info "Namen wie im Flächennachweis oder vierstellige Nummern, mit Komma getrennt."
+    read -r -p "   Gemarkungen, z. B. Kapsweyer, Steinfeld (leer = überspringen): " SK_GEMARKUNGEN <"$TTY"
+  fi
+  if [[ -n $SK_GEMARKUNGEN ]]; then
+    IFS=, read -r -a gemarkungen <<<"$SK_GEMARKUNGEN"
+    liste=()
+    for g in "${gemarkungen[@]}"; do
+      g=${g#"${g%%[![:space:]]*}"}
+      g=${g%"${g##*[![:space:]]}"}
+      [[ -n $g ]] && liste+=("$g")
+    done
+    if "${COMPOSE[@]}" exec -T api python -m app.cli fetch-cadastre "${liste[@]}"; then
+      ok "Flurstücke geladen"
+    else
+      info "Hat nicht geklappt. Später erneut mit:"
+      info "sudo ${COMPOSE[*]} exec api python -m app.cli fetch-cadastre Gemarkung1 Gemarkung2"
+    fi
+  else
+    info "Übersprungen. Später mit: sudo ${COMPOSE[*]} exec api python -m app.cli fetch-cadastre Gemarkung"
   fi
 fi
 
@@ -350,6 +438,10 @@ for _ in $(seq 1 12); do
 done
 if $erreichbar; then
   ok "$adresse antwortet"
+elif [[ $(wert COMPOSE_PROFILES) == *caddy* ]]; then
+  info "$adresse antwortet noch nicht. Prüfen, ob der DNS-Eintrag auf diesen Server zeigt;"
+  info "das Zertifikat kommt von selbst, sobald er gilt. Protokoll:"
+  info "sudo ${COMPOSE[*]} logs caddy"
 else
   info "$adresse antwortet noch nicht. Im Cloudflare-Dashboard prüfen, ob der Tunnel"
   info "als verbunden gilt und der Public Hostname auf HTTP api:8000 zeigt."
@@ -357,7 +449,7 @@ fi
 
 schritt "Fertig"
 info "Im Browser öffnen: $adresse"
-if $erstinstallation; then
+if $erstinstallation || $admin_neu; then
   echo
   info "${bold}Bitte jetzt ausdrucken oder abschreiben und im Büro aufbewahren:${off}"
   info "Ohne dieses Passwort lässt sich keine Sicherung wiederherstellen."
