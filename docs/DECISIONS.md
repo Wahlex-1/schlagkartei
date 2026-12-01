@@ -769,6 +769,27 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 - Die Tab-Leiste ändert sich für `admin` und `staff`.
 - Vorjahresvergleich, Wochen-Diagramm, Datenqualität und Karte kommen später.
 
+## ADR-068 · Karten für die Schläge vorab laden (30.11.2026)
+
+**Kontext:** Das Luftbild DOP20 kommt als WMS, das jede Kachel erst auf Anfrage rechnet. Auf dem Handy lädt die Karte beim ersten Besuch einer Stelle spürbar langsam. Das gilt besonders für das Luftbild, das auf scharfen Bildschirmen eine Stufe feiner geladen wird (Retina) und damit viermal so viele Kacheln braucht. Geladene Kacheln liegen schon im Kachel-Cache (ADR-023).
+**Entscheidung:**
+- „Mehr → Karten offline speichern“ (nur Android und iOS) lädt für jeden Schlag mit Umriss das Rechteck um den Schlag plus 50 m Rand.
+- Geladen werden:
+  - das Luftbild in den Stufen 10–20,
+  - die Grundkarte in den Stufen 10–18,
+  - die Schummerung in den Stufen 10–14.
+- Die Kacheln laufen über denselben Cache und dieselben URLs wie die Karte, also gibt es keinen zweiten Speicher.
+- Schon vorhandene Kacheln werden übersprungen. Ein zweiter Lauf holt nur, was fehlte oder fehlschlug.
+- Die Seite zeigt Anzahl, schon gespeicherte Kacheln und die geschätzte Größe. Außerhalb des WLANs fragt sie vorher nach.
+- Es laufen höchstens vier Anfragen gleichzeitig, damit die öffentlichen Dienste nicht überlastet werden.
+- Der Download läuft weiter, wenn man die Seite verlässt, solange die App offen ist. Er lässt sich anhalten.
+- Die Retina-Stufe bleibt: Das schärfere Bild ist gewollt.
+- Lizenzen: DOP20 dl-de/by-2.0, basemap.de CC BY 4.0. Speichern ist erlaubt, die Quellen stehen auf jeder Karte und auf der Seite.
+
+**Folgen:**
+- Gespeicherte Karten werden wie bisher beim Abmelden gelöscht.
+- Veraltete Kacheln werden nicht erneuert, das Luftbild ändert sich nur alle paar Jahre.
+
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.
