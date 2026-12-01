@@ -3051,4 +3051,57 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get overviewToReports => 'Zu den Auswertungen';
+
+  @override
+  String get mapDownloadTitle => 'Karten offline speichern';
+
+  @override
+  String get mapDownloadIntro =>
+      'Lädt Luftbild und Karte rund um alle Schläge in allen Zoomstufen auf dieses Gerät. Danach erscheint die Karte dort sofort, auch ohne Netz. Am besten im WLAN.';
+
+  @override
+  String get mapDownloadPlots => 'Schläge mit Umriss';
+
+  @override
+  String get mapDownloadTiles => 'Kartenkacheln';
+
+  @override
+  String get mapDownloadStored => 'Schon gespeichert';
+
+  @override
+  String get mapDownloadSize => 'Noch zu laden, etwa';
+
+  @override
+  String get mapDownloadCounting => 'Wird berechnet …';
+
+  @override
+  String get mapDownloadNoPlots => 'Noch keine Schläge mit Umriss.';
+
+  @override
+  String get mapDownloadStart => 'Herunterladen';
+
+  @override
+  String get mapDownloadCancel => 'Anhalten';
+
+  @override
+  String mapDownloadProgress(int done, int total) {
+    return '$done von $total';
+  }
+
+  @override
+  String get mapDownloadDone => 'Die Karten rund um alle Schläge sind gespeichert.';
+
+  @override
+  String mapDownloadFailed(int count) {
+    return 'Nicht geladen: $count. Später noch einmal herunterladen, dann werden nur diese geholt.';
+  }
+
+  @override
+  String mapDownloadNoWifi(String size) {
+    return 'Sie sind nicht im WLAN. Trotzdem etwa $size über mobile Daten laden?';
+  }
+
+  @override
+  String get mapDownloadHint =>
+      'Die gespeicherten Karten werden beim Abmelden mit gelöscht. Quellen: LVermGeo RLP (Luftbild), BKG (Karte).';
 }

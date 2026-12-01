@@ -864,5 +864,20 @@
   "overviewSeasonSoFar": "Sezon {season} do dziś",
   "overviewIncomplete": "Koszty niepełne: brak stawek lub cen",
   "overviewOnlineOnly": "Dane sezonu wymagają połączenia z serwerem.",
-  "overviewToReports": "Przejdź do analiz"
+  "overviewToReports": "Przejdź do analiz",
+  "mapDownloadTitle": "Zapisz mapy offline",
+  "mapDownloadIntro": "Pobiera zdjęcie lotnicze i mapę wokół wszystkich działek we wszystkich powiększeniach na to urządzenie. Potem mapa wyświetla się od razu, także bez sieci. Najlepiej przez Wi-Fi.",
+  "mapDownloadPlots": "Działki z obrysem",
+  "mapDownloadTiles": "Kafelki mapy",
+  "mapDownloadStored": "Już zapisane",
+  "mapDownloadSize": "Do pobrania, około",
+  "mapDownloadCounting": "Obliczanie …",
+  "mapDownloadNoPlots": "Brak działek z obrysem.",
+  "mapDownloadStart": "Pobierz",
+  "mapDownloadCancel": "Zatrzymaj",
+  "mapDownloadProgress": "{done} z {total}",
+  "mapDownloadDone": "Mapy wokół wszystkich działek są zapisane.",
+  "mapDownloadFailed": "Nie pobrano: {count}. Pobierz ponownie później, wtedy zostaną pobrane tylko te.",
+  "mapDownloadNoWifi": "Nie jesteś w sieci Wi-Fi. Mimo to pobrać około {size} przez dane komórkowe?",
+  "mapDownloadHint": "Zapisane mapy są usuwane przy wylogowaniu. Źródła: LVermGeo RLP (zdjęcie lotnicze), BKG (mapa)."
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -75,6 +76,14 @@ class MoreScreen extends ConsumerWidget {
                 value: uiLanguages[user.language],
                 onTap: () => chooseLanguage(context, ref),
               ),
+              // The web has no own tile cache (ADR-013, ADR-068).
+              if (!kIsWeb)
+                InsetRow(
+                  icon: Icons.download_for_offline_outlined,
+                  iconColor: Colors.green.shade700,
+                  title: l10n.mapDownloadTitle,
+                  onTap: () => context.push('/more/maps'),
+                ),
               SwitchListTile(
                 secondary: const Icon(Icons.signpost_outlined, color: Colors.brown),
                 title: Text(l10n.menuPlotNaming),

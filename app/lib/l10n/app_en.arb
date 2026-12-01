@@ -866,5 +866,20 @@
   "overviewSeasonSoFar": "Season {season} to date",
   "overviewIncomplete": "Costs incomplete: rates or prices missing",
   "overviewOnlineOnly": "Season figures need a connection to the server.",
-  "overviewToReports": "Go to reports"
+  "overviewToReports": "Go to reports",
+  "mapDownloadTitle": "Save maps offline",
+  "mapDownloadIntro": "Loads the aerial image and the map around all plots in every zoom level onto this device. The map then shows up there at once, also without network. Best over Wi-Fi.",
+  "mapDownloadPlots": "Plots with outline",
+  "mapDownloadTiles": "Map tiles",
+  "mapDownloadStored": "Already saved",
+  "mapDownloadSize": "Still to load, about",
+  "mapDownloadCounting": "Calculating …",
+  "mapDownloadNoPlots": "No plots with an outline yet.",
+  "mapDownloadStart": "Download",
+  "mapDownloadCancel": "Stop",
+  "mapDownloadProgress": "{done} of {total}",
+  "mapDownloadDone": "The maps around all plots are saved.",
+  "mapDownloadFailed": "Not loaded: {count}. Download again later; only these are fetched then.",
+  "mapDownloadNoWifi": "You are not on Wi-Fi. Load about {size} over mobile data anyway?",
+  "mapDownloadHint": "Saved maps are deleted on sign-out. Sources: LVermGeo RLP (aerial image), BKG (map)."
 }

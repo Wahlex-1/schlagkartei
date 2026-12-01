@@ -3043,4 +3043,57 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overviewToReports => 'Go to reports';
+
+  @override
+  String get mapDownloadTitle => 'Save maps offline';
+
+  @override
+  String get mapDownloadIntro =>
+      'Loads the aerial image and the map around all plots in every zoom level onto this device. The map then shows up there at once, also without network. Best over Wi-Fi.';
+
+  @override
+  String get mapDownloadPlots => 'Plots with outline';
+
+  @override
+  String get mapDownloadTiles => 'Map tiles';
+
+  @override
+  String get mapDownloadStored => 'Already saved';
+
+  @override
+  String get mapDownloadSize => 'Still to load, about';
+
+  @override
+  String get mapDownloadCounting => 'Calculating …';
+
+  @override
+  String get mapDownloadNoPlots => 'No plots with an outline yet.';
+
+  @override
+  String get mapDownloadStart => 'Download';
+
+  @override
+  String get mapDownloadCancel => 'Stop';
+
+  @override
+  String mapDownloadProgress(int done, int total) {
+    return '$done of $total';
+  }
+
+  @override
+  String get mapDownloadDone => 'The maps around all plots are saved.';
+
+  @override
+  String mapDownloadFailed(int count) {
+    return 'Not loaded: $count. Download again later; only these are fetched then.';
+  }
+
+  @override
+  String mapDownloadNoWifi(String size) {
+    return 'You are not on Wi-Fi. Load about $size over mobile data anyway?';
+  }
+
+  @override
+  String get mapDownloadHint =>
+      'Saved maps are deleted on sign-out. Sources: LVermGeo RLP (aerial image), BKG (map).';
 }

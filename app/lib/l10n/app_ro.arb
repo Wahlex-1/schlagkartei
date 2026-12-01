@@ -864,5 +864,20 @@
   "overviewSeasonSoFar": "Sezonul {season} până azi",
   "overviewIncomplete": "Costuri incomplete: lipsesc tarife sau prețuri",
   "overviewOnlineOnly": "Cifrele sezonului necesită conexiune la server.",
-  "overviewToReports": "Mergi la rapoarte"
+  "overviewToReports": "Mergi la rapoarte",
+  "mapDownloadTitle": "Salvează hărțile offline",
+  "mapDownloadIntro": "Descarcă imaginea aeriană și harta din jurul tuturor parcelelor, la toate nivelurile de zoom, pe acest dispozitiv. Apoi harta apare imediat, și fără rețea. Cel mai bine prin Wi-Fi.",
+  "mapDownloadPlots": "Parcele cu contur",
+  "mapDownloadTiles": "Plăci de hartă",
+  "mapDownloadStored": "Deja salvate",
+  "mapDownloadSize": "De descărcat, aproximativ",
+  "mapDownloadCounting": "Se calculează …",
+  "mapDownloadNoPlots": "Încă nu există parcele cu contur.",
+  "mapDownloadStart": "Descarcă",
+  "mapDownloadCancel": "Oprește",
+  "mapDownloadProgress": "{done} din {total}",
+  "mapDownloadDone": "Hărțile din jurul tuturor parcelelor sunt salvate.",
+  "mapDownloadFailed": "Nedescărcate: {count}. Descărcați din nou mai târziu; atunci se iau doar acestea.",
+  "mapDownloadNoWifi": "Nu sunteți pe Wi-Fi. Descărcați totuși aproximativ {size} prin date mobile?",
+  "mapDownloadHint": "Hărțile salvate se șterg la deconectare. Surse: LVermGeo RLP (imagine aeriană), BKG (hartă)."
 }

@@ -3077,4 +3077,57 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get overviewToReports => 'Przejdź do analiz';
+
+  @override
+  String get mapDownloadTitle => 'Zapisz mapy offline';
+
+  @override
+  String get mapDownloadIntro =>
+      'Pobiera zdjęcie lotnicze i mapę wokół wszystkich działek we wszystkich powiększeniach na to urządzenie. Potem mapa wyświetla się od razu, także bez sieci. Najlepiej przez Wi-Fi.';
+
+  @override
+  String get mapDownloadPlots => 'Działki z obrysem';
+
+  @override
+  String get mapDownloadTiles => 'Kafelki mapy';
+
+  @override
+  String get mapDownloadStored => 'Już zapisane';
+
+  @override
+  String get mapDownloadSize => 'Do pobrania, około';
+
+  @override
+  String get mapDownloadCounting => 'Obliczanie …';
+
+  @override
+  String get mapDownloadNoPlots => 'Brak działek z obrysem.';
+
+  @override
+  String get mapDownloadStart => 'Pobierz';
+
+  @override
+  String get mapDownloadCancel => 'Zatrzymaj';
+
+  @override
+  String mapDownloadProgress(int done, int total) {
+    return '$done z $total';
+  }
+
+  @override
+  String get mapDownloadDone => 'Mapy wokół wszystkich działek są zapisane.';
+
+  @override
+  String mapDownloadFailed(int count) {
+    return 'Nie pobrano: $count. Pobierz ponownie później, wtedy zostaną pobrane tylko te.';
+  }
+
+  @override
+  String mapDownloadNoWifi(String size) {
+    return 'Nie jesteś w sieci Wi-Fi. Mimo to pobrać około $size przez dane komórkowe?';
+  }
+
+  @override
+  String get mapDownloadHint =>
+      'Zapisane mapy są usuwane przy wylogowaniu. Źródła: LVermGeo RLP (zdjęcie lotnicze), BKG (mapa).';
 }

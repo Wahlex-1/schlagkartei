@@ -83,3 +83,6 @@ class TileCacheClient extends http.BaseClient {
 }
 
 http.Client? tileHttpClient() => TileCacheClient.instance;
+
+/// Whether the tile of [url] is already on the device.
+Future<bool> tileCached(Uri url) async => (await TileCacheClient.instance.fileFor(url)).exists();

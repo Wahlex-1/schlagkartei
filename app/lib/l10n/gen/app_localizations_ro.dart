@@ -3064,4 +3064,57 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get overviewToReports => 'Mergi la rapoarte';
+
+  @override
+  String get mapDownloadTitle => 'Salvează hărțile offline';
+
+  @override
+  String get mapDownloadIntro =>
+      'Descarcă imaginea aeriană și harta din jurul tuturor parcelelor, la toate nivelurile de zoom, pe acest dispozitiv. Apoi harta apare imediat, și fără rețea. Cel mai bine prin Wi-Fi.';
+
+  @override
+  String get mapDownloadPlots => 'Parcele cu contur';
+
+  @override
+  String get mapDownloadTiles => 'Plăci de hartă';
+
+  @override
+  String get mapDownloadStored => 'Deja salvate';
+
+  @override
+  String get mapDownloadSize => 'De descărcat, aproximativ';
+
+  @override
+  String get mapDownloadCounting => 'Se calculează …';
+
+  @override
+  String get mapDownloadNoPlots => 'Încă nu există parcele cu contur.';
+
+  @override
+  String get mapDownloadStart => 'Descarcă';
+
+  @override
+  String get mapDownloadCancel => 'Oprește';
+
+  @override
+  String mapDownloadProgress(int done, int total) {
+    return '$done din $total';
+  }
+
+  @override
+  String get mapDownloadDone => 'Hărțile din jurul tuturor parcelelor sunt salvate.';
+
+  @override
+  String mapDownloadFailed(int count) {
+    return 'Nedescărcate: $count. Descărcați din nou mai târziu; atunci se iau doar acestea.';
+  }
+
+  @override
+  String mapDownloadNoWifi(String size) {
+    return 'Nu sunteți pe Wi-Fi. Descărcați totuși aproximativ $size prin date mobile?';
+  }
+
+  @override
+  String get mapDownloadHint =>
+      'Hărțile salvate se șterg la deconectare. Surse: LVermGeo RLP (imagine aeriană), BKG (hartă).';
 }

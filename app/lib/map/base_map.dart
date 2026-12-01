@@ -30,10 +30,20 @@ class _BasemapTileProvider extends NetworkTileProvider {
   final String template;
 
   @override
-  String getTileUrl(TileCoordinates coordinates, TileLayer options) =>
-      '$template/default/DE_EPSG_3857_ADV/${_urlZoom(coordinates, options) - 5}/'
-      '${coordinates.y}/${coordinates.x}.png';
+  String getTileUrl(TileCoordinates coordinates, TileLayer options) => _basemapUrl(
+    template,
+    _urlZoom(coordinates, options),
+    coordinates.x,
+    coordinates.y,
+  ).toString();
 }
+
+Uri _basemapUrl(String template, int z, int x, int y) =>
+    Uri.parse('$template/default/DE_EPSG_3857_ADV/${z - 5}/$y/$x.png');
+
+/// Tile URLs as the map loads them, for loading ahead (tile_prefetch.dart).
+Uri basemapTileUrl(int z, int x, int y) => _basemapUrl(_basemapColor, z, x, y);
+Uri hillshadeTileUrl(int z, int x, int y) => _basemapUrl(_hillshade, z, x, y);
 
 /// Aerial image DOP20 (20 cm) of LVermGeo RLP as WMS, requested tile by tile. The tile
 /// coordinate goes into the ignored parameter `tile`, so the cache can file it.

@@ -5289,6 +5289,96 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Zu den Auswertungen'**
   String get overviewToReports;
+
+  /// No description provided for @mapDownloadTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Karten offline speichern'**
+  String get mapDownloadTitle;
+
+  /// No description provided for @mapDownloadIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Lädt Luftbild und Karte rund um alle Schläge in allen Zoomstufen auf dieses Gerät. Danach erscheint die Karte dort sofort, auch ohne Netz. Am besten im WLAN.'**
+  String get mapDownloadIntro;
+
+  /// No description provided for @mapDownloadPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge mit Umriss'**
+  String get mapDownloadPlots;
+
+  /// No description provided for @mapDownloadTiles.
+  ///
+  /// In de, this message translates to:
+  /// **'Kartenkacheln'**
+  String get mapDownloadTiles;
+
+  /// No description provided for @mapDownloadStored.
+  ///
+  /// In de, this message translates to:
+  /// **'Schon gespeichert'**
+  String get mapDownloadStored;
+
+  /// No description provided for @mapDownloadSize.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch zu laden, etwa'**
+  String get mapDownloadSize;
+
+  /// No description provided for @mapDownloadCounting.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird berechnet …'**
+  String get mapDownloadCounting;
+
+  /// No description provided for @mapDownloadNoPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Schläge mit Umriss.'**
+  String get mapDownloadNoPlots;
+
+  /// No description provided for @mapDownloadStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Herunterladen'**
+  String get mapDownloadStart;
+
+  /// No description provided for @mapDownloadCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Anhalten'**
+  String get mapDownloadCancel;
+
+  /// No description provided for @mapDownloadProgress.
+  ///
+  /// In de, this message translates to:
+  /// **'{done} von {total}'**
+  String mapDownloadProgress(int done, int total);
+
+  /// No description provided for @mapDownloadDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Karten rund um alle Schläge sind gespeichert.'**
+  String get mapDownloadDone;
+
+  /// No description provided for @mapDownloadFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht geladen: {count}. Später noch einmal herunterladen, dann werden nur diese geholt.'**
+  String mapDownloadFailed(int count);
+
+  /// No description provided for @mapDownloadNoWifi.
+  ///
+  /// In de, this message translates to:
+  /// **'Sie sind nicht im WLAN. Trotzdem etwa {size} über mobile Daten laden?'**
+  String mapDownloadNoWifi(String size);
+
+  /// No description provided for @mapDownloadHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die gespeicherten Karten werden beim Abmelden mit gelöscht. Quellen: LVermGeo RLP (Luftbild), BKG (Karte).'**
+  String get mapDownloadHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
