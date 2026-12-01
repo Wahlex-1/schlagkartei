@@ -1,6 +1,6 @@
 # Schlagkartei für den eigenen Betrieb einrichten
 
-Diese Anleitung richtet sich an Weinbau- und Ackerbaubetriebe, die die Schlagkartei auf einem eigenen Server betreiben wollen. Jeder Betrieb hat seinen eigenen Server und seine eigene Datenbank. Kein anderer Betrieb und auch nicht die Entwickler sehen Ihre Daten.
+Diese Anleitung richtet sich an Weinbau- und Ackerbaubetriebe, die die Schlagkartei auf einem eigenen Server betreiben wollen, entweder auf einem Rechner im Betrieb oder auf einem gemieteten Server. Jeder Betrieb hat seinen eigenen Server und seine eigene Datenbank. Kein anderer Betrieb und auch nicht die Entwickler sehen Ihre Daten.
 
 Der laufende Betrieb (Updates, Sicherung, Wiederherstellung) ist in [`BETRIEB.md`](BETRIEB.md) ausführlicher beschrieben.
 
@@ -36,11 +36,62 @@ Wenn Sie mit diesen Bedingungen nicht einverstanden sind, nutzen Sie die Softwar
 
 ---
 
-## 1. Rechner
+## 1. Server: zu Hause oder gemietet
+
+Die Schlagkartei braucht einen Rechner, der rund um die Uhr läuft. Dafür gibt es zwei Wege. Ab Schritt 2 ist die Anleitung für beide gleich.
+
+| | A. Eigener Rechner im Betrieb | B. Gemieteter Server |
+|---|---|---|
+| Kosten | einmalig ab etwa 150 € (gebrauchter Mini-PC), dazu Strom, etwa 3 bis 5 € im Monat | etwa 5 bis 15 € im Monat, keine Anschaffung |
+| Daten | bleiben im Haus | liegen im Rechenzentrum des Anbieters, Vertrag zur Auftragsverarbeitung (AVV) nötig |
+| Erreichbarkeit | hängt an Strom und Internet zu Hause; langsamer Upload bremst Fotos | läuft immer, schnelle Leitung |
+| Hardware | Sie kümmern sich selbst um Defekte | macht der Anbieter |
+| Geeignet, wenn | ein stabiler Internetanschluss im Betrieb vorhanden ist | der Anschluss schwach ist oder niemand einen Rechner betreuen will |
+
+Die Handy-Apps arbeiten in beiden Fällen offline weiter, wenn der Server kurz nicht erreichbar ist.
+
+### A. Eigener Rechner im Betrieb
 
 - Ein kleiner, ständig laufender Rechner, z. B. ein Mini-PC, mit mindestens 4 GB RAM (besser 8 GB) und 64 GB SSD. Für das Bauen beim ersten Start sollten 20 GB frei sein.
-- **Ubuntu Server LTS**, mit automatischen Sicherheitsupdates (`sudo apt install unattended-upgrades`).
+- **Ubuntu Server LTS** installieren, mit automatischen Sicherheitsupdates (`sudo apt install unattended-upgrades`).
 - Ein Internetanschluss. Im Router werden **keine** Ports freigegeben, der Zugang läuft über den Tunnel aus Schritt 3.
+
+### B. Gemieteter Server
+
+Gemietet wird ein **virtueller Server (VPS)** mit Root-Zugang, kein Webhosting. Bei der Bestellung auf Folgendes achten:
+
+- mindestens **4 GB RAM** und 2 vCPU (der erste Start baut die Programme auf dem Server), 40 GB SSD oder mehr
+- Rechenzentrum in **Deutschland** oder der EU
+- Betriebssystem **Ubuntu LTS** (24.04 oder neuer)
+- eine öffentliche IPv4-Adresse
+- ein **Vertrag zur Auftragsverarbeitung (AVV)**, meist im Kundenkonto abzuschließen. Er ist Pflicht, weil auf dem Server Arbeitszeiten und GPS-Spuren Ihrer Mitarbeiter liegen.
+- monatlich kündbar, damit Sie wechseln können
+
+Anbieter mit Rechenzentren in Deutschland, die solche Server anbieten, sind zum Beispiel **hostworld**, **netcup**, **Hetzner**, **IONOS**, **Strato** und **Contabo**. Das ist keine Empfehlung, und die Entwickler bekommen von keinem Anbieter etwas. Preise und Pakete ändern sich, bitte selbst vergleichen.
+
+Nach der Bestellung erhalten Sie die IP-Adresse und einen Zugang als `root`. Den Server dann zuerst absichern. Melden Sie sich dazu von Ihrem eigenen Rechner aus an (`ssh root@IP-Adresse`):
+
+```bash
+# eigener Benutzer statt root
+adduser schlagkartei
+usermod -aG sudo schlagkartei
+# Ihren SSH-Schlüssel übernehmen (vorher auf Ihrem Rechner mit ssh-keygen erzeugt
+# und bei der Bestellung hinterlegt oder per ssh-copy-id kopiert)
+rsync --archive --chown=schlagkartei:schlagkartei ~/.ssh /home/schlagkartei
+
+# Firewall: von außen nur SSH, die Schlagkartei läuft über den Tunnel
+apt update && apt install -y ufw fail2ban unattended-upgrades
+ufw allow OpenSSH
+ufw enable
+
+# Anmeldung nur noch mit Schlüssel
+printf 'PasswordAuthentication no\nPermitRootLogin no\n' > /etc/ssh/sshd_config.d/00-nur-schluessel.conf
+systemctl reload ssh
+```
+
+Vor dem Abmelden in einem zweiten Fenster prüfen, dass `ssh schlagkartei@IP-Adresse` funktioniert. Alle weiteren Schritte als dieser Benutzer. Wie zu Hause werden **keine** weiteren Ports geöffnet: Auch auf dem gemieteten Server läuft der Zugang über den Cloudflare-Tunnel aus Schritt 3.
+
+Die Sicherung aus Schritt 8 muss an einem **anderen Ort** liegen als der Server, z. B. auf Speicherplatz eines zweiten Anbieters oder einer NAS im Betrieb. Eine Sicherung auf demselben Server hilft nicht, wenn er ausfällt.
 
 ## 2. Docker und Git installieren
 
