@@ -16,7 +16,7 @@ Die Schlagkartei ist freie Software unter der GNU Affero General Public License,
 
 **Weitere Pflichten.** Das gilt ebenso für Düngung, Agrarförderung und Flächenangaben. Flächen aus Kataster und Kartenumrissen sind Näherungen. Für Anträge zählen die amtlichen Angaben.
 
-**Ihre Daten.** Sie betreiben den Server selbst und sind für Ihre Daten verantwortlich, auch für deren Sicherung. Richten Sie die Sicherung aus Schritt 8 ein und testen Sie die Wiederherstellung regelmäßig.
+**Ihre Daten.** Sie betreiben den Server selbst und sind für Ihre Daten verantwortlich, auch für deren Sicherung. Richten Sie die Sicherung aus Schritt 3 ein und testen Sie die Wiederherstellung regelmäßig.
 
 **Datenschutz.** Die App erfasst Arbeitszeiten und während einer gestarteten Arbeit GPS-Spuren von Mitarbeitern und Saisonkräften. Der Betrieb ist dafür Verantwortlicher im Sinne der DSGVO. Informieren Sie alle Nutzer vor der ersten Anmeldung, wofür die Daten verwendet und wann sie gelöscht werden: GPS-Rohpunkte nach `TRACK_RETENTION_DAYS`, Standard 90 Tage. Gibt es einen Betriebsrat, ist er zu beteiligen.
 
@@ -42,7 +42,7 @@ Die Schlagkartei braucht einen Rechner, der rund um die Uhr läuft. Dafür gibt 
 
 | | A. Eigener Rechner im Betrieb | B. Gemieteter Server |
 |---|---|---|
-| Kosten | einmalig ab etwa 150 € (gebrauchter Mini-PC), dazu Strom, etwa 3 bis 5 € im Monat | etwa 5 bis 15 € im Monat, keine Anschaffung |
+| Kosten | einmalig ab etwa 150 € (gebrauchter Mini-PC), dazu Strom, etwa 3 bis 5 € im Monat | etwa 4 bis 10 € im Monat, keine Anschaffung |
 | Daten | bleiben im Haus | liegen im Rechenzentrum des Anbieters, Vertrag zur Auftragsverarbeitung (AVV) nötig |
 | Erreichbarkeit | hängt an Strom und Internet zu Hause; langsamer Upload bremst Fotos | läuft immer, schnelle Leitung |
 | Hardware | Sie kümmern sich selbst um Defekte | macht der Anbieter |
@@ -50,109 +50,82 @@ Die Schlagkartei braucht einen Rechner, der rund um die Uhr läuft. Dafür gibt 
 
 Die Handy-Apps arbeiten in beiden Fällen offline weiter, wenn der Server kurz nicht erreichbar ist.
 
+Für beide Wege gilt: **Ubuntu 22.04 oder neuer** (oder Debian 12 oder neuer), mindestens **2 GB RAM** (besser 4 GB), 40 GB Speicher, ein Prozessor mit x86-64 oder ARM64.
+
 ### A. Eigener Rechner im Betrieb
 
-- Ein kleiner, ständig laufender Rechner, z. B. ein Mini-PC, mit mindestens 4 GB RAM (besser 8 GB) und 64 GB SSD. Für das Bauen beim ersten Start sollten 20 GB frei sein.
-- **Ubuntu Server LTS** installieren, mit automatischen Sicherheitsupdates (`sudo apt install unattended-upgrades`).
-- Ein Internetanschluss. Im Router werden **keine** Ports freigegeben, der Zugang läuft über den Tunnel aus Schritt 3.
+- Ein kleiner, ständig laufender Rechner, z. B. ein Mini-PC, mit Ubuntu Server LTS.
+- Ein Internetanschluss. Im Router werden **keine** Ports freigegeben, der Zugang läuft über den Tunnel aus Schritt 2.
 
 ### B. Gemieteter Server
 
 Gemietet wird ein **virtueller Server (VPS)** mit Root-Zugang, kein Webhosting. Bei der Bestellung auf Folgendes achten:
 
-- mindestens **4 GB RAM** und 2 vCPU (der erste Start baut die Programme auf dem Server), 40 GB SSD oder mehr
+- mindestens **2 GB RAM**, besser 4 GB, und 40 GB SSD
 - Rechenzentrum in **Deutschland** oder der EU
 - Betriebssystem **Ubuntu LTS** (24.04 oder neuer)
-- eine öffentliche IPv4-Adresse
+- Ihren **SSH-Schlüssel** hinterlegen (auf Ihrem Rechner mit `ssh-keygen` erzeugen). Das Einrichtungsskript schaltet die Anmeldung mit Passwort dann ab.
 - ein **Vertrag zur Auftragsverarbeitung (AVV)**, meist im Kundenkonto abzuschließen. Er ist Pflicht, weil auf dem Server Arbeitszeiten und GPS-Spuren Ihrer Mitarbeiter liegen.
 - monatlich kündbar, damit Sie wechseln können
 
 Anbieter mit Rechenzentren in Deutschland, die solche Server anbieten, sind zum Beispiel **hostworld**, **netcup**, **Hetzner**, **IONOS**, **Strato** und **Contabo**. Das ist keine Empfehlung, und die Entwickler bekommen von keinem Anbieter etwas. Preise und Pakete ändern sich, bitte selbst vergleichen.
 
-Nach der Bestellung erhalten Sie die IP-Adresse und einen Zugang als `root`. Den Server dann zuerst absichern. Melden Sie sich dazu von Ihrem eigenen Rechner aus an (`ssh root@IP-Adresse`):
+Die Absicherung (Firewall, Schutz vor Passwort-Raten, Anmeldung nur mit Schlüssel) übernimmt das Einrichtungsskript in Schritt 3. Wie zu Hause werden **keine** Ports für die Schlagkartei geöffnet: Auch auf dem gemieteten Server läuft der Zugang über den Cloudflare-Tunnel.
 
-```bash
-# eigener Benutzer statt root
-adduser schlagkartei
-usermod -aG sudo schlagkartei
-# Ihren SSH-Schlüssel übernehmen (vorher auf Ihrem Rechner mit ssh-keygen erzeugt
-# und bei der Bestellung hinterlegt oder per ssh-copy-id kopiert)
-rsync --archive --chown=schlagkartei:schlagkartei ~/.ssh /home/schlagkartei
+Die Sicherung muss an einem **anderen Ort** liegen als der Server, z. B. auf Speicherplatz eines zweiten Anbieters oder einer NAS im Betrieb. Eine Sicherung auf demselben Server hilft nicht, wenn er ausfällt.
 
-# Firewall: von außen nur SSH, die Schlagkartei läuft über den Tunnel
-apt update && apt install -y ufw fail2ban unattended-upgrades
-ufw allow OpenSSH
-ufw enable
-
-# Anmeldung nur noch mit Schlüssel
-printf 'PasswordAuthentication no\nPermitRootLogin no\n' > /etc/ssh/sshd_config.d/00-nur-schluessel.conf
-systemctl reload ssh
-```
-
-Vor dem Abmelden in einem zweiten Fenster prüfen, dass `ssh schlagkartei@IP-Adresse` funktioniert. Alle weiteren Schritte als dieser Benutzer. Wie zu Hause werden **keine** weiteren Ports geöffnet: Auch auf dem gemieteten Server läuft der Zugang über den Cloudflare-Tunnel aus Schritt 3.
-
-Die Sicherung aus Schritt 8 muss an einem **anderen Ort** liegen als der Server, z. B. auf Speicherplatz eines zweiten Anbieters oder einer NAS im Betrieb. Eine Sicherung auf demselben Server hilft nicht, wenn er ausfällt.
-
-## 2. Docker und Git installieren
-
-Docker Engine mit Compose-Plugin aus dem offiziellen Docker-Repository installieren, nicht das Snap-Paket. Anleitung: <https://docs.docker.com/engine/install/ubuntu/>
-
-```bash
-sudo apt install git
-sudo usermod -aG docker "$USER"   # danach einmal ab- und wieder anmelden
-docker compose version            # prüfen
-```
-
-## 3. Adresse und Tunnel
+## 2. Adresse und Tunnel
 
 Die Geräte erreichen Ihren Server über eine eigene Internetadresse, z. B. `schlagkartei.ihr-weingut.de`.
 
 1. Eine Domain registrieren oder eine vorhandene nutzen, und ihr DNS bei **Cloudflare** verwalten. Das kostenlose Konto genügt.
-2. Im Cloudflare-Dashboard unter **Zero Trust → Networks → Tunnels** einen Tunnel anlegen (Typ „Cloudflared“). Den angezeigten **Token** notieren, er beginnt mit `eyJ`.
+2. Im Cloudflare-Dashboard unter **Zero Trust → Networks → Tunnels** einen Tunnel anlegen (Typ „Cloudflared“). Den angezeigten **Token** kopieren, er beginnt mit `eyJ`. Wird ein ganzer Befehl angezeigt, darf auch der kopiert werden.
 3. Beim Tunnel einen **Public Hostname** anlegen: Ihre Adresse, Dienst `HTTP`, URL `api:8000`.
 
-## 4. Programm holen und einstellen
+## 3. Einrichten mit einem Befehl
+
+Am Server anmelden (beim gemieteten Server von Ihrem Rechner aus mit `ssh root@IP-Adresse`) und eingeben:
 
 ```bash
-sudo mkdir -p /opt/schlagkartei && sudo chown "$USER" /opt/schlagkartei
-git clone https://github.com/Wahlex-1/schlagkartei.git /opt/schlagkartei
-cd /opt/schlagkartei
-cp .env.example infra/.env
-chmod 600 infra/.env
-nano infra/.env
+curl -fsSL https://raw.githubusercontent.com/Wahlex-1/schlagkartei/main/infra/install.sh | sudo bash
 ```
 
-In `infra/.env` mindestens setzen:
+Wer vorher lesen will, was das Skript tut: [`infra/install.sh`](../infra/install.sh).
 
-| Wert | Inhalt |
+Das Skript fragt nach
+
+- ob es ein gemieteter Server ist (es schlägt die Antwort selbst vor),
+- der Adresse und dem Token aus Schritt 2,
+- dem Namen des Betriebs,
+- Benutzername, Name und Passwort der ersten Betriebsleitung,
+- dem Ziel der Sicherung (darf leer bleiben, siehe unten).
+
+Danach erledigt es den Rest in etwa 5 Minuten: Docker installieren, Programm laden, Passwörter erzeugen, starten, Zulassungsdaten des BVL laden, automatische Sicherheitsupdates und auf dem gemieteten Server die Absicherung. Die Programme kommen fertig gebaut von GitHub.
+
+**Am Ende zeigt das Skript das Sicherungspasswort an. Ausdrucken oder abschreiben und im Büro aufbewahren.** Ohne dieses Passwort lässt sich keine Sicherung wiederherstellen. Alle Einstellungen stehen in `/opt/schlagkartei/infra/.env`.
+
+Danach im Browser Ihre Adresse öffnen und anmelden. Als Erstes fragt die Schlagkartei, wofür Sie sie nutzen: **Weinbau**, **Ackerbau** oder **beides**. Danach zeigt sie nur, was Sie brauchen. Auf derselben Seite tragen Sie Name und Anschrift des Betriebs ein. Beides lässt sich später unter **Mehr → Betrieb** ändern.
+
+### Sicherung
+
+Die Sicherung verschlüsselt die Datenbank und die Fotos mit restic und legt sie jede Nacht um 2:30 Uhr an einem zweiten Ort ab. Mögliche Ziele:
+
+| Ziel | Eingabe im Skript |
 |---|---|
-| `POSTGRES_PASSWORD`, `JWT_SECRET` | je ein langes Zufallspasswort, erzeugt mit `openssl rand -hex 32` |
-| `PUBLIC_BASE_URL` | Ihre Adresse aus Schritt 3, z. B. `https://schlagkartei.ihr-weingut.de` |
-| `FARM_NAME` | Name des Betriebs, wie er auf Exporten erscheinen soll |
-| `TUNNEL_TOKEN` | der Token aus Schritt 3 |
-| `RESTIC_REPOSITORY`, `RESTIC_PASSWORD` | Ziel und Schlüssel der Sicherung, siehe Schritt 8 |
+| NAS oder anderer Rechner per SFTP | `sftp:benutzer@nas.example.de:/schlagkartei` |
+| Hetzner Storage Box | `sftp://u12345@u12345.your-storagebox.de:23//schlagkartei` |
+| S3-Speicher | `s3:https://s3.anbieter.de/eimer/schlagkartei` |
+| Backblaze B2 | `b2:eimer:schlagkartei` |
 
-**Eine Kopie von `infra/.env` außerhalb des Servers aufbewahren**, z. B. ausgedruckt im Büro. Ohne `RESTIC_PASSWORD` lässt sich keine Sicherung wiederherstellen.
-
-## 5. Starten
+Bei SFTP zeigt das Skript einen Schlüssel an, der beim Ziel hinterlegt werden muss, und macht danach eine Probesicherung. Für S3 und B2 die Zugangsdaten in `infra/.env` eintragen. Wer das Ziel erst später einrichtet, startet das Skript einfach noch einmal, es fragt dann nur noch nach der Sicherung:
 
 ```bash
-infra/deploy.sh
+sudo /opt/schlagkartei/infra/install.sh
 ```
 
-Der erste Lauf baut die Programme und die Web-Oberfläche und dauert 10 bis 20 Minuten. Danach prüfen:
+**Mindestens einmal im Quartal** die Wiederherstellung testen, wie in [`BETRIEB.md`](BETRIEB.md), Abschnitt 8, beschrieben.
 
-```bash
-curl -s https://schlagkartei.ihr-weingut.de/api/v1/health
-```
-
-Die Zulassungsdaten des BVL lädt der Server jede Nacht von selbst. Beim ersten Mal sofort:
-
-```bash
-docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli sync-bvl --force
-```
-
-## 6. Flurstücke einspielen (nur Rheinland-Pfalz)
+## 4. Flurstücke einspielen (nur Rheinland-Pfalz)
 
 Damit sich Schläge über Gemarkung und Flurstücksnummer anlegen lassen, braucht der Server die Flurstücke Ihrer Gegend.
 
@@ -160,25 +133,17 @@ Damit sich Schläge über Gemarkung und Flurstücksnummer anlegen lassen, brauch
 2. Die eigenen Kreise herausziehen. Das geht auf jedem Rechner mit Python 3, auch auf dem Server, und dauert etwa eine halbe Stunde. Die Kreisschlüssel stehen z. B. im Gemeindeverzeichnis des Statistischen Landesamts. Beispiele: 07337 Südliche Weinstraße, 07313 Landau, 07334 Germersheim, 07332 Bad Dürkheim, 07338 Rhein-Pfalz-Kreis, 07331 Alzey-Worms, 07339 Mainz-Bingen, 07231 Bernkastel-Wittlich.
 
    ```bash
-   python3 tools/flurstuecke_extrahieren.py --gml ~/kataster/dlkm_cp.gml \
+   python3 /opt/schlagkartei/tools/flurstuecke_extrahieren.py --gml ~/kataster/dlkm_cp.gml \
      --ars 07337 07313 --out ~/kataster/flurstuecke
    ```
 
 3. In den Server einspielen. Das lässt sich jederzeit mit einem neueren Stand wiederholen:
 
    ```bash
+   cd /opt/schlagkartei
    docker compose -f infra/docker-compose.prod.yml run --rm --no-deps \
      -v ~/kataster/flurstuecke:/import:ro api python -m app.cli import-cadastre --source /import
    ```
-
-## 7. Erste Betriebsleitung anlegen
-
-```bash
-docker compose -f infra/docker-compose.prod.yml exec api \
-  python -m app.cli create-admin --username chefin --display-name "Erika Muster"
-```
-
-Das Passwort wird abgefragt. Danach im Browser Ihre Adresse öffnen und anmelden. Als Erstes fragt die Schlagkartei, wofür Sie sie nutzen: **Weinbau**, **Ackerbau** oder **beides**. Danach zeigt sie nur, was Sie brauchen. Auf derselben Seite tragen Sie Name und Anschrift des Betriebs ein. Beides lässt sich später unter **Mehr → Betrieb** ändern.
 
 ### Schläge aus dem Antrag übernehmen
 
@@ -193,23 +158,11 @@ Statt jeden Schlag von Hand anzulegen:
 
 Danach die mit „Umriss prüfen“ markierten Schläge auf der Karte nachzeichnen. Bei diesen gehört nur ein Teil des Flurstücks zum Schlag. Nach einer Neupflanzung lässt sich der neue Antrag genauso hochladen: Es werden nur die Flurstücke vorgeschlagen, die noch zu keinem Schlag gehören.
 
-Das funktioniert mit den Formularen aus Rheinland-Pfalz und braucht die Flurstücke aus Schritt 6.
+Das funktioniert mit den Formularen aus Rheinland-Pfalz und braucht die Flurstücke aus Schritt 4.
 
 Danach Mittel, Maschinen und Mitarbeiter anlegen.
 
-## 8. Sicherung
-
-Die Sicherung verschlüsselt die Datenbank und die Fotos mit restic und legt sie an einem zweiten Ort ab, z. B. auf einer NAS per SFTP oder bei einem S3- oder B2-Anbieter. Ziel und Zugangsdaten stehen in `infra/.env`. Nächtlich per cron (`crontab -e`):
-
-```
-30 2 * * * /opt/schlagkartei/infra/backup.sh >> /var/log/schlagkartei-backup.log 2>&1
-```
-
-Die Log-Datei vorher anlegen: `sudo touch /var/log/schlagkartei-backup.log && sudo chown "$USER" /var/log/schlagkartei-backup.log`.
-
-**Mindestens einmal im Quartal** die Wiederherstellung testen, wie in [`BETRIEB.md`](BETRIEB.md), Abschnitt 8, beschrieben.
-
-## 9. Geräte anmelden
+## 5. Geräte anmelden
 
 - **App installieren.** Auf dem iPhone über den TestFlight-Link, den Sie von dem Betrieb bekommen, der die App verteilt. Auf Android als APK, siehe unten.
 - **Anmelden.** In der Web-Oberfläche unter **Mehr → Personen** die Person anlegen und **Anmeldecode erzeugen** wählen. Die Person scannt den QR-Code mit der App. Die App zeigt dabei die Adresse Ihres Servers an und fragt nach. Nur bestätigen, wenn es Ihre Adresse ist.
@@ -224,15 +177,15 @@ flutter build apk --release                                                     
 flutter build apk --release --dart-define=SERVER_URL=https://schlagkartei.ihr-weingut.de   # nur Ihr Server
 ```
 
-## 10. Updates
+## 6. Updates
 
 ```bash
-/opt/schlagkartei/infra/deploy.sh
+sudo /opt/schlagkartei/infra/install.sh
 ```
 
-Das Skript holt den neuen Stand, baut, startet neu und passt die Datenbank automatisch an. Vorher lohnt ein Blick in die Änderungen (`git log`) und eine frische Sicherung (`infra/backup.sh`).
+Das Skript holt den neuen Stand, lädt die neuen Programme, startet neu und passt die Datenbank automatisch an. Die Einstellungen bleiben, wie sie sind. Vorher lohnt ein Blick in die Änderungen (`git log`) und eine frische Sicherung (`infra/backup.sh`).
 
-## 11. Freiwillige Datenspende für die Forschung
+## 7. Freiwillige Datenspende für die Forschung
 
 Nach der ersten Anmeldung in der Web-Oberfläche fragt die Schlagkartei die Betriebsleitung einmal, ob der Betrieb Daten für die Forschung zu Arbeitszeiten im Weinbau spenden möchte. Ohne „Ja“ wird nichts gesendet.
 
@@ -247,6 +200,46 @@ RESEARCH_URL=
 ```
 
 Einzelheiten stehen in `docs/FORSCHUNG.md`.
+
+---
+
+## Anhang: Einrichtung von Hand
+
+Wer das Skript nicht nutzen will, macht dieselben Schritte selbst:
+
+1. Docker Engine mit Compose-Plugin aus dem offiziellen Docker-Repository installieren, nicht das Snap-Paket: <https://docs.docker.com/engine/install/ubuntu/>. Dazu `git` und `unattended-upgrades`.
+2. Auf einem gemieteten Server: `ufw allow OpenSSH && ufw enable`, `fail2ban` installieren, in `/etc/ssh/sshd_config.d/00-schlagkartei.conf` `PasswordAuthentication no` setzen (vorher prüfen, dass die Anmeldung mit Schlüssel klappt).
+3. Programm holen und einstellen:
+
+   ```bash
+   sudo git clone https://github.com/Wahlex-1/schlagkartei.git /opt/schlagkartei
+   cd /opt/schlagkartei
+   sudo cp .env.example infra/.env && sudo chmod 600 infra/.env
+   sudo nano infra/.env
+   ```
+
+   | Wert | Inhalt |
+   |---|---|
+   | `POSTGRES_PASSWORD`, `JWT_SECRET`, `RESTIC_PASSWORD` | je ein langes Zufallspasswort, erzeugt mit `openssl rand -hex 32` |
+   | `PUBLIC_BASE_URL` | Ihre Adresse aus Schritt 2, z. B. `https://schlagkartei.ihr-weingut.de` |
+   | `FARM_NAME` | Name des Betriebs, wie er auf Exporten erscheinen soll |
+   | `TUNNEL_TOKEN` | der Token aus Schritt 2 |
+   | `RESTIC_REPOSITORY` | Ziel der Sicherung, siehe Schritt 3 |
+   | `SCHLAGKARTEI_IMAGE` | `ghcr.io/wahlex-1/schlagkartei-api:latest` lädt die fertigen Programme. Leer lassen, um sie auf dem Server zu bauen (10 bis 20 Minuten, 4 GB RAM nötig). |
+
+4. Starten: `sudo infra/deploy.sh`, dann die Zulassungsdaten laden und die erste Betriebsleitung anlegen:
+
+   ```bash
+   sudo docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli sync-bvl --force
+   sudo docker compose -f infra/docker-compose.prod.yml exec api \
+     python -m app.cli create-admin --username chefin --display-name "Erika Muster"
+   ```
+
+5. Nächtliche Sicherung in `/etc/cron.d/schlagkartei`:
+
+   ```
+   30 2 * * * root /opt/schlagkartei/infra/backup.sh >> /var/log/schlagkartei-backup.log 2>&1
+   ```
 
 ---
 

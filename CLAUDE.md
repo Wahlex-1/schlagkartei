@@ -64,7 +64,8 @@ docker compose -f infra/docker-compose.yml --profile tunnel up -d   # benannter 
 docker compose -f infra/docker-compose.yml --profile backup run --rm backup
 
 # Produktion auf dem Heimserver (docs/BETRIEB.md, ADR-037)
-infra/deploy.sh                   # pull, bauen (inkl. Web), starten, aufräumen
+infra/install.sh                  # Ersteinrichtung neuer Server (fragt, richtet alles ein), erneut = Update
+infra/deploy.sh                   # pull, Image laden (SCHLAGKARTEI_IMAGE) oder bauen, starten, aufräumen
 infra/backup.sh                   # pg_dump + Fotos mit restic, nächtlich per cron
 flutter build apk --release                               # gemeinsame App für alle Betriebe (ADR-056)
 

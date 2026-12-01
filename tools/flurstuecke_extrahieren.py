@@ -19,7 +19,7 @@ Flurstückskennzeichen (nationalCadastralReference), 20 Zeichen:
   07 5355 000 04750 0004 __   -> Land 07, Gemarkung 5355, Flur 0, 4750/4
   "_" = nicht belegt (z. B. kein Nenner).
 
-Aufruf (Kreisschlüssel siehe docs/INSTALLATION.md, Schritt 6):
+Aufruf (Kreisschlüssel siehe docs/INSTALLATION.md, Schritt 4):
   python3 tools/flurstuecke_extrahieren.py --gml ~/kataster/dlkm_cp.gml --ars 07337 --out ~/kataster/flurstuecke
   python3 tools/flurstuecke_extrahieren.py --gml ... --ars 07337 07313 --ohne 5355 --mit 1234   # Korrektur
 

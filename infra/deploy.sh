@@ -13,10 +13,13 @@ compose=(docker compose -f infra/docker-compose.prod.yml)
 git pull --ff-only
 if grep -q '^SCHLAGKARTEI_IMAGE=.' infra/.env; then
   "${compose[@]}" pull --quiet
+  # Nie stillschweigend selbst bauen, wenn das Laden scheitert
+  up_flags=(--no-build)
 else
   "${compose[@]}" build --pull
+  up_flags=()
 fi
-"${compose[@]}" up -d --remove-orphans
+"${compose[@]}" up -d --remove-orphans "${up_flags[@]}"
 
 echo "Warte auf die API …"
 for _ in $(seq 1 40); do

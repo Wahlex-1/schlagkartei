@@ -6,7 +6,8 @@ Ersteinrichtung für einen neuen Betrieb: [`INSTALLATION.md`](INSTALLATION.md). 
 |---|---|
 | `infra/docker-compose.prod.yml` | Dienste `db`, `api` (mit Web-Oberfläche), `tunnel`, `backup` |
 | `infra/Dockerfile.prod` | Image der API mit eingebautem Flutter-Web-Build |
-| `infra/deploy.sh` | neuen Stand holen, bauen, starten, aufräumen |
+| `infra/install.sh` | neuen Server einrichten; erneut aufgerufen: Update und fehlende Sicherung nachholen |
+| `infra/deploy.sh` | neuen Stand holen, Image laden (mit `SCHLAGKARTEI_IMAGE`) oder bauen, starten, aufräumen |
 | `infra/backup.sh` | nächtliche Sicherung mit restic |
 | `infra/.env` | alle Einstellungen und Passwörter, Vorlage `.env.example` |
 
