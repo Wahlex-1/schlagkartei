@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../ui/widgets/glass.dart';
+import 'map_style_store.dart';
 import 'place_names.dart';
 import 'tile_cache.dart';
 
@@ -77,12 +78,25 @@ const _package = 'de.wahlgbr.schlagkartei';
 
 enum MapStyle { map, aerial }
 
-/// Chosen background, shared by all maps of the app.
+/// Chosen background, shared by all maps of the app and kept for the next start.
 final mapStyle = ValueNotifier(MapStyle.map);
+
+/// The background for a stored name; null for nothing or an unknown name.
+MapStyle? mapStyleNamed(String? name) => MapStyle.values.asNameMap()[name];
+
+/// Starts with the background chosen last and stores every later choice.
+Future<void> loadMapStyle() async {
+  mapStyle.value = mapStyleNamed(await readMapStyle()) ?? MapStyle.map;
+  mapStyle.addListener(() => writeMapStyle(mapStyle.value.name));
+}
+
+// Each tile layer keeps its own key: without one, switching the background would
+// reuse the previous layer's state, which reloads nothing until the next zoom.
 
 List<Widget> _backgroundLayers(MapStyle style, {required bool retina}) => switch (style) {
   MapStyle.map => [
     TileLayer(
+      key: const ValueKey('basemap'),
       tileProvider: _BasemapTileProvider(_basemapColor),
       userAgentPackageName: _package,
       panBuffer: 0,
@@ -90,6 +104,7 @@ List<Widget> _backgroundLayers(MapStyle style, {required bool retina}) => switch
       maxNativeZoom: 18,
     ),
     Opacity(
+      key: const ValueKey('hillshade'),
       opacity: 0.35,
       child: TileLayer(
         tileProvider: _BasemapTileProvider(_hillshade),
@@ -103,6 +118,7 @@ List<Widget> _backgroundLayers(MapStyle style, {required bool retina}) => switch
   ],
   MapStyle.aerial => [
     TileLayer(
+      key: const ValueKey('aerial'),
       tileProvider: _AerialTileProvider(),
       userAgentPackageName: _package,
       panBuffer: 0,
