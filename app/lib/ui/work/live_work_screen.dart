@@ -39,6 +39,7 @@ Future<(String?,)?> pickLivePlot(
   required List<PlotInfo> plots,
   required bool countsArea,
   TaskInfo? task,
+  bool fertiliserAreas = false,
 }) async {
   final l10n = AppLocalizations.of(context);
   Future<(String?,)?> any() async {
@@ -48,6 +49,7 @@ Future<(String?,)?> pickLivePlot(
       selected: const [],
       groups: ref.read(allPlotGroupsProvider),
       title: l10n.livePickPlot,
+      fertiliserAreas: fertiliserAreas,
     );
     return chosen == null || chosen.isEmpty ? null : (chosen.first,);
   }
@@ -384,6 +386,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
       plots: plots,
       countsArea: type?.countsArea ?? true,
       task: task,
+      fertiliserAreas: type?.fertilising ?? false,
     );
     if (plot == null) return;
     await _update((w, now) => w.switchTo(plot.$1, now));
@@ -396,6 +399,14 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
       plots: plots,
       selected: work.checked.keys.toList(),
       groups: ref.read(allPlotGroupsProvider),
+      fertiliserAreas:
+          ref
+              .read(workTypesProvider)
+              .value
+              ?.where((t) => t.id == work.workTypeId)
+              .firstOrNull
+              ?.fertilising ??
+          false,
     );
     if (chosen == null) return;
     await _update((w, now) {

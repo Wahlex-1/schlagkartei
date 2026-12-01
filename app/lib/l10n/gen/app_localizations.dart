@@ -5373,6 +5373,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die gespeicherten Karten werden beim Abmelden mit gelöscht. Quellen: LVermGeo RLP (Luftbild), BKG (Karte).'**
   String get mapDownloadHint;
+
+  /// Switch on fertilising maps for the nitrate- and phosphate-polluted areas (DüV §13a)
+  ///
+  /// In de, this message translates to:
+  /// **'Rote und gelbe Gebiete (DüV)'**
+  String get fertiliserAreas;
+
+  /// No description provided for @fertiliserAreasNitrate.
+  ///
+  /// In de, this message translates to:
+  /// **'Nitrat (rot)'**
+  String get fertiliserAreasNitrate;
+
+  /// No description provided for @fertiliserAreasPhosphate.
+  ///
+  /// In de, this message translates to:
+  /// **'Phosphat (gelb)'**
+  String get fertiliserAreasPhosphate;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

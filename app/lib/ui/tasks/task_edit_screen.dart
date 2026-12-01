@@ -94,6 +94,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       plots: widget.plots,
       selected: _plotIds,
       groups: ref.read(allPlotGroupsProvider),
+      fertiliserAreas:
+          widget.types.where((t) => t.id == _workTypeId).firstOrNull?.fertilising ?? false,
     );
     if (chosen == null) return;
     setState(() {

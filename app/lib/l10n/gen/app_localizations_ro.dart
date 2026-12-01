@@ -3114,4 +3114,13 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get mapDownloadHint =>
       'Hărțile salvate se șterg la deconectare. Surse: LVermGeo RLP (imagine aeriană), BKG (hartă).';
+
+  @override
+  String get fertiliserAreas => 'Zone roșii și galbene (ordonanța privind fertilizarea)';
+
+  @override
+  String get fertiliserAreasNitrate => 'Nitrați (roșu)';
+
+  @override
+  String get fertiliserAreasPhosphate => 'Fosfați (galben)';
 }

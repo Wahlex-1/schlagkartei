@@ -25,3 +25,23 @@ Future<void> writeMapStyle(String name) async {
     // Only a convenience; the map works without it.
   }
 }
+
+/// Other small map settings, one file each next to the background.
+Future<String?> readMapSetting(String key) async {
+  try {
+    final file = File('${(await appDataDirectory()).path}/map_$key');
+    return await file.exists() ? (await file.readAsString()).trim() : null;
+  } on FileSystemException {
+    return null;
+  }
+}
+
+Future<void> writeMapSetting(String key, String value) async {
+  try {
+    final file = File('${(await appDataDirectory()).path}/map_$key');
+    await file.parent.create(recursive: true);
+    await file.writeAsString(value);
+  } on FileSystemException {
+    // Only a convenience; the map works without it.
+  }
+}

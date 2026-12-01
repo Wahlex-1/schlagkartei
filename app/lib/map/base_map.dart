@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../ui/widgets/glass.dart';
+import 'fertiliser_areas.dart';
 import 'map_style_store.dart';
 import 'place_names.dart';
 import 'tile_cache.dart';
@@ -129,8 +131,8 @@ List<Widget> _backgroundLayers(MapStyle style, {required bool retina}) => switch
   ],
 };
 
-/// Required source notices (BKG CC BY 4.0, LVermGeo RLP dl-de/by-2-0).
-Widget _attribution() {
+/// Required source notices (BKG CC BY 4.0, LVermGeo RLP dl-de/by-2-0, LfU RLP).
+Widget _attribution({required bool fertiliserAreas}) {
   final year = DateTime.now().year;
   return RichAttributionWidget(
     alignment: AttributionAlignment.bottomLeft,
@@ -142,6 +144,8 @@ Widget _attribution() {
       TextSourceAttribution('basemap.de © GeoBasis-DE / BKG $year, CC BY 4.0'),
       TextSourceAttribution('DOP20, Flurstücke © GeoBasis-DE / LVermGeoRP $year, dl-de/by-2-0'),
       TextSourceAttribution('GN250 © GeoBasis-DE / BKG $year, dl-de/by-2-0'),
+      if (fertiliserAreas)
+        TextSourceAttribution('Belastete Gebiete nach DüV © LfU RLP / DLR $year, dl-de/by-2-0'),
     ],
   );
 }
@@ -159,6 +163,7 @@ class BaseMap extends StatelessWidget {
     this.onTap,
     this.onPositionChanged,
     this.onMapReady,
+    this.fertiliserAreas = false,
   });
 
   final MapController controller;
@@ -180,53 +185,120 @@ class BaseMap extends StatelessWidget {
   final PositionCallback? onPositionChanged;
   final VoidCallback? onMapReady;
 
+  /// Offers the nitrate and phosphate areas (red/yellow) with a switch; only on maps
+  /// for fertilising (ADR-073).
+  final bool fertiliserAreas;
+
   @override
   Widget build(BuildContext context) {
     final retina = RetinaMode.isHighDensity(context);
-    return ValueListenableBuilder(
-      valueListenable: mapStyle,
-      builder: (context, style, _) => FlutterMap(
-        mapController: controller,
-        options: MapOptions(
-          initialCenter: initialCenter,
-          initialZoom: initialZoom,
-          initialCameraFit: initialFit,
-          minZoom: minZoom,
-          maxZoom: maxZoom,
-          onTap: onTap,
-          onPositionChanged: onPositionChanged,
-          onMapReady: onMapReady,
-          interactionOptions: const InteractionOptions(
-            flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-          ),
+    if (fertiliserAreas) unawaited(lookUpFertiliserLayers());
+    return ListenableBuilder(
+      listenable: Listenable.merge([mapStyle, showFertiliserAreas]),
+      builder: (context, _) => _map(context, mapStyle.value, retina: retina),
+    );
+  }
+
+  Widget _map(BuildContext context, MapStyle style, {required bool retina}) {
+    final areas = fertiliserAreas && showFertiliserAreas.value;
+    return FlutterMap(
+      mapController: controller,
+      options: MapOptions(
+        initialCenter: initialCenter,
+        initialZoom: initialZoom,
+        initialCameraFit: initialFit,
+        minZoom: minZoom,
+        maxZoom: maxZoom,
+        onTap: onTap,
+        onPositionChanged: onPositionChanged,
+        onMapReady: onMapReady,
+        interactionOptions: const InteractionOptions(
+          flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
         ),
-        children: [
-          ..._backgroundLayers(style, retina: retina),
-          ...layers,
-          if (style == MapStyle.aerial) const PlaceNamesLayer(),
-          // The map runs to the edges; its controls stay in the safe area.
-          for (final overlay in [
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
+      ),
+      children: [
+        ..._backgroundLayers(style, retina: retina),
+        if (areas) fertiliserAreasLayer(),
+        ...layers,
+        if (style == MapStyle.aerial) const PlaceNamesLayer(),
+        // The map runs to the edges; its controls stay in the safe area.
+        for (final overlay in [
+          Align(
+            alignment: Alignment.topRight,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _StyleSwitch(style),
+                  if (fertiliserAreas) ...[
+                    const SizedBox(height: 10),
+                    GlassButton(
+                      icon: Icons.layers_outlined,
+                      tooltip: AppLocalizations.of(context).fertiliserAreas,
+                      selected: areas,
+                      onPressed: () => showFertiliserAreas.value = !areas,
+                    ),
+                    if (areas) ...[const SizedBox(height: 8), const _FertiliserLegend()],
+                  ],
+                  for (final c in controls) ...[const SizedBox(height: 10), c],
+                ],
+              ),
+            ),
+          ),
+          ...overlays,
+          Padding(
+            padding: EdgeInsets.only(bottom: attributionLift),
+            child: _attribution(fertiliserAreas: areas),
+          ),
+        ])
+          Padding(padding: MediaQuery.paddingOf(context), child: overlay),
+      ],
+    );
+  }
+}
+
+/// Which colour means what; the layer's colours from the LfU service.
+class _FertiliserLegend extends StatelessWidget {
+  const _FertiliserLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme.labelSmall;
+    return Glass(
+      radius: 12,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (color, label) in [
+              (const Color(0xFFD39A82), l10n.fertiliserAreasNitrate),
+              (const Color(0xFFEFE76A), l10n.fertiliserAreasPhosphate),
+            ])
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2),
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    _StyleSwitch(style),
-                    for (final c in controls) ...[const SizedBox(height: 10), c],
+                    Container(
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: BorderRadius.circular(3),
+                        border: Border.all(color: Colors.black26),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(label, style: text),
                   ],
                 ),
               ),
-            ),
-            ...overlays,
-            Padding(
-              padding: EdgeInsets.only(bottom: attributionLift),
-              child: _attribution(),
-            ),
-          ])
-            Padding(padding: MediaQuery.paddingOf(context), child: overlay),
-        ],
+          ],
+        ),
       ),
     );
   }

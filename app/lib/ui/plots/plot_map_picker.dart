@@ -22,10 +22,17 @@ Future<List<String>?> showPlotMapPicker(
   required List<String> selected,
   List<PlotGroupInfo> groups = const [],
   String? title,
+  bool fertiliserAreas = false,
 }) => Navigator.of(context, rootNavigator: true).push(
   MaterialPageRoute(
     fullscreenDialog: true,
-    builder: (_) => PlotMapPicker(plots: plots, selected: selected, groups: groups, title: title),
+    builder: (_) => PlotMapPicker(
+      plots: plots,
+      selected: selected,
+      groups: groups,
+      title: title,
+      fertiliserAreas: fertiliserAreas,
+    ),
   ),
 );
 
@@ -35,6 +42,7 @@ class PlotMapPicker extends StatefulWidget {
     required this.selected,
     this.groups = const [],
     this.title,
+    this.fertiliserAreas = false,
     super.key,
   });
 
@@ -42,6 +50,9 @@ class PlotMapPicker extends StatefulWidget {
   final List<String> selected;
   final List<PlotGroupInfo> groups;
   final String? title;
+
+  /// Red and yellow areas on offer, when the plots are for fertilising (ADR-073).
+  final bool fertiliserAreas;
 
   @override
   State<PlotMapPicker> createState() => _PlotMapPickerState();
@@ -184,6 +195,7 @@ class _PlotMapPickerState extends State<PlotMapPicker> {
 
   Widget _map() => BaseMap(
     controller: _controller,
+    fertiliserAreas: widget.fertiliserAreas,
     initialFit: fitPlots(
       _chosen.isEmpty
           ? _mapped

@@ -878,5 +878,8 @@
   "mapDownloadDone": "Hărțile din jurul tuturor parcelelor sunt salvate.",
   "mapDownloadFailed": "Nedescărcate: {count}. Descărcați din nou mai târziu; atunci se iau doar acestea.",
   "mapDownloadNoWifi": "Nu sunteți pe Wi-Fi. Descărcați totuși aproximativ {size} prin date mobile?",
-  "mapDownloadHint": "Hărțile salvate se șterg la deconectare. Surse: LVermGeo RLP (imagine aeriană), BKG (hartă)."
+  "mapDownloadHint": "Hărțile salvate se șterg la deconectare. Surse: LVermGeo RLP (imagine aeriană), BKG (hartă).",
+  "fertiliserAreas": "Zone roșii și galbene (ordonanța privind fertilizarea)",
+  "fertiliserAreasNitrate": "Nitrați (roșu)",
+  "fertiliserAreasPhosphate": "Fosfați (galben)"
 }

@@ -880,5 +880,8 @@
   "mapDownloadDone": "The maps around all plots are saved.",
   "mapDownloadFailed": "Not loaded: {count}. Download again later; only these are fetched then.",
   "mapDownloadNoWifi": "You are not on Wi-Fi. Load about {size} over mobile data anyway?",
-  "mapDownloadHint": "Saved maps are deleted on sign-out. Sources: LVermGeo RLP (aerial image), BKG (map)."
+  "mapDownloadHint": "Saved maps are deleted on sign-out. Sources: LVermGeo RLP (aerial image), BKG (map).",
+  "fertiliserAreas": "Red and yellow areas (fertiliser ordinance)",
+  "fertiliserAreasNitrate": "Nitrate (red)",
+  "fertiliserAreasPhosphate": "Phosphate (yellow)"
 }

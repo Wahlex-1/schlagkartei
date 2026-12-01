@@ -228,6 +228,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
       context,
       plots: widget.plots,
       selected: [for (final s in _segments) ?s.plot?.id],
+      fertiliserAreas: _type?.fertilising ?? false,
     );
     if (chosen == null) return;
     setState(() {

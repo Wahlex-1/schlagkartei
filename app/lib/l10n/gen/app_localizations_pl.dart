@@ -3127,4 +3127,13 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get mapDownloadHint =>
       'Zapisane mapy są usuwane przy wylogowaniu. Źródła: LVermGeo RLP (zdjęcie lotnicze), BKG (mapa).';
+
+  @override
+  String get fertiliserAreas => 'Obszary czerwone i żółte (rozporządzenie nawozowe)';
+
+  @override
+  String get fertiliserAreasNitrate => 'Azotany (czerwone)';
+
+  @override
+  String get fertiliserAreasPhosphate => 'Fosforany (żółte)';
 }

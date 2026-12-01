@@ -233,6 +233,7 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
     return BaseMap(
       controller: _controller,
       initialFit: fit,
+      fertiliserAreas: widget.type?.fertilising ?? false,
       // The source notice sits above the buttons.
       attributionLift: 12 + 76 + (work.gps || work.check ? 0 : 48 + 10),
       onMapReady: () {

@@ -1038,5 +1038,11 @@
   "@mapDownloadFailed": {"placeholders": {"count": {"type": "int"}}},
   "mapDownloadNoWifi": "Sie sind nicht im WLAN. Trotzdem etwa {size} über mobile Daten laden?",
   "@mapDownloadNoWifi": {"placeholders": {"size": {"type": "String"}}},
-  "mapDownloadHint": "Die gespeicherten Karten werden beim Abmelden mit gelöscht. Quellen: LVermGeo RLP (Luftbild), BKG (Karte)."
+  "mapDownloadHint": "Die gespeicherten Karten werden beim Abmelden mit gelöscht. Quellen: LVermGeo RLP (Luftbild), BKG (Karte).",
+  "fertiliserAreas": "Rote und gelbe Gebiete (DüV)",
+  "@fertiliserAreas": {
+    "description": "Switch on fertilising maps for the nitrate- and phosphate-polluted areas (DüV §13a)"
+  },
+  "fertiliserAreasNitrate": "Nitrat (rot)",
+  "fertiliserAreasPhosphate": "Phosphat (gelb)"
 }

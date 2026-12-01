@@ -3101,4 +3101,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get mapDownloadHint =>
       'Die gespeicherten Karten werden beim Abmelden mit gelöscht. Quellen: LVermGeo RLP (Luftbild), BKG (Karte).';
+
+  @override
+  String get fertiliserAreas => 'Rote und gelbe Gebiete (DüV)';
+
+  @override
+  String get fertiliserAreasNitrate => 'Nitrat (rot)';
+
+  @override
+  String get fertiliserAreasPhosphate => 'Phosphat (gelb)';
 }

@@ -38,6 +38,9 @@ class WorkTypeInfo {
   final bool active;
   final int version;
 
+  /// Fertilising: its maps offer the red and yellow areas (ADR-073).
+  bool get fertilising => key == 'fertilising';
+
   /// Name in [language], German otherwise (CLAUDE.md rule 5).
   String nameIn(String language) => names[language] ?? names['de'] ?? '';
 }

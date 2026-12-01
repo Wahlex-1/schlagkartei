@@ -3093,4 +3093,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mapDownloadHint =>
       'Saved maps are deleted on sign-out. Sources: LVermGeo RLP (aerial image), BKG (map).';
+
+  @override
+  String get fertiliserAreas => 'Red and yellow areas (fertiliser ordinance)';
+
+  @override
+  String get fertiliserAreasNitrate => 'Nitrate (red)';
+
+  @override
+  String get fertiliserAreasPhosphate => 'Phosphate (yellow)';
 }

@@ -13,4 +13,12 @@ Future<List<String>?> showPlotPicker(
   required List<String> selected,
   List<PlotGroupInfo> groups = const [],
   String? title,
-}) => showPlotMapPicker(context, plots: plots, selected: selected, groups: groups, title: title);
+  bool fertiliserAreas = false,
+}) => showPlotMapPicker(
+  context,
+  plots: plots,
+  selected: selected,
+  groups: groups,
+  title: title,
+  fertiliserAreas: fertiliserAreas,
+);

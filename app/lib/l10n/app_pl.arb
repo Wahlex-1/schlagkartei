@@ -878,5 +878,8 @@
   "mapDownloadDone": "Mapy wokół wszystkich działek są zapisane.",
   "mapDownloadFailed": "Nie pobrano: {count}. Pobierz ponownie później, wtedy zostaną pobrane tylko te.",
   "mapDownloadNoWifi": "Nie jesteś w sieci Wi-Fi. Mimo to pobrać około {size} przez dane komórkowe?",
-  "mapDownloadHint": "Zapisane mapy są usuwane przy wylogowaniu. Źródła: LVermGeo RLP (zdjęcie lotnicze), BKG (mapa)."
+  "mapDownloadHint": "Zapisane mapy są usuwane przy wylogowaniu. Źródła: LVermGeo RLP (zdjęcie lotnicze), BKG (mapa).",
+  "fertiliserAreas": "Obszary czerwone i żółte (rozporządzenie nawozowe)",
+  "fertiliserAreasNitrate": "Azotany (czerwone)",
+  "fertiliserAreasPhosphate": "Fosforany (żółte)"
 }

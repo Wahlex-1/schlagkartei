@@ -843,3 +843,13 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 ## Offen
 
 Derzeit keine offenen Architekturentscheidungen.
+
+## ADR-073 · Rote und gelbe Gebiete beim Düngen (01.12.2026)
+
+**Kontext:** Für die Düngung zählt, ob ein Schlag in einem nitratbelasteten („rot“) oder eutrophierten, phosphatbelasteten („gelb“) Gebiet nach § 13a DüV und Landesdüngeverordnung liegt. Das Landesamt für Umwelt RLP veröffentlicht beide Kulissen frei als Kartendienst (`geoservice.rlp.de`, Dienst `MIL_RLP_Belastete_Gebiete_nach_DüV`, dl-de/by-2-0). Auf allen anderen Karten würden die Flächen nur stören.
+**Entscheidung:**
+- Die Gebiete werden als durchsichtige WMS-Ebene zwischen Hintergrund und Schlägen gezeigt, **nur auf Karten zum Arbeitsgang „Düngung“** (`fertilising`): Schläge-Auswahl beim Nachtragen, beim Arbeiten mit der App und bei Aufgaben sowie die Live-Karte.
+- Dort gibt es einen eigenen Knopf zum Ein- und Ausblenden mit kleiner Legende; die App merkt sich die Wahl (Standard: an).
+- Die Ebenennamen tragen eine vom Server vergebene Nummer. Die App schlägt sie einmal je Start in den Capabilities nach und nimmt sonst die bekannten Namen. Die Namen gehen in den Schlüssel des Kachel-Speichers ein, so dass eine neue Fassung der Gebiete neue Kacheln bekommt; bekannte Kacheln gibt es auch offline.
+- Quellenvermerk „© LfU RLP / DLR, dl-de/by-2-0“ im Info-Knopf der Karte, solange die Ebene sichtbar ist.
+**Folgen:** Nur für Rheinland-Pfalz; außerhalb bleibt die Ebene leer. Ein Hinweis je Schlag („liegt im roten Gebiet“) bräuchte die Umrisse auf dem Server und ist bewusst noch nicht umgesetzt.
