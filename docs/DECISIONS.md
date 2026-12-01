@@ -816,3 +816,11 @@ Derzeit keine offenen Architekturentscheidungen.
 - Die Weingut-Schnittstelle des Servers (`backend/app/weingut`, Migration 0019) bleibt hier. Sie hängt an Modellen, Migrationen und Anmeldung und ist ohne das Programm auf dem iMac ungenutzt.
 - Das private Repository liefert den Mietserver aus, indem es den öffentlichen Stand und seinen eigenen Teil zusammen kopiert.
 **Folgen:** Alle Commit-IDs vor dem 01.12.2026 haben sich geändert. Verweise auf `desktop/` und `infra/vps/` in älteren ADRs beziehen sich auf das private Repository. Der Standard für `RESEARCH_URL` zeigt jetzt auf `forschung.open-schlagkartei.de`.
+
+## ADR-070 · Keine Betriebsnummer (01.12.2026)
+
+**Kontext:** Die Betriebsnummer war seit ADR-041 eine freiwillige Angabe auf der Seite „Betrieb“ und bei der ersten Anmeldung (ADR-061) und stand im Pflanzenschutz-Export. Die Betriebsleitung hält sie für unnötig.
+**Entscheidung:**
+- Die Schlagkartei fragt nirgends mehr nach der Betriebsnummer. Das Feld entfällt in der App, in `FarmDetails` und im Export (CSV-Spalte, JSON, PDF-Kopf).
+- Ein schon gespeicherter oder von einer älteren App gesendeter Wert wird ignoriert und beim nächsten Speichern verworfen. Eine Migration ist nicht nötig.
+**Folgen:** Die CSV des Pflanzenschutz-Exports hat eine Spalte weniger. Der Betrieb ist im Export weiter über Name und Anschrift angegeben. Ändert ADR-041.

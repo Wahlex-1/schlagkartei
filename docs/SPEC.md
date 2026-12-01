@@ -226,7 +226,7 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 | Menge je Schlag | Anteil der Gesamtmenge nach behandelter Fläche (ADR-041) |
 | Wirkstoffe, Bienengefährdung (B1–B4) | aus den BVL-Daten des Mittels (ADR-041) |
 | Anwendungsbereich | immer „Freiland“ |
-| Betrieb: Name, Anschrift, Betriebsnummer | Einstellung „Betrieb“ der Betriebsleitung (ADR-041) |
+| Betrieb: Name, Anschrift (ohne Betriebsnummer, ADR-070) | Einstellung „Betrieb“ der Betriebsleitung (ADR-041) |
 
 **Fristen und Pflichten:**
 - Aufzeichnung unverzüglich, in der Regel innerhalb von 14 Tagen nach der Anwendung.

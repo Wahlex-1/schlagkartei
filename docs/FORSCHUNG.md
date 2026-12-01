@@ -75,7 +75,7 @@ Der Text steht in den Sprachdateien der App (`research…`-Einträge in `app/lib
 > [Name, Einrichtung] erforscht, wie viel Arbeitszeit Weinbau und Ackerbau in verschiedenen Betrieben brauchen, um Betriebe miteinander vergleichen zu können. Dafür können Sie freiwillig Daten Ihrer Schlagkartei zur Verfügung stellen. Ohne Ihre Zustimmung wird nichts gesendet.
 >
 > **Was gesendet wird:** Arbeitszeiten (Arbeitsart, Datum, Feld- und Wegzeit, Fläche, Art der Maschine, Rolle der Person), Schläge (Fläche gerundet, Sorte, Unterlage, Pflanzjahr, Abstände, Erziehung, Kultur), Betrieb (Landkreis, Größenklasse).
-> **Was nie gesendet wird:** Namen von Personen, Betrieb und Schlägen, Anschrift, Betriebsnummer, Flurstücke, Karten und GPS-Spuren, Notizen, Pflanzenschutz.
+> **Was nie gesendet wird:** Namen von Personen, Betrieb und Schlägen, Anschrift, Flurstücke, Karten und GPS-Spuren, Notizen, Pflanzenschutz.
 > **Schutz:** pseudonymisiert mit einem Schlüssel, der auf Ihrem Server bleibt; verschlüsselt übertragen; nur für die Forschung, kein Verkauf, keine Weitergabe; veröffentlicht werden nur zusammengefasste Ergebnisse; jederzeit widerrufbar, dann wird alles Gesendete gelöscht.
 > **Wann:** einmal im Quartal automatisch, nachts; beim ersten Mal auch die bisher erfassten Arbeitszeiten.
 

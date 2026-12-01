@@ -178,7 +178,7 @@ docker compose -f infra/docker-compose.prod.yml exec api \
   python -m app.cli create-admin --username chefin --display-name "Erika Muster"
 ```
 
-Das Passwort wird abgefragt. Danach im Browser Ihre Adresse öffnen und anmelden. Als Erstes fragt die Schlagkartei, wofür Sie sie nutzen: **Weinbau**, **Ackerbau** oder **beides**. Danach zeigt sie nur, was Sie brauchen. Auf derselben Seite tragen Sie Name, Anschrift und Betriebsnummer ein. Beides lässt sich später unter **Mehr → Betrieb** ändern.
+Das Passwort wird abgefragt. Danach im Browser Ihre Adresse öffnen und anmelden. Als Erstes fragt die Schlagkartei, wofür Sie sie nutzen: **Weinbau**, **Ackerbau** oder **beides**. Danach zeigt sie nur, was Sie brauchen. Auf derselben Seite tragen Sie Name und Anschrift des Betriebs ein. Beides lässt sich später unter **Mehr → Betrieb** ändern.
 
 ### Schläge aus dem Antrag übernehmen
 
