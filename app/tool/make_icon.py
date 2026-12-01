@@ -1,11 +1,12 @@
 """Draws the app icon (grape bunch with vine leaf on vineyard green) and
-writes every size for iOS, Android and the web.
+writes every size for iOS, Android and the web, plus the iOS launch screen.
 
 Run from app/: python3 tool/make_icon.py  (needs Pillow)
 """
 
 import json
 import math
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -154,6 +155,22 @@ def main():
     save(colorize(motif, DARK_TOP, DARK_BOTTOM), ios / "Icon-App-Dark-1024x1024@1x.png")
     save(motif, ios / "Icon-App-Tinted-1024x1024@1x.png")
     (ios / "Contents.json").write_text(json.dumps(IOS_CONTENTS, indent=2) + "\n")
+
+    # iOS launch screen: the white motif centred on the middle of the icon's
+    # green, 160 pt wide. The storyboard sets the same green as background.
+    launch = Path("ios/Runner/Assets.xcassets/LaunchImage.imageset")
+    for factor, suffix in ((1, ""), (2, "@2x"), (3, "@3x")):
+        save(render(160 * factor, background=False), launch / f"LaunchImage{suffix}.png")
+    r, g, b = (c / 255 for c in lerp(TOP, BOTTOM, 0.5))
+    board = Path("ios/Runner/Base.lproj/LaunchScreen.storyboard")
+    board.write_text(
+        re.sub(
+            r'<color key="backgroundColor" [^>]*/>',
+            f'<color key="backgroundColor" red="{r:.4f}" green="{g:.4f}" blue="{b:.4f}" '
+            'alpha="1" colorSpace="custom" customColorSpace="sRGB"/>',
+            board.read_text(),
+        )
+    )
 
     # Android: legacy icon plus adaptive icon (motif within the 66 of 108 dp).
     res = Path("android/app/src/main/res")
