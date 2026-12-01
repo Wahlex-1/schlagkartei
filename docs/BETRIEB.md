@@ -180,17 +180,4 @@ iPhone 6,9″ (z. B. iPhone 17 Pro Max) ist Pflicht, iPad 13″ nur, solange die
 
 ## 12. Mietserver: Webseite, Forschungs-Eingang, Demo (ADR-066)
 
-Alles, was Fremde aufrufen, läuft auf einem eigenen gemieteten Server (`ssh vps`, Projekt unter `/opt/schlagkartei`, Compose in `infra/vps/`).
-
-- **Einspielen** vom Mac: `infra/vps/ship.sh` kopiert den committeten Stand und startet dort `infra/vps/deploy.sh` (Webseite erzeugen, Image bauen, starten, auf Gesundheit warten).
-- **Einstellungen:** `infra/vps/.env` (chmod 600), Vorlage `infra/vps/.env.example`. `SITE_*` sind die Angaben fürs Impressum.
-- **Tunnel:** eigener Tunnel im Cloudflare-Dashboard, Token in `TUNNEL_TOKEN`, `COMPOSE_PROFILES=tunnel`. Public Hostnames (Domain `open-schlagkartei.de`): leer und `www` → HTTP `web:8080` (nginx hört auch auf 8000), `forschung.…` → HTTP `research:8000`, `demo.…` → HTTP `demo-api:8000`.
-- **Sicherung:** `infra/vps/backup.sh` per cron um 3:15, Log `/var/log/schlagkartei-backup.log`. Nur der Forschungs-Eingang, eigenes restic-Repository auf der Storage Box.
-- **Wiederherstellen** des Forschungs-Eingangs:
-  ```bash
-  cd /opt/schlagkartei/infra/vps
-  docker compose --profile backup run --rm --entrypoint restic -v /root/restore:/restore backup \
-    restore latest --tag research --target /restore
-  ```
-- **Demo-Befehle** wie in §10, aber mit `docker compose` in `infra/vps/` statt `-f infra/docker-compose.prod.yml`.
-- **Server-Grundlage:** ufw (nur SSH), fail2ban, SSH nur mit Schlüssel, unattended-upgrades mit Neustart um 4 Uhr, 2 GB Swap, Docker-Logs begrenzt.
+Webseite, Forschungs-Eingang und Demo-Server des Projekts laufen auf einem eigenen gemieteten Server. Dessen Einrichtung und Betrieb stehen nicht in diesem Repository (ADR-069). Für den eigenen Betrieb wird er nicht gebraucht.

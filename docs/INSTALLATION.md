@@ -32,7 +32,7 @@ Wenn Sie mit diesen Bedingungen nicht einverstanden sind, nutzen Sie die Softwar
 | Sprachen | Deutsch, Englisch, Polnisch, Rumänisch |
 | Geräte | Android, iPhone/iPad, dazu die Web-Oberfläche im Browser für die Betriebsleitung |
 | Offline | Die Handy-Apps arbeiten ohne Netz und gleichen ab, sobald wieder Netz da ist. Die Web-Oberfläche braucht Netz. |
-| Weingut-Abgleich | Das Programm in `desktop/` gleicht eine eigene Access/SQLite-Datei (`Weingut.db`) eines bestimmten Aufbaus mit der App ab. Für andere Betriebe ist es **nicht nötig** und funktioniert ohne genau diese Datei nicht. |
+| Weingut-Abgleich | Ein betriebseigenes Programm (nicht in diesem Repository) gleicht eine eigene Access/SQLite-Datei (`Weingut.db`) eines bestimmten Aufbaus mit der App ab. Für andere Betriebe ist es **nicht nötig** und funktioniert ohne genau diese Datei nicht. |
 
 ---
 

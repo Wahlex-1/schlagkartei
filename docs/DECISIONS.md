@@ -795,7 +795,7 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 **Kontext:** Auf dem Heimserver liefen neben dem eigenen Betrieb auch der Forschungs-Eingang (ADR-058) mit Daten *anderer* Betriebe und der Demo-Server (ADR-062) für Apples Prüfung. Für den App Store fehlten außerdem Datenschutz, Impressum und Support als Webseite. Fremde Daten gehören nicht ins Heimnetz, und Prüfung wie Datenspende sollen nicht von Strom und Internet zu Hause abhängen.
 **Entscheidung:**
 - Ein gemieteter Server in Deutschland (netcup-Rechenzentrum Karlsruhe, 4 GB, Ubuntu 26.04, Vertrag zur Auftragsverarbeitung) mit eigenem Compose-Projekt `infra/vps/` (`schlagkartei-vps`): statische Webseite (nginx), Forschungs-Eingang und Demo-Server.
-- Eigene neutrale Domain `open-schlagkartei.de` für alles Öffentliche: Webseite unter `open-schlagkartei.de` und `www.`, dazu `demo.` und `forschung.`. `schlagkartei.example.de` bleibt der eigene Betrieb; die alten Adressen `demo.` und `forschung.schlagkartei.example.de` zeigen zusätzlich auf den Mietserver, damit verschickte Links gültig bleiben.
+- Eigene neutrale Domain `open-schlagkartei.de` für alles Öffentliche: Webseite unter `open-schlagkartei.de` und `www.`, dazu `demo.` und `forschung.`. Der eigene Betrieb behält seine Adresse; die alten Adressen `demo.` und `forschung.` unter der Domain des Betriebs zeigen zusätzlich auf den Mietserver, damit verschickte Links gültig bleiben.
 - Eigener Cloudflare-Tunnel. Der Token des Heimservers wird nie wiederverwendet, sonst verteilt Cloudflare Anfragen auf beide Server.
 - Von außen ist nur SSH offen (ufw, fail2ban, nur Schlüssel). Automatische Sicherheitsupdates mit Neustart um 4 Uhr.
 - Die Angaben fürs Impressum stehen nur in `infra/vps/.env`; `deploy.sh` setzt sie beim Einspielen in die Seiten ein.
@@ -808,3 +808,11 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 
 Derzeit keine offenen Architekturentscheidungen.
 
+## ADR-069 · Betriebsspezifisches in ein privates Repository (01.12.2026)
+
+**Kontext:** Das Repository ist seit dem 01.12.2026 öffentlich, damit andere Betriebe die Schlagkartei selbst einrichten können. Der Weingut-Abgleich (ADR-046) funktioniert nur mit genau einer betriebseigenen Weingut.db, und die Einrichtung des Mietservers (ADR-066) betrifft nur den Betrieb des Projekts. Beides braucht kein anderer Betrieb.
+**Entscheidung:**
+- `desktop/` und `infra/vps/` liegen in einem privaten Repository und wurden aus dem gesamten Verlauf dieses Repositorys entfernt. Betriebsname, eigene Server-Adresse und lokale Pfade in alten Commits wurden dabei durch Platzhalter ersetzt.
+- Die Weingut-Schnittstelle des Servers (`backend/app/weingut`, Migration 0019) bleibt hier. Sie hängt an Modellen, Migrationen und Anmeldung und ist ohne das Programm auf dem iMac ungenutzt.
+- Das private Repository liefert den Mietserver aus, indem es den öffentlichen Stand und seinen eigenen Teil zusammen kopiert.
+**Folgen:** Alle Commit-IDs vor dem 01.12.2026 haben sich geändert. Verweise auf `desktop/` und `infra/vps/` in älteren ADRs beziehen sich auf das private Repository. Der Standard für `RESEARCH_URL` zeigt jetzt auf `forschung.open-schlagkartei.de`.

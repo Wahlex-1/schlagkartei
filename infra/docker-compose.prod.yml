@@ -59,7 +59,7 @@ services:
       FARM_NAME: ${FARM_NAME:-}
       TRACK_RETENTION_DAYS: ${TRACK_RETENTION_DAYS:-90}
       # Forschungs-Eingang für die freiwillige Datenspende (ADR-058); leer schaltet sie ab
-      RESEARCH_URL: ${RESEARCH_URL-https://forschung.schlagkartei.example.de}
+      RESEARCH_URL: ${RESEARCH_URL-https://forschung.open-schlagkartei.de}
     volumes:
       - photos:/srv/photos
       # Kopien der Weingut.db vom iMac, 90 Tage (ADR-045)

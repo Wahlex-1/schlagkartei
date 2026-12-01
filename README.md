@@ -16,7 +16,6 @@ Selbst gehostete Schlagkartei für Weinbau- und Ackerbaubetriebe: Schläge, Arbe
 | `app/` | Flutter-App (Android, iOS, Web) |
 | `backend/` | FastAPI-Anwendung, Alembic-Migrationen, Tests |
 | `infra/` | Docker Compose, Tunnel, Backup-Skripte |
-| `desktop/` | Weingut-Abgleich für eine eigene Weingut.db (optional, betriebsspezifisch) |
 | `tools/` | Flurstücke aus dem Kataster des LVermGeo RLP aufbereiten |
 | `docs/` | Spezifikation und Entscheidungen |
 

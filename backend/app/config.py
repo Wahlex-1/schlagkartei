@@ -40,7 +40,7 @@ class Settings(BaseSettings):
     # /docs, /redoc and /openapi.json; off in production, they map the whole API.
     api_docs: bool = False
     # Research inbox for the voluntary data donation (ADR-058); empty switches it off.
-    research_url: str = "https://forschung.schlagkartei.example.de"
+    research_url: str = "https://forschung.open-schlagkartei.de"
 
 
 @lru_cache
