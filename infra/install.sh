@@ -21,6 +21,13 @@
 # Die erste Betriebsleitung legt dann ein zweiter Aufruf im Terminal an (Passwort nötig).
 set -euo pipefail
 
+# Bei "curl … | bash" liest bash das Skript stückweise aus stdin. Befehle wie
+# "docker compose exec" lesen dieselbe stdin und würden den Rest verschlucken; das Skript
+# endete dann still nach dem Start. Der Block wird vollständig gelesen, bevor er läuft,
+# und stdin kommt danach von /dev/null (Antworten kommen ohnehin von /dev/tty).
+{
+exec </dev/null
+
 REPO=${SK_REPO:-https://github.com/Wahlex-1/schlagkartei.git}
 BRANCH=${SK_BRANCH:-stable}
 DIR=${SK_DIR:-/opt/schlagkartei}
@@ -516,3 +523,5 @@ if $erstinstallation || $admin_neu; then
   info "Alle Einstellungen stehen in $ENV_FILE."
 fi
 info "Updates einspielen: sudo $DIR/infra/install.sh   (oder $DIR/infra/deploy.sh)"
+exit
+}
