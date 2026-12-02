@@ -9,10 +9,12 @@ import binascii
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, status
 from pydantic import BaseModel, Field
 
 from app.auth.deps import AdminDep, SessionDep
+from app.cadastre.auto import FetchReport, fetch_missing_districts
+from app.config import Settings
 from app.errors import ApiError
 from app.plots.importer import proposals as importer
 from app.plots.importer.fnn import FnnResult, is_fnn, parse_fnn
@@ -47,7 +49,9 @@ def _decode(value: str) -> bytes:
 
 
 @router.post("/preview")
-async def preview(body: PreviewIn, _: AdminDep, session: SessionDep) -> importer.ImportPreview:
+async def preview(
+    body: PreviewIn, _: AdminDep, session: SessionDep, request: Request
+) -> importer.ImportPreview:
     if not body.fnn_pdf and not body.wip_pdf:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "pdf_missing")
     fnn: FnnResult | None = None
@@ -62,7 +66,19 @@ async def preview(body: PreviewIn, _: AdminDep, session: SessionDep) -> importer
         if not is_wip(pages):
             raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "not_wip")
         wip = parse_wip(pages)
-    return await importer.build_preview(session, fnn, wip)
+
+    report = FetchReport()
+    settings: Settings = request.app.state.settings
+    if settings.cadastre_auto_fetch:
+        numbers = {p.district_number for plot in fnn.plots for p in plot.parcels} if fnn else set()
+        numbers |= {p.district_number for p in wip.parcels} if wip else set()
+        report = await fetch_missing_districts(
+            session, numbers, request.app.state.cadastre_transport
+        )
+    result = await importer.build_preview(session, fnn, wip)
+    result.loaded_districts = report.loaded
+    result.failed_districts = report.failed
+    return result
 
 
 @router.post("/apply", status_code=status.HTTP_201_CREATED)

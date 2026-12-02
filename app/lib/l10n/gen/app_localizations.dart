@@ -4612,6 +4612,18 @@ abstract class AppLocalizations {
   /// **'Nicht übernommen: {uses}'**
   String plotImportSkipped(String uses);
 
+  /// No description provided for @plotImportDistrictsLoaded.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücke beim Vermessungsamt geladen: {names}'**
+  String plotImportDistrictsLoaded(String names);
+
+  /// No description provided for @plotImportDistrictsFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücke nicht geladen für Gemarkung {numbers}. Später erneut auslesen.'**
+  String plotImportDistrictsFailed(String numbers);
+
   /// No description provided for @plotImportSelected.
   ///
   /// In de, this message translates to:

@@ -232,6 +232,19 @@ class _PlotImportScreenState extends ConsumerState<PlotImportScreen> {
                 dividerIndent: 72,
                 children: [for (final p in arable) proposalTile(p)],
               ),
+            if (preview.loadedDistricts.isNotEmpty || preview.failedDistricts.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+                child: Text(
+                  [
+                    if (preview.loadedDistricts.isNotEmpty)
+                      l10n.plotImportDistrictsLoaded(preview.loadedDistricts.join(', ')),
+                    if (preview.failedDistricts.isNotEmpty)
+                      l10n.plotImportDistrictsFailed(preview.failedDistricts.join(', ')),
+                  ].join('\n'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
             if (existing > 0 || preview.skippedUses.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),

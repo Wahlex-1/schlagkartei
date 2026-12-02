@@ -2624,6 +2624,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String plotImportDistrictsLoaded(String names) {
+    return 'Parcels loaded from the land survey office: $names';
+  }
+
+  @override
+  String plotImportDistrictsFailed(String numbers) {
+    return 'Parcels not loaded for district $numbers. Read the documents again later.';
+  }
+
+  @override
   String plotImportSelected(int count, String area) {
     return 'Selected: $count plots, $area';
   }

@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -20,6 +21,7 @@ from app.plots.importer.wip import is_wip, parse_wip
 from tests.cadastre_data import parcel, write_cadastre
 from tests.conftest import AdminLogin, import_cadastre_dir
 from tests.plot_import_data import fnn_pages, wip_pages
+from tests.test_cadastre_wfs import fake_wfs, wfs_parcel
 
 DISTRICT = "9010"
 FNN = b"%PDF-fnn"
@@ -236,3 +238,44 @@ async def test_real_pdf_reader_rejects_non_pdf() -> None:
     with pytest.raises(ApiError) as error:
         read_pdf(b"not a pdf")
     assert error.value.code == "pdf_unreadable"
+
+
+# --- districts loaded from the WFS (ADR-071) ------------------------------------
+
+AUTO_DISTRICT = "9031"
+
+
+async def test_preview_loads_missing_districts_from_the_wfs(
+    app: FastAPI, client: AsyncClient, admin: AdminLogin, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The FNN names parcels 100, 106, 107 and 109 in a district the server does not have yet.
+    monkeypatch.setattr(plot_import, "read_pdf", lambda _: fnn_pages(AUTO_DISTRICT))
+    served = [
+        wfs_parcel("07" + AUTO_DISTRICT, "Autodorf", str(n), "", col)
+        for col, n in enumerate((100, 106, 107, 109))
+    ]
+    app.state.settings = app.state.settings.model_copy(update={"cadastre_auto_fetch": True})
+    app.state.cadastre_transport = fake_wfs(served)
+
+    body = await _preview(client, admin, fnn_pdf=FNN)
+    again = await _preview(client, admin, fnn_pdf=FNN)
+
+    assert body["loaded_districts"] == ["Autodorf"]
+    assert body["failed_districts"] == []
+    warnings = {w for p in body["proposals"] for w in p["warnings"]}
+    assert "parcel_not_in_cadastre" not in warnings
+    # Known now, so not fetched again
+    assert again["loaded_districts"] == []
+
+
+async def test_preview_reports_districts_the_wfs_does_not_know(
+    app: FastAPI, client: AsyncClient, admin: AdminLogin, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(plot_import, "read_pdf", lambda _: fnn_pages("9032"))
+    app.state.settings = app.state.settings.model_copy(update={"cadastre_auto_fetch": True})
+    app.state.cadastre_transport = fake_wfs([])
+
+    body = await _preview(client, admin, fnn_pdf=FNN)
+
+    assert body["loaded_districts"] == []
+    assert body["failed_districts"] == ["9032"]

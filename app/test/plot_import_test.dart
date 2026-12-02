@@ -71,6 +71,22 @@ void main() {
     ]);
     expect(preview.proposals.last.creatable, isFalse);
     expect(preview.skippedUses, hasLength(1));
+    // Older servers send no districts.
+    expect(preview.loadedDistricts, isEmpty);
+  });
+
+  test('reads the districts the server fetched for the preview', () {
+    final preview = ImportPreview.fromJson({
+      'fnn_year': 2026,
+      'wip_year': null,
+      'proposals': <dynamic>[],
+      'skipped_uses': <dynamic>[],
+      'loaded_districts': ['Billigheim', 'Mühlhofen'],
+      'failed_districts': ['5384'],
+    });
+
+    expect(preview.loadedDistricts, ['Billigheim', 'Mühlhofen']);
+    expect(preview.failedDistricts, ['5384']);
   });
 
   test('every warning of the server has a text', () {

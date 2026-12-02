@@ -59,6 +59,8 @@ def settings(database_url: str, tmp_path_factory: pytest.TempPathFactory) -> Set
         jwt_secret="test-secret-" + "x" * 32,
         public_base_url="https://schlagkartei.test",
         bvl_sync_enabled=False,
+        # No WFS calls from tests; test_plot_import switches it on with a fake WFS.
+        cadastre_auto_fetch=False,
     )
 
 

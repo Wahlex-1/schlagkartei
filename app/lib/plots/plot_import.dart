@@ -52,10 +52,21 @@ class ImportPreview {
         for (final p in j['proposals'] as List<dynamic>)
           ImportProposal.fromJson(p as Map<String, dynamic>),
       ],
-      skippedUses = [for (final s in j['skipped_uses'] as List<dynamic>) s as String];
+      skippedUses = [for (final s in j['skipped_uses'] as List<dynamic>) s as String],
+      loadedDistricts = [
+        for (final s in j['loaded_districts'] as List<dynamic>? ?? const []) s as String,
+      ],
+      failedDistricts = [
+        for (final s in j['failed_districts'] as List<dynamic>? ?? const []) s as String,
+      ];
 
   final int? fnnYear;
   final int? wipYear;
   final List<ImportProposal> proposals;
   final List<String> skippedUses;
+
+  /// Districts the server fetched from the land survey office for this preview (names),
+  /// and those it could not fetch (numbers), ADR-071.
+  final List<String> loadedDistricts;
+  final List<String> failedDistricts;
 }

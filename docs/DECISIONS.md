@@ -828,7 +828,9 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 - `python -m app.cli fetch-cadastre <Gemarkung …>` lädt ganze Gemarkungen, per Name wie im Flächennachweis oder per vierstelliger Nummer, als GeoJSON in WGS84 und spielt sie über denselben Import ein (`import_districts`). Gibt es einen Namen mehrmals, nennt der Befehl die Nummern.
 - Die Flurstückskennzeichen sind dieselben wie in der INSPIRE-Datei; bestehende Schläge passen weiter. Geprüft an Kapsweyer: 3600 gemeinsame Flurstücke ohne Abweichung, die übrigen sind Teilungen seit dem alten Stand.
 - Der WFS liefert keine Gemarkungsgrenzen; die Grenze ist die Vereinigung der Flurstücke.
-- `infra/install.sh` fragt bei der Einrichtung nach den Gemarkungen. Der Weg über die INSPIRE-Datei bleibt für ganze Kreise oder ohne Netz.
+- `infra/install.sh` zeigt bei der Einrichtung ein Suchmenü. Grundlage ist `backend/app/cadastre/gemarkungen_rlp.csv`, eine einmal aus dem WFS gezogene Liste aller 3111 Gemarkungen mit Gemeinde und Kreis (`tools/gemarkungen_rlp.py`); eine Suche direkt im WFS dauerte bis zu einer Minute, weil er nur Flurstücke kennt. `search-districts` findet Name, Gemeinde oder Nummer, Umlaute in jeder Schreibweise.
+- Beim Auslesen von FNN und Weinbaukartei (ADR-057) lädt der Server fehlende Gemarkungen selbst nach, höchstens 15 auf einmal, und meldet geladene und gescheiterte (`cadastre_auto_fetch`, in Tests aus).
+- Der Weg über die INSPIRE-Datei bleibt für ganze Kreise oder ohne Netz.
 **Folgen:** Wiederholen holt den neuen Stand; weggefallene Flurstücke werden wie bisher entfernt. Abhängigkeit von einem weiteren Dienst des LVermGeo; fällt er aus, bleibt der Datei-Weg.
 
 ## ADR-072 · Direkter Zugang ohne Cloudflare auf gemieteten Servern (01.12.2026)

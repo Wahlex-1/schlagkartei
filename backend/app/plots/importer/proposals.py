@@ -123,6 +123,10 @@ class ImportPreview(BaseModel):
     proposals: list[Proposal]
     # Uses of the FNN that do not become plots, e.g. "981 Hof-, Wege- und Gebäudefläche".
     skipped_uses: list[str]
+    # Districts fetched from the WFS for this preview (names) and those that failed
+    # (numbers), ADR-071.
+    loaded_districts: list[str] = []
+    failed_districts: list[str] = []
 
 
 class _Context:

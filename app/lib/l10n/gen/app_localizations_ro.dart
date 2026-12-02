@@ -2646,6 +2646,16 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String plotImportDistrictsLoaded(String names) {
+    return 'Parcele încărcate de la oficiul de cadastru: $names';
+  }
+
+  @override
+  String plotImportDistrictsFailed(String numbers) {
+    return 'Parcelele nu au fost încărcate pentru teritoriul $numbers. Citiți din nou mai târziu.';
+  }
+
+  @override
   String plotImportSelected(int count, String area) {
     return 'Selectate: $count parcele, $area';
   }

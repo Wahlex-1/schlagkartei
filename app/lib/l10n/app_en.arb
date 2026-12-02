@@ -754,6 +754,8 @@
   "plotImportExisting": "Already there: {count}",
   "plotImportNothing": "No new plots found.",
   "plotImportSkipped": "Not taken over: {uses}",
+  "plotImportDistrictsLoaded": "Parcels loaded from the land survey office: {names}",
+  "plotImportDistrictsFailed": "Parcels not loaded for district {numbers}. Read the documents again later.",
   "plotImportSelected": "Selected: {count} plots, {area}",
   "plotImportCreate": "Create plots: {count}",
   "plotImportCreated": "Plots created: {count}",

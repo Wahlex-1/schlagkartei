@@ -2632,6 +2632,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String plotImportDistrictsLoaded(String names) {
+    return 'Flurstücke beim Vermessungsamt geladen: $names';
+  }
+
+  @override
+  String plotImportDistrictsFailed(String numbers) {
+    return 'Flurstücke nicht geladen für Gemarkung $numbers. Später erneut auslesen.';
+  }
+
+  @override
   String plotImportSelected(int count, String area) {
     return 'Ausgewählt: $count Schläge, $area';
   }

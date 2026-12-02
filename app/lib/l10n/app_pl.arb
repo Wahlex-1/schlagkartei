@@ -752,6 +752,8 @@
   "plotImportExisting": "Już istnieją: {count}",
   "plotImportNothing": "Nie znaleziono nowych działek.",
   "plotImportSkipped": "Nie przejęto: {uses}",
+  "plotImportDistrictsLoaded": "Działki pobrane z urzędu geodezyjnego: {names}",
+  "plotImportDistrictsFailed": "Nie pobrano działek dla obrębu {numbers}. Spróbuj odczytać ponownie później.",
   "plotImportSelected": "Wybrano: {count} działek, {area}",
   "plotImportCreate": "Utwórz działki: {count}",
   "plotImportCreated": "Utworzone działki: {count}",

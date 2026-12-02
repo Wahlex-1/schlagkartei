@@ -752,6 +752,8 @@
   "plotImportExisting": "Există deja: {count}",
   "plotImportNothing": "Nu s-au găsit parcele noi.",
   "plotImportSkipped": "Nepreluate: {uses}",
+  "plotImportDistrictsLoaded": "Parcele încărcate de la oficiul de cadastru: {names}",
+  "plotImportDistrictsFailed": "Parcelele nu au fost încărcate pentru teritoriul {numbers}. Citiți din nou mai târziu.",
   "plotImportSelected": "Selectate: {count} parcele, {area}",
   "plotImportCreate": "Creați parcele: {count}",
   "plotImportCreated": "Parcele create: {count}",

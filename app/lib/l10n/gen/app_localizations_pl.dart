@@ -2660,6 +2660,16 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String plotImportDistrictsLoaded(String names) {
+    return 'Działki pobrane z urzędu geodezyjnego: $names';
+  }
+
+  @override
+  String plotImportDistrictsFailed(String numbers) {
+    return 'Nie pobrano działek dla obrębu $numbers. Spróbuj odczytać ponownie później.';
+  }
+
+  @override
   String plotImportSelected(int count, String area) {
     return 'Wybrano: $count działek, $area';
   }

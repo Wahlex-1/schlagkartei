@@ -154,14 +154,19 @@ sudo /opt/schlagkartei/infra/install.sh
 
 ## 4. Flurstücke (nur Rheinland-Pfalz)
 
-Damit sich Schläge über Gemarkung und Flurstücksnummer anlegen lassen, braucht der Server die Flurstücke Ihrer Gegend. Das Einrichtungsskript fragt danach. Weitere Gemarkungen oder einen neuen Stand holen Sie jederzeit so:
+Damit sich Schläge über Gemarkung und Flurstücksnummer anlegen lassen, braucht der Server die Flurstücke Ihrer Gegend. Dafür gibt es drei Wege, die sich ergänzen:
 
-```bash
-cd /opt/schlagkartei
-sudo docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli fetch-cadastre Kapsweyer Steinfeld 5356
-```
+- **Bei der Einrichtung** zeigt das Skript ein Suchmenü: Name einer Gemarkung oder Gemeinde eintippen, aus der Trefferliste die passenden Nummern wählen, weitersuchen oder mit Enter fertig. Die Suche findet auch alle Gemarkungen einer Gemeinde, z. B. „Billigheim“ auch Appenhofen, Ingenheim und Mühlhofen, und Umlaute in jeder Schreibweise.
+- **Beim Hochladen des Flächennachweises** (siehe unten) lädt der Server die darin genannten Gemarkungen selbst nach, wenn sie noch fehlen.
+- **Von Hand**, z. B. für einen neueren Stand nach Teilungen:
 
-Gemarkungen schreiben Sie wie im Flächennachweis oder als vierstellige Nummer. Gibt es einen Namen mehrmals in Rheinland-Pfalz, nennt der Befehl die Nummern zur Auswahl. Die Flurstücke kommen über den freien Dienst (WFS) des LVermGeo Rheinland-Pfalz, © GeoBasis-DE / LVermGeoRP, dl-de/by-2.0. Eine Gemarkung dauert wenige Sekunden.
+  ```bash
+  cd /opt/schlagkartei
+  sudo docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli search-districts billigheim
+  sudo docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli fetch-cadastre Kapsweyer Steinfeld 5386
+  ```
+
+  Gemarkungen schreiben Sie wie im Flächennachweis oder als vierstellige Nummer. Gibt es einen Namen mehrmals in Rheinland-Pfalz, nennt der Befehl die Nummern zur Auswahl. Die Flurstücke kommen über den freien Dienst (WFS) des LVermGeo Rheinland-Pfalz, © GeoBasis-DE / LVermGeoRP, dl-de/by-2.0. Eine Gemarkung dauert wenige Sekunden.
 
 **Ganze Kreise auf einmal** gehen auch über die INSPIRE-Datei `dlkm_cp.gml` des LVermGeo (etwa 12 GB, siehe [Produktblatt](https://lvermgeo.rlp.de/fileadmin/lvermgeo/pdf/produktblaetter/INSPIRE.pdf)):
 
@@ -188,7 +193,7 @@ Statt jeden Schlag von Hand anzulegen:
 
 Danach die mit „Umriss prüfen“ markierten Schläge auf der Karte nachzeichnen. Bei diesen gehört nur ein Teil des Flurstücks zum Schlag. Nach einer Neupflanzung lässt sich der neue Antrag genauso hochladen: Es werden nur die Flurstücke vorgeschlagen, die noch zu keinem Schlag gehören.
 
-Das funktioniert mit den Formularen aus Rheinland-Pfalz und braucht die Flurstücke aus Schritt 4.
+Das funktioniert mit den Formularen aus Rheinland-Pfalz. Fehlen dem Server Gemarkungen aus den PDFs, lädt er sie beim Auslesen selbst beim Vermessungsamt nach und zeigt an, welche das waren. Das dauert pro Gemarkung ein paar Sekunden.
 
 Danach Mittel, Maschinen und Mitarbeiter anlegen.
 

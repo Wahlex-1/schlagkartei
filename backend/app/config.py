@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     web_dir: str | None = None
     # BVL authorisation data (ADR-024): nightly check at this hour, Europe/Berlin
     bvl_api_url: str = "https://psm-api.bvl.bund.de/ords/psm/api-v1"
+    # Load districts named in an uploaded application from the ALKIS WFS of RLP (ADR-071)
+    cadastre_auto_fetch: bool = True
     bvl_sync_enabled: bool = True
     bvl_sync_hour: int = Field(default=3, ge=0, le=23)
     # GPS raw points are deleted after this many days (docs/SPEC.md §12, ADR-035)

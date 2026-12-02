@@ -79,6 +79,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     # Tests replace the connection to the research inbox (ADR-058).
     app.state.research_transport = None
+    # Tests put a fake WFS here (ADR-071); None is the real one.
+    app.state.cadastre_transport = None
     app.state.auth_rate_limiter = RateLimiter(settings.auth_rate_limit_per_minute)
     app.add_middleware(SecurityHeaders)
     # The home upload is the bottleneck behind the tunnel; compress web build and sync JSON.
