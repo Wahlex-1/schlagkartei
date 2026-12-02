@@ -262,7 +262,7 @@ Nur `admin`, online (Web und App, Menü „Auswertungen“). Die Zahlen werden b
 **Ansichten** (jeweils Tabelle, Balkendiagramm der größten Werte, CSV-Export mit Semikolon und Dezimalkomma):
 - **Schläge** und **Sorten:** Fläche, Arbeitsstunden, AKh/ha, Arbeits-, Maschinen- und Mittelkosten, Kosten gesamt und je ha. „Je ha“ bezieht sich auf die Schlagfläche (amtlich, sonst gezeichnet), also auf den Hektar im Zeitraum.
 - **Arbeitsarten:** Arbeitsstunden, Wegzeit, Wegzeitanteil, bearbeitete Fläche, AKh/ha je bearbeitetem Hektar (also je Durchgang), Arbeits- und Maschinenkosten. Arbeiten ohne Schlag (z. B. Werkstatt) erscheinen nur hier und bei den Maschinen.
-- **Maschinen:** Maschinenstunden und -kosten je Maschine und Arbeitsart. Schlepper und Anbaugerät zählen jeweils für sich.
+- **Maschinen:** Maschinenstunden und -kosten je Maschine und Arbeitsart. Schlepper und Anbaugerät zählen jeweils für sich. Nachgetragene Stunden stehen je Maschine in einer eigenen Zeile. Darunter die **Auslastung** je Maschine: geplante, erfasste und nachgetragene Stunden, Stand des Betriebsstundenzählers im Zeitraum, verrechneter und tatsächlicher Satz, Über- bzw. Unterdeckung (ADR-077).
 - **Mittel:** Verbrauch und Kosten je Mittel. Je Schlag stecken die Mittelkosten in der Schlag-Ansicht.
 
 Es gibt keine Auswertung je Person (§12).
@@ -275,7 +275,13 @@ Es gibt keine Auswertung je Person (§12).
 
 **Kosten:**
 - Arbeitskosten = Σ Zeit × Stundensatz. Der Satz der Person geht dem Satz ihrer Rolle vor; es gilt der Satz, der am Tag der Arbeit gültig ist. Die Rolle ist die heutige Rolle der Person.
-- Maschinenkosten = Σ Einsatzzeit × Maschinensatz. Gilt ein eingetragener Satz (z. B. aus KTBL), wird er verwendet, sonst Kaufpreis ÷ Nutzungsdauer ÷ Stunden pro Jahr (nur Abschreibung).
+- Maschinenkosten = Σ Einsatzzeit × Maschinensatz. Gilt ein eingetragener Satz (z. B. aus KTBL), wird er verwendet, sonst der berechnete Maschinensatz (ADR-077):
+  - feste Kosten je Jahr = Abschreibung (Kaufpreis − Restwert) ÷ Nutzungsdauer + Zinsansatz (Kaufpreis + Restwert) ÷ 2 × Zinssatz + Unterbringung + Versicherung (je % vom Kaufpreis oder fester Betrag je Jahr)
+  - variable Kosten je Stunde = Reparatur + Diesel l/h × Dieselpreis + Diesel l/h × Ölanteil × Ölpreis
+  - Satz = feste Kosten ÷ geplante Stunden pro Jahr + variable Kosten je Stunde
+  - Leere Felder der Maschine kommen aus den **Standardwerten** des Betriebs (gültig ab einem Datum; Start: Diesel 1,80 €/l, Öl 1 % zu 3 €/l, Zins 5 %, Unterbringung 1 %, Versicherung 0,5 %, Schlepper 6 l/h und 4 €/h Reparatur). Verbrauch und Reparatur haben nur für Schlepper einen Standardwert. Ohne Kaufpreis, Nutzungsdauer und Stunden pro Jahr gibt es keinen berechneten Satz.
+- **Stunden nachtragen:** `admin` kann je Maschine Stunden mit Tag und Bemerkung nachtragen, z. B. wenn der Zähler am Jahresende mehr zeigt als erfasst. Sie zählen zu Maschinenstunden und -kosten (Satz am Tag des Eintrags), aber zu keinem Schlag und keiner Arbeitsart. Entfernen statt Ändern.
+- **Auslastung:** Feste Kosten im Zeitraum = feste Kosten je Jahr × Anteil des Jahres; tatsächliche Kosten = feste Kosten im Zeitraum + variable Kosten × (erfasste + nachgetragene Stunden). Verrechnet minus tatsächlich ergibt die Über- bzw. Unterdeckung. Bei eingetragenem Satz werden nur die Stunden verglichen.
 - Ein Schalter „Wegzeit in Kosten“ (Standard: an) gilt für Arbeits- und Maschinenkosten.
 - Materialkosten = Σ Verbrauch × gleitender Durchschnittspreis der Einkäufe zum Zeitpunkt der Anwendung. Gibt es vorher keinen Einkauf mit Preis, gilt der erste spätere Preis.
 - Stunden ohne Satz und Mittel ohne Preis werden als Hinweis angezeigt, damit unvollständige Kosten auffallen.

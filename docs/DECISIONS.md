@@ -893,3 +893,17 @@ Derzeit keine offenen Architekturentscheidungen.
 
 **Folgen:** Wer das alte flache JSON ausgewertet hat, muss umstellen; bisher gab es dafür keine Nutzer. Ob PSM-DOK oder Behörden solche Dateien einlesen, ist offen, eine Importbeschreibung gibt es weiter nicht.
 
+
+## ADR-077 · Maschinensatz aus festen und variablen Kosten, nachgetragene Stunden (02.12.2026)
+
+**Kontext:** Der Maschinensatz war bisher nur die Abschreibung (Kaufpreis ÷ Nutzungsdauer ÷ Stunden). Die Betriebsleitung rechnet nach dem Schema aus der Kostenrechnung (Abschreibung, Zinsansatz, Unterbringung, Versicherung, Reparatur, Diesel und Öl) und möchte nichts eintragen müssen, aber können. Außerdem zeigt der Zähler am Jahresende oft mehr Stunden als erfasst.
+
+**Entscheidung:**
+- **Satz** = feste Kosten je Jahr ÷ geplante Stunden + variable Kosten je Stunde; Abschreibung vom Kaufpreis (nicht vom Wiederbeschaffungswert), Zins auf das durchschnittlich gebundene Kapital (Kaufpreis + Restwert) ÷ 2. Ein eingetragener Satz (`cost_rates`, z. B. KTBL) geht weiter vor.
+- **Neue Felder an `machines`:** `residual_value`, `fuel_l_per_h`, `repair_per_h`, `housing_per_year`, `insurance_per_year`, alle optional.
+- **Standardwerte** in `cost_defaults` mit `valid_from`, wie die Stundensätze: es gilt der Stand am Tag der Arbeit. Die Migration legt einen Stand ab 2000-01-01 an (Diesel 1,80 €/l ohne Agrardiesel-Erstattung, Öl 1 % zu 3 €/l, Zins 5 %, Unterbringung 1 % und Versicherung 0,5 % vom Kaufpreis, Schlepper 6 l/h und 4 €/h). Verbrauch und Reparatur haben nur für Schlepper einen Standardwert, Anbaugeräte haben 0.
+- **Nachgetragene Stunden** in `machine_hours_added` (Maschine, Tag, Stunden, Bemerkung), nur `admin`, online, nicht synchronisiert; Entfernen über `active`. Kein neues `machine_events`-Ereignis, weil ältere Apps eine unbekannte Ereignisart nicht verarbeiten können.
+- **Auswertung:** je aktiver Maschine `machine_years` mit geplanten, erfassten und nachgetragenen Stunden, Zählerstunden aus zwei Zählerständen, festen Kosten anteilig zum Zeitraum, verrechneten und tatsächlichen Kosten.
+- **Ohne Historie:** Die Maschinendaten selbst sind nicht nach Datum versioniert; eine Änderung von Kaufpreis oder Verbrauch wirkt auch auf frühere Zeiträume. Nur die Standardwerte haben ein Gültigkeitsdatum.
+
+**Folgen:** Maschinenkosten steigen gegenüber der reinen Abschreibung deutlich (Mulcher im Test: 14 statt 5 €/h). Nachgetragene Stunden zählen zu keinem Schlag; Kosten je ha ändern sich dadurch nicht.
