@@ -12,7 +12,8 @@ compose=(docker compose -f infra/docker-compose.prod.yml)
 
 git pull --ff-only
 if grep -q '^SCHLAGKARTEI_IMAGE=.' infra/.env; then
-  "${compose[@]}" pull --quiet
+  # Ein zweiter Versuch, falls die Registry kurz ablehnt (gesehen: "unauthorized")
+  "${compose[@]}" pull --quiet || { sleep 15; "${compose[@]}" pull --quiet; }
   # Nie stillschweigend selbst bauen, wenn das Laden scheitert
   up_flags=(--no-build)
 else

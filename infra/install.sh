@@ -297,7 +297,7 @@ info "Lädt die Programme herunter, das dauert ein paar Minuten."
 "$DIR/infra/deploy.sh"
 ok "läuft"
 
-if $erstinstallation; then
+if [[ $(sql "SELECT count(*) FROM bvl_products") == 0 ]]; then
   schritt "Zulassungsdaten des BVL laden"
   if "${COMPOSE[@]}" exec -T api python -m app.cli sync-bvl --force >/dev/null; then
     ok "geladen (danach jede Nacht von selbst)"
