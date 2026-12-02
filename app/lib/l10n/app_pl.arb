@@ -887,5 +887,10 @@
   "updateAvailable": "Dostępna nowa wersja",
   "updateAvailableText": "Wersja {version} jest na stronie internetowej. Pobierz ją i zainstaluj na starej; logowanie i wpisy zostaną zachowane.",
   "updateDownload": "Pobierz",
-  "updateLater": "Później"
+  "updateLater": "Później",
+  "farmManager": "Kierownik gospodarstwa",
+  "farmManagerHint": "Podawany jako osoba odpowiedzialna przy każdym zabiegu ochrony roślin.",
+  "applPlantHeight": "Wysokość roślin w cm (opcjonalnie)",
+  "applPlantHeightInvalid": "Podaj wysokość od 0 do 1000 cm.",
+  "applPlantHeightShort": "Wysokość roślin"
 }

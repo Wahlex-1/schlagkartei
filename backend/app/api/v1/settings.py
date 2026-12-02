@@ -82,9 +82,14 @@ async def put_farm(body: FarmUpdate, _: AdminDep, session: SessionDep) -> FarmOu
     row = await session.scalar(select(FarmSetting).where(FarmSetting.key == FARM_SETTINGS_KEY))
     if (row.version if row is not None else None) != body.version:
         raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
+    # Apps before ADR-076 send no manager; keep the stored one then.
+    manager = body.details.manager
+    if "manager" not in body.details.model_fields_set and row is not None:
+        manager = FarmDetails.model_validate(row.value).manager
     details = FarmDetails(
         name=body.details.name.strip(),
         address=body.details.address.strip(),
+        manager=manager.strip(),
     )
     if row is None:
         row = FarmSetting(key=FARM_SETTINGS_KEY, value=details.model_dump())

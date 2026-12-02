@@ -230,6 +230,7 @@ class SprayApplicationPayload(MovementPayload):
     started_at: AwareDatetime
     ended_at: AwareDatetime | None = None
     bbch_stage: str = Field(pattern=r"^\d{2}$")
+    plant_height_cm: Decimal | None = Field(default=None, gt=0, max_digits=6, decimal_places=1)
     water_l_per_ha: Decimal | None = Field(default=None, gt=0, max_digits=7, decimal_places=1)
     target: str | None = Field(default=None, max_length=200)
     weather_note: str | None = Field(default=None, max_length=500)
@@ -677,6 +678,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "started_at",
                 "ended_at",
                 "bbch_stage",
+                "plant_height_cm",
                 "water_l_per_ha",
                 "target",
                 "weather_note",

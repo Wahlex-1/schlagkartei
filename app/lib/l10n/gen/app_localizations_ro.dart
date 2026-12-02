@@ -3147,4 +3147,19 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get updateLater => 'Mai târziu';
+
+  @override
+  String get farmManager => 'Conducerea fermei';
+
+  @override
+  String get farmManagerHint => 'Apare ca persoană responsabilă la fiecare tratament fitosanitar.';
+
+  @override
+  String get applPlantHeight => 'Înălțimea plantelor în cm (opțional)';
+
+  @override
+  String get applPlantHeightInvalid => 'Introduceți o înălțime între 0 și 1000 cm.';
+
+  @override
+  String get applPlantHeightShort => 'Înălțimea plantelor';
 }

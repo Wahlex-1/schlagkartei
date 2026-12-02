@@ -3,7 +3,8 @@
 One row per application, plot and product. Reversed applications and their
 reversals are left out: the export shows what was actually applied. The quantity
 is the share of the plot, the bee classification comes from the BVL restrictions
-(ADR-041).
+(ADR-041). The JSON groups the rows by application, modelled on the files of
+PSM-DOK, with adjuvants (Zusatzstoffe) apart from the products (ADR-076).
 """
 
 import csv
@@ -12,7 +13,7 @@ import json
 import re
 import uuid
 from collections.abc import Iterable
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from enum import StrEnum
@@ -25,11 +26,12 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.farm import FarmDetails
 from app.models import (
+    BvlProduct,
     Plot,
     PlotCrop,
     PlotParcel,
@@ -44,8 +46,17 @@ BERLIN = ZoneInfo("Europe/Berlin")
 CROP_NAMES = {"VITVI": "Weinrebe"}
 # All uses of the farm are outdoors.
 AREA_OF_USE = "Freiland"
+KIND_OF_USE = "Behandlung von Freilandflächen"
 # "… eingestuft (B1)." in the texts of NB661x, NB662x, NB663 and NB664x.
 BEE_CLASS = re.compile(r"\((B[1-4])\)")
+# Short wording of the classes, as PSM-DOK and the labels use it.
+BEE_TEXTS = {
+    "B1": "Bienengefährlich",
+    "B2": "Bienengefährlich, ausgenommen bei Anwendung nach dem täglichen Bienenflug bis 23 Uhr",
+    "B3": "Aufgrund der durch die Zulassung festgelegten Anwendungen des Mittels werden Bienen "
+    "nicht gefährdet",
+    "B4": "Nicht bienengefährlich",
+}
 
 
 class ExportFormat(StrEnum):
@@ -83,6 +94,15 @@ class ExportRow:
     target: str | None
     weather_note: str | None
     notes: str | None
+    plant_height_cm: Decimal | None = None
+    # A point inside the plot (WGS 84), for the location of use.
+    latitude: float | None = None
+    longitude: float | None = None
+    # Parcels one by one: district, district number, flur and number.
+    parcel_list: tuple[tuple[str, str, int, str], ...] = ()
+    # Approved adjuvant (Zusatzstoff) with the end of its approval (ADR-076).
+    adjuvant: bool = False
+    approved_until: date | None = None
 
 
 def _berlin_start(day: date) -> datetime:
@@ -182,6 +202,19 @@ async def export_rows(
     }
     users = {u.id: u.display_name for u in await session.scalars(select(User))}
     products = {p.id: p for p in await session.scalars(select(Product))}
+    adjuvants: dict[str, date | None] = {
+        b.registration_number: b.authorized_until
+        for b in await session.scalars(select(BvlProduct).where(BvlProduct.adjuvant))
+    }
+    point = func.ST_PointOnSurface(Plot.geometry)
+    locations = {
+        plot_id: (lat, lon)
+        for plot_id, lat, lon in await session.execute(
+            select(Plot.id, func.ST_Y(point), func.ST_X(point)).where(
+                Plot.id.in_({ap.plot_id for a in applications for ap in a.plots})
+            )
+        )
+    }
 
     rows = [
         ExportRow(
@@ -211,6 +244,15 @@ async def export_rows(
             target=a.target,
             weather_note=a.weather_note,
             notes=a.notes,
+            plant_height_cm=a.plant_height_cm,
+            latitude=locations.get(ap.plot_id, (None, None))[0],
+            longitude=locations.get(ap.plot_id, (None, None))[1],
+            parcel_list=tuple(
+                (p.district, p.district_number, p.flur, p.parcel_number)
+                for p in parcels.get(ap.plot_id, [])
+            ),
+            adjuvant=item.registration_number in adjuvants,
+            approved_until=adjuvants.get(item.registration_number or ""),
         )
         for a in applications
         for ap in a.plots
@@ -255,15 +297,21 @@ CSV_COLUMNS = (
     "Beginn",
     "Ende",
     "Anwender",
+    "Verantwortlich",
     "Schlag",
     "Flurstücke",
+    "Breitengrad",
+    "Längengrad",
     "Behandelte Fläche (ha)",
     "Kultur (EPPO)",
     "Kultur",
     "BBCH",
+    "Pflanzenhöhe (cm)",
     "Anwendungsbereich",
+    "Art",
     "Mittel",
     "Zulassungsnummer",
+    "Genehmigungsende",
     "Wirkstoffe",
     "Bienengefährdung",
     "Aufwandmenge je ha",
@@ -290,15 +338,21 @@ def to_csv(rows: list[ExportRow], farm: FarmDetails) -> bytes:
                 _local(r.started_at),
                 _local(r.ended_at),
                 r.applicator,
+                farm.manager,
                 r.plot_name,
                 r.parcels,
+                "" if r.latitude is None else _de(r.latitude, 6),
+                "" if r.longitude is None else _de(r.longitude, 6),
                 _de(_ha(r.treated_area_m2), 4),
                 r.crop_eppo_code,
                 r.crop_name,
                 r.bbch_stage,
+                _number(r.plant_height_cm) if r.plant_height_cm is not None else "",
                 AREA_OF_USE,
+                "Zusatzstoff" if r.adjuvant else "Pflanzenschutzmittel",
                 r.product_name,
                 r.registration_number or "",
+                f"{r.approved_until:%d.%m.%Y}" if r.approved_until else "",
                 r.active_substances,
                 r.bee_hazard,
                 _de(r.dose_per_ha, 4).rstrip("0").rstrip(","),
@@ -320,27 +374,125 @@ def _one_line(address: str) -> str:
     return ", ".join(line.strip() for line in address.splitlines() if line.strip())
 
 
-def _json_value(value: Any) -> Any:
-    if isinstance(value, Decimal):
-        return float(value)
-    if isinstance(value, datetime):
-        return value.isoformat()
-    if isinstance(value, uuid.UUID):
-        return str(value)
-    return value
+def _bee_text(bee_hazard: str) -> str:
+    """ "(B4) Nicht bienengefährlich" for each class found."""
+    return "; ".join(f"({c}) {BEE_TEXTS[c]}" for c in bee_hazard.split(", ") if c in BEE_TEXTS)
+
+
+def _float(value: Decimal | None, digits: int | None = None) -> float | None:
+    if value is None:
+        return None
+    return float(round(value, digits)) if digits is not None else float(value)
+
+
+def _application_doc(part: list[ExportRow], farm: FarmDetails) -> dict[str, Any]:
+    """One application with its locations, crops, products and adjuvants."""
+    first = part[0]
+    local = first.started_at.astimezone(BERLIN)
+    places: dict[uuid.UUID, ExportRow] = {}
+    agents: dict[tuple[str, str | None], list[ExportRow]] = {}
+    for r in part:
+        places.setdefault(r.plot_id, r)
+        agents.setdefault((r.product_name, r.registration_number), []).append(r)
+    crops: dict[str, ExportRow] = {}
+    for r in places.values():
+        crops.setdefault(r.crop_eppo_code, r)
+
+    def amounts(rows: list[ExportRow]) -> dict[str, Any]:
+        r = rows[0]
+        return {
+            "aufwandMenge": _float(r.dose_per_ha),
+            "aufwandEinheit": f"{r.unit}/ha" if r.unit else None,
+            "mengeGesamt": _float(sum((x.quantity for x in rows), Decimal(0)), 3),
+            "einheit": r.unit or None,
+        }
+
+    return {
+        "id": str(first.application_id),
+        "datum": local.date().isoformat(),
+        "uhrzeit": f"{local:%H:%M}",
+        "beginn": first.started_at.isoformat(),
+        "ende": first.ended_at.isoformat() if first.ended_at else None,
+        "anwender": first.applicator,
+        "verantwortlich": farm.manager or None,
+        "artVerwendung": KIND_OF_USE,
+        "einsatzorte": [
+            {
+                "schlagId": str(r.plot_id),
+                "name": r.plot_name,
+                "flurstuecke": [
+                    {"gemarkung": d, "gemarkungNr": n, "flur": f or None, "nummer": nr}
+                    for d, n, f, nr in r.parcel_list
+                ],
+                "anwendungsbereich": AREA_OF_USE,
+                "flaeche": _float(_ha(r.treated_area_m2), 4),
+                "einheit": "ha",
+                "breitengrad": None if r.latitude is None else round(r.latitude, 8),
+                "laengengrad": None if r.longitude is None else round(r.longitude, 8),
+                "eppoCode": r.crop_eppo_code,
+            }
+            for r in places.values()
+        ],
+        "kulturen": [
+            {
+                "name": r.crop_name or None,
+                "eppoCode": code,
+                "bbchCode": r.bbch_stage,
+                "pflanzenhoeheCm": _float(r.plant_height_cm),
+            }
+            for code, r in crops.items()
+        ],
+        "pflanzenschutzmittel": [
+            {
+                "name": name,
+                "zulassungsnr": number,
+                "wirkstoffe": rows[0].active_substances or None,
+                "bienen": _bee_text(rows[0].bee_hazard) or None,
+                **amounts(rows),
+            }
+            for (name, number), rows in agents.items()
+            if not rows[0].adjuvant
+        ],
+        "zusatzstoffe": [
+            {
+                "name": name,
+                "zulassungsnr": number,
+                "genehmigungsende": rows[0].approved_until.isoformat()
+                if rows[0].approved_until
+                else None,
+                **amounts(rows),
+            }
+            for (name, number), rows in agents.items()
+            if rows[0].adjuvant
+        ],
+        "schaderreger": first.target,
+        "wetter": first.weather_note,
+        "bemerkung": first.notes,
+    }
 
 
 def to_json(
     rows: list[ExportRow], farm: FarmDetails, first_day: date, last_day: date, created: datetime
 ) -> bytes:
-    """Machine-readable: UTC times (ISO 8601), numbers as numbers, areas in m²."""
+    """Machine-readable, one entry per application, modelled on PSM-DOK (ADR-076).
+
+    Times in UTC (ISO 8601) plus date and time of day in German time, areas in ha,
+    coordinates in WGS 84 as latitude and longitude, numbers as numbers.
+    """
+    by_application: dict[uuid.UUID, list[ExportRow]] = {}
+    for r in sorted(rows, key=lambda r: r.started_at):
+        by_application.setdefault(r.application_id, []).append(r)
     body = {
-        "farm": farm.model_dump(),
-        "area_of_use": AREA_OF_USE,
-        "from": first_day.isoformat(),
-        "to": last_day.isoformat(),
-        "created_at": created.isoformat(),
-        "rows": [{k: _json_value(v) for k, v in asdict(r).items()} for r in rows],
+        "format": "schlagkartei-pflanzenschutz",
+        "version": 2,
+        "erstellt": created.isoformat(),
+        "zeitraum": {"von": first_day.isoformat(), "bis": last_day.isoformat()},
+        "betrieb": {
+            "name": farm.name or None,
+            "anschrift": _one_line(farm.address) or None,
+            "verantwortlich": farm.manager or None,
+        },
+        "anwendungen": [_application_doc(part, farm) for part in by_application.values()],
     }
     return json.dumps(body, ensure_ascii=False, indent=2).encode("utf-8")
 
@@ -393,10 +545,19 @@ def to_pdf(
                 *([f"<b>{esc(r.plot_name)}</b><br/>{esc(r.parcels)}"] if with_plot else []),
                 _de(_ha(r.treated_area_m2), 4),
                 f"{esc(r.crop_name or r.crop_eppo_code)} ({r.crop_eppo_code})"
-                f"<br/>BBCH {r.bbch_stage}",
+                f"<br/>BBCH {r.bbch_stage}"
+                + (
+                    f"<br/>{_number(r.plant_height_cm)} cm" if r.plant_height_cm is not None else ""
+                ),
                 "<br/>".join(
                     esc(t)
-                    for t in (r.product_name, r.registration_number, r.active_substances)
+                    for t in (
+                        r.product_name,
+                        "Zusatzstoff" if r.adjuvant else None,
+                        r.registration_number,
+                        f"genehmigt bis {r.approved_until:%d.%m.%Y}" if r.approved_until else None,
+                        r.active_substances,
+                    )
                     if t
                 ),
                 esc(r.bee_hazard),
@@ -424,13 +585,15 @@ def to_pdf(
     business = [
         f"<b>{esc(farm.name)}</b>" if farm.name else "",
         "<br/>".join(esc(line) for line in farm.address.splitlines() if line.strip()),
+        f"Verantwortlich: {esc(farm.manager)}" if farm.manager else "",
     ]
     story: list[Any] = [
         Paragraph("Pflanzenschutz-Aufzeichnungen", styles["Title"]),
         *(Paragraph(t, styles["Normal"]) for t in business if t),
         Spacer(1, 2 * mm),
         Paragraph(
-            f"Zeitraum {period} · Anwendungsbereich {AREA_OF_USE} · {len(rows)} Zeilen",
+            f"Zeitraum {period} · {KIND_OF_USE} · Anwendungsbereich {AREA_OF_USE} · "
+            f"{len(rows)} Zeilen",
             styles["Normal"],
         ),
         Spacer(1, 4 * mm),

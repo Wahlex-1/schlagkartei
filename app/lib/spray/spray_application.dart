@@ -81,6 +81,7 @@ class SprayApplicationInfo {
     this.planId,
     this.endedAt,
     this.waterLPerHa,
+    this.plantHeightCm,
     this.target,
     this.weatherNote,
     this.notes,
@@ -98,6 +99,7 @@ class SprayApplicationInfo {
     endedAt: j['ended_at'] == null ? null : DateTime.parse(j['ended_at'] as String).toUtc(),
     bbchStage: j['bbch_stage'] as String,
     waterLPerHa: j['water_l_per_ha'] == null ? null : _num(j['water_l_per_ha']),
+    plantHeightCm: j['plant_height_cm'] == null ? null : _num(j['plant_height_cm']),
     target: j['target'] as String?,
     weatherNote: j['weather_note'] as String?,
     notes: j['notes'] as String?,
@@ -124,6 +126,9 @@ class SprayApplicationInfo {
   final String bbchStage;
   final double? waterLPerHa;
 
+  /// Plant height in cm at the time of use, optional (ADR-076).
+  final double? plantHeightCm;
+
   /// Schaderreger.
   final String? target;
   final String? weatherNote;
@@ -146,6 +151,8 @@ class SprayApplicationInfo {
     'ended_at': endedAt?.toIso8601String(),
     'bbch_stage': bbchStage,
     'water_l_per_ha': waterLPerHa,
+    // Left out when empty, so the payload stays as before for older servers.
+    if (plantHeightCm != null) 'plant_height_cm': plantHeightCm,
     'target': target,
     'weather_note': weatherNote,
     'notes': notes,
@@ -196,6 +203,7 @@ class ApplicationBookings {
     String? planId,
     DateTime? endedAt,
     double? waterLPerHa,
+    double? plantHeightCm,
     String? target,
     String? weatherNote,
     String? notes,
@@ -208,6 +216,7 @@ class ApplicationBookings {
       endedAt: endedAt,
       bbchStage: bbchStage,
       waterLPerHa: waterLPerHa == null ? null : (waterLPerHa * 10).round() / 10,
+      plantHeightCm: plantHeightCm == null ? null : (plantHeightCm * 10).round() / 10,
       target: target,
       weatherNote: weatherNote,
       notes: notes,
@@ -259,6 +268,7 @@ class ApplicationBookings {
         endedAt: original.endedAt,
         bbchStage: original.bbchStage,
         waterLPerHa: original.waterLPerHa,
+        plantHeightCm: original.plantHeightCm,
         target: original.target,
         weatherNote: original.weatherNote,
         notes: original.notes,

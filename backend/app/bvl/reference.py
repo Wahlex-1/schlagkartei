@@ -43,6 +43,8 @@ TABLES = (
     "auflagen",
     "kode",
     "kultur_gruppe",
+    # Approved adjuvants (Zusatzstoffe), e.g. MERO (ADR-076)
+    "zusatzstoff",
 )
 
 # Code lists (KODELISTE) used for the texts.
@@ -239,6 +241,7 @@ def build_reference(tables: Mapping[str, list[dict[str, Any]]]) -> Reference:
                 "authorized_until": berlin_date(m["zul_ende"]),
                 "use_by": None,
                 "low_risk": m["mittel_mit_geringem_risiko"] == "J",
+                "adjuvant": False,
                 "active_substances": substances_of(kennr),
                 "restrictions": restrictions(kennr),
                 "uses": uses_by_product.get(kennr, []),
@@ -261,7 +264,35 @@ def build_reference(tables: Mapping[str, list[dict[str, Any]]]) -> Reference:
                 "authorized_until": berlin_date(m["zul_ende"]),
                 "use_by": berlin_date(m["aufbrauchfrist"]),
                 "low_risk": False,
+                "adjuvant": False,
                 "active_substances": substances_of(kennr),
+                "restrictions": [],
+                "uses": [],
+            }
+        )
+        current.add(kennr)
+    today = datetime.now(BERLIN).date()
+    for z in tables.get("zusatzstoff", []):
+        kennr = z["kennr"]
+        if kennr in current:
+            continue
+        until = berlin_date(z["genehmigungsende"])
+        products.append(
+            {
+                "registration_number": kennr,
+                "name": z["mittelname"],
+                "formulation": None,
+                "manufacturer": manufacturer(kennr) or z.get("antragsteller"),
+                "status": ApprovalStatus.expired
+                if until is not None and until < today
+                else ApprovalStatus.authorized,
+                "status_note": None,
+                "first_authorized": berlin_date(z["genehmigung_am"]),
+                "authorized_until": until,
+                "use_by": None,
+                "low_risk": False,
+                "adjuvant": True,
+                "active_substances": [],
                 "restrictions": [],
                 "uses": [],
             }

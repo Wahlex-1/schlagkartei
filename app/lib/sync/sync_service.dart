@@ -162,7 +162,10 @@ class SyncService {
         await db.setPullCursor(page.cursor);
       });
       cursor = page.cursor;
-      if (!page.hasMore) return;
+      if (!page.hasMore) {
+        await db.setKeyValue(AppDatabase.serverFeaturesKey, page.features.join(','));
+        return;
+      }
     }
   }
 
@@ -390,6 +393,7 @@ class SyncService {
                 ),
                 bbchStage: d['bbch_stage'] as String,
                 waterLPerHa: Value(_double(d['water_l_per_ha'])),
+                plantHeightCm: Value(_double(d['plant_height_cm'])),
                 target: Value(d['target'] as String?),
                 weatherNote: Value(d['weather_note'] as String?),
                 notes: Value(d['notes'] as String?),

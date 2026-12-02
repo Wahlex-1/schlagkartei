@@ -55,10 +55,16 @@ class ChangeOut(BaseModel):
     data: dict[str, Any]
 
 
+# What this server understands beyond the first sync protocol, so apps only offer
+# fields an older server would not reject (ADR-076).
+FEATURES = ["plant_height"]
+
+
 class PullResponse(BaseModel):
     changes: list[ChangeOut]
     cursor: int
     has_more: bool
+    features: list[str] = FEATURES
 
 
 @router.get("/pull")

@@ -7,6 +7,7 @@ import copy
 from typing import Any
 
 VINE = "000001-00"  # vine and apple uses
+ADJUVANT = "024716-00"
 CEREAL = "000002-00"  # wheat via crop group, excluding oats
 APPLE = "000003-00"  # apple only
 EXPIRED = "000009-00"
@@ -200,6 +201,24 @@ def tables(
             {"kultur": WINTER_WHEAT, "kultur_gruppe": WHEAT},
             {"kultur": WHEAT, "kultur_gruppe": CEREALS},
             {"kultur": OATS, "kultur_gruppe": CEREALS},
+        ],
+        "zusatzstoff": [
+            {
+                "kennr": ADJUVANT,
+                "mittelname": "MERO",
+                "antragsteller": "BAY",
+                "antragsteller_nr": 99,
+                "genehmigung_am": "2021-10-03T22:00:00Z",
+                "genehmigungsende": "2031-10-02T22:00:00Z",
+            },
+            {
+                "kennr": "008282-00",
+                "mittelname": "DustDown",
+                "antragsteller": "ING",
+                "antragsteller_nr": 98,
+                "genehmigung_am": "2015-08-26T22:00:00Z",
+                "genehmigungsende": "2025-08-25T22:00:00Z",
+            },
         ],
     }
     return data

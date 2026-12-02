@@ -16,6 +16,8 @@ FARM_TYPE_KEY = "farm_type"
 class FarmDetails(BaseModel):
     name: str = Field(default="", max_length=200)
     address: str = Field(default="", max_length=500)
+    # Betriebsleitung, named as the person responsible in the record (ADR-076).
+    manager: str = Field(default="", max_length=200)
     # No Betriebsnummer (ADR-070); a stored or sent one is ignored.
 
 

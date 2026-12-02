@@ -1,0 +1,21 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../auth/auth_controller.dart';
+import '../data/database.dart';
+
+/// Fields that only newer servers accept (ADR-076). An app must not send them to an
+/// older server, which would reject the whole record.
+abstract final class ServerFeature {
+  static const plantHeight = 'plant_height';
+}
+
+/// What the server understands: on mobile from the last pull, on the web always all,
+/// because the web client is served by the server itself.
+final serverFeaturesProvider = StreamProvider<Set<String>>((ref) {
+  final services = ref.watch(servicesProvider);
+  final db = services?.db;
+  if (db == null) return Stream.value(const {ServerFeature.plantHeight});
+  return db
+      .watchKeyValue(AppDatabase.serverFeaturesKey)
+      .map((value) => {...?value?.split(',').where((f) => f.isNotEmpty)});
+});

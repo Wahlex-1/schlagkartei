@@ -889,5 +889,10 @@
   "updateAvailable": "New version available",
   "updateAvailableText": "Version {version} is on the website. Download it and install it over the old one; sign-in and entries stay.",
   "updateDownload": "Download",
-  "updateLater": "Later"
+  "updateLater": "Later",
+  "farmManager": "Farm manager",
+  "farmManagerHint": "Named as the person responsible for every plant protection application.",
+  "applPlantHeight": "Plant height in cm (optional)",
+  "applPlantHeightInvalid": "Please enter a height between 0 and 1000 cm.",
+  "applPlantHeightShort": "Plant height"
 }

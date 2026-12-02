@@ -215,7 +215,7 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Auswahl: Zeitraum in Kalendertagen (Europe/Berlin, Beginn der Anwendung zählt) und Schläge, leer = alle. Ein gewählter Schlag umfasst auch seine früheren Zeiträume (ADR-021). Gruppen sind in der App nur Auswahlhilfe.
 - Eine Zeile je Anwendung, Schlag und Mittel. Stornierte Anwendungen und ihre Stornos fehlen (Entscheidung der Betriebsleitung).
 - CSV für deutsches Excel: Semikolon, Dezimalkomma, UTF-8 mit BOM, Zeiten in Berliner Zeit. JSON maschinenlesbar: Zeiten in UTC (ISO 8601), Zahlen als Zahlen, Flächen in m². PDF im Querformat, wahlweise nach Datum oder je Schlag, mit Betriebsname (`FARM_NAME`), Zeitraum und Seitenzahl (reportlab).
-- Ein Format für PSM-DOK folgt erst, wenn dessen Importbeschreibung vorliegt.
+- Ein Format für PSM-DOK folgt erst, wenn dessen Importbeschreibung vorliegt. (Seit ADR-076 ist das JSON an PSM-DOK orientiert.)
 - Im Browser wird die Datei heruntergeladen, auf Android und iOS über „Teilen“ weitergegeben (share_plus).
 **Folgen:** Export geht nur mit Netz. Der Kulturname kommt aus `plot_crops`, für Weinberge fest „Weinrebe“.
 
@@ -879,3 +879,17 @@ Derzeit keine offenen Architekturentscheidungen.
 - Der eigene Heimserver bleibt auf `main` und baut selbst; er probiert jeden Stand zuerst aus.
 
 **Folgen:** Eine Änderung erreicht andere Betriebe erst nach `release.sh`. Ein Fehler in `stable` wird durch eine neue Freigabe behoben, nicht durch Zurücksetzen des Zweigs (Migrationen laufen nur vorwärts).
+
+## ADR-076 · Pflanzenschutz-Export an PSM-DOK orientiert (02.12.2026)
+
+**Kontext:** Ein Vergleich mit den maschinenlesbaren Dateien aus PSM-DOK (DLR Rheinland-Pfalz, eine Datei je Anwendung) zeigte: Der Inhalt deckt sich weitgehend, es fehlten die verantwortliche Person, die Pflanzenhöhe, eine Koordinate je Einsatzort und Zusatzstoffe mit Genehmigungsende. PSM-DOK gliedert nach Anwendung, unser JSON war flach. Die Betriebsleitung hat entschieden: Verantwortlich ist immer die Betriebsleitung, die Höhe kommt als freiwilliges Feld, keine Betriebsnummer (ADR-070), PSM-DOK als Vorbild, aber nicht genau nachbauen (dort sind z. B. die Koordinaten unter vertauschten Namen abgelegt).
+
+**Entscheidung:**
+- **JSON, Version 2:** `{format, version, erstellt, zeitraum, betrieb, anwendungen[]}`; je Anwendung `datum` und `uhrzeit` in deutscher Zeit plus `beginn`/`ende` in UTC, `anwender`, `verantwortlich`, `artVerwendung`, `einsatzorte[]` (Schlag, Flurstücke einzeln, Fläche in ha, `breitengrad`/`laengengrad` eines Punkts im Schlag, EPPO-Code), `kulturen[]` (EPPO, BBCH, Pflanzenhöhe), `pflanzenschutzmittel[]` (Zulassungsnummer, Wirkstoffe, Bienengefährdung als Text, Aufwand je ha, Gesamtmenge) und `zusatzstoffe[]` (Zulassungsnummer, Genehmigungsende). Schlüssel auf Deutsch wie bei PSM-DOK, damit Behörden sie wiedererkennen. CSV und PDF bekommen die neuen Angaben als Spalten bzw. Zeilen.
+- **Verantwortlich** = `manager` in den Betriebsdaten (`farm_settings`), gepflegt auf der Seite „Betrieb“. Apps vor dieser Version schicken das Feld nicht; der Server behält dann den gespeicherten Wert.
+- **Pflanzenhöhe** = `spray_applications.plant_height_cm`, freiwillig, je Anwendung. Ein BBCH-Text je Kultur wird nicht geführt; der Code genügt maschinenlesbar.
+- **Zusatzstoffe** kommen aus der BVL-Tabelle `zusatzstoff` in `bvl_products` (`adjuvant`). Im Betrieb bleiben sie Mittel der Art `other`, weil ältere Apps eine neue Art nicht lesen könnten. Als Zusatzstoff gilt ein Mittel, dessen Zulassungsnummer in dieser Liste steht.
+- **Fähigkeiten des Servers:** Der Pull liefert `features` (zuerst `plant_height`). Die App zeigt das Höhenfeld nur, wenn der Server es kennt, und lässt das Feld sonst weg, weil ältere Server unbekannte Felder ablehnen und damit die ganze Anwendung verwerfen würden.
+
+**Folgen:** Wer das alte flache JSON ausgewertet hat, muss umstellen; bisher gab es dafür keine Nutzer. Ob PSM-DOK oder Behörden solche Dateien einlesen, ist offen, eine Importbeschreibung gibt es weiter nicht.
+

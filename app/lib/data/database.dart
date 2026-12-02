@@ -224,6 +224,7 @@ class LocalSprayApplications extends Table {
   DateTimeColumn get endedAt => dateTime().nullable()();
   TextColumn get bbchStage => text()();
   RealColumn get waterLPerHa => real().nullable()();
+  RealColumn get plantHeightCm => real().nullable()();
   TextColumn get target => text().nullable()();
   TextColumn get weatherNote => text().nullable()();
   TextColumn get notes => text().nullable()();
@@ -604,7 +605,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -671,6 +672,11 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(localPlots, localPlots.fieldName);
         await m.addColumn(localPlots, localPlots.fieldLabel);
       }
+      if (from >= 7 &&
+          from < 16 &&
+          !await _hasColumn('local_spray_applications', 'plant_height_cm')) {
+        await m.addColumn(localSprayApplications, localSprayApplications.plantHeightCm);
+      }
       if (from < 7) {
         await m.createTable(localSprayApplications);
         await m.createTable(localSprayApplicationPlots);
@@ -688,6 +694,9 @@ class AppDatabase extends _$AppDatabase {
   }
 
   static const pullCursorKey = 'pull_cursor';
+
+  /// Features of the server from the last pull, comma-separated (ADR-076).
+  static const serverFeaturesKey = 'server_features';
 
   /// The running live work of this device (ADR-032), as JSON.
   static const liveWorkKey = 'live_work';

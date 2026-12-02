@@ -59,6 +59,8 @@ class SprayApplication(MovementMixin, Base):
     ended_at: Mapped[datetime | None]
     # BBCH code, two digits, mandatory for this farm (ADR-028).
     bbch_stage: Mapped[str] = mapped_column(String(2))
+    # Plant height in cm at the time of use, optional (ADR-076).
+    plant_height_cm: Mapped[Decimal | None] = mapped_column(Numeric(6, 1))
     water_l_per_ha: Mapped[Decimal | None] = mapped_column(Numeric(7, 1))
     # Schaderreger, free text.
     target: Mapped[str | None] = mapped_column(String(200))

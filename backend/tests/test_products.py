@@ -13,7 +13,7 @@ from app.bvl.scheduler import seconds_until
 from app.bvl.service import sync_bvl
 from app.models import Product, StockMovement, UserRole
 from tests import bvl_data
-from tests.bvl_data import FakeFetcher
+from tests.bvl_data import ADJUVANT, FakeFetcher
 from tests.conftest import AdminLogin, bearer, enrolled_device
 from tests.test_plots import create_plot
 from tests.test_sync import pull_all
@@ -122,7 +122,7 @@ async def test_unchanged_bvl_data_is_not_loaded_again(
 
     assert same.reloaded is False
     assert newer.reloaded is True
-    assert newer.products == 4
+    assert newer.products == 6  # 4 products, 2 adjuvants
     assert fetcher.calls.count("stand") == 2
     assert fetcher.calls.count("mittel") == 1
 
@@ -324,4 +324,18 @@ async def test_bvl_status_reports_data_date(client: AsyncClient, admin: AdminLog
     response = await client.get(f"{ADMIN}/bvl/status", headers=admin.headers)
 
     assert response.json()["data_as_of"].startswith("2026-10-01T08:40:57")
-    assert response.json()["products"] == 4
+    assert response.json()["products"] == 6
+
+
+@pytest.mark.usefixtures("bvl")
+async def test_adjuvants_come_from_the_bvl_list(client: AsyncClient, admin: AdminLogin) -> None:
+    """Zusatzstoffe such as MERO, with the end of their approval (ADR-076)."""
+    product = await add_from_bvl(client, admin, ADJUVANT)
+
+    # "other", so apps that do not know adjuvants keep working
+    assert product["kind"] == "other"
+    assert product["name"] == "MERO"
+    assert product["approval_status"] == "authorized"
+    assert product["authorized_until"] == "2031-10-03"
+    expired = await add_from_bvl(client, admin, "008282-00")
+    assert expired["approval_status"] == "expired"

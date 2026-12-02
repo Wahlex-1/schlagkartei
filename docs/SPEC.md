@@ -218,11 +218,15 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 | Angabe | Umsetzung |
 |---|---|
 | Name des Anwenders | `applicator_user_id` → `display_name` |
+| Verantwortliche/r | immer die Betriebsleitung aus der Einstellung „Betrieb“ (ADR-076) |
 | Pflanzenschutzmittel: voller Name und Zulassungsnummer | `products.name`, `products.registration_number` |
 | Anwendungszeitpunkt (Datum, bei Bedarf Uhrzeit) | `started_at`, `ended_at` |
 | Aufwandmenge (l/ha bzw. kg/ha) | `spray_application_items.dose_per_ha` |
 | Anwendungsfläche | `spray_application_plots` mit Schlagname, Flurstücken und behandelter Fläche |
 | Kulturpflanze mit EPPO-Code, BBCH-Stadium | `crop_eppo_code`, `bbch_stage` (im Betrieb immer Pflicht) |
+| Pflanzenhöhe in cm (freiwillig, wie in PSM-DOK) | `plant_height_cm` (ADR-076) |
+| Lage des Einsatzorts | ein Punkt im Schlag (WGS 84, Breite/Länge), aus der Schlagform berechnet (ADR-076) |
+| Zusatzstoffe mit Zulassungsnummer und Genehmigungsende | Mittel, deren Zulassungsnummer in der BVL-Liste der Zusatzstoffe steht (ADR-076) |
 | Menge je Schlag | Anteil der Gesamtmenge nach behandelter Fläche (ADR-041) |
 | Wirkstoffe, Bienengefährdung (B1–B4) | aus den BVL-Daten des Mittels (ADR-041) |
 | Anwendungsbereich | immer „Freiland“ |
@@ -234,7 +238,7 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 - Die Betriebsleitung führt die Aufzeichnungen aller Anwender zusammen; Dienstleister müssen ihre Angaben bereitstellen (Import von Fremdanwendungen vorsehen).
 - Aufbewahrung mindestens drei Jahre (Frist im PflSchG prüfen). Pflanzenschutzdaten sind von automatischen Löschfristen ausgenommen.
 
-**Export (ADR-029):** Zeitraum und Schläge wählbar. CSV (für deutsches Excel) und JSON (maschinenlesbar, UTC), eine Zeile je Anwendung, Schlag und Mittel, sowie PDF für Kontrollen, wahlweise nach Datum oder nach Schlag. Stornierte Anwendungen sind nicht enthalten. Die Wassermenge steht nicht im Export (ADR-041). Ein zu PSM-DOK (Angebot des amtlichen Pflanzenschutzdienstes, in Rheinland-Pfalz entwickelt) kompatibles Format folgt, sobald dessen Importbeschreibung vorliegt.
+**Export (ADR-029):** Zeitraum und Schläge wählbar. CSV (für deutsches Excel) und JSON (maschinenlesbar, UTC), eine Zeile je Anwendung, Schlag und Mittel, sowie PDF für Kontrollen, wahlweise nach Datum oder nach Schlag. Stornierte Anwendungen sind nicht enthalten. Die Wassermenge steht nicht im Export (ADR-041). Das JSON ist je Anwendung gegliedert und an den Dateien von PSM-DOK (DLR Rheinland-Pfalz) orientiert, ohne sie genau nachzubauen (ADR-076).
 
 **Tankrechner:**
 - Behandelte Fläche je Schlag = amtliche Fläche (Flurstücksanteile), ersatzweise die gezeichnete, × `treated_share_pct`.

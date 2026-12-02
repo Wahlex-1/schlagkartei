@@ -240,7 +240,8 @@ async def add_bvl_product(body: ProductFromBvl, _: AdminDep, session: SessionDep
     ctx = await service.farm_context(session)
     values = service.product_values(bvl, ctx)
     product = Product(
-        kind=ProductKind.ppp,
+        # Adjuvants are no plant protection products; "other" keeps older apps working (ADR-076).
+        kind=ProductKind.other if bvl.adjuvant else ProductKind.ppp,
         name=body.name or bvl.name,
         registration_number=bvl.registration_number,
         manufacturer=bvl.manufacturer,

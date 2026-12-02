@@ -2,13 +2,15 @@
 
 import csv
 import io
+import uuid
+from datetime import date
 from typing import Any
 
 from httpx import AsyncClient
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.models import Product
+from app.models import ApprovalStatus, BvlProduct, Product
 from tests.conftest import AdminLogin
 from tests.test_spray_applications import application, mirror, record
 from tests.test_spray_applications import refs as refs  # fixture
@@ -106,13 +108,33 @@ async def test_json_and_pdf(
     await recorded(refs, client, staff)
 
     body = (await export(client, admin, refs, format="json")).json()
-    assert body["from"] == "2026-06-01"
-    assert len(body["rows"]) == 3
-    row = body["rows"][0]
-    assert row["started_at"] == "2026-06-02T05:30:00+00:00"
-    assert row["treated_area_m2"] == 2500.0
-    assert row["dose_per_ha"] == 3.2
-    assert row["registration_number"] == refs["products"][0].get("registration_number")
+    assert (body["format"], body["version"]) == ("schlagkartei-pflanzenschutz", 2)
+    assert body["zeitraum"] == {"von": "2026-06-01", "bis": "2026-06-30"}
+    # One entry per application, not per row
+    assert len(body["anwendungen"]) == 2
+    first = body["anwendungen"][0]
+    assert (first["datum"], first["uhrzeit"]) == ("2026-06-02", "07:30")
+    assert first["beginn"] == "2026-06-02T05:30:00+00:00"
+    assert first["artVerwendung"] == "Behandlung von Freilandflächen"
+    assert [o["name"] for o in first["einsatzorte"]] == ["Kirchberg", "Sonnenhang"]
+    place = first["einsatzorte"][0]
+    assert (place["flaeche"], place["einheit"], place["anwendungsbereich"]) == (
+        0.25,
+        "ha",
+        "Freiland",
+    )
+    # A point inside the plot, latitude around 49 degrees north in the test cadastre
+    assert 49 < place["breitengrad"] < 50
+    assert 8 < place["laengengrad"] < 9
+    assert place["flurstuecke"][0]["nummer"] == "101"
+    assert first["kulturen"] == [
+        {"name": "Weinrebe", "eppoCode": "VITVI", "bbchCode": "61", "pflanzenhoeheCm": None}
+    ]
+    product = first["pflanzenschutzmittel"][0]
+    assert (product["aufwandMenge"], product["aufwandEinheit"]) == (3.2, "l/ha")
+    # Both plots together
+    assert product["mengeGesamt"] == 1.6
+    assert first["zusatzstoffe"] == []
 
     for order in ("date", "plot"):
         pdf = await export(client, admin, refs, format="pdf", order=order)
@@ -173,11 +195,99 @@ async def test_substances_bee_class_and_farm_details(
     assert row["Anschrift"] == "Hauptstraße 1, 12345 Musterdorf"
     assert "Betriebsnummer" not in row
     body = (await export(client, admin, refs, format="json")).json()
-    assert body["farm"] == farm
-    assert body["rows"][0]["bee_hazard"] == "B4"
+    assert body["betrieb"] == {
+        "name": "Musterweingut GbR",
+        "anschrift": "Hauptstraße 1, 12345 Musterdorf",
+        "verantwortlich": None,
+    }
+    assert body["anwendungen"][0]["pflanzenschutzmittel"][0]["bienen"] == (
+        "(B4) Nicht bienengefährlich"
+    )
     again = await client.put(
         "/api/v1/admin/settings/farm",
         json={"version": None, "details": farm},
         headers=admin.headers,
     )
     assert again.status_code == 409
+
+
+async def test_responsible_person_plant_height_and_adjuvants(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    staff: dict[str, Any],
+    sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    """Fields modelled on PSM-DOK (ADR-076)."""
+    # Own number: other tests share the database and may hold MERO already.
+    number = f"9{uuid.uuid4().hex[:5]}-00"
+    async with sessionmaker() as session:
+        await session.merge(
+            BvlProduct(
+                registration_number=number,
+                name="MERO",
+                status=ApprovalStatus.authorized,
+                authorized_until=date(2031, 10, 3),
+                adjuvant=True,
+                active_substances=[],
+                restrictions=[],
+                uses=[],
+            )
+        )
+        await session.execute(
+            update(Product)
+            .where(Product.id == refs["products"][2]["id"])
+            .values(registration_number=number)
+        )
+        await session.commit()
+    current = (await client.get("/api/v1/admin/settings/farm", headers=admin.headers)).json()
+    saved = await client.put(
+        "/api/v1/admin/settings/farm",
+        json={
+            "version": current["version"],
+            "details": {"name": "Musterhof", "manager": " Erika Muster "},
+        },
+        headers=admin.headers,
+    )
+    assert saved.status_code == 200, saved.text
+    # An app before ADR-076 sends no manager and must not erase it.
+    kept = await client.put(
+        "/api/v1/admin/settings/farm",
+        json={"version": saved.json()["version"], "details": {"name": "Musterhof", "address": ""}},
+        headers=admin.headers,
+    )
+    assert kept.json()["details"]["manager"] == "Erika Muster"
+    body = application(refs, staff["user"]["id"], plots=[0], plant_height_cm=35)
+    body["items"].append(
+        {
+            "id": body["items"][0]["id"][:-4] + "beef",
+            "product_id": refs["products"][2]["id"],
+            "dose_per_ha": 1,
+            "total_quantity": 0.25,
+        }
+    )
+    assert (await record(client, staff["access_token"], body))[1] == "accepted"
+
+    data = (await export(client, admin, refs, format="json")).json()
+    entry = data["anwendungen"][0]
+    assert data["betrieb"]["verantwortlich"] == "Erika Muster"
+    assert entry["verantwortlich"] == "Erika Muster"
+    assert entry["kulturen"][0]["pflanzenhoeheCm"] == 35.0
+    assert [p["name"] for p in entry["pflanzenschutzmittel"]] == [refs["products"][0]["name"]]
+    assert entry["zusatzstoffe"] == [
+        {
+            "name": refs["products"][2]["name"],
+            "zulassungsnr": number,
+            "genehmigungsende": "2031-10-03",
+            "aufwandMenge": 1.0,
+            "aufwandEinheit": "l/ha",
+            "mengeGesamt": 0.25,
+            "einheit": "l",
+        }
+    ]
+    rows = csv_rows((await export(client, admin, refs)).content)
+    assert {r["Art"] for r in rows} == {"Pflanzenschutzmittel", "Zusatzstoff"}
+    assert rows[0]["Verantwortlich"] == "Erika Muster"
+    assert rows[0]["Pflanzenhöhe (cm)"] == "35"
+    pdf = await export(client, admin, refs, format="pdf")
+    assert pdf.content.startswith(b"%PDF")

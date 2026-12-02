@@ -1059,5 +1059,10 @@
     }
   },
   "updateDownload": "Herunterladen",
-  "updateLater": "Später"
+  "updateLater": "Später",
+  "farmManager": "Betriebsleitung",
+  "farmManagerHint": "Steht als Verantwortliche/r bei jeder Pflanzenschutz-Anwendung.",
+  "applPlantHeight": "Pflanzenhöhe in cm (optional)",
+  "applPlantHeightInvalid": "Bitte eine Höhe zwischen 0 und 1000 cm eingeben.",
+  "applPlantHeightShort": "Pflanzenhöhe"
 }

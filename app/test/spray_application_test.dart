@@ -17,6 +17,7 @@ class _Server implements SyncApi {
   final pushed = <PushItem>[];
   final rejectWith = <String, String>{};
   var changes = <PulledChange>[];
+  var features = <String>{};
 
   @override
   Future<List<PushResult>> push(List<PushItem> items) async {
@@ -31,8 +32,8 @@ class _Server implements SyncApi {
 
   @override
   Future<PullPage> pull(int cursor) async => cursor > 0
-      ? PullPage(changes: const [], cursor: cursor, hasMore: false)
-      : PullPage(changes: changes, cursor: changes.length, hasMore: false);
+      ? PullPage(changes: const [], cursor: cursor, hasMore: false, features: features)
+      : PullPage(changes: changes, cursor: changes.length, hasMore: false, features: features);
 }
 
 final _start = DateTime.utc(2026, 6, 12, 5, 30);
@@ -188,6 +189,8 @@ void main() {
       expect((payload['items'] as List).single, containsPair('total_quantity', 0.3));
       final stock = jsonDecode(outbox.last.payload) as Map<String, dynamic>;
       expect(stock['spray_application_id'], r.application.id);
+      // Without a height the field is left out, as older servers reject unknown fields.
+      expect(payload.containsKey('plant_height_cm'), isFalse);
 
       final stored = (await repo.watchAll().first).single;
       expect(stored.id, r.application.id);
@@ -195,6 +198,35 @@ void main() {
       expect(stored.items.single.dosePerHa, 0.4);
       expect(stored.syncState, RowSyncState.pending);
       expect((await repo.consumptionOf(r.application.id)).single.quantity, -0.3);
+    });
+
+    test('a plant height is stored, sent and kept in a reversal (ADR-076)', () async {
+      final r = _bookings.create(
+        applicatorUserId: 'user-1',
+        startedAt: _start,
+        bbchStage: '38',
+        plantHeightCm: 30.04,
+        plots: [(plotId: 'a', areaM2: 5000, crop: 'BEAVA')],
+        items: [(productId: 'fungicide', dosePerHa: 0.4, total: 0.2)],
+      );
+      expect(r.application.plantHeightCm, 30);
+      await repo.record(r);
+
+      final payload =
+          jsonDecode((await db.select(db.outbox).get()).first.payload) as Map<String, dynamic>;
+      expect(payload['plant_height_cm'], 30);
+      final stored = (await repo.watchAll().first).single;
+      expect(stored.plantHeightCm, 30);
+      expect(_bookings.reversal(stored, r.stock).application.plantHeightCm, 30);
+    });
+
+    test("the server's features are kept after a pull, empty for older servers", () async {
+      await sync.run();
+      expect(await db.keyValue(AppDatabase.serverFeaturesKey), '');
+
+      server.features = {'plant_height'};
+      await sync.run();
+      expect(await db.keyValue(AppDatabase.serverFeaturesKey), 'plant_height');
     });
 
     test('push marks the application synced or rejected with the reason', () async {
@@ -230,6 +262,7 @@ void main() {
             'started_at': '2026-06-12T05:30:00+00:00',
             'ended_at': '2026-06-12T07:00:00+00:00',
             'bbch_stage': '65',
+            'plant_height_cm': 35.0,
             'water_l_per_ha': 400.0,
             'target': 'Peronospora',
             'weather_note': null,
@@ -275,6 +308,7 @@ void main() {
       expect(a.applicatorUserId, 'user-2');
       expect(a.endedAt, DateTime.utc(2026, 6, 12, 7));
       expect(a.target, 'Peronospora');
+      expect(a.plantHeightCm, 35);
       expect(a.syncState, RowSyncState.synced);
       expect(a.plots.single.treatedAreaM2, 5000);
       expect(a.items.single.registrationNumber, '024567-00');
@@ -342,5 +376,17 @@ void main() {
       expect(blockers.last, isA<NoRegistrationBlocker>());
       expect(applicationBlockers(day: _start, plots: [_plot('a')], products: [_ppp()]), isEmpty);
     });
+  });
+
+  test('an update from schema 15 adds the plant height and pulls again', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.setPullCursor(42);
+    await db.customStatement('ALTER TABLE local_spray_applications DROP COLUMN plant_height_cm');
+    await db.migration.onUpgrade(db.createMigrator(), 15, 16);
+
+    final columns = await db.customSelect('PRAGMA table_info(local_spray_applications)').get();
+    expect(columns.map((c) => c.read<String>('name')), contains('plant_height_cm'));
+    expect(await db.pullCursor(), 0);
   });
 }

@@ -5427,6 +5427,36 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Später'**
   String get updateLater;
+
+  /// No description provided for @farmManager.
+  ///
+  /// In de, this message translates to:
+  /// **'Betriebsleitung'**
+  String get farmManager;
+
+  /// No description provided for @farmManagerHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Steht als Verantwortliche/r bei jeder Pflanzenschutz-Anwendung.'**
+  String get farmManagerHint;
+
+  /// No description provided for @applPlantHeight.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenhöhe in cm (optional)'**
+  String get applPlantHeight;
+
+  /// No description provided for @applPlantHeightInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Höhe zwischen 0 und 1000 cm eingeben.'**
+  String get applPlantHeightInvalid;
+
+  /// No description provided for @applPlantHeightShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenhöhe'**
+  String get applPlantHeightShort;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

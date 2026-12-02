@@ -3126,4 +3126,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateLater => 'Later';
+
+  @override
+  String get farmManager => 'Farm manager';
+
+  @override
+  String get farmManagerHint =>
+      'Named as the person responsible for every plant protection application.';
+
+  @override
+  String get applPlantHeight => 'Plant height in cm (optional)';
+
+  @override
+  String get applPlantHeightInvalid => 'Please enter a height between 0 and 1000 cm.';
+
+  @override
+  String get applPlantHeightShort => 'Plant height';
 }

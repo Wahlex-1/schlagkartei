@@ -48,11 +48,20 @@ class PulledChange {
 }
 
 class PullPage {
-  const PullPage({required this.changes, required this.cursor, required this.hasMore});
+  const PullPage({
+    required this.changes,
+    required this.cursor,
+    required this.hasMore,
+    this.features = const {},
+  });
 
   final List<PulledChange> changes;
   final int cursor;
   final bool hasMore;
+
+  /// What the server understands beyond the first protocol, e.g. "plant_height";
+  /// empty for older servers (ADR-076).
+  final Set<String> features;
 }
 
 /// Server side of the sync protocol (docs/SPEC.md §5).
@@ -91,6 +100,7 @@ class HttpSyncApi implements SyncApi {
       ],
       cursor: json['cursor'] as int,
       hasMore: json['has_more'] as bool,
+      features: {for (final f in json['features'] as List<dynamic>? ?? const []) f as String},
     );
   }
 }

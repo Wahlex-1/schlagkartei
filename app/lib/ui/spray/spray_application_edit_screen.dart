@@ -12,6 +12,7 @@ import '../../spray/plan_checks.dart';
 import '../../spray/spray_application.dart';
 import '../../spray/spray_plan.dart';
 import '../../stock/stock.dart';
+import '../../sync/server_features.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
@@ -110,6 +111,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     text: widget.plan == null ? '' : plainNumber(widget.plan!.waterLPerHa),
   );
   final _bbch = TextEditingController();
+  final _height = TextEditingController();
   final _target = TextEditingController();
   final _weather = TextEditingController();
   late final _notes = TextEditingController();
@@ -122,6 +124,9 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
 
   late final _productById = {for (final p in widget.products) p.id: p};
   late final _plotById = {for (final p in widget.plots) p.id: p};
+
+  bool get _heightAllowed =>
+      ref.read(serverFeaturesProvider).value?.contains(ServerFeature.plantHeight) ?? false;
 
   DateTime _initialStart() {
     final t = switch (widget.plan) {
@@ -139,7 +144,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
 
   @override
   void dispose() {
-    for (final c in [_share, _water, _bbch, _target, _weather, _notes]) {
+    for (final c in [_share, _water, _bbch, _height, _target, _weather, _notes]) {
       c.dispose();
     }
     for (final i in _items) {
@@ -204,6 +209,8 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       startedAt: _start,
       endedAt: _end,
       bbchStage: _bbch.text.trim(),
+      // Only sent to servers that know the field (ADR-076).
+      plantHeightCm: _heightAllowed ? Units.parse(_height.text) : null,
       waterLPerHa: Units.parse(_water.text),
       target: _text(_target),
       weatherNote: _text(_weather),
@@ -407,6 +414,23 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                         RegExp(r'^\d{2}$').hasMatch((v ?? '').trim()) ? null : l10n.applBbchInvalid,
                   ),
                 ),
+                if (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.plantHeight) ??
+                    false)
+                  SizedBox(
+                    width: 200,
+                    child: TextFormField(
+                      controller: _height,
+                      decoration: InputDecoration(labelText: l10n.applPlantHeight),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      validator: (v) {
+                        if ((v ?? '').trim().isEmpty) return null;
+                        final value = Units.parse(v!);
+                        return value != null && value > 0 && value < 1000
+                            ? null
+                            : l10n.applPlantHeightInvalid;
+                      },
+                    ),
+                  ),
                 SizedBox(
                   width: 260,
                   child: TextFormField(

@@ -887,5 +887,10 @@
   "updateAvailable": "Versiune nouă disponibilă",
   "updateAvailableText": "Versiunea {version} este pe site. Descărcați-o și instalați-o peste cea veche; autentificarea și înregistrările rămân.",
   "updateDownload": "Descărcare",
-  "updateLater": "Mai târziu"
+  "updateLater": "Mai târziu",
+  "farmManager": "Conducerea fermei",
+  "farmManagerHint": "Apare ca persoană responsabilă la fiecare tratament fitosanitar.",
+  "applPlantHeight": "Înălțimea plantelor în cm (opțional)",
+  "applPlantHeightInvalid": "Introduceți o înălțime între 0 și 1000 cm.",
+  "applPlantHeightShort": "Înălțimea plantelor"
 }

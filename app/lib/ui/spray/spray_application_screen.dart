@@ -64,6 +64,8 @@ class SprayApplicationScreen extends ConsumerWidget {
       if (a.endedAt != null) (l10n.applEnd, AppTime.formatDateTime(a.endedAt!, locale)),
       (l10n.applBbch, a.bbchStage),
       if (a.target != null) (l10n.applTarget, a.target!),
+      if (a.plantHeightCm != null)
+        (l10n.applPlantHeightShort, '${Units.decimal(a.plantHeightCm!, locale, digits: 0)} cm'),
       if (a.waterLPerHa != null)
         (l10n.sprayWater, Units.decimal(a.waterLPerHa!, locale, digits: 0)),
       if (a.weatherNote != null) (l10n.applWeather, a.weatherNote!),

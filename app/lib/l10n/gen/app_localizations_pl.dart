@@ -3160,4 +3160,20 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get updateLater => 'Później';
+
+  @override
+  String get farmManager => 'Kierownik gospodarstwa';
+
+  @override
+  String get farmManagerHint =>
+      'Podawany jako osoba odpowiedzialna przy każdym zabiegu ochrony roślin.';
+
+  @override
+  String get applPlantHeight => 'Wysokość roślin w cm (opcjonalnie)';
+
+  @override
+  String get applPlantHeightInvalid => 'Podaj wysokość od 0 do 1000 cm.';
+
+  @override
+  String get applPlantHeightShort => 'Wysokość roślin';
 }

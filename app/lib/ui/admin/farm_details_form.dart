@@ -2,29 +2,31 @@ import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
 
-/// Name and address of the farm (ADR-041, no Betriebsnummer since ADR-070), as entered on the
-/// farm screen and on the first sign-in (ADR-061).
+/// Name, address and Betriebsleitung of the farm (ADR-041, no Betriebsnummer since ADR-070,
+/// Betriebsleitung as the person responsible since ADR-076), as entered on the farm screen
+/// and on the first sign-in (ADR-061).
 class FarmDetailsForm {
   final name = TextEditingController();
   final address = TextEditingController();
+  final manager = TextEditingController();
 
-  static const _keys = ('name', 'address');
+  late final _fields = {'name': name, 'address': address, 'manager': manager};
 
-  /// Fills the fields from the server's `details`.
+  /// Fills the fields from the server's `details`; older servers send no manager.
   void fill(Map<String, dynamic> details) {
-    name.text = details[_keys.$1] as String;
-    address.text = details[_keys.$2] as String;
+    for (final MapEntry(:key, :value) in _fields.entries) {
+      value.text = details[key] as String? ?? '';
+    }
   }
 
   /// The `details` to save; with [keep], an empty field keeps the stored value.
-  Map<String, String> toJson({Map<String, dynamic>? keep}) {
-    String value(TextEditingController c, String key) {
-      final text = c.text.trim();
-      return text.isEmpty && keep != null ? keep[key] as String : text;
-    }
-
-    return {_keys.$1: value(name, _keys.$1), _keys.$2: value(address, _keys.$2)};
-  }
+  Map<String, String> toJson({Map<String, dynamic>? keep}) => {
+    for (final MapEntry(:key, :value) in _fields.entries)
+      key: switch (value.text.trim()) {
+        '' when keep != null => keep[key] as String? ?? '',
+        final text => text,
+      },
+  };
 
   List<Widget> fields(AppLocalizations l10n) => [
     TextField(
@@ -39,10 +41,16 @@ class FarmDetailsForm {
       maxLines: 4,
       decoration: InputDecoration(labelText: l10n.farmAddress),
     ),
+    TextField(
+      controller: manager,
+      maxLength: 200,
+      decoration: InputDecoration(labelText: l10n.farmManager, helperText: l10n.farmManagerHint),
+    ),
   ];
 
   void dispose() {
-    name.dispose();
-    address.dispose();
+    for (final c in _fields.values) {
+      c.dispose();
+    }
   }
 }

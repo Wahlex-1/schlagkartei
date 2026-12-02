@@ -44,6 +44,7 @@ class SprayApplicationOut(BaseModel):
     started_at: datetime
     ended_at: datetime | None
     bbch_stage: str
+    plant_height_cm: float | None
     water_l_per_ha: float | None
     target: str | None
     weather_note: str | None

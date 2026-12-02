@@ -59,6 +59,8 @@ class BvlProduct(Base):
     authorized_until: Mapped[date | None] = mapped_column(Date)
     use_by: Mapped[date | None] = mapped_column(Date)
     low_risk: Mapped[bool] = mapped_column(server_default=text("false"))
+    # Zusatzstoff (adjuvant) from the BVL list of approved adjuvants (ADR-076).
+    adjuvant: Mapped[bool] = mapped_column(server_default=text("false"))
     # [{"name", "content", "unit"}]
     active_substances: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
     # Product-level restrictions (Auflagen): [{"code", "text"}]

@@ -7217,6 +7217,15 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _plantHeightCmMeta = const VerificationMeta('plantHeightCm');
+  @override
+  late final GeneratedColumn<double> plantHeightCm = GeneratedColumn<double>(
+    'plant_height_cm',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _targetMeta = const VerificationMeta('target');
   @override
   late final GeneratedColumn<String> target = GeneratedColumn<String>(
@@ -7327,6 +7336,7 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     endedAt,
     bbchStage,
     waterLPerHa,
+    plantHeightCm,
     target,
     weatherNote,
     notes,
@@ -7390,6 +7400,12 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
       context.handle(
         _waterLPerHaMeta,
         waterLPerHa.isAcceptableOrUnknown(data['water_l_per_ha']!, _waterLPerHaMeta),
+      );
+    }
+    if (data.containsKey('plant_height_cm')) {
+      context.handle(
+        _plantHeightCmMeta,
+        plantHeightCm.isAcceptableOrUnknown(data['plant_height_cm']!, _plantHeightCmMeta),
       );
     }
     if (data.containsKey('target')) {
@@ -7484,6 +7500,10 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
         DriftSqlType.double,
         data['${effectivePrefix}water_l_per_ha'],
       ),
+      plantHeightCm: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}plant_height_cm'],
+      ),
       target: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}target'],
@@ -7550,6 +7570,7 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
   final DateTime? endedAt;
   final String bbchStage;
   final double? waterLPerHa;
+  final double? plantHeightCm;
   final String? target;
   final String? weatherNote;
   final String? notes;
@@ -7569,6 +7590,7 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     this.endedAt,
     required this.bbchStage,
     this.waterLPerHa,
+    this.plantHeightCm,
     this.target,
     this.weatherNote,
     this.notes,
@@ -7596,6 +7618,9 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     map['bbch_stage'] = Variable<String>(bbchStage);
     if (!nullToAbsent || waterLPerHa != null) {
       map['water_l_per_ha'] = Variable<double>(waterLPerHa);
+    }
+    if (!nullToAbsent || plantHeightCm != null) {
+      map['plant_height_cm'] = Variable<double>(plantHeightCm);
     }
     if (!nullToAbsent || target != null) {
       map['target'] = Variable<String>(target);
@@ -7638,6 +7663,9 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
       endedAt: endedAt == null && nullToAbsent ? const Value.absent() : Value(endedAt),
       bbchStage: Value(bbchStage),
       waterLPerHa: waterLPerHa == null && nullToAbsent ? const Value.absent() : Value(waterLPerHa),
+      plantHeightCm: plantHeightCm == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plantHeightCm),
       target: target == null && nullToAbsent ? const Value.absent() : Value(target),
       weatherNote: weatherNote == null && nullToAbsent ? const Value.absent() : Value(weatherNote),
       notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
@@ -7664,6 +7692,7 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
       endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
       bbchStage: serializer.fromJson<String>(json['bbchStage']),
       waterLPerHa: serializer.fromJson<double?>(json['waterLPerHa']),
+      plantHeightCm: serializer.fromJson<double?>(json['plantHeightCm']),
       target: serializer.fromJson<String?>(json['target']),
       weatherNote: serializer.fromJson<String?>(json['weatherNote']),
       notes: serializer.fromJson<String?>(json['notes']),
@@ -7690,6 +7719,7 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
       'endedAt': serializer.toJson<DateTime?>(endedAt),
       'bbchStage': serializer.toJson<String>(bbchStage),
       'waterLPerHa': serializer.toJson<double?>(waterLPerHa),
+      'plantHeightCm': serializer.toJson<double?>(plantHeightCm),
       'target': serializer.toJson<String?>(target),
       'weatherNote': serializer.toJson<String?>(weatherNote),
       'notes': serializer.toJson<String?>(notes),
@@ -7714,6 +7744,7 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     Value<DateTime?> endedAt = const Value.absent(),
     String? bbchStage,
     Value<double?> waterLPerHa = const Value.absent(),
+    Value<double?> plantHeightCm = const Value.absent(),
     Value<String?> target = const Value.absent(),
     Value<String?> weatherNote = const Value.absent(),
     Value<String?> notes = const Value.absent(),
@@ -7733,6 +7764,7 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     endedAt: endedAt.present ? endedAt.value : this.endedAt,
     bbchStage: bbchStage ?? this.bbchStage,
     waterLPerHa: waterLPerHa.present ? waterLPerHa.value : this.waterLPerHa,
+    plantHeightCm: plantHeightCm.present ? plantHeightCm.value : this.plantHeightCm,
     target: target.present ? target.value : this.target,
     weatherNote: weatherNote.present ? weatherNote.value : this.weatherNote,
     notes: notes.present ? notes.value : this.notes,
@@ -7756,6 +7788,7 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
       endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
       bbchStage: data.bbchStage.present ? data.bbchStage.value : this.bbchStage,
       waterLPerHa: data.waterLPerHa.present ? data.waterLPerHa.value : this.waterLPerHa,
+      plantHeightCm: data.plantHeightCm.present ? data.plantHeightCm.value : this.plantHeightCm,
       target: data.target.present ? data.target.value : this.target,
       weatherNote: data.weatherNote.present ? data.weatherNote.value : this.weatherNote,
       notes: data.notes.present ? data.notes.value : this.notes,
@@ -7780,6 +7813,7 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
           ..write('endedAt: $endedAt, ')
           ..write('bbchStage: $bbchStage, ')
           ..write('waterLPerHa: $waterLPerHa, ')
+          ..write('plantHeightCm: $plantHeightCm, ')
           ..write('target: $target, ')
           ..write('weatherNote: $weatherNote, ')
           ..write('notes: $notes, ')
@@ -7804,6 +7838,7 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     endedAt,
     bbchStage,
     waterLPerHa,
+    plantHeightCm,
     target,
     weatherNote,
     notes,
@@ -7827,6 +7862,7 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
           other.endedAt == this.endedAt &&
           other.bbchStage == this.bbchStage &&
           other.waterLPerHa == this.waterLPerHa &&
+          other.plantHeightCm == this.plantHeightCm &&
           other.target == this.target &&
           other.weatherNote == this.weatherNote &&
           other.notes == this.notes &&
@@ -7848,6 +7884,7 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
   final Value<DateTime?> endedAt;
   final Value<String> bbchStage;
   final Value<double?> waterLPerHa;
+  final Value<double?> plantHeightCm;
   final Value<String?> target;
   final Value<String?> weatherNote;
   final Value<String?> notes;
@@ -7868,6 +7905,7 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
     this.endedAt = const Value.absent(),
     this.bbchStage = const Value.absent(),
     this.waterLPerHa = const Value.absent(),
+    this.plantHeightCm = const Value.absent(),
     this.target = const Value.absent(),
     this.weatherNote = const Value.absent(),
     this.notes = const Value.absent(),
@@ -7889,6 +7927,7 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
     this.endedAt = const Value.absent(),
     required String bbchStage,
     this.waterLPerHa = const Value.absent(),
+    this.plantHeightCm = const Value.absent(),
     this.target = const Value.absent(),
     this.weatherNote = const Value.absent(),
     this.notes = const Value.absent(),
@@ -7916,6 +7955,7 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
     Expression<DateTime>? endedAt,
     Expression<String>? bbchStage,
     Expression<double>? waterLPerHa,
+    Expression<double>? plantHeightCm,
     Expression<String>? target,
     Expression<String>? weatherNote,
     Expression<String>? notes,
@@ -7937,6 +7977,7 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
       if (endedAt != null) 'ended_at': endedAt,
       if (bbchStage != null) 'bbch_stage': bbchStage,
       if (waterLPerHa != null) 'water_l_per_ha': waterLPerHa,
+      if (plantHeightCm != null) 'plant_height_cm': plantHeightCm,
       if (target != null) 'target': target,
       if (weatherNote != null) 'weather_note': weatherNote,
       if (notes != null) 'notes': notes,
@@ -7960,6 +8001,7 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
     Value<DateTime?>? endedAt,
     Value<String>? bbchStage,
     Value<double?>? waterLPerHa,
+    Value<double?>? plantHeightCm,
     Value<String?>? target,
     Value<String?>? weatherNote,
     Value<String?>? notes,
@@ -7981,6 +8023,7 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
       endedAt: endedAt ?? this.endedAt,
       bbchStage: bbchStage ?? this.bbchStage,
       waterLPerHa: waterLPerHa ?? this.waterLPerHa,
+      plantHeightCm: plantHeightCm ?? this.plantHeightCm,
       target: target ?? this.target,
       weatherNote: weatherNote ?? this.weatherNote,
       notes: notes ?? this.notes,
@@ -8019,6 +8062,9 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
     }
     if (waterLPerHa.present) {
       map['water_l_per_ha'] = Variable<double>(waterLPerHa.value);
+    }
+    if (plantHeightCm.present) {
+      map['plant_height_cm'] = Variable<double>(plantHeightCm.value);
     }
     if (target.present) {
       map['target'] = Variable<String>(target.value);
@@ -8071,6 +8117,7 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
           ..write('endedAt: $endedAt, ')
           ..write('bbchStage: $bbchStage, ')
           ..write('waterLPerHa: $waterLPerHa, ')
+          ..write('plantHeightCm: $plantHeightCm, ')
           ..write('target: $target, ')
           ..write('weatherNote: $weatherNote, ')
           ..write('notes: $notes, ')
@@ -22236,6 +22283,7 @@ typedef $$LocalSprayApplicationsTableCreateCompanionBuilder =
       Value<DateTime?> endedAt,
       required String bbchStage,
       Value<double?> waterLPerHa,
+      Value<double?> plantHeightCm,
       Value<String?> target,
       Value<String?> weatherNote,
       Value<String?> notes,
@@ -22258,6 +22306,7 @@ typedef $$LocalSprayApplicationsTableUpdateCompanionBuilder =
       Value<DateTime?> endedAt,
       Value<String> bbchStage,
       Value<double?> waterLPerHa,
+      Value<double?> plantHeightCm,
       Value<String?> target,
       Value<String?> weatherNote,
       Value<String?> notes,
@@ -22303,6 +22352,9 @@ class $$LocalSprayApplicationsTableFilterComposer
 
   ColumnFilters<double> get waterLPerHa =>
       $composableBuilder(column: $table.waterLPerHa, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get plantHeightCm =>
+      $composableBuilder(column: $table.plantHeightCm, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get target =>
       $composableBuilder(column: $table.target, builder: (column) => ColumnFilters(column));
@@ -22373,6 +22425,11 @@ class $$LocalSprayApplicationsTableOrderingComposer
   ColumnOrderings<double> get waterLPerHa =>
       $composableBuilder(column: $table.waterLPerHa, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<double> get plantHeightCm => $composableBuilder(
+    column: $table.plantHeightCm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get target =>
       $composableBuilder(column: $table.target, builder: (column) => ColumnOrderings(column));
 
@@ -22436,6 +22493,9 @@ class $$LocalSprayApplicationsTableAnnotationComposer
 
   GeneratedColumn<double> get waterLPerHa =>
       $composableBuilder(column: $table.waterLPerHa, builder: (column) => column);
+
+  GeneratedColumn<double> get plantHeightCm =>
+      $composableBuilder(column: $table.plantHeightCm, builder: (column) => column);
 
   GeneratedColumn<String> get target =>
       $composableBuilder(column: $table.target, builder: (column) => column);
@@ -22509,6 +22569,7 @@ class $$LocalSprayApplicationsTableTableManager
                 Value<DateTime?> endedAt = const Value.absent(),
                 Value<String> bbchStage = const Value.absent(),
                 Value<double?> waterLPerHa = const Value.absent(),
+                Value<double?> plantHeightCm = const Value.absent(),
                 Value<String?> target = const Value.absent(),
                 Value<String?> weatherNote = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
@@ -22529,6 +22590,7 @@ class $$LocalSprayApplicationsTableTableManager
                 endedAt: endedAt,
                 bbchStage: bbchStage,
                 waterLPerHa: waterLPerHa,
+                plantHeightCm: plantHeightCm,
                 target: target,
                 weatherNote: weatherNote,
                 notes: notes,
@@ -22551,6 +22613,7 @@ class $$LocalSprayApplicationsTableTableManager
                 Value<DateTime?> endedAt = const Value.absent(),
                 required String bbchStage,
                 Value<double?> waterLPerHa = const Value.absent(),
+                Value<double?> plantHeightCm = const Value.absent(),
                 Value<String?> target = const Value.absent(),
                 Value<String?> weatherNote = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
@@ -22571,6 +22634,7 @@ class $$LocalSprayApplicationsTableTableManager
                 endedAt: endedAt,
                 bbchStage: bbchStage,
                 waterLPerHa: waterLPerHa,
+                plantHeightCm: plantHeightCm,
                 target: target,
                 weatherNote: weatherNote,
                 notes: notes,
