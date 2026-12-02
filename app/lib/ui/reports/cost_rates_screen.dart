@@ -8,6 +8,7 @@ import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../reports/cost_rate.dart';
+import '../../reports/machine_costs.dart';
 import '../../work/work_master.dart';
 import '../admin/users_screen.dart';
 import '../messages.dart';
@@ -16,6 +17,8 @@ import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
 import '../work/machines_screen.dart';
+import 'cost_providers.dart';
+import 'machine_rate_view.dart';
 
 /// Hourly rates of roles, people and machines; admin, online (ADR-034).
 final costRatesProvider = FutureProvider.autoDispose<List<CostRateInfo>>((ref) async {
@@ -85,6 +88,7 @@ class CostRatesScreen extends ConsumerWidget {
         AsyncData(:final value) => ListView(
           padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
           children: [
+            const _DefaultsSection(),
             section(CostSubject.role, l10n.costRatesRoles, l10n.costRatesRolesHint, value),
             section(CostSubject.user, l10n.costRatesPeople, l10n.costRatesPeopleHint, value),
             section(CostSubject.machine, l10n.costRatesMachines, l10n.costRatesMachinesHint, value),
@@ -286,6 +290,173 @@ class _RateDialogState extends State<_RateDialog> {
               'rate_per_hour': (rate * 100).round() / 100,
               'valid_from': isoDay(_from),
             });
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// Labels of the defaults, in the order of [costDefaultKeys].
+List<String> costDefaultLabels(AppLocalizations l10n) => [
+  l10n.costDefaultDieselPrice,
+  l10n.costDefaultOilShare,
+  l10n.costDefaultOilPrice,
+  l10n.costDefaultInterest,
+  l10n.costDefaultHousing,
+  l10n.costDefaultInsurance,
+  l10n.costDefaultTractorFuel,
+  l10n.costDefaultTractorRepair,
+];
+
+/// The machine defaults valid today; a new set from a date or a change (ADR-077).
+class _DefaultsSection extends ConsumerWidget {
+  const _DefaultsSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final all = ref.watch(costDefaultsProvider).value ?? const <CostDefaultsInfo>[];
+    final current = ref.watch(currentCostDefaultsProvider);
+    final labels = costDefaultLabels(l10n);
+    return InsetGroup(
+      header: l10n.costDefaultsTitle,
+      footer: l10n.costDefaultsHint,
+      dividerIndent: 16,
+      children: [
+        if (current != null) ...[
+          for (final (i, key) in costDefaultKeys.indexed)
+            FactRow(labels[i], shortNumber(current.values[key]!, locale)),
+          ListTile(
+            title: Text(l10n.costDefaultsEdit),
+            subtitle: Text(l10n.costDefaultsFrom(formatDate(current.validFrom, locale))),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => _edit(context, ref, current, all),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Future<void> _edit(
+    BuildContext context,
+    WidgetRef ref,
+    CostDefaultsInfo current,
+    List<CostDefaultsInfo> all,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final result = await showAppSheet<(DateTime, Map<String, Object?>)>(
+      context,
+      builder: (_) => _DefaultsDialog(current: current),
+    );
+    final services = ref.read(servicesProvider);
+    if (result == null || services == null) return;
+    final (from, values) = result;
+    // The same date changes that set; another date starts a new one.
+    final same = all.where((d) => d.validFrom == from).firstOrNull;
+    try {
+      if (same == null) {
+        await services.reports.createCostDefaults({'valid_from': isoDay(from), ...values});
+      } else {
+        await services.reports.updateCostDefaults(same.id, same.version, values);
+      }
+      ref
+        ..invalidate(costDefaultsProvider)
+        ..invalidate(machineRatesProvider);
+      if (context.mounted) showSnack(context, l10n.saved);
+    } on Object catch (e) {
+      if (context.mounted) showSnack(context, errorText(l10n, e));
+    }
+  }
+}
+
+class _DefaultsDialog extends StatefulWidget {
+  const _DefaultsDialog({required this.current});
+
+  final CostDefaultsInfo current;
+
+  @override
+  State<_DefaultsDialog> createState() => _DefaultsDialogState();
+}
+
+class _DefaultsDialogState extends State<_DefaultsDialog> {
+  final _form = GlobalKey<FormState>();
+  late final _fields = {
+    for (final k in costDefaultKeys)
+      k: TextEditingController(text: plainNumber(widget.current.values[k])),
+  };
+  late DateTime _from = berlinToday();
+
+  @override
+  void dispose() {
+    for (final c in _fields.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final labels = costDefaultLabels(l10n);
+    return SheetForm(
+      title: Text(l10n.costDefaultsEdit),
+      content: SizedBox(
+        width: 420,
+        child: Form(
+          key: _form,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, key) in costDefaultKeys.indexed)
+                  TextFormField(
+                    controller: _fields[key],
+                    decoration: InputDecoration(labelText: labels[i]),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    validator: (v) {
+                      final value = Units.parse(v ?? '');
+                      return value == null || value < 0 ? l10n.stockInvalidNumber : null;
+                    },
+                  ),
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.event),
+                  label: Text(l10n.costDefaultsFrom(formatDate(_from, locale))),
+                  onPressed: () async {
+                    final picked = await pickDate(
+                      context: context,
+                      initialDate: _from,
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime(DateTime.now().year + 5, 12, 31),
+                      locale: Locale(locale.split('-').first),
+                    );
+                    if (picked != null) {
+                      setState(() => _from = DateTime.utc(picked.year, picked.month, picked.day));
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(
+          onPressed: () {
+            if (!(_form.currentState?.validate() ?? false)) return;
+            Navigator.pop(context, (
+              _from,
+              {
+                for (final e in _fields.entries)
+                  e.key: (Units.parse(e.value.text)! * 1000).round() / 1000,
+              },
+            ));
           },
           child: Text(l10n.save),
         ),

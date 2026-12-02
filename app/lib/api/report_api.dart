@@ -1,4 +1,5 @@
 import '../reports/cost_rate.dart';
+import '../reports/machine_costs.dart';
 import '../reports/report.dart';
 import 'api_client.dart';
 
@@ -33,4 +34,34 @@ class ReportApi {
         await _api.patch('/api/v1/admin/cost-rates/$id', body: {'version': version, ...changes})
             as Map<String, dynamic>,
       );
+
+  Future<List<CostDefaultsInfo>> costDefaults() async => [
+    for (final j in await _api.get('/api/v1/admin/cost-defaults') as List<dynamic>)
+      CostDefaultsInfo.fromJson(j as Map<String, dynamic>),
+  ];
+
+  Future<void> createCostDefaults(Map<String, Object?> body) =>
+      _api.post('/api/v1/admin/cost-defaults', body: body);
+
+  Future<void> updateCostDefaults(String id, int version, Map<String, Object?> body) =>
+      _api.patch('/api/v1/admin/cost-defaults/$id', body: {'version': version, ...body});
+
+  Future<List<MachineRateInfo>> machineRates() async => [
+    for (final j in await _api.get('/api/v1/admin/machine-rates') as List<dynamic>)
+      MachineRateInfo.fromJson(j as Map<String, dynamic>),
+  ];
+
+  Future<List<MachineHoursInfo>> machineHours({String? machineId}) async => [
+    for (final j in await _api.get(
+      '/api/v1/admin/machine-hours',
+      query: {'machine_id': ?machineId},
+    ) as List<dynamic>)
+      MachineHoursInfo.fromJson(j as Map<String, dynamic>),
+  ];
+
+  Future<void> addMachineHours(Map<String, Object?> body) =>
+      _api.post('/api/v1/admin/machine-hours', body: body);
+
+  Future<void> removeMachineHours(String id, int version) =>
+      _api.patch('/api/v1/admin/machine-hours/$id', body: {'version': version, 'active': false});
 }

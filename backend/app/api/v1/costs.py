@@ -11,7 +11,17 @@ from sqlalchemy import select
 from app.auth.deps import AdminDep, SessionDep
 from app.errors import ApiError
 from app.ids import uuid7
-from app.models import CostRate, CostSubject, Machine, User, UserRole
+from app.models import (
+    CostDefaults,
+    CostRate,
+    CostSubject,
+    Machine,
+    MachineHoursAdded,
+    User,
+    UserRole,
+)
+from app.reports.machine_rate import machine_costs
+from app.reports.service import Rates, berlin_today
 
 router = APIRouter(prefix="/admin", tags=["costs"])
 
@@ -118,3 +128,196 @@ async def update_cost_rate(
     await session.commit()
     await session.refresh(row)
     return _out(row)
+
+
+# --- defaults for the machine rate (ADR-077) ------------------------------------
+
+
+class CostDefaultsFields(BaseModel):
+    diesel_price: Decimal = Field(ge=0, max_digits=6, decimal_places=3)
+    oil_share_pct: Decimal = Field(ge=0, le=100, max_digits=5, decimal_places=2)
+    oil_price: Decimal = Field(ge=0, max_digits=6, decimal_places=2)
+    interest_pct: Decimal = Field(ge=0, le=100, max_digits=5, decimal_places=2)
+    housing_pct: Decimal = Field(ge=0, le=100, max_digits=5, decimal_places=2)
+    insurance_pct: Decimal = Field(ge=0, le=100, max_digits=5, decimal_places=2)
+    tractor_fuel_l_per_h: Decimal = Field(ge=0, max_digits=5, decimal_places=2)
+    tractor_repair_per_h: Decimal = Field(ge=0, max_digits=7, decimal_places=2)
+
+
+class CostDefaultsCreate(CostDefaultsFields):
+    valid_from: date
+
+
+class CostDefaultsUpdate(CostDefaultsFields):
+    version: int
+
+
+class CostDefaultsOut(CostDefaultsFields):
+    id: uuid.UUID
+    valid_from: date
+    version: int
+
+
+@router.get("/cost-defaults")
+async def list_cost_defaults(_: AdminDep, session: SessionDep) -> list[CostDefaultsOut]:
+    """All sets, oldest first; the last one valid today is the current one."""
+    rows = await session.scalars(
+        select(CostDefaults).where(CostDefaults.active).order_by(CostDefaults.valid_from)
+    )
+    return [CostDefaultsOut.model_validate(r, from_attributes=True) for r in rows]
+
+
+@router.post("/cost-defaults", status_code=status.HTTP_201_CREATED)
+async def create_cost_defaults(
+    body: CostDefaultsCreate, _: AdminDep, session: SessionDep
+) -> CostDefaultsOut:
+    clash = await session.scalar(
+        select(CostDefaults.id).where(
+            CostDefaults.active, CostDefaults.valid_from == body.valid_from
+        )
+    )
+    if clash is not None:
+        raise ApiError(status.HTTP_409_CONFLICT, "rate_exists")
+    row = CostDefaults(id=uuid7(), **body.model_dump())
+    session.add(row)
+    await session.commit()
+    await session.refresh(row)
+    return CostDefaultsOut.model_validate(row, from_attributes=True)
+
+
+@router.patch("/cost-defaults/{row_id}")
+async def update_cost_defaults(
+    row_id: uuid.UUID, body: CostDefaultsUpdate, _: AdminDep, session: SessionDep
+) -> CostDefaultsOut:
+    row = await session.get(CostDefaults, row_id)
+    if row is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "not_found")
+    if row.version != body.version:
+        raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
+    for name, value in body.model_dump(exclude={"version"}).items():
+        setattr(row, name, value)
+    await session.commit()
+    await session.refresh(row)
+    return CostDefaultsOut.model_validate(row, from_attributes=True)
+
+
+class MachineRateOut(BaseModel):
+    """How a machine's rate comes about today, for the machine page (ADR-077)."""
+
+    machine_id: uuid.UUID
+    # A rate entered by hand goes first; then there is no split.
+    entered_rate: Decimal | None
+    depreciation: Decimal | None = None
+    interest: Decimal | None = None
+    housing: Decimal | None = None
+    insurance: Decimal | None = None
+    fixed_per_year: Decimal | None = None
+    annual_hours: int | None = None
+    repair_per_h: Decimal | None = None
+    fuel_l_per_h: Decimal | None = None
+    fuel_per_h: Decimal | None = None
+    running_per_h: Decimal | None = None
+    rate: Decimal | None = None
+
+
+def _round(v: Decimal) -> Decimal:
+    return round(v, 2)
+
+
+@router.get("/machine-rates")
+async def list_machine_rates(_: AdminDep, session: SessionDep) -> list[MachineRateOut]:
+    today = berlin_today()
+    machines = {m.id: m for m in await session.scalars(select(Machine))}
+    rates = Rates(
+        list(await session.scalars(select(CostRate).where(CostRate.active))),
+        machines,
+        list(await session.scalars(select(CostDefaults).where(CostDefaults.active))),
+    )
+    defaults = rates.defaults(today)
+    result = []
+    for m in machines.values():
+        out = MachineRateOut(machine_id=m.id, entered_rate=rates.entered_machine(m.id, today))
+        costs = None if defaults is None else machine_costs(m, defaults)
+        if costs is not None:
+            out = out.model_copy(
+                update={
+                    "depreciation": _round(costs.depreciation),
+                    "interest": _round(costs.interest),
+                    "housing": _round(costs.housing),
+                    "insurance": _round(costs.insurance),
+                    "fixed_per_year": _round(costs.fixed_per_year),
+                    "annual_hours": costs.annual_hours,
+                    "repair_per_h": _round(costs.repair_per_h),
+                    "fuel_l_per_h": costs.fuel_l_per_h,
+                    "fuel_per_h": _round(costs.fuel_per_h),
+                    "running_per_h": _round(costs.running_per_h),
+                    "rate": _round(costs.rate),
+                }
+            )
+        result.append(out)
+    return result
+
+
+# --- machine hours added by hand (ADR-077) ---------------------------------------
+
+
+class MachineHoursCreate(BaseModel):
+    machine_id: uuid.UUID
+    day: date
+    hours: Decimal = Field(gt=0, max_digits=8, decimal_places=1)
+    note: str | None = Field(default=None, max_length=500)
+
+
+class MachineHoursUpdate(BaseModel):
+    version: int
+    active: bool
+
+
+class MachineHoursOut(BaseModel):
+    id: uuid.UUID
+    machine_id: uuid.UUID
+    day: date
+    hours: Decimal
+    note: str | None
+    version: int
+
+
+@router.get("/machine-hours")
+async def list_machine_hours(
+    _: AdminDep, session: SessionDep, machine_id: uuid.UUID | None = None
+) -> list[MachineHoursOut]:
+    query = select(MachineHoursAdded).where(MachineHoursAdded.active)
+    if machine_id is not None:
+        query = query.where(MachineHoursAdded.machine_id == machine_id)
+    rows = await session.scalars(query.order_by(MachineHoursAdded.day))
+    return [MachineHoursOut.model_validate(r, from_attributes=True) for r in rows]
+
+
+@router.post("/machine-hours", status_code=status.HTTP_201_CREATED)
+async def add_machine_hours(
+    body: MachineHoursCreate, _: AdminDep, session: SessionDep
+) -> MachineHoursOut:
+    if await session.get(Machine, body.machine_id) is None:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "machine_unknown")
+    note = (body.note or "").strip() or None
+    row = MachineHoursAdded(id=uuid7(), **(body.model_dump() | {"note": note}))
+    session.add(row)
+    await session.commit()
+    await session.refresh(row)
+    return MachineHoursOut.model_validate(row, from_attributes=True)
+
+
+@router.patch("/machine-hours/{row_id}")
+async def update_machine_hours(
+    row_id: uuid.UUID, body: MachineHoursUpdate, _: AdminDep, session: SessionDep
+) -> MachineHoursOut:
+    """Only removing (active false) or bringing back."""
+    row = await session.get(MachineHoursAdded, row_id)
+    if row is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "not_found")
+    if row.version != body.version:
+        raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
+    row.active = body.active
+    await session.commit()
+    await session.refresh(row)
+    return MachineHoursOut.model_validate(row, from_attributes=True)

@@ -5457,6 +5457,300 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Pflanzenhöhe'**
   String get applPlantHeightShort;
+
+  /// No description provided for @machineCostsSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Kosten je Stunde'**
+  String get machineCostsSection;
+
+  /// No description provided for @machineCostsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Leere Felder rechnet die App mit den Standardwerten (Kosten → Standardwerte).'**
+  String get machineCostsHint;
+
+  /// No description provided for @machineResidualValue.
+  ///
+  /// In de, this message translates to:
+  /// **'Restwert am Ende in €'**
+  String get machineResidualValue;
+
+  /// No description provided for @machineFuel.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieselverbrauch in l/h'**
+  String get machineFuel;
+
+  /// No description provided for @machineRepair.
+  ///
+  /// In de, this message translates to:
+  /// **'Reparatur in €/h'**
+  String get machineRepair;
+
+  /// No description provided for @machineHousing.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterbringung in €/Jahr'**
+  String get machineHousing;
+
+  /// No description provided for @machineInsurance.
+  ///
+  /// In de, this message translates to:
+  /// **'Versicherung in €/Jahr'**
+  String get machineInsurance;
+
+  /// No description provided for @machineDefaultValue.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer: {value}'**
+  String machineDefaultValue(String value);
+
+  /// No description provided for @machineRateDepreciation.
+  ///
+  /// In de, this message translates to:
+  /// **'Abschreibung'**
+  String get machineRateDepreciation;
+
+  /// No description provided for @machineRateInterest.
+  ///
+  /// In de, this message translates to:
+  /// **'Zinsansatz'**
+  String get machineRateInterest;
+
+  /// No description provided for @machineRateHousing.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterbringung'**
+  String get machineRateHousing;
+
+  /// No description provided for @machineRateInsurance.
+  ///
+  /// In de, this message translates to:
+  /// **'Versicherung'**
+  String get machineRateInsurance;
+
+  /// No description provided for @machineRateFixed.
+  ///
+  /// In de, this message translates to:
+  /// **'Feste Kosten je Jahr'**
+  String get machineRateFixed;
+
+  /// No description provided for @machineRateFixedPerHour.
+  ///
+  /// In de, this message translates to:
+  /// **'Feste Kosten je Stunde (bei {hours} h/Jahr)'**
+  String machineRateFixedPerHour(String hours);
+
+  /// No description provided for @machineRateRepair.
+  ///
+  /// In de, this message translates to:
+  /// **'Reparatur je Stunde'**
+  String get machineRateRepair;
+
+  /// No description provided for @machineRateFuel.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesel und Öl je Stunde ({litres} l/h)'**
+  String machineRateFuel(String litres);
+
+  /// No description provided for @machineRateRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Variable Kosten je Stunde'**
+  String get machineRateRunning;
+
+  /// No description provided for @machineRateTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschinenkosten je Stunde'**
+  String get machineRateTotal;
+
+  /// No description provided for @machineRateEntered.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingetragener Satz {rate} geht der Berechnung vor.'**
+  String machineRateEntered(String rate);
+
+  /// No description provided for @machineRateMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Für einen Satz fehlen Kaufpreis, Nutzungsdauer oder Stunden pro Jahr.'**
+  String get machineRateMissing;
+
+  /// No description provided for @costDefaultsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Standardwerte für Maschinen'**
+  String get costDefaultsTitle;
+
+  /// No description provided for @costDefaultsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelten für jede Maschine ohne eigene Angabe. Ein neuer Stand gilt für Arbeiten ab seinem Datum.'**
+  String get costDefaultsHint;
+
+  /// No description provided for @costDefaultsEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Standardwerte ändern'**
+  String get costDefaultsEdit;
+
+  /// No description provided for @costDefaultsFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'gültig ab {date}'**
+  String costDefaultsFrom(String date);
+
+  /// No description provided for @costDefaultDieselPrice.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieselpreis in €/l'**
+  String get costDefaultDieselPrice;
+
+  /// No description provided for @costDefaultOilShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Schmieröl in % vom Diesel'**
+  String get costDefaultOilShare;
+
+  /// No description provided for @costDefaultOilPrice.
+  ///
+  /// In de, this message translates to:
+  /// **'Ölpreis in €/l'**
+  String get costDefaultOilPrice;
+
+  /// No description provided for @costDefaultInterest.
+  ///
+  /// In de, this message translates to:
+  /// **'Zinssatz in %'**
+  String get costDefaultInterest;
+
+  /// No description provided for @costDefaultHousing.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterbringung in % vom Neuwert'**
+  String get costDefaultHousing;
+
+  /// No description provided for @costDefaultInsurance.
+  ///
+  /// In de, this message translates to:
+  /// **'Versicherung in % vom Neuwert'**
+  String get costDefaultInsurance;
+
+  /// No description provided for @costDefaultTractorFuel.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlepper: Dieselverbrauch in l/h'**
+  String get costDefaultTractorFuel;
+
+  /// No description provided for @costDefaultTractorRepair.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlepper: Reparatur in €/h'**
+  String get costDefaultTractorRepair;
+
+  /// No description provided for @reportUsageTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Auslastung der Maschinen'**
+  String get reportUsageTitle;
+
+  /// No description provided for @reportUsageHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Geplant {planned} · erfasst {recorded} · nachgetragen {added}'**
+  String reportUsageHours(String planned, String recorded, String added);
+
+  /// No description provided for @reportUsageMeter.
+  ///
+  /// In de, this message translates to:
+  /// **'Betriebsstundenzähler: {hours}'**
+  String reportUsageMeter(String hours);
+
+  /// No description provided for @reportUsageRates.
+  ///
+  /// In de, this message translates to:
+  /// **'Je Stunde verrechnet {rate}, tatsächlich {actual}'**
+  String reportUsageRates(String rate, String actual);
+
+  /// No description provided for @reportUsageUnder.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterdeckung {amount}: Die Arbeiten tragen weniger, als die Maschine kostet.'**
+  String reportUsageUnder(String amount);
+
+  /// No description provided for @reportUsageOver.
+  ///
+  /// In de, this message translates to:
+  /// **'Überdeckung {amount}: Die Arbeiten tragen mehr, als die Maschine kostet.'**
+  String reportUsageOver(String amount);
+
+  /// No description provided for @reportUsageEntered.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingetragener Satz: ohne Aufteilung in feste und variable Kosten.'**
+  String get reportUsageEntered;
+
+  /// No description provided for @reportUsageHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Feste Kosten fallen an, egal wie viel die Maschine läuft. Läuft sie weniger als geplant, kostet jede Stunde mehr.'**
+  String get reportUsageHint;
+
+  /// No description provided for @reportAddedHours.
+  ///
+  /// In de, this message translates to:
+  /// **'nachgetragen'**
+  String get reportAddedHours;
+
+  /// No description provided for @machineHoursAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Stunden nachtragen'**
+  String get machineHoursAdd;
+
+  /// No description provided for @machineHoursAddGap.
+  ///
+  /// In de, this message translates to:
+  /// **'{hours} laut Zähler nachtragen'**
+  String machineHoursAddGap(String hours);
+
+  /// No description provided for @machineHoursAddHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Z. B. Arbeiten, die nicht erfasst wurden. Die Stunden zählen zu den Maschinenkosten, aber zu keinem Schlag.'**
+  String get machineHoursAddHint;
+
+  /// No description provided for @machineHoursField.
+  ///
+  /// In de, this message translates to:
+  /// **'Stunden'**
+  String get machineHoursField;
+
+  /// No description provided for @machineHoursDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag: {date}'**
+  String machineHoursDay(String date);
+
+  /// No description provided for @machineHoursNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Bemerkung (optional)'**
+  String get machineHoursNote;
+
+  /// No description provided for @machineHoursRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachgetragene Stunden entfernen'**
+  String get machineHoursRemove;
+
+  /// No description provided for @machineDefaultPercent.
+  ///
+  /// In de, this message translates to:
+  /// **'{pct} % vom Neuwert'**
+  String machineDefaultPercent(String pct);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

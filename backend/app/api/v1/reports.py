@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import date
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Query, status
@@ -34,6 +35,28 @@ class MachineOut(BaseModel):
     hours_without_rate: float
 
 
+class MachineYearOut(BaseModel):
+    """Planned against actual use of a machine in the period (ADR-077)."""
+
+    machine_id: uuid.UUID
+    recorded_hours: float
+    added_hours: float
+    added_cost: float
+    added_hours_without_rate: float
+    meter_hours: float | None
+    planned_hours: float | None
+    rate: float | None
+    rate_entered: bool
+    fixed_cost: float | None
+    running_per_h: float | None
+    charged: float
+    actual_cost: float | None
+
+
+def _money(v: Decimal | None) -> float | None:
+    return None if v is None else float(round(v, 2))
+
+
 class MaterialOut(BaseModel):
     plot_id: uuid.UUID
     product_id: uuid.UUID
@@ -60,6 +83,7 @@ class ReportOut(BaseModel):
     include_transit: bool
     labour: list[LabourOut]
     machines: list[MachineOut]
+    machine_years: list[MachineYearOut]
     material: list[MaterialOut]
     plots: list[PlotOut]
     varieties: dict[uuid.UUID, str]
@@ -109,6 +133,24 @@ async def get_report(
                 hours_without_rate=float(round(x.hours_without_rate, 2)),
             )
             for x in r.machines
+        ],
+        machine_years=[
+            MachineYearOut(
+                machine_id=y.machine_id,
+                recorded_hours=round(y.recorded_s / 3600, 2),
+                added_hours=float(y.added_hours),
+                added_cost=float(round(y.added_cost, 2)),
+                added_hours_without_rate=float(y.added_hours_without_rate),
+                meter_hours=None if y.meter_hours is None else float(y.meter_hours),
+                planned_hours=None if y.planned_hours is None else float(round(y.planned_hours, 1)),
+                rate=_money(y.rate),
+                rate_entered=y.rate_entered,
+                fixed_cost=_money(y.fixed_cost),
+                running_per_h=_money(y.running_per_h),
+                charged=float(round(y.charged, 2)),
+                actual_cost=_money(y.actual_cost),
+            )
+            for y in r.machine_years
         ],
         material=[
             MaterialOut(

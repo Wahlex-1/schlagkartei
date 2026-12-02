@@ -6,9 +6,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../reports/machine_costs.dart';
 import '../../work/work_master.dart';
 import '../messages.dart';
 import '../products/product_texts.dart';
+import '../reports/cost_providers.dart';
+import '../reports/machine_rate_view.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/sheet.dart';
@@ -29,6 +32,7 @@ class MachinesScreen extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final theme = Theme.of(context);
     final machines = ref.watch(adminMachinesProvider);
+    final rates = ref.watch(machineRatesProvider).value ?? const {};
 
     return AppPage(
       title: l10n.machinesTitle,
@@ -53,6 +57,7 @@ class MachinesScreen extends ConsumerWidget {
                   if (m.purchaseDate != null) formatDate(m.purchaseDate!, locale),
                   if (m.purchasePrice != null)
                     '${Units.decimal(m.purchasePrice!, locale, digits: 0)} €',
+                  if (rates[m.id]?.effective case final rate?) euroPerHour(rate, locale),
                   if (!m.active) l10n.workInactive,
                 ].join(' · '),
                 style: m.kind == null ? TextStyle(color: theme.colorScheme.error) : null,
@@ -70,7 +75,10 @@ class MachinesScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final body = await showAppSheet<Map<String, Object?>>(
       context,
-      builder: (_) => _MachineDialog(machine: machine),
+      builder: (_) => _MachineDialog(
+        machine: machine,
+        rate: ref.read(machineRatesProvider).value?[machine?.id],
+      ),
     );
     final services = ref.read(servicesProvider);
     if (body == null || services == null) return;
@@ -80,7 +88,9 @@ class MachinesScreen extends ConsumerWidget {
       } else {
         await services.workAdmin.updateMachine(machine.id, machine.version, body);
       }
-      ref.invalidate(adminMachinesProvider);
+      ref
+        ..invalidate(adminMachinesProvider)
+        ..invalidate(machineRatesProvider);
       unawaited(services.scheduler?.runNow());
       if (context.mounted) showSnack(context, l10n.saved);
     } on Object catch (e) {
@@ -89,16 +99,19 @@ class MachinesScreen extends ConsumerWidget {
   }
 }
 
-class _MachineDialog extends StatefulWidget {
-  const _MachineDialog({this.machine});
+class _MachineDialog extends ConsumerStatefulWidget {
+  const _MachineDialog({this.machine, this.rate});
 
   final MachineInfo? machine;
 
+  /// The rate as saved, shown under the fields (ADR-077).
+  final MachineRateInfo? rate;
+
   @override
-  State<_MachineDialog> createState() => _MachineDialogState();
+  ConsumerState<_MachineDialog> createState() => _MachineDialogState();
 }
 
-class _MachineDialogState extends State<_MachineDialog> {
+class _MachineDialogState extends ConsumerState<_MachineDialog> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.machine?.name);
   late final _hours = TextEditingController(text: plainNumber(widget.machine?.hourMeterStart));
@@ -106,13 +119,32 @@ class _MachineDialogState extends State<_MachineDialog> {
   late final _life = TextEditingController(text: widget.machine?.serviceLifeYears?.toString());
   late final _annual = TextEditingController(text: widget.machine?.annualHours?.toString());
   late final _notes = TextEditingController(text: widget.machine?.notes);
+  late final _residual = TextEditingController(text: plainNumber(widget.machine?.residualValue));
+  late final _fuel = TextEditingController(text: plainNumber(widget.machine?.fuelLPerH));
+  late final _repair = TextEditingController(text: plainNumber(widget.machine?.repairPerH));
+  late final _housing = TextEditingController(text: plainNumber(widget.machine?.housingPerYear));
+  late final _insurance = TextEditingController(
+    text: plainNumber(widget.machine?.insurancePerYear),
+  );
   late MachineKind? _kind = widget.machine?.kind;
   late DateTime? _bought = widget.machine?.purchaseDate;
   late var _active = widget.machine?.active ?? true;
 
   @override
   void dispose() {
-    for (final c in [_name, _hours, _price, _life, _annual, _notes]) {
+    for (final c in [
+      _name,
+      _hours,
+      _price,
+      _life,
+      _annual,
+      _notes,
+      _residual,
+      _fuel,
+      _repair,
+      _housing,
+      _insurance,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -123,6 +155,27 @@ class _MachineDialogState extends State<_MachineDialog> {
     if (text.isEmpty) return null;
     final value = whole ? int.tryParse(text) : Units.parse(text);
     return value == null || value < 0 ? AppLocalizations.of(context).stockInvalidNumber : null;
+  }
+
+  /// Cost fields with what an empty one means, from the current defaults.
+  List<(TextEditingController, String, String?)> _costFields(AppLocalizations l10n, String locale) {
+    final d = ref.watch(currentCostDefaultsProvider)?.values;
+    final tractor = _kind == MachineKind.tractor;
+    String? pct(String key) =>
+        d == null ? null : l10n.machineDefaultPercent(shortNumber(d[key]!, locale));
+    String? perTractor(String key, String unit) => d == null
+        ? null
+        : tractor
+        ? '${shortNumber(d[key]!, locale)} $unit'
+        : '0 $unit';
+    return [
+      (_residual, l10n.machineResidualValue, '0 €'),
+      if (_kind != MachineKind.implement)
+        (_fuel, l10n.machineFuel, perTractor('tractor_fuel_l_per_h', 'l/h')),
+      (_repair, l10n.machineRepair, perTractor('tractor_repair_per_h', '€/h')),
+      (_housing, l10n.machineHousing, pct('housing_pct')),
+      (_insurance, l10n.machineInsurance, pct('insurance_pct')),
+    ];
   }
 
   String? _text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
@@ -220,6 +273,24 @@ class _MachineDialogState extends State<_MachineDialog> {
                   keyboardType: TextInputType.number,
                   validator: (v) => _number(v, whole: true),
                 ),
+                const SizedBox(height: 16),
+                Text(l10n.machineCostsSection, style: Theme.of(context).textTheme.titleSmall),
+                Text(l10n.machineCostsHint, style: Theme.of(context).textTheme.bodySmall),
+                for (final (controller, label, fallback) in _costFields(l10n, locale))
+                  TextFormField(
+                    controller: controller,
+                    decoration: InputDecoration(
+                      labelText: label,
+                      helperText: fallback == null ? null : l10n.machineDefaultValue(fallback),
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    validator: _number,
+                  ),
+                if (widget.rate case final rate?) ...[
+                  const SizedBox(height: 12),
+                  MachineRateView(rate: rate),
+                ],
+                const SizedBox(height: 8),
                 TextFormField(
                   controller: _notes,
                   decoration: InputDecoration(labelText: l10n.sprayNotes),
@@ -256,6 +327,11 @@ class _MachineDialogState extends State<_MachineDialog> {
               'purchase_price': Units.parse(_price.text),
               'service_life_years': int.tryParse(_life.text.trim()),
               'annual_hours': int.tryParse(_annual.text.trim()),
+              'residual_value': Units.parse(_residual.text),
+              'fuel_l_per_h': Units.parse(_fuel.text),
+              'repair_per_h': Units.parse(_repair.text),
+              'housing_per_year': Units.parse(_housing.text),
+              'insurance_per_year': Units.parse(_insurance.text),
               'notes': _text(_notes),
               if (widget.machine != null) 'active': _active,
             });

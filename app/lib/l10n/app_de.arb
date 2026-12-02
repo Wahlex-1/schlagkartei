@@ -1064,5 +1064,154 @@
   "farmManagerHint": "Steht als Verantwortliche/r bei jeder Pflanzenschutz-Anwendung.",
   "applPlantHeight": "Pflanzenhöhe in cm (optional)",
   "applPlantHeightInvalid": "Bitte eine Höhe zwischen 0 und 1000 cm eingeben.",
-  "applPlantHeightShort": "Pflanzenhöhe"
+  "applPlantHeightShort": "Pflanzenhöhe",
+  "machineCostsSection": "Kosten je Stunde",
+  "machineCostsHint": "Leere Felder rechnet die App mit den Standardwerten (Kosten → Standardwerte).",
+  "machineResidualValue": "Restwert am Ende in €",
+  "machineFuel": "Dieselverbrauch in l/h",
+  "machineRepair": "Reparatur in €/h",
+  "machineHousing": "Unterbringung in €/Jahr",
+  "machineInsurance": "Versicherung in €/Jahr",
+  "machineDefaultValue": "Leer: {value}",
+  "@machineDefaultValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "machineRateDepreciation": "Abschreibung",
+  "machineRateInterest": "Zinsansatz",
+  "machineRateHousing": "Unterbringung",
+  "machineRateInsurance": "Versicherung",
+  "machineRateFixed": "Feste Kosten je Jahr",
+  "machineRateFixedPerHour": "Feste Kosten je Stunde (bei {hours} h/Jahr)",
+  "@machineRateFixedPerHour": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "machineRateRepair": "Reparatur je Stunde",
+  "machineRateFuel": "Diesel und Öl je Stunde ({litres} l/h)",
+  "@machineRateFuel": {
+    "placeholders": {
+      "litres": {
+        "type": "String"
+      }
+    }
+  },
+  "machineRateRunning": "Variable Kosten je Stunde",
+  "machineRateTotal": "Maschinenkosten je Stunde",
+  "machineRateEntered": "Eingetragener Satz {rate} geht der Berechnung vor.",
+  "@machineRateEntered": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "machineRateMissing": "Für einen Satz fehlen Kaufpreis, Nutzungsdauer oder Stunden pro Jahr.",
+  "costDefaultsTitle": "Standardwerte für Maschinen",
+  "costDefaultsHint": "Gelten für jede Maschine ohne eigene Angabe. Ein neuer Stand gilt für Arbeiten ab seinem Datum.",
+  "costDefaultsEdit": "Standardwerte ändern",
+  "costDefaultsFrom": "gültig ab {date}",
+  "@costDefaultsFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "costDefaultDieselPrice": "Dieselpreis in €/l",
+  "costDefaultOilShare": "Schmieröl in % vom Diesel",
+  "costDefaultOilPrice": "Ölpreis in €/l",
+  "costDefaultInterest": "Zinssatz in %",
+  "costDefaultHousing": "Unterbringung in % vom Neuwert",
+  "costDefaultInsurance": "Versicherung in % vom Neuwert",
+  "costDefaultTractorFuel": "Schlepper: Dieselverbrauch in l/h",
+  "costDefaultTractorRepair": "Schlepper: Reparatur in €/h",
+  "reportUsageTitle": "Auslastung der Maschinen",
+  "reportUsageHours": "Geplant {planned} · erfasst {recorded} · nachgetragen {added}",
+  "@reportUsageHours": {
+    "placeholders": {
+      "planned": {
+        "type": "String"
+      },
+      "recorded": {
+        "type": "String"
+      },
+      "added": {
+        "type": "String"
+      }
+    }
+  },
+  "reportUsageMeter": "Betriebsstundenzähler: {hours}",
+  "@reportUsageMeter": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "reportUsageRates": "Je Stunde verrechnet {rate}, tatsächlich {actual}",
+  "@reportUsageRates": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "String"
+      }
+    }
+  },
+  "reportUsageUnder": "Unterdeckung {amount}: Die Arbeiten tragen weniger, als die Maschine kostet.",
+  "@reportUsageUnder": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportUsageOver": "Überdeckung {amount}: Die Arbeiten tragen mehr, als die Maschine kostet.",
+  "@reportUsageOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportUsageEntered": "Eingetragener Satz: ohne Aufteilung in feste und variable Kosten.",
+  "reportUsageHint": "Feste Kosten fallen an, egal wie viel die Maschine läuft. Läuft sie weniger als geplant, kostet jede Stunde mehr.",
+  "reportAddedHours": "nachgetragen",
+  "machineHoursAdd": "Stunden nachtragen",
+  "machineHoursAddGap": "{hours} laut Zähler nachtragen",
+  "@machineHoursAddGap": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+  "machineHoursAddHint": "Z. B. Arbeiten, die nicht erfasst wurden. Die Stunden zählen zu den Maschinenkosten, aber zu keinem Schlag.",
+  "machineHoursField": "Stunden",
+  "machineHoursDay": "Tag: {date}",
+  "@machineHoursDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "machineHoursNote": "Bemerkung (optional)",
+  "machineHoursRemove": "Nachgetragene Stunden entfernen",
+  "machineDefaultPercent": "{pct} % vom Neuwert",
+  "@machineDefaultPercent": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  }
 }

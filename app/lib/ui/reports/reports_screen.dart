@@ -14,6 +14,7 @@ import '../../reports/cost_rate.dart';
 import '../../reports/report.dart';
 import '../messages.dart';
 import '../products/product_texts.dart';
+import 'machine_usage.dart';
 
 typedef ReportQuery = ({DateTime from, DateTime to, bool includeTransit});
 
@@ -151,7 +152,15 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final data = report.value;
     final rows = data == null
         ? const <ReportRow>[]
-        : _sorted(reportRows(data, _view, language, noVariety: l10n.reportNoVariety));
+        : _sorted(
+            reportRows(
+              data,
+              _view,
+              language,
+              noVariety: l10n.reportNoVariety,
+              addedHours: l10n.reportAddedHours,
+            ),
+          );
     final current = seasonOf(berlinToday());
 
     return Scaffold(
@@ -251,7 +260,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ),
           ),
           const SizedBox(height: 16),
-          if (data != null && rows.isEmpty) Text(l10n.reportEmpty),
+          if (data != null && rows.isEmpty && _view != ReportView.machines) Text(l10n.reportEmpty),
           if (data != null && rows.isNotEmpty) ...[
             _BarChart(rows: rows, metric: reportChartMetric[_view]!),
             const SizedBox(height: 16),
@@ -270,6 +279,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               _view == ReportView.workTypes ? l10n.reportPerPassHint : l10n.reportPerPlotHint,
               style: theme.textTheme.bodySmall,
             ),
+          ],
+          if (data != null && _view == ReportView.machines && data.machineYears.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            MachineUsageSection(data: data, onChanged: () => ref.invalidate(reportProvider)),
           ],
         ],
       ),

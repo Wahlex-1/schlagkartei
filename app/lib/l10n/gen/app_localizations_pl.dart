@@ -3176,4 +3176,182 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get applPlantHeightShort => 'Wysokość roślin';
+
+  @override
+  String get machineCostsSection => 'Koszt na godzinę';
+
+  @override
+  String get machineCostsHint =>
+      'Puste pola przyjmują wartości domyślne (Koszty → Wartości domyślne).';
+
+  @override
+  String get machineResidualValue => 'Wartość końcowa w €';
+
+  @override
+  String get machineFuel => 'Zużycie oleju napędowego w l/h';
+
+  @override
+  String get machineRepair => 'Naprawy w €/h';
+
+  @override
+  String get machineHousing => 'Garażowanie w €/rok';
+
+  @override
+  String get machineInsurance => 'Ubezpieczenie w €/rok';
+
+  @override
+  String machineDefaultValue(String value) {
+    return 'Puste: $value';
+  }
+
+  @override
+  String get machineRateDepreciation => 'Amortyzacja';
+
+  @override
+  String get machineRateInterest => 'Odsetki';
+
+  @override
+  String get machineRateHousing => 'Garażowanie';
+
+  @override
+  String get machineRateInsurance => 'Ubezpieczenie';
+
+  @override
+  String get machineRateFixed => 'Koszty stałe na rok';
+
+  @override
+  String machineRateFixedPerHour(String hours) {
+    return 'Koszty stałe na godzinę (przy $hours h/rok)';
+  }
+
+  @override
+  String get machineRateRepair => 'Naprawy na godzinę';
+
+  @override
+  String machineRateFuel(String litres) {
+    return 'Olej napędowy i smar na godzinę ($litres l/h)';
+  }
+
+  @override
+  String get machineRateRunning => 'Koszty zmienne na godzinę';
+
+  @override
+  String get machineRateTotal => 'Koszt maszyny na godzinę';
+
+  @override
+  String machineRateEntered(String rate) {
+    return 'Wpisana stawka $rate ma pierwszeństwo.';
+  }
+
+  @override
+  String get machineRateMissing =>
+      'Do stawki potrzebne są cena zakupu, okres użytkowania i godziny w roku.';
+
+  @override
+  String get costDefaultsTitle => 'Wartości domyślne maszyn';
+
+  @override
+  String get costDefaultsHint =>
+      'Obowiązują dla każdej maszyny bez własnej wartości. Nowy zestaw liczy się dla prac od jego daty.';
+
+  @override
+  String get costDefaultsEdit => 'Zmień wartości domyślne';
+
+  @override
+  String costDefaultsFrom(String date) {
+    return 'ważne od $date';
+  }
+
+  @override
+  String get costDefaultDieselPrice => 'Cena oleju napędowego w €/l';
+
+  @override
+  String get costDefaultOilShare => 'Olej smarowy w % oleju napędowego';
+
+  @override
+  String get costDefaultOilPrice => 'Cena oleju smarowego w €/l';
+
+  @override
+  String get costDefaultInterest => 'Stopa procentowa w %';
+
+  @override
+  String get costDefaultHousing => 'Garażowanie w % ceny zakupu';
+
+  @override
+  String get costDefaultInsurance => 'Ubezpieczenie w % ceny zakupu';
+
+  @override
+  String get costDefaultTractorFuel => 'Ciągnik: zużycie oleju napędowego w l/h';
+
+  @override
+  String get costDefaultTractorRepair => 'Ciągnik: naprawy w €/h';
+
+  @override
+  String get reportUsageTitle => 'Wykorzystanie maszyn';
+
+  @override
+  String reportUsageHours(String planned, String recorded, String added) {
+    return 'Planowane $planned · zarejestrowane $recorded · dopisane $added';
+  }
+
+  @override
+  String reportUsageMeter(String hours) {
+    return 'Licznik motogodzin: $hours';
+  }
+
+  @override
+  String reportUsageRates(String rate, String actual) {
+    return 'Naliczono $rate za godzinę, faktycznie $actual';
+  }
+
+  @override
+  String reportUsageUnder(String amount) {
+    return 'Niedobór $amount: prace pokrywają mniej, niż kosztuje maszyna.';
+  }
+
+  @override
+  String reportUsageOver(String amount) {
+    return 'Nadwyżka $amount: prace pokrywają więcej, niż kosztuje maszyna.';
+  }
+
+  @override
+  String get reportUsageEntered => 'Wpisana stawka: bez podziału na koszty stałe i zmienne.';
+
+  @override
+  String get reportUsageHint =>
+      'Koszty stałe powstają niezależnie od pracy maszyny. Jeśli pracuje mniej niż planowano, każda godzina kosztuje więcej.';
+
+  @override
+  String get reportAddedHours => 'dopisane';
+
+  @override
+  String get machineHoursAdd => 'Dopisz godziny';
+
+  @override
+  String machineHoursAddGap(String hours) {
+    return 'Dopisz $hours z licznika';
+  }
+
+  @override
+  String get machineHoursAddHint =>
+      'Np. prace, których nie zarejestrowano. Godziny liczą się do kosztów maszyny, ale do żadnej działki.';
+
+  @override
+  String get machineHoursField => 'Godziny';
+
+  @override
+  String machineHoursDay(String date) {
+    return 'Dzień: $date';
+  }
+
+  @override
+  String get machineHoursNote => 'Uwaga (opcjonalnie)';
+
+  @override
+  String get machineHoursRemove => 'Usuń dopisane godziny';
+
+  @override
+  String machineDefaultPercent(String pct) {
+    return '$pct % ceny zakupu';
+  }
 }

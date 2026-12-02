@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:intl/intl.dart';
 
 import '../core/units.dart';
+import 'machine_costs.dart';
 
 /// The season is named after its vintage: November of the year before to
 /// October (docs/SPEC.md §9, ADR-034).
@@ -92,6 +93,11 @@ class ReportData {
         for (final x in j['machines'] as List<dynamic>)
           MachineLine.fromJson(x as Map<String, dynamic>),
       ],
+      machineYears = [
+        // Older servers do not send it.
+        for (final x in j['machine_years'] as List<dynamic>? ?? const [])
+          MachineYear.fromJson(x as Map<String, dynamic>),
+      ],
       material = [
         for (final x in j['material'] as List<dynamic>)
           MaterialLine.fromJson(x as Map<String, dynamic>),
@@ -119,6 +125,9 @@ class ReportData {
   final bool includeTransit;
   final List<LabourLine> labour;
   final List<MachineLine> machines;
+
+  /// Planned against actual use per machine, with the hours added by hand (ADR-077).
+  final List<MachineYear> machineYears;
   final List<MaterialLine> material;
   final Map<String, ReportPlot> plots;
   final Map<String, String> varieties;
@@ -256,6 +265,7 @@ List<ReportRow> reportRows(
   ReportView view,
   String language, {
   required String noVariety,
+  String addedHours = '',
 }) {
   final sums = <String, _Sum>{};
   final labels = <String, String>{};
@@ -325,6 +335,12 @@ List<ReportRow> reportRows(
           ..machineHours += x.hours
           ..machine += x.cost;
       }
+      // Hours added by hand have no plot and no work type (ADR-077).
+      for (final y in d.machineYears.where((y) => y.addedHours > 0)) {
+        at('${y.machineId}|added', '${d.machineNames[y.machineId] ?? ''} · $addedHours')
+          ..machineHours += y.addedHours
+          ..machine += y.addedCost;
+      }
     case ReportView.material:
       for (final x in d.material) {
         final product = d.products[x.productId];
@@ -372,12 +388,14 @@ ReportTotals reportTotals(ReportData d) {
   return ReportTotals(
     hours: sum(d.labour, (x) => x.fieldHours),
     transitHours: sum(d.labour, (x) => x.transitHours),
-    machineHours: sum(d.machines, (x) => x.hours),
+    machineHours: sum(d.machines, (x) => x.hours) + sum(d.machineYears, (y) => y.addedHours),
     labourCost: sum(d.labour, (x) => x.cost),
-    machineCost: sum(d.machines, (x) => x.cost),
+    machineCost: sum(d.machines, (x) => x.cost) + sum(d.machineYears, (y) => y.addedCost),
     materialCost: sum(d.material, (x) => x.cost),
     hoursWithoutRate: sum(d.labour, (x) => x.hoursWithoutRate),
-    machineHoursWithoutRate: sum(d.machines, (x) => x.hoursWithoutRate),
+    machineHoursWithoutRate:
+        sum(d.machines, (x) => x.hoursWithoutRate) +
+        sum(d.machineYears, (y) => y.addedHoursWithoutRate),
     productsWithoutPrice: {
       for (final x in d.material)
         if (x.quantityWithoutPrice > 0) x.productId,

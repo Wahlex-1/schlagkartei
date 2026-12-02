@@ -64,6 +64,12 @@ class MachineFields(BaseModel):
     purchase_price: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     service_life_years: int | None = Field(default=None, ge=1, le=100)
     annual_hours: int | None = Field(default=None, ge=1, le=8760)
+    # Machine rate (ADR-077); empty means the farm's defaults.
+    residual_value: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
+    fuel_l_per_h: Decimal | None = Field(default=None, ge=0, max_digits=5, decimal_places=2)
+    repair_per_h: Decimal | None = Field(default=None, ge=0, max_digits=7, decimal_places=2)
+    housing_per_year: Decimal | None = Field(default=None, ge=0, max_digits=9, decimal_places=2)
+    insurance_per_year: Decimal | None = Field(default=None, ge=0, max_digits=9, decimal_places=2)
     notes: str | None = Field(default=None, max_length=2000)
 
 
@@ -86,6 +92,11 @@ class MachineOut(BaseModel):
     purchase_price: Decimal | None
     service_life_years: int | None
     annual_hours: int | None
+    residual_value: Decimal | None
+    fuel_l_per_h: Decimal | None
+    repair_per_h: Decimal | None
+    housing_per_year: Decimal | None
+    insurance_per_year: Decimal | None
     notes: str | None
     active: bool
     version: int

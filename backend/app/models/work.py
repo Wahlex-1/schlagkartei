@@ -75,6 +75,13 @@ class Machine(MasterDataMixin, Base):
     service_life_years: Mapped[int | None] = mapped_column(Integer)
     # Estimated hours per year, for a rate from the purchase price (ADR-034).
     annual_hours: Mapped[int | None] = mapped_column(Integer)
+    # Machine rate (ADR-077); empty means the farm's defaults.
+    residual_value: Mapped[Decimal | None] = mapped_column(Numeric(12, 2))
+    fuel_l_per_h: Mapped[Decimal | None] = mapped_column(Numeric(5, 2))
+    repair_per_h: Mapped[Decimal | None] = mapped_column(Numeric(7, 2))
+    # EUR per year instead of the percentage of the purchase price.
+    housing_per_year: Mapped[Decimal | None] = mapped_column(Numeric(9, 2))
+    insurance_per_year: Mapped[Decimal | None] = mapped_column(Numeric(9, 2))
     notes: Mapped[str | None] = mapped_column(Text)
 
 

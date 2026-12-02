@@ -13,10 +13,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.ids import uuid7
 from app.models import UserRole
 from tests.conftest import AdminLogin, enrolled_device
+from tests.test_machines import event
 from tests.test_spray_applications import application
 from tests.test_spray_applications import record as record_application
 from tests.test_spray_plans import refs as refs  # fixture
 from tests.test_stock import book, movement
+from tests.test_sync import push
 from tests.test_tasks import create_task
 from tests.test_work_sessions import entry, mirror, record, work_types  # noqa: F401
 
@@ -169,8 +171,10 @@ async def test_labour_and_machine_costs_with_the_rate_valid_on_the_day(
             "hours_without_rate": 0.0,
         }
     ]
+    # 5000 depreciation + 1250 interest + 500 housing + 250 insurance over 500 h:
+    # 14 EUR/h, no fuel or repairs without a kind (ADR-077).
     [mulched] = lines(r["machines"], machine_id=mulcher)
-    assert mulched["cost"] == 25.0
+    assert mulched["cost"] == 35.0
     assert r["machine_names"][tractor].startswith("Schlepper")
 
     without_transit = await report(client, admin, include_transit="false")
@@ -342,3 +346,123 @@ async def test_a_rate_names_exactly_its_subject(client: AsyncClient, admin: Admi
         headers=admin.headers,
     )
     assert response.status_code == 422
+
+
+async def test_machine_rate_with_defaults_added_hours_and_meter(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],  # noqa: F811
+    people: dict[str, dict[str, Any]],
+) -> None:
+    """The course example A1 at 400 h, with diesel at 1.30 from a later season on."""
+    season = 2036
+    response = await client.post(
+        f"{ADMIN}/cost-defaults",
+        json={
+            "valid_from": "2035-11-01",
+            "diesel_price": 1.30,
+            "oil_share_pct": 1,
+            "oil_price": 3,
+            "interest_pct": 5,
+            "housing_pct": 1,
+            "insurance_pct": 0.5,
+            "tractor_fuel_l_per_h": 6,
+            "tractor_repair_per_h": 4,
+        },
+        headers=admin.headers,
+    )
+    assert response.status_code == 201, response.text
+    defaults = (await client.get(f"{ADMIN}/cost-defaults", headers=admin.headers)).json()
+    # The farm starts with diesel at 1.80 (migration), the new set comes after it.
+    assert defaults[0]["valid_from"] == "2000-01-01"
+    assert float(defaults[0]["diesel_price"]) == 1.8
+    assert defaults[-1]["valid_from"] == "2035-11-01"
+
+    tractor = await add_machine(
+        client,
+        admin,
+        name=f"Schlepper {uuid7().hex[:6]}",
+        kind="tractor",
+        purchase_price=80000,
+        residual_value=25000,
+        service_life_years=10,
+        annual_hours=400,
+    )
+    staff = people["staff"]
+    day = ("2036-04-01T08:00:00+02:00", "2036-04-01T10:00:00+02:00")
+    work = entry(work_types["pruning"], [staff["user"]["id"]], [(refs["plots"][0]["id"], day)])
+    work["machine_id"] = tractor
+    assert (await record(client, staff["access_token"], work))[1] == "accepted"
+
+    added = await client.post(
+        f"{ADMIN}/machine-hours",
+        json={"machine_id": tractor, "day": "2036-10-31", "hours": 8, "note": "nicht erfasst"},
+        headers=admin.headers,
+    )
+    assert added.status_code == 201, added.text
+    removed = await client.post(
+        f"{ADMIN}/machine-hours",
+        json={"machine_id": tractor, "day": "2036-10-31", "hours": 99},
+        headers=admin.headers,
+    )
+    gone = await client.patch(
+        f"{ADMIN}/machine-hours/{removed.json()['id']}",
+        json={"version": removed.json()["version"], "active": False},
+        headers=admin.headers,
+    )
+    assert gone.status_code == 200
+
+    rates = (await client.get(f"{ADMIN}/machine-rates", headers=admin.headers)).json()
+    [today] = [x for x in rates if x["machine_id"] == tractor]
+    # Today the migration's diesel at 1.80 counts: 9325 / 400 + 4 + 6 * 1.80 + 0.18.
+    assert float(today["fixed_per_year"]) == 9325
+    assert float(today["rate"]) == pytest.approx(9325 / 400 + 4 + 10.8 + 0.18, abs=0.01)
+
+    r = await report(client, admin, season=season)
+    [line] = lines(r["machines"], machine_id=tractor)
+    assert line["cost"] == pytest.approx(2 * 35.2925, abs=0.01)
+    [y] = lines(r["machine_years"], machine_id=tractor)
+    assert y["recorded_hours"] == 2
+    assert y["added_hours"] == 8
+    assert y["added_cost"] == pytest.approx(8 * 35.2925, abs=0.01)
+    assert y["rate"] == pytest.approx(35.29, abs=0.01)
+    assert y["rate_entered"] is False
+    assert y["planned_hours"] == 400
+    assert y["fixed_cost"] == 9325
+    assert y["running_per_h"] == pytest.approx(11.98)
+    # 10 h charged at 35.29, but the fixed costs of the whole year are real.
+    assert y["charged"] == pytest.approx(10 * 35.2925, abs=0.01)
+    assert y["actual_cost"] == pytest.approx(9325 + 10 * 11.98, abs=0.01)
+
+
+async def test_meter_hours_from_two_readings(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],  # noqa: F811
+    people: dict[str, dict[str, Any]],
+) -> None:
+    machine = await add_machine(client, admin, name=f"Schlepper {uuid7().hex[:6]}")
+    token = people["staff"]["access_token"]
+    for ts, hours in [
+        ("2037-10-15T12:00:00+02:00", 1200),
+        ("2038-03-01T12:00:00+01:00", 1250),
+        ("2038-10-30T12:00:00+01:00", 1530),
+    ]:
+        payload = event(machine, "hour_meter_reading", hours=hours) | {"ts": ts}
+        [result] = await push(client, token, ("machine_events", uuid7(), payload))
+        assert result["status"] == "accepted", result
+    added = await client.post(
+        f"{ADMIN}/machine-hours",
+        json={"machine_id": machine, "day": "2038-06-01", "hours": 3},
+        headers=admin.headers,
+    )
+    assert added.status_code == 201
+    r = await report(client, admin, season=2038)
+    [y] = lines(r["machine_years"], machine_id=machine)
+    assert y["meter_hours"] == 330
+    assert y["added_hours"] == 3
+    # No price: no rate, the added hours are flagged.
+    assert y["rate"] is None
+    assert y["added_hours_without_rate"] == 3

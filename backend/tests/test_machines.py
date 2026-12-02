@@ -130,7 +130,11 @@ async def test_anyone_reports_readings_and_defects_staff_closes_them(
 
     # Machine state is no personal data: seasonal workers see all of it.
     pulled = await pull_all(client, seasonal["access_token"])
-    kinds = sorted(r["data"]["kind"] for r in pulled if r["table"] == "machine_events")
+    kinds = sorted(
+        r["data"]["kind"]
+        for r in pulled
+        if r["table"] == "machine_events" and r["data"]["machine_id"] in (tractor, other)
+    )
     assert kinds == sorted(
         ["hour_meter_reading", "defect", "maintenance_done"] + ["defect_resolved"] * 3
     )

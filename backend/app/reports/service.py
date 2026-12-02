@@ -9,7 +9,7 @@ the control of individual workers (§12).
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -19,9 +19,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models import (
+    CostDefaults,
     CostRate,
     CostSubject,
     Machine,
+    MachineEvent,
+    MachineEventKind,
+    MachineHoursAdded,
     Plot,
     Product,
     SprayApplication,
@@ -34,6 +38,7 @@ from app.models import (
     WorkSource,
     WorkType,
 )
+from app.reports.machine_rate import MachineCosts, machine_costs
 
 BERLIN = ZoneInfo("Europe/Berlin")
 
@@ -51,10 +56,19 @@ def _berlin_day(ts: datetime) -> date:
     return ts.astimezone(BERLIN).date()
 
 
+def berlin_today() -> date:
+    return _berlin_day(datetime.now(UTC))
+
+
 class Rates:
     """Hourly rates valid on a day: a person's own before their role's (§9)."""
 
-    def __init__(self, rows: list[CostRate], machines: dict[uuid.UUID, Machine]) -> None:
+    def __init__(
+        self,
+        rows: list[CostRate],
+        machines: dict[uuid.UUID, Machine],
+        defaults: list[CostDefaults] | None = None,
+    ) -> None:
         self._rates: dict[tuple[CostSubject, Any], list[tuple[date, Decimal]]] = defaultdict(list)
         for r in rows:
             subject = {
@@ -67,6 +81,7 @@ class Rates:
         for v in self._rates.values():
             v.sort()
         self._machines = machines
+        self._defaults = sorted(defaults or [], key=lambda d: d.valid_from)
 
     def _on(self, key: tuple[CostSubject, Any], day: date) -> Decimal | None:
         valid = [rate for start, rate in self._rates.get(key, ()) if start <= day]
@@ -79,15 +94,26 @@ class Rates:
     def helper(self, day: date) -> Decimal | None:
         return self._on((CostSubject.helper, None), day)
 
+    def entered_machine(self, machine_id: uuid.UUID, day: date) -> Decimal | None:
+        """A rate entered by hand, e.g. from KTBL."""
+        return self._on((CostSubject.machine, machine_id), day)
+
+    def defaults(self, day: date) -> CostDefaults | None:
+        valid = [d for d in self._defaults if d.valid_from <= day]
+        return valid[-1] if valid else (self._defaults[0] if self._defaults else None)
+
+    def machine_costs(self, machine_id: uuid.UUID, day: date) -> MachineCosts | None:
+        """Fixed and running costs with the defaults valid on the day (ADR-077)."""
+        m, d = self._machines.get(machine_id), self.defaults(day)
+        return None if m is None or d is None else machine_costs(m, d)
+
     def machine(self, machine_id: uuid.UUID, day: date) -> Decimal | None:
-        """Entered rate, else depreciation: price / service life / hours per year."""
-        rate = self._on((CostSubject.machine, machine_id), day)
+        """Entered rate, else the rate from fixed and running costs."""
+        rate = self.entered_machine(machine_id, day)
         if rate is not None:
             return rate
-        m = self._machines.get(machine_id)
-        if m is None or not (m.purchase_price and m.service_life_years and m.annual_hours):
-            return None
-        return m.purchase_price / m.service_life_years / m.annual_hours
+        costs = self.machine_costs(machine_id, day)
+        return None if costs is None else costs.rate
 
 
 class AveragePrices:
@@ -144,6 +170,29 @@ class MachineLine:
 
 
 @dataclass
+class MachineYear:
+    """Planned against actual use of a machine in the period (ADR-077)."""
+
+    machine_id: uuid.UUID
+    # Hours from the work entries (with transit time if it counts) and added by hand.
+    recorded_s: int = 0
+    added_hours: Decimal = Decimal(0)
+    added_cost: Decimal = Decimal(0)
+    added_hours_without_rate: Decimal = Decimal(0)
+    # Hours the hour meter moved in the period, if readings allow it.
+    meter_hours: Decimal | None = None
+    # Planned hours, scaled to the length of the period.
+    planned_hours: Decimal | None = None
+    rate: Decimal | None = None
+    rate_entered: bool = False
+    fixed_cost: Decimal | None = None
+    running_per_h: Decimal | None = None
+    # What the work was charged, and what the machine really cost in the period.
+    charged: Decimal = Decimal(0)
+    actual_cost: Decimal | None = None
+
+
+@dataclass
 class MaterialLine:
     plot_id: uuid.UUID
     product_id: uuid.UUID
@@ -159,6 +208,7 @@ class Report:
     include_transit: bool
     labour: list[LabourLine] = field(default_factory=list)
     machines: list[MachineLine] = field(default_factory=list)
+    machine_years: list[MachineYear] = field(default_factory=list)
     material: list[MaterialLine] = field(default_factory=list)
     plots: list[Plot] = field(default_factory=list)
     varieties: dict[uuid.UUID, str] = field(default_factory=dict)
@@ -176,7 +226,11 @@ async def build_report(
     start, end = _berlin_start(first_day), _berlin_start(last_day + timedelta(days=1))
     report = Report(first_day, last_day, include_transit)
     machines = {m.id: m for m in await session.scalars(select(Machine))}
-    rates = Rates(list(await session.scalars(select(CostRate).where(CostRate.active))), machines)
+    rates = Rates(
+        list(await session.scalars(select(CostRate).where(CostRate.active))),
+        machines,
+        list(await session.scalars(select(CostDefaults).where(CostDefaults.active))),
+    )
     roles = {u.id: u.role for u in await session.scalars(select(User))}
     work_types = {t.id: t for t in await session.scalars(select(WorkType))}
 
@@ -294,6 +348,9 @@ async def build_report(
 
     report.labour = list(labour.values())
     report.machines = list(machine_lines.values())
+    report.machine_years = await _machine_years(
+        session, rates, machines, report.machines, first_day, last_day
+    )
     report.material = list(material.values())
     used_plots = {x.plot_id for x in report.labour} | {x.plot_id for x in report.material}
     report.plots = [
@@ -309,3 +366,111 @@ async def build_report(
         p.id: p for p in await session.scalars(select(Product).where(Product.id.in_(used_products)))
     }
     return report
+
+
+async def _machine_years(
+    session: AsyncSession,
+    rates: Rates,
+    machines: dict[uuid.UUID, Machine],
+    lines: list[MachineLine],
+    first_day: date,
+    last_day: date,
+) -> list[MachineYear]:
+    """Per machine: hours recorded and added, planned hours and costs (ADR-077).
+
+    Fixed costs are a share of the year by the length of the period; running costs
+    follow the hours. With a rate entered by hand there is no split, so only the
+    hours are compared.
+    """
+    years: dict[uuid.UUID, MachineYear] = {}
+
+    def year(machine_id: uuid.UUID) -> MachineYear:
+        return years.setdefault(machine_id, MachineYear(machine_id))
+
+    # Every active machine, so hours can be added to one that did no recorded work.
+    for machine in machines.values():
+        if machine.active:
+            year(machine.id)
+    for line in lines:
+        y = year(line.machine_id)
+        y.recorded_s += line.time_s
+        y.charged += line.cost
+    added = await session.scalars(
+        select(MachineHoursAdded).where(
+            MachineHoursAdded.active,
+            MachineHoursAdded.day >= first_day,
+            MachineHoursAdded.day <= last_day,
+        )
+    )
+    for a in added:
+        y = year(a.machine_id)
+        y.added_hours += a.hours
+        rate = rates.machine(a.machine_id, a.day)
+        if rate is None:
+            y.added_hours_without_rate += a.hours
+        else:
+            y.added_cost += a.hours * rate
+            y.charged += a.hours * rate
+
+    meters = await _meter_hours(session, set(years), first_day, last_day)
+    share = _share_of_year(first_day, last_day)
+    for machine_id, y in years.items():
+        y.meter_hours = meters.get(machine_id)
+        m = machines.get(machine_id)
+        if m is not None and m.annual_hours:
+            y.planned_hours = m.annual_hours * share
+        y.rate = rates.machine(machine_id, last_day)
+        y.rate_entered = rates.entered_machine(machine_id, last_day) is not None
+        costs = rates.machine_costs(machine_id, last_day)
+        if costs is not None and not y.rate_entered:
+            hours = Decimal(y.recorded_s) / HOUR + y.added_hours
+            y.fixed_cost = costs.fixed_per_year * share
+            y.running_per_h = costs.running_per_h
+            y.actual_cost = costs.total(hours, share)
+    return sorted(years.values(), key=lambda y: machines[y.machine_id].name.lower())
+
+
+def _share_of_year(first_day: date, last_day: date) -> Decimal:
+    """The period as part of the year that starts with it; a season is exactly 1."""
+    try:
+        next_year = first_day.replace(year=first_day.year + 1)
+    except ValueError:  # 29 February
+        next_year = first_day.replace(year=first_day.year + 1, day=28) + timedelta(days=1)
+    return Decimal((last_day - first_day).days + 1) / Decimal((next_year - first_day).days)
+
+
+async def _meter_hours(
+    session: AsyncSession, machine_ids: set[uuid.UUID], first_day: date, last_day: date
+) -> dict[uuid.UUID, Decimal]:
+    """How far the hour meter moved: last reading of the period minus the reading
+    before it (or the first one in it). Needs two readings."""
+    if not machine_ids:
+        return {}
+    reversed_events = select(MachineEvent.corrects_id).where(MachineEvent.is_reversal)
+    readings = await session.scalars(
+        select(MachineEvent)
+        .where(
+            MachineEvent.machine_id.in_(machine_ids),
+            MachineEvent.kind == MachineEventKind.hour_meter_reading,
+            MachineEvent.is_reversal.is_(False),
+            MachineEvent.id.not_in(reversed_events),
+            MachineEvent.ts < _berlin_start(last_day + timedelta(days=1)),
+        )
+        .order_by(MachineEvent.ts)
+    )
+    start = _berlin_start(first_day)
+    before: dict[uuid.UUID, Decimal] = {}
+    inside: dict[uuid.UUID, list[Decimal]] = defaultdict(list)
+    for e in readings:
+        if e.hours is None:
+            continue
+        if e.ts < start:
+            before[e.machine_id] = e.hours
+        else:
+            inside[e.machine_id].append(e.hours)
+    result: dict[uuid.UUID, Decimal] = {}
+    for machine_id, values in inside.items():
+        base = before.get(machine_id, values[0])
+        if len(values) > 1 or machine_id in before:
+            result[machine_id] = max(Decimal(0), values[-1] - base)
+    return result

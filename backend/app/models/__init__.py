@@ -21,7 +21,7 @@ from app.models.auth import (
 )
 from app.models.base import Base, MasterDataMixin, MovementMixin, SyncedMixin
 from app.models.cadastre import CadastralParcel, District
-from app.models.costs import CostRate, CostSubject
+from app.models.costs import CostDefaults, CostRate, CostSubject, MachineHoursAdded
 from app.models.machines import (
     MachineEvent,
     MachineEventKind,
@@ -98,6 +98,7 @@ __all__ = [
     "BvlRestriction",
     "BvlState",
     "CadastralParcel",
+    "CostDefaults",
     "CostRate",
     "CostSubject",
     "Device",
@@ -110,6 +111,7 @@ __all__ = [
     "MachineEvent",
     "MachineEventKind",
     "MachineEventPhoto",
+    "MachineHoursAdded",
     "MachineKind",
     "MaintenanceItem",
     "MasterDataMixin",

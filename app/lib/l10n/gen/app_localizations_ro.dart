@@ -3162,4 +3162,182 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get applPlantHeightShort => 'Înălțimea plantelor';
+
+  @override
+  String get machineCostsSection => 'Cost pe oră';
+
+  @override
+  String get machineCostsHint =>
+      'Câmpurile goale folosesc valorile implicite (Costuri → Valori implicite).';
+
+  @override
+  String get machineResidualValue => 'Valoare reziduală la final în €';
+
+  @override
+  String get machineFuel => 'Consum de motorină în l/h';
+
+  @override
+  String get machineRepair => 'Reparații în €/h';
+
+  @override
+  String get machineHousing => 'Adăpostire în €/an';
+
+  @override
+  String get machineInsurance => 'Asigurare în €/an';
+
+  @override
+  String machineDefaultValue(String value) {
+    return 'Gol: $value';
+  }
+
+  @override
+  String get machineRateDepreciation => 'Amortizare';
+
+  @override
+  String get machineRateInterest => 'Dobândă';
+
+  @override
+  String get machineRateHousing => 'Adăpostire';
+
+  @override
+  String get machineRateInsurance => 'Asigurare';
+
+  @override
+  String get machineRateFixed => 'Costuri fixe pe an';
+
+  @override
+  String machineRateFixedPerHour(String hours) {
+    return 'Costuri fixe pe oră (la $hours h/an)';
+  }
+
+  @override
+  String get machineRateRepair => 'Reparații pe oră';
+
+  @override
+  String machineRateFuel(String litres) {
+    return 'Motorină și ulei pe oră ($litres l/h)';
+  }
+
+  @override
+  String get machineRateRunning => 'Costuri variabile pe oră';
+
+  @override
+  String get machineRateTotal => 'Cost utilaj pe oră';
+
+  @override
+  String machineRateEntered(String rate) {
+    return 'Tariful introdus de $rate are prioritate.';
+  }
+
+  @override
+  String get machineRateMissing =>
+      'Pentru un tarif lipsesc prețul de achiziție, durata de utilizare sau orele pe an.';
+
+  @override
+  String get costDefaultsTitle => 'Valori implicite pentru utilaje';
+
+  @override
+  String get costDefaultsHint =>
+      'Se aplică fiecărui utilaj fără valoare proprie. Un set nou contează pentru lucrările de la data sa.';
+
+  @override
+  String get costDefaultsEdit => 'Modifică valorile implicite';
+
+  @override
+  String costDefaultsFrom(String date) {
+    return 'valabil de la $date';
+  }
+
+  @override
+  String get costDefaultDieselPrice => 'Preț motorină în €/l';
+
+  @override
+  String get costDefaultOilShare => 'Ulei de ungere în % din motorină';
+
+  @override
+  String get costDefaultOilPrice => 'Preț ulei în €/l';
+
+  @override
+  String get costDefaultInterest => 'Rata dobânzii în %';
+
+  @override
+  String get costDefaultHousing => 'Adăpostire în % din prețul de achiziție';
+
+  @override
+  String get costDefaultInsurance => 'Asigurare în % din prețul de achiziție';
+
+  @override
+  String get costDefaultTractorFuel => 'Tractor: consum de motorină în l/h';
+
+  @override
+  String get costDefaultTractorRepair => 'Tractor: reparații în €/h';
+
+  @override
+  String get reportUsageTitle => 'Utilizarea utilajelor';
+
+  @override
+  String reportUsageHours(String planned, String recorded, String added) {
+    return 'Planificat $planned · înregistrat $recorded · adăugat $added';
+  }
+
+  @override
+  String reportUsageMeter(String hours) {
+    return 'Contor de ore: $hours';
+  }
+
+  @override
+  String reportUsageRates(String rate, String actual) {
+    return 'Facturat $rate pe oră, de fapt $actual';
+  }
+
+  @override
+  String reportUsageUnder(String amount) {
+    return 'Subacoperire $amount: lucrările acoperă mai puțin decât costă utilajul.';
+  }
+
+  @override
+  String reportUsageOver(String amount) {
+    return 'Supraacoperire $amount: lucrările acoperă mai mult decât costă utilajul.';
+  }
+
+  @override
+  String get reportUsageEntered => 'Tarif introdus: fără împărțire în costuri fixe și variabile.';
+
+  @override
+  String get reportUsageHint =>
+      'Costurile fixe apar oricât ar funcționa utilajul. Dacă funcționează mai puțin decât planificat, fiecare oră costă mai mult.';
+
+  @override
+  String get reportAddedHours => 'adăugat';
+
+  @override
+  String get machineHoursAdd => 'Adaugă ore';
+
+  @override
+  String machineHoursAddGap(String hours) {
+    return 'Adaugă $hours după contor';
+  }
+
+  @override
+  String get machineHoursAddHint =>
+      'De ex. lucrări neînregistrate. Orele contează la costurile utilajului, dar la nicio parcelă.';
+
+  @override
+  String get machineHoursField => 'Ore';
+
+  @override
+  String machineHoursDay(String date) {
+    return 'Ziua: $date';
+  }
+
+  @override
+  String get machineHoursNote => 'Notă (opțional)';
+
+  @override
+  String get machineHoursRemove => 'Elimină orele adăugate';
+
+  @override
+  String machineDefaultPercent(String pct) {
+    return '$pct % din prețul de achiziție';
+  }
 }

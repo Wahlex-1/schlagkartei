@@ -63,6 +63,11 @@ class MachineInfo {
     this.purchasePrice,
     this.serviceLifeYears,
     this.annualHours,
+    this.residualValue,
+    this.fuelLPerH,
+    this.repairPerH,
+    this.housingPerYear,
+    this.insurancePerYear,
   });
 
   factory MachineInfo.fromJson(Map<String, dynamic> j) => MachineInfo(
@@ -80,6 +85,11 @@ class MachineInfo {
     purchasePrice: _num(j['purchase_price']),
     serviceLifeYears: j['service_life_years'] as int?,
     annualHours: j['annual_hours'] as int?,
+    residualValue: _num(j['residual_value']),
+    fuelLPerH: _num(j['fuel_l_per_h']),
+    repairPerH: _num(j['repair_per_h']),
+    housingPerYear: _num(j['housing_per_year']),
+    insurancePerYear: _num(j['insurance_per_year']),
     active: j['active'] as bool,
     version: j['version'] as int,
   );
@@ -97,6 +107,13 @@ class MachineInfo {
 
   /// Estimated hours per year, for a cost rate from the purchase price (ADR-034).
   final int? annualHours;
+
+  /// For the machine rate (ADR-077); empty means the farm's defaults.
+  final double? residualValue;
+  final double? fuelLPerH;
+  final double? repairPerH;
+  final double? housingPerYear;
+  final double? insurancePerYear;
   final bool active;
   final int version;
 }
