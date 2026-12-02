@@ -27,8 +27,11 @@ else
   echo "Erste Freigabe: $(git log -1 --oneline --no-decorate "$ziel")"
 fi
 
-ci=$(gh run list --commit "$ziel" --workflow ci.yml --limit 1 \
-  --json status,conclusion -q '.[0] | "\(.status) \(.conclusion)"')
+# Die Filter von "gh run list --commit" und head_sha finden laufende Läufe nicht
+# zuverlässig (verzögerter Index), daher die letzten Läufe durchsuchen.
+ci=$(gh api "repos/{owner}/{repo}/actions/workflows/ci.yml/runs?per_page=100" \
+  -q "[.workflow_runs[] | select(.head_sha == \"$ziel\")][0] | \"\(.status) \(.conclusion)\"")
+[[ $ci == "null null" ]] && ci=
 [[ $ci == "completed success" ]] || fehler "Tests auf GitHub für ${ziel:0:7}: ${ci:-kein Lauf}"
 echo "Tests auf GitHub: grün"
 
@@ -36,4 +39,4 @@ read -r -p "Freigeben? (ja/nein) " antwort
 [[ $antwort == [jJyY]* ]] || { echo "Abgebrochen."; exit 1; }
 git push -q origin "$ziel:refs/heads/stable"
 echo "Freigegeben: ${ziel:0:7}. Das Programm :stable steht in ein paar Minuten bereit:"
-echo "  gh run watch \$(gh run list --workflow stable.yml --limit 1 --json databaseId -q '.[0].databaseId')"
+echo "  https://github.com/Wahlex-1/schlagkartei/actions/workflows/stable.yml"
