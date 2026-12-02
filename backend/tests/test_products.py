@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.bvl import reference
 from app.bvl.scheduler import seconds_until
 from app.bvl.service import sync_bvl
-from app.models import Product, StockMovement, UserRole
+from app.models import BvlProduct, Product, StockMovement, UserRole
 from tests import bvl_data
 from tests.bvl_data import ADJUVANT, FakeFetcher
 from tests.conftest import AdminLogin, bearer, enrolled_device
@@ -339,3 +339,18 @@ async def test_adjuvants_come_from_the_bvl_list(client: AsyncClient, admin: Admi
     assert product["authorized_until"] == "2031-10-03"
     expired = await add_from_bvl(client, admin, "008282-00")
     assert expired["approval_status"] == "expired"
+
+
+async def test_data_without_adjuvants_is_loaded_again(
+    sessionmaker: async_sessionmaker[AsyncSession], bvl: FakeFetcher
+) -> None:
+    """Servers that loaded the BVL data before ADR-076 get the adjuvants without waiting."""
+    async with sessionmaker() as session:
+        await session.execute(delete(BvlProduct).where(BvlProduct.adjuvant))
+        await session.commit()
+
+    again = await run_sync(sessionmaker, bvl)
+    then = await run_sync(sessionmaker, bvl)
+
+    assert again.reloaded is True
+    assert then.reloaded is False

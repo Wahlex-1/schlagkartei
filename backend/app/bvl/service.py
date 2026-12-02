@@ -94,7 +94,12 @@ async def sync_bvl(
     """Reload the reference data if the BVL has a new data set, then refresh products."""
     as_of = await _data_date(fetcher)
     state = await session.get(BvlState, STATE_ID)
-    reloaded = force or state is None or state.data_as_of != as_of
+    # Data loaded before the adjuvants were part of it (ADR-076) is loaded again once.
+    without_adjuvants = (
+        await session.scalar(select(BvlProduct.registration_number).where(BvlProduct.adjuvant))
+        is None
+    )
+    reloaded = force or state is None or state.data_as_of != as_of or without_adjuvants
     if reloaded:
         tables = {}
         for table in reference.TABLES:
