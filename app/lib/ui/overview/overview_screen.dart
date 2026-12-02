@@ -26,6 +26,7 @@ import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../work/work_session_texts.dart';
+import 'update_notice.dart';
 
 /// How many entries a block lists before "All …".
 const _shown = 3;
@@ -44,6 +45,7 @@ class OverviewScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
+          const UpdateNotice(),
           const _AlertsBlock(),
           const _TasksBlock(),
           if (role != Role.seasonal) ...[

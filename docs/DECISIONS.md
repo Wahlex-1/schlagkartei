@@ -853,3 +853,13 @@ Derzeit keine offenen Architekturentscheidungen.
 - Die Ebenennamen tragen eine vom Server vergebene Nummer. Die App schlägt sie einmal je Start in den Capabilities nach und nimmt sonst die bekannten Namen. Die Namen gehen in den Schlüssel des Kachel-Speichers ein, so dass eine neue Fassung der Gebiete neue Kacheln bekommt; bekannte Kacheln gibt es auch offline.
 - Quellenvermerk „© LfU RLP / DLR, dl-de/by-2-0“ im Info-Knopf der Karte, solange die Ebene sichtbar ist.
 **Folgen:** Nur für Rheinland-Pfalz; außerhalb bleibt die Ebene leer. Ein Hinweis je Schlag („liegt im roten Gebiet“) bräuchte die Umrisse auf dem Server und ist bewusst noch nicht umgesetzt.
+
+## ADR-074 · Hinweis auf neue Android-Version (02.12.2026)
+
+**Kontext:** Die Android-App gibt es nur als Download auf open-schlagkartei.de/android, nicht im Play Store. Eine installierte App erfährt sonst nie von einer neuen Version. Die Betriebsleitung will selbst entscheiden, wann eine Version erscheint (kein automatischer Bau aus `main`).
+**Entscheidung:**
+- Das Veröffentlichungs-Skript (privates Betriebs-Repo) baut die Build-Nummer per `--dart-define=APP_BUILD=…` in die App und legt zuletzt `download/android/version.json` (`version`, `build`, `page`) auf die Webseite.
+- Nur eine so gebaute Android-App fragt einmal je Start im Hintergrund nach dieser Datei. Ist dort eine höhere Build-Nummer, zeigt die Übersicht oben „Neue Version verfügbar“ mit „Herunterladen“ (öffnet die Download-Seite im Browser) und „Später“ (bis zum nächsten Start).
+- Installiert wird von Hand; still aktualisieren kann eine App außerhalb des Play Stores nicht. Offline oder bei Fehlern erscheint einfach kein Hinweis.
+- iOS (TestFlight/App Store), Web und selbst gebaute Apps (`APP_BUILD` = 0) fragen nie.
+**Folgen:** Die Anfrage geht an open-schlagkartei.de, nicht an den Betriebsserver, und enthält keine Angaben zum Betrieb. Neue Abhängigkeit `url_launcher`.

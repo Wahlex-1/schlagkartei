@@ -881,5 +881,9 @@
   "mapDownloadHint": "Zapisane mapy są usuwane przy wylogowaniu. Źródła: LVermGeo RLP (zdjęcie lotnicze), BKG (mapa).",
   "fertiliserAreas": "Obszary czerwone i żółte (rozporządzenie nawozowe)",
   "fertiliserAreasNitrate": "Azotany (czerwone)",
-  "fertiliserAreasPhosphate": "Fosforany (żółte)"
+  "fertiliserAreasPhosphate": "Fosforany (żółte)",
+  "updateAvailable": "Dostępna nowa wersja",
+  "updateAvailableText": "Wersja {version} jest na stronie internetowej. Pobierz ją i zainstaluj na starej; logowanie i wpisy zostaną zachowane.",
+  "updateDownload": "Pobierz",
+  "updateLater": "Później"
 }

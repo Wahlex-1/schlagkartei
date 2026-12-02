@@ -3123,4 +3123,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get fertiliserAreasPhosphate => 'Fosfați (galben)';
+
+  @override
+  String get updateAvailable => 'Versiune nouă disponibilă';
+
+  @override
+  String updateAvailableText(String version) {
+    return 'Versiunea $version este pe site. Descărcați-o și instalați-o peste cea veche; autentificarea și înregistrările rămân.';
+  }
+
+  @override
+  String get updateDownload => 'Descărcare';
+
+  @override
+  String get updateLater => 'Mai târziu';
 }

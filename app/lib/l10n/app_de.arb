@@ -1044,5 +1044,16 @@
     "description": "Switch on fertilising maps for the nitrate- and phosphate-polluted areas (DüV §13a)"
   },
   "fertiliserAreasNitrate": "Nitrat (rot)",
-  "fertiliserAreasPhosphate": "Phosphat (gelb)"
+  "fertiliserAreasPhosphate": "Phosphat (gelb)",
+  "updateAvailable": "Neue Version verfügbar",
+  "updateAvailableText": "Version {version} liegt auf der Webseite. Herunterladen und über die alte installieren; Anmeldung und Einträge bleiben erhalten.",
+  "@updateAvailableText": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownload": "Herunterladen",
+  "updateLater": "Später"
 }

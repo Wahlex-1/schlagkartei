@@ -3110,4 +3110,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fertiliserAreasPhosphate => 'Phosphat (gelb)';
+
+  @override
+  String get updateAvailable => 'Neue Version verfügbar';
+
+  @override
+  String updateAvailableText(String version) {
+    return 'Version $version liegt auf der Webseite. Herunterladen und über die alte installieren; Anmeldung und Einträge bleiben erhalten.';
+  }
+
+  @override
+  String get updateDownload => 'Herunterladen';
+
+  @override
+  String get updateLater => 'Später';
 }

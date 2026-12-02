@@ -883,5 +883,9 @@
   "mapDownloadHint": "Saved maps are deleted on sign-out. Sources: LVermGeo RLP (aerial image), BKG (map).",
   "fertiliserAreas": "Red and yellow areas (fertiliser ordinance)",
   "fertiliserAreasNitrate": "Nitrate (red)",
-  "fertiliserAreasPhosphate": "Phosphate (yellow)"
+  "fertiliserAreasPhosphate": "Phosphate (yellow)",
+  "updateAvailable": "New version available",
+  "updateAvailableText": "Version {version} is on the website. Download it and install it over the old one; sign-in and entries stay.",
+  "updateDownload": "Download",
+  "updateLater": "Later"
 }

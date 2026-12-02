@@ -881,5 +881,9 @@
   "mapDownloadHint": "Hărțile salvate se șterg la deconectare. Surse: LVermGeo RLP (imagine aeriană), BKG (hartă).",
   "fertiliserAreas": "Zone roșii și galbene (ordonanța privind fertilizarea)",
   "fertiliserAreasNitrate": "Nitrați (roșu)",
-  "fertiliserAreasPhosphate": "Fosfați (galben)"
+  "fertiliserAreasPhosphate": "Fosfați (galben)",
+  "updateAvailable": "Versiune nouă disponibilă",
+  "updateAvailableText": "Versiunea {version} este pe site. Descărcați-o și instalați-o peste cea veche; autentificarea și înregistrările rămân.",
+  "updateDownload": "Descărcare",
+  "updateLater": "Mai târziu"
 }

@@ -5391,6 +5391,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Phosphat (gelb)'**
   String get fertiliserAreasPhosphate;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Version verfügbar'**
+  String get updateAvailable;
+
+  /// No description provided for @updateAvailableText.
+  ///
+  /// In de, this message translates to:
+  /// **'Version {version} liegt auf der Webseite. Herunterladen und über die alte installieren; Anmeldung und Einträge bleiben erhalten.'**
+  String updateAvailableText(String version);
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In de, this message translates to:
+  /// **'Herunterladen'**
+  String get updateDownload;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Später'**
+  String get updateLater;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

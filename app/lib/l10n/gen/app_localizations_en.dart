@@ -3102,4 +3102,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fertiliserAreasPhosphate => 'Phosphate (yellow)';
+
+  @override
+  String get updateAvailable => 'New version available';
+
+  @override
+  String updateAvailableText(String version) {
+    return 'Version $version is on the website. Download it and install it over the old one; sign-in and entries stay.';
+  }
+
+  @override
+  String get updateDownload => 'Download';
+
+  @override
+  String get updateLater => 'Later';
 }
