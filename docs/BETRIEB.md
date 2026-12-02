@@ -7,6 +7,7 @@ Ersteinrichtung für einen neuen Betrieb: [`INSTALLATION.md`](INSTALLATION.md). 
 | `infra/docker-compose.prod.yml` | Dienste `db`, `api` (mit Web-Oberfläche), `tunnel`, `backup` |
 | `infra/Dockerfile.prod` | Image der API mit eingebautem Flutter-Web-Build |
 | `infra/install.sh` | neuen Server einrichten; erneut aufgerufen: Update und fehlende Sicherung nachholen |
+| `infra/release.sh` | auf dem Entwicklungsrechner: geprüften Stand von `main` für alle Betriebe freigeben (`stable`, ADR-075) |
 | `infra/update.sh` | automatisches Update per cron: nur bei neuem Stand, vorher Sicherung |
 | `infra/deploy.sh` | neuen Stand holen, Image laden (mit `SCHLAGKARTEI_IMAGE`) oder bauen, starten, aufräumen |
 | `infra/backup.sh` | nächtliche Sicherung mit restic |
@@ -86,7 +87,7 @@ curl -s https://schlagkartei.example.de/api/v1/health
 
 Für einen externen Uptime-Dienst eignet sich `https://schlagkartei.example.de/api/v1/health`.
 
-**Automatische Updates:** `infra/update.sh` prüft per `git fetch`, ob es einen neuen Stand gibt. Wenn ja, ruft es zuerst `infra/backup.sh` auf (sofern `RESTIC_REPOSITORY` gesetzt ist) und bricht ab, wenn die Sicherung scheitert; sonst folgt `infra/deploy.sh`. `infra/install.sh` richtet dafür `/etc/cron.d/schlagkartei-update` ein (sonntags 4:00), wenn `AUTO_UPDATE=ja` in `infra/.env` steht. Ohne install.sh, z. B. in der crontab des Benutzers, der den Checkout besitzt:
+**Automatische Updates:** `infra/update.sh` prüft per `git fetch`, ob es auf dem Zweig des Checkouts einen neuen Stand gibt (neue Server: `stable`, ADR-075; der eigene Heimserver: `main`). Wenn ja, ruft es zuerst `infra/backup.sh` auf (sofern `RESTIC_REPOSITORY` gesetzt ist) und bricht ab, wenn die Sicherung scheitert; sonst folgt `infra/deploy.sh`. `infra/install.sh` richtet dafür `/etc/cron.d/schlagkartei-update` ein (sonntags 4:00), wenn `AUTO_UPDATE=ja` in `infra/.env` steht. Ohne install.sh, z. B. in der crontab des Benutzers, der den Checkout besitzt:
 
 ```
 0 4 * * 0  /opt/schlagkartei/infra/update.sh >> $HOME/schlagkartei-update.log 2>&1

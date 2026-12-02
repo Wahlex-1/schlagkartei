@@ -66,6 +66,8 @@ docker compose -f infra/docker-compose.yml --profile backup run --rm backup
 # Produktion auf dem Heimserver (docs/BETRIEB.md, ADR-037)
 infra/install.sh                  # Ersteinrichtung neuer Server (fragt, richtet alles ein), erneut = Update
 infra/deploy.sh                   # pull, Image laden (SCHLAGKARTEI_IMAGE) oder bauen, starten, aufräumen
+infra/update.sh                   # per cron: nur bei neuem Stand, vorher Sicherung, dann deploy.sh
+infra/release.sh [commit]         # auf dem Mac: geprüften Stand von main nach stable freigeben (ADR-075)
 infra/backup.sh                   # pg_dump + Fotos mit restic, nächtlich per cron
 flutter build apk --release                               # gemeinsame App für alle Betriebe (ADR-056)
 

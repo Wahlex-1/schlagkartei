@@ -866,3 +866,16 @@ Derzeit keine offenen Architekturentscheidungen.
 - Installiert wird von Hand; still aktualisieren kann eine App außerhalb des Play Stores nicht. Offline oder bei Fehlern erscheint einfach kein Hinweis.
 - iOS (TestFlight/App Store), Web und selbst gebaute Apps (`APP_BUILD` = 0) fragen nie.
 **Folgen:** Die Anfrage geht an open-schlagkartei.de, nicht an den Betriebsserver, und enthält keine Angaben zum Betrieb. Neue Abhängigkeit `url_launcher`.
+
+## ADR-075 · Freigegebene Versionen über den Zweig `stable` (02.12.2026)
+
+**Kontext:** Server mit automatischen Updates (`infra/update.sh`) holen sonntags den neuesten Stand. Folgten sie `main`, käme jeder Zwischenstand sofort bei allen Betrieben an.
+
+**Entscheidung:**
+- `main` bleibt der Entwicklungszweig. Der Zweig `stable` zeigt auf den zuletzt freigegebenen Commit von `main` und wird nur vorwärts bewegt.
+- `infra/release.sh` (auf dem Entwicklungsrechner) gibt frei: nur Commits von `main`, nur wenn der Workflow CI für den Commit grün ist, mit Liste der neuen Commits und Rückfrage.
+- Der Workflow `stable.yml` setzt danach das Image `:stable`. Er nimmt das Image eines Commits mit identischem Code unter `app/`, `backend/` und den Dockerfiles; nur wenn keines existiert, baut er selbst. `:latest` bleibt der neueste Stand von `main`.
+- `infra/install.sh` richtet neue Server auf `stable` und `:stable` ein, die Anleitung lädt das Skript von `stable`. `update.sh` folgt dem Zweig des Checkouts.
+- Der eigene Heimserver bleibt auf `main` und baut selbst; er probiert jeden Stand zuerst aus.
+
+**Folgen:** Eine Änderung erreicht andere Betriebe erst nach `release.sh`. Ein Fehler in `stable` wird durch eine neue Freigabe behoben, nicht durch Zurücksetzen des Zweigs (Migrationen laufen nur vorwärts).

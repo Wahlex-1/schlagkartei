@@ -1,0 +1,70 @@
+name: Stable
+
+# Released versions (ADR-073): infra/release.sh moves the branch `stable` to a tested
+# commit of main. This tags the matching image as ghcr.io/wahlex-1/schlagkartei-api:stable,
+# which servers set up by infra/install.sh download. The image of an earlier commit with
+# the same app and backend code is reused; only if there is none, it is built here.
+on:
+  push:
+    branches: [stable]
+  workflow_dispatch:
+
+concurrency:
+  group: stable
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/wahlex-1/schlagkartei-api
+  # Same paths as the trigger of image.yml, without the workflow file
+  IMAGE_PATHS: app backend infra/Dockerfile.prod infra/Dockerfile.prod.dockerignore
+
+jobs:
+  stable:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 100
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Find an image with the same code
+        id: find
+        run: |
+          for commit in $(git rev-list -n 100 HEAD); do
+            # shellcheck disable=SC2086
+            git diff --quiet "$commit" HEAD -- $IMAGE_PATHS || break
+            if docker buildx imagetools inspect "$IMAGE:$commit" >/dev/null 2>&1; then
+              echo "source=$commit" >>"$GITHUB_OUTPUT"
+              echo "Image of $commit"
+              exit 0
+            fi
+          done
+          echo "No image with this code yet, building"
+      - name: Tag it as stable
+        if: steps.find.outputs.source != ''
+        run: docker buildx imagetools create -t "$IMAGE:stable" "$IMAGE:${{ steps.find.outputs.source }}"
+      - uses: docker/setup-qemu-action@v3
+        if: steps.find.outputs.source == ''
+      - uses: docker/build-push-action@v6
+        if: steps.find.outputs.source == ''
+        with:
+          context: .
+          file: infra/Dockerfile.prod
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:stable
+            ${{ env.IMAGE }}:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=AGPL-3.0-or-later
+          cache-from: type=gha

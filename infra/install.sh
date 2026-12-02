@@ -2,7 +2,7 @@
 # Richtet einen Schlagkartei-Server ein: eigener Rechner im Betrieb oder gemieteter
 # Server (docs/INSTALLATION.md). Ubuntu 22.04 oder neuer, Debian 12 oder neuer.
 #
-#   curl -fsSL https://raw.githubusercontent.com/Wahlex-1/schlagkartei/main/infra/install.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/Wahlex-1/schlagkartei/stable/infra/install.sh | sudo bash
 #
 # Fragt nach Adresse, Zugang (Cloudflare-Tunnel oder auf einem gemieteten Server direkt
 # mit eigenem Zertifikat), Betriebsname, Gemarkungen und der ersten Betriebsleitung und
@@ -22,9 +22,9 @@
 set -euo pipefail
 
 REPO=${SK_REPO:-https://github.com/Wahlex-1/schlagkartei.git}
-BRANCH=${SK_BRANCH:-main}
+BRANCH=${SK_BRANCH:-stable}
 DIR=${SK_DIR:-/opt/schlagkartei}
-IMAGE=${SK_IMAGE:-ghcr.io/wahlex-1/schlagkartei-api:latest}
+IMAGE=${SK_IMAGE:-ghcr.io/wahlex-1/schlagkartei-api:stable}
 ENV_FILE=$DIR/infra/.env
 COMPOSE=(docker compose -f "$DIR/infra/docker-compose.prod.yml")
 

@@ -3,6 +3,7 @@ name: Image
 # Builds the production image (infra/Dockerfile.prod) for x86 and ARM servers and
 # publishes it at ghcr.io/wahlex-1/schlagkartei-api, so a server only downloads it
 # instead of building for 10 to 20 minutes (infra/install.sh, SCHLAGKARTEI_IMAGE).
+# :latest is the newest main; released versions get :stable from stable.yml (ADR-075).
 on:
   push:
     branches: [main]

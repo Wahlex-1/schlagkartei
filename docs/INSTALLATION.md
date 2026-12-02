@@ -101,7 +101,7 @@ Zu Hause soll im Router kein Port geöffnet werden. Der Zugang läuft deshalb ü
 Am Server anmelden (beim gemieteten Server von Ihrem Rechner aus mit `ssh root@IP-Adresse`) und eingeben:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Wahlex-1/schlagkartei/main/infra/install.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/Wahlex-1/schlagkartei/stable/infra/install.sh | sudo bash
 ```
 
 Wer vorher lesen will, was das Skript tut: [`infra/install.sh`](../infra/install.sh).
@@ -221,7 +221,7 @@ sudo /opt/schlagkartei/infra/install.sh
 
 Das Skript holt den neuen Stand, lädt die neuen Programme, startet neu und passt die Datenbank automatisch an. Die Einstellungen bleiben, wie sie sind. Vorher lohnt ein Blick in die Änderungen (`git log`) und eine frische Sicherung (`infra/backup.sh`).
 
-**Automatisch:** Bei der Einrichtung fragt das Skript, ob Updates von selbst kommen sollen (Vorgabe: ja). Dann schaut der Server jeden Sonntag um 4 Uhr nach einer neuen Version. Gibt es eine, sichert er zuerst und spielt sie dann ein; scheitert die Sicherung, bleibt alles beim Alten. Protokoll: `/var/log/schlagkartei-update.log`. Aus- oder einschalten: `AUTO_UPDATE=nein` bzw. `ja` in `/opt/schlagkartei/infra/.env`, dann `install.sh` erneut starten.
+**Automatisch:** Bei der Einrichtung fragt das Skript, ob Updates von selbst kommen sollen (Vorgabe: ja). Dann schaut der Server jeden Sonntag um 4 Uhr nach einer neuen Version. Gibt es eine, sichert er zuerst und spielt sie dann ein; scheitert die Sicherung, bleibt alles beim Alten. Es kommen nur freigegebene Versionen (Zweig `stable`), nicht jeder Zwischenstand der Entwicklung. Protokoll: `/var/log/schlagkartei-update.log`. Aus- oder einschalten: `AUTO_UPDATE=nein` bzw. `ja` in `/opt/schlagkartei/infra/.env`, dann `install.sh` erneut starten.
 
 ## 7. Freiwillige Datenspende für die Forschung
 
@@ -264,7 +264,7 @@ Wer das Skript nicht nutzen will, macht dieselben Schritte selbst:
    | `TUNNEL_TOKEN` | der Token aus Schritt 2 (nur mit Tunnel) |
    | `COMPOSE_PROFILES`, `TUNNEL_SCALE`, `CADDY_DOMAIN` | nur für den direkten Zugang: `caddy`, `0` und Ihre Adresse ohne `https://`; dazu `ufw allow 80/tcp` und `ufw allow 443` |
    | `RESTIC_REPOSITORY` | Ziel der Sicherung, siehe Schritt 3 |
-   | `SCHLAGKARTEI_IMAGE` | `ghcr.io/wahlex-1/schlagkartei-api:latest` lädt die fertigen Programme. Leer lassen, um sie auf dem Server zu bauen (10 bis 20 Minuten, 4 GB RAM nötig). |
+   | `SCHLAGKARTEI_IMAGE` | `ghcr.io/wahlex-1/schlagkartei-api:stable` lädt die fertigen, freigegebenen Programme (`:latest` = neuester Stand von `main`). Leer lassen, um sie auf dem Server zu bauen (10 bis 20 Minuten, 4 GB RAM nötig). |
 
 4. Starten: `sudo infra/deploy.sh`, dann die Zulassungsdaten laden und die erste Betriebsleitung anlegen:
 
