@@ -168,7 +168,8 @@ if $erstinstallation; then
   while [[ $SK_ZUGANG == tunnel ]]; do
     if [[ -z ${SK_TUNNEL_TOKEN-} ]]; then
       info "Im Cloudflare-Dashboard einen Tunnel anlegen (docs/INSTALLATION.md, Schritt 2)."
-      info "Ein Public Hostname mit Dienst HTTP und URL api:8000 zeigt auf diesen Server."
+      info "Dort eine Route vom Typ \"Published application\" anlegen: Ihre Adresse,"
+      info "Service URL http://api:8000"
     fi
     frage SK_TUNNEL_TOKEN "Tunnel-Token (beginnt mit eyJ)"
     # Kopiert man den ganzen Befehl aus dem Dashboard ("cloudflared service install eyJ…"
@@ -479,7 +480,7 @@ elif [[ $(wert COMPOSE_PROFILES) == *caddy* ]]; then
   info "sudo ${COMPOSE[*]} logs caddy"
 else
   info "$adresse antwortet noch nicht. Im Cloudflare-Dashboard prüfen, ob der Tunnel"
-  info "als verbunden gilt und der Public Hostname auf HTTP api:8000 zeigt."
+  info "als verbunden (Healthy) gilt und die Route mit Service URL http://api:8000 eingetragen ist."
 fi
 
 schritt "Fertig"

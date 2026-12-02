@@ -93,8 +93,8 @@ Das Einrichtungsskript zeigt die IP-Adresse an und prüft den Eintrag. Ein Cloud
 Zu Hause soll im Router kein Port geöffnet werden. Der Zugang läuft deshalb über einen kostenlosen Tunnel von Cloudflare. Auf einem gemieteten Server geht das ebenso, falls Sie Cloudflare ohnehin nutzen.
 
 1. Das DNS der Domain bei **Cloudflare** verwalten. Das kostenlose Konto genügt.
-2. Im Cloudflare-Dashboard unter **Zero Trust → Networks → Tunnels** einen Tunnel anlegen (Typ „Cloudflared“). Den angezeigten **Token** kopieren, er beginnt mit `eyJ`. Wird ein ganzer Befehl angezeigt, darf auch der kopiert werden.
-3. Beim Tunnel einen **Public Hostname** anlegen: Ihre Adresse, Dienst `HTTP`, URL `api:8000`.
+2. Im Cloudflare-Dashboard unter **Networking → Tunnels** (ältere Ansicht: **Zero Trust → Networks → Tunnels**) einen Tunnel anlegen (Typ „Cloudflared“). Den angezeigten **Token** kopieren, er beginnt mit `eyJ`. Wird ein ganzer Befehl angezeigt, darf auch der kopiert werden.
+3. Beim Tunnel eine Route vom Typ **Published application** anlegen (früher „Public Hostname“): als Hostname Ihre Adresse, als **Service URL** `http://api:8000` – genau so, mit `http://` und ohne `s`, auch wenn die Seite später über HTTPS läuft.
 
 ## 3. Einrichten mit einem Befehl
 

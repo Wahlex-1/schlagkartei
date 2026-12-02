@@ -66,7 +66,7 @@ docker compose -f infra/docker-compose.prod.yml exec api \
 
 ## 5. Tunnel
 
-Im Cloudflare-Dashboard (Zero Trust → Networks → Tunnels) zeigt der Public Hostname (z. B. `schlagkartei.example.de`) auf `http://api:8000`. Der Dienst `tunnel` startet erst, wenn die API gesund ist.
+Im Cloudflare-Dashboard (Zero Trust → Networks → Tunnels) zeigt die Route „Published application“ (früher „Public Hostname“, z. B. `schlagkartei.example.de`) mit Service URL `http://api:8000` auf die API. Der Dienst `tunnel` startet erst, wenn die API gesund ist.
 
 ## 6. Updates einspielen
 
@@ -155,7 +155,7 @@ Ein getrennter Musterbetrieb zum Vorführen und für Apples Prüfung der App, oh
    - `DEMO_POSTGRES_PASSWORD` und `DEMO_JWT_SECRET`, je mit `openssl rand -hex 32` erzeugt
    - `DEMO_PUBLIC_BASE_URL`, zum Beispiel `https://demo.schlagkartei.example.de`
 2. `infra/deploy.sh`
-3. Im Cloudflare-Dashboard beim Tunnel einen Public Hostname anlegen: `demo.…` → **HTTP** `demo-api:8000`.
+3. Im Cloudflare-Dashboard beim Tunnel eine Route „Published application“ anlegen: `demo.…`, Service URL `http://demo-api:8000`.
 4. Musterbetrieb anlegen. Das Passwort ist das Web-Passwort des Benutzers `demo`:
    ```bash
    docker compose -f infra/docker-compose.prod.yml exec demo-api python -m app.cli demo-seed
