@@ -8,6 +8,7 @@ docker compose -f infra/docker-compose.yml run --rm -v <dir>:/import:ro api \
     python -m app.cli import-cadastre --source /import
 or, without the 12 GB file, whole districts straight from the ALKIS WFS of RLP (ADR-071):
     python -m app.cli fetch-cadastre Kapsweyer 5356
+    python -m app.cli search-districts billigheim     # find names and numbers
 BVL authorisation data (ADR-024), otherwise refreshed nightly by the api:
     python -m app.cli sync-bvl [--force]
 Takeover from Weingut.db (ADR-022), same way with the file's folder mounted:
@@ -36,7 +37,7 @@ from app.api.v1.admin import PASSWORD_MIN_LENGTH
 from app.auth.security import hash_password
 from app.bvl.client import HttpBvlFetcher
 from app.bvl.service import sync_bvl
-from app.cadastre import wfs
+from app.cadastre import directory, wfs
 from app.cadastre.importer import import_cadastre, import_districts
 from app.config import get_settings
 from app.db import create_engine, create_sessionmaker
@@ -299,6 +300,11 @@ def main() -> None:
     cadastre.add_argument(
         "--district", action="append", default=[], help="Nummer oder Name, mehrfach möglich"
     )
+    search = commands.add_parser(
+        "search-districts",
+        help="Gemarkungen in Rheinland-Pfalz suchen (Name, Gemeinde oder Nummer)",
+    )
+    search.add_argument("query", nargs="+", metavar="SUCHE")
     fetch = commands.add_parser(
         "fetch-cadastre",
         help="Flurstücke ganzer Gemarkungen aus dem ALKIS-WFS Rheinland-Pfalz laden",
@@ -337,6 +343,10 @@ def main() -> None:
         asyncio.run(run_demo_codes(args.count, args.days))
     elif args.command == "create-admin":
         asyncio.run(create_admin(args.username, args.display_name, _read_password()))
+    elif args.command == "search-districts":
+        # One district per line, tab-separated, for infra/install.sh
+        for d in directory.search(" ".join(args.query)):
+            print(f"{d.number}\t{d.name}\t{d.municipality}\t{d.county}")
     elif args.command == "fetch-cadastre":
         logging.basicConfig(level=logging.WARNING, format="%(message)s")
         asyncio.run(run_fetch_cadastre(args.districts))

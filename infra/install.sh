@@ -328,14 +328,49 @@ fi
 
 # --- Flurstücke ------------------------------------------------------------------------------
 
+# Auswahlmenü: suchen, Treffer nummeriert anzeigen, Nummern wählen; Ergebnis in
+# SK_GEMARKUNGEN (vierstellige Gemarkungsnummern, mit Komma getrennt).
+gemarkungen_menue() {
+  local such wahl i nr name gemeinde kreis treffer=() gewaehlt=() namen=()
+  while :; do
+    echo
+    if ((${#namen[@]})); then
+      info "Ausgewählt: $(IFS=,; echo "${namen[*]}" | sed 's/,/, /g')"
+    fi
+    read -r -p "   Gemarkung oder Gemeinde suchen (leer = fertig): " such <"$TTY"
+    [[ -z $such ]] && break
+    mapfile -t treffer < <("${COMPOSE[@]}" exec -T api python -m app.cli search-districts "$such")
+    if ((${#treffer[@]} == 0)); then
+      info "Nichts gefunden. Anders schreiben oder die Gemeinde suchen."
+      continue
+    fi
+    for i in "${!treffer[@]}"; do
+      IFS=$'\t' read -r nr name gemeinde kreis <<<"${treffer[$i]}"
+      printf '   %2d) %s (%s) – %s, %s\n' $((i + 1)) "$name" "$nr" "$gemeinde" "$kreis"
+    done
+    read -r -p "   Welche? Nummern aus der Liste, z. B. 1 3, oder alle (leer = keine): " wahl <"$TTY"
+    [[ ${wahl,,} == a* ]] && wahl=$(seq -s ' ' 1 ${#treffer[@]})
+    for i in ${wahl//,/ }; do
+      [[ $i =~ ^[0-9]+$ ]] && ((i >= 1 && i <= ${#treffer[@]})) || continue
+      IFS=$'\t' read -r nr name _ _ <<<"${treffer[$((i - 1))]}"
+      [[ " ${gewaehlt[*]} " == *" $nr "* ]] && continue
+      gewaehlt+=("$nr")
+      namen+=("$name")
+    done
+  done
+  SK_GEMARKUNGEN=$(IFS=,; echo "${gewaehlt[*]}")
+}
+
 if [[ $(sql "SELECT count(*) FROM cadastral_parcels") == 0 ]]; then
   schritt "Flurstücke (nur Rheinland-Pfalz)"
   SK_GEMARKUNGEN=${SK_GEMARKUNGEN-}
   if [[ -z $SK_GEMARKUNGEN && -n $TTY ]]; then
     info "Damit sich Schläge über Flurstücksnummern anlegen lassen, lädt der Server die"
     info "Flurstücke Ihrer Gemarkungen beim Vermessungsamt (LVermGeo RLP) herunter."
-    info "Namen wie im Flächennachweis oder vierstellige Nummern, mit Komma getrennt."
-    read -r -p "   Gemarkungen, z. B. Kapsweyer, Steinfeld (leer = überspringen): " SK_GEMARKUNGEN <"$TTY"
+    info "Suchen Sie nach Gemarkung oder Gemeinde und wählen Sie die passenden aus."
+    info "Fehlt eine, ist das kein Problem: Beim Hochladen des Flächennachweises lädt"
+    info "der Server die darin genannten Gemarkungen selbst nach."
+    gemarkungen_menue
   fi
   if [[ -n $SK_GEMARKUNGEN ]]; then
     IFS=, read -r -a gemarkungen <<<"$SK_GEMARKUNGEN"

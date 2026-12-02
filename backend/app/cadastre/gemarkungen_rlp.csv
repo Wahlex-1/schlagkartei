@@ -1,0 +1,3112 @@
+nummer,gemarkung,gemeinde,kreis,kreisschluessel
+0001,Friesenhagen,Friesenhagen,Altenkirchen (Ww),07132
+0002,Harbach,Harbach,Altenkirchen (Ww),07132
+0003,Fischbach,Niederfischbach,Altenkirchen (Ww),07132
+0004,Hüttseifen,Niederfischbach,Altenkirchen (Ww),07132
+0005,Wingendorf,Kirchen (Sieg),Altenkirchen (Ww),07132
+0006,Wehbach,Kirchen (Sieg),Altenkirchen (Ww),07132
+0007,Kirchen,Kirchen (Sieg),Altenkirchen (Ww),07132
+0008,Herkersdorf,Kirchen (Sieg),Altenkirchen (Ww),07132
+0009,Offhausen,Kirchen (Sieg),Altenkirchen (Ww),07132
+0010,Katzenbach,Kirchen (Sieg),Altenkirchen (Ww),07132
+0011,Freusburg,Kirchen (Sieg),Altenkirchen (Ww),07132
+0012,Mudersbach,Mudersbach,Altenkirchen (Ww),07132
+0013,Brachbach,Brachbach,Altenkirchen (Ww),07132
+0016,Dermbach,Herdorf,Altenkirchen (Ww),07132
+0017,Sassenroth,Herdorf,Altenkirchen (Ww),07132
+0018,Herdorf,Herdorf,Altenkirchen (Ww),07132
+0021,Biersdorf,Daaden,Altenkirchen (Ww),07132
+0022,Daaden,Daaden,Altenkirchen (Ww),07132
+0023,Emmerzhausen,Emmerzhausen,Altenkirchen (Ww),07132
+0024,Mauden,Mauden,Altenkirchen (Ww),07132
+0025,Derschen,Derschen,Altenkirchen (Ww),07132
+0026,Nisterberg,Nisterberg,Altenkirchen (Ww),07132
+0027,Friedewald,Friedewald,Altenkirchen (Ww),07132
+0028,Oberdreisbach,Weitefeld,Altenkirchen (Ww),07132
+0029,Weitefeld,Weitefeld,Altenkirchen (Ww),07132
+0030,Niederdreisbach,Niederdreisbach,Altenkirchen (Ww),07132
+0031,Schutzbach,Schutzbach,Altenkirchen (Ww),07132
+0036,Grünebach,Grünebach,Altenkirchen (Ww),07132
+0037,Alsdorf,Alsdorf,Altenkirchen (Ww),07132
+0038,Dauersberg,Betzdorf,Altenkirchen (Ww),07132
+0039,Betzdorf,Betzdorf,Altenkirchen (Ww),07132
+0040,Bruche,Betzdorf,Altenkirchen (Ww),07132
+0041,Scheuerfeld,Scheuerfeld,Altenkirchen (Ww),07132
+0042,Wallmenroth,Wallmenroth,Altenkirchen (Ww),07132
+0046,Elben,Elben,Altenkirchen (Ww),07132
+0047,Steineroth,Steineroth,Altenkirchen (Ww),07132
+0048,Molzhain,Molzhain,Altenkirchen (Ww),07132
+0049,Kausen,Kausen,Altenkirchen (Ww),07132
+0050,Elkenroth,Elkenroth,Altenkirchen (Ww),07132
+0051,Nauroth,Nauroth,Altenkirchen (Ww),07132
+0052,Rosenheim,Rosenheim (Landkreis Altenkirchen),Altenkirchen (Ww),07132
+0053,Dickendorf,Dickendorf,Altenkirchen (Ww),07132
+0054,Steinebach,Steinebach/Sieg,Altenkirchen (Ww),07132
+0055,Steineberg,Malberg,Altenkirchen (Ww),07132
+0056,Hommelsberg,Malberg,Altenkirchen (Ww),07132
+0057,Gebhardshain,Gebhardshain,Altenkirchen (Ww),07132
+0058,Fensdorf,Fensdorf,Altenkirchen (Ww),07132
+0061,Selbach,Selbach (Sieg),Altenkirchen (Ww),07132
+0062,Elbergrund,Wissen,Altenkirchen (Ww),07132
+0063,Schönstein,Wissen,Altenkirchen (Ww),07132
+0064,Köttingerhöhe,Wissen,Altenkirchen (Ww),07132
+0065,Wissen,Wissen,Altenkirchen (Ww),07132
+0066,Holschbach,Wissen,Altenkirchen (Ww),07132
+0067,Blickhauserhöhe,Mittelhof,Altenkirchen (Ww),07132
+0068,Hövels,Hövels,Altenkirchen (Ww),07132
+0069,Katzwinkel,Katzwinkel (Sieg),Altenkirchen (Ww),07132
+0070,Birken,Birken-Honigsessen,Altenkirchen (Ww),07132
+0071,Bruchen,Birken-Honigsessen,Altenkirchen (Ww),07132
+0076,Forst,Forst,Altenkirchen (Ww),07132
+0077,Bitzen,Bitzen,Altenkirchen (Ww),07132
+0078,Dünebusch,Bitzen,Altenkirchen (Ww),07132
+0079,Fürthen,Fürthen,Altenkirchen (Ww),07132
+0080,Etzbach,Etzbach,Altenkirchen (Ww),07132
+0081,Hamm,Hamm (Sieg),Altenkirchen (Ww),07132
+0082,Pracht,Pracht,Altenkirchen (Ww),07132
+0083,Niederirsen,Niederirsen,Altenkirchen (Ww),07132
+0084,Birkenbeul,Birkenbeul,Altenkirchen (Ww),07132
+0085,Unterschützen,Breitscheidt,Altenkirchen (Ww),07132
+0086,Breitscheidt,Breitscheidt,Altenkirchen (Ww),07132
+0087,Seelbach,Seelbach bei Hamm (Sieg),Altenkirchen (Ww),07132
+0088,Roth-Oettershagen,Roth,Altenkirchen (Ww),07132
+0089,Bruchertseifen,Bruchertseifen,Altenkirchen (Ww),07132
+0096,Helmeroth,Helmeroth,Altenkirchen (Ww),07132
+0097,Flögert,Helmeroth,Altenkirchen (Ww),07132
+0098,Racksen,Racksen,Altenkirchen (Ww),07132
+0099,Isert,Isert,Altenkirchen (Ww),07132
+0100,Idelberg,Idelberg,Altenkirchen (Ww),07132
+0101,Eichelhardt,Eichelhardt,Altenkirchen (Ww),07132
+0102,Reuffelbach,Mammelzen,Altenkirchen (Ww),07132
+0103,Mammelzen,Mammelzen,Altenkirchen (Ww),07132
+0104,Hüttenhofen,Mammelzen,Altenkirchen (Ww),07132
+0105,Volkerzen,Volkerzen,Altenkirchen (Ww),07132
+0106,Hacksen,Obererbach (Westerwald),Altenkirchen (Ww),07132
+0107,Obererbach,Obererbach (Westerwald),Altenkirchen (Ww),07132
+0108,Koberstein-Niedererbach,Obererbach (Westerwald),Altenkirchen (Ww),07132
+0109,Honneroth-Dieperzen,Altenkirchen (Westerwald),Altenkirchen (Ww),07132
+0110,Bachenberg,Bachenberg,Altenkirchen (Ww),07132
+0111,Hilgenroth,Hilgenroth,Altenkirchen (Ww),07132
+0112,Busenhausen,Busenhausen,Altenkirchen (Ww),07132
+0113,Ölsen,Ölsen,Altenkirchen (Ww),07132
+0114,Heupelzen,Heupelzen,Altenkirchen (Ww),07132
+0115,Kettenhausen,Kettenhausen,Altenkirchen (Ww),07132
+0116,Oberölfen,Helmenzen,Altenkirchen (Ww),07132
+0117,Helmenzen,Helmenzen,Altenkirchen (Ww),07132
+0118,Leuzbach,Altenkirchen (Westerwald),Altenkirchen (Ww),07132
+0119,Altenkirchen,Altenkirchen (Westerwald),Altenkirchen (Ww),07132
+0120,Sörth,Sörth,Altenkirchen (Ww),07132
+0121,Niederingelbach,Ingelbach,Altenkirchen (Ww),07132
+0122,Oberingelbach,Ingelbach,Altenkirchen (Ww),07132
+0123,Widderstein,Michelbach (Westerwald),Altenkirchen (Ww),07132
+0124,Michelbach,Michelbach (Westerwald),Altenkirchen (Ww),07132
+0125,Amteroth,Gieleroth,Altenkirchen (Ww),07132
+0126,Gieleroth,Gieleroth,Altenkirchen (Ww),07132
+0127,Herpteroth,Gieleroth,Altenkirchen (Ww),07132
+0128,Berod bei Hachenburg,Berod bei Hachenburg,Altenkirchen (Ww),07132
+0129,Oberwambach,Oberwambach,Altenkirchen (Ww),07132
+0130,Fluterschen,Fluterschen,Altenkirchen (Ww),07132
+0131,Almersbach,Almersbach,Altenkirchen (Ww),07132
+0132,Stürzelbach,Stürzelbach,Altenkirchen (Ww),07132
+0133,Schöneberg,Schöneberg,Altenkirchen (Ww),07132
+0134,Neiterschen,Neitersen,Altenkirchen (Ww),07132
+0135,Neitersen,Neitersen,Altenkirchen (Ww),07132
+0136,Niederölfen,Neitersen,Altenkirchen (Ww),07132
+0137,Hemmelzen,Hemmelzen,Altenkirchen (Ww),07132
+0138,Birnbach,Birnbach,Altenkirchen (Ww),07132
+0139,Wölmersen,Wölmersen,Altenkirchen (Ww),07132
+0140,Oberirsen,Oberirsen,Altenkirchen (Ww),07132
+0141,Marenbach,Oberirsen,Altenkirchen (Ww),07132
+0142,Rimbach,Oberirsen,Altenkirchen (Ww),07132
+0143,Werkhausen,Werkhausen,Altenkirchen (Ww),07132
+0144,Weyerbusch,Weyerbusch,Altenkirchen (Ww),07132
+0145,Hilkhausen,Weyerbusch,Altenkirchen (Ww),07132
+0146,Kraam,Kraam,Altenkirchen (Ww),07132
+0147,Forstmehren,Forstmehren,Altenkirchen (Ww),07132
+0148,Hasselbach,Hasselbach,Altenkirchen (Ww),07132
+0149,Rettersen,Rettersen,Altenkirchen (Ww),07132
+0150,Ersfeld,Ersfeld,Altenkirchen (Ww),07132
+0151,Fiersbach,Fiersbach,Altenkirchen (Ww),07132
+0152,Kircheib,Kircheib,Altenkirchen (Ww),07132
+0153,Neuenhof,Kircheib,Altenkirchen (Ww),07132
+0154,Hirz-Maulsbach,Hirz-Maulsbach,Altenkirchen (Ww),07132
+0155,Mehren,Mehren,Altenkirchen (Ww),07132
+0161,Kescheid,Kescheid,Altenkirchen (Ww),07132
+0162,Orfgen,Orfgen,Altenkirchen (Ww),07132
+0163,Ziegenhain,Ziegenhain,Altenkirchen (Ww),07132
+0164,Giershausen,Giershausen,Altenkirchen (Ww),07132
+0165,Walterschen,Walterschen,Altenkirchen (Ww),07132
+0166,Schürdt,Schürdt,Altenkirchen (Ww),07132
+0167,Obernau,Neitersen,Altenkirchen (Ww),07132
+0168,Berzhausen,Berzhausen,Altenkirchen (Ww),07132
+0169,Strickhausen,Berzhausen,Altenkirchen (Ww),07132
+0170,Reiferscheid,Reiferscheid,Altenkirchen (Ww),07132
+0171,Flammersfeld,Flammersfeld,Altenkirchen (Ww),07132
+0172,Ahlbach,Flammersfeld,Altenkirchen (Ww),07132
+0173,Rott,Rott,Altenkirchen (Ww),07132
+0174,Eulenberg,Eulenberg,Altenkirchen (Ww),07132
+0175,Peterslahr,Peterslahr,Altenkirchen (Ww),07132
+0176,Burglahr,Burglahr,Altenkirchen (Ww),07132
+0177,Niedersteinebach,Niedersteinebach,Altenkirchen (Ww),07132
+0178,Obersteinebach,Obersteinebach,Altenkirchen (Ww),07132
+0179,Epgert,Krunkel,Altenkirchen (Ww),07132
+0180,Krunkel,Krunkel,Altenkirchen (Ww),07132
+0181,Willroth,Willroth,Altenkirchen (Ww),07132
+0182,Horhausen,Horhausen (Westerwald),Altenkirchen (Ww),07132
+0183,Huf,Horhausen (Westerwald),Altenkirchen (Ww),07132
+0184,Luchert,Horhausen (Westerwald),Altenkirchen (Ww),07132
+0185,Pleckhausen,Pleckhausen,Altenkirchen (Ww),07132
+0186,Güllesheim,Güllesheim,Altenkirchen (Ww),07132
+0187,Bürdenbach,Bürdenbach,Altenkirchen (Ww),07132
+0188,Oberlahr,Oberlahr,Altenkirchen (Ww),07132
+0189,Eichen,Eichen,Altenkirchen (Ww),07132
+0190,Seifen,Seifen,Altenkirchen (Ww),07132
+0191,Niederähren,Seifen,Altenkirchen (Ww),07132
+0192,Seelbach,Seelbach (Westerwald),Altenkirchen (Ww),07132
+0193,Bettgenhausen,Seelbach (Westerwald),Altenkirchen (Ww),07132
+0201,Niederwambach,Niederwambach,Neuwied,07138
+0202,Ascheid,Niederwambach,Neuwied,07138
+0203,Lahrbach,Niederwambach,Neuwied,07138
+0204,Ratzert,Ratzert,Neuwied,07138
+0205,Rodenbach bei Puderbach,Rodenbach bei Puderbach,Neuwied,07138
+0206,Alberthofen,Steimel,Neuwied,07138
+0207,Weroth,Steimel,Neuwied,07138
+0208,Oberdreis,Oberdreis,Neuwied,07138
+0209,Hilgert,Woldert,Neuwied,07138
+0210,Woldert,Woldert,Neuwied,07138
+0211,Hanroth,Hanroth,Neuwied,07138
+0212,Raubach,Raubach,Neuwied,07138
+0213,Niederdreis,Puderbach,Neuwied,07138
+0214,Puderbach,Puderbach,Neuwied,07138
+0215,Reichenstein,Puderbach,Neuwied,07138
+0216,Richert,Puderbach,Neuwied,07138
+0217,Haberscheid,Puderbach,Neuwied,07138
+0218,Oberähren,Döttesfeld,Neuwied,07138
+0219,Döttesfeld,Döttesfeld,Neuwied,07138
+0220,Bauscheid,Döttesfeld,Neuwied,07138
+0221,Dürrholz,Dürrholz,Neuwied,07138
+0222,Linkenbach,Linkenbach,Neuwied,07138
+0223,Urbach-Überdorf,Urbach,Neuwied,07138
+0224,Urbach-Kirchdorf,Urbach,Neuwied,07138
+0225,Harschbach,Harschbach,Neuwied,07138
+0226,Niederhofen,Niederhofen,Neuwied,07138
+0227,Dernbach,Dernbach,Neuwied,07138
+0236,Rüscheid,Rüscheid,Neuwied,07138
+0237,Thalhausen,Thalhausen,Neuwied,07138
+0238,Meinborn,Meinborn,Neuwied,07138
+0239,Anhausen,Anhausen,Neuwied,07138
+0240,Hardert,Hardert,Neuwied,07138
+0241,Rengsdorf,Rengsdorf,Neuwied,07138
+0242,Melsbach,Melsbach,Neuwied,07138
+0243,Ehlscheid,Ehlscheid,Neuwied,07138
+0244,Kurtscheid,Kurtscheid,Neuwied,07138
+0245,Bonefeld,Bonefeld,Neuwied,07138
+0246,Niederhonnefeld,Straßenhaus,Neuwied,07138
+0247,Jahrsfeld,Straßenhaus,Neuwied,07138
+0248,Ellingen,Straßenhaus,Neuwied,07138
+0249,Niederraden,Oberraden,Neuwied,07138
+0250,Oberraden,Oberraden,Neuwied,07138
+0251,Oberhonnefeld,Oberhonnefeld-Gierend,Neuwied,07138
+0252,Hümmerich,Hümmerich,Neuwied,07138
+0261,Breitscheid,Breitscheid,Neuwied,07138
+0262,Waldbreitbach,Waldbreitbach,Neuwied,07138
+0263,Niederbreitbach,Niederbreitbach,Neuwied,07138
+0264,Datzeroth,Datzeroth,Neuwied,07138
+0265,Bremscheid,Hausen (Wied),Neuwied,07138
+0266,Roßbach,Roßbach,Neuwied,07138
+0271,Neustadt (Wied),Neustadt (Wied),Neuwied,07138
+0272,Rahms,Neustadt (Wied),Neuwied,07138
+0273,Elsaffthal,Neustadt (Wied),Neuwied,07138
+0274,Bühlingen,Neustadt (Wied),Neuwied,07138
+0275,Schöneberg,Asbach,Neuwied,07138
+0276,Asbach,Asbach,Neuwied,07138
+0277,Limbach,Asbach,Neuwied,07138
+0278,Griesenbach,Buchholz (Westerwald),Neuwied,07138
+0279,Krautscheid,Buchholz (Westerwald),Neuwied,07138
+0280,Elsaff-Asbach,Asbach,Neuwied,07138
+0281,Windhagen,Windhagen,Neuwied,07138
+0282,Rederscheid,Windhagen,Neuwied,07138
+0283,Buchholz,Buchholz (Westerwald),Neuwied,07138
+0291,Rheinbreitbach,Rheinbreitbach,Neuwied,07138
+0292,Scheuren,Unkel,Neuwied,07138
+0293,Unkel,Unkel,Neuwied,07138
+0294,Heister,Unkel,Neuwied,07138
+0295,Erpel,Erpel,Neuwied,07138
+0296,Orsberg,Erpel,Neuwied,07138
+0297,Bruchhausen,Bruchhausen,Neuwied,07138
+0306,Oberkasbach,Kasbach-Ohlenberg,Neuwied,07138
+0307,Niederkasbach,Kasbach-Ohlenberg,Neuwied,07138
+0308,Ockenfels,Ockenfels,Neuwied,07138
+0309,Ohlenberg,Kasbach-Ohlenberg,Neuwied,07138
+0310,Linz am Rhein,Linz am Rhein,Neuwied,07138
+0311,Vettelschoß,Vettelschoß,Neuwied,07138
+0312,Sankt Katharinen,Sankt Katharinen (Landkreis Neuwied),Neuwied,07138
+0315,Dattenberg,Dattenberg,Neuwied,07138
+0316,Leubsdorf,Leubsdorf,Neuwied,07138
+0326,Hönningen,Bad Hönningen,Neuwied,07138
+0327,Rheinbrohl,Rheinbrohl,Neuwied,07138
+0328,Niederhammerstein,Hammerstein,Neuwied,07138
+0329,Oberhammerstein,Hammerstein,Neuwied,07138
+0330,Leutesdorf,Leutesdorf,Neuwied,07138
+0341,Rockenfeld,Neuwied,Neuwied,07138
+0342,Wollendorf,Neuwied,Neuwied,07138
+0343,Gönnersdorf,Neuwied,Neuwied,07138
+0344,Hüllenberg,Neuwied,Neuwied,07138
+0345,Fahr,Neuwied,Neuwied,07138
+0346,Irlich,Neuwied,Neuwied,07138
+0347,Rodenbach,Neuwied,Neuwied,07138
+0348,Niederbieber,Neuwied,Neuwied,07138
+0349,Altwied,Neuwied,Neuwied,07138
+0350,Segendorf,Neuwied,Neuwied,07138
+0351,Oberbieber,Neuwied,Neuwied,07138
+0352,Gladbach,Neuwied,Neuwied,07138
+0353,Neuwied,Neuwied,Neuwied,07138
+0354,Engers,Neuwied,Neuwied,07138
+0355,Heddesdorf,Neuwied,Neuwied,07138
+0356,Heimbach,Neuwied,Neuwied,07138
+0357,Weis,Neuwied,Neuwied,07138
+0371,Isenburg,Isenburg,Neuwied,07138
+0372,Kleinmaischeid,Kleinmaischeid,Neuwied,07138
+0373,Großmaischeid,Großmaischeid,Neuwied,07138
+0374,Kausen,Großmaischeid,Neuwied,07138
+0375,Stebach,Stebach,Neuwied,07138
+0376,Brückrachdorf,Dierdorf,Neuwied,07138
+0377,Giershofen,Dierdorf,Neuwied,07138
+0378,Dierdorf,Dierdorf,Neuwied,07138
+0379,Wienau,Dierdorf,Neuwied,07138
+0380,Marienhausen,Marienhausen,Neuwied,07138
+0381,Elgert,Dierdorf,Neuwied,07138
+0401,Roßbach,Roßbach,Westerwaldkreis,07143
+0402,Mündersbach,Mündersbach,Westerwaldkreis,07143
+0403,Höchstenbach,Höchstenbach,Westerwaldkreis,07143
+0404,Welkenbach,Welkenbach,Westerwaldkreis,07143
+0405,Wahlrod,Wahlrod,Westerwaldkreis,07143
+0406,Winkelbach,Winkelbach,Westerwaldkreis,07143
+0407,Wied,Wied,Westerwaldkreis,07143
+0408,Merkelbach,Merkelbach,Westerwaldkreis,07143
+0409,Niederhattert,Hattert,Westerwaldkreis,07143
+0410,Mittelhattert,Hattert,Westerwaldkreis,07143
+0411,Oberhattert,Hattert,Westerwaldkreis,07143
+0412,Mudenbach,Mudenbach,Westerwaldkreis,07143
+0413,Borod,Borod,Westerwaldkreis,07143
+0414,Kroppach,Kroppach,Westerwaldkreis,07143
+0415,Giesenhausen,Giesenhausen,Westerwaldkreis,07143
+0416,Stein-Wingert,Stein-Wingert,Westerwaldkreis,07143
+0417,Niedermörsbach,Mörsbach,Westerwaldkreis,07143
+0418,Obermörsbach,Mörsbach,Westerwaldkreis,07143
+0419,Kundert,Kundert,Westerwaldkreis,07143
+0420,Heimborn-Ehrlich,Heimborn,Westerwaldkreis,07143
+0421,Heuzert,Heuzert,Westerwaldkreis,07143
+0422,Marzhausen,Marzhausen,Westerwaldkreis,07143
+0423,Müschenbach,Müschenbach,Westerwaldkreis,07143
+0424,Astert,Astert,Westerwaldkreis,07143
+0425,Limbach,Limbach,Westerwaldkreis,07143
+0426,Luckenbach,Luckenbach,Westerwaldkreis,07143
+0427,Atzelgift,Atzelgift,Westerwaldkreis,07143
+0428,Streithausen,Streithausen,Westerwaldkreis,07143
+0429,Nister,Nister,Westerwaldkreis,07143
+0430,Hachenburg,Hachenburg,Westerwaldkreis,07143
+0431,Altstadt,Hachenburg,Westerwaldkreis,07143
+0432,Gehlert,Gehlert,Westerwaldkreis,07143
+0433,Steinebach,Steinebach an der Wied,Westerwaldkreis,07143
+0434,Schmidthahn,Steinebach an der Wied,Westerwaldkreis,07143
+0435,Dreifelden,Dreifelden,Westerwaldkreis,07143
+0436,Linden,Linden,Westerwaldkreis,07143
+0437,Lochum,Lochum,Westerwaldkreis,07143
+0438,Alpenrod,Alpenrod,Westerwaldkreis,07143
+0451,Büdingen,Nistertal,Westerwaldkreis,07143
+0452,Erbach,Nistertal,Westerwaldkreis,07143
+0453,Dreisbach,Dreisbach,Westerwaldkreis,07143
+0454,Hardt,Hardt,Westerwaldkreis,07143
+0455,Unnau,Unnau,Westerwaldkreis,07143
+0456,Stangenrod,Unnau,Westerwaldkreis,07143
+0457,Korb,Unnau,Westerwaldkreis,07143
+0458,Norken,Norken,Westerwaldkreis,07143
+0459,Mörlen,Mörlen,Westerwaldkreis,07143
+0460,Neunkhausen,Neunkhausen,Westerwaldkreis,07143
+0461,Langenbach bei Kirburg,Langenbach bei Kirburg,Westerwaldkreis,07143
+0462,Lautzenbrücken,Lautzenbrücken,Westerwaldkreis,07143
+0463,Kirburg,Kirburg,Westerwaldkreis,07143
+0464,Bölsberg,Bölsberg,Westerwaldkreis,07143
+0465,Bad Marienberg,Bad Marienberg (Westerwald),Westerwaldkreis,07143
+0466,Zinhain,Bad Marienberg (Westerwald),Westerwaldkreis,07143
+0467,Eichenstruth,Bad Marienberg (Westerwald),Westerwaldkreis,07143
+0468,Langenbach bei Marienberg,Bad Marienberg (Westerwald),Westerwaldkreis,07143
+0469,Hahn bei Marienberg,Hahn bei Marienberg,Westerwaldkreis,07143
+0470,Großseifen,Großseifen,Westerwaldkreis,07143
+0471,Stockhausen-Illfurth,Stockhausen-Illfurth,Westerwaldkreis,07143
+0472,Fehl-Ritzhausen,Fehl-Ritzhausen,Westerwaldkreis,07143
+0473,Bach,Nisterau,Westerwaldkreis,07143
+0474,Pfuhl,Nisterau,Westerwaldkreis,07143
+0475,Hof,Hof,Westerwaldkreis,07143
+0486,Stein-Neukirch,Stein-Neukirch,Westerwaldkreis,07143
+0487,Liebenscheid,Liebenscheid,Westerwaldkreis,07143
+0488,Weißenberg,Liebenscheid,Westerwaldkreis,07143
+0489,Löhnfeld,Liebenscheid,Westerwaldkreis,07143
+0490,Bretthausen,Bretthausen,Westerwaldkreis,07143
+0491,Salzburg,Salzburg,Westerwaldkreis,07143
+0492,Oberroßbach,Oberroßbach,Westerwaldkreis,07143
+0493,Niederroßbach,Niederroßbach,Westerwaldkreis,07143
+0494,Zehnhausen,Zehnhausen bei Rennerod,Westerwaldkreis,07143
+0495,Nister-Möhrendorf,Nister-Möhrendorf,Westerwaldkreis,07143
+0496,Willingen,Willingen,Westerwaldkreis,07143
+0497,Waigandshain,Waigandshain,Westerwaldkreis,07143
+0498,Homberg,Homberg,Westerwaldkreis,07143
+0499,Rehe,Rehe,Westerwaldkreis,07143
+0500,Westernohe,Westernohe,Westerwaldkreis,07143
+0501,Oberrod,Oberrod,Westerwaldkreis,07143
+0502,Elsoff,Elsoff (Westerwald),Westerwaldkreis,07143
+0503,Mittelhofen,Elsoff (Westerwald),Westerwaldkreis,07143
+0504,Neunkirchen,Neunkirchen,Westerwaldkreis,07143
+0505,Irmtraut,Irmtraut,Westerwaldkreis,07143
+0506,Hüblingen,Hüblingen,Westerwaldkreis,07143
+0507,Waldmühlen,Waldmühlen,Westerwaldkreis,07143
+0508,Seck,Seck,Westerwaldkreis,07143
+0509,Hellenhahn-Schellenberg,Hellenhahn-Schellenberg,Westerwaldkreis,07143
+0510,Rennerod,Rennerod,Westerwaldkreis,07143
+0511,Emmerichenhain,Rennerod,Westerwaldkreis,07143
+0512,Neustadt/Westerwald,Neustadt/Westerwald,Westerwaldkreis,07143
+0521,Höhn-Urdorf,Höhn,Westerwaldkreis,07143
+0522,Neuhochstein,Höhn,Westerwaldkreis,07143
+0523,Schönberg,Höhn,Westerwaldkreis,07143
+0524,Oellingen,Höhn,Westerwaldkreis,07143
+0525,Pottum,Pottum,Westerwaldkreis,07143
+0526,Winnen,Winnen,Westerwaldkreis,07143
+0527,Stahlhofen am Wiesensee,Stahlhofen am Wiesensee,Westerwaldkreis,07143
+0528,Hergenroth,Hergenroth,Westerwaldkreis,07143
+0529,Halbs,Halbs,Westerwaldkreis,07143
+0530,Ailertchen,Ailertchen,Westerwaldkreis,07143
+0531,Püschen,Stockum-Püschen,Westerwaldkreis,07143
+0532,Stockum,Stockum-Püschen,Westerwaldkreis,07143
+0533,Enspel,Enspel,Westerwaldkreis,07143
+0535,Rotenhain,Rotenhain,Westerwaldkreis,07143
+0536,Bellingen,Bellingen,Westerwaldkreis,07143
+0537,Hölzenhausen,Langenhahn,Westerwaldkreis,07143
+0538,Hinterkirchen,Langenhahn,Westerwaldkreis,07143
+0539,Langenhahn,Langenhahn,Westerwaldkreis,07143
+0540,Hintermühlen,Langenhahn,Westerwaldkreis,07143
+0541,Rothenbach,Rothenbach,Westerwaldkreis,07143
+0542,Obersayn,Rothenbach,Westerwaldkreis,07143
+0543,Härtlingen,Härtlingen,Westerwaldkreis,07143
+0544,Kaden,Kaden,Westerwaldkreis,07143
+0545,Brandscheid,Brandscheid,Westerwaldkreis,07143
+0546,Kölbingen,Kölbingen,Westerwaldkreis,07143
+0547,Sainscheid,Westerburg,Westerwaldkreis,07143
+0548,Gershasen,Westerburg,Westerwaldkreis,07143
+0549,Westerburg,Westerburg,Westerwaldkreis,07143
+0550,Wengenroth,Westerburg,Westerwaldkreis,07143
+0551,Gemünden,Gemünden,Westerwaldkreis,07143
+0552,Berzhahn,Berzhahn,Westerwaldkreis,07143
+0553,Willmenrod,Willmenrod,Westerwaldkreis,07143
+0554,Guckheim,Guckheim,Westerwaldkreis,07143
+0555,Weltersburg,Weltersburg,Westerwaldkreis,07143
+0556,Girkenroth,Girkenroth,Westerwaldkreis,07143
+0566,Salz,Salz,Westerwaldkreis,07143
+0567,Bilkheim,Bilkheim,Westerwaldkreis,07143
+0568,Molsberg,Molsberg,Westerwaldkreis,07143
+0569,Wallmerod,Wallmerod,Westerwaldkreis,07143
+0570,Berod bei Wallmerod,Berod bei Wallmerod,Westerwaldkreis,07143
+0571,Weroth,Weroth,Westerwaldkreis,07143
+0572,Hundsangen,Hundsangen,Westerwaldkreis,07143
+0573,Obererbach,Obererbach,Westerwaldkreis,07143
+0574,Oberhausen,Dreikirchen,Westerwaldkreis,07143
+0575,Pütschbach,Dreikirchen,Westerwaldkreis,07143
+0576,Steinefrenz,Steinefrenz,Westerwaldkreis,07143
+0577,Zehnhausen,Zehnhausen bei Wallmerod,Westerwaldkreis,07143
+0578,Dahlen,Meudt,Westerwaldkreis,07143
+0579,Meudt,Meudt,Westerwaldkreis,07143
+0580,Eisen,Meudt,Westerwaldkreis,07143
+0581,Ehringhausen,Meudt,Westerwaldkreis,07143
+0582,Herschbach (Oberwesterwald),Herschbach (Oberwesterwald),Westerwaldkreis,07143
+0583,Mähren,Mähren,Westerwaldkreis,07143
+0584,Elbingen,Elbingen,Westerwaldkreis,07143
+0585,Hahn am See,Hahn am See,Westerwaldkreis,07143
+0586,Ettinghausen,Ettinghausen,Westerwaldkreis,07143
+0587,Oberahr,Oberahr,Westerwaldkreis,07143
+0588,Niederahr,Niederahr,Westerwaldkreis,07143
+0589,Kuhnhöfen,Kuhnhöfen,Westerwaldkreis,07143
+0590,Arnshöfen,Arnshöfen,Westerwaldkreis,07143
+0601,Maxsain,Maxsain,Westerwaldkreis,07143
+0602,Zürbach,Maxsain,Westerwaldkreis,07143
+0603,Düringen,Wölferlingen,Westerwaldkreis,07143
+0604,Wölferlingen,Wölferlingen,Westerwaldkreis,07143
+0605,Freilingen,Freilingen,Westerwaldkreis,07143
+0606,Steinen,Steinen,Westerwaldkreis,07143
+0607,Hartenfels,Hartenfels,Westerwaldkreis,07143
+0608,Schenkelberg,Schenkelberg,Westerwaldkreis,07143
+0609,Herschbach,Herschbach,Westerwaldkreis,07143
+0610,Freirachdorf,Freirachdorf,Westerwaldkreis,07143
+0611,Maroth,Maroth,Westerwaldkreis,07143
+0612,Marienrachdorf,Marienrachdorf,Westerwaldkreis,07143
+0613,Rückeroth,Rückeroth,Westerwaldkreis,07143
+0614,Goddert,Goddert,Westerwaldkreis,07143
+0615,Krümmel,Krümmel,Westerwaldkreis,07143
+0616,Sessenhausen,Sessenhausen,Westerwaldkreis,07143
+0617,Ellenhausen,Ellenhausen,Westerwaldkreis,07143
+0618,Selters,Selters (Westerwald),Westerwaldkreis,07143
+0619,Nordhofen,Nordhofen,Westerwaldkreis,07143
+0620,Vielbach,Vielbach,Westerwaldkreis,07143
+0621,Quirnbach,Quirnbach,Westerwaldkreis,07143
+0622,Ewighausen,Ewighausen,Westerwaldkreis,07143
+0623,Weidenhahn,Weidenhahn,Westerwaldkreis,07143
+0631,Helferskirchen,Helferskirchen,Westerwaldkreis,07143
+0632,Niedersayn,Niedersayn,Westerwaldkreis,07143
+0633,Sainerholz,Ötzingen,Westerwaldkreis,07143
+0634,Ötzingen,Ötzingen,Westerwaldkreis,07143
+0635,Leuterod,Leuterod,Westerwaldkreis,07143
+0636,Wirges,Wirges,Westerwaldkreis,07143
+0637,Moschheim,Moschheim,Westerwaldkreis,07143
+0638,Bannberscheid,Bannberscheid,Westerwaldkreis,07143
+0639,Staudt,Staudt,Westerwaldkreis,07143
+0640,Dernbach,Dernbach (Westerwald),Westerwaldkreis,07143
+0641,Ebernhahn,Ebernhahn,Westerwaldkreis,07143
+0642,Siershahn,Siershahn,Westerwaldkreis,07143
+0643,Mogendorf,Mogendorf,Westerwaldkreis,07143
+0651,Oberhaid,Oberhaid,Westerwaldkreis,07143
+0652,Wittgert,Wittgert,Westerwaldkreis,07143
+0653,Deesen,Deesen,Westerwaldkreis,07143
+0654,Breitenau,Breitenau,Westerwaldkreis,07143
+0655,Wirscheid,Wirscheid,Westerwaldkreis,07143
+0656,Sessenbach,Sessenbach,Westerwaldkreis,07143
+0657,Caan,Caan,Westerwaldkreis,07143
+0658,Nauort,Nauort,Westerwaldkreis,07143
+0659,Alsbach,Alsbach,Westerwaldkreis,07143
+0660,Hundsdorf,Hundsdorf,Westerwaldkreis,07143
+0661,Ransbach,Ransbach-Baumbach,Westerwaldkreis,07143
+0662,Baumbach,Ransbach-Baumbach,Westerwaldkreis,07143
+0671,Hilgert,Hilgert,Westerwaldkreis,07143
+0672,Kammerforst,Kammerforst,Westerwaldkreis,07143
+0673,Grenzau,Höhr-Grenzhausen,Westerwaldkreis,07143
+0674,Grenzhausen,Höhr-Grenzhausen,Westerwaldkreis,07143
+0675,Höhr,Höhr-Grenzhausen,Westerwaldkreis,07143
+0676,Hillscheid,Hillscheid,Westerwaldkreis,07143
+0686,Simmern,Simmern,Westerwaldkreis,07143
+0687,Eitelborn,Eitelborn,Westerwaldkreis,07143
+0688,Neuhäusel,Neuhäusel,Westerwaldkreis,07143
+0689,Kadenbach,Kadenbach,Westerwaldkreis,07143
+0690,Niederelbert,Niederelbert,Westerwaldkreis,07143
+0691,Oberelbert,Oberelbert,Westerwaldkreis,07143
+0692,Welschneudorf,Welschneudorf,Westerwaldkreis,07143
+0693,Hübingen,Hübingen,Westerwaldkreis,07143
+0694,Gackenbach,Gackenbach,Westerwaldkreis,07143
+0695,Horbach,Horbach,Westerwaldkreis,07143
+0696,Daubach,Daubach,Westerwaldkreis,07143
+0697,Untershausen,Untershausen,Westerwaldkreis,07143
+0698,Stahlhofen,Stahlhofen,Westerwaldkreis,07143
+0699,Holler,Holler,Westerwaldkreis,07143
+0700,Ettersdorf,Montabaur,Westerwaldkreis,07143
+0701,Bladernheim,Montabaur,Westerwaldkreis,07143
+0702,Reckenthal,Montabaur,Westerwaldkreis,07143
+0703,Wirzenborn,Montabaur,Westerwaldkreis,07143
+0704,Montabaur,Montabaur,Westerwaldkreis,07143
+0705,Horressen,Montabaur,Westerwaldkreis,07143
+0706,Eschelbach,Montabaur,Westerwaldkreis,07143
+0707,Elgendorf,Montabaur,Westerwaldkreis,07143
+0708,Heiligenroth,Heiligenroth,Westerwaldkreis,07143
+0709,Boden,Boden,Westerwaldkreis,07143
+0710,Goldhausen,Ruppach-Goldhausen,Westerwaldkreis,07143
+0711,Ruppach,Ruppach-Goldhausen,Westerwaldkreis,07143
+0712,Girod,Girod,Westerwaldkreis,07143
+0713,Kleinholbach,Girod,Westerwaldkreis,07143
+0714,Großholbach,Großholbach,Westerwaldkreis,07143
+0715,Nomborn,Nomborn,Westerwaldkreis,07143
+0716,Heilberscheid,Heilberscheid,Westerwaldkreis,07143
+0717,Nentershausen,Nentershausen,Westerwaldkreis,07143
+0718,Niedererbach,Niedererbach,Westerwaldkreis,07143
+0719,Görgeshausen,Görgeshausen,Westerwaldkreis,07143
+0751,Hambach,Hambach,Rhein-Lahn-Kreis,07141
+0752,Gückingen,Gückingen,Rhein-Lahn-Kreis,07141
+0753,Aull,Aull,Rhein-Lahn-Kreis,07141
+0754,Heistenbach,Heistenbach,Rhein-Lahn-Kreis,07141
+0755,Altendiez,Altendiez,Rhein-Lahn-Kreis,07141
+0756,Hirschberg,Hirschberg,Rhein-Lahn-Kreis,07141
+0757,Eppenrod,Eppenrod,Rhein-Lahn-Kreis,07141
+0758,Isselbach,Isselbach,Rhein-Lahn-Kreis,07141
+0759,Giershausen,Isselbach,Rhein-Lahn-Kreis,07141
+0760,Ruppenrod,Isselbach,Rhein-Lahn-Kreis,07141
+0761,Horhausen,Horhausen,Rhein-Lahn-Kreis,07141
+0762,Langenscheid,Langenscheid,Rhein-Lahn-Kreis,07141
+0763,Geilnau,Geilnau,Rhein-Lahn-Kreis,07141
+0764,Holzappel,Holzappel,Rhein-Lahn-Kreis,07141
+0765,Charlottenberg,Charlottenberg,Rhein-Lahn-Kreis,07141
+0766,Dörnberg,Dörnberg,Rhein-Lahn-Kreis,07141
+0767,Laurenburg,Laurenburg,Rhein-Lahn-Kreis,07141
+0768,Scheidt,Scheidt,Rhein-Lahn-Kreis,07141
+0769,Cramberg,Cramberg,Rhein-Lahn-Kreis,07141
+0770,Steinsberg,Steinsberg,Rhein-Lahn-Kreis,07141
+0771,Wasenbach,Wasenbach,Rhein-Lahn-Kreis,07141
+0772,Schaumburg,Balduinstein,Rhein-Lahn-Kreis,07141
+0773,Balduinstein,Balduinstein,Rhein-Lahn-Kreis,07141
+0774,Birlenbach,Birlenbach,Rhein-Lahn-Kreis,07141
+0775,Diez,Diez,Rhein-Lahn-Kreis,07141
+0776,Holzheim,Holzheim,Rhein-Lahn-Kreis,07141
+0786,Flacht,Flacht,Rhein-Lahn-Kreis,07141
+0787,Niederneisen,Niederneisen,Rhein-Lahn-Kreis,07141
+0788,Oberneisen,Oberneisen,Rhein-Lahn-Kreis,07141
+0789,Netzbach,Netzbach,Rhein-Lahn-Kreis,07141
+0790,Kaltenholzhausen,Kaltenholzhausen,Rhein-Lahn-Kreis,07141
+0791,Burgschwalbach,Burgschwalbach,Rhein-Lahn-Kreis,07141
+0792,Schiesheim,Schiesheim,Rhein-Lahn-Kreis,07141
+0793,Mudershausen,Mudershausen,Rhein-Lahn-Kreis,07141
+0794,Hahnstätten,Hahnstätten,Rhein-Lahn-Kreis,07141
+0795,Lohrheim,Lohrheim,Rhein-Lahn-Kreis,07141
+0801,Schönborn,Schönborn,Rhein-Lahn-Kreis,07141
+0802,Ebertshausen,Ebertshausen,Rhein-Lahn-Kreis,07141
+0803,Katzenelnbogen,Katzenelnbogen,Rhein-Lahn-Kreis,07141
+0804,Allendorf,Allendorf,Rhein-Lahn-Kreis,07141
+0805,Berghausen,Berghausen,Rhein-Lahn-Kreis,07141
+0806,Dörsdorf,Dörsdorf,Rhein-Lahn-Kreis,07141
+0807,Eisighofen,Eisighofen,Rhein-Lahn-Kreis,07141
+0808,Reckenroth,Reckenroth,Rhein-Lahn-Kreis,07141
+0809,Berndroth,Berndroth,Rhein-Lahn-Kreis,07141
+0810,Rettert,Rettert,Rhein-Lahn-Kreis,07141
+0811,Oberfischbach,Oberfischbach,Rhein-Lahn-Kreis,07141
+0812,Mittelfischbach,Mittelfischbach,Rhein-Lahn-Kreis,07141
+0813,Klingelbach,Klingelbach,Rhein-Lahn-Kreis,07141
+0814,Ergeshausen,Ergeshausen,Rhein-Lahn-Kreis,07141
+0815,Niedertiefenbach,Niedertiefenbach,Rhein-Lahn-Kreis,07141
+0816,Roth,Roth,Rhein-Lahn-Kreis,07141
+0817,Kördorf,Kördorf,Rhein-Lahn-Kreis,07141
+0818,Herold,Herold,Rhein-Lahn-Kreis,07141
+0819,Biebrich,Biebrich,Rhein-Lahn-Kreis,07141
+0820,Gutenacker,Gutenacker,Rhein-Lahn-Kreis,07141
+0821,Bremberg,Bremberg,Rhein-Lahn-Kreis,07141
+0831,Seelbach,Seelbach,Rhein-Lahn-Kreis,07141
+0832,Obernhof,Obernhof,Rhein-Lahn-Kreis,07141
+0833,Weinähr,Weinähr,Rhein-Lahn-Kreis,07141
+0834,Winden,Winden,Rhein-Lahn-Kreis,07141
+0835,Zimmerschied,Zimmerschied,Rhein-Lahn-Kreis,07141
+0836,Hömberg,Hömberg,Rhein-Lahn-Kreis,07141
+0837,Nassau,Nassau,Rhein-Lahn-Kreis,07141
+0838,Bergnassau-Scheuern,Nassau,Rhein-Lahn-Kreis,07141
+0839,Misselberg,Misselberg,Rhein-Lahn-Kreis,07141
+0840,Sulzbach,Sulzbach,Rhein-Lahn-Kreis,07141
+0841,Dienethal,Dienethal,Rhein-Lahn-Kreis,07141
+0842,Schweighausen,Schweighausen,Rhein-Lahn-Kreis,07141
+0843,Oberwies,Oberwies,Rhein-Lahn-Kreis,07141
+0844,Dornholzhausen,Dornholzhausen,Rhein-Lahn-Kreis,07141
+0845,Dessighofen,Dessighofen,Rhein-Lahn-Kreis,07141
+0846,Geisig,Geisig,Rhein-Lahn-Kreis,07141
+0847,Singhofen,Singhofen,Rhein-Lahn-Kreis,07141
+0848,Attenhausen,Attenhausen,Rhein-Lahn-Kreis,07141
+0849,Lollschied,Lollschied,Rhein-Lahn-Kreis,07141
+0850,Pohl,Pohl,Rhein-Lahn-Kreis,07141
+0861,Hunzel,Hunzel,Rhein-Lahn-Kreis,07141
+0862,Berg,Berg,Rhein-Lahn-Kreis,07141
+0863,Marienfels,Marienfels,Rhein-Lahn-Kreis,07141
+0864,Ehr,Ehr,Rhein-Lahn-Kreis,07141
+0865,Niederbachheim,Niederbachheim,Rhein-Lahn-Kreis,07141
+0866,Kehlbach,Kehlbach,Rhein-Lahn-Kreis,07141
+0867,Oberbachheim,Oberbachheim,Rhein-Lahn-Kreis,07141
+0868,Winterwerb,Winterwerb,Rhein-Lahn-Kreis,07141
+0869,Gemmerich,Gemmerich,Rhein-Lahn-Kreis,07141
+0870,Eschbach,Eschbach,Rhein-Lahn-Kreis,07141
+0871,Hainau,Hainau,Rhein-Lahn-Kreis,07141
+0872,Himmighofen,Himmighofen,Rhein-Lahn-Kreis,07141
+0873,Kasdorf,Kasdorf,Rhein-Lahn-Kreis,07141
+0874,Ruppertshofen,Ruppertshofen,Rhein-Lahn-Kreis,07141
+0875,Bogel,Bogel,Rhein-Lahn-Kreis,07141
+0876,Niederwallmenach,Niederwallmenach,Rhein-Lahn-Kreis,07141
+0877,Oelsberg,Oelsberg,Rhein-Lahn-Kreis,07141
+0878,Endlichhofen,Endlichhofen,Rhein-Lahn-Kreis,07141
+0879,Miehlen,Miehlen,Rhein-Lahn-Kreis,07141
+0880,Bettendorf,Bettendorf,Rhein-Lahn-Kreis,07141
+0881,Obertiefenbach,Obertiefenbach,Rhein-Lahn-Kreis,07141
+0882,Holzhausen,Holzhausen an der Haide,Rhein-Lahn-Kreis,07141
+0883,Buch,Buch,Rhein-Lahn-Kreis,07141
+0884,Nastätten,Nastätten,Rhein-Lahn-Kreis,07141
+0885,Münchenroth,Diethardt,Rhein-Lahn-Kreis,07141
+0886,Diethardt,Diethardt,Rhein-Lahn-Kreis,07141
+0887,Lautert,Lautert,Rhein-Lahn-Kreis,07141
+0888,Oberwallmenach,Oberwallmenach,Rhein-Lahn-Kreis,07141
+0889,Rettershain,Rettershain,Rhein-Lahn-Kreis,07141
+0890,Lipporn,Lipporn,Rhein-Lahn-Kreis,07141
+0891,Weidenbach,Weidenbach,Rhein-Lahn-Kreis,07141
+0892,Strüth,Strüth,Rhein-Lahn-Kreis,07141
+0893,Welterod,Welterod,Rhein-Lahn-Kreis,07141
+0901,Sauerthal,Sauerthal,Rhein-Lahn-Kreis,07141
+0902,Kaub,Kaub,Rhein-Lahn-Kreis,07141
+0903,Weisel,Weisel,Rhein-Lahn-Kreis,07141
+0904,Dörscheid,Dörscheid,Rhein-Lahn-Kreis,07141
+0905,Bornich,Bornich,Rhein-Lahn-Kreis,07141
+0906,Sankt Goarshausen,Sankt Goarshausen,Rhein-Lahn-Kreis,07141
+0907,Wellmich,Sankt Goarshausen,Rhein-Lahn-Kreis,07141
+0908,Ehrenthal,Sankt Goarshausen,Rhein-Lahn-Kreis,07141
+0909,Patersberg,Patersberg,Rhein-Lahn-Kreis,07141
+0910,Reichenberg,Reichenberg,Rhein-Lahn-Kreis,07141
+0911,Reitzenhain,Reitzenhain,Rhein-Lahn-Kreis,07141
+0912,Auel,Auel,Rhein-Lahn-Kreis,07141
+0913,Lierschied,Lierschied,Rhein-Lahn-Kreis,07141
+0914,Nochern,Nochern,Rhein-Lahn-Kreis,07141
+0915,Weyer,Weyer,Rhein-Lahn-Kreis,07141
+0916,Dahlheim,Dahlheim,Rhein-Lahn-Kreis,07141
+0917,Prath,Prath,Rhein-Lahn-Kreis,07141
+0918,Kestert,Kestert,Rhein-Lahn-Kreis,07141
+0919,Lykershausen,Lykershausen,Rhein-Lahn-Kreis,07141
+0931,Kamp-Bornhofen,Kamp-Bornhofen,Rhein-Lahn-Kreis,07141
+0932,Filsen,Filsen,Rhein-Lahn-Kreis,07141
+0933,Osterspai,Osterspai,Rhein-Lahn-Kreis,07141
+0934,Braubach,Braubach,Rhein-Lahn-Kreis,07141
+0935,Dachsenhausen,Dachsenhausen,Rhein-Lahn-Kreis,07141
+0936,Hinterwald,Braubach,Rhein-Lahn-Kreis,07141
+0946,Becheln,Becheln,Rhein-Lahn-Kreis,07141
+0947,Dausenau,Dausenau,Rhein-Lahn-Kreis,07141
+0948,Kemmenau,Kemmenau,Rhein-Lahn-Kreis,07141
+0949,Arzbach,Arzbach,Rhein-Lahn-Kreis,07141
+0950,Ems,Bad Ems,Rhein-Lahn-Kreis,07141
+0951,Fachbach,Fachbach,Rhein-Lahn-Kreis,07141
+0952,Miellen,Miellen,Rhein-Lahn-Kreis,07141
+0953,Frücht,Frücht,Rhein-Lahn-Kreis,07141
+0954,Nievern,Nievern,Rhein-Lahn-Kreis,07141
+0961,Oberlahnstein,Lahnstein,Rhein-Lahn-Kreis,07141
+0962,Niederlahnstein,Lahnstein,Rhein-Lahn-Kreis,07141
+1001,Hümmel,Hümmel,Ahrweiler,07131
+1002,Blindert,Hümmel,Ahrweiler,07131
+1003,Pitscheid,Hümmel,Ahrweiler,07131
+1004,Wershofen,Wershofen,Ahrweiler,07131
+1005,Ohlenhard,Ohlenhard,Ahrweiler,07131
+1006,Aremberg,Aremberg,Ahrweiler,07131
+1007,Antweiler,Antweiler,Ahrweiler,07131
+1008,Eichenbach,Eichenbach,Ahrweiler,07131
+1009,Fuchshofen,Fuchshofen,Ahrweiler,07131
+1010,Winnerath,Winnerath,Ahrweiler,07131
+1011,Schuld,Schuld,Ahrweiler,07131
+1012,Harscheid,Harscheid,Ahrweiler,07131
+1013,Sierscheid,Sierscheid,Ahrweiler,07131
+1014,Insul,Insul,Ahrweiler,07131
+1015,Dümpelfeld,Dümpelfeld,Ahrweiler,07131
+1016,Niederadenau,Dümpelfeld,Ahrweiler,07131
+1017,Lückenbach,Dümpelfeld,Ahrweiler,07131
+1018,Reifferscheid,Reifferscheid,Ahrweiler,07131
+1019,Rodder,Rodder,Ahrweiler,07131
+1020,Müsch,Müsch,Ahrweiler,07131
+1021,Dorsel,Dorsel,Ahrweiler,07131
+1022,Hoffeld,Hoffeld,Ahrweiler,07131
+1023,Wirft,Wirft,Ahrweiler,07131
+1024,Barweiler,Barweiler,Ahrweiler,07131
+1025,Pomster,Pomster,Ahrweiler,07131
+1026,Trierscheid,Trierscheid,Ahrweiler,07131
+1027,Dankerath,Dankerath,Ahrweiler,07131
+1028,Senscheid,Senscheid,Ahrweiler,07131
+1029,Bauler,Bauler,Ahrweiler,07131
+1030,Wiesemscheid,Wiesemscheid,Ahrweiler,07131
+1031,Müllenbach,Müllenbach,Ahrweiler,07131
+1032,Nürburg,Nürburg,Ahrweiler,07131
+1033,Meuspath,Meuspath,Ahrweiler,07131
+1034,Herschbroich,Herschbroich,Ahrweiler,07131
+1035,Quiddelbach,Quiddelbach,Ahrweiler,07131
+1036,Kottenborn,Kottenborn,Ahrweiler,07131
+1037,Wimbach,Wimbach,Ahrweiler,07131
+1038,Honerath,Honerath,Ahrweiler,07131
+1039,Leimbach,Leimbach,Ahrweiler,07131
+1040,Gilgenbach,Leimbach,Ahrweiler,07131
+1041,Adenau,Adenau,Ahrweiler,07131
+1042,Jammelshofen,Kaltenborn,Ahrweiler,07131
+1043,Kaltenborn,Kaltenborn,Ahrweiler,07131
+1051,Heckenbach,Heckenbach,Ahrweiler,07131
+1052,Staffel,Kesseling,Ahrweiler,07131
+1053,Kesseling,Kesseling,Ahrweiler,07131
+1054,Ahrbrück,Ahrbrück,Ahrweiler,07131
+1055,Hönningen,Hönningen,Ahrweiler,07131
+1056,Liers,Hönningen,Ahrweiler,07131
+1057,Obliers,Lind,Ahrweiler,07131
+1058,Lind,Lind,Ahrweiler,07131
+1059,Plittersdorf,Lind,Ahrweiler,07131
+1060,Kirchsahr,Kirchsahr,Ahrweiler,07131
+1061,Berg,Berg,Ahrweiler,07131
+1062,Kreuzberg,Altenahr,Ahrweiler,07131
+1063,Altenahr,Altenahr,Ahrweiler,07131
+1064,Mayschoß,Mayschoß,Ahrweiler,07131
+1065,Rech,Rech,Ahrweiler,07131
+1066,Dernau,Dernau,Ahrweiler,07131
+1067,Kalenborn,Kalenborn,Ahrweiler,07131
+1082,Holzweiler,Grafschaft,Ahrweiler,07131
+1083,Gelsdorf,Grafschaft,Ahrweiler,07131
+1084,Eckendorf,Grafschaft,Ahrweiler,07131
+1085,Vettelhoven,Grafschaft,Ahrweiler,07131
+1086,Ringen,Grafschaft,Ahrweiler,07131
+1087,Lantershofen,Grafschaft,Ahrweiler,07131
+1088,Karweiler,Grafschaft,Ahrweiler,07131
+1089,Bengen,Grafschaft,Ahrweiler,07131
+1090,Nierendorf,Grafschaft,Ahrweiler,07131
+1091,Leimersdorf,Grafschaft,Ahrweiler,07131
+1092,Birresdorf,Grafschaft,Ahrweiler,07131
+1101,Ahrweiler,Bad Neuenahr-Ahrweiler,Ahrweiler,07131
+1102,Bad Neuenahr,Bad Neuenahr-Ahrweiler,Ahrweiler,07131
+1103,Heimersheim,Bad Neuenahr-Ahrweiler,Ahrweiler,07131
+1104,Lohrsdorf,Bad Neuenahr-Ahrweiler,Ahrweiler,07131
+1105,Gimmigen,Bad Neuenahr-Ahrweiler,Ahrweiler,07131
+1106,Kirchdaun,Bad Neuenahr-Ahrweiler,Ahrweiler,07131
+1107,Ramersbach,Bad Neuenahr-Ahrweiler,Ahrweiler,07131
+1116,Rolandswerth,Remagen,Ahrweiler,07131
+1117,Oberwinter,Remagen,Ahrweiler,07131
+1118,Oedingen,Remagen,Ahrweiler,07131
+1119,Unkelbach,Remagen,Ahrweiler,07131
+1120,Remagen,Remagen,Ahrweiler,07131
+1131,Sinzig,Sinzig,Ahrweiler,07131
+1132,Bodendorf,Sinzig,Ahrweiler,07131
+1133,Löhndorf,Sinzig,Ahrweiler,07131
+1134,Westum,Sinzig,Ahrweiler,07131
+1135,Franken,Sinzig,Ahrweiler,07131
+1136,Koisdorf,Sinzig,Ahrweiler,07131
+1151,Niederbreisig,Bad Breisig,Ahrweiler,07131
+1152,Oberbreisig,Bad Breisig,Ahrweiler,07131
+1153,Rheineck,Bad Breisig,Ahrweiler,07131
+1154,Brohl,Brohl-Lützing,Ahrweiler,07131
+1155,Niederlützingen,Brohl-Lützing,Ahrweiler,07131
+1156,Gönnersdorf,Gönnersdorf,Ahrweiler,07131
+1157,Waldorf,Waldorf,Ahrweiler,07131
+1172,Schalkenbach,Schalkenbach,Ahrweiler,07131
+1173,Königsfeld,Königsfeld,Ahrweiler,07131
+1174,Dedenbach,Dedenbach,Ahrweiler,07131
+1175,Oberdürenbach,Oberdürenbach,Ahrweiler,07131
+1176,Niederdürenbach,Niederdürenbach,Ahrweiler,07131
+1177,Spessart,Spessart,Ahrweiler,07131
+1179,Hohenleimbach,Hohenleimbach,Ahrweiler,07131
+1180,Kempenich,Kempenich,Ahrweiler,07131
+1181,Weibern,Weibern,Ahrweiler,07131
+1183,Engeln,Kempenich,Ahrweiler,07131
+1184,Wehr,Wehr,Ahrweiler,07131
+1185,Brenk,Brenk,Ahrweiler,07131
+1186,Galenberg,Galenberg,Ahrweiler,07131
+1187,Oberzissen,Oberzissen,Ahrweiler,07131
+1188,Niederzissen,Niederzissen,Ahrweiler,07131
+1189,Niederoberweiler,Burgbrohl,Ahrweiler,07131
+1190,Oberlützingen,Burgbrohl,Ahrweiler,07131
+1191,Burgbrohl,Burgbrohl,Ahrweiler,07131
+1192,Wassenach,Wassenach,Ahrweiler,07131
+1193,Glees,Glees,Ahrweiler,07131
+1201,Kottenheim,Kottenheim,Mayen-Koblenz,07137
+1202,Ettringen,Ettringen,Mayen-Koblenz,07137
+1203,Sankt Johann,Sankt Johann,Mayen-Koblenz,07137
+1204,Kirchesch,Kirchwald,Mayen-Koblenz,07137
+1205,Waldesch,Kirchwald,Mayen-Koblenz,07137
+1206,Hausten,Hausten,Mayen-Koblenz,07137
+1207,Langscheid,Langscheid,Mayen-Koblenz,07137
+1208,Langenfeld,Langenfeld,Mayen-Koblenz,07137
+1209,Welschenbach,Welschenbach,Mayen-Koblenz,07137
+1210,Acht,Acht,Mayen-Koblenz,07137
+1211,Arft,Arft,Mayen-Koblenz,07137
+1212,Siebenbach,Siebenbach,Mayen-Koblenz,07137
+1213,Herresbach,Herresbach,Mayen-Koblenz,07137
+1214,Baar,Baar,Mayen-Koblenz,07137
+1215,Virneburg,Virneburg,Mayen-Koblenz,07137
+1216,Hirten,Hirten,Mayen-Koblenz,07137
+1217,Luxem,Luxem,Mayen-Koblenz,07137
+1218,Nachtsheim,Nachtsheim,Mayen-Koblenz,07137
+1219,Lind,Lind,Mayen-Koblenz,07137
+1220,Boos,Boos,Mayen-Koblenz,07137
+1221,Münk,Münk,Mayen-Koblenz,07137
+1222,Ditscheid,Ditscheid,Mayen-Koblenz,07137
+1223,Anschau,Anschau,Mayen-Koblenz,07137
+1224,Bermel,Bermel,Mayen-Koblenz,07137
+1225,Weiler,Weiler,Mayen-Koblenz,07137
+1226,Reudelsterz,Reudelsterz,Mayen-Koblenz,07137
+1227,Monreal,Monreal,Mayen-Koblenz,07137
+1228,Kehrig,Kehrig,Mayen-Koblenz,07137
+1236,Allenz,Mayen,Mayen-Koblenz,07137
+1237,Berresheim,Mayen,Mayen-Koblenz,07137
+1238,Hausen,Mayen,Mayen-Koblenz,07137
+1239,Mayen,Mayen,Mayen-Koblenz,07137
+1240,Kürrenberg,Mayen,Mayen-Koblenz,07137
+1241,Nitztal,Mayen,Mayen-Koblenz,07137
+1251,Volkesfeld,Volkesfeld,Mayen-Koblenz,07137
+1252,Rieden,Rieden,Mayen-Koblenz,07137
+1253,Bell,Bell,Mayen-Koblenz,07137
+1254,Obermendig,Mendig,Mayen-Koblenz,07137
+1255,Niedermendig,Mendig,Mayen-Koblenz,07137
+1256,Thür,Thür,Mayen-Koblenz,07137
+1266,Trimbs,Trimbs,Mayen-Koblenz,07137
+1267,Welling,Welling,Mayen-Koblenz,07137
+1268,Polch,Polch,Mayen-Koblenz,07137
+1269,Einig,Einig,Mayen-Koblenz,07137
+1270,Gering,Gering,Mayen-Koblenz,07137
+1271,Kollig,Kollig,Mayen-Koblenz,07137
+1272,Mertloch,Mertloch,Mayen-Koblenz,07137
+1273,Naunheim,Naunheim,Mayen-Koblenz,07137
+1274,Pillig,Pillig,Mayen-Koblenz,07137
+1275,Keldung,Münstermaifeld,Mayen-Koblenz,07137
+1276,Wierschem,Wierschem,Mayen-Koblenz,07137
+1277,Lasserg,Münstermaifeld,Mayen-Koblenz,07137
+1278,Metternich,Münstermaifeld,Mayen-Koblenz,07137
+1279,Mörz,Münstermaifeld,Mayen-Koblenz,07137
+1280,Münstermaifeld,Münstermaifeld,Mayen-Koblenz,07137
+1281,Gierschnach,Gierschnach,Mayen-Koblenz,07137
+1282,Gappenach,Gappenach,Mayen-Koblenz,07137
+1283,Küttig,Münstermaifeld,Mayen-Koblenz,07137
+1284,Kalt,Kalt,Mayen-Koblenz,07137
+1285,Rüber,Rüber,Mayen-Koblenz,07137
+1286,Kerben,Kerben,Mayen-Koblenz,07137
+1287,Lonnig,Lonnig,Mayen-Koblenz,07137
+1288,Ochtendung,Ochtendung,Mayen-Koblenz,07137
+1296,Saffig,Saffig,Mayen-Koblenz,07137
+1297,Plaidt,Plaidt,Mayen-Koblenz,07137
+1298,Kretz,Kretz,Mayen-Koblenz,07137
+1299,Kruft,Kruft,Mayen-Koblenz,07137
+1300,Nickenich,Nickenich,Mayen-Koblenz,07137
+1311,Eich,Andernach,Mayen-Koblenz,07137
+1312,Kell,Andernach,Mayen-Koblenz,07137
+1313,Namedy,Andernach,Mayen-Koblenz,07137
+1314,Andernach,Andernach,Mayen-Koblenz,07137
+1315,Miesenheim,Andernach,Mayen-Koblenz,07137
+1326,Weißenthurm,Weißenthurm,Mayen-Koblenz,07137
+1327,Kettig,Kettig,Mayen-Koblenz,07137
+1328,Bassenheim,Bassenheim,Mayen-Koblenz,07137
+1329,Kärlich,Mülheim-Kärlich,Mayen-Koblenz,07137
+1330,Mülheim,Mülheim-Kärlich,Mayen-Koblenz,07137
+1331,Urmitz,Urmitz,Mayen-Koblenz,07137
+1332,Kaltenengers,Kaltenengers,Mayen-Koblenz,07137
+1333,Sankt Sebastian,Sankt Sebastian,Mayen-Koblenz,07137
+1341,Bendorf,Bendorf,Mayen-Koblenz,07137
+1342,Sayn,Bendorf,Mayen-Koblenz,07137
+1343,Stromberg,Bendorf,Mayen-Koblenz,07137
+1351,Weitersburg,Weitersburg,Mayen-Koblenz,07137
+1352,Vallendar,Vallendar,Mayen-Koblenz,07137
+1353,Mallendar,Vallendar,Mayen-Koblenz,07137
+1354,Niederwerth,Niederwerth,Mayen-Koblenz,07137
+1355,Urbar,Urbar,Mayen-Koblenz,07137
+1361,Wolken,Wolken,Mayen-Koblenz,07137
+1362,Winningen,Winningen,Mayen-Koblenz,07137
+1363,Kobern,Kobern-Gondorf,Mayen-Koblenz,07137
+1364,Gondorf,Kobern-Gondorf,Mayen-Koblenz,07137
+1365,Dreckenach,Kobern-Gondorf,Mayen-Koblenz,07137
+1366,Lehmen,Lehmen,Mayen-Koblenz,07137
+1367,Moselsürsch,Lehmen,Mayen-Koblenz,07137
+1368,Kattenes,Löf,Mayen-Koblenz,07137
+1369,Löf,Löf,Mayen-Koblenz,07137
+1370,Hatzenport,Hatzenport,Mayen-Koblenz,07137
+1371,Burgen,Burgen,Mayen-Koblenz,07137
+1372,Macken,Macken,Mayen-Koblenz,07137
+1373,Brodenbach,Brodenbach,Mayen-Koblenz,07137
+1374,Nörtershausen,Nörtershausen,Mayen-Koblenz,07137
+1375,Alken,Alken,Mayen-Koblenz,07137
+1376,Oberfell,Oberfell,Mayen-Koblenz,07137
+1377,Niederfell,Niederfell,Mayen-Koblenz,07137
+1378,Dieblich,Dieblich,Mayen-Koblenz,07137
+1386,Waldesch,Waldesch,Mayen-Koblenz,07137
+1387,Rhens,Rhens,Mayen-Koblenz,07137
+1388,Brey,Brey,Mayen-Koblenz,07137
+1389,Niederspay,Spay,Mayen-Koblenz,07137
+1390,Oberspay,Spay,Mayen-Koblenz,07137
+1401,Koblenz,Koblenz,Stadt Koblenz,07111
+1402,Moselweiß,Koblenz,Stadt Koblenz,07111
+1403,Lay,Koblenz,Stadt Koblenz,07111
+1404,Bisholder,Koblenz,Stadt Koblenz,07111
+1405,Güls,Koblenz,Stadt Koblenz,07111
+1406,Rübenach,Koblenz,Stadt Koblenz,07111
+1407,Metternich,Koblenz,Stadt Koblenz,07111
+1408,Bubenheim,Koblenz,Stadt Koblenz,07111
+1409,Kesselheim,Koblenz,Stadt Koblenz,07111
+1410,Wallersheim,Koblenz,Stadt Koblenz,07111
+1411,Neuendorf,Koblenz,Stadt Koblenz,07111
+1412,Neudorf,Koblenz,Stadt Koblenz,07111
+1413,Niederberg,Koblenz,Stadt Koblenz,07111
+1414,Immendorf,Koblenz,Stadt Koblenz,07111
+1415,Arenberg,Koblenz,Stadt Koblenz,07111
+1416,Ehrenbreitstein,Koblenz,Stadt Koblenz,07111
+1417,Arzheim,Koblenz,Stadt Koblenz,07111
+1418,Pfaffendorf,Koblenz,Stadt Koblenz,07111
+1419,Horchheim,Koblenz,Stadt Koblenz,07111
+1420,Stolzenfels,Koblenz,Stadt Koblenz,07111
+1451,Driesch,Lutzerath,Cochem-Zell,07135
+1452,Lutzerath,Lutzerath,Cochem-Zell,07135
+1453,Kennfus,Bad Bertrich,Cochem-Zell,07135
+1454,Bad Bertrich,Bad Bertrich,Cochem-Zell,07135
+1455,Beuren,Beuren,Cochem-Zell,07135
+1456,Kliding,Kliding,Cochem-Zell,07135
+1457,Urschmitt,Urschmitt,Cochem-Zell,07135
+1458,Weiler,Weiler,Cochem-Zell,07135
+1459,Gevenich,Gevenich,Cochem-Zell,07135
+1460,Büchel,Büchel,Cochem-Zell,07135
+1461,Alflen,Alflen,Cochem-Zell,07135
+1462,Gillenbeuren,Gillenbeuren,Cochem-Zell,07135
+1463,Wagenhausen,Wagenhausen,Cochem-Zell,07135
+1464,Wollmerath,Wollmerath,Cochem-Zell,07135
+1465,Schmitt,Schmitt,Cochem-Zell,07135
+1466,Filz,Filz,Cochem-Zell,07135
+1467,Auderath,Auderath,Cochem-Zell,07135
+1468,Ulmen,Ulmen,Cochem-Zell,07135
+1476,Müllenbach,Müllenbach,Cochem-Zell,07135
+1477,Laubach,Laubach,Cochem-Zell,07135
+1478,Masburg,Masburg,Cochem-Zell,07135
+1479,Eppenberg,Eppenberg,Cochem-Zell,07135
+1480,Kalenborn,Kalenborn,Cochem-Zell,07135
+1481,Hauroth,Hauroth,Cochem-Zell,07135
+1482,Urmersbach,Urmersbach,Cochem-Zell,07135
+1483,Kaisersesch,Kaisersesch,Cochem-Zell,07135
+1484,Eulgem,Eulgem,Cochem-Zell,07135
+1485,Düngenheim,Düngenheim,Cochem-Zell,07135
+1486,Gamlen,Gamlen,Cochem-Zell,07135
+1487,Kaifenheim,Kaifenheim,Cochem-Zell,07135
+1488,Brachtendorf,Brachtendorf,Cochem-Zell,07135
+1489,Zettingen,Zettingen,Cochem-Zell,07135
+1490,Hambuch,Hambuch,Cochem-Zell,07135
+1491,Illerich,Illerich,Cochem-Zell,07135
+1492,Landkern,Landkern,Cochem-Zell,07135
+1493,Leienkaul,Leienkaul,Cochem-Zell,07135
+1501,Greimersburg,Greimersburg,Cochem-Zell,07135
+1502,Klotten,Klotten,Cochem-Zell,07135
+1503,Wirfus,Wirfus,Cochem-Zell,07135
+1504,Valwig,Valwig,Cochem-Zell,07135
+1505,Ernst,Ernst,Cochem-Zell,07135
+1506,Bruttig,Bruttig-Fankel,Cochem-Zell,07135
+1507,Fankel,Bruttig-Fankel,Cochem-Zell,07135
+1508,Ellenz-Poltersdorf,Ellenz-Poltersdorf,Cochem-Zell,07135
+1509,Beilstein,Beilstein,Cochem-Zell,07135
+1510,Briedern,Briedern,Cochem-Zell,07135
+1511,Mesenich,Mesenich,Cochem-Zell,07135
+1512,Senheim,Senheim,Cochem-Zell,07135
+1513,Nehren,Nehren,Cochem-Zell,07135
+1514,Ediger,Ediger-Eller,Cochem-Zell,07135
+1515,Eller,Ediger-Eller,Cochem-Zell,07135
+1516,Bremm,Bremm,Cochem-Zell,07135
+1517,Dohr,Dohr,Cochem-Zell,07135
+1518,Faid,Faid,Cochem-Zell,07135
+1531,Cochem,Cochem,Cochem-Zell,07135
+1532,Sehl,Cochem,Cochem-Zell,07135
+1533,Cond,Cochem,Cochem-Zell,07135
+1546,Pommern,Pommern,Cochem-Zell,07135
+1547,Brieden,Brieden,Cochem-Zell,07135
+1548,Kail,Kail,Cochem-Zell,07135
+1549,Binningen,Binningen,Cochem-Zell,07135
+1550,Dünfus,Dünfus,Cochem-Zell,07135
+1551,Forst,Forst (Eifel),Cochem-Zell,07135
+1552,Roes,Roes,Cochem-Zell,07135
+1553,Möntenich,Möntenich,Cochem-Zell,07135
+1554,Brohl,Brohl,Cochem-Zell,07135
+1555,Karden,Treis-Karden,Cochem-Zell,07135
+1556,Treis,Treis-Karden,Cochem-Zell,07135
+1557,Müden,Müden (Mosel),Cochem-Zell,07135
+1558,Moselkern,Moselkern,Cochem-Zell,07135
+1559,Lütz,Lütz,Cochem-Zell,07135
+1560,Lieg,Lieg,Cochem-Zell,07135
+1561,Lahr,Lahr,Rhein-Hunsrück-Kreis,07140
+1562,Zilshausen,Zilshausen,Rhein-Hunsrück-Kreis,07140
+1563,Mörsdorf,Mörsdorf,Rhein-Hunsrück-Kreis,07140
+1576,Altstrimmig,Altstrimmig,Cochem-Zell,07135
+1577,Forst,Forst (Hunsrück),Cochem-Zell,07135
+1578,Sosberg,Sosberg,Cochem-Zell,07135
+1579,Mittelstrimmig,Mittelstrimmig,Cochem-Zell,07135
+1580,Liesenich,Liesenich,Cochem-Zell,07135
+1581,Moritzheim,Moritzheim,Cochem-Zell,07135
+1582,Grenderich,Grenderich,Cochem-Zell,07135
+1583,Hesweiler,Hesweiler,Cochem-Zell,07135
+1584,Blankenrath,Blankenrath,Cochem-Zell,07135
+1585,Reidenhausen,Reidenhausen,Cochem-Zell,07135
+1586,Haserich,Haserich,Cochem-Zell,07135
+1587,Panzweiler,Panzweiler,Cochem-Zell,07135
+1588,Löffelscheid,Peterswald-Löffelscheid,Cochem-Zell,07135
+1589,Peterswald,Peterswald-Löffelscheid,Cochem-Zell,07135
+1590,Walhausen,Walhausen,Cochem-Zell,07135
+1591,Schauren,Schauren,Cochem-Zell,07135
+1592,Tellig,Tellig,Cochem-Zell,07135
+1593,Zell,Zell (Mosel),Cochem-Zell,07135
+1594,Kaimt,Zell (Mosel),Cochem-Zell,07135
+1595,Merl,Zell (Mosel),Cochem-Zell,07135
+1596,Bullay,Bullay,Cochem-Zell,07135
+1597,Neef,Neef,Cochem-Zell,07135
+1598,Sankt Aldegund,Sankt Aldegund,Cochem-Zell,07135
+1599,Alf,Alf,Cochem-Zell,07135
+1600,Pünderich,Pünderich,Cochem-Zell,07135
+1601,Briedel,Briedel,Cochem-Zell,07135
+1602,Altlay,Altlay,Cochem-Zell,07135
+1651,Rödelhausen,Rödelhausen,Rhein-Hunsrück-Kreis,07140
+1652,Belg,Belg,Rhein-Hunsrück-Kreis,07140
+1653,Würrich,Würrich,Rhein-Hunsrück-Kreis,07140
+1654,Bärenbach,Bärenbach,Rhein-Hunsrück-Kreis,07140
+1655,Hahn,Hahn,Rhein-Hunsrück-Kreis,07140
+1656,Raversbeuren,Raversbeuren,Rhein-Hunsrück-Kreis,07140
+1657,Lautzenhausen,Lautzenhausen,Rhein-Hunsrück-Kreis,07140
+1658,Sohren,Sohren,Rhein-Hunsrück-Kreis,07140
+1659,Niedersohren,Niedersohren,Rhein-Hunsrück-Kreis,07140
+1660,Niederweiler,Niederweiler,Rhein-Hunsrück-Kreis,07140
+1661,Büchenbeuren,Büchenbeuren,Rhein-Hunsrück-Kreis,07140
+1662,Wahlenau,Wahlenau,Rhein-Hunsrück-Kreis,07140
+1663,Hirschfeld,Hirschfeld (Hunsrück),Rhein-Hunsrück-Kreis,07140
+1664,Laufersweiler,Laufersweiler,Rhein-Hunsrück-Kreis,07140
+1665,Dill,Dill,Rhein-Hunsrück-Kreis,07140
+1666,Dillendorf,Dillendorf,Rhein-Hunsrück-Kreis,07140
+1667,Hecken,Hecken,Rhein-Hunsrück-Kreis,07140
+1668,Sohrschied,Sohrschied,Rhein-Hunsrück-Kreis,07140
+1669,Lindenschied,Lindenschied,Rhein-Hunsrück-Kreis,07140
+1670,Woppenroth,Woppenroth,Rhein-Hunsrück-Kreis,07140
+1671,Schlierschied,Schlierschied,Rhein-Hunsrück-Kreis,07140
+1672,Gehlweiler,Gehlweiler,Rhein-Hunsrück-Kreis,07140
+1673,Henau,Henau,Rhein-Hunsrück-Kreis,07140
+1674,Gemünden,Gemünden,Rhein-Hunsrück-Kreis,07140
+1675,Rohrbach,Rohrbach,Rhein-Hunsrück-Kreis,07140
+1676,Dickenschied,Dickenschied,Rhein-Hunsrück-Kreis,07140
+1677,Womrath,Womrath,Rhein-Hunsrück-Kreis,07140
+1678,Maitzborn,Maitzborn,Rhein-Hunsrück-Kreis,07140
+1679,Rödern,Rödern,Rhein-Hunsrück-Kreis,07140
+1680,Kirchberg,Kirchberg (Hunsrück),Rhein-Hunsrück-Kreis,07140
+1681,Niederkostenz,Nieder Kostenz,Rhein-Hunsrück-Kreis,07140
+1682,Oberkostenz,Ober Kostenz,Rhein-Hunsrück-Kreis,07140
+1683,Schwarzen,Schwarzen,Rhein-Hunsrück-Kreis,07140
+1684,Metzenhausen,Metzenhausen,Rhein-Hunsrück-Kreis,07140
+1685,Todenroth,Todenroth,Rhein-Hunsrück-Kreis,07140
+1686,Kludenbach,Kludenbach,Rhein-Hunsrück-Kreis,07140
+1687,Kappel,Kappel,Rhein-Hunsrück-Kreis,07140
+1688,Reckershausen,Reckershausen,Rhein-Hunsrück-Kreis,07140
+1689,Heinzenbach,Heinzenbach,Rhein-Hunsrück-Kreis,07140
+1690,Unzenberg,Unzenberg,Rhein-Hunsrück-Kreis,07140
+1701,Nickweiler,Nannhausen,Rhein-Hunsrück-Kreis,07140
+1702,Schönborn,Schönborn,Rhein-Hunsrück-Kreis,07140
+1703,Oppertshausen,Oppertshausen,Rhein-Hunsrück-Kreis,07140
+1704,Ravengiersburg,Ravengiersburg,Rhein-Hunsrück-Kreis,07140
+1705,Mengerschied,Mengerschied,Rhein-Hunsrück-Kreis,07140
+1706,Sargenroth,Sargenroth,Rhein-Hunsrück-Kreis,07140
+1707,Tiefenbach,Tiefenbach,Rhein-Hunsrück-Kreis,07140
+1708,Holzbach,Holzbach,Rhein-Hunsrück-Kreis,07140
+1709,Belgweiler,Belgweiler,Rhein-Hunsrück-Kreis,07140
+1710,Ohlweiler,Ohlweiler,Rhein-Hunsrück-Kreis,07140
+1711,Nannhausen,Nannhausen,Rhein-Hunsrück-Kreis,07140
+1712,Simmern,Simmern/Hunsrück,Rhein-Hunsrück-Kreis,07140
+1713,Mutterschied,Mutterschied,Rhein-Hunsrück-Kreis,07140
+1714,Altweidelbach,Altweidelbach,Rhein-Hunsrück-Kreis,07140
+1715,Wahlbach,Wahlbach,Rhein-Hunsrück-Kreis,07140
+1716,Rayerschied,Rayerschied,Rhein-Hunsrück-Kreis,07140
+1717,Pleizenhausen,Pleizenhausen,Rhein-Hunsrück-Kreis,07140
+1718,Bergenhausen,Bergenhausen,Rhein-Hunsrück-Kreis,07140
+1719,Budenbach,Budenbach,Rhein-Hunsrück-Kreis,07140
+1720,Horn,Horn,Rhein-Hunsrück-Kreis,07140
+1721,Riegenroth,Riegenroth,Rhein-Hunsrück-Kreis,07140
+1722,Bubach,Bubach,Rhein-Hunsrück-Kreis,07140
+1723,Laubach,Laubach,Rhein-Hunsrück-Kreis,07140
+1724,Klosterkumbd,Klosterkumbd,Rhein-Hunsrück-Kreis,07140
+1725,Niederkumbd,Niederkumbd,Rhein-Hunsrück-Kreis,07140
+1726,Neuerkirch,Neuerkirch,Rhein-Hunsrück-Kreis,07140
+1727,Külz,Külz (Hunsrück),Rhein-Hunsrück-Kreis,07140
+1728,Kümbdchen,Kümbdchen,Rhein-Hunsrück-Kreis,07140
+1729,Keidelheim,Keidelheim,Rhein-Hunsrück-Kreis,07140
+1730,Fronhofen,Fronhofen,Rhein-Hunsrück-Kreis,07140
+1731,Biebern,Biebern,Rhein-Hunsrück-Kreis,07140
+1732,Reich,Reich,Rhein-Hunsrück-Kreis,07140
+1733,Wüschheim,Wüschheim,Rhein-Hunsrück-Kreis,07140
+1741,Michelbach,Michelbach,Rhein-Hunsrück-Kreis,07140
+1742,Alterkülz,Alterkülz,Rhein-Hunsrück-Kreis,07140
+1743,Spesenroth,Spesenroth,Rhein-Hunsrück-Kreis,07140
+1744,Hasselbach,Hasselbach,Rhein-Hunsrück-Kreis,07140
+1745,Bell,Bell (Hunsrück),Rhein-Hunsrück-Kreis,07140
+1746,Hundheim,Bell (Hunsrück),Rhein-Hunsrück-Kreis,07140
+1747,Völkenroth,Bell (Hunsrück),Rhein-Hunsrück-Kreis,07140
+1748,Krastel,Bell (Hunsrück),Rhein-Hunsrück-Kreis,07140
+1749,Leideneck,Bell (Hunsrück),Rhein-Hunsrück-Kreis,07140
+1750,Wohnroth,Bell (Hunsrück),Rhein-Hunsrück-Kreis,07140
+1751,Mastershausen,Mastershausen,Rhein-Hunsrück-Kreis,07140
+1752,Buch,Buch,Rhein-Hunsrück-Kreis,07140
+1753,Mörz,Buch,Rhein-Hunsrück-Kreis,07140
+1754,Sabershausen,Dommershausen,Rhein-Hunsrück-Kreis,07140
+1755,Mannebach,Beltheim,Rhein-Hunsrück-Kreis,07140
+1756,Korweiler,Korweiler,Rhein-Hunsrück-Kreis,07140
+1757,Uhler,Uhler,Rhein-Hunsrück-Kreis,07140
+1758,Kastellaun,Kastellaun,Rhein-Hunsrück-Kreis,07140
+1759,Roth,Roth,Rhein-Hunsrück-Kreis,07140
+1760,Hollnich,Hollnich,Rhein-Hunsrück-Kreis,07140
+1761,Gödenroth,Gödenroth,Rhein-Hunsrück-Kreis,07140
+1762,Ebschied,Braunshorn,Rhein-Hunsrück-Kreis,07140
+1763,Dudenroth,Braunshorn,Rhein-Hunsrück-Kreis,07140
+1764,Braunshorn,Braunshorn,Rhein-Hunsrück-Kreis,07140
+1765,Frankweiler,Beltheim,Rhein-Hunsrück-Kreis,07140
+1766,Schnellbach,Beltheim,Rhein-Hunsrück-Kreis,07140
+1767,Sevenich,Beltheim,Rhein-Hunsrück-Kreis,07140
+1768,Heyweiler,Beltheim,Rhein-Hunsrück-Kreis,07140
+1769,Beltheim,Beltheim,Rhein-Hunsrück-Kreis,07140
+1770,Dorweiler,Dommershausen,Rhein-Hunsrück-Kreis,07140
+1771,Dommershausen,Dommershausen,Rhein-Hunsrück-Kreis,07140
+1772,Eveshausen,Dommershausen,Rhein-Hunsrück-Kreis,07140
+1781,Morshausen,Morshausen,Rhein-Hunsrück-Kreis,07140
+1782,Beulich,Beulich,Rhein-Hunsrück-Kreis,07140
+1783,Mermuth,Mermuth,Rhein-Hunsrück-Kreis,07140
+1784,Gondershausen,Gondershausen,Rhein-Hunsrück-Kreis,07140
+1785,Bickenbach,Bickenbach,Rhein-Hunsrück-Kreis,07140
+1786,Lingerhahn,Lingerhahn,Rhein-Hunsrück-Kreis,07140
+1787,Hausbay,Hausbay,Rhein-Hunsrück-Kreis,07140
+1788,Mühlpfad,Mühlpfad,Rhein-Hunsrück-Kreis,07140
+1789,Niedert,Niedert,Rhein-Hunsrück-Kreis,07140
+1790,Thörlingen,Thörlingen,Rhein-Hunsrück-Kreis,07140
+1791,Schwall,Schwall,Rhein-Hunsrück-Kreis,07140
+1792,Lamscheid,Leiningen,Rhein-Hunsrück-Kreis,07140
+1793,Leiningen,Leiningen,Rhein-Hunsrück-Kreis,07140
+1794,Norath,Norath,Rhein-Hunsrück-Kreis,07140
+1795,Pfalzfeld,Pfalzfeld,Rhein-Hunsrück-Kreis,07140
+1796,Maisborn,Maisborn,Rhein-Hunsrück-Kreis,07140
+1797,Birkheim,Birkheim,Rhein-Hunsrück-Kreis,07140
+1798,Badenhard,Badenhard,Rhein-Hunsrück-Kreis,07140
+1799,Utzenhain,Utzenhain,Rhein-Hunsrück-Kreis,07140
+1800,Hungenroth,Hungenroth,Rhein-Hunsrück-Kreis,07140
+1801,Karbach,Karbach,Rhein-Hunsrück-Kreis,07140
+1802,Dörth,Dörth,Rhein-Hunsrück-Kreis,07140
+1803,Emmelshausen,Emmelshausen,Rhein-Hunsrück-Kreis,07140
+1804,Halsenbach,Halsenbach,Rhein-Hunsrück-Kreis,07140
+1805,Kratzenburg,Kratzenburg,Rhein-Hunsrück-Kreis,07140
+1806,Ney,Ney,Rhein-Hunsrück-Kreis,07140
+1816,Oppenhausen,Boppard,Rhein-Hunsrück-Kreis,07140
+1817,Herschwiesen,Boppard,Rhein-Hunsrück-Kreis,07140
+1818,Udenhausen,Boppard,Rhein-Hunsrück-Kreis,07140
+1819,Buchholz,Boppard,Rhein-Hunsrück-Kreis,07140
+1820,Boppard,Boppard,Rhein-Hunsrück-Kreis,07140
+1821,Bad Salzig,Boppard,Rhein-Hunsrück-Kreis,07140
+1822,Weiler,Boppard,Rhein-Hunsrück-Kreis,07140
+1823,Rheinbay,Boppard,Rhein-Hunsrück-Kreis,07140
+1824,Hirzenach,Boppard,Rhein-Hunsrück-Kreis,07140
+1825,Holzfeld,Boppard,Rhein-Hunsrück-Kreis,07140
+1836,Werlau,Sankt Goar,Rhein-Hunsrück-Kreis,07140
+1837,Sankt Goar,Sankt Goar,Rhein-Hunsrück-Kreis,07140
+1838,Biebernheim,Sankt Goar,Rhein-Hunsrück-Kreis,07140
+1839,Urbar,Urbar,Rhein-Hunsrück-Kreis,07140
+1840,Niederburg,Niederburg,Rhein-Hunsrück-Kreis,07140
+1841,Oberwesel,Oberwesel,Rhein-Hunsrück-Kreis,07140
+1842,Dellhofen,Oberwesel,Rhein-Hunsrück-Kreis,07140
+1843,Langscheid,Oberwesel,Rhein-Hunsrück-Kreis,07140
+1844,Perscheid,Perscheid,Rhein-Hunsrück-Kreis,07140
+1845,Damscheid,Damscheid,Rhein-Hunsrück-Kreis,07140
+1846,Wiebelsheim,Wiebelsheim,Rhein-Hunsrück-Kreis,07140
+1847,Laudert,Laudert,Rhein-Hunsrück-Kreis,07140
+1866,Kisselbach,Kisselbach,Rhein-Hunsrück-Kreis,07140
+1867,Steinbach,Steinbach,Rhein-Hunsrück-Kreis,07140
+1868,Benzweiler,Benzweiler,Rhein-Hunsrück-Kreis,07140
+1869,Mörschbach,Mörschbach,Rhein-Hunsrück-Kreis,07140
+1870,Liebshausen,Liebshausen,Rhein-Hunsrück-Kreis,07140
+1871,Erbach,Erbach,Rhein-Hunsrück-Kreis,07140
+1872,Dichtelbach,Dichtelbach,Rhein-Hunsrück-Kreis,07140
+1873,Rheinböllen,Rheinböllen,Rhein-Hunsrück-Kreis,07140
+1874,Kleinweidelbach,Rheinböllen,Rhein-Hunsrück-Kreis,07140
+1875,Ellern,Ellern (Hunsrück),Rhein-Hunsrück-Kreis,07140
+1876,Schnorbach,Schnorbach,Rhein-Hunsrück-Kreis,07140
+1877,Argenthal,Argenthal,Rhein-Hunsrück-Kreis,07140
+1878,Riesweiler,Riesweiler,Rhein-Hunsrück-Kreis,07140
+1901,Dörrebach,Dörrebach,Bad Kreuznach,07133
+1902,Seibersbach,Seibersbach,Bad Kreuznach,07133
+1903,Daxweiler,Daxweiler,Bad Kreuznach,07133
+1904,Warmsroth,Warmsroth,Bad Kreuznach,07133
+1905,Wald-Erbach,Warmsroth,Bad Kreuznach,07133
+1906,Roth,Roth,Bad Kreuznach,07133
+1907,Stromberg,Stromberg,Bad Kreuznach,07133
+1908,Schöneberg,Schöneberg,Bad Kreuznach,07133
+1909,Eckenroth,Eckenroth,Bad Kreuznach,07133
+1910,Schweppenhausen,Schweppenhausen,Bad Kreuznach,07133
+1911,Waldlaubersheim,Waldlaubersheim,Bad Kreuznach,07133
+1921,Rümmelsheim,Rümmelsheim,Bad Kreuznach,07133
+1922,Dorsheim,Dorsheim,Bad Kreuznach,07133
+1923,Laubenheim,Laubenheim,Bad Kreuznach,07133
+1924,Langenlonsheim,Langenlonsheim,Bad Kreuznach,07133
+1925,Windesheim,Windesheim,Bad Kreuznach,07133
+1926,Waldhilbersheim,Guldental,Bad Kreuznach,07133
+1927,Heddesheim,Guldental,Bad Kreuznach,07133
+1928,Bretzenheim,Bretzenheim,Bad Kreuznach,07133
+1941,Winzenheim,Bad Kreuznach,Bad Kreuznach,07133
+1942,Bad Kreuznach,Bad Kreuznach,Bad Kreuznach,07133
+1943,Bosenheim,Bad Kreuznach,Bad Kreuznach,07133
+1944,Planig,Bad Kreuznach,Bad Kreuznach,07133
+1945,Ippesheim,Bad Kreuznach,Bad Kreuznach,07133
+1956,Biebelsheim,Biebelsheim,Bad Kreuznach,07133
+1957,Pfaffen-Schwabenheim,Pfaffen-Schwabenheim,Bad Kreuznach,07133
+1958,Pleitersheim,Pleitersheim,Bad Kreuznach,07133
+1959,Volxheim,Volxheim,Bad Kreuznach,07133
+1960,Hackenheim,Hackenheim,Bad Kreuznach,07133
+1961,Frei-Laubersheim,Frei-Laubersheim,Bad Kreuznach,07133
+1962,Neu-Bamberg,Neu-Bamberg,Bad Kreuznach,07133
+1963,Fürfeld,Fürfeld,Bad Kreuznach,07133
+1964,Tiefenthal,Tiefenthal,Bad Kreuznach,07133
+1976,Bad Münster am Stein,Bad Kreuznach,Bad Kreuznach,07133
+1977,Ebernburg,Bad Kreuznach,Bad Kreuznach,07133
+1978,Altenbamberg,Altenbamberg,Bad Kreuznach,07133
+1979,Hochstätten,Hochstätten,Bad Kreuznach,07133
+1980,Feilbingert,Feilbingert,Bad Kreuznach,07133
+1981,Hallgarten,Hallgarten,Bad Kreuznach,07133
+1982,Duchroth,Duchroth,Bad Kreuznach,07133
+1983,Oberhausen,Oberhausen an der Nahe,Bad Kreuznach,07133
+1984,Niederhausen,Niederhausen,Bad Kreuznach,07133
+1985,Norheim,Norheim,Bad Kreuznach,07133
+1986,Traisen,Traisen,Bad Kreuznach,07133
+1996,Rüdesheim,Rüdesheim,Bad Kreuznach,07133
+1997,Hüffelsheim,Hüffelsheim,Bad Kreuznach,07133
+1998,Weinsheim,Weinsheim,Bad Kreuznach,07133
+1999,Schloßböckelheim,Schloßböckelheim,Bad Kreuznach,07133
+2000,Waldböckelheim,Waldböckelheim,Bad Kreuznach,07133
+2001,Boos,Boos,Bad Kreuznach,07133
+2002,Oberstreit,Oberstreit,Bad Kreuznach,07133
+2003,Bockenau,Bockenau,Bad Kreuznach,07133
+2004,Burgsponheim,Burgsponheim,Bad Kreuznach,07133
+2005,Sponheim,Sponheim,Bad Kreuznach,07133
+2006,Mandel,Mandel,Bad Kreuznach,07133
+2007,Roxheim,Roxheim,Bad Kreuznach,07133
+2008,Hargesheim,Hargesheim,Bad Kreuznach,07133
+2009,Gutenberg,Gutenberg,Bad Kreuznach,07133
+2010,Hergenfeld,Hergenfeld,Bad Kreuznach,07133
+2011,Wallhausen,Wallhausen,Bad Kreuznach,07133
+2012,Sommerloch,Sommerloch,Bad Kreuznach,07133
+2013,Sankt Katharinen,Sankt Katharinen,Bad Kreuznach,07133
+2014,Braunweiler,Braunweiler,Bad Kreuznach,07133
+2015,Argenschwang,Argenschwang,Bad Kreuznach,07133
+2016,Dalberg,Dalberg,Bad Kreuznach,07133
+2017,Spabrücken,Spabrücken,Bad Kreuznach,07133
+2018,Münchwald,Münchwald,Bad Kreuznach,07133
+2019,Spall,Spall,Bad Kreuznach,07133
+2020,Allenfeld,Allenfeld,Bad Kreuznach,07133
+2021,Gebroth,Gebroth,Bad Kreuznach,07133
+2022,Winterbach,Winterbach,Bad Kreuznach,07133
+2031,Pferdsfeld,Bad Sobernheim,Bad Kreuznach,07133
+2032,Ippenschied,Ippenschied,Bad Kreuznach,07133
+2033,Winterburg,Winterburg,Bad Kreuznach,07133
+2034,Rehbach,Rehbach,Bad Kreuznach,07133
+2035,Daubach,Daubach,Bad Kreuznach,07133
+2036,Eckweiler,Bad Sobernheim,Bad Kreuznach,07133
+2037,Auen,Auen,Bad Kreuznach,07133
+2038,Langenthal,Langenthal,Bad Kreuznach,07133
+2039,Seesbach,Seesbach,Bad Kreuznach,07133
+2040,Weiler,Weiler bei Monzingen,Bad Kreuznach,07133
+2041,Monzingen,Monzingen,Bad Kreuznach,07133
+2042,Nußbaum,Nußbaum,Bad Kreuznach,07133
+2043,Sobernheim,Bad Sobernheim,Bad Kreuznach,07133
+2044,Meddersheim,Meddersheim,Bad Kreuznach,07133
+2045,Merxheim,Merxheim,Bad Kreuznach,07133
+2046,Kirschroth,Kirschroth,Bad Kreuznach,07133
+2047,Bärweiler,Bärweiler,Bad Kreuznach,07133
+2048,Lauschied,Lauschied,Bad Kreuznach,07133
+2049,Staudernheim,Staudernheim,Bad Kreuznach,07133
+2050,Odernheim,Odernheim am Glan,Bad Kreuznach,07133
+2051,Martinstein,Martinstein,Bad Kreuznach,07133
+2061,Lettweiler,Lettweiler,Bad Kreuznach,07133
+2062,Rehborn,Rehborn,Bad Kreuznach,07133
+2063,Callbach,Callbach,Bad Kreuznach,07133
+2064,Schmittweiler,Schmittweiler,Bad Kreuznach,07133
+2065,Gangloff,Becherbach,Bad Kreuznach,07133
+2066,Becherbach,Becherbach,Bad Kreuznach,07133
+2067,Roth,Becherbach,Bad Kreuznach,07133
+2068,Reiffelbach,Reiffelbach,Bad Kreuznach,07133
+2069,Meisenheim,Meisenheim,Bad Kreuznach,07133
+2070,Raumbach,Raumbach,Bad Kreuznach,07133
+2071,Abtweiler,Abtweiler,Bad Kreuznach,07133
+2072,Desloch,Desloch,Bad Kreuznach,07133
+2073,Breitenheim,Breitenheim,Bad Kreuznach,07133
+2074,Löllbach,Löllbach,Bad Kreuznach,07133
+2075,Jeckenbach,Jeckenbach,Bad Kreuznach,07133
+2076,Schweinschied,Schweinschied,Bad Kreuznach,07133
+2077,Hundsbach,Hundsbach,Bad Kreuznach,07133
+2086,Limbach,Limbach,Bad Kreuznach,07133
+2087,Otzweiler,Otzweiler,Bad Kreuznach,07133
+2088,Becherbach,Becherbach bei Kirn,Bad Kreuznach,07133
+2089,Bärenbach,Bärenbach,Bad Kreuznach,07133
+2090,Krebsweiler,Heimweiler,Bad Kreuznach,07133
+2091,Heimberg,Heimweiler,Bad Kreuznach,07133
+2092,Meckenbach,Meckenbach,Bad Kreuznach,07133
+2093,Hochstädten,Hochstetten-Dhaun,Bad Kreuznach,07133
+2094,Hochstetten,Hochstetten-Dhaun,Bad Kreuznach,07133
+2095,Dhaun,Hochstetten-Dhaun,Bad Kreuznach,07133
+2096,Simmertal,Simmertal,Bad Kreuznach,07133
+2097,Horbach,Horbach,Bad Kreuznach,07133
+2098,Brauweiler,Brauweiler,Bad Kreuznach,07133
+2099,Weitersborn,Weitersborn,Bad Kreuznach,07133
+2100,Schwarzerden,Schwarzerden,Bad Kreuznach,07133
+2101,Königsau,Königsau,Bad Kreuznach,07133
+2102,Kellenbach,Kellenbach,Bad Kreuznach,07133
+2103,Hennweiler,Hennweiler,Bad Kreuznach,07133
+2104,Heinzenberg,Heinzenberg,Bad Kreuznach,07133
+2105,Oberhausen,Oberhausen bei Kirn,Bad Kreuznach,07133
+2106,Hahnenbach,Hahnenbach,Bad Kreuznach,07133
+2107,Bruschied,Bruschied,Bad Kreuznach,07133
+2108,Schneppenbach,Schneppenbach,Bad Kreuznach,07133
+2121,Kallenfels,Kirn,Bad Kreuznach,07133
+2122,Kirn,Kirn,Bad Kreuznach,07133
+2123,Kirnsulzbach,Kirn,Bad Kreuznach,07133
+2151,Horbruch,Horbruch,Birkenfeld,07134
+2152,Krummenau,Krummenau,Birkenfeld,07134
+2153,Weitersbach,Weitersbach,Birkenfeld,07134
+2154,Gösenroth,Gösenroth,Birkenfeld,07134
+2155,Schwerbach,Schwerbach,Birkenfeld,07134
+2156,Oberkirn,Oberkirn,Birkenfeld,07134
+2157,Hausen,Hausen,Birkenfeld,07134
+2158,Bundenbach,Bundenbach,Birkenfeld,07134
+2159,Bollenbach,Bollenbach,Birkenfeld,07134
+2160,Sulzbach,Sulzbach,Birkenfeld,07134
+2161,Stipshausen,Stipshausen,Birkenfeld,07134
+2162,Rhaunen,Rhaunen,Birkenfeld,07134
+2163,Hottenbach,Hottenbach,Birkenfeld,07134
+2164,Hellertshausen,Hellertshausen,Birkenfeld,07134
+2165,Asbach,Asbach,Birkenfeld,07134
+2166,Schauren,Schauren,Birkenfeld,07134
+2175,Langweiler,Langweiler,Birkenfeld,07134
+2176,Bruchweiler,Bruchweiler,Birkenfeld,07134
+2177,Sensweiler,Sensweiler,Birkenfeld,07134
+2178,Wirschweiler,Wirschweiler,Birkenfeld,07134
+2179,Allenbach,Allenbach,Birkenfeld,07134
+2180,Mackenrodt,Mackenrodt,Birkenfeld,07134
+2181,Hettenrodt,Hettenrodt,Birkenfeld,07134
+2182,Kirschweiler,Kirschweiler,Birkenfeld,07134
+2183,Kempfeld,Kempfeld,Birkenfeld,07134
+2184,Mörschied,Mörschied,Birkenfeld,07134
+2185,Herborn,Herborn,Birkenfeld,07134
+2186,Veitsrodt,Veitsrodt,Birkenfeld,07134
+2187,Vollmersbach,Vollmersbach,Birkenfeld,07134
+2188,Hintertiefenbach,Hintertiefenbach,Birkenfeld,07134
+2189,Gerach,Gerach,Birkenfeld,07134
+2190,Niederwörresbach,Niederwörresbach,Birkenfeld,07134
+2191,Oberwörresbach,Oberwörresbach,Birkenfeld,07134
+2192,Herrstein,Herrstein,Birkenfeld,07134
+2193,Breitenthal,Breitenthal,Birkenfeld,07134
+2194,Weiden,Weiden,Birkenfeld,07134
+2195,Oberhosenbach,Oberhosenbach,Birkenfeld,07134
+2196,Wickenrodt,Wickenrodt,Birkenfeld,07134
+2197,Sonnschied,Sonnschied,Birkenfeld,07134
+2198,Griebelschied,Griebelschied,Birkenfeld,07134
+2199,Niederhosenbach,Niederhosenbach,Birkenfeld,07134
+2200,Berschweiler bei Kirn,Berschweiler bei Kirn,Birkenfeld,07134
+2201,Bergen,Bergen,Birkenfeld,07134
+2202,Fischbach,Fischbach,Birkenfeld,07134
+2203,Mittelreidenbach,Mittelreidenbach,Birkenfeld,07134
+2204,Schmidthachenbach,Schmidthachenbach,Birkenfeld,07134
+2205,Sien,Sien,Birkenfeld,07134
+2206,Sienhachenbach,Sienhachenbach,Birkenfeld,07134
+2207,Oberreidenbach,Oberreidenbach,Birkenfeld,07134
+2209,Dickesbach,Dickesbach,Birkenfeld,07134
+2221,Weierbach,Idar-Oberstein,Birkenfeld,07134
+2222,Georg-Weierbach,Idar-Oberstein,Birkenfeld,07134
+2223,Göttschied,Idar-Oberstein,Birkenfeld,07134
+2224,Regulshausen,Idar-Oberstein,Birkenfeld,07134
+2225,Idar-Oberstein,Idar-Oberstein,Birkenfeld,07134
+2226,Enzweiler,Idar-Oberstein,Birkenfeld,07134
+2227,Hammerstein,Idar-Oberstein,Birkenfeld,07134
+2228,Nahbollenbach,Idar-Oberstein,Birkenfeld,07134
+2229,Mittelbollenbach,Idar-Oberstein,Birkenfeld,07134
+2230,Kirchenbollenbach,Idar-Oberstein,Birkenfeld,07134
+2241,Frauenberg,Frauenberg,Birkenfeld,07134
+2242,Reichenbach,Reichenbach,Birkenfeld,07134
+2243,Heimbach,Heimbach,Birkenfeld,07134
+2244,Ruschberg,Ruschberg,Birkenfeld,07134
+2245,Berglangenbach,Berglangenbach,Birkenfeld,07134
+2246,Leitzweiler,Leitzweiler,Birkenfeld,07134
+2247,Hahnweiler,Hahnweiler,Birkenfeld,07134
+2248,Rückweiler,Rückweiler,Birkenfeld,07134
+2249,Rohrbach,Rohrbach,Birkenfeld,07134
+2250,Fohren-Linden,Fohren-Linden,Birkenfeld,07134
+2251,Berschweiler,Berschweiler bei Baumholder,Birkenfeld,07134
+2252,Eckersweiler,Eckersweiler,Birkenfeld,07134
+2253,Mettweiler,Mettweiler,Birkenfeld,07134
+2254,Baumholder,Baumholder,Birkenfeld,07134
+2301,Oberbrombach,Oberbrombach,Birkenfeld,07134
+2302,Rötsweiler,Rötsweiler-Nockenthal,Birkenfeld,07134
+2303,Nockenthal,Rötsweiler-Nockenthal,Birkenfeld,07134
+2304,Siesbach,Siesbach,Birkenfeld,07134
+2305,Leisel,Leisel,Birkenfeld,07134
+2306,Wilzenberg,Wilzenberg-Hußweiler,Birkenfeld,07134
+2307,Hußweiler,Wilzenberg-Hußweiler,Birkenfeld,07134
+2308,Niederbrombach,Niederbrombach,Birkenfeld,07134
+2309,Winnenberg,Sonnenberg-Winnenberg,Birkenfeld,07134
+2310,Sonnenberg,Sonnenberg-Winnenberg,Birkenfeld,07134
+2311,Kronweiler,Kronweiler,Birkenfeld,07134
+2312,Nohen,Nohen,Birkenfeld,07134
+2313,Rimsberg,Rimsberg,Birkenfeld,07134
+2314,Burbach,Niederhambach,Birkenfeld,07134
+2315,Heupweiler,Niederhambach,Birkenfeld,07134
+2316,Böschweiler,Niederhambach,Birkenfeld,07134
+2317,Hattgenstein,Hattgenstein,Birkenfeld,07134
+2318,Schwollen,Schwollen,Birkenfeld,07134
+2319,Oberhambach,Oberhambach,Birkenfeld,07134
+2320,Gollenberg,Gollenberg,Birkenfeld,07134
+2321,Elchweiler,Elchweiler,Birkenfeld,07134
+2322,Schmißberg,Schmißberg,Birkenfeld,07134
+2323,Birkenfeld,Birkenfeld,Birkenfeld,07134
+2324,Dienstweiler,Dienstweiler,Birkenfeld,07134
+2325,Hoppstädten,Hoppstädten-Weiersbach,Birkenfeld,07134
+2326,Weiersbach,Hoppstädten-Weiersbach,Birkenfeld,07134
+2327,Gimbweiler,Gimbweiler,Birkenfeld,07134
+2328,Ellweiler,Ellweiler,Birkenfeld,07134
+2329,Dambach,Dambach,Birkenfeld,07134
+2330,Meckenbach,Meckenbach,Birkenfeld,07134
+2331,Achtelsbach,Achtelsbach,Birkenfeld,07134
+2332,Traunen,Brücken,Birkenfeld,07134
+2333,Brücken,Brücken,Birkenfeld,07134
+2334,Abentheuer,Abentheuer,Birkenfeld,07134
+2335,Buhlenberg,Buhlenberg,Birkenfeld,07134
+2336,Ellenberg,Ellenberg,Birkenfeld,07134
+2337,Rinzenberg,Rinzenberg,Birkenfeld,07134
+2338,Börfink,Börfink,Birkenfeld,07134
+2351,Hilscheid,Hilscheid,Bernkastel-Wittlich,07231
+2352,Malborn,Malborn,Bernkastel-Wittlich,07231
+2353,Dhronecken,Dhronecken,Bernkastel-Wittlich,07231
+2354,Burtscheid,Burtscheid,Bernkastel-Wittlich,07231
+2355,Lückenburg,Lückenburg,Bernkastel-Wittlich,07231
+2356,Neunkirchen,Neunkirchen,Bernkastel-Wittlich,07231
+2357,Schönberg,Schönberg,Bernkastel-Wittlich,07231
+2358,Breit,Breit,Bernkastel-Wittlich,07231
+2359,Büdlich,Büdlich,Bernkastel-Wittlich,07231
+2360,Heidenburg,Heidenburg,Bernkastel-Wittlich,07231
+2361,Berglicht,Berglicht,Bernkastel-Wittlich,07231
+2362,Talling,Talling,Bernkastel-Wittlich,07231
+2363,Thalfang,Thalfang,Bernkastel-Wittlich,07231
+2364,Bäsch,Thalfang,Bernkastel-Wittlich,07231
+2365,Deuselbach,Deuselbach,Bernkastel-Wittlich,07231
+2366,Rorodt,Rorodt,Bernkastel-Wittlich,07231
+2367,Immert,Immert,Bernkastel-Wittlich,07231
+2368,Etgert,Etgert,Bernkastel-Wittlich,07231
+2369,Gielert,Gielert,Bernkastel-Wittlich,07231
+2370,Gräfendhron,Gräfendhron,Bernkastel-Wittlich,07231
+2371,Horath,Horath,Bernkastel-Wittlich,07231
+2372,Merschbach,Merschbach,Bernkastel-Wittlich,07231
+2381,Haag,Morbach,Bernkastel-Wittlich,07231
+2382,Hunolstein,Morbach,Bernkastel-Wittlich,07231
+2383,Morscheid-Riedenburg,Morbach,Bernkastel-Wittlich,07231
+2384,Hoxel,Morbach,Bernkastel-Wittlich,07231
+2385,Wolzburg,Morbach,Bernkastel-Wittlich,07231
+2386,Odert,Morbach,Bernkastel-Wittlich,07231
+2387,Gutenthal,Morbach,Bernkastel-Wittlich,07231
+2388,Weiperath,Morbach,Bernkastel-Wittlich,07231
+2389,Merscheid,Morbach,Bernkastel-Wittlich,07231
+2390,Elzerath,Morbach,Bernkastel-Wittlich,07231
+2391,Heinzerath,Morbach,Bernkastel-Wittlich,07231
+2392,Rapperath,Morbach,Bernkastel-Wittlich,07231
+2393,Morbach,Morbach,Bernkastel-Wittlich,07231
+2394,Bischofsdhron,Morbach,Bernkastel-Wittlich,07231
+2395,Wenigerath,Morbach,Bernkastel-Wittlich,07231
+2396,Gonzerath,Morbach,Bernkastel-Wittlich,07231
+2397,Hundheim,Morbach,Bernkastel-Wittlich,07231
+2398,Wederath,Morbach,Bernkastel-Wittlich,07231
+2399,Hinzerath,Morbach,Bernkastel-Wittlich,07231
+2411,Hochscheid,Hochscheid,Bernkastel-Wittlich,07231
+2412,Oberkleinich,Kleinich,Bernkastel-Wittlich,07231
+2413,Kleinich,Kleinich,Bernkastel-Wittlich,07231
+2414,Thalkleinich,Kleinich,Bernkastel-Wittlich,07231
+2415,Fronhofen,Kleinich,Bernkastel-Wittlich,07231
+2416,Götzeroth,Kleinich,Bernkastel-Wittlich,07231
+2417,Ilsbach,Kleinich,Bernkastel-Wittlich,07231
+2418,Emmeroth,Kleinich,Bernkastel-Wittlich,07231
+2419,Pilmeroth,Kleinich,Bernkastel-Wittlich,07231
+2420,Kommen,Kommen,Bernkastel-Wittlich,07231
+2421,Longkamp,Longkamp,Bernkastel-Wittlich,07231
+2422,Monzelfeld,Monzelfeld,Bernkastel-Wittlich,07231
+2423,Veldenz,Veldenz,Bernkastel-Wittlich,07231
+2424,Gornhausen,Gornhausen,Bernkastel-Wittlich,07231
+2425,Burgen,Burgen,Bernkastel-Wittlich,07231
+2426,Wintrich,Wintrich,Bernkastel-Wittlich,07231
+2427,Kesten,Kesten,Bernkastel-Wittlich,07231
+2428,Filzen,Brauneberg,Bernkastel-Wittlich,07231
+2429,Brauneberg,Brauneberg,Bernkastel-Wittlich,07231
+2430,Mülheim,Mülheim an der Mosel,Bernkastel-Wittlich,07231
+2431,Andel,Bernkastel-Kues,Bernkastel-Wittlich,07231
+2432,Kues,Bernkastel-Kues,Bernkastel-Wittlich,07231
+2433,Bernkastel,Bernkastel-Kues,Bernkastel-Wittlich,07231
+2434,Wehlen,Bernkastel-Kues,Bernkastel-Wittlich,07231
+2435,Maring-Noviand,Maring-Noviand,Bernkastel-Wittlich,07231
+2436,Lieser,Lieser,Bernkastel-Wittlich,07231
+2437,Graach,Graach an der Mosel,Bernkastel-Wittlich,07231
+2438,Zeltingen-Rachtig,Zeltingen-Rachtig,Bernkastel-Wittlich,07231
+2439,Ürzig,Ürzig,Bernkastel-Wittlich,07231
+2440,Erden,Erden,Bernkastel-Wittlich,07231
+2441,Lösnich,Lösnich,Bernkastel-Wittlich,07231
+2451,Wolf,Traben-Trarbach,Bernkastel-Wittlich,07231
+2452,Traben,Traben-Trarbach,Bernkastel-Wittlich,07231
+2453,Trarbach,Traben-Trarbach,Bernkastel-Wittlich,07231
+2454,Kautenbach,Traben-Trarbach,Bernkastel-Wittlich,07231
+2455,Beuren,Irmenach,Bernkastel-Wittlich,07231
+2456,Irmenach,Irmenach,Bernkastel-Wittlich,07231
+2457,Lötzbeuren,Lötzbeuren,Bernkastel-Wittlich,07231
+2458,Starkenburg,Starkenburg,Bernkastel-Wittlich,07231
+2459,Enkirch,Enkirch,Bernkastel-Wittlich,07231
+2460,Burg,Burg (Mosel),Bernkastel-Wittlich,07231
+2471,Reil,Reil,Bernkastel-Wittlich,07231
+2472,Kröv,Kröv,Bernkastel-Wittlich,07231
+2473,Kinheim,Kinheim,Bernkastel-Wittlich,07231
+2474,Bengel,Bengel,Bernkastel-Wittlich,07231
+2475,Kinderbeuern,Kinderbeuern,Bernkastel-Wittlich,07231
+2476,Bausendorf,Bausendorf,Bernkastel-Wittlich,07231
+2477,Olkenbach,Bausendorf,Bernkastel-Wittlich,07231
+2478,Flußbach,Flußbach,Bernkastel-Wittlich,07231
+2479,Willwerscheid,Willwerscheid,Bernkastel-Wittlich,07231
+2480,Diefenbach,Diefenbach,Bernkastel-Wittlich,07231
+2481,Hontheim,Hontheim,Bernkastel-Wittlich,07231
+2491,Niederscheidweiler,Niederscheidweiler,Bernkastel-Wittlich,07231
+2492,Oberscheidweiler,Oberscheidweiler,Bernkastel-Wittlich,07231
+2493,Hasborn,Hasborn,Bernkastel-Wittlich,07231
+2494,Greimerath,Greimerath,Bernkastel-Wittlich,07231
+2495,Niederöfflingen,Niederöfflingen,Bernkastel-Wittlich,07231
+2496,Oberöfflingen,Oberöfflingen,Bernkastel-Wittlich,07231
+2497,Laufeld,Laufeld,Bernkastel-Wittlich,07231
+2498,Dierfeld,Dierfeld,Bernkastel-Wittlich,07231
+2499,Wallscheid,Wallscheid,Bernkastel-Wittlich,07231
+2500,Eckfeld,Eckfeld,Bernkastel-Wittlich,07231
+2501,Pantenburg,Pantenburg,Bernkastel-Wittlich,07231
+2502,Niedermanderscheid,Manderscheid,Bernkastel-Wittlich,07231
+2503,Manderscheid,Manderscheid,Bernkastel-Wittlich,07231
+2504,Meerfeld,Meerfeld,Bernkastel-Wittlich,07231
+2505,Bettenfeld,Bettenfeld,Bernkastel-Wittlich,07231
+2506,Eisenschmitt,Eisenschmitt,Bernkastel-Wittlich,07231
+2507,Schwarzenborn,Schwarzenborn,Bernkastel-Wittlich,07231
+2508,Musweiler,Musweiler,Bernkastel-Wittlich,07231
+2509,Großlittgen,Großlittgen,Bernkastel-Wittlich,07231
+2510,Karl,Karl,Bernkastel-Wittlich,07231
+2511,Schladt,Schladt,Bernkastel-Wittlich,07231
+2512,Gipperath,Gipperath,Bernkastel-Wittlich,07231
+2521,Wittlich,Wittlich,Bernkastel-Wittlich,07231
+2522,Lüxem,Wittlich,Bernkastel-Wittlich,07231
+2523,Dorf,Wittlich,Bernkastel-Wittlich,07231
+2524,Neuerburg,Wittlich,Bernkastel-Wittlich,07231
+2525,Bombogen,Wittlich,Bernkastel-Wittlich,07231
+2526,Wengerohr,Wittlich,Bernkastel-Wittlich,07231
+2536,Platten,Platten,Bernkastel-Wittlich,07231
+2537,Altrich,Altrich,Bernkastel-Wittlich,07231
+2538,Salmrohr,Salmtal,Bernkastel-Wittlich,07231
+2539,Dörbach,Salmtal,Bernkastel-Wittlich,07231
+2540,Dreis,Dreis,Bernkastel-Wittlich,07231
+2541,Bergweiler,Bergweiler,Bernkastel-Wittlich,07231
+2542,Hupperath,Hupperath,Bernkastel-Wittlich,07231
+2543,Minderlittgen,Minderlittgen,Bernkastel-Wittlich,07231
+2544,Plein,Plein,Bernkastel-Wittlich,07231
+2545,Burg/Salm,Landscheid,Bernkastel-Wittlich,07231
+2546,Landscheid,Landscheid,Bernkastel-Wittlich,07231
+2547,Niederkail,Landscheid,Bernkastel-Wittlich,07231
+2548,Binsfeld,Binsfeld,Bernkastel-Wittlich,07231
+2549,Arenrath,Arenrath,Bernkastel-Wittlich,07231
+2550,Bruch,Bruch,Bernkastel-Wittlich,07231
+2551,Gladbach,Gladbach,Bernkastel-Wittlich,07231
+2552,Niersbach,Niersbach,Bernkastel-Wittlich,07231
+2553,Greverath,Niersbach,Bernkastel-Wittlich,07231
+2554,Dodenburg,Dodenburg,Bernkastel-Wittlich,07231
+2555,Heidweiler,Heidweiler,Bernkastel-Wittlich,07231
+2556,Dierscheid,Dierscheid,Bernkastel-Wittlich,07231
+2557,Heckenmünster,Heckenmünster,Bernkastel-Wittlich,07231
+2559,Hetzerath,Hetzerath,Bernkastel-Wittlich,07231
+2560,Sehlem,Sehlem,Bernkastel-Wittlich,07231
+2561,Rivenich,Rivenich,Bernkastel-Wittlich,07231
+2562,Esch,Esch,Bernkastel-Wittlich,07231
+2563,Krames-Klausen,Klausen,Bernkastel-Wittlich,07231
+2564,Pohlbach,Klausen,Bernkastel-Wittlich,07231
+2565,Osann,Osann-Monzel,Bernkastel-Wittlich,07231
+2566,Monzel,Osann-Monzel,Bernkastel-Wittlich,07231
+2576,Minheim,Minheim,Bernkastel-Wittlich,07231
+2577,Piesport,Piesport,Bernkastel-Wittlich,07231
+2578,Niederemmel,Piesport,Bernkastel-Wittlich,07231
+2579,Dhron,Neumagen-Dhron,Bernkastel-Wittlich,07231
+2580,Neumagen,Neumagen-Dhron,Bernkastel-Wittlich,07231
+2581,Trittenheim,Trittenheim,Trier-Saarburg,07235
+2601,Leiwen,Leiwen,Trier-Saarburg,07235
+2602,Detzem,Detzem,Trier-Saarburg,07235
+2603,Pölich,Pölich,Trier-Saarburg,07235
+2604,Schleich,Schleich,Trier-Saarburg,07235
+2605,Ensch,Ensch,Trier-Saarburg,07235
+2606,Thörnich,Thörnich,Trier-Saarburg,07235
+2607,Köwerich,Köwerich,Trier-Saarburg,07235
+2608,Klüsserath,Klüsserath,Trier-Saarburg,07235
+2609,Bekond,Bekond,Trier-Saarburg,07235
+2610,Föhren,Föhren,Trier-Saarburg,07235
+2611,Naurath/Eifel,Naurath (Eifel),Trier-Saarburg,07235
+2612,Schweich,Schweich,Trier-Saarburg,07235
+2613,Issel,Schweich,Trier-Saarburg,07235
+2614,Kenn,Kenn,Trier-Saarburg,07235
+2615,Longuich,Longuich,Trier-Saarburg,07235
+2616,Longen,Longen,Trier-Saarburg,07235
+2617,Lörsch,Mehring,Trier-Saarburg,07235
+2618,Riol,Riol,Trier-Saarburg,07235
+2619,Fastrau,Fell,Trier-Saarburg,07235
+2621,Mehring,Mehring,Trier-Saarburg,07235
+2622,Fell,Fell,Trier-Saarburg,07235
+2631,Naurath/Wald,Naurath (Wald),Trier-Saarburg,07235
+2632,Bescheid,Bescheid,Trier-Saarburg,07235
+2633,Prosterath,Beuren (Hochwald),Trier-Saarburg,07235
+2634,Beuren,Beuren (Hochwald),Trier-Saarburg,07235
+2635,Hinzert,Hinzert-Pölert,Trier-Saarburg,07235
+2636,Pölert,Hinzert-Pölert,Trier-Saarburg,07235
+2637,Rascheid,Rascheid,Trier-Saarburg,07235
+2638,Geisfeld,Geisfeld,Trier-Saarburg,07235
+2639,Neuhütten,Neuhütten,Trier-Saarburg,07235
+2640,Züsch,Züsch,Trier-Saarburg,07235
+2641,Damflos,Damflos,Trier-Saarburg,07235
+2642,Hermeskeil,Hermeskeil,Trier-Saarburg,07235
+2643,Gusenburg,Gusenburg,Trier-Saarburg,07235
+2644,Grimburg,Grimburg,Trier-Saarburg,07235
+2645,Reinsfeld,Reinsfeld,Trier-Saarburg,07235
+2656,Osburg,Osburg,Trier-Saarburg,07235
+2657,Farschweiler,Farschweiler,Trier-Saarburg,07235
+2658,Lorscheid,Lorscheid,Trier-Saarburg,07235
+2659,Herl,Herl,Trier-Saarburg,07235
+2660,Thomm,Thomm,Trier-Saarburg,07235
+2661,Waldrach,Waldrach,Trier-Saarburg,07235
+2662,Kasel,Kasel,Trier-Saarburg,07235
+2663,Mertesdorf,Mertesdorf,Trier-Saarburg,07235
+2664,Riveris,Riveris,Trier-Saarburg,07235
+2665,Morscheid,Morscheid,Trier-Saarburg,07235
+2666,Sommerau,Sommerau,Trier-Saarburg,07235
+2667,Gutweiler,Gutweiler,Trier-Saarburg,07235
+2668,Korlingen,Korlingen,Trier-Saarburg,07235
+2669,Gusterath,Gusterath,Trier-Saarburg,07235
+2670,Pluwig,Pluwig,Trier-Saarburg,07235
+2671,Schöndorf,Schöndorf,Trier-Saarburg,07235
+2672,Bonerath,Bonerath,Trier-Saarburg,07235
+2673,Holzerath,Holzerath,Trier-Saarburg,07235
+2674,Hinzenburg,Hinzenburg,Trier-Saarburg,07235
+2675,Ollmuth,Ollmuth,Trier-Saarburg,07235
+2686,Lampaden,Lampaden,Trier-Saarburg,07235
+2687,Heddert,Heddert,Trier-Saarburg,07235
+2688,Kell,Kell am See,Trier-Saarburg,07235
+2689,Waldweiler,Waldweiler,Trier-Saarburg,07235
+2690,Mandern,Mandern,Trier-Saarburg,07235
+2691,Schillingen,Schillingen,Trier-Saarburg,07235
+2692,Schömerich,Schömerich,Trier-Saarburg,07235
+2693,Paschel,Paschel,Trier-Saarburg,07235
+2694,Vierherrenborn,Vierherrenborn,Trier-Saarburg,07235
+2695,Hentern,Hentern,Trier-Saarburg,07235
+2696,Baldringen,Baldringen,Trier-Saarburg,07235
+2697,Zerf,Zerf,Trier-Saarburg,07235
+2698,Greimerath,Greimerath,Trier-Saarburg,07235
+2711,Irsch,Irsch,Trier-Saarburg,07235
+2712,Serrig,Serrig,Trier-Saarburg,07235
+2713,Kastel-Staadt,Kastel-Staadt,Trier-Saarburg,07235
+2714,Hamm bei Taben,Taben-Rodt,Trier-Saarburg,07235
+2715,Taben-Rodt,Taben-Rodt,Trier-Saarburg,07235
+2716,Freudenburg,Freudenburg,Trier-Saarburg,07235
+2717,Kirf,Kirf,Trier-Saarburg,07235
+2718,Meurich,Kirf,Trier-Saarburg,07235
+2720,Trassem,Trassem,Trier-Saarburg,07235
+2723,Bilzingen,Wincheringen,Trier-Saarburg,07235
+2724,Merzkirchen,Merzkirchen,Trier-Saarburg,07235
+2726,Beuren,Kirf,Trier-Saarburg,07235
+2728,Esingen,Palzem,Trier-Saarburg,07235
+2729,Kreuzweiler,Palzem,Trier-Saarburg,07235
+2730,Palzem,Palzem,Trier-Saarburg,07235
+2731,Wehr,Palzem,Trier-Saarburg,07235
+2732,Helfant,Palzem,Trier-Saarburg,07235
+2733,Wincheringen,Wincheringen,Trier-Saarburg,07235
+2734,Söst,Wincheringen,Trier-Saarburg,07235
+2735,Fisch,Fisch,Trier-Saarburg,07235
+2736,Mannebach,Mannebach,Trier-Saarburg,07235
+2737,Saarburg,Saarburg,Trier-Saarburg,07235
+2738,Kahren,Saarburg,Trier-Saarburg,07235
+2739,Ockfen,Ockfen,Trier-Saarburg,07235
+2740,Ayl,Ayl,Trier-Saarburg,07235
+2741,Biebelhausen,Ayl,Trier-Saarburg,07235
+2742,Schoden,Schoden,Trier-Saarburg,07235
+2743,Wincheringen-Wormeldange,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2744,Wehr-Wormeldange,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2745,Wehr-Stadtbredimus,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2746,Palzem-Stadtbredimus,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2747,Palzem-Remich,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2748,Kreuzweiler-Remich,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2756,Wiltingen,Wiltingen,Trier-Saarburg,07235
+2757,Kanzem,Kanzem,Trier-Saarburg,07235
+2758,Wawern,Wawern,Trier-Saarburg,07235
+2759,Tawern,Tawern,Trier-Saarburg,07235
+2760,Onsdorf,Onsdorf,Trier-Saarburg,07235
+2761,Köllig,Nittel,Trier-Saarburg,07235
+2762,Rehlingen,Nittel,Trier-Saarburg,07235
+2763,Nittel,Nittel,Trier-Saarburg,07235
+2764,Wellen,Wellen,Trier-Saarburg,07235
+2765,Temmels,Temmels,Trier-Saarburg,07235
+2766,Fellerich,Tawern,Trier-Saarburg,07235
+2767,Oberbillig,Oberbillig,Trier-Saarburg,07235
+2768,Wasserliesch,Wasserliesch,Trier-Saarburg,07235
+2769,Könen,Konz,Trier-Saarburg,07235
+2770,Filzen,Konz,Trier-Saarburg,07235
+2771,Konz,Konz,Trier-Saarburg,07235
+2772,Niedermennig,Konz,Trier-Saarburg,07235
+2773,Kommlingen,Konz,Trier-Saarburg,07235
+2774,Krettnach,Konz,Trier-Saarburg,07235
+2775,Oberemmel,Konz,Trier-Saarburg,07235
+2776,Pellingen,Pellingen,Trier-Saarburg,07235
+2777,Oberbillig-Mertert,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2778,Temmels-Mertert,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2779,Temmels-Grevenmacher,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2780,Wellen-Grevenmacher,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2781,Wellen-Wormeldange,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2782,Nittel-Wormeldange,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2783,Rehlingen-Wormeldange,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2786,Franzenheim,Franzenheim,Trier-Saarburg,07235
+2787,Hockweiler,Hockweiler,Trier-Saarburg,07235
+2788,Igel,Igel,Trier-Saarburg,07235
+2789,Liersberg,Igel,Trier-Saarburg,07235
+2790,Langsur,Langsur,Trier-Saarburg,07235
+2791,Mesenich,Langsur,Trier-Saarburg,07235
+2792,Fusenich,Trierweiler,Trier-Saarburg,07235
+2793,Grewenich,Langsur,Trier-Saarburg,07235
+2794,Metzdorf,Langsur,Trier-Saarburg,07235
+2795,Trierweiler,Trierweiler,Trier-Saarburg,07235
+2796,Sirzenich,Trierweiler,Trier-Saarburg,07235
+2797,Aach,Aach,Trier-Saarburg,07235
+2798,Udelfangen,Trierweiler,Trier-Saarburg,07235
+2799,Wintersdorf,Ralingen,Trier-Saarburg,07235
+2800,Kersch,Ralingen,Trier-Saarburg,07235
+2801,Olk,Ralingen,Trier-Saarburg,07235
+2802,Ralingen,Ralingen,Trier-Saarburg,07235
+2803,Godendorf,Ralingen,Trier-Saarburg,07235
+2804,Edingen,Ralingen,Trier-Saarburg,07235
+2805,Welschbillig,Welschbillig,Trier-Saarburg,07235
+2806,Möhn,Welschbillig,Trier-Saarburg,07235
+2807,Newel,Newel,Trier-Saarburg,07235
+2808,Beßlich,Newel,Trier-Saarburg,07235
+2809,Lorich,Newel,Trier-Saarburg,07235
+2810,Butzweiler,Newel,Trier-Saarburg,07235
+2811,Kordel,Kordel,Trier-Saarburg,07235
+2812,Hofweiler,Welschbillig,Trier-Saarburg,07235
+2813,Ittel,Welschbillig,Trier-Saarburg,07235
+2814,Schleidweiler,Zemmer,Trier-Saarburg,07235
+2815,Rodt,Zemmer,Trier-Saarburg,07235
+2816,Zemmer,Zemmer,Trier-Saarburg,07235
+2818,Langsur-Mertert,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2819,Mesenich-Mertert,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2820,Mesenich-Mompach,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2821,Metzdorf-Mompach,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2822,Wintersdorf-Mompach,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2823,Wintersdorf-Rosport,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2824,Ralingen-Rosport,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2825,Godendorf-Rosport,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2826,Edingen-Rosport,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07935
+2851,Ehrang,Trier,Stadt Trier,07211
+2852,Pfalzel,Trier,Stadt Trier,07211
+2853,Ruwer-Maximin,Trier,Stadt Trier,07211
+2854,Ruwer-Paulin,Trier,Stadt Trier,07211
+2855,Eitelsbach,Trier,Stadt Trier,07211
+2856,Trier,Trier,Stadt Trier,07211
+2857,Biewer,Trier,Stadt Trier,07211
+2858,Pallien,Trier,Stadt Trier,07211
+2859,Euren,Trier,Stadt Trier,07211
+2860,Zewen,Trier,Stadt Trier,07211
+2861,Sankt Matthias,Trier,Stadt Trier,07211
+2862,Heiligkreuz,Trier,Stadt Trier,07211
+2863,Olewig,Trier,Stadt Trier,07211
+2864,Kürenz,Trier,Stadt Trier,07211
+2865,Tarforst,Trier,Stadt Trier,07211
+2866,Filsch,Trier,Stadt Trier,07211
+2867,Irsch,Trier,Stadt Trier,07211
+2868,Kernscheid,Trier,Stadt Trier,07211
+2901,Orenhofen,Orenhofen,Eifelkreis Bitburg-Prüm,07232
+2902,Hosten,Hosten,Eifelkreis Bitburg-Prüm,07232
+2903,Auw an der Kyll,Auw an der Kyll,Eifelkreis Bitburg-Prüm,07232
+2904,Preist,Preist,Eifelkreis Bitburg-Prüm,07232
+2905,Speicher,Speicher,Eifelkreis Bitburg-Prüm,07232
+2906,Herforst,Herforst,Eifelkreis Bitburg-Prüm,07232
+2907,Beilingen,Beilingen,Eifelkreis Bitburg-Prüm,07232
+2908,Philippsheim,Philippsheim,Eifelkreis Bitburg-Prüm,07232
+2909,Spangdahlem,Spangdahlem,Eifelkreis Bitburg-Prüm,07232
+2921,Gransdorf,Gransdorf,Eifelkreis Bitburg-Prüm,07232
+2922,Oberkail,Oberkail,Eifelkreis Bitburg-Prüm,07232
+2923,Seinsfeld,Seinsfeld,Eifelkreis Bitburg-Prüm,07232
+2924,Steinborn,Steinborn,Eifelkreis Bitburg-Prüm,07232
+2925,Zendscheid,Zendscheid,Eifelkreis Bitburg-Prüm,07232
+2926,Burbach,Burbach,Eifelkreis Bitburg-Prüm,07232
+2927,Balesfeld,Balesfeld,Eifelkreis Bitburg-Prüm,07232
+2928,Neuheilenbach,Neuheilenbach,Eifelkreis Bitburg-Prüm,07232
+2929,Usch,Usch,Eifelkreis Bitburg-Prüm,07232
+2930,Neidenbach,Neidenbach,Eifelkreis Bitburg-Prüm,07232
+2931,Malbergweich,Malbergweich,Eifelkreis Bitburg-Prüm,07232
+2932,Sankt Thomas,Sankt Thomas,Eifelkreis Bitburg-Prüm,07232
+2933,Malberg,Malberg,Eifelkreis Bitburg-Prüm,07232
+2934,Etteldorf,Etteldorf,Eifelkreis Bitburg-Prüm,07232
+2935,Etteldorf,Wilsecker,Eifelkreis Bitburg-Prüm,07232
+2936,Wilsecker,Wilsecker,Eifelkreis Bitburg-Prüm,07232
+2937,Kyllburg,Kyllburg,Eifelkreis Bitburg-Prüm,07232
+2938,Kyllburgweiler,Kyllburgweiler,Eifelkreis Bitburg-Prüm,07232
+2939,Orsfeld,Orsfeld,Eifelkreis Bitburg-Prüm,07232
+2940,Gindorf,Gindorf,Eifelkreis Bitburg-Prüm,07232
+2941,Pickließem,Pickließem,Eifelkreis Bitburg-Prüm,07232
+2942,Badem,Badem,Eifelkreis Bitburg-Prüm,07232
+2951,Erdorf,Bitburg,Eifelkreis Bitburg-Prüm,07232
+2952,Matzen,Bitburg,Eifelkreis Bitburg-Prüm,07232
+2953,Irsch,Bitburg,Eifelkreis Bitburg-Prüm,07232
+2954,Mötsch,Bitburg,Eifelkreis Bitburg-Prüm,07232
+2955,Masholder,Bitburg,Eifelkreis Bitburg-Prüm,07232
+2956,Stahl,Bitburg,Eifelkreis Bitburg-Prüm,07232
+2957,Bitburg,Bitburg,Eifelkreis Bitburg-Prüm,07232
+2971,Rittersdorf,Rittersdorf,Eifelkreis Bitburg-Prüm,07232
+2972,Nattenheim,Nattenheim,Eifelkreis Bitburg-Prüm,07232
+2973,Fließem,Fließem,Eifelkreis Bitburg-Prüm,07232
+2974,Bickendorf,Bickendorf,Eifelkreis Bitburg-Prüm,07232
+2975,Sefferweich,Sefferweich,Eifelkreis Bitburg-Prüm,07232
+2976,Seffern,Seffern,Eifelkreis Bitburg-Prüm,07232
+2977,Schleid,Schleid,Eifelkreis Bitburg-Prüm,07232
+2978,Heilenbach,Heilenbach,Eifelkreis Bitburg-Prüm,07232
+2979,Ehlenz,Ehlenz,Eifelkreis Bitburg-Prüm,07232
+2980,Oberweiler,Oberweiler,Eifelkreis Bitburg-Prüm,07232
+2981,Niederweiler,Niederweiler,Eifelkreis Bitburg-Prüm,07232
+2982,Echtershausen,Echtershausen,Eifelkreis Bitburg-Prüm,07232
+2983,Hamm,Hamm,Eifelkreis Bitburg-Prüm,07232
+2984,Biersdorf,Biersdorf am See,Eifelkreis Bitburg-Prüm,07232
+2985,Ließem,Ließem,Eifelkreis Bitburg-Prüm,07232
+2986,Wiersdorf,Wiersdorf,Eifelkreis Bitburg-Prüm,07232
+2987,Hermesdorf,Wißmannsdorf,Eifelkreis Bitburg-Prüm,07232
+2988,Wißmannsdorf,Wißmannsdorf,Eifelkreis Bitburg-Prüm,07232
+2989,Brecht,Brecht,Eifelkreis Bitburg-Prüm,07232
+2990,Feilsdorf,Feilsdorf,Eifelkreis Bitburg-Prüm,07232
+2991,Hütterscheid,Hütterscheid,Eifelkreis Bitburg-Prüm,07232
+2992,Baustert,Baustert,Eifelkreis Bitburg-Prüm,07232
+2993,Brimingen,Brimingen,Eifelkreis Bitburg-Prüm,07232
+2994,Hisel,Brimingen,Eifelkreis Bitburg-Prüm,07232
+2995,Olsdorf,Olsdorf,Eifelkreis Bitburg-Prüm,07232
+2996,Mülbach,Mülbach,Eifelkreis Bitburg-Prüm,07232
+2997,Oberweis,Oberweis,Eifelkreis Bitburg-Prüm,07232
+2998,Birtlingen,Birtlingen,Eifelkreis Bitburg-Prüm,07232
+2999,Messerich,Messerich,Eifelkreis Bitburg-Prüm,07232
+3000,Bettingen,Bettingen,Eifelkreis Bitburg-Prüm,07232
+3001,Halsdorf,Halsdorf,Eifelkreis Bitburg-Prüm,07232
+3002,Enzen,Enzen,Eifelkreis Bitburg-Prüm,07232
+3003,Stockem,Stockem,Eifelkreis Bitburg-Prüm,07232
+3004,Wettlingen,Wettlingen,Eifelkreis Bitburg-Prüm,07232
+3005,Ingendorf,Ingendorf,Eifelkreis Bitburg-Prüm,07232
+3006,Dockendorf,Dockendorf,Eifelkreis Bitburg-Prüm,07232
+3007,Wolsfeld,Wolsfeld,Eifelkreis Bitburg-Prüm,07232
+3008,Niederstedem,Niederstedem,Eifelkreis Bitburg-Prüm,07232
+3009,Oberstedem,Oberstedem,Eifelkreis Bitburg-Prüm,07232
+3010,Scharfbillig,Scharfbillig,Eifelkreis Bitburg-Prüm,07232
+3011,Röhl,Röhl,Eifelkreis Bitburg-Prüm,07232
+3012,Hüttingen an der Kyll,Hüttingen an der Kyll,Eifelkreis Bitburg-Prüm,07232
+3013,Metterich,Metterich,Eifelkreis Bitburg-Prüm,07232
+3014,Ordorf,Dudeldorf,Eifelkreis Bitburg-Prüm,07232
+3015,Dudeldorf,Dudeldorf,Eifelkreis Bitburg-Prüm,07232
+3016,Gondorf,Gondorf,Eifelkreis Bitburg-Prüm,07232
+3017,Sülm,Sülm,Eifelkreis Bitburg-Prüm,07232
+3018,Dahlem,Dahlem,Eifelkreis Bitburg-Prüm,07232
+3019,Trimport,Trimport,Eifelkreis Bitburg-Prüm,07232
+3020,Idesheim,Idesheim,Eifelkreis Bitburg-Prüm,07232
+3021,Idenheim,Idenheim,Eifelkreis Bitburg-Prüm,07232
+3022,Eßlingen,Eßlingen,Eifelkreis Bitburg-Prüm,07232
+3023,Meckel,Meckel,Eifelkreis Bitburg-Prüm,07232
+3036,Gilzem,Gilzem,Eifelkreis Bitburg-Prüm,07232
+3037,Eisenach,Eisenach,Eifelkreis Bitburg-Prüm,07232
+3038,Menningen,Menningen,Eifelkreis Bitburg-Prüm,07232
+3039,Minden,Minden,Eifelkreis Bitburg-Prüm,07232
+3040,Echternacherbrück,Echternacherbrück,Eifelkreis Bitburg-Prüm,07232
+3041,Ernzen,Ernzen,Eifelkreis Bitburg-Prüm,07232
+3042,Irrel,Irrel,Eifelkreis Bitburg-Prüm,07232
+3043,Niederweis,Niederweis,Eifelkreis Bitburg-Prüm,07232
+3044,Kaschenbach,Kaschenbach,Eifelkreis Bitburg-Prüm,07232
+3045,Alsdorf,Alsdorf,Eifelkreis Bitburg-Prüm,07232
+3046,Minden-Rosport,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3047,Prümzurlay,Prümzurlay,Eifelkreis Bitburg-Prüm,07232
+3048,Holsthum,Holsthum,Eifelkreis Bitburg-Prüm,07232
+3049,Peffingen,Peffingen,Eifelkreis Bitburg-Prüm,07232
+3050,Schankweiler,Schankweiler,Eifelkreis Bitburg-Prüm,07232
+3051,Ferschweiler,Ferschweiler,Eifelkreis Bitburg-Prüm,07232
+3052,Bollendorf,Bollendorf,Eifelkreis Bitburg-Prüm,07232
+3053,Wallendorf,Wallendorf,Eifelkreis Bitburg-Prüm,07232
+3054,Echternacherbrück-Rosport,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3055,Echternacherbrück-Echternach,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3056,Bollendorf-Echternach,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3057,Bollendorf-Berdorf,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3058,Bollendorf-Beaufort,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3059,Wallendorf-Beaufort,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3060,Wallendorf-Reisdorf,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3061,Ammeldingen an der Our,Ammeldingen an der Our,Eifelkreis Bitburg-Prüm,07232
+3062,Gentingen,Gentingen,Eifelkreis Bitburg-Prüm,07232
+3063,Roth,Roth an der Our,Eifelkreis Bitburg-Prüm,07232
+3064,Obersgegen,Körperich,Eifelkreis Bitburg-Prüm,07232
+3065,Körperich,Körperich,Eifelkreis Bitburg-Prüm,07232
+3066,Seimerich,Körperich,Eifelkreis Bitburg-Prüm,07232
+3067,Niedersgegen,Körperich,Eifelkreis Bitburg-Prüm,07232
+3068,Hüttingen bei Lahr,Hüttingen bei Lahr,Eifelkreis Bitburg-Prüm,07232
+3069,Hommerdingen,Hommerdingen,Eifelkreis Bitburg-Prüm,07232
+3070,Kruchten,Kruchten,Eifelkreis Bitburg-Prüm,07232
+3071,Biesdorf,Biesdorf,Eifelkreis Bitburg-Prüm,07232
+3072,Nusbaum,Nusbaum,Eifelkreis Bitburg-Prüm,07232
+3074,Mettendorf,Mettendorf,Eifelkreis Bitburg-Prüm,07232
+3075,Lahr,Lahr,Eifelkreis Bitburg-Prüm,07232
+3077,Geichlingen,Geichlingen,Eifelkreis Bitburg-Prüm,07232
+3078,Bauler,Bauler,Eifelkreis Bitburg-Prüm,07232
+3079,Waldhof-Falkenstein,Waldhof-Falkenstein,Eifelkreis Bitburg-Prüm,07232
+3080,Keppeshausen,Keppeshausen,Eifelkreis Bitburg-Prüm,07232
+3081,Rodershausen,Rodershausen,Eifelkreis Bitburg-Prüm,07232
+3082,Gemünd,Gemünd,Eifelkreis Bitburg-Prüm,07232
+3083,Übereisenbach,Übereisenbach,Eifelkreis Bitburg-Prüm,07232
+3084,Affler,Affler,Eifelkreis Bitburg-Prüm,07232
+3085,Sevenig,Sevenig bei Neuerburg,Eifelkreis Bitburg-Prüm,07232
+3086,Dauwelshausen,Dauwelshausen,Eifelkreis Bitburg-Prüm,07232
+3087,Scheitenkorb,Scheitenkorb,Eifelkreis Bitburg-Prüm,07232
+3088,Herbstmühle,Herbstmühle,Eifelkreis Bitburg-Prüm,07232
+3089,Karlshausen,Karlshausen,Eifelkreis Bitburg-Prüm,07232
+3090,Hütten,Hütten,Eifelkreis Bitburg-Prüm,07232
+3091,Koxhausen,Koxhausen,Eifelkreis Bitburg-Prüm,07232
+3092,Berscheid,Berscheid,Eifelkreis Bitburg-Prüm,07232
+3093,Nasingen,Nasingen,Eifelkreis Bitburg-Prüm,07232
+3094,Muxerath,Muxerath,Eifelkreis Bitburg-Prüm,07232
+3095,Obergeckler,Obergeckler,Eifelkreis Bitburg-Prüm,07232
+3096,Niedergeckler,Obergeckler,Eifelkreis Bitburg-Prüm,07232
+3097,Sinspelt,Sinspelt,Eifelkreis Bitburg-Prüm,07232
+3098,Niederraden,Niederraden,Eifelkreis Bitburg-Prüm,07232
+3099,Neuerburg,Neuerburg,Eifelkreis Bitburg-Prüm,07232
+3100,Leimbach,Leimbach,Eifelkreis Bitburg-Prüm,07232
+3101,Zweifelscheid,Zweifelscheid,Eifelkreis Bitburg-Prüm,07232
+3102,Emmelbaum,Emmelbaum,Eifelkreis Bitburg-Prüm,07232
+3103,Ammeldingen bei Neuerburg,Ammeldingen bei Neuerburg,Eifelkreis Bitburg-Prüm,07232
+3104,Heilbach,Heilbach,Eifelkreis Bitburg-Prüm,07232
+3105,Plascheid,Plascheid,Eifelkreis Bitburg-Prüm,07232
+3106,Scheuern,Scheuern,Eifelkreis Bitburg-Prüm,07232
+3107,Uppershausen,Uppershausen,Eifelkreis Bitburg-Prüm,07232
+3108,Berkoth,Berkoth,Eifelkreis Bitburg-Prüm,07232
+3109,Burscheid,Berkoth,Eifelkreis Bitburg-Prüm,07232
+3110,Fischbach,Fischbach-Oberraden,Eifelkreis Bitburg-Prüm,07232
+3111,Oberraden,Fischbach-Oberraden,Eifelkreis Bitburg-Prüm,07232
+3112,Utscheid,Utscheid,Eifelkreis Bitburg-Prüm,07232
+3113,Burg,Burg,Eifelkreis Bitburg-Prüm,07232
+3114,Niehl,Niehl,Eifelkreis Bitburg-Prüm,07232
+3116,Weidingen,Weidingen,Eifelkreis Bitburg-Prüm,07232
+3117,Altscheid,Altscheid,Eifelkreis Bitburg-Prüm,07232
+3118,Ammeldingen-Reisdorf,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3119,Gentingen-Reisdorf,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3120,Gentingen-Fouhren,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3121,Roth-Fouhren,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3122,Roth-Vianden,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3123,Waldhof-Falkenstein-Putscheid,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3124,Keppeshausen-Putscheid,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3125,Keppeshausen-Hosingen,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3126,Gemünd-Hosingen,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3127,Übereisenbach-Hosingen,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3128,Affler-Hosingen,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3131,Merkeshausen,Oberpierscheid,Eifelkreis Bitburg-Prüm,07232
+3132,Oberpierscheid,Oberpierscheid,Eifelkreis Bitburg-Prüm,07232
+3133,Niederpierscheid,Niederpierscheid,Eifelkreis Bitburg-Prüm,07232
+3134,Mauel,Mauel,Eifelkreis Bitburg-Prüm,07232
+3135,Plütscheid,Plütscheid,Eifelkreis Bitburg-Prüm,07232
+3136,Hargarten,Hargarten,Eifelkreis Bitburg-Prüm,07232
+3137,Lambertsberg,Lambertsberg,Eifelkreis Bitburg-Prüm,07232
+3138,Greimelscheid,Lambertsberg,Eifelkreis Bitburg-Prüm,07232
+3139,Bellscheid,Krautscheid,Eifelkreis Bitburg-Prüm,07232
+3140,Ringhuscheid,Krautscheid,Eifelkreis Bitburg-Prüm,07232
+3141,Krautscheid,Krautscheid,Eifelkreis Bitburg-Prüm,07232
+3142,Lauperath,Lauperath,Eifelkreis Bitburg-Prüm,07232
+3143,Manderscheid,Manderscheid,Eifelkreis Bitburg-Prüm,07232
+3144,Kopscheid,Lichtenborn,Eifelkreis Bitburg-Prüm,07232
+3145,Kinzenburg,Kinzenburg,Eifelkreis Bitburg-Prüm,07232
+3146,Heilhausen,Waxweiler,Eifelkreis Bitburg-Prüm,07232
+3147,Waxweiler,Waxweiler,Eifelkreis Bitburg-Prüm,07232
+3148,Pintesfeld,Pintesfeld,Eifelkreis Bitburg-Prüm,07232
+3149,Lascheid,Lascheid,Eifelkreis Bitburg-Prüm,07232
+3150,Dackscheid,Dackscheid,Eifelkreis Bitburg-Prüm,07232
+3151,Merlscheid,Merlscheid,Eifelkreis Bitburg-Prüm,07232
+3152,Eilscheid,Eilscheid,Eifelkreis Bitburg-Prüm,07232
+3153,Lierfeld,Lierfeld,Eifelkreis Bitburg-Prüm,07232
+3154,Lünebach,Lünebach,Eifelkreis Bitburg-Prüm,07232
+3155,Strickscheid,Strickscheid,Eifelkreis Bitburg-Prüm,07232
+3156,Euscheid,Euscheid,Eifelkreis Bitburg-Prüm,07232
+3157,Stalbach,Lichtenborn,Eifelkreis Bitburg-Prüm,07232
+3158,Lichtenborn,Lichtenborn,Eifelkreis Bitburg-Prüm,07232
+3159,Arzfeld,Arzfeld,Eifelkreis Bitburg-Prüm,07232
+3160,Hölzchen,Arzfeld,Eifelkreis Bitburg-Prüm,07232
+3161,Neurath,Arzfeld,Eifelkreis Bitburg-Prüm,07232
+3162,Hickeshausen,Arzfeld,Eifelkreis Bitburg-Prüm,07232
+3163,Halenbach,Arzfeld,Eifelkreis Bitburg-Prüm,07232
+3164,Binscheid,Üttfeld,Eifelkreis Bitburg-Prüm,07232
+3165,Huf,Üttfeld,Eifelkreis Bitburg-Prüm,07232
+3166,Niederüttfeld,Üttfeld,Eifelkreis Bitburg-Prüm,07232
+3167,Oberüttfeld,Üttfeld,Eifelkreis Bitburg-Prüm,07232
+3168,Kesfeld,Kesfeld,Eifelkreis Bitburg-Prüm,07232
+3169,Leidenborn,Leidenborn,Eifelkreis Bitburg-Prüm,07232
+3170,Sengerich,Sengerich,Eifelkreis Bitburg-Prüm,07232
+3171,Reiff,Reiff,Eifelkreis Bitburg-Prüm,07232
+3172,Irrhausen,Irrhausen,Eifelkreis Bitburg-Prüm,07232
+3173,Olmscheid,Olmscheid,Eifelkreis Bitburg-Prüm,07232
+3174,Kickeshausen,Kickeshausen,Eifelkreis Bitburg-Prüm,07232
+3175,Jucken,Jucken,Eifelkreis Bitburg-Prüm,07232
+3176,Daleiden,Daleiden,Eifelkreis Bitburg-Prüm,07232
+3177,Preischeid,Preischeid,Eifelkreis Bitburg-Prüm,07232
+3178,Dasburg,Dasburg,Eifelkreis Bitburg-Prüm,07232
+3179,Dahnen,Dahnen,Eifelkreis Bitburg-Prüm,07232
+3180,Reipeldingen,Reipeldingen,Eifelkreis Bitburg-Prüm,07232
+3181,Eschfeld,Eschfeld,Eifelkreis Bitburg-Prüm,07232
+3182,Herzfeld,Herzfeld,Eifelkreis Bitburg-Prüm,07232
+3183,Roscheid,Roscheid,Eifelkreis Bitburg-Prüm,07232
+3184,Sevenig/Our,Sevenig (Our),Eifelkreis Bitburg-Prüm,07232
+3185,Harspelt,Harspelt,Eifelkreis Bitburg-Prüm,07232
+3186,Welchenhausen,Lützkampen,Eifelkreis Bitburg-Prüm,07232
+3187,Stupbach,Lützkampen,Eifelkreis Bitburg-Prüm,07232
+3188,Lützkampen,Lützkampen,Eifelkreis Bitburg-Prüm,07232
+3189,Großkampenberg,Großkampenberg,Eifelkreis Bitburg-Prüm,07232
+3190,Preischeid-Hosingen,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3191,Dasburg-Hosingen,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3192,Dasburg-Munshausen,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3193,Dasburg-Heinerscheid,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3194,Dahnen-Heinerscheid,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3195,Sevenig-Heinerscheid,Deutsch-Lux. Hoheitsgebiet,Deutsch-Lux. Hoheitsgebiet,07932
+3200,Wischeid,Auw bei Prüm,Eifelkreis Bitburg-Prüm,07232
+3201,Masthorn,Masthorn,Eifelkreis Bitburg-Prüm,07232
+3202,Hollnich,Habscheid,Eifelkreis Bitburg-Prüm,07232
+3203,Habscheid,Habscheid,Eifelkreis Bitburg-Prüm,07232
+3204,Heckhuscheid,Heckhuscheid,Eifelkreis Bitburg-Prüm,07232
+3205,Heckhalenfeld,Winterspelt,Eifelkreis Bitburg-Prüm,07232
+3206,Winterspelt,Winterspelt,Eifelkreis Bitburg-Prüm,07232
+3207,Urb,Winterspelt,Eifelkreis Bitburg-Prüm,07232
+3208,Winterscheid,Winterscheid,Eifelkreis Bitburg-Prüm,07232
+3209,Mützenich,Mützenich,Eifelkreis Bitburg-Prüm,07232
+3210,Bleialf,Bleialf,Eifelkreis Bitburg-Prüm,07232
+3211,Großlangenfeld,Großlangenfeld,Eifelkreis Bitburg-Prüm,07232
+3212,Brandscheid,Brandscheid,Eifelkreis Bitburg-Prüm,07232
+3213,Buchet,Buchet,Eifelkreis Bitburg-Prüm,07232
+3214,Oberlascheid,Oberlascheid,Eifelkreis Bitburg-Prüm,07232
+3215,Laudesfeld,Auw bei Prüm,Eifelkreis Bitburg-Prüm,07232
+3216,Auw,Auw bei Prüm,Eifelkreis Bitburg-Prüm,07232
+3217,Schlausenbach,Auw bei Prüm,Eifelkreis Bitburg-Prüm,07232
+3218,Kobscheid,Roth bei Prüm,Eifelkreis Bitburg-Prüm,07232
+3219,Roth,Roth bei Prüm,Eifelkreis Bitburg-Prüm,07232
+3220,Neuendorf,Neuendorf,Eifelkreis Bitburg-Prüm,07232
+3221,Olzheim,Olzheim,Eifelkreis Bitburg-Prüm,07232
+3222,Wascheid,Gondenbrett,Eifelkreis Bitburg-Prüm,07232
+3223,Gondenbrett,Gondenbrett,Eifelkreis Bitburg-Prüm,07232
+3224,Obermehlen,Gondenbrett,Eifelkreis Bitburg-Prüm,07232
+3225,Niedermehlen,Gondenbrett,Eifelkreis Bitburg-Prüm,07232
+3226,Sellerich,Sellerich,Eifelkreis Bitburg-Prüm,07232
+3227,Steinmehlen,Prüm,Eifelkreis Bitburg-Prüm,07232
+3228,Weinsfeld,Prüm,Eifelkreis Bitburg-Prüm,07232
+3229,Watzerath,Watzerath,Eifelkreis Bitburg-Prüm,07232
+3230,Pittenbach,Pittenbach,Eifelkreis Bitburg-Prüm,07232
+3231,Pronsfeld,Pronsfeld,Eifelkreis Bitburg-Prüm,07232
+3232,Orlenbach,Orlenbach,Eifelkreis Bitburg-Prüm,07232
+3233,Niederprüm,Prüm,Eifelkreis Bitburg-Prüm,07232
+3234,Prüm,Prüm,Eifelkreis Bitburg-Prüm,07232
+3235,Dausfeld,Prüm,Eifelkreis Bitburg-Prüm,07232
+3236,Hermespand,Weinsheim,Eifelkreis Bitburg-Prüm,07232
+3237,Willwerath,Weinsheim,Eifelkreis Bitburg-Prüm,07232
+3238,Weinsheim,Weinsheim,Eifelkreis Bitburg-Prüm,07232
+3239,Gondelsheim,Weinsheim,Eifelkreis Bitburg-Prüm,07232
+3240,Kleinlangenfeld,Kleinlangenfeld,Eifelkreis Bitburg-Prüm,07232
+3241,Schwirzheim,Schwirzheim,Eifelkreis Bitburg-Prüm,07232
+3242,Büdesheim,Büdesheim,Eifelkreis Bitburg-Prüm,07232
+3243,Wallersheim,Wallersheim,Eifelkreis Bitburg-Prüm,07232
+3244,Fleringen,Fleringen,Eifelkreis Bitburg-Prüm,07232
+3245,Rommersheim,Rommersheim,Eifelkreis Bitburg-Prüm,07232
+3246,Ellwerath,Rommersheim,Eifelkreis Bitburg-Prüm,07232
+3247,Giesdorf,Giesdorf,Eifelkreis Bitburg-Prüm,07232
+3248,Oberlauch,Oberlauch,Eifelkreis Bitburg-Prüm,07232
+3249,Niederlauch,Niederlauch,Eifelkreis Bitburg-Prüm,07232
+3250,Winringen,Winringen,Eifelkreis Bitburg-Prüm,07232
+3251,Matzerath,Matzerath,Eifelkreis Bitburg-Prüm,07232
+3252,Heisdorf,Heisdorf,Eifelkreis Bitburg-Prüm,07232
+3253,Dingdorf,Dingdorf,Eifelkreis Bitburg-Prüm,07232
+3254,Nimsreuland,Nimsreuland,Eifelkreis Bitburg-Prüm,07232
+3255,Lasel,Lasel,Eifelkreis Bitburg-Prüm,07232
+3256,Feuerscheid,Feuerscheid,Eifelkreis Bitburg-Prüm,07232
+3257,Nimshuscheid,Nimshuscheid,Eifelkreis Bitburg-Prüm,07232
+3258,Wawern,Wawern,Eifelkreis Bitburg-Prüm,07232
+3259,Wetteldorf,Schönecken,Eifelkreis Bitburg-Prüm,07232
+3260,Schönecken,Schönecken,Eifelkreis Bitburg-Prüm,07232
+3261,Seiwerath,Seiwerath,Eifelkreis Bitburg-Prüm,07232
+3262,Niederhersdorf,Hersdorf,Eifelkreis Bitburg-Prüm,07232
+3263,Oberhersdorf,Hersdorf,Eifelkreis Bitburg-Prüm,07232
+3301,Kopp,Kopp,Vulkaneifel,07233
+3302,Birresborn,Birresborn,Vulkaneifel,07233
+3303,Mürlenbach,Mürlenbach,Vulkaneifel,07233
+3304,Densborn,Densborn,Vulkaneifel,07233
+3305,Salm,Salm,Vulkaneifel,07233
+3306,Michelbach,Gerolstein,Vulkaneifel,07233
+3307,Büscheich,Gerolstein,Vulkaneifel,07233
+3308,Gerolstein,Gerolstein,Vulkaneifel,07233
+3309,Bewingen,Gerolstein,Vulkaneifel,07233
+3310,Lissingen,Gerolstein,Vulkaneifel,07233
+3311,Hinterhausen,Gerolstein,Vulkaneifel,07233
+3312,Oos,Gerolstein,Vulkaneifel,07233
+3313,Duppach,Duppach,Vulkaneifel,07233
+3314,Scheuern,Kalenborn-Scheuern,Vulkaneifel,07233
+3315,Kalenborn,Kalenborn-Scheuern,Vulkaneifel,07233
+3316,Müllenborn,Gerolstein,Vulkaneifel,07233
+3317,Roth,Gerolstein,Vulkaneifel,07233
+3318,Rockeskyll,Rockeskyll,Vulkaneifel,07233
+3319,Essingen,Hohenfels-Essingen,Vulkaneifel,07233
+3320,Hohenfels,Hohenfels-Essingen,Vulkaneifel,07233
+3321,Berlingen,Berlingen,Vulkaneifel,07233
+3322,Pelm,Pelm,Vulkaneifel,07233
+3323,Gees,Gerolstein,Vulkaneifel,07233
+3324,Neroth,Neroth,Vulkaneifel,07233
+3336,Kirchweiler,Kirchweiler,Vulkaneifel,07233
+3337,Hinterweiler,Hinterweiler,Vulkaneifel,07233
+3338,Betteldorf,Betteldorf,Vulkaneifel,07233
+3339,Dockweiler,Dockweiler,Vulkaneifel,07233
+3340,Dreis,Dreis-Brück,Vulkaneifel,07233
+3341,Brück,Dreis-Brück,Vulkaneifel,07233
+3342,Nerdlen,Nerdlen,Vulkaneifel,07233
+3343,Kradenbach,Kradenbach,Vulkaneifel,07233
+3344,Sarmersbach,Sarmersbach,Vulkaneifel,07233
+3345,Gefell,Gefell,Vulkaneifel,07233
+3346,Hörscheid,Hörscheid,Vulkaneifel,07233
+3347,Darscheid,Darscheid,Vulkaneifel,07233
+3348,Mehren,Mehren,Vulkaneifel,07233
+3349,Schalkenmehren,Schalkenmehren,Vulkaneifel,07233
+3350,Daun,Daun,Vulkaneifel,07233
+3351,Gemünden,Daun,Vulkaneifel,07233
+3352,Boverath,Daun,Vulkaneifel,07233
+3353,Rengen,Daun,Vulkaneifel,07233
+3354,Waldkönigen,Daun,Vulkaneifel,07233
+3355,Steinborn,Daun,Vulkaneifel,07233
+3356,Neunkirchen,Daun,Vulkaneifel,07233
+3357,Pützborn,Daun,Vulkaneifel,07233
+3358,Weiersbach,Daun,Vulkaneifel,07233
+3359,Oberstadtfeld,Oberstadtfeld,Vulkaneifel,07233
+3360,Niederstadtfeld,Niederstadtfeld,Vulkaneifel,07233
+3361,Wallenborn,Wallenborn,Vulkaneifel,07233
+3362,Weidenbach,Weidenbach,Vulkaneifel,07233
+3363,Meisburg,Meisburg,Vulkaneifel,07233
+3364,Deudesfeld,Deudesfeld,Vulkaneifel,07233
+3365,Schutz,Schutz,Vulkaneifel,07233
+3366,Bleckhausen,Bleckhausen,Vulkaneifel,07233
+3367,Üdersdorf,Üdersdorf,Vulkaneifel,07233
+3368,Trittscheid,Üdersdorf,Vulkaneifel,07233
+3369,Tettscheid,Üdersdorf,Vulkaneifel,07233
+3370,Brockscheid,Brockscheid,Vulkaneifel,07233
+3371,Udler,Udler,Vulkaneifel,07233
+3372,Saxler,Saxler,Vulkaneifel,07233
+3373,Gillenfeld,Gillenfeld,Vulkaneifel,07233
+3374,Strohn,Strohn,Vulkaneifel,07233
+3375,Mückeln,Mückeln,Vulkaneifel,07233
+3376,Strotzbüsch,Strotzbüsch,Vulkaneifel,07233
+3377,Immerath,Immerath,Vulkaneifel,07233
+3378,Winkel,Winkel (Eifel),Vulkaneifel,07233
+3379,Ellscheid,Ellscheid,Vulkaneifel,07233
+3380,Demerath,Demerath,Vulkaneifel,07233
+3381,Steineberg,Steineberg,Vulkaneifel,07233
+3382,Steiningen,Steiningen,Vulkaneifel,07233
+3383,Schönbach,Schönbach,Vulkaneifel,07233
+3384,Utzerath,Utzerath,Vulkaneifel,07233
+3391,Hörschhausen,Hörschhausen,Vulkaneifel,07233
+3392,Katzwinkel,Katzwinkel,Vulkaneifel,07233
+3393,Beinhausen,Beinhausen,Vulkaneifel,07233
+3394,Neichen,Neichen,Vulkaneifel,07233
+3395,Boxberg,Boxberg,Vulkaneifel,07233
+3396,Mosbruch,Mosbruch,Vulkaneifel,07233
+3397,Ueß,Ueß,Vulkaneifel,07233
+3398,Horperath,Horperath,Vulkaneifel,07233
+3399,Berenbach,Berenbach,Vulkaneifel,07233
+3400,Kötterichen,Kötterichen,Vulkaneifel,07233
+3401,Höchstberg,Höchstberg,Vulkaneifel,07233
+3402,Kaperich,Kaperich,Vulkaneifel,07233
+3403,Uersfeld,Uersfeld,Vulkaneifel,07233
+3404,Gunderath,Gunderath,Vulkaneifel,07233
+3405,Sassen,Sassen,Vulkaneifel,07233
+3406,Kolverath,Kolverath,Vulkaneifel,07233
+3407,Retterath,Retterath,Vulkaneifel,07233
+3408,Lirstal,Lirstal,Vulkaneifel,07233
+3409,Oberelz,Oberelz,Vulkaneifel,07233
+3410,Arbach,Arbach,Vulkaneifel,07233
+3411,Mannebach,Mannebach,Vulkaneifel,07233
+3412,Bereborn,Bereborn,Vulkaneifel,07233
+3413,Brücktal,Brücktal,Vulkaneifel,07233
+3414,Kirsbach,Kirsbach,Vulkaneifel,07233
+3415,Nitz,Nitz,Vulkaneifel,07233
+3416,Drees,Drees,Vulkaneifel,07233
+3417,Welcherath,Welcherath,Vulkaneifel,07233
+3418,Reimerath,Reimerath,Vulkaneifel,07233
+3419,Hünerbach,Kelberg,Vulkaneifel,07233
+3420,Köttelbach,Kelberg,Vulkaneifel,07233
+3421,Kelberg,Kelberg,Vulkaneifel,07233
+3422,Zermüllen,Kelberg,Vulkaneifel,07233
+3423,Rothenbach,Kelberg,Vulkaneifel,07233
+3424,Bodenbach,Bodenbach,Vulkaneifel,07233
+3425,Gelenberg,Gelenberg,Vulkaneifel,07233
+3426,Bongard,Bongard,Vulkaneifel,07233
+3427,Borler,Borler,Vulkaneifel,07233
+3441,Nohn,Nohn,Vulkaneifel,07233
+3442,Üxheim-Ahütte,Üxheim,Vulkaneifel,07233
+3443,Leudersdorf,Üxheim,Vulkaneifel,07233
+3444,Niederehe,Üxheim,Vulkaneifel,07233
+3445,Heyroth,Üxheim,Vulkaneifel,07233
+3446,Oberehe,Oberehe-Stroheich,Vulkaneifel,07233
+3447,Stroheich,Oberehe-Stroheich,Vulkaneifel,07233
+3448,Zilsdorf,Walsdorf,Vulkaneifel,07233
+3449,Walsdorf,Walsdorf,Vulkaneifel,07233
+3450,Loogh,Kerpen (Eifel),Vulkaneifel,07233
+3451,Kerpen,Kerpen (Eifel),Vulkaneifel,07233
+3452,Wiesbaum,Wiesbaum,Vulkaneifel,07233
+3453,Mirbach,Wiesbaum,Vulkaneifel,07233
+3454,Berndorf,Berndorf,Vulkaneifel,07233
+3455,Hillesheim,Hillesheim,Vulkaneifel,07233
+3456,Dohm-Lammersdorf,Dohm-Lammersdorf,Vulkaneifel,07233
+3457,Bolsdorf,Hillesheim,Vulkaneifel,07233
+3458,Niederbettingen,Hillesheim,Vulkaneifel,07233
+3459,Oberbettingen,Oberbettingen,Vulkaneifel,07233
+3460,Basberg,Basberg,Vulkaneifel,07233
+3471,Lissendorf,Lissendorf,Vulkaneifel,07233
+3472,Birgel,Birgel,Vulkaneifel,07233
+3473,Gönnersdorf,Gönnersdorf,Vulkaneifel,07233
+3474,Feusdorf,Feusdorf,Vulkaneifel,07233
+3475,Esch,Esch,Vulkaneifel,07233
+3476,Jünkerath,Jünkerath,Vulkaneifel,07233
+3477,Schüller,Schüller,Vulkaneifel,07233
+3478,Stadtkyll,Stadtkyll,Vulkaneifel,07233
+3479,Schönfeld,Stadtkyll,Vulkaneifel,07233
+3480,Steffeln,Steffeln,Vulkaneifel,07233
+3481,Auel,Steffeln,Vulkaneifel,07233
+3483,Reuth,Reuth,Vulkaneifel,07233
+3484,Kerschenbach,Kerschenbach,Vulkaneifel,07233
+3485,Ormont,Ormont,Vulkaneifel,07233
+3486,Hallschlag,Hallschlag,Vulkaneifel,07233
+3487,Scheid,Scheid,Vulkaneifel,07233
+3501,Breitscheid,Breitscheid,Mainz-Bingen,07339
+3502,Steeg,Bacharach,Mainz-Bingen,07339
+3503,Bacharach,Bacharach,Mainz-Bingen,07339
+3504,Manubach,Manubach,Mainz-Bingen,07339
+3505,Oberdiebach,Oberdiebach,Mainz-Bingen,07339
+3506,Oberheimbach,Oberheimbach,Mainz-Bingen,07339
+3507,Niederheimbach,Niederheimbach,Mainz-Bingen,07339
+3508,Trechtingshausen,Trechtingshausen,Mainz-Bingen,07339
+3509,Weiler,Weiler bei Bingen,Mainz-Bingen,07339
+3510,Waldalgesheim,Waldalgesheim,Mainz-Bingen,07339
+3511,Genheim,Waldalgesheim,Mainz-Bingen,07339
+3512,Münster-Sarmsheim,Münster-Sarmsheim,Mainz-Bingen,07339
+3521,Bingerbrück,Bingen am Rhein,Mainz-Bingen,07339
+3522,Bingen,Bingen am Rhein,Mainz-Bingen,07339
+3523,Kempten,Bingen am Rhein,Mainz-Bingen,07339
+3524,Gaulsheim,Bingen am Rhein,Mainz-Bingen,07339
+3525,Büdesheim,Bingen am Rhein,Mainz-Bingen,07339
+3526,Dietersheim,Bingen am Rhein,Mainz-Bingen,07339
+3527,Sponsheim,Bingen am Rhein,Mainz-Bingen,07339
+3528,Dromersheim,Bingen am Rhein,Mainz-Bingen,07339
+3541,Grolsheim,Grolsheim,Mainz-Bingen,07339
+3542,Gensingen,Gensingen,Mainz-Bingen,07339
+3543,Horrweiler,Horrweiler,Mainz-Bingen,07339
+3544,Aspisheim,Aspisheim,Mainz-Bingen,07339
+3545,Welgesheim,Welgesheim,Mainz-Bingen,07339
+3546,Zotzenheim,Zotzenheim,Mainz-Bingen,07339
+3547,Sprendlingen,Sprendlingen,Mainz-Bingen,07339
+3548,Badenheim,Badenheim,Mainz-Bingen,07339
+3549,Sankt Johann,Sankt Johann,Mainz-Bingen,07339
+3550,Wolfsheim,Wolfsheim,Mainz-Bingen,07339
+3561,Ober-Hilbersheim,Ober-Hilbersheim,Mainz-Bingen,07339
+3562,Nieder-Hilbersheim,Nieder-Hilbersheim,Mainz-Bingen,07339
+3563,Engelstadt,Engelstadt,Mainz-Bingen,07339
+3564,Bubenheim,Bubenheim,Mainz-Bingen,07339
+3565,Schwabenheim,Schwabenheim an der Selz,Mainz-Bingen,07339
+3566,Appenheim,Appenheim,Mainz-Bingen,07339
+3567,Ockenheim,Ockenheim,Mainz-Bingen,07339
+3568,Gau-Algesheim,Gau-Algesheim,Mainz-Bingen,07339
+3581,Großwinternheim,Ingelheim am Rhein,Mainz-Bingen,07339
+3582,Ober-Ingelheim,Ingelheim am Rhein,Mainz-Bingen,07339
+3583,Nieder-Ingelheim,Ingelheim am Rhein,Mainz-Bingen,07339
+3584,Frei-Weinheim,Ingelheim am Rhein,Mainz-Bingen,07339
+3591,Heidesheim,Ingelheim am Rhein,Mainz-Bingen,07339
+3592,Wackernheim,Ingelheim am Rhein,Mainz-Bingen,07339
+3596,Budenheim,Budenheim,Mainz-Bingen,07339
+3601,Elsheim,Stadecken-Elsheim,Mainz-Bingen,07339
+3602,Stadecken,Stadecken-Elsheim,Mainz-Bingen,07339
+3603,Essenheim,Essenheim,Mainz-Bingen,07339
+3604,Ober-Olm,Ober-Olm,Mainz-Bingen,07339
+3605,Klein-Winternheim,Klein-Winternheim,Mainz-Bingen,07339
+3606,Nieder-Olm,Nieder-Olm,Mainz-Bingen,07339
+3607,Sörgenloch,Sörgenloch,Mainz-Bingen,07339
+3608,Zornheim,Zornheim,Mainz-Bingen,07339
+3609,Jugenheim,Jugenheim in Rheinhessen,Mainz-Bingen,07339
+3621,Harxheim,Harxheim,Mainz-Bingen,07339
+3622,Gau-Bischofsheim,Gau-Bischofsheim,Mainz-Bingen,07339
+3623,Bodenheim,Bodenheim,Mainz-Bingen,07339
+3624,Nackenheim,Nackenheim,Mainz-Bingen,07339
+3625,Lörzweiler,Lörzweiler,Mainz-Bingen,07339
+3636,Nierstein,Nierstein,Mainz-Bingen,07339
+3637,Schwabsburg,Nierstein,Mainz-Bingen,07339
+3638,Mommenheim,Mommenheim,Mainz-Bingen,07339
+3639,Selzen,Selzen,Mainz-Bingen,07339
+3640,Hahnheim,Hahnheim,Mainz-Bingen,07339
+3641,Undenheim,Undenheim,Mainz-Bingen,07339
+3642,Köngernheim,Köngernheim,Mainz-Bingen,07339
+3643,Friesenheim,Friesenheim,Mainz-Bingen,07339
+3644,Dalheim,Dalheim,Mainz-Bingen,07339
+3645,Dexheim,Dexheim,Mainz-Bingen,07339
+3646,Oppenheim,Oppenheim,Mainz-Bingen,07339
+3647,Dienheim,Dienheim,Mainz-Bingen,07339
+3656,Ludwigshöhe,Ludwigshöhe,Mainz-Bingen,07339
+3657,Guntersblum,Guntersblum,Mainz-Bingen,07339
+3658,Uelversheim,Uelversheim,Mainz-Bingen,07339
+3659,Weinolsheim,Weinolsheim,Mainz-Bingen,07339
+3660,Dolgesheim,Dolgesheim,Mainz-Bingen,07339
+3661,Eimsheim,Eimsheim,Mainz-Bingen,07339
+3662,Hillesheim,Hillesheim,Mainz-Bingen,07339
+3663,Wintersheim,Wintersheim,Mainz-Bingen,07339
+3664,Dorn-Dürkheim,Dorn-Dürkheim,Mainz-Bingen,07339
+3701,Mainz,Mainz,Stadt Mainz,07315
+3702,Weisenau,Mainz,Stadt Mainz,07315
+3703,Laubenheim,Mainz,Stadt Mainz,07315
+3704,Hechtsheim,Mainz,Stadt Mainz,07315
+3705,Ebersheim,Mainz,Stadt Mainz,07315
+3706,Marienborn,Mainz,Stadt Mainz,07315
+3707,Bretzenheim,Mainz,Stadt Mainz,07315
+3708,Drais,Mainz,Stadt Mainz,07315
+3709,Finthen,Mainz,Stadt Mainz,07315
+3710,Gonsenheim,Mainz,Stadt Mainz,07315
+3711,Mombach,Mainz,Stadt Mainz,07315
+3751,Partenheim,Partenheim,Alzey-Worms,07331
+3752,Nieder-Saulheim,Saulheim,Alzey-Worms,07331
+3753,Ober-Saulheim,Saulheim,Alzey-Worms,07331
+3754,Udenheim,Udenheim,Alzey-Worms,07331
+3755,Schornsheim,Schornsheim,Alzey-Worms,07331
+3756,Gabsheim,Gabsheim,Alzey-Worms,07331
+3757,Spiesheim,Spiesheim,Alzey-Worms,07331
+3758,Wörrstadt,Wörrstadt,Alzey-Worms,07331
+3759,Rommersheim,Wörrstadt,Alzey-Worms,07331
+3760,Ensheim,Ensheim,Alzey-Worms,07331
+3761,Armsheim,Armsheim,Alzey-Worms,07331
+3762,Schimsheim,Armsheim,Alzey-Worms,07331
+3763,Sulzheim,Sulzheim,Alzey-Worms,07331
+3764,Vendersheim,Vendersheim,Alzey-Worms,07331
+3765,Wallertheim,Wallertheim,Alzey-Worms,07331
+3766,Gau-Weinheim,Gau-Weinheim,Alzey-Worms,07331
+3767,Wißberg,Wallertheim,Alzey-Worms,07331
+3776,Gau-Bickelheim,Gau-Bickelheim,Alzey-Worms,07331
+3777,Wöllstein,Wöllstein,Alzey-Worms,07331
+3778,Gumbsheim,Gumbsheim,Alzey-Worms,07331
+3779,Eckelsheim,Eckelsheim,Alzey-Worms,07331
+3780,Siefersheim,Siefersheim,Alzey-Worms,07331
+3781,Wonsheim,Wonsheim,Alzey-Worms,07331
+3782,Stein-Bockenheim,Stein-Bockenheim,Alzey-Worms,07331
+3783,Wendelsheim,Wendelsheim,Alzey-Worms,07331
+3784,Dreigemeindewald,Wendelsheim,Alzey-Worms,07331
+3796,Nieder-Wiesen,Nieder-Wiesen,Alzey-Worms,07331
+3797,Nack,Nack,Alzey-Worms,07331
+3798,Bechenheim,Bechenheim,Alzey-Worms,07331
+3799,Offenheim,Offenheim,Alzey-Worms,07331
+3800,Mauchenheim,Mauchenheim,Alzey-Worms,07331
+3801,Erbes-Büdesheim,Erbes-Büdesheim,Alzey-Worms,07331
+3802,Uffhofen,Flonheim,Alzey-Worms,07331
+3803,Flonheim,Flonheim,Alzey-Worms,07331
+3804,Bornheim,Bornheim,Alzey-Worms,07331
+3805,Lonsheim,Lonsheim,Alzey-Worms,07331
+3806,Bermersheim,Bermersheim vor der Höhe,Alzey-Worms,07331
+3807,Albig,Albig,Alzey-Worms,07331
+3808,Biebelnheim,Biebelnheim,Alzey-Worms,07331
+3809,Bechtolsheim,Bechtolsheim,Alzey-Worms,07331
+3810,Gau-Odernheim,Gau-Odernheim,Alzey-Worms,07331
+3811,Gau-Köngernheim,Gau-Odernheim,Alzey-Worms,07331
+3812,Framersheim,Framersheim,Alzey-Worms,07331
+3813,Gau-Heppenheim,Gau-Heppenheim,Alzey-Worms,07331
+3814,Kettenheim,Kettenheim,Alzey-Worms,07331
+3815,Wahlheim,Wahlheim,Alzey-Worms,07331
+3816,Freimersheim,Freimersheim,Alzey-Worms,07331
+3817,Esselborn,Esselborn,Alzey-Worms,07331
+3818,Dintesheim,Dintesheim,Alzey-Worms,07331
+3819,Eppelsheim,Eppelsheim,Alzey-Worms,07331
+3820,Flomborn,Flomborn,Alzey-Worms,07331
+3821,Ober-Flörsheim,Ober-Flörsheim,Alzey-Worms,07331
+3831,Alzey,Alzey,Alzey-Worms,07331
+3832,Weinheim,Alzey,Alzey-Worms,07331
+3833,Heimersheim,Alzey,Alzey-Worms,07331
+3834,Dautenheim,Alzey,Alzey-Worms,07331
+3841,Mölsheim,Mölsheim,Alzey-Worms,07331
+3842,Wachenheim,Wachenheim,Alzey-Worms,07331
+3843,Monsheim,Monsheim,Alzey-Worms,07331
+3844,Kriegsheim,Monsheim,Alzey-Worms,07331
+3845,Hohen-Sülzen,Hohen-Sülzen,Alzey-Worms,07331
+3846,Offstein,Offstein,Alzey-Worms,07331
+3847,Mörstadt,Mörstadt,Alzey-Worms,07331
+3848,Nieder-Flörsheim,Flörsheim-Dalsheim,Alzey-Worms,07331
+3849,Dalsheim,Flörsheim-Dalsheim,Alzey-Worms,07331
+3861,Gundheim,Gundheim,Alzey-Worms,07331
+3862,Bermersheim,Bermersheim,Alzey-Worms,07331
+3863,Westhofen,Westhofen,Alzey-Worms,07331
+3864,Gundersheim,Gundersheim,Alzey-Worms,07331
+3865,Hangen-Weisheim,Hangen-Weisheim,Alzey-Worms,07331
+3866,Hochborn,Hochborn,Alzey-Worms,07331
+3867,Monzernheim,Monzernheim,Alzey-Worms,07331
+3868,Dittelsheim,Dittelsheim-Heßloch,Alzey-Worms,07331
+3869,Heßloch,Dittelsheim-Heßloch,Alzey-Worms,07331
+3870,Frettenheim,Frettenheim,Alzey-Worms,07331
+3871,Bechtheim,Bechtheim,Alzey-Worms,07331
+3881,Mettenheim,Mettenheim,Alzey-Worms,07331
+3882,Alsheim,Alsheim,Alzey-Worms,07331
+3883,Gimbsheim,Gimbsheim,Alzey-Worms,07331
+3884,Eich,Eich,Alzey-Worms,07331
+3885,Hamm,Hamm am Rhein,Alzey-Worms,07331
+3891,Osthofen,Osthofen,Alzey-Worms,07331
+3901,Ibersheim,Worms,Stadt Worms,07319
+3902,Rheindürkheim,Worms,Stadt Worms,07319
+3903,Herrnsheim,Worms,Stadt Worms,07319
+3904,Abenheim,Worms,Stadt Worms,07319
+3905,Pfeddersheim,Worms,Stadt Worms,07319
+3906,Heppenheim,Worms,Stadt Worms,07319
+3907,Wiesoppenheim,Worms,Stadt Worms,07319
+3908,Horchheim,Worms,Stadt Worms,07319
+3909,Hochheim,Worms,Stadt Worms,07319
+3910,Neuhausen,Worms,Stadt Worms,07319
+3911,Worms,Worms,Stadt Worms,07319
+3912,Weinsheim,Worms,Stadt Worms,07319
+3913,Pfiffligheim,Worms,Stadt Worms,07319
+3914,Leiselheim,Worms,Stadt Worms,07319
+3951,Bobenheim,Bobenheim-Roxheim,Rhein-Pfalz-Kreis,07338
+3952,Roxheim,Bobenheim-Roxheim,Rhein-Pfalz-Kreis,07338
+3961,Kleinniedesheim,Kleinniedesheim,Rhein-Pfalz-Kreis,07338
+3962,Großniedesheim,Großniedesheim,Rhein-Pfalz-Kreis,07338
+3963,Heuchelheim,Heuchelheim bei Frankenthal,Rhein-Pfalz-Kreis,07338
+3964,Beindersheim,Beindersheim,Rhein-Pfalz-Kreis,07338
+3965,Heßheim,Heßheim,Rhein-Pfalz-Kreis,07338
+3971,Lambsheim,Lambsheim,Rhein-Pfalz-Kreis,07338
+3976,Maxdorf,Maxdorf,Rhein-Pfalz-Kreis,07338
+3977,Birkenheide,Birkenheide,Rhein-Pfalz-Kreis,07338
+3978,Fußgönheim,Fußgönheim,Rhein-Pfalz-Kreis,07338
+3991,Rödersheim,Rödersheim-Gronau,Rhein-Pfalz-Kreis,07338
+3992,Alsheim-Gronau,Rödersheim-Gronau,Rhein-Pfalz-Kreis,07338
+3993,Schauernheim,Dannstadt-Schauernheim,Rhein-Pfalz-Kreis,07338
+3994,Dannstadt,Dannstadt-Schauernheim,Rhein-Pfalz-Kreis,07338
+3995,Assenheim,Hochdorf-Assenheim,Rhein-Pfalz-Kreis,07338
+3996,Hochdorf,Hochdorf-Assenheim,Rhein-Pfalz-Kreis,07338
+4006,Böhl,Böhl-Iggelheim,Rhein-Pfalz-Kreis,07338
+4007,Iggelheim,Böhl-Iggelheim,Rhein-Pfalz-Kreis,07338
+4016,Mutterstadt,Mutterstadt,Rhein-Pfalz-Kreis,07338
+4021,Limburgerhof,Limburgerhof,Rhein-Pfalz-Kreis,07338
+4026,Neuhofen,Neuhofen,Rhein-Pfalz-Kreis,07338
+4031,Altrip,Altrip,Rhein-Pfalz-Kreis,07338
+4036,Waldsee,Waldsee,Rhein-Pfalz-Kreis,07338
+4037,Otterstadt,Otterstadt,Rhein-Pfalz-Kreis,07338
+4046,Schifferstadt,Schifferstadt,Rhein-Pfalz-Kreis,07338
+4056,Dudenhofen,Dudenhofen,Rhein-Pfalz-Kreis,07338
+4057,Hanhofen,Hanhofen,Rhein-Pfalz-Kreis,07338
+4058,Harthausen,Harthausen,Rhein-Pfalz-Kreis,07338
+4071,Berghausen,Römerberg,Rhein-Pfalz-Kreis,07338
+4072,Heiligenstein,Römerberg,Rhein-Pfalz-Kreis,07338
+4073,Mechtersheim,Römerberg,Rhein-Pfalz-Kreis,07338
+4101,Speyer,Speyer,Stadt Speyer,07318
+4151,Rheingönheim,Ludwigshafen am Rhein,Stadt Ludwigshafen a. Rh.,07314
+4152,Mundenheim,Ludwigshafen am Rhein,Stadt Ludwigshafen a. Rh.,07314
+4153,Maudach,Ludwigshafen am Rhein,Stadt Ludwigshafen a. Rh.,07314
+4154,Ruchheim,Ludwigshafen am Rhein,Stadt Ludwigshafen a. Rh.,07314
+4155,Oggersheim,Ludwigshafen am Rhein,Stadt Ludwigshafen a. Rh.,07314
+4156,Ludwigshafen,Ludwigshafen am Rhein,Stadt Ludwigshafen a. Rh.,07314
+4157,Friesenheim,Ludwigshafen am Rhein,Stadt Ludwigshafen a. Rh.,07314
+4158,Oppau,Ludwigshafen am Rhein,Stadt Ludwigshafen a. Rh.,07314
+4159,Edigheim,Ludwigshafen am Rhein,Stadt Ludwigshafen a. Rh.,07314
+4201,Mörsch,Frankenthal (Pfalz),Stadt Frankenthal (Pfalz),07311
+4202,Frankenthal,Frankenthal (Pfalz),Stadt Frankenthal (Pfalz),07311
+4203,Studernheim,Frankenthal (Pfalz),Stadt Frankenthal (Pfalz),07311
+4204,Flomersheim,Frankenthal (Pfalz),Stadt Frankenthal (Pfalz),07311
+4205,Eppstein,Frankenthal (Pfalz),Stadt Frankenthal (Pfalz),07311
+4251,Geinsheim,Neustadt an der Weinstraße,Stadt Neustadt a.d. W.,07316
+4252,Duttweiler,Neustadt an der Weinstraße,Stadt Neustadt a.d. W.,07316
+4253,Lachen-Speyerdorf,Neustadt an der Weinstraße,Stadt Neustadt a.d. W.,07316
+4254,Diedesfeld,Neustadt an der Weinstraße,Stadt Neustadt a.d. W.,07316
+4256,Hambach,Neustadt an der Weinstraße,Stadt Neustadt a.d. W.,07316
+4257,Neustadt,Neustadt an der Weinstraße,Stadt Neustadt a.d. W.,07316
+4258,Haardt,Neustadt an der Weinstraße,Stadt Neustadt a.d. W.,07316
+4259,Gimmeldingen,Neustadt an der Weinstraße,Stadt Neustadt a.d. W.,07316
+4260,Königsbach,Neustadt an der Weinstraße,Stadt Neustadt a.d. W.,07316
+4261,Mußbach,Neustadt an der Weinstraße,Stadt Neustadt a.d. W.,07316
+4301,Haßloch,Haßloch,Bad Dürkheim,07332
+4306,Meckenheim,Meckenheim,Bad Dürkheim,07332
+4307,Ruppertsberg,Ruppertsberg,Bad Dürkheim,07332
+4308,Niederkirchen,Niederkirchen bei Deidesheim,Bad Dürkheim,07332
+4309,Forst,Forst an der Weinstraße,Bad Dürkheim,07332
+4310,Deidesheim,Deidesheim,Bad Dürkheim,07332
+4321,Lindenberg,Lindenberg,Bad Dürkheim,07332
+4322,Lambrecht,Lambrecht (Pfalz),Bad Dürkheim,07332
+4323,Frankeneck,Frankeneck,Bad Dürkheim,07332
+4324,Esthal,Esthal,Bad Dürkheim,07332
+4325,Elmstein,Elmstein,Bad Dürkheim,07332
+4326,Weidenthal,Weidenthal,Bad Dürkheim,07332
+4327,Neidenfels,Neidenfels,Bad Dürkheim,07332
+4336,Wachenheim,Wachenheim an der Weinstraße,Bad Dürkheim,07332
+4337,Friedelsheim,Friedelsheim,Bad Dürkheim,07332
+4338,Gönnheim,Gönnheim,Bad Dürkheim,07332
+4339,Ellerstadt,Ellerstadt,Bad Dürkheim,07332
+4351,Bad Dürkheim,Bad Dürkheim,Bad Dürkheim,07332
+4352,Bad Dürkheim -Ganerb,Bad Dürkheim,Bad Dürkheim,07332
+4353,Seebach,Bad Dürkheim,Bad Dürkheim,07332
+4354,Grethen,Bad Dürkheim,Bad Dürkheim,07332
+4355,Hardenburg,Bad Dürkheim,Bad Dürkheim,07332
+4356,Leistadt,Bad Dürkheim,Bad Dürkheim,07332
+4358,Ungstein,Bad Dürkheim,Bad Dürkheim,07332
+4366,Erpolzheim,Erpolzheim,Bad Dürkheim,07332
+4367,Weisenheim am Sand,Weisenheim am Sand,Bad Dürkheim,07332
+4368,Weisenheim am Sand -Ganerb,Weisenheim am Sand,Bad Dürkheim,07332
+4369,Freinsheim,Freinsheim,Bad Dürkheim,07332
+4370,Freinsheim -Ganerb,Freinsheim,Bad Dürkheim,07332
+4371,Kallstadt,Kallstadt,Bad Dürkheim,07332
+4372,Kallstadt -Ganerb,Kallstadt,Bad Dürkheim,07332
+4373,Herxheim,Herxheim am Berg,Bad Dürkheim,07332
+4374,Herxheim -Ganerb,Herxheim am Berg,Bad Dürkheim,07332
+4375,Dackenheim,Dackenheim,Bad Dürkheim,07332
+4376,Dackenheim -Ganerb,Dackenheim,Bad Dürkheim,07332
+4377,Weisenheim am Berg,Weisenheim am Berg,Bad Dürkheim,07332
+4378,Weisenheim am Berg -Ganerb,Weisenheim am Berg,Bad Dürkheim,07332
+4379,Bobenheim,Bobenheim am Berg,Bad Dürkheim,07332
+4380,Bobenheim -Ganerb,Bobenheim am Berg,Bad Dürkheim,07332
+4396,Battenberg,Battenberg (Pfalz),Bad Dürkheim,07332
+4398,Neuleiningen,Neuleiningen,Bad Dürkheim,07332
+4399,Neuleiningen-Leiningerwald,Neuleiningen,Bad Dürkheim,07332
+4400,Kleinkarlbach,Kleinkarlbach,Bad Dürkheim,07332
+4402,Kirchheim,Kirchheim an der Weinstraße,Bad Dürkheim,07332
+4403,Jerusalemsberg,Kirchheim an der Weinstraße,Bad Dürkheim,07332
+4404,Bissersheim,Bissersheim,Bad Dürkheim,07332
+4405,Großkarlbach,Großkarlbach,Bad Dürkheim,07332
+4406,Laumersheim,Laumersheim,Bad Dürkheim,07332
+4407,Gerolsheim,Gerolsheim,Bad Dürkheim,07332
+4408,Dirmstein,Dirmstein,Bad Dürkheim,07332
+4409,Obersülzen,Obersülzen,Bad Dürkheim,07332
+4410,Colgenstein-Heidesheim,Obrigheim (Pfalz),Bad Dürkheim,07332
+4411,Albsheim/Eis,Obrigheim (Pfalz),Bad Dürkheim,07332
+4412,Mühlheim,Obrigheim (Pfalz),Bad Dürkheim,07332
+4413,Obrigheim,Obrigheim (Pfalz),Bad Dürkheim,07332
+4414,Großbockenheim,Bockenheim an der Weinstraße,Bad Dürkheim,07332
+4415,Kleinbockenheim,Bockenheim an der Weinstraße,Bad Dürkheim,07332
+4416,Kindenheim,Kindenheim,Bad Dürkheim,07332
+4417,Quirnheim,Quirnheim,Bad Dürkheim,07332
+4418,Mertesheim,Mertesheim,Bad Dürkheim,07332
+4419,Rodenbach,Ebertsheim,Bad Dürkheim,07332
+4420,Ebertsheim,Ebertsheim,Bad Dürkheim,07332
+4426,Asselheim,Grünstadt,Bad Dürkheim,07332
+4427,Grünstadt,Grünstadt,Bad Dürkheim,07332
+4428,Sausenheim,Grünstadt,Bad Dürkheim,07332
+4429,Grünstadt-Leiningerwald,Grünstadt,Bad Dürkheim,07332
+4441,Tiefenthal,Tiefenthal,Bad Dürkheim,07332
+4442,Hettenleidelheim,Hettenleidelheim,Bad Dürkheim,07332
+4443,Wattenheim,Wattenheim,Bad Dürkheim,07332
+4444,Carlsberg,Carlsberg,Bad Dürkheim,07332
+4445,Hertlingshausen,Carlsberg,Bad Dürkheim,07332
+4446,Altleiningen,Altleiningen,Bad Dürkheim,07332
+4501,Ramsen,Ramsen,Donnersbergkreis,07333
+4502,Eisenberg,Eisenberg (Pfalz),Donnersbergkreis,07333
+4503,Stauf,Eisenberg (Pfalz),Donnersbergkreis,07333
+4504,Kerzenheim,Kerzenheim,Donnersbergkreis,07333
+4516,Breunigweiler,Breunigweiler,Donnersbergkreis,07333
+4517,Sippersfeld,Sippersfeld,Donnersbergkreis,07333
+4518,Gonbach,Gonbach,Donnersbergkreis,07333
+4519,Münchweiler,Münchweiler an der Alsenz,Donnersbergkreis,07333
+4520,Wartenberg-Rohrbach,Wartenberg-Rohrbach,Donnersbergkreis,07333
+4521,Lohnsfeld,Lohnsfeld,Donnersbergkreis,07333
+4522,Potzbach,Winnweiler,Donnersbergkreis,07333
+4523,Höringen,Höringen,Donnersbergkreis,07333
+4524,Winnweiler,Winnweiler,Donnersbergkreis,07333
+4525,Hochstein,Winnweiler,Donnersbergkreis,07333
+4526,Schweisweiler,Schweisweiler,Donnersbergkreis,07333
+4527,Falkenstein,Falkenstein,Donnersbergkreis,07333
+4528,Imsbach,Imsbach,Donnersbergkreis,07333
+4529,Alsenbrück-Langmeil,Winnweiler,Donnersbergkreis,07333
+4530,Börrstadt,Börrstadt,Donnersbergkreis,07333
+4531,Steinbach,Steinbach am Donnersberg,Donnersbergkreis,07333
+4541,Weitersweiler,Weitersweiler,Donnersbergkreis,07333
+4542,Dreisen,Dreisen,Donnersbergkreis,07333
+4543,Standenbühl,Standenbühl,Donnersbergkreis,07333
+4544,Göllheim,Göllheim,Donnersbergkreis,07333
+4545,Lautersheim,Lautersheim,Donnersbergkreis,07333
+4546,Biedesheim,Biedesheim,Donnersbergkreis,07333
+4547,Rüssingen,Rüssingen,Donnersbergkreis,07333
+4548,Immesheim,Immesheim,Donnersbergkreis,07333
+4549,Ottersheim,Ottersheim,Donnersbergkreis,07333
+4550,Bubenheim,Bubenheim,Donnersbergkreis,07333
+4551,Harxheim,Zellertal,Donnersbergkreis,07333
+4552,Niefernheim,Zellertal,Donnersbergkreis,07333
+4553,Zell,Zellertal,Donnersbergkreis,07333
+4554,Einselthum,Einselthum,Donnersbergkreis,07333
+4555,Albisheim/Pfrimm,Albisheim (Pfrimm),Donnersbergkreis,07333
+4566,Stetten,Stetten,Donnersbergkreis,07333
+4567,Gauersheim,Gauersheim,Donnersbergkreis,07333
+4568,Rittersheim,Rittersheim,Donnersbergkreis,07333
+4569,Ilbesheim,Ilbesheim,Donnersbergkreis,07333
+4570,Morschheim,Morschheim,Donnersbergkreis,07333
+4571,Bischheim,Bischheim,Donnersbergkreis,07333
+4572,Marnheim,Marnheim,Donnersbergkreis,07333
+4573,Bolanden,Bolanden,Donnersbergkreis,07333
+4574,Bennhausen,Bennhausen,Donnersbergkreis,07333
+4575,Jakobsweiler,Jakobsweiler,Donnersbergkreis,07333
+4576,Dannenfels,Dannenfels,Donnersbergkreis,07333
+4577,Kirchheimbolanden,Kirchheimbolanden,Donnersbergkreis,07333
+4578,Orbis,Orbis,Donnersbergkreis,07333
+4579,Oberwiesen,Oberwiesen,Donnersbergkreis,07333
+4580,Kriegsfeld,Kriegsfeld,Donnersbergkreis,07333
+4581,Mörsfeld,Mörsfeld,Donnersbergkreis,07333
+4591,Niederhausen,Niederhausen an der Appel,Donnersbergkreis,07333
+4592,Winterborn,Winterborn,Donnersbergkreis,07333
+4593,Kalkofen,Kalkofen,Donnersbergkreis,07333
+4594,Münsterappel,Münsterappel,Donnersbergkreis,07333
+4595,Oberhausen,Oberhausen an der Appel,Donnersbergkreis,07333
+4596,Gaugrehweiler,Gaugrehweiler,Donnersbergkreis,07333
+4597,Alsenz,Alsenz,Donnersbergkreis,07333
+4598,Oberndorf,Oberndorf,Donnersbergkreis,07333
+4599,Mannweiler,Mannweiler-Cölln,Donnersbergkreis,07333
+4600,Cölln,Mannweiler-Cölln,Donnersbergkreis,07333
+4601,Schiersfeld,Schiersfeld,Donnersbergkreis,07333
+4602,Sitters,Sitters,Donnersbergkreis,07333
+4603,Niedermoschel,Niedermoschel,Donnersbergkreis,07333
+4604,Obermoschel,Obermoschel,Donnersbergkreis,07333
+4605,Unkenbach,Unkenbach,Donnersbergkreis,07333
+4606,Finkenbach-Gersweiler,Finkenbach-Gersweiler,Donnersbergkreis,07333
+4607,Waldgrehweiler,Waldgrehweiler,Donnersbergkreis,07333
+4616,Teschenmoschel,Teschenmoschel,Donnersbergkreis,07333
+4617,Dörrmoschel,Dörrmoschel,Donnersbergkreis,07333
+4618,Bisterschied,Bisterschied,Donnersbergkreis,07333
+4619,Schönborn,Schönborn,Donnersbergkreis,07333
+4620,Ransweiler,Ransweiler,Donnersbergkreis,07333
+4621,Stahlberg,Stahlberg,Donnersbergkreis,07333
+4622,Katzenbach,Katzenbach,Donnersbergkreis,07333
+4623,Dielkirchen,Dielkirchen,Donnersbergkreis,07333
+4624,Steingruben,Dielkirchen,Donnersbergkreis,07333
+4625,Bayerfeld-Steckweiler,Bayerfeld-Steckweiler,Donnersbergkreis,07333
+4626,Sankt Alban,Sankt Alban,Donnersbergkreis,07333
+4627,Gerbach,Gerbach,Donnersbergkreis,07333
+4628,Würzweiler,Würzweiler,Donnersbergkreis,07333
+4629,Ruppertsecken,Ruppertsecken,Donnersbergkreis,07333
+4630,Marienthal,Rockenhausen,Donnersbergkreis,07333
+4631,Rockenhausen,Rockenhausen,Donnersbergkreis,07333
+4632,Dörnbach,Rockenhausen,Donnersbergkreis,07333
+4633,Imsweiler,Imsweiler,Donnersbergkreis,07333
+4634,Gehrweiler,Gehrweiler,Donnersbergkreis,07333
+4635,Gundersweiler,Gundersweiler,Donnersbergkreis,07333
+4636,Reichsthal,Reichsthal,Donnersbergkreis,07333
+4637,Seelen,Seelen,Donnersbergkreis,07333
+4638,Rathskirchen,Rathskirchen,Donnersbergkreis,07333
+4639,Rudolphskirchen,Rathskirchen,Donnersbergkreis,07333
+4651,Nußbach,Nußbach,Kusel,07336
+4652,Reipoltskirchen,Reipoltskirchen,Kusel,07336
+4653,Berzweiler,Hefersweiler,Kusel,07336
+4654,Hefersweiler,Hefersweiler,Kusel,07336
+4655,Relsberg,Relsberg,Kusel,07336
+4656,Einöllen,Einöllen,Kusel,07336
+4657,Oberweiler-Tiefenbach,Oberweiler-Tiefenbach,Kusel,07336
+4658,Wolfstein,Wolfstein,Kusel,07336
+4659,Roßbach,Wolfstein,Kusel,07336
+4660,Kreimbach,Kreimbach-Kaulbach,Kusel,07336
+4661,Kaulbach,Kreimbach-Kaulbach,Kusel,07336
+4662,Rutsweiler an der Lauter,Rutsweiler an der Lauter,Kusel,07336
+4663,Rothselberg,Rothselberg,Kusel,07336
+4664,Jettenbach,Jettenbach,Kusel,07336
+4665,Eßweiler,Eßweiler,Kusel,07336
+4666,Oberweiler im Tal,Oberweiler im Tal,Kusel,07336
+4667,Hinzweiler,Hinzweiler,Kusel,07336
+4668,Aschbach,Aschbach,Kusel,07336
+4681,Lohnweiler,Lohnweiler,Kusel,07336
+4682,Heinzenhausen,Heinzenhausen,Kusel,07336
+4683,Hohenöllen,Hohenöllen,Kusel,07336
+4684,Cronenberg,Cronenberg,Kusel,07336
+4685,Ginsweiler,Ginsweiler,Kusel,07336
+4686,Adenbach,Adenbach,Kusel,07336
+4687,Odenbach,Odenbach,Kusel,07336
+4688,Medard,Medard,Kusel,07336
+4689,Lauterecken,Lauterecken,Kusel,07336
+4690,Kappeln,Kappeln,Kusel,07336
+4691,Hoppstädten,Hoppstädten,Kusel,07336
+4692,Merzweiler,Merzweiler,Kusel,07336
+4693,Langweiler,Langweiler,Kusel,07336
+4694,Unterjeckenbach,Unterjeckenbach,Kusel,07336
+4695,Homberg,Homberg,Kusel,07336
+4696,Herren-Sulzbach,Herren-Sulzbach,Kusel,07336
+4697,Grumbach,Grumbach,Kusel,07336
+4698,Hausweiler,Hausweiler,Kusel,07336
+4699,Wiesweiler,Wiesweiler,Kusel,07336
+4700,Buborn,Buborn,Kusel,07336
+4701,Offenbach,Offenbach-Hundheim,Kusel,07336
+4702,Hundheim,Offenbach-Hundheim,Kusel,07336
+4703,Nerzweiler,Nerzweiler,Kusel,07336
+4704,Hachenbach,Glanbrücken,Kusel,07336
+4705,Niedereisenbach,Glanbrücken,Kusel,07336
+4706,Deimberg,Deimberg,Kusel,07336
+4707,Kirrweiler,Kirrweiler,Kusel,07336
+4708,Sankt Julian-Obereisenbach,Sankt Julian,Kusel,07336
+4709,Eschenau,Sankt Julian,Kusel,07336
+4710,Gumbsweiler,Sankt Julian,Kusel,07336
+4711,Schwarzland,Sankt Julian,Kusel,07336
+4721,Horschbach,Horschbach,Kusel,07336
+4722,Welchweiler,Welchweiler,Kusel,07336
+4723,Elzweiler,Elzweiler,Kusel,07336
+4724,Bosenbach,Bosenbach,Kusel,07336
+4725,Friedelhausen,Bosenbach,Kusel,07336
+4726,Föckelberg,Föckelberg,Kusel,07336
+4727,Niederstaufenbach,Niederstaufenbach,Kusel,07336
+4728,Oberstaufenbach,Oberstaufenbach,Kusel,07336
+4729,Neunkirchen am Potzberg,Neunkirchen am Potzberg,Kusel,07336
+4730,Rutsweiler am Glan,Rutsweiler am Glan,Kusel,07336
+4731,Rammelsbach,Rammelsbach,Kusel,07336
+4732,Altenglan,Altenglan,Kusel,07336
+4733,Mühlbach,Altenglan,Kusel,07336
+4734,Patersbach,Altenglan,Kusel,07336
+4735,Erdesbach,Erdesbach,Kusel,07336
+4736,Ulmet,Ulmet,Kusel,07336
+4737,Rathsweiler,Rathsweiler,Kusel,07336
+4738,Niederalben,Niederalben,Kusel,07336
+4741,Bedesbach,Bedesbach,Kusel,07336
+4751,Oberalben,Oberalben,Kusel,07336
+4752,Dennweiler-Frohnbach,Dennweiler-Frohnbach,Kusel,07336
+4753,Körborn,Körborn,Kusel,07336
+4754,Blaubach,Blaubach,Kusel,07336
+4755,Kusel,Kusel,Kusel,07336
+4756,Diedelkopf,Kusel,Kusel,07336
+4757,Bledesbach,Kusel,Kusel,07336
+4758,Haschbach,Haschbach am Remigiusberg,Kusel,07336
+4759,Theisbergstegen,Theisbergstegen,Kusel,07336
+4760,Godelhausen,Theisbergstegen,Kusel,07336
+4761,Etschberg,Etschberg,Kusel,07336
+4762,Schellweiler,Schellweiler,Kusel,07336
+4763,Konken,Konken,Kusel,07336
+4764,Ehweiler,Ehweiler,Kusel,07336
+4765,Ruthweiler,Ruthweiler,Kusel,07336
+4766,Burglichtenberg,Thallichtenberg,Kusel,07336
+4767,Thallichtenberg,Thallichtenberg,Kusel,07336
+4768,Pfeffelbach,Pfeffelbach,Kusel,07336
+4769,Reichweiler,Reichweiler,Kusel,07336
+4770,Albessen,Albessen,Kusel,07336
+4771,Herchweiler,Herchweiler,Kusel,07336
+4772,Selchenbach,Selchenbach,Kusel,07336
+4781,Langenbach,Langenbach,Kusel,07336
+4782,Krottelbach,Krottelbach,Kusel,07336
+4783,Herschweiler-Pettersheim,Herschweiler-Pettersheim,Kusel,07336
+4784,Wahnwegen,Wahnwegen,Kusel,07336
+4785,Hüffler,Hüffler,Kusel,07336
+4786,Liebsthal,Quirnbach/Pfalz,Kusel,07336
+4787,Quirnbach,Quirnbach/Pfalz,Kusel,07336
+4788,Rehweiler,Rehweiler,Kusel,07336
+4789,Eisenbach,Matzenbach,Kusel,07336
+4790,Gimsbach,Matzenbach,Kusel,07336
+4791,Matzenbach,Matzenbach,Kusel,07336
+4792,Bettenhausen,Glan-Münchweiler,Kusel,07336
+4793,Glan-Münchweiler,Glan-Münchweiler,Kusel,07336
+4794,Nanzweiler,Nanzdietschweiler,Kusel,07336
+4795,Nanzdiezweiler,Nanzdietschweiler,Kusel,07336
+4796,Dietschweiler,Nanzdietschweiler,Kusel,07336
+4797,Börsborn,Börsborn,Kusel,07336
+4798,Haschbach/Glan,Henschtal,Kusel,07336
+4799,Trahweiler,Henschtal,Kusel,07336
+4800,Steinbach,Steinbach am Glan,Kusel,07336
+4801,Frutzweiler,Steinbach am Glan,Kusel,07336
+4810,Ohmbach,Ohmbach,Kusel,07336
+4813,Frohnhofen,Frohnhofen,Kusel,07336
+4814,Altenkirchen,Altenkirchen,Kusel,07336
+4815,Dittweiler,Dittweiler,Kusel,07336
+4816,Brücken,Brücken (Pfalz),Kusel,07336
+4817,Gries,Gries,Kusel,07336
+4818,Sand,Schönenberg-Kübelberg,Kusel,07336
+4819,Schönenberg,Schönenberg-Kübelberg,Kusel,07336
+4820,Kübelberg,Schönenberg-Kübelberg,Kusel,07336
+4821,Schmittweiler,Schönenberg-Kübelberg,Kusel,07336
+4831,Breitenbach,Breitenbach,Kusel,07336
+4832,Dunzweiler,Dunzweiler,Kusel,07336
+4833,Waldmohr,Waldmohr,Kusel,07336
+4834,Eichelscheiderhof,Waldmohr,Kusel,07336
+4851,Elschbach,Bruchmühlbach-Miesau,Kaiserslautern,07335
+4852,Obermiesau,Bruchmühlbach-Miesau,Kaiserslautern,07335
+4853,Niedermiesau,Bruchmühlbach-Miesau,Kaiserslautern,07335
+4854,Vogelbach,Bruchmühlbach-Miesau,Kaiserslautern,07335
+4855,Bruchmühlbach,Bruchmühlbach-Miesau,Kaiserslautern,07335
+4856,Mühlbach,Bruchmühlbach-Miesau,Kaiserslautern,07335
+4857,Lambsborn,Lambsborn,Kaiserslautern,07335
+4858,Martinshöhe,Martinshöhe,Kaiserslautern,07335
+4859,Langwieden,Langwieden,Kaiserslautern,07335
+4860,Gerhardsbrunn,Gerhardsbrunn,Kaiserslautern,07335
+4866,Mittelbrunn,Mittelbrunn,Kaiserslautern,07335
+4867,Oberarnbach,Oberarnbach,Kaiserslautern,07335
+4868,Bann,Bann,Kaiserslautern,07335
+4869,Kindsbach,Kindsbach,Kaiserslautern,07335
+4870,Landstuhl,Landstuhl,Kaiserslautern,07335
+4871,Hauptstuhl,Hauptstuhl,Kaiserslautern,07335
+4881,Hütschenhausen,Hütschenhausen,Kaiserslautern,07335
+4882,Spesbach,Hütschenhausen,Kaiserslautern,07335
+4883,Katzenbach,Hütschenhausen,Kaiserslautern,07335
+4884,Schrollbach,Niedermohr,Kaiserslautern,07335
+4885,Niedermohr,Niedermohr,Kaiserslautern,07335
+4886,Reuschbach,Niedermohr,Kaiserslautern,07335
+4887,Obermohr,Steinwenden,Kaiserslautern,07335
+4888,Steinwenden,Steinwenden,Kaiserslautern,07335
+4889,Weltersbach,Steinwenden,Kaiserslautern,07335
+4890,Kottweiler-Schwanden,Kottweiler-Schwanden,Kaiserslautern,07335
+4891,Miesenbach,Ramstein-Miesenbach,Kaiserslautern,07335
+4892,Ramstein,Ramstein-Miesenbach,Kaiserslautern,07335
+4901,Weilerbach,Weilerbach,Kaiserslautern,07335
+4902,Rodenbach,Rodenbach,Kaiserslautern,07335
+4903,Eulenbis,Eulenbis,Kaiserslautern,07335
+4904,Erzenhausen,Erzenhausen,Kaiserslautern,07335
+4905,Pörrbach,Schwedelbach,Kaiserslautern,07335
+4906,Schwedelbach,Schwedelbach,Kaiserslautern,07335
+4907,Mackenbach,Mackenbach,Kaiserslautern,07335
+4908,Reichenbachsteegen,Reichenbach-Steegen,Kaiserslautern,07335
+4909,Reichenbach,Reichenbach-Steegen,Kaiserslautern,07335
+4910,Fockenberg-Limbach,Reichenbach-Steegen,Kaiserslautern,07335
+4911,Albersbach,Reichenbach-Steegen,Kaiserslautern,07335
+4912,Kollweiler,Kollweiler,Kaiserslautern,07335
+4921,Frankelbach,Frankelbach,Kaiserslautern,07335
+4922,Obersulzbach,Sulzbachtal,Kaiserslautern,07335
+4923,Untersulzbach,Sulzbachtal,Kaiserslautern,07335
+4924,Katzweiler,Katzweiler,Kaiserslautern,07335
+4925,Sambach,Otterbach,Kaiserslautern,07335
+4926,Otterbach,Otterbach,Kaiserslautern,07335
+4927,Mehlbach,Mehlbach,Kaiserslautern,07335
+4928,Hirschhorn,Hirschhorn/Pfalz,Kaiserslautern,07335
+4929,Olsbrücken,Olsbrücken,Kaiserslautern,07335
+4941,Wörsbach,Niederkirchen,Kaiserslautern,07335
+4942,Morbach,Niederkirchen,Kaiserslautern,07335
+4943,Niederkirchen,Niederkirchen,Kaiserslautern,07335
+4944,Heimkirchen,Niederkirchen,Kaiserslautern,07335
+4945,Schallodenbach,Schallodenbach,Kaiserslautern,07335
+4946,Heiligenmoschel,Heiligenmoschel,Kaiserslautern,07335
+4947,Schneckenhausen,Schneckenhausen,Kaiserslautern,07335
+4948,Otterberg,Otterberg,Kaiserslautern,07335
+4956,Baalborn,Mehlingen,Kaiserslautern,07335
+4957,Neukirchen,Mehlingen,Kaiserslautern,07335
+4958,Mehlingen,Mehlingen,Kaiserslautern,07335
+4959,Sembach,Sembach,Kaiserslautern,07335
+4960,Neuhemsbach,Neuhemsbach,Kaiserslautern,07335
+4961,Enkenbach,Enkenbach-Alsenborn,Kaiserslautern,07335
+4962,Alsenborn,Enkenbach-Alsenborn,Kaiserslautern,07335
+4971,Fischbach,Fischbach,Kaiserslautern,07335
+4972,Frankenstein,Frankenstein,Kaiserslautern,07335
+4973,Hochspeyer,Hochspeyer,Kaiserslautern,07335
+4974,Waldleiningen,Waldleiningen,Kaiserslautern,07335
+4981,Trippstadt,Trippstadt,Kaiserslautern,07335
+4982,Stelzenberg,Stelzenberg,Kaiserslautern,07335
+4983,Krickenbach,Krickenbach,Kaiserslautern,07335
+4984,Queidersbach,Queidersbach,Kaiserslautern,07335
+4985,Linden,Linden,Kaiserslautern,07335
+4986,Schopp,Schopp,Kaiserslautern,07335
+5001,Kaiserslautern,Kaiserslautern,Stadt Kaiserslautern,07312
+5002,Dansenberg,Kaiserslautern,Stadt Kaiserslautern,07312
+5003,Hohenecken,Kaiserslautern,Stadt Kaiserslautern,07312
+5004,Siegelbach,Kaiserslautern,Stadt Kaiserslautern,07312
+5005,Stockborn,Kaiserslautern,Stadt Kaiserslautern,07312
+5006,Erfenbach,Kaiserslautern,Stadt Kaiserslautern,07312
+5007,Morlautern,Kaiserslautern,Stadt Kaiserslautern,07312
+5008,Erlenbach,Kaiserslautern,Stadt Kaiserslautern,07312
+5009,Mölschbach,Kaiserslautern,Stadt Kaiserslautern,07312
+5051,Bechhofen,Bechhofen,Südwestpfalz,07340
+5052,Rosenkopf,Rosenkopf,Südwestpfalz,07340
+5053,Wiesbach,Wiesbach,Südwestpfalz,07340
+5054,Käshofen,Käshofen,Südwestpfalz,07340
+5055,Kleinbundenbach,Kleinbundenbach,Südwestpfalz,07340
+5056,Großbundenbach,Großbundenbach,Südwestpfalz,07340
+5057,Battweiler,Battweiler,Südwestpfalz,07340
+5058,Contwig,Contwig,Südwestpfalz,07340
+5059,Stambach,Contwig,Südwestpfalz,07340
+5060,Dellfeld,Dellfeld,Südwestpfalz,07340
+5061,Walshausen,Walshausen,Südwestpfalz,07340
+5062,Kleinsteinhausen,Kleinsteinhausen,Südwestpfalz,07340
+5063,Großsteinhausen,Großsteinhausen,Südwestpfalz,07340
+5064,Riedelberg,Riedelberg,Südwestpfalz,07340
+5065,Dietrichingen,Dietrichingen,Südwestpfalz,07340
+5066,Mauschbach,Mauschbach,Südwestpfalz,07340
+5067,Althornbach,Althornbach,Südwestpfalz,07340
+5068,Hornbach,Hornbach,Südwestpfalz,07340
+5101,Zweibrücken,Zweibrücken,Stadt Zweibrücken,07320
+5102,Rimschweiler,Zweibrücken,Stadt Zweibrücken,07320
+5103,Ixheim,Zweibrücken,Stadt Zweibrücken,07320
+5104,Mittelbach,Zweibrücken,Stadt Zweibrücken,07320
+5105,Hengstbach,Zweibrücken,Stadt Zweibrücken,07320
+5106,Wattweiler,Zweibrücken,Stadt Zweibrücken,07320
+5107,Bubenhausen-Ernstweiler,Zweibrücken,Stadt Zweibrücken,07320
+5108,Niederauerbach,Zweibrücken,Stadt Zweibrücken,07320
+5109,Oberauerbach,Zweibrücken,Stadt Zweibrücken,07320
+5110,Mörsbach,Zweibrücken,Stadt Zweibrücken,07320
+5151,Pirmasens,Pirmasens,Stadt Pirmasens,07317
+5152,Fehrbach,Pirmasens,Stadt Pirmasens,07317
+5153,Hengsberg,Pirmasens,Stadt Pirmasens,07317
+5154,Windsberg,Pirmasens,Stadt Pirmasens,07317
+5155,Gersbach,Pirmasens,Stadt Pirmasens,07317
+5156,Winzeln,Pirmasens,Stadt Pirmasens,07317
+5157,Erlenbrunn,Pirmasens,Stadt Pirmasens,07317
+5158,Niedersimten,Pirmasens,Stadt Pirmasens,07317
+5200,Obersimten,Obersimten,Südwestpfalz,07340
+5201,Ruppertsweiler,Ruppertsweiler,Südwestpfalz,07340
+5202,Lemberg,Lemberg,Südwestpfalz,07340
+5203,Eppenbrunn,Eppenbrunn,Südwestpfalz,07340
+5204,Trulben,Trulben,Südwestpfalz,07340
+5205,Hilst,Hilst,Südwestpfalz,07340
+5206,Schweix,Schweix,Südwestpfalz,07340
+5207,Kröppen,Kröppen,Südwestpfalz,07340
+5208,Vinningen,Vinningen,Südwestpfalz,07340
+5209,Bottenbach,Bottenbach,Südwestpfalz,07340
+5221,Dusenbrücken,Nünschweiler,Südwestpfalz,07340
+5222,Nünschweiler,Nünschweiler,Südwestpfalz,07340
+5223,Höheischweiler,Höheischweiler,Südwestpfalz,07340
+5224,Petersberg,Petersberg,Südwestpfalz,07340
+5225,Thalfröschen,Thaleischweiler-Fröschen,Südwestpfalz,07340
+5226,Thaleischweiler,Thaleischweiler-Fröschen,Südwestpfalz,07340
+5227,Höhfröschen,Höhfröschen,Südwestpfalz,07340
+5228,Höhmühlbach,Rieschweiler-Mühlbach,Südwestpfalz,07340
+5229,Rieschweiler,Rieschweiler-Mühlbach,Südwestpfalz,07340
+5230,Maßweiler,Maßweiler,Südwestpfalz,07340
+5231,Reifenberg,Reifenberg,Südwestpfalz,07340
+5241,Niederhausen,Winterbach (Pfalz),Südwestpfalz,07340
+5242,Winterbach,Winterbach (Pfalz),Südwestpfalz,07340
+5243,Krähenberg,Krähenberg,Südwestpfalz,07340
+5244,Knopp-Labach,Knopp-Labach,Südwestpfalz,07340
+5245,Biedershausen,Biedershausen,Südwestpfalz,07340
+5246,Oberhausen,Wallhalben,Südwestpfalz,07340
+5247,Wallhalben,Wallhalben,Südwestpfalz,07340
+5248,Schmitshausen,Schmitshausen,Südwestpfalz,07340
+5249,Herschberg,Herschberg,Südwestpfalz,07340
+5250,Schauerberg,Schauerberg,Südwestpfalz,07340
+5251,Saalstadt,Saalstadt,Südwestpfalz,07340
+5252,Hettenhausen,Hettenhausen,Südwestpfalz,07340
+5253,Obernheim-Kirchenarnbach,Obernheim-Kirchenarnbach,Südwestpfalz,07340
+5254,Zeselberg,Weselberg,Südwestpfalz,07340
+5255,Harsberg,Weselberg,Südwestpfalz,07340
+5256,Weselberg,Weselberg,Südwestpfalz,07340
+5266,Hermersberg,Hermersberg,Südwestpfalz,07340
+5267,Horbach,Horbach,Südwestpfalz,07340
+5268,Steinalben,Steinalben,Südwestpfalz,07340
+5269,Geiselberg,Geiselberg,Südwestpfalz,07340
+5270,Schmalenberg,Schmalenberg,Südwestpfalz,07340
+5271,Heltersberg,Heltersberg,Südwestpfalz,07340
+5272,Waldfischbach,Waldfischbach-Burgalben,Südwestpfalz,07340
+5273,Burgalben,Waldfischbach-Burgalben,Südwestpfalz,07340
+5274,Höheinöd,Höheinöd,Südwestpfalz,07340
+5286,Donsieders,Donsieders,Südwestpfalz,07340
+5287,Rodalben,Rodalben,Südwestpfalz,07340
+5288,Clausen,Clausen,Südwestpfalz,07340
+5289,Leimen,Leimen,Südwestpfalz,07340
+5290,Merzalben,Merzalben,Südwestpfalz,07340
+5291,Münchweiler,Münchweiler an der Rodalb,Südwestpfalz,07340
+5300,Hinterweidenthal,Hinterweidenthal,Südwestpfalz,07340
+5301,Wilgartswiesen,Wilgartswiesen,Südwestpfalz,07340
+5302,Spirkelbach,Spirkelbach,Südwestpfalz,07340
+5303,Lug,Lug,Südwestpfalz,07340
+5304,Schwanheim,Schwanheim,Südwestpfalz,07340
+5305,Dimbach,Dimbach,Südwestpfalz,07340
+5306,Darstein,Darstein,Südwestpfalz,07340
+5307,Hauenstein,Hauenstein,Südwestpfalz,07340
+5321,Dahn,Dahn,Südwestpfalz,07340
+5322,Erfweiler,Erfweiler,Südwestpfalz,07340
+5323,Schindhard,Schindhard,Südwestpfalz,07340
+5324,Busenberg,Busenberg,Südwestpfalz,07340
+5325,Erlenbach bei Dahn,Erlenbach bei Dahn,Südwestpfalz,07340
+5326,Niederschlettenbach,Niederschlettenbach,Südwestpfalz,07340
+5327,Bundenthal,Bundenthal,Südwestpfalz,07340
+5328,Bruchweiler-Bärenbach,Bruchweiler-Bärenbach,Südwestpfalz,07340
+5329,Rumbach,Rumbach,Südwestpfalz,07340
+5330,Fischbach,Fischbach bei Dahn,Südwestpfalz,07340
+5331,Ludwigswinkel,Ludwigswinkel,Südwestpfalz,07340
+5332,Schönau,Schönau (Pfalz),Südwestpfalz,07340
+5333,Hirschthal,Hirschthal,Südwestpfalz,07340
+5334,Nothweiler,Nothweiler,Südwestpfalz,07340
+5335,Bobenthal,Bobenthal,Südwestpfalz,07340
+5351,Schweigen,Schweigen-Rechtenbach,Südliche Weinstraße,07337
+5353,Rechtenbach,Schweigen-Rechtenbach,Südliche Weinstraße,07337
+5354,Schweighofen,Schweighofen,Südliche Weinstraße,07337
+5355,Kapsweyer,Kapsweyer,Südliche Weinstraße,07337
+5356,Steinfeld,Steinfeld,Südliche Weinstraße,07337
+5357,Niederotterbach,Niederotterbach,Südliche Weinstraße,07337
+5358,Dierbach,Dierbach,Südliche Weinstraße,07337
+5359,Hergersweiler,Hergersweiler,Südliche Weinstraße,07337
+5360,Barbelroth,Barbelroth,Südliche Weinstraße,07337
+5361,Oberhausen,Oberhausen,Südliche Weinstraße,07337
+5362,Niederhorbach,Niederhorbach,Südliche Weinstraße,07337
+5363,Kapellen-Drusweiler,Kapellen-Drusweiler,Südliche Weinstraße,07337
+5364,Oberotterbach,Oberotterbach,Südliche Weinstraße,07337
+5366,Dörrenbach,Dörrenbach,Südliche Weinstraße,07337
+5367,Böllenborn,Böllenborn,Südliche Weinstraße,07337
+5368,Birkenhördt,Birkenhördt,Südliche Weinstraße,07337
+5369,Vorderweidenthal,Vorderweidenthal,Südliche Weinstraße,07337
+5370,Oberschlettenbach,Oberschlettenbach,Südliche Weinstraße,07337
+5371,Blankenborn,Bad Bergzabern,Südliche Weinstraße,07337
+5372,Bad Bergzabern,Bad Bergzabern,Südliche Weinstraße,07337
+5373,Pleisweiler-Oberhofen,Pleisweiler-Oberhofen,Südliche Weinstraße,07337
+5374,Gleiszellen-Gleishorbach,Gleiszellen-Gleishorbach,Südliche Weinstraße,07337
+5375,Klingenmünster,Klingenmünster,Südliche Weinstraße,07337
+5381,Heuchelheim,Heuchelheim-Klingen,Südliche Weinstraße,07337
+5382,Klingen,Heuchelheim-Klingen,Südliche Weinstraße,07337
+5383,Appenhofen,Billigheim-Ingenheim,Südliche Weinstraße,07337
+5384,Ingenheim,Billigheim-Ingenheim,Südliche Weinstraße,07337
+5385,Mühlhofen,Billigheim-Ingenheim,Südliche Weinstraße,07337
+5386,Billigheim,Billigheim-Ingenheim,Südliche Weinstraße,07337
+5387,Impflingen,Impflingen,Südliche Weinstraße,07337
+5388,Göcklingen,Göcklingen,Südliche Weinstraße,07337
+5389,Ilbesheim,Ilbesheim bei Landau in der Pfalz,Südliche Weinstraße,07337
+5390,Eschbach,Eschbach,Südliche Weinstraße,07337
+5391,Leinsweiler,Leinsweiler,Südliche Weinstraße,07337
+5392,Ranschbach,Ranschbach,Südliche Weinstraße,07337
+5393,Birkweiler,Birkweiler,Südliche Weinstraße,07337
+5394,Birkweiler-Oberhaingeraide,Birkweiler,Südliche Weinstraße,07337
+5395,Siebeldingen,Siebeldingen,Südliche Weinstraße,07337
+5396,Siebeldingen-Oberhaingeraide,Siebeldingen,Südliche Weinstraße,07337
+5397,Frankweiler,Frankweiler,Südliche Weinstraße,07337
+5398,Frankweiler-Oberhaingeraide,Frankweiler,Südliche Weinstraße,07337
+5399,Böchingen,Böchingen,Südliche Weinstraße,07337
+5400,Böchingen-2.Mittelhaingeraide,Böchingen,Südliche Weinstraße,07337
+5401,Walsheim,Walsheim,Südliche Weinstraße,07337
+5402,Walsheim-2.Mittelhaingeraide,Walsheim,Südliche Weinstraße,07337
+5403,Knöringen,Knöringen,Südliche Weinstraße,07337
+5415,Stein,Gossersweiler-Stein,Südliche Weinstraße,07337
+5416,Gossersweiler,Gossersweiler-Stein,Südliche Weinstraße,07337
+5417,Völkersweiler,Völkersweiler,Südliche Weinstraße,07337
+5418,Wernersberg,Wernersberg,Südliche Weinstraße,07337
+5419,Bindersbach,Annweiler am Trifels,Südliche Weinstraße,07337
+5420,Annweiler,Annweiler am Trifels,Südliche Weinstraße,07337
+5421,Queichhambach,Annweiler am Trifels,Südliche Weinstraße,07337
+5422,Annweiler-Oberhaingeraide,Annweiler am Trifels,Südliche Weinstraße,07337
+5423,Rinnthal,Rinnthal,Südliche Weinstraße,07337
+5424,Gräfenhausen,Annweiler am Trifels,Südliche Weinstraße,07337
+5426,Albersweiler,Albersweiler,Südliche Weinstraße,07337
+5427,Albersweiler-Oberhaingeraide,Albersweiler,Südliche Weinstraße,07337
+5428,Eußerthal,Eußerthal,Südliche Weinstraße,07337
+5429,Dernbach,Dernbach,Südliche Weinstraße,07337
+5430,Dernbach-2.Mittelhaingeraide,Dernbach,Südliche Weinstraße,07337
+5431,Ramberg,Ramberg,Südliche Weinstraße,07337
+5432,Ramberg-2.Mittelhaingeraide,Ramberg,Südliche Weinstraße,07337
+5433,Waldhambach,Waldhambach,Südliche Weinstraße,07337
+5434,Münchweiler,Münchweiler am Klingbach,Südliche Weinstraße,07337
+5435,Waldrohrbach,Waldrohrbach,Südliche Weinstraße,07337
+5436,Silz,Silz,Südliche Weinstraße,07337
+5451,Sankt Martin,Sankt Martin,Südliche Weinstraße,07337
+5452,Sankt Martin-5.Mittelhaingeraide,Sankt Martin,Südliche Weinstraße,07337
+5453,Maikammer,Maikammer,Südliche Weinstraße,07337
+5454,Maikammer-5.Mittelhaingeraide,Maikammer,Südliche Weinstraße,07337
+5455,Kirrweiler,Kirrweiler (Pfalz),Südliche Weinstraße,07337
+5456,Kirrweiler-5.Mittelhaingeraide,Kirrweiler (Pfalz),Südliche Weinstraße,07337
+5466,Edenkoben,Edenkoben,Südliche Weinstraße,07337
+5467,Edenkoben-4.Mittelhaingeraide,Edenkoben,Südliche Weinstraße,07337
+5468,Venningen,Venningen,Südliche Weinstraße,07337
+5469,Venningen-4.Mittelhaingeraide,Venningen,Südliche Weinstraße,07337
+5470,Altdorf,Altdorf,Südliche Weinstraße,07337
+5471,Altdorf-4.Mittelhaingeraide,Altdorf,Südliche Weinstraße,07337
+5472,Böbingen,Böbingen,Südliche Weinstraße,07337
+5473,Böbingen-4.Mittelhaingeraide,Böbingen,Südliche Weinstraße,07337
+5474,Gommersheim,Gommersheim,Südliche Weinstraße,07337
+5475,Gommersheim-4.Mittelhaingeraide,Gommersheim,Südliche Weinstraße,07337
+5476,Freimersheim,Freimersheim (Pfalz),Südliche Weinstraße,07337
+5477,Kleinfischlingen,Kleinfischlingen,Südliche Weinstraße,07337
+5478,Großfischlingen,Großfischlingen,Südliche Weinstraße,07337
+5479,Edesheim,Edesheim,Südliche Weinstraße,07337
+5480,Edesheim-3.Mittelhaingeraide,Edesheim,Südliche Weinstraße,07337
+5481,Roschbach,Roschbach,Südliche Weinstraße,07337
+5482,Roschbach-2.Mittelhaingeraide,Roschbach,Südliche Weinstraße,07337
+5483,Flemlingen,Flemlingen,Südliche Weinstraße,07337
+5484,Flemlingen-2.Mittelhaingeraide,Flemlingen,Südliche Weinstraße,07337
+5485,Hainfeld,Hainfeld,Südliche Weinstraße,07337
+5486,Hainfeld-3.Mittelhaingeraide,Hainfeld,Südliche Weinstraße,07337
+5487,Rhodt,Rhodt unter Rietburg,Südliche Weinstraße,07337
+5488,Rhodt-3.Mittelhaingeraide,Rhodt unter Rietburg,Südliche Weinstraße,07337
+5489,Weyher,Weyher in der Pfalz,Südliche Weinstraße,07337
+5490,Weyher-3.Mittelhaingeraide,Weyher in der Pfalz,Südliche Weinstraße,07337
+5491,Burrweiler,Burrweiler,Südliche Weinstraße,07337
+5492,Burrweiler-2.Mittelhaingeraide,Burrweiler,Südliche Weinstraße,07337
+5493,Gleisweiler,Gleisweiler,Südliche Weinstraße,07337
+5494,Gleisweiler-2.Mittelhaingeraide,Gleisweiler,Südliche Weinstraße,07337
+5515,Offenbach,Offenbach an der Queich,Südliche Weinstraße,07337
+5516,Bornheim,Bornheim,Südliche Weinstraße,07337
+5517,Essingen,Essingen,Südliche Weinstraße,07337
+5518,Oberhochstadt,Hochstadt (Pfalz),Südliche Weinstraße,07337
+5519,Niederhochstadt,Hochstadt (Pfalz),Südliche Weinstraße,07337
+5526,Herxheimweyher,Herxheimweyher,Südliche Weinstraße,07337
+5527,Herxheim,Herxheim bei Landau/Pfalz,Südliche Weinstraße,07337
+5528,Hayna,Herxheim bei Landau/Pfalz,Südliche Weinstraße,07337
+5529,Insheim,Insheim,Südliche Weinstraße,07337
+5530,Rohrbach,Rohrbach,Südliche Weinstraße,07337
+5551,Landau,Landau in der Pfalz,Stadt Landau in der Pfalz,07313
+5552,Landau-Oberhaingeraide,Landau in der Pfalz,Stadt Landau in der Pfalz,07313
+5553,Mörlheim,Landau in der Pfalz,Stadt Landau in der Pfalz,07313
+5554,Queichheim,Landau in der Pfalz,Stadt Landau in der Pfalz,07313
+5555,Dammheim,Landau in der Pfalz,Stadt Landau in der Pfalz,07313
+5556,Nußdorf,Landau in der Pfalz,Stadt Landau in der Pfalz,07313
+5558,Godramstein,Landau in der Pfalz,Stadt Landau in der Pfalz,07313
+5560,Arzheim,Landau in der Pfalz,Stadt Landau in der Pfalz,07313
+5561,Wollmesheim,Landau in der Pfalz,Stadt Landau in der Pfalz,07313
+5562,Mörzheim,Landau in der Pfalz,Stadt Landau in der Pfalz,07313
+5596,Oberlustadt,Lustadt,Germersheim,07334
+5597,Niederlustadt,Lustadt,Germersheim,07334
+5598,Westheim,Westheim (Pfalz),Germersheim,07334
+5599,Lingenfeld,Lingenfeld,Germersheim,07334
+5600,Schwegenheim,Schwegenheim,Germersheim,07334
+5601,Freisbach,Freisbach,Germersheim,07334
+5602,Weingarten,Weingarten (Pfalz),Germersheim,07334
+5616,Zeiskam,Zeiskam,Germersheim,07334
+5617,Ottersheim,Ottersheim bei Landau,Germersheim,07334
+5618,Knittelsheim,Knittelsheim,Germersheim,07334
+5619,Bellheim,Bellheim,Germersheim,07334
+5631,Germersheim,Germersheim,Germersheim,07334
+5632,Sondernheim,Germersheim,Germersheim,07334
+5641,Hördt,Hördt,Germersheim,07334
+5642,Rülzheim,Rülzheim,Germersheim,07334
+5643,Kuhardt,Kuhardt,Germersheim,07334
+5644,Leimersheim,Leimersheim,Germersheim,07334
+5656,Neupotz,Neupotz,Germersheim,07334
+5657,Jockgrim,Jockgrim,Germersheim,07334
+5658,Rheinzabern,Rheinzabern,Germersheim,07334
+5659,Hatzenbühl,Hatzenbühl,Germersheim,07334
+5671,Kandel,Kandel,Germersheim,07334
+5672,Erlenbach bei Kandel,Erlenbach bei Kandel,Germersheim,07334
+5673,Steinweiler,Steinweiler,Germersheim,07334
+5674,Winden,Winden,Germersheim,07334
+5675,Minfeld,Minfeld,Germersheim,07334
+5676,Freckenfeld,Freckenfeld,Germersheim,07334
+5677,Vollmersweiler,Vollmersweiler,Germersheim,07334
+5686,Schaidt,Wörth am Rhein,Germersheim,07334
+5687,Bienwald,Wörth am Rhein,Germersheim,07334
+5688,Büchelberg,Wörth am Rhein,Germersheim,07334
+5689,Wörth,Wörth am Rhein,Germersheim,07334
+5690,Maximiliansau,Wörth am Rhein,Germersheim,07334
+5696,Hagenbach,Hagenbach,Germersheim,07334
+5697,Neuburg,Neuburg am Rhein,Germersheim,07334
+5698,Berg,Berg (Pfalz),Germersheim,07334
+5699,Scheibenhardt,Scheibenhardt,Germersheim,07334

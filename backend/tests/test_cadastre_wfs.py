@@ -8,7 +8,7 @@ import httpx
 import pytest
 from sqlalchemy import text
 
-from app.cadastre import wfs
+from app.cadastre import directory, wfs
 from app.cadastre.importer import import_districts
 from app.config import Settings
 from app.db import create_engine
@@ -50,14 +50,16 @@ PARCELS = [
 ]
 
 
-def fake_wfs() -> httpx.MockTransport:
+def fake_wfs(parcels: list[dict[str, Any]] | None = None) -> httpx.MockTransport:
+    served = PARCELS if parcels is None else parcels
+
     def handle(request: httpx.Request) -> httpx.Response:
         params = request.url.params
         prop, value = re.search(
             r"<ValueReference>(\w+)</ValueReference><Literal>([^<]*)</Literal>",
             unquote(params["FILTER"]),
         ).groups()  # type: ignore[union-attr]
-        hits = [p for p in PARCELS if p["properties"][prop] == value]
+        hits = [p for p in served if p["properties"][prop] == value]
         start, count = int(params["startIndex"]), int(params["count"])
         return httpx.Response(200, json={"features": hits[start : start + count]})
 
@@ -142,3 +144,18 @@ async def test_fetched_district_is_imported_with_its_outline(
     # Outline = both squares side by side (about 2 x 73 m x 111 m)
     assert (row.name, row.ars) == ("Wfsdorf", "07337")
     assert 15_000 < row.area < 17_000
+
+
+def test_district_directory_finds_names_municipalities_and_numbers() -> None:
+    names = [d.name for d in directory.search("billig")]
+    # Name prefix first, then names containing it, then districts of the municipality
+    assert names[0] == "Billigheim"
+    assert names.index("Oberbillig") < names.index("Appenhofen")
+    assert {"Appenhofen", "Ingenheim", "Mühlhofen"} <= set(names)
+    # Umlauts typed as ue, as plain u or as ü
+    for spelling in ("muehlhofen", "Muhlhofen", "MÜHLHOFEN"):
+        assert [d.number for d in directory.search(spelling)] == ["5385"]
+    assert directory.search("bad berg")[0].name == "Bad Bergzabern"
+    assert [d.name for d in directory.search("5355")] == ["Kapsweyer"]
+    assert directory.search("xyz") == []
+    assert directory.search("  ") == []
