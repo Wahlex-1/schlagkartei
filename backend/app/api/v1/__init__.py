@@ -4,6 +4,7 @@ from app.api.v1 import (
     admin,
     alerts,
     auth,
+    backup,
     benchmark,
     costs,
     health,
@@ -29,6 +30,7 @@ router = APIRouter(prefix="/api/v1")
 router.include_router(health.router)
 router.include_router(auth.router)
 router.include_router(admin.router)
+router.include_router(backup.router)
 router.include_router(plots.router)
 router.include_router(plot_import.router)
 router.include_router(research.router)

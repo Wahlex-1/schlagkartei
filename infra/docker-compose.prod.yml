@@ -65,6 +65,8 @@ services:
       - photos:/srv/photos
       # Kopien der Weingut.db vom iMac, 90 Tage (ADR-045)
       - weingut:/srv/weingut
+      # Ergebnis der nächtlichen Sicherung von infra/backup.sh (ADR-078)
+      - ./state:/srv/state:ro
     depends_on:
       db:
         condition: service_healthy

@@ -948,5 +948,8 @@
   "exportChooseApplications": "Alegeți tratamentele",
   "exportSelectAll": "Toate",
   "exportSelectNone": "Niciunul",
-  "exportApply": "Aplică"
+  "exportApply": "Aplică",
+  "backupFailingSince": "Copia de siguranță eșuează din {date}",
+  "backupLastSuccess": "Ultima copie reușită: {date}",
+  "backupNeverSucceeded": "Nicio copie reușită încă"
 }

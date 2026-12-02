@@ -105,6 +105,8 @@ Nächtlich per cron (`crontab -e`):
 
 Die Log-Datei vorher anlegen und dem Benutzer geben: `sudo touch /var/log/schlagkartei-backup.log && sudo chown "$USER" /var/log/schlagkartei-backup.log`.
 
+**Wenn ein Lauf abbricht** (ADR-078), etwa weil sich der Internetanschluss nachts neu einwählt, versucht das Skript es nach 10 und nach 25 Minuten erneut. Verwaiste Sperren eines abgebrochenen Laufs entfernt restic vorher selbst. Scheitern alle drei Versuche, zeigt die Web-Oberfläche der Betriebsleitung auf der Übersicht „Datensicherung schlägt fehl seit …“. Dasselbe gilt, wenn seit 36 Stunden keine Sicherung geklappt hat, z. B. weil der cron-Eintrag fehlt. Das Ergebnis jedes Laufs steht in `infra/state/backup.json`. Gründe stehen im Log.
+
 Stände ansehen:
 
 ```bash

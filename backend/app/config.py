@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     # Copies of Weingut.db sent by the iMac, kept this many days (ADR-045)
     weingut_dir: str = "/srv/weingut"
     weingut_keep_days: int = Field(default=90, ge=1)
+    # Written by infra/backup.sh after each nightly backup (ADR-078); missing = no backup set up.
+    backup_status_file: str = "/srv/state/backup.json"
     # Demo server with made-up data (ADR-062); allows app.demo to seed and hand out codes.
     demo_mode: bool = False
     # /docs, /redoc and /openapi.json; off in production, they map the whole API.

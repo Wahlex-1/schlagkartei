@@ -1222,5 +1222,10 @@
   "exportChooseApplications": "Anwendungen auswählen",
   "exportSelectAll": "Alle",
   "exportSelectNone": "Keine",
-  "exportApply": "Übernehmen"
+  "exportApply": "Übernehmen",
+  "backupFailingSince": "Datensicherung schlägt fehl seit {date}",
+  "@backupFailingSince": {"placeholders": {"date": {"type": "String"}}},
+  "backupLastSuccess": "Letzte erfolgreiche Sicherung: {date}",
+  "@backupLastSuccess": {"placeholders": {"date": {"type": "String"}}},
+  "backupNeverSucceeded": "Noch keine erfolgreiche Sicherung"
 }

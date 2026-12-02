@@ -908,3 +908,17 @@ Derzeit keine offenen Architekturentscheidungen.
 - **Ohne Historie:** Die Maschinendaten selbst sind nicht nach Datum versioniert; eine Änderung von Kaufpreis oder Verbrauch wirkt auch auf frühere Zeiträume. Nur die Standardwerte haben ein Gültigkeitsdatum.
 
 **Folgen:** Maschinenkosten steigen gegenüber der reinen Abschreibung deutlich (Mulcher im Test: 14 statt 5 €/h). Nachgetragene Stunden zählen zu keinem Schlag; Kosten je ha ändern sich dadurch nicht.
+
+
+## ADR-078 · Sicherung: neue Versuche, verwaiste Sperren, Hinweis in der Web-Oberfläche (02.12.2026)
+
+**Kontext:** In der Nacht auf den 02.12.2026 wählte sich der Internetanschluss des Heimservers um 02:31 neu ein (neue IP-Adresse), mitten im Hochladen zur Storage Box. restic brach ab und ließ seine Sperre zurück; spätere Läufe sicherten zwar, scheiterten aber am Ausdünnen, und `update.sh` verweigerte das Update. Bemerkt hat es niemand, weil es keinen Hinweis gab.
+
+**Entscheidung:**
+- **Neue Versuche:** `infra/backup.sh` versucht es nach 10 und nach 25 Minuten erneut (`BACKUP_RETRY_WAITS`, Sekunden). Eine Neueinwahl dauert Sekunden.
+- **Verwaiste Sperren:** `restic unlock` vor jeder Sicherung. Es entfernt nur Sperren, die älter als 30 Minuten sind oder deren Prozess nicht mehr läuft; beim dritten Versuch ist die Sperre des ersten Laufs in jedem Fall verwaist.
+- **Status:** Nach jedem Lauf schreibt das Skript `infra/state/backup.json` (`last_success`, `last_failure`, `failing_since`). `failing_since` ist der Zeitpunkt des ersten gescheiterten Laufs und bleibt, bis ein Lauf klappt. Die API liest die Datei schreibgeschützt (`/srv/state`) und gibt sie unter `GET /api/v1/admin/backup-status` aus (nur `admin`). Ohne Datei gilt keine Sicherung als eingerichtet, dann kein Hinweis. Klappte seit 36 Stunden keine Sicherung, gilt sie ebenfalls als gescheitert, ab dem Tag nach der letzten erfolgreichen.
+- **Hinweis nur in der Web-Oberfläche:** kleiner Eintrag oben auf der Übersicht, „Datensicherung schlägt fehl seit {Tag}“ mit der letzten erfolgreichen Sicherung. Die Handys zeigen ihn nicht; der Server wird vom Browser aus betreut. Keine E-Mail, kein Dienst von außen.
+
+**Folgen:** Ein dauerhaft gestörter Lauf verzögert ein Update um bis zu 35 Minuten, weil `update.sh` vorher sichert. Server ohne restic sehen nichts.
+

@@ -3344,4 +3344,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportApply => 'Apply';
+
+  @override
+  String backupFailingSince(String date) {
+    return 'Backup failing since $date';
+  }
+
+  @override
+  String backupLastSuccess(String date) {
+    return 'Last successful backup: $date';
+  }
+
+  @override
+  String get backupNeverSucceeded => 'No successful backup yet';
 }

@@ -3365,4 +3365,17 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get exportApply => 'Aplică';
+
+  @override
+  String backupFailingSince(String date) {
+    return 'Copia de siguranță eșuează din $date';
+  }
+
+  @override
+  String backupLastSuccess(String date) {
+    return 'Ultima copie reușită: $date';
+  }
+
+  @override
+  String get backupNeverSucceeded => 'Nicio copie reușită încă';
 }

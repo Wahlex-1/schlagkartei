@@ -50,5 +50,7 @@ infra/data/
 backups/
 infra/.backup-tmp.*/
 infra/.update.lock
+infra/state/*
+!infra/state/.gitkeep
 restore/
 infra/vps/web/out/

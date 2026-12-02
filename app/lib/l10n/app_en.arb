@@ -950,5 +950,8 @@
   "exportChooseApplications": "Choose applications",
   "exportSelectAll": "All",
   "exportSelectNone": "None",
-  "exportApply": "Apply"
+  "exportApply": "Apply",
+  "backupFailingSince": "Backup failing since {date}",
+  "backupLastSuccess": "Last successful backup: {date}",
+  "backupNeverSucceeded": "No successful backup yet"
 }

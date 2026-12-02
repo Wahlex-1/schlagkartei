@@ -3379,4 +3379,17 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get exportApply => 'Zastosuj';
+
+  @override
+  String backupFailingSince(String date) {
+    return 'Kopia zapasowa nie działa od $date';
+  }
+
+  @override
+  String backupLastSuccess(String date) {
+    return 'Ostatnia udana kopia: $date';
+  }
+
+  @override
+  String get backupNeverSucceeded => 'Brak udanej kopii zapasowej';
 }

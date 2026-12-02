@@ -5793,6 +5793,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Übernehmen'**
   String get exportApply;
+
+  /// No description provided for @backupFailingSince.
+  ///
+  /// In de, this message translates to:
+  /// **'Datensicherung schlägt fehl seit {date}'**
+  String backupFailingSince(String date);
+
+  /// No description provided for @backupLastSuccess.
+  ///
+  /// In de, this message translates to:
+  /// **'Letzte erfolgreiche Sicherung: {date}'**
+  String backupLastSuccess(String date);
+
+  /// No description provided for @backupNeverSucceeded.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine erfolgreiche Sicherung'**
+  String get backupNeverSucceeded;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -948,5 +948,8 @@
   "exportChooseApplications": "Wybierz zabiegi",
   "exportSelectAll": "Wszystkie",
   "exportSelectNone": "Żadne",
-  "exportApply": "Zastosuj"
+  "exportApply": "Zastosuj",
+  "backupFailingSince": "Kopia zapasowa nie działa od {date}",
+  "backupLastSuccess": "Ostatnia udana kopia: {date}",
+  "backupNeverSucceeded": "Brak udanej kopii zapasowej"
 }

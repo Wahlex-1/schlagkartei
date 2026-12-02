@@ -18,6 +18,10 @@ if ! restic cat config >/dev/null 2>&1; then
   restic init
 fi
 
+# Sperren eines abgebrochenen Laufs (z. B. Neueinwahl des Anschlusses) blockieren sonst
+# forget/prune. unlock entfernt nur verwaiste Sperren: über 30 Minuten alt oder von einem
+# Prozess, der nicht mehr läuft; ein laufender Lauf behält seine.
+restic unlock
 restic backup --host schlagkartei --tag nightly /backup/db /backup/photos /backup/weingut
 # Research inbox (ADR-058): own tag, never forgotten, so every snapshot is kept.
 restic backup --host schlagkartei --tag research /backup/research
