@@ -9,13 +9,16 @@ from decimal import Decimal
 from typing import Annotated, Any
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Query, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from app import geo
 from app.auth.deps import AdminDep, SessionDep
+from app.cadastre import directory
+from app.cadastre.auto import fetch_missing_districts
+from app.config import Settings
 from app.errors import ApiError
 from app.models import (
     CadastralParcel,
@@ -92,17 +95,36 @@ class ParcelLookupOut(BaseModel):
 async def list_districts(
     _: AdminDep, session: SessionDep, q: Annotated[str, Query(max_length=100)] = ""
 ) -> list[DistrictOut]:
+    """Stored districts first, then districts of RLP not loaded yet (ADR-071).
+
+    A district from the directory is fetched from the ALKIS WFS on the first lookup.
+    """
     query = select(District).order_by(District.name).limit(50)
     if q:
         query = query.where(District.name.ilike(f"%{q}%") | District.number.startswith(q))
-    return [
+    stored = [
         DistrictOut(number=d.number, name=d.name, county=d.county)
         for d in await session.scalars(query)
     ]
+    if q.strip():
+        known = {d.number for d in stored}
+        stored += [
+            DistrictOut(number=e.number, name=e.name, county=e.county)
+            for e in directory.search(q, limit=50)
+            if e.number not in known
+        ]
+    return stored[:50]
 
 
 @router.post("/cadastral-parcels/lookup")
-async def lookup_parcels(body: ParcelLookup, _: AdminDep, session: SessionDep) -> ParcelLookupOut:
+async def lookup_parcels(
+    body: ParcelLookup, _: AdminDep, session: SessionDep, request: Request
+) -> ParcelLookupOut:
+    settings: Settings = request.app.state.settings
+    if settings.cadastre_auto_fetch and await session.get(District, body.district_number) is None:
+        await fetch_missing_districts(
+            session, {body.district_number}, request.app.state.cadastre_transport
+        )
     found, missing = await service.find_parcels(session, body.district_number, body.parcel_numbers)
     return ParcelLookupOut(found=[CadastralParcelOut.of(p) for p in found], missing=missing)
 

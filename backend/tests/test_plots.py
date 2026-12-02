@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -13,6 +14,7 @@ from app.models import CadastralParcel, UserRole
 from app.plots.service import normalise_parcel_number
 from tests.cadastre_data import parcel, square, write_cadastre
 from tests.conftest import DISTRICT, AdminLogin, bearer, enrolled_device, import_cadastre_dir
+from tests.test_cadastre_wfs import fake_wfs, wfs_parcel
 from tests.test_sync import pull_all
 
 PARCEL_AREA = 8100.0
@@ -97,6 +99,36 @@ async def test_districts_can_be_searched(client: AsyncClient, admin: AdminLogin)
     assert response.json() == [
         {"number": DISTRICT, "name": "Testdorf", "county": "Südliche Weinstraße"}
     ]
+
+
+async def test_district_search_offers_districts_not_loaded_yet(
+    client: AsyncClient, admin: AdminLogin
+) -> None:
+    response = await client.get(
+        "/api/v1/admin/districts", params={"q": "kapsweyer"}, headers=admin.headers
+    )
+
+    assert response.json() == [
+        {"number": "5355", "name": "Kapsweyer", "county": "Südliche Weinstraße"}
+    ]
+
+
+async def test_lookup_loads_a_missing_district_from_the_wfs(
+    app: FastAPI, client: AsyncClient, admin: AdminLogin
+) -> None:
+    served = [wfs_parcel("079033", "Handdorf", str(n), "", col) for col, n in enumerate((5, 6))]
+    app.state.settings = app.state.settings.model_copy(update={"cadastre_auto_fetch": True})
+    app.state.cadastre_transport = fake_wfs(served)
+
+    response = await client.post(
+        "/api/v1/admin/cadastral-parcels/lookup",
+        json={"district_number": "9033", "parcel_numbers": ["5", "7"]},
+        headers=admin.headers,
+    )
+
+    body = response.json()
+    assert [p["label"] for p in body["found"]] == ["5"]
+    assert body["missing"] == ["7"]
 
 
 @pytest.mark.usefixtures("cadastre")

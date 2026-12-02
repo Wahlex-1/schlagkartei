@@ -158,6 +158,7 @@ Damit sich Schläge über Gemarkung und Flurstücksnummer anlegen lassen, brauch
 
 - **Bei der Einrichtung** zeigt das Skript ein Suchmenü: Name einer Gemarkung oder Gemeinde eintippen, aus der Trefferliste die passenden Nummern wählen, weitersuchen oder mit Enter fertig. Die Suche findet auch alle Gemarkungen einer Gemeinde, z. B. „Billigheim“ auch Appenhofen, Ingenheim und Mühlhofen, und Umlaute in jeder Schreibweise.
 - **Beim Hochladen des Flächennachweises** (siehe unten) lädt der Server die darin genannten Gemarkungen selbst nach, wenn sie noch fehlen.
+- **Beim Anlegen eines Schlags von Hand** findet die Gemarkungssuche alle Gemarkungen in Rheinland-Pfalz. Fehlt eine noch, wird sie beim Suchen der Flurstücke nachgeladen. Das dauert beim ersten Mal ein paar Sekunden.
 - **Von Hand**, z. B. für einen neueren Stand nach Teilungen:
 
   ```bash

@@ -830,6 +830,7 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 - Der WFS liefert keine Gemarkungsgrenzen; die Grenze ist die Vereinigung der Flurstücke.
 - `infra/install.sh` zeigt bei der Einrichtung ein Suchmenü. Grundlage ist `backend/app/cadastre/gemarkungen_rlp.csv`, eine einmal aus dem WFS gezogene Liste aller 3111 Gemarkungen mit Gemeinde und Kreis (`tools/gemarkungen_rlp.py`); eine Suche direkt im WFS dauerte bis zu einer Minute, weil er nur Flurstücke kennt. `search-districts` findet Name, Gemeinde oder Nummer, Umlaute in jeder Schreibweise.
 - Beim Auslesen von FNN und Weinbaukartei (ADR-057) lädt der Server fehlende Gemarkungen selbst nach, höchstens 15 auf einmal, und meldet geladene und gescheiterte (`cadastre_auto_fetch`, in Tests aus).
+- Die Gemarkungssuche beim Anlegen von Hand zeigt nach den geladenen auch die übrigen aus dem Verzeichnis. Die Flurstückssuche lädt eine fehlende Gemarkung vorher nach.
 - Der Weg über die INSPIRE-Datei bleibt für ganze Kreise oder ohne Netz.
 **Folgen:** Wiederholen holt den neuen Stand; weggefallene Flurstücke werden wie bisher entfernt. Abhängigkeit von einem weiteren Dienst des LVermGeo; fällt er aus, bleibt der Datei-Weg.
 
