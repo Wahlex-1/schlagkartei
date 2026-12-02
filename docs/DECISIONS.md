@@ -890,6 +890,7 @@ Derzeit keine offenen Architekturentscheidungen.
 - **Pflanzenhöhe** = `spray_applications.plant_height_cm`, freiwillig, je Anwendung. Ein BBCH-Text je Kultur wird nicht geführt; der Code genügt maschinenlesbar.
 - **Zusatzstoffe** kommen aus der BVL-Tabelle `zusatzstoff` in `bvl_products` (`adjuvant`). Im Betrieb bleiben sie Mittel der Art `other`, weil ältere Apps eine neue Art nicht lesen könnten. Als Zusatzstoff gilt ein Mittel, dessen Zulassungsnummer in dieser Liste steht.
 - **Fähigkeiten des Servers:** Der Pull liefert `features` (zuerst `plant_height`). Die App zeigt das Höhenfeld nur, wenn der Server es kennt, und lässt das Feld sonst weg, weil ältere Server unbekannte Felder ablehnen und damit die ganze Anwendung verwerfen würden.
+- **Auswahl einzelner Anwendungen:** Der Export nimmt zusätzlich `application_ids`. Im Export-Dialog steht unter dem Zeitraum „Anwendungen: Alle im Zeitraum (n)“; dort lassen sich die gültigen Anwendungen des Zeitraums (und der gewählten Schläge) einzeln an- und abwählen. Ein neuer Zeitraum oder andere Schläge setzen die Auswahl zurück.
 
 **Folgen:** Wer das alte flache JSON ausgewertet hat, muss umstellen; bisher gab es dafür keine Nutzer. Ob PSM-DOK oder Behörden solche Dateien einlesen, ist offen, eine Importbeschreibung gibt es weiter nicht.
 

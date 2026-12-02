@@ -291,3 +291,20 @@ async def test_responsible_person_plant_height_and_adjuvants(
     assert rows[0]["Pflanzenhöhe (cm)"] == "35"
     pdf = await export(client, admin, refs, format="pdf")
     assert pdf.content.startswith(b"%PDF")
+
+
+async def test_export_of_chosen_applications(
+    client: AsyncClient, admin: AdminLogin, refs: dict[str, Any], staff: dict[str, Any]
+) -> None:
+    """For an inspection: only the applications asked for."""
+    await recorded(refs, client, staff)
+    all_of_june = (await export(client, admin, refs, format="json")).json()["anwendungen"]
+    late = all_of_june[-1]["id"]
+
+    chosen = (await export(client, admin, refs, format="json", application_ids=[late])).json()[
+        "anwendungen"
+    ]
+
+    assert [a["id"] for a in chosen] == [late]
+    rows = csv_rows((await export(client, admin, refs, application_ids=[late])).content)
+    assert [r["Beginn"] for r in rows] == ["30.06.2026 23:30"]

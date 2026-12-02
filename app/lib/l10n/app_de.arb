@@ -1213,5 +1213,14 @@
         "type": "String"
       }
     }
-  }
+  },
+  "exportApplications": "Anwendungen",
+  "exportAllApplications": "Alle im Zeitraum ({count})",
+  "@exportAllApplications": {"placeholders": {"count": {"type": "int"}}},
+  "exportApplicationsCount": "{count} ausgewählt",
+  "@exportApplicationsCount": {"placeholders": {"count": {"type": "int"}}},
+  "exportChooseApplications": "Anwendungen auswählen",
+  "exportSelectAll": "Alle",
+  "exportSelectNone": "Keine",
+  "exportApply": "Übernehmen"
 }

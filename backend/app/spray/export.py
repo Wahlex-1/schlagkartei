@@ -172,19 +172,23 @@ async def export_rows(
     plot_ids: Iterable[uuid.UUID] | None,
     order: ExportOrder,
     user: User | None = None,
+    application_ids: Iterable[uuid.UUID] | None = None,
 ) -> list[ExportRow]:
-    """Rows of the record; plot names as `user` chose to see them (ADR-052)."""
+    """Rows of the record; plot names as `user` chose to see them (ADR-052).
+
+    With `application_ids`, only those applications of the period, e.g. the ones an
+    inspection asks for.
+    """
     reversed_ids = select(SprayApplication.corrects_id).where(SprayApplication.is_reversal)
-    applications = list(
-        await session.scalars(
-            select(SprayApplication).where(
-                SprayApplication.started_at >= _berlin_start(first_day),
-                SprayApplication.started_at < _berlin_start(last_day + timedelta(days=1)),
-                SprayApplication.is_reversal.is_(False),
-                SprayApplication.id.not_in(reversed_ids),
-            )
-        )
+    query = select(SprayApplication).where(
+        SprayApplication.started_at >= _berlin_start(first_day),
+        SprayApplication.started_at < _berlin_start(last_day + timedelta(days=1)),
+        SprayApplication.is_reversal.is_(False),
+        SprayApplication.id.not_in(reversed_ids),
     )
+    if application_ids is not None:
+        query = query.where(SprayApplication.id.in_(list(application_ids)))
+    applications = list(await session.scalars(query))
     plots = {p.id: p for p in await session.scalars(select(Plot))}
     wanted = (
         None

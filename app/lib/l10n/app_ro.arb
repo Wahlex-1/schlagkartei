@@ -941,5 +941,12 @@
   "machineHoursDay": "Ziua: {date}",
   "machineHoursNote": "Notă (opțional)",
   "machineHoursRemove": "Elimină orele adăugate",
-  "machineDefaultPercent": "{pct} % din prețul de achiziție"
+  "machineDefaultPercent": "{pct} % din prețul de achiziție",
+  "exportApplications": "Tratamente",
+  "exportAllApplications": "Toate din perioadă ({count})",
+  "exportApplicationsCount": "{count} selectate",
+  "exportChooseApplications": "Alegeți tratamentele",
+  "exportSelectAll": "Toate",
+  "exportSelectNone": "Niciunul",
+  "exportApply": "Aplică"
 }

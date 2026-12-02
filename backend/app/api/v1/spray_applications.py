@@ -87,11 +87,14 @@ async def export_spray_applications(
     format: ExportFormat = ExportFormat.csv,
     order: ExportOrder = ExportOrder.date,
     plot_ids: Annotated[list[uuid.UUID] | None, Query()] = None,
+    application_ids: Annotated[list[uuid.UUID] | None, Query(max_length=1000)] = None,
 ) -> Response:
     """Plant protection record for a period (Berlin calendar days) and plots (§8)."""
     if last_day < first_day:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "invalid_period")
-    rows = await export_rows(session, first_day, last_day, plot_ids, order, principal.user)
+    rows = await export_rows(
+        session, first_day, last_day, plot_ids, order, principal.user, application_ids
+    )
     farm, _version = await load_farm(session, settings.farm_name)
     created = datetime.now(UTC)
     match format:

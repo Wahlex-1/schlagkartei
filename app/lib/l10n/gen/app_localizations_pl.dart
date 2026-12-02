@@ -3354,4 +3354,29 @@ class AppLocalizationsPl extends AppLocalizations {
   String machineDefaultPercent(String pct) {
     return '$pct % ceny zakupu';
   }
+
+  @override
+  String get exportApplications => 'Zabiegi';
+
+  @override
+  String exportAllApplications(int count) {
+    return 'Wszystkie w okresie ($count)';
+  }
+
+  @override
+  String exportApplicationsCount(int count) {
+    return 'Wybrano: $count';
+  }
+
+  @override
+  String get exportChooseApplications => 'Wybierz zabiegi';
+
+  @override
+  String get exportSelectAll => 'Wszystkie';
+
+  @override
+  String get exportSelectNone => 'Żadne';
+
+  @override
+  String get exportApply => 'Zastosuj';
 }

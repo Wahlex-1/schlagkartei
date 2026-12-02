@@ -943,5 +943,12 @@
   "machineHoursDay": "Day: {date}",
   "machineHoursNote": "Note (optional)",
   "machineHoursRemove": "Remove added hours",
-  "machineDefaultPercent": "{pct} % of the purchase price"
+  "machineDefaultPercent": "{pct} % of the purchase price",
+  "exportApplications": "Applications",
+  "exportAllApplications": "All in the period ({count})",
+  "exportApplicationsCount": "{count} selected",
+  "exportChooseApplications": "Choose applications",
+  "exportSelectAll": "All",
+  "exportSelectNone": "None",
+  "exportApply": "Apply"
 }

@@ -5751,6 +5751,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{pct} % vom Neuwert'**
   String machineDefaultPercent(String pct);
+
+  /// No description provided for @exportApplications.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendungen'**
+  String get exportApplications;
+
+  /// No description provided for @exportAllApplications.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle im Zeitraum ({count})'**
+  String exportAllApplications(int count);
+
+  /// No description provided for @exportApplicationsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} ausgewählt'**
+  String exportApplicationsCount(int count);
+
+  /// No description provided for @exportChooseApplications.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendungen auswählen'**
+  String get exportChooseApplications;
+
+  /// No description provided for @exportSelectAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get exportSelectAll;
+
+  /// No description provided for @exportSelectNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine'**
+  String get exportSelectNone;
+
+  /// No description provided for @exportApply.
+  ///
+  /// In de, this message translates to:
+  /// **'Übernehmen'**
+  String get exportApply;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

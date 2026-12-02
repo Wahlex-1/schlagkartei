@@ -5,12 +5,17 @@ import '../../auth/auth_controller.dart';
 import '../../export/file_saver.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
+import '../../products/product.dart';
+import '../../spray/spray_application.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../products/products_screen.dart';
 import '../widgets/sheet.dart';
+import 'application_texts.dart';
+import 'export_applications_picker.dart';
 
 enum ExportFormat { csv, json, pdf }
 
@@ -27,19 +32,22 @@ String _day(DateTime d) =>
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
 
-/// Query of the export endpoint; no plot ids means all plots (ADR-029).
+/// Query of the export endpoint; no plot ids means all plots (ADR-029), no
+/// application ids all applications of the period.
 Map<String, Object> exportQuery({
   required DateTime from,
   required DateTime to,
   required ExportFormat format,
   required ExportOrder order,
   List<String>? plotIds,
+  List<String>? applicationIds,
 }) => {
   'from': _day(from),
   'to': _day(to),
   'format': format.name,
   'order': order.name,
   'plot_ids': ?plotIds,
+  'application_ids': ?applicationIds,
 };
 
 String exportFileName(DateTime from, DateTime to, ExportFormat format) =>
@@ -62,11 +70,15 @@ class _ExportDialogState extends ConsumerState<_ExportDialog> {
 
   /// Null exports all plots.
   List<String>? _plotIds;
+
+  /// Null exports every application of the period; otherwise the ticked ones.
+  Set<String>? _applicationIds;
   var _format = ExportFormat.pdf;
   var _order = ExportOrder.date;
   var _busy = false;
 
   void _year(int year) => setState(() {
+    _applicationIds = null;
     _from = DateTime.utc(year);
     final today = berlinToday();
     _to = year == today.year ? today : DateTime.utc(year, 12, 31);
@@ -83,6 +95,7 @@ class _ExportDialogState extends ConsumerState<_ExportDialog> {
     );
     if (picked == null) return;
     setState(() {
+      _applicationIds = null;
       _from = DateTime.utc(picked.start.year, picked.start.month, picked.start.day);
       _to = DateTime.utc(picked.end.year, picked.end.month, picked.end.day);
     });
@@ -95,7 +108,26 @@ class _ExportDialogState extends ConsumerState<_ExportDialog> {
       selected: _plotIds ?? const [],
       groups: ref.read(allPlotGroupsProvider),
     );
-    if (chosen != null) setState(() => _plotIds = chosen.isEmpty ? null : chosen);
+    if (chosen != null) {
+      setState(() {
+        _plotIds = chosen.isEmpty ? null : chosen;
+        _applicationIds = null;
+      });
+    }
+  }
+
+  Future<void> _pickApplications(List<SprayApplicationInfo> candidates) async {
+    final chosen = await showExportApplicationsPicker(
+      context,
+      applications: candidates,
+      selected: _applicationIds ?? {for (final a in candidates) a.id},
+      plots: {for (final p in ref.read(plotsProvider).value ?? const <PlotInfo>[]) p.id: p},
+      products: {
+        for (final p in ref.read(productsProvider).value ?? const <ProductInfo>[]) p.id: p,
+      },
+    );
+    if (chosen == null) return;
+    setState(() => _applicationIds = chosen.length == candidates.length ? null : chosen);
   }
 
   Future<void> _export() async {
@@ -108,7 +140,14 @@ class _ExportDialogState extends ConsumerState<_ExportDialog> {
     try {
       final bytes = await services.api.getBytes(
         '/api/v1/admin/spray-applications/export',
-        query: exportQuery(from: _from, to: _to, format: _format, order: _order, plotIds: _plotIds),
+        query: exportQuery(
+          from: _from,
+          to: _to,
+          format: _format,
+          order: _order,
+          plotIds: _plotIds,
+          applicationIds: _applicationIds?.toList(),
+        ),
       );
       await saveFile(
         bytes,
@@ -132,6 +171,13 @@ class _ExportDialogState extends ConsumerState<_ExportDialog> {
     final plots = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
     final year = berlinToday().year;
     final plotIds = _plotIds;
+    final candidates = exportableApplications(
+      ref.watch(sprayApplicationsProvider).value ?? const [],
+      from: _from,
+      to: _to,
+      plotIds: plotIds,
+    );
+    final chosen = _applicationIds;
 
     return SheetForm(
       title: Text(l10n.exportTitle),
@@ -176,6 +222,29 @@ class _ExportDialogState extends ConsumerState<_ExportDialog> {
                     TextButton(
                       onPressed: () => setState(() => _plotIds = null),
                       child: Text(l10n.exportAllPlots),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Text(l10n.exportApplications, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.checklist),
+                    label: Text(
+                      chosen == null
+                          ? l10n.exportAllApplications(candidates.length)
+                          : l10n.exportApplicationsCount(chosen.length),
+                    ),
+                    onPressed: candidates.isEmpty ? null : () => _pickApplications(candidates),
+                  ),
+                  if (chosen != null)
+                    TextButton(
+                      onPressed: () => setState(() => _applicationIds = null),
+                      child: Text(l10n.exportAllApplications(candidates.length)),
                     ),
                 ],
               ),

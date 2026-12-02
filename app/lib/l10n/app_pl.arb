@@ -941,5 +941,12 @@
   "machineHoursDay": "Dzień: {date}",
   "machineHoursNote": "Uwaga (opcjonalnie)",
   "machineHoursRemove": "Usuń dopisane godziny",
-  "machineDefaultPercent": "{pct} % ceny zakupu"
+  "machineDefaultPercent": "{pct} % ceny zakupu",
+  "exportApplications": "Zabiegi",
+  "exportAllApplications": "Wszystkie w okresie ({count})",
+  "exportApplicationsCount": "Wybrano: {count}",
+  "exportChooseApplications": "Wybierz zabiegi",
+  "exportSelectAll": "Wszystkie",
+  "exportSelectNone": "Żadne",
+  "exportApply": "Zastosuj"
 }

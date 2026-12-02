@@ -3340,4 +3340,29 @@ class AppLocalizationsRo extends AppLocalizations {
   String machineDefaultPercent(String pct) {
     return '$pct % din prețul de achiziție';
   }
+
+  @override
+  String get exportApplications => 'Tratamente';
+
+  @override
+  String exportAllApplications(int count) {
+    return 'Toate din perioadă ($count)';
+  }
+
+  @override
+  String exportApplicationsCount(int count) {
+    return '$count selectate';
+  }
+
+  @override
+  String get exportChooseApplications => 'Alegeți tratamentele';
+
+  @override
+  String get exportSelectAll => 'Toate';
+
+  @override
+  String get exportSelectNone => 'Niciunul';
+
+  @override
+  String get exportApply => 'Aplică';
 }
