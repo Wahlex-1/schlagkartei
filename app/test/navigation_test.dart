@@ -96,7 +96,7 @@ void main() {
   testWidgets('phones get the tab bar on the main lists only', (tester) async {
     await _pump(tester, Role.admin, const Size(400, 800), '/');
     expect(find.byType(GlassTabBar), findsOneWidget);
-    expect(find.text('Spritzen'), findsOneWidget);
+    expect(find.text('Pflanzenschutz'), findsOneWidget);
     expect(find.text('Mehr'), findsOneWidget);
 
     await _pump(tester, Role.admin, const Size(400, 800), '/plots/abc');

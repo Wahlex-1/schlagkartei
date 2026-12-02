@@ -4339,7 +4339,7 @@ abstract class AppLocalizations {
   /// No description provided for @navSpray.
   ///
   /// In de, this message translates to:
-  /// **'Spritzen'**
+  /// **'Pflanzenschutz'**
   String get navSpray;
 
   /// No description provided for @sprayAreaTitle.

@@ -162,14 +162,21 @@ class _TabButton extends StatelessWidget {
           children: [
             Icon(selected ? area.selectedIcon : area.icon, color: color, size: 24),
             const SizedBox(height: 2),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 10.5,
-                color: color,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            // Long labels such as "Pflanzenschutz" get a little smaller on narrow
+            // phones instead of being cut off.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: color,
+                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  ),
+                ),
               ),
             ),
           ],
