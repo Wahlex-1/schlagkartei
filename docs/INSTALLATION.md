@@ -221,6 +221,8 @@ sudo /opt/schlagkartei/infra/install.sh
 
 Das Skript holt den neuen Stand, lädt die neuen Programme, startet neu und passt die Datenbank automatisch an. Die Einstellungen bleiben, wie sie sind. Vorher lohnt ein Blick in die Änderungen (`git log`) und eine frische Sicherung (`infra/backup.sh`).
 
+**Automatisch:** Bei der Einrichtung fragt das Skript, ob Updates von selbst kommen sollen (Vorgabe: ja). Dann schaut der Server jeden Sonntag um 4 Uhr nach einer neuen Version. Gibt es eine, sichert er zuerst und spielt sie dann ein; scheitert die Sicherung, bleibt alles beim Alten. Protokoll: `/var/log/schlagkartei-update.log`. Aus- oder einschalten: `AUTO_UPDATE=nein` bzw. `ja` in `/opt/schlagkartei/infra/.env`, dann `install.sh` erneut starten.
+
 ## 7. Freiwillige Datenspende für die Forschung
 
 Nach der ersten Anmeldung in der Web-Oberfläche fragt die Schlagkartei die Betriebsleitung einmal, ob der Betrieb Daten für die Forschung zu Arbeitszeiten im Weinbau spenden möchte. Ohne „Ja“ wird nichts gesendet.

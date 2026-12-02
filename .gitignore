@@ -49,5 +49,6 @@ build/
 infra/data/
 backups/
 infra/.backup-tmp.*/
+infra/.update.lock
 restore/
 infra/vps/web/out/

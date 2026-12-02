@@ -7,7 +7,7 @@
 # Fragt nach Adresse, Zugang (Cloudflare-Tunnel oder auf einem gemieteten Server direkt
 # mit eigenem Zertifikat), Betriebsname, Gemarkungen und der ersten Betriebsleitung und
 # erledigt den Rest: Docker, Programm, Passwörter, Start, BVL-Daten, Flurstücke,
-# Sicherung per cron, auf einem Mietserver zusätzlich Firewall, fail2ban und Anmeldung
+# Sicherung per cron, auf Wunsch automatische Updates, auf einem Mietserver zusätzlich Firewall, fail2ban und Anmeldung
 # nur mit Schlüssel.
 #
 # Erneut aufrufen ist gefahrlos: Eine vorhandene infra/.env bleibt stehen, das Skript
@@ -17,6 +17,7 @@
 # Ohne Rückfragen (z. B. cloud-init, infra/cloud-init.yml) über Umgebungsvariablen:
 #   SK_ADRESSE  SK_BETRIEB  SK_MIETSERVER=ja|nein  SK_ZUGANG=direkt|tunnel
 #   SK_TUNNEL_TOKEN (nur beim Tunnel)  SK_GEMARKUNGEN="Kapsweyer, 5356"  SK_SICHERUNG
+#   SK_UPDATES=ja|nein (Vorgabe ja)
 # Die erste Betriebsleitung legt dann ein zweiter Aufruf im Terminal an (Passwort nötig).
 set -euo pipefail
 
@@ -458,6 +459,26 @@ EOF
 else
   info "Noch keine Sicherung eingerichtet. Später dieses Skript erneut starten:"
   info "sudo $DIR/infra/install.sh"
+fi
+
+schritt "Automatische Updates"
+# AUTO_UPDATE in infra/.env merkt sich die Antwort, damit ein erneuter Lauf nicht fragt.
+if [[ -z $(wert AUTO_UPDATE) ]]; then
+  info "Neue Versionen können jeden Sonntag um 4 Uhr von selbst eingespielt werden,"
+  info "mit einer Sicherung vorher. Ohne neue Version passiert nichts."
+  frage SK_UPDATES "Updates automatisch einspielen? (ja/nein)" ja
+  if ja "$SK_UPDATES"; then setze AUTO_UPDATE ja; else setze AUTO_UPDATE nein; fi
+fi
+if ja "$(wert AUTO_UPDATE)"; then
+  cat >/etc/cron.d/schlagkartei-update <<EOF
+# Automatisches Update der Schlagkartei (infra/install.sh, AUTO_UPDATE in infra/.env)
+0 4 * * 0 root $DIR/infra/update.sh >> /var/log/schlagkartei-update.log 2>&1
+EOF
+  touch /var/log/schlagkartei-update.log
+  ok "sonntags um 4 Uhr, Protokoll in /var/log/schlagkartei-update.log"
+else
+  rm -f /etc/cron.d/schlagkartei-update
+  info "aus. Einschalten: AUTO_UPDATE=ja in $ENV_FILE, dann dieses Skript erneut starten."
 fi
 
 # --- Abschluss -----------------------------------------------------------------------------
