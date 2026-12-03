@@ -109,6 +109,30 @@ void main() {
     });
   });
 
+  test('a plot started twice counts its area once', () {
+    final s = _bookings.create(
+      crewUserIds: ['leader', 'anna'],
+      workTypeId: 'mulching',
+      segments: [
+        _segment('p1', 6, 7),
+        _segment('p2', 7, 8, mode: AreaMode.rows, amount: 5),
+        _segment('p1', 8, 9),
+        _segment('p2', 9, 10, mode: AreaMode.rows, amount: 5),
+        _segment('p3', 10, 11, mode: AreaMode.rows, amount: 15),
+        _segment('p3', 11, 12),
+      ],
+    );
+
+    // p1 once in full, p2 two halves, p3 at most the whole plot.
+    expect(s.workedAreaM2, 4000 + 2000 + 4000);
+    expect(
+      totalWorkedArea([
+        for (final x in s.segments) (plotId: x.plotId, m2: x.workedAreaM2, plotM2: 4000.0),
+      ]),
+      10000,
+    );
+  });
+
   group('checkSegments', () {
     test('accepts consecutive times', () {
       expect(

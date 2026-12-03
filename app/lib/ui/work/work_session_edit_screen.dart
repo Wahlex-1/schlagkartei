@@ -357,7 +357,9 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
         ? const <SegmentProblem>[]
         : checkSegments(segments, countsArea: type.countsArea, untimed: _check);
     final fieldTime = segments.fold(Duration.zero, (s, x) => s + x.endedAt.difference(x.startedAt));
-    final area = segments.fold<double>(0, (s, x) => s + (x.workedAreaM2 ?? 0));
+    final area = totalWorkedArea([
+      for (final x in segments) (plotId: x.plotId, m2: x.workedAreaM2, plotM2: x.plotAreaM2),
+    ]);
     final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
     final types = [...farm.pickable(widget.types, keep: _type?.id)]
       ..sort((a, b) {

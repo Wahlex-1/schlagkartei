@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
+import '../../core/units.dart';
 import '../../data/database.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
@@ -62,6 +63,9 @@ class WorkSessionsScreen extends ConsumerWidget {
   }
 }
 
+/// Plots named in a line of the list; the others as "+3 more".
+const _plotsShown = 2;
+
 class _SessionList extends ConsumerWidget {
   const _SessionList({required this.sessions});
 
@@ -115,24 +119,40 @@ class _SessionList extends ConsumerWidget {
               ].join(' · '),
               style: strike,
             ),
-            subtitle: Text(
-              [
-                [
-                  if (s.isCheck)
-                    l10n.checkTicked
-                  else ...[
-                    '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
-                    formatHours(s.fieldTime),
-                  ],
-                  if (s.people > 1) l10n.workCrewCount(s.people),
-                ].join(' · '),
-                if (plotNames.isNotEmpty) plotNames.join(', '),
-                if (s.people > 1) crewText(l10n, crew, s.helpers),
-                if (s.syncState == RowSyncState.rejected) l10n.workRejected(s.rejectReason ?? ''),
-              ].join('\n'),
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
+            subtitle: DefaultTextStyle.merge(
               style: strike,
+              overflow: TextOverflow.ellipsis,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    [
+                      if (s.isCheck)
+                        l10n.checkTicked
+                      else ...[
+                        '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
+                        formatHours(s.fieldTime),
+                      ],
+                      if (s.people > 1) l10n.workCrewCount(s.people),
+                      if (s.workedAreaM2 > 0) Units.area(s.workedAreaM2, locale),
+                    ].join(' · '),
+                    maxLines: 2,
+                  ),
+                  // Only the first plots; all of them are in the entry itself.
+                  if (plotNames.isNotEmpty)
+                    Text(
+                      [
+                        ...plotNames.take(_plotsShown),
+                        if (plotNames.length > _plotsShown)
+                          l10n.workPlotsMore(plotNames.length - _plotsShown),
+                      ].join(', '),
+                      maxLines: 1,
+                    ),
+                  if (s.people > 1) Text(crewText(l10n, crew, s.helpers), maxLines: 1),
+                  if (s.syncState == RowSyncState.rejected)
+                    Text(l10n.workRejected(s.rejectReason ?? ''), maxLines: 2),
+                ],
+              ),
             ),
             isThreeLine: true,
             onTap: () => context.push('/work/${s.id}'),

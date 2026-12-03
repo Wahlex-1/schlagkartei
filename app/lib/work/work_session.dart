@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import '../core/ids.dart';
 import '../data/database.dart';
@@ -167,7 +168,14 @@ class WorkSessionInfo {
   /// Everyone who worked, the helpers without a name included.
   int get people => crewUserIds.length + helpers;
 
-  double get workedAreaM2 => segments.fold(0, (s, r) => s + (r.workedAreaM2 ?? 0));
+  double get workedAreaM2 => totalWorkedArea([
+    for (final r in segments)
+      (
+        plotId: r.plotId,
+        m2: r.workedAreaM2,
+        plotM2: r.areaMode == AreaMode.full ? r.workedAreaM2 : null,
+      ),
+  ]);
 
   /// Body for sync push; the server adds author, device and the derived fields.
   Map<String, Object?> toPayload() => {
@@ -185,6 +193,21 @@ class WorkSessionInfo {
     'corrects_id': correctsId,
     'records': [for (final r in records) r.toJson()],
   };
+}
+
+/// Worked area of one entry. A plot booked more than once, e.g. started twice,
+/// counts at most with its area, as in the reports (ADR-055); [plotM2] is that
+/// area where known.
+double totalWorkedArea(Iterable<({String? plotId, double? m2, double? plotM2})> parts) {
+  final sums = <String, double>{};
+  final limits = <String, double>{};
+  for (final p in parts) {
+    final (id, m2) = (p.plotId, p.m2);
+    if (id == null || m2 == null) continue;
+    sums[id] = (sums[id] ?? 0) + m2;
+    if (p.plotM2 case final limit?) limits[id] = limit;
+  }
+  return sums.entries.fold(0, (s, e) => s + min(e.value, limits[e.key] ?? e.value));
 }
 
 /// One plot (or none) with from-to times, as entered in the form.
