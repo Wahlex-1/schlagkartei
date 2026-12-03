@@ -290,6 +290,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 }
 
+/// Costs that include work only ticked off, marked with "*" (ADR-080).
+bool _withEstimate(ReportMetric m) => isCost(m) && m != ReportMetric.materialCost;
+
 class _Summary extends StatelessWidget {
   const _Summary({required this.data});
 
@@ -353,6 +356,15 @@ class _Summary extends StatelessWidget {
                   child: Text(g, style: TextStyle(color: theme.colorScheme.error)),
                 ),
               ],
+            ),
+          ),
+        // Only there for whoever looks: no icon, no colour.
+        if (t.estimatedCost > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              l10n.reportEstimatedHint,
+              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
             ),
           ),
       ],
@@ -483,7 +495,12 @@ class _Table extends StatelessWidget {
               cells: [
                 DataCell(Text(r.label)),
                 for (final c in columns)
-                  DataCell(Text(formatMetric(c, r.values[c], locale, unit: r.unit))),
+                  DataCell(
+                    Text(
+                      formatMetric(c, r.values[c], locale, unit: r.unit) +
+                          (r.estimated && _withEstimate(c) && r.values[c] != null ? '*' : ''),
+                    ),
+                  ),
               ],
             ),
         ],
