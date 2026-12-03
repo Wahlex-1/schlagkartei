@@ -950,3 +950,17 @@ Derzeit keine offenen Architekturentscheidungen.
 - Anzeige unauffällig: geschätzte Kostenzellen mit „*“, darüber ein kleiner grauer Hinweis. Die API liefert `estimated_cost` je Lohn- und Maschinenzeile.
 
 **Folgen:** Kosten je Schlag und je ha steigen, wo Arbeit nur abgehakt wurde. Der Maschinensatz-Vergleich (ADR-077) zählt die geschätzten Maschinenkosten zu „verrechnet“.
+
+
+## ADR-081 · Stornierte Arbeitsgänge ausblenden, gelöschte wiederherstellen (03.12.2026)
+
+**Kontext:** Eine Änderung bucht ein Storno und einen neuen Eintrag (ADR-031). In der Liste der Arbeitsgänge standen dadurch Storno, durchgestrichenes Original und neue Fassung nebeneinander.
+
+**Entscheidung:**
+- Die Liste zeigt keine Stornos und keine stornierten Einträge mehr. Abgelehnte Buchungen bleiben sichtbar.
+- Ein geänderter Eintrag zeigt in der Ansicht einen unauffälligen Hinweis zur früheren Fassung, die frühere Fassung einen zur aktuellen.
+- Ein stornierter Eintrag, an dessen Stelle nichts getreten ist, gilt als gelöscht. Gelöschte stehen unter ⋮ › „Gelöschte Arbeiten“.
+- Wiederherstellen bucht eine Kopie des gelöschten Eintrags mit `corrects_id` auf ihn (wie eine Änderung, nicht als Storno des Stornos). Dürfen wie Stornieren: Erfasser oder `admin`.
+- Bewegungsdaten bleiben unverändert (CLAUDE.md Regel 2); nur die Anzeige ändert sich. Backend unverändert.
+
+**Folgen:** Eine wiederhergestellte Arbeit zählt wieder überall mit. Ob ein Ersatz eine Änderung oder eine Wiederherstellung ist, erkennt die App am gleichen Inhalt.

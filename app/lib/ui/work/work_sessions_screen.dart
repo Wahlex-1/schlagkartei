@@ -44,6 +44,10 @@ class WorkSessionsScreen extends ConsumerWidget {
             onPressed: () => unawaited(services!.scheduler!.runNow()),
           ),
         AddAction(tooltip: l10n.workAdd, onPressed: () => context.push('/work/new')),
+        PopupMenuButton<String>(
+          onSelected: (v) => context.push('/work/deleted'),
+          itemBuilder: (_) => [PopupMenuItem(value: 'deleted', child: Text(l10n.workDeleted))],
+        ),
       ],
       body: Column(
         children: [
@@ -52,8 +56,10 @@ class WorkSessionsScreen extends ConsumerWidget {
           Expanded(
             child: switch (sessions) {
               AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
-              AsyncData(:final value) when value.isEmpty => Center(child: Text(l10n.workEmpty)),
-              AsyncData(:final value) => _SessionList(sessions: value),
+              AsyncData(:final value) when visibleSessions(value).isEmpty => Center(
+                child: Text(l10n.workEmpty),
+              ),
+              AsyncData(:final value) => _SessionList(all: value, shown: visibleSessions(value)),
               _ => const Center(child: CircularProgressIndicator()),
             },
           ),
@@ -63,13 +69,43 @@ class WorkSessionsScreen extends ConsumerWidget {
   }
 }
 
+/// Entries that were deleted, to look at and book again (ADR-081).
+class DeletedWorkScreen extends ConsumerWidget {
+  const DeletedWorkScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final sessions = ref.watch(workSessionsProvider);
+    return AppPage(
+      title: l10n.workDeleted,
+      large: false,
+      body: switch (sessions) {
+        AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
+        AsyncData(:final value) when deletedSessions(value).isEmpty => Center(
+          child: Text(l10n.workDeletedEmpty),
+        ),
+        AsyncData(:final value) => _SessionList(
+          all: value,
+          shown: deletedSessions(value),
+          swipe: false,
+        ),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
+    );
+  }
+}
+
 /// Plots named in a line of the list; the others as "+3 more".
 const _plotsShown = 2;
 
 class _SessionList extends ConsumerWidget {
-  const _SessionList({required this.sessions});
+  const _SessionList({required this.all, required this.shown, this.swipe = true});
 
-  final List<WorkSessionInfo> sessions;
+  /// All entries, for what is reversed; [shown] are the lines.
+  final List<WorkSessionInfo> all;
+  final List<WorkSessionInfo> shown;
+  final bool swipe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,14 +116,11 @@ class _SessionList extends ConsumerWidget {
     final types = ref.watch(workTypesProvider).value ?? const <WorkTypeInfo>[];
     final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
     final services = ref.watch(servicesProvider);
-    final reversed = reversedSessions(sessions);
+    final reversed = reversedSessions(all);
     return GroupedList(
-      itemCount: sessions.length,
+      itemCount: shown.length,
       itemBuilder: (context, i) {
-        final s = sessions[i];
-        final strike = reversed.contains(s.id)
-            ? const TextStyle(decoration: TextDecoration.lineThrough)
-            : null;
+        final s = shown[i];
         final plotNames = {
           for (final r in s.segments)
             if (r.plotId case final id?) plots[id]?.name ?? l10n.sprayUnknown,
@@ -95,7 +128,7 @@ class _SessionList extends ConsumerWidget {
         final crew = [for (final id in s.crewUserIds) names[id] ?? l10n.sprayUnknown];
         return SwipeToReverse(
           key: ValueKey('reverse-${s.id}'),
-          enabled: canReverseSession(
+          enabled: swipe && canReverseSession(
             s,
             userId: services?.session.user.id ?? '',
             isAdmin: services?.session.isAdmin ?? false,
@@ -115,12 +148,9 @@ class _SessionList extends ConsumerWidget {
                 if (s.isReversal) l10n.applReversal,
                 workTypeName(types, s.workTypeId, language, l10n),
                 AppTime.formatDate(s.startedAt, locale),
-                if (reversed.contains(s.id)) l10n.applReversed,
               ].join(' · '),
-              style: strike,
             ),
             subtitle: DefaultTextStyle.merge(
-              style: strike,
               overflow: TextOverflow.ellipsis,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

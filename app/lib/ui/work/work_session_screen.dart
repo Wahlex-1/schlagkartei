@@ -56,6 +56,16 @@ class WorkSessionScreen extends ConsumerWidget {
 
     final reversed = reversedSessions(all.value!);
     final isReversed = reversed.contains(s.id);
+    // A change books a reversal and a new entry in its place (ADR-081).
+    final replacement = isReversed ? replacementOf(s, all.value!) : null;
+    final deleted = isReversed && replacement == null;
+    final earlier = s.isReversal || s.correctsId == null
+        ? null
+        : all.value!.where((x) => x.id == s.correctsId).firstOrNull;
+    final canRestore =
+        deleted &&
+        s.syncState != RowSyncState.rejected &&
+        ((services?.session.isAdmin ?? false) || s.createdBy == services?.session.user.id);
     final canReverse = canReverseSession(
       s,
       userId: services?.session.user.id ?? '',
@@ -103,15 +113,31 @@ class WorkSessionScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           if (s.isCheck) StatusBanner(text: l10n.checkNotInReports),
-          if (s.isReversal || isReversed || s.syncState != RowSyncState.synced)
+          if (s.isReversal || s.syncState != RowSyncState.synced)
             StatusBanner(
               error: s.syncState == RowSyncState.rejected,
               text: [
                 if (s.isReversal) l10n.applReversal,
-                if (isReversed) l10n.applReversed,
                 if (s.syncState == RowSyncState.pending) l10n.stockPending,
                 if (s.syncState == RowSyncState.rejected) l10n.workRejected(s.rejectReason ?? ''),
               ].join(' · '),
+            ),
+          if (deleted) StatusBanner(text: l10n.workDeletedHint),
+          if (canRestore)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: FilledButton.tonalIcon(
+                icon: const Icon(Icons.restore),
+                label: Text(l10n.workRestore),
+                onPressed: () => _restore(context, ref, s),
+              ),
+            ),
+          if (replacement != null)
+            _LinkTile(text: l10n.workReplacedHint, to: replacement.id),
+          if (earlier != null)
+            _LinkTile(
+              text: sameWork(earlier, s) ? l10n.workRestoredHint : l10n.workChangedHint,
+              to: earlier.id,
             ),
           FactGroup(facts),
           InsetGroup(
@@ -158,6 +184,44 @@ class WorkSessionScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+}
+
+/// A quiet line to the other version of a changed entry.
+class _LinkTile extends StatelessWidget {
+  const _LinkTile({required this.text, required this.to});
+
+  final String text;
+  final String to;
+
+  @override
+  Widget build(BuildContext context) => InsetGroup(
+    children: [
+      ListTile(
+        dense: true,
+        leading: const Icon(Icons.history, size: 20),
+        title: Text(text),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => context.push('/work/$to'),
+      ),
+    ],
+  );
+}
+
+/// Books a deleted entry again in its place (ADR-081).
+Future<void> _restore(BuildContext context, WidgetRef ref, WorkSessionInfo s) async {
+  final l10n = AppLocalizations.of(context);
+  final services = ref.read(servicesProvider);
+  if (services == null) return;
+  final restored = WorkBookings(userId: services.session.user.id).restore(s);
+  try {
+    await services.workSessions.record(restored);
+    ref.invalidate(workSessionsProvider);
+    if (!context.mounted) return;
+    showSnack(context, l10n.workRestoredSnack);
+    context.pushReplacement('/work/${restored.id}');
+  } on Object catch (e) {
+    if (context.mounted) showSnack(context, workSessionErrorText(l10n, e));
   }
 }
 

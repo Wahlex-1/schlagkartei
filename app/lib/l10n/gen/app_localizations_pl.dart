@@ -1589,7 +1589,31 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get workReversedSnack => 'Praca anulowana';
+  String get workReversedSnack => 'Praca anulowana – można przywrócić w ⋮ › Usunięte prace';
+
+  @override
+  String get workDeleted => 'Usunięte prace';
+
+  @override
+  String get workDeletedEmpty => 'Brak usuniętych prac.';
+
+  @override
+  String get workDeletedHint => 'Usunięta – nigdzie się nie liczy. W razie potrzeby przywróć.';
+
+  @override
+  String get workRestore => 'Przywróć';
+
+  @override
+  String get workRestoredSnack => 'Praca przywrócona';
+
+  @override
+  String get workChangedHint => 'Zmieniona – zobacz wcześniejszą wersję';
+
+  @override
+  String get workRestoredHint => 'Przywrócona – zobacz usuniętą wersję';
+
+  @override
+  String get workReplacedHint => 'Wcześniejsza wersja, zastąpiona – zobacz aktualną';
 
   @override
   String get adminCanLeadCrew => 'Może prowadzić brygadę';

@@ -1580,7 +1580,31 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get workReversedSnack => 'Lucrare anulată';
+  String get workReversedSnack => 'Lucrare anulată – se poate restaura din ⋮ › Lucrări șterse';
+
+  @override
+  String get workDeleted => 'Lucrări șterse';
+
+  @override
+  String get workDeletedEmpty => 'Nicio lucrare ștearsă.';
+
+  @override
+  String get workDeletedHint => 'Ștearsă – nu se mai socotește nicăieri. Restaurați dacă e nevoie.';
+
+  @override
+  String get workRestore => 'Restaurare';
+
+  @override
+  String get workRestoredSnack => 'Lucrare restaurată';
+
+  @override
+  String get workChangedHint => 'Modificată – vedeți versiunea anterioară';
+
+  @override
+  String get workRestoredHint => 'Restaurată – vedeți versiunea ștearsă';
+
+  @override
+  String get workReplacedHint => 'Versiune anterioară, înlocuită – vedeți versiunea actuală';
 
   @override
   String get adminCanLeadCrew => 'Poate conduce echipa';

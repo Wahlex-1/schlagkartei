@@ -1570,7 +1570,32 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get workReversedSnack => 'Arbeit storniert';
+  String get workReversedSnack =>
+      'Arbeit storniert – wiederherstellbar unter ⋮ › Gelöschte Arbeiten';
+
+  @override
+  String get workDeleted => 'Gelöschte Arbeiten';
+
+  @override
+  String get workDeletedEmpty => 'Keine gelöschten Arbeiten.';
+
+  @override
+  String get workDeletedHint => 'Gelöscht – zählt nirgends mit. Bei Bedarf wiederherstellen.';
+
+  @override
+  String get workRestore => 'Wiederherstellen';
+
+  @override
+  String get workRestoredSnack => 'Arbeit wiederhergestellt';
+
+  @override
+  String get workChangedHint => 'Geändert – frühere Fassung ansehen';
+
+  @override
+  String get workRestoredHint => 'Wiederhergestellt – gelöschte Fassung ansehen';
+
+  @override
+  String get workReplacedHint => 'Frühere Fassung, ersetzt – aktuelle ansehen';
 
   @override
   String get adminCanLeadCrew => 'Darf Kolonne führen';

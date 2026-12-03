@@ -189,6 +189,38 @@ void main() {
       expect(reversedSessions([original, reversal]), {original.id});
     });
 
+    test('changed and deleted entries leave the list; deleted ones can come back', () {
+      final kept = _bookings.create(
+        crewUserIds: ['leader'],
+        workTypeId: 'pruning',
+        segments: [_segment('p2', 9, 10)],
+      );
+      final changed = _bookings.create(
+        correctsId: original.id,
+        crewUserIds: ['leader', 'anna'],
+        workTypeId: 'pruning',
+        segments: [_segment('p1', 5, 9)],
+      );
+      final all = [kept, original, _bookings.reversal(original), changed];
+      expect(visibleSessions(all), [kept, changed]);
+      expect(deletedSessions(all), isEmpty);
+      expect(replacementOf(original, all), changed);
+      expect(sameWork(original, changed), isFalse);
+
+      // Deleting the changed one: it is deleted, the first version is not.
+      final deletedAll = [...all, _bookings.reversal(changed)];
+      expect(visibleSessions(deletedAll), [kept]);
+      expect(deletedSessions(deletedAll), [changed]);
+
+      final restored = _bookings.restore(changed);
+      final restoredAll = [...deletedAll, restored];
+      expect(restored.isReversal, isFalse);
+      expect(restored.correctsId, changed.id);
+      expect(sameWork(changed, restored), isTrue);
+      expect(visibleSessions(restoredAll), [kept, restored]);
+      expect(deletedSessions(restoredAll), isEmpty);
+    });
+
     test('only by the recording person or admin, and only once', () {
       final reversal = _bookings.reversal(original);
       bool can(String user, {bool admin = false, Set<String> reversed = const {}}) =>

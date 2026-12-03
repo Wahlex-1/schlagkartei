@@ -322,6 +322,52 @@ Set<String> reversedSessions(Iterable<WorkSessionInfo> all) => {
     if (s.isReversal && s.syncState != RowSyncState.rejected) ?s.correctsId,
 };
 
+/// Entries the work list shows (ADR-081): neither reversals nor what they
+/// reversed; a rejected one stays, it needs a look.
+List<WorkSessionInfo> visibleSessions(List<WorkSessionInfo> all) {
+  final reversed = reversedSessions(all);
+  return [
+    for (final s in all)
+      if (!(s.isReversal && s.syncState != RowSyncState.rejected) && !reversed.contains(s.id)) s,
+  ];
+}
+
+/// The valid entry that took the place of [s] after a change or a restore.
+WorkSessionInfo? replacementOf(WorkSessionInfo s, Iterable<WorkSessionInfo> all) => all
+    .where((x) => !x.isReversal && x.correctsId == s.id && x.syncState != RowSyncState.rejected)
+    .firstOrNull;
+
+/// Reversed entries nothing took the place of: deleted ones, which can be
+/// booked again (ADR-081).
+List<WorkSessionInfo> deletedSessions(List<WorkSessionInfo> all) {
+  final reversed = reversedSessions(all);
+  return [
+    for (final s in all)
+      if (!s.isReversal && reversed.contains(s.id) && replacementOf(s, all) == null) s,
+  ];
+}
+
+/// Whether [a] and [b] book the same work: a restore rather than a change.
+bool sameWork(WorkSessionInfo a, WorkSessionInfo b) {
+  String key(WorkRecordInfo r) => [
+    r.userId,
+    r.plotId,
+    r.startedAt.toIso8601String(),
+    r.endedAt.toIso8601String(),
+    r.workedAreaM2,
+    r.workedRows,
+    r.workedSharePct,
+    r.fieldTimeS,
+  ].join('|');
+  List<String> keys(WorkSessionInfo s) => [for (final r in s.records) key(r)]..sort();
+  return a.workTypeId == b.workTypeId &&
+      a.machineId == b.machineId &&
+      a.implementId == b.implementId &&
+      a.helpers == b.helpers &&
+      a.note == b.note &&
+      keys(a).join('\n') == keys(b).join('\n');
+}
+
 /// Crew members of [entry] who have other valid work at the same time, e.g.
 /// when two people booked the same work; only a hint, the entry may be right.
 /// The entry [entry] replaces does not count; it is reversed with it.
@@ -419,9 +465,14 @@ class WorkBookings {
     );
   }
 
+  /// Books a deleted entry again as it was, in its place (ADR-081).
+  WorkSessionInfo restore(WorkSessionInfo deleted) => _copy(deleted, reversal: false);
+
   /// Mirrors [original] with new record ids. A seasonal worker only knows their
   /// own records, so only entries they recorded (and see in full) can be mirrored.
-  WorkSessionInfo reversal(WorkSessionInfo original) => WorkSessionInfo(
+  WorkSessionInfo reversal(WorkSessionInfo original) => _copy(original, reversal: true);
+
+  WorkSessionInfo _copy(WorkSessionInfo original, {required bool reversal}) => WorkSessionInfo(
     id: newId(),
     crewUserIds: original.crewUserIds,
     helpers: original.helpers,
@@ -433,7 +484,7 @@ class WorkBookings {
     endedAt: original.endedAt,
     source: original.source,
     note: original.note,
-    isReversal: true,
+    isReversal: reversal,
     correctsId: original.id,
     createdBy: userId,
     syncState: RowSyncState.pending,

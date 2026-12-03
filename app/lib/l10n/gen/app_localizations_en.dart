@@ -1566,7 +1566,31 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get workReversedSnack => 'Work reversed';
+  String get workReversedSnack => 'Work reversed – can be restored under ⋮ › Deleted work';
+
+  @override
+  String get workDeleted => 'Deleted work';
+
+  @override
+  String get workDeletedEmpty => 'No deleted work.';
+
+  @override
+  String get workDeletedHint => 'Deleted – counts nowhere. Restore it if needed.';
+
+  @override
+  String get workRestore => 'Restore';
+
+  @override
+  String get workRestoredSnack => 'Work restored';
+
+  @override
+  String get workChangedHint => 'Changed – see the earlier version';
+
+  @override
+  String get workRestoredHint => 'Restored – see the deleted version';
+
+  @override
+  String get workReplacedHint => 'Earlier version, replaced – see the current one';
 
   @override
   String get adminCanLeadCrew => 'May lead a crew';

@@ -2749,8 +2749,56 @@ abstract class AppLocalizations {
   /// No description provided for @workReversedSnack.
   ///
   /// In de, this message translates to:
-  /// **'Arbeit storniert'**
+  /// **'Arbeit storniert – wiederherstellbar unter ⋮ › Gelöschte Arbeiten'**
   String get workReversedSnack;
+
+  /// No description provided for @workDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelöschte Arbeiten'**
+  String get workDeleted;
+
+  /// No description provided for @workDeletedEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine gelöschten Arbeiten.'**
+  String get workDeletedEmpty;
+
+  /// No description provided for @workDeletedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelöscht – zählt nirgends mit. Bei Bedarf wiederherstellen.'**
+  String get workDeletedHint;
+
+  /// No description provided for @workRestore.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederherstellen'**
+  String get workRestore;
+
+  /// No description provided for @workRestoredSnack.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeit wiederhergestellt'**
+  String get workRestoredSnack;
+
+  /// No description provided for @workChangedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Geändert – frühere Fassung ansehen'**
+  String get workChangedHint;
+
+  /// No description provided for @workRestoredHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wiederhergestellt – gelöschte Fassung ansehen'**
+  String get workRestoredHint;
+
+  /// No description provided for @workReplacedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Frühere Fassung, ersetzt – aktuelle ansehen'**
+  String get workReplacedHint;
 
   /// No description provided for @adminCanLeadCrew.
   ///

@@ -188,6 +188,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, state) =>
                     WorkSessionEditScreen(taskId: state.uri.queryParameters['task']),
               ),
+              GoRoute(path: 'deleted', builder: (_, _) => const DeletedWorkScreen()),
               GoRoute(
                 path: ':id',
                 builder: (_, state) => WorkSessionScreen(sessionId: state.pathParameters['id']!),
