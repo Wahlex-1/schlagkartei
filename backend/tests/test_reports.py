@@ -4,6 +4,7 @@ The test database is shared, so the figures are taken from a season far in the
 future and from plots and products created here.
 """
 
+from datetime import date
 from typing import Any
 
 import pytest
@@ -12,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.ids import uuid7
 from app.models import UserRole
+from app.reports.service import build_report
 from tests.conftest import AdminLogin, enrolled_device
 from tests.test_machines import event
 from tests.test_spray_applications import application
@@ -52,7 +54,10 @@ async def add_machine(client: AsyncClient, admin: AdminLogin, **body: Any) -> st
 
 async def report(client: AsyncClient, admin: AdminLogin, **query: Any) -> dict[str, Any]:
     response = await client.get(
-        f"{ADMIN}/reports", params={"season": SEASON, **query}, headers=admin.headers
+        f"{ADMIN}/reports",
+        # season=None asks for the period from/to only.
+        params={k: v for k, v in {"season": SEASON, **query}.items() if v is not None},
+        headers=admin.headers,
     )
     assert response.status_code == 200, response.text
     result: dict[str, Any] = response.json()
@@ -168,6 +173,7 @@ async def test_labour_and_machine_costs_with_the_rate_valid_on_the_day(
             "work_type_id": pruning,
             "time_s": 9000,
             "cost": 75.0,
+            "estimated_cost": 0.0,
             "hours_without_rate": 0.0,
         }
     ]
@@ -271,6 +277,27 @@ async def test_a_plot_booked_whole_twice_counts_once_per_pass(
     assert line["field_time_s"] == 6 * 3600
     assert line["worked_area_m2"] == area[plot]
 
+    # Part of the plot first, then "whole plot": that is the rest of it, also when
+    # the part lies before the period (ADR-079).
+    rest_task = await create_task(
+        client,
+        admin,
+        work_type_id=work_types["pruning"],
+        plot_ids=[plot],
+        assigned_user_ids=me,
+    )
+    part = work("14", "08:00", "09:00", task_id=rest_task["id"])
+    for r in part["records"]:
+        r["worked_area_m2"] = round(area[plot] * 0.25, 1)
+        r["worked_share_pct"] = 25
+    for payload in (part, work("15", "08:00", "12:00", task_id=rest_task["id"])):
+        assert (await record(client, staff["access_token"], payload))[1] == "accepted"
+    for first_day, expected in (("2031-02-14", area[plot]), ("2031-02-15", area[plot] * 0.75)):
+        period = {"season": None, "from": first_day, "to": "2031-02-15"}
+        r = await report(client, admin, **period)
+        [line] = lines(r["labour"], plot_id=plot, work_type_id=work_types["pruning"])
+        assert line["worked_area_m2"] == pytest.approx(expected, abs=0.1)
+
     # Without a task: twice on one day is one pass, another day is a new one.
     for payload in (
         work("20", "08:00", "09:00", other),
@@ -298,6 +325,83 @@ async def test_work_ticked_off_is_not_in_the_report(
 
     r = await report(client, admin, **{"from": "2031-03-04", "to": "2031-03-04"})
     assert lines(r["labour"], plot_id=plots[0]) == []
+
+
+async def test_work_ticked_off_in_a_task_costs_the_hours_of_the_task(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],  # noqa: F811
+    people: dict[str, dict[str, Any]],
+    sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    """Only the cost is estimated, never hours, area or research (ADR-080)."""
+    plots = [p["id"] for p in refs["plots"]]
+    staff = people["staff"]["user"]["id"]
+    token = people["staff"]["access_token"]
+    pruning = work_types["pruning"]
+    tractor = await add_machine(client, admin, name=f"Schlepper {uuid7().hex[:6]}")
+    await add_rate(
+        client, admin, subject_type="user", user_id=staff, rate_per_hour=30, valid_from="2033-01-01"
+    )
+    await add_rate(client, admin, subject_type="helper", rate_per_hour=15, valid_from="2033-01-01")
+    await add_rate(
+        client,
+        admin,
+        subject_type="machine",
+        machine_id=tractor,
+        rate_per_hour=40,
+        valid_from="2033-01-01",
+    )
+    task = await create_task(
+        client, admin, work_type_id=pruning, plot_ids=plots[:2], assigned_user_ids=[staff]
+    )
+    # With times: 2 h for staff and one helper on 2500 m² = 4 AKh, 2 h tractor.
+    timed = entry(
+        pruning,
+        [staff],
+        [(plots[0], ("2033-03-01T08:00:00+01:00", "2033-03-01T10:00:00+01:00"))],
+        helpers=1,
+        task_id=task["id"],
+        machine_id=tractor,
+    )
+    assert (await record(client, token, timed))[1] == "accepted"
+    # Ticked off a week later by staff alone: the same area, so 4 h for one person.
+    moment = ("2033-03-08T10:00:00+01:00",) * 2
+    ticked = entry(
+        pruning,
+        [staff],
+        [(plots[1], moment)],
+        source="check",
+        task_id=task["id"],
+        machine_id=tractor,
+    )
+    assert (await record(client, token, ticked))[1] == "accepted"
+
+    period = {"season": None, "from": "2033-03-08", "to": "2033-03-08"}
+    r = await report(client, admin, **period)
+    [line] = lines(r["labour"], plot_id=plots[1])
+    assert (line["field_time_s"], line["worked_area_m2"]) == (0, 0)
+    assert (line["cost"], line["estimated_cost"]) == (120.0, 120.0)
+    [machine] = lines(r["machines"], plot_id=plots[1])
+    assert (machine["time_s"], machine["cost"], machine["estimated_cost"]) == (0, 80.0, 80.0)
+
+    # Without a task there is nothing to go by.
+    loose = entry(pruning, [staff], [(plots[0], moment)], source="check")
+    assert (await record(client, token, loose))[1] == "accepted"
+    r = await report(client, admin, **period)
+    assert lines(r["labour"], plot_id=plots[0]) == []
+
+    # Work with times keeps its own cost, none of it estimated.
+    period["from"] = "2033-03-01"
+    [line] = lines((await report(client, admin, **period))["labour"], plot_id=plots[0])
+    assert (line["cost"], line["estimated_cost"]) == (90.0, 0)
+
+    # Research and other uses of the report go without the estimate.
+    async with sessionmaker() as session:
+        day = date(2033, 3, 8)
+        plain = await build_report(session, day, day, include_transit=False)
+    assert [x for x in plain.labour if str(x.plot_id) == plots[1]] == []
 
 
 async def test_material_costs_at_the_moving_average_price(

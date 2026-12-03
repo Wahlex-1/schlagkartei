@@ -34,6 +34,7 @@ from app.models import (
     User,
     UserRole,
     Variety,
+    WorkRecord,
     WorkSession,
     WorkSource,
     WorkType,
@@ -156,6 +157,8 @@ class LabourLine:
     # Counted once per entry, not per person of the crew.
     worked_area_m2: Decimal = Decimal(0)
     cost: Decimal = Decimal(0)
+    # Part of [cost] for work only ticked off, estimated from the task (ADR-080).
+    estimated_cost: Decimal = Decimal(0)
     hours_without_rate: Decimal = Decimal(0)
 
 
@@ -166,6 +169,7 @@ class MachineLine:
     work_type_id: uuid.UUID
     time_s: int = 0
     cost: Decimal = Decimal(0)
+    estimated_cost: Decimal = Decimal(0)
     hours_without_rate: Decimal = Decimal(0)
 
 
@@ -220,9 +224,26 @@ class Report:
 HOUR = Decimal(3600)
 
 
+@dataclass
+class _TaskPace:
+    """Time per area of the work with times in one task."""
+
+    area_m2: Decimal = Decimal(0)
+    # Hours of everyone, helpers included (AKh).
+    crew_s: Decimal = Decimal(0)
+    machine_s: dict[uuid.UUID, Decimal] = field(default_factory=lambda: defaultdict(Decimal))
+
+
 async def build_report(
-    session: AsyncSession, first_day: date, last_day: date, *, include_transit: bool
+    session: AsyncSession,
+    first_day: date,
+    last_day: date,
+    *,
+    include_transit: bool,
+    estimate_ticked: bool = False,
 ) -> Report:
+    """[estimate_ticked] adds costs for work only ticked off (ADR-080); only for the
+    farm's own reports, never for research."""
     start, end = _berlin_start(first_day), _berlin_start(last_day + timedelta(days=1))
     report = Report(first_day, last_day, include_transit)
     machines = {m.id: m for m in await session.scalars(select(Machine))}
@@ -235,17 +256,18 @@ async def build_report(
     work_types = {t.id: t for t in await session.scalars(select(WorkType))}
 
     reversed_sessions = select(WorkSession.corrects_id).where(WorkSession.is_reversal)
-    sessions = await session.scalars(
+    valid_work = (
         select(WorkSession)
-        .where(
-            WorkSession.started_at >= start,
-            WorkSession.started_at < end,
-            WorkSession.is_reversal.is_(False),
-            WorkSession.id.not_in(reversed_sessions),
-            # Ticked off without times: no hours, costs or area (ADR-047).
-            WorkSession.source != WorkSource.check,
-        )
+        .where(WorkSession.is_reversal.is_(False), WorkSession.id.not_in(reversed_sessions))
         .options(selectinload(WorkSession.records))
+        .order_by(WorkSession.started_at)
+    )
+    # Ticked off without times: no hours, costs or area (ADR-047).
+    booked_work = valid_work.where(WorkSession.source != WorkSource.check)
+    sessions = list(
+        await session.scalars(
+            booked_work.where(WorkSession.started_at >= start, WorkSession.started_at < end)
+        )
     )
     plot_area = {
         p.id: p.area_m2_official if p.area_m2_official is not None else p.area_m2_calc
@@ -253,10 +275,37 @@ async def build_report(
     }
     # Area booked so far per pass over a plot: within a task, else per work type and day.
     booked: dict[tuple[Any, ...], Decimal] = defaultdict(Decimal)
+
+    def worked_area(s: WorkSession, r: WorkRecord) -> Decimal | None:
+        """The record's area, at most what is left of the plot in this pass: after
+        part of a plot, "whole plot" is the rest of it (ADR-055, ADR-079)."""
+        if not work_types[s.work_type_id].counts_area or r.worked_area_m2 is None:
+            return None
+        key = (
+            ("task", s.task_id, r.plot_id)
+            if s.task_id is not None
+            else ("day", s.work_type_id, r.plot_id, _berlin_day(r.started_at))
+        )
+        limit = plot_area.get(r.plot_id) if r.plot_id is not None else None
+        area = r.worked_area_m2
+        if limit is not None:
+            area = max(Decimal(0), min(area, limit - booked[key]))
+        booked[key] += area
+        return area
+
+    # A task begun before the period: what was done of it then is not done again.
+    task_ids = {s.task_id for s in sessions if s.task_id is not None}
+    if task_ids:
+        for s in await session.scalars(
+            booked_work.where(WorkSession.started_at < start, WorkSession.task_id.in_(task_ids))
+        ):
+            first = min(s.crew_user_ids)
+            for r in s.records:
+                if r.user_id == first:
+                    worked_area(s, r)
     labour: dict[tuple[uuid.UUID | None, uuid.UUID], LabourLine] = {}
     machine_lines: dict[tuple[uuid.UUID, uuid.UUID | None, uuid.UUID], MachineLine] = {}
     for s in sessions:
-        counts_area = work_types[s.work_type_id].counts_area
         # Every person of the crew has the same plots and times (ADR-031): area
         # and machine time come from one of them.
         first = min(s.crew_user_ids)
@@ -285,19 +334,9 @@ async def build_report(
                     line.hours_without_rate += s.helpers * hours
                 else:
                     line.cost += s.helpers * hours * helper_rate
-            if counts_area and r.worked_area_m2 is not None:
-                # Two crews in one plot, or a plot over several days, each booking the
-                # whole plot: one pass counts the plot area at most once (ADR-055).
-                key = (
-                    ("task", s.task_id, r.plot_id)
-                    if s.task_id is not None
-                    else ("day", s.work_type_id, r.plot_id, day)
-                )
-                limit = plot_area.get(r.plot_id) if r.plot_id is not None else None
-                area = r.worked_area_m2
-                if limit is not None:
-                    area = max(Decimal(0), min(area, limit - booked[key]))
-                booked[key] += area
+            # Two crews in one plot, or a plot over several days, each booking the
+            # whole plot: one pass counts the plot area at most once (ADR-055).
+            if (area := worked_area(s, r)) is not None:
                 line.worked_area_m2 += area
             for machine_id in (s.machine_id, s.implement_id):
                 if machine_id is None:
@@ -312,6 +351,25 @@ async def build_report(
                     m.hours_without_rate += hours
                 else:
                     m.cost += hours * machine_rate
+
+    if estimate_ticked:
+        await _estimate_ticked(
+            session,
+            valid_work.where(
+                WorkSession.source == WorkSource.check,
+                WorkSession.task_id.is_not(None),
+                WorkSession.started_at >= start,
+                WorkSession.started_at < end,
+            ),
+            booked_work,
+            include_transit=include_transit,
+            work_types=work_types,
+            plot_area=plot_area,
+            rates=rates,
+            roles=roles,
+            labour=labour,
+            machine_lines=machine_lines,
+        )
 
     reversed_applications = select(SprayApplication.corrects_id).where(SprayApplication.is_reversal)
     applications = list(
@@ -474,3 +532,89 @@ async def _meter_hours(
         if len(values) > 1 or machine_id in before:
             result[machine_id] = max(Decimal(0), values[-1] - base)
     return result
+
+
+def _crew_records(s: WorkSession) -> list[WorkRecord]:
+    """Plots and times of the entry, from one person of the crew (ADR-031)."""
+    first = min(s.crew_user_ids)
+    return [r for r in s.records if r.user_id == first]
+
+
+async def _estimate_ticked(
+    session: AsyncSession,
+    ticked_work: Any,
+    booked_work: Any,
+    *,
+    include_transit: bool,
+    work_types: dict[uuid.UUID, WorkType],
+    plot_area: dict[uuid.UUID, Decimal],
+    rates: Rates,
+    roles: dict[uuid.UUID, UserRole],
+    labour: dict[tuple[uuid.UUID | None, uuid.UUID], LabourLine],
+    machine_lines: dict[tuple[uuid.UUID, uuid.UUID | None, uuid.UUID], MachineLine],
+) -> None:
+    """Costs of work only ticked off in a task: the area at the hours per hectare of
+    the task's work with times, on any day (ADR-080). Hours, area and machine
+    meters stay without it."""
+    ticked = [
+        s for s in await session.scalars(ticked_work) if work_types[s.work_type_id].counts_area
+    ]
+    task_ids = {s.task_id for s in ticked}
+    if not task_ids:
+        return
+    paces: dict[uuid.UUID, _TaskPace] = defaultdict(_TaskPace)
+    booked: dict[tuple[uuid.UUID, uuid.UUID], Decimal] = defaultdict(Decimal)
+    for s in await session.scalars(booked_work.where(WorkSession.task_id.in_(task_ids))):
+        if s.task_id is None:
+            continue
+        pace = paces[s.task_id]
+        for r in _crew_records(s):
+            seconds = Decimal(r.field_time_s + (r.transit_time_s if include_transit else 0))
+            pace.crew_s += seconds * (len(s.crew_user_ids) + s.helpers)
+            for machine_id in (s.machine_id, s.implement_id):
+                if machine_id is not None:
+                    pace.machine_s[machine_id] += seconds
+            if r.plot_id is None or r.worked_area_m2 is None:
+                continue
+            # A plot counts at most once per task, as in the report (ADR-055).
+            area = r.worked_area_m2
+            if (limit := plot_area.get(r.plot_id)) is not None:
+                area = max(Decimal(0), min(area, limit - booked[(s.task_id, r.plot_id)]))
+            booked[(s.task_id, r.plot_id)] += area
+            pace.area_m2 += area
+
+    for s in ticked:
+        task_pace = paces.get(s.task_id) if s.task_id is not None else None
+        if task_pace is None or task_pace.area_m2 <= 0:
+            continue  # nothing with times to go by
+        people = len(s.crew_user_ids) + s.helpers
+        for r in _crew_records(s):
+            if r.worked_area_m2 is None:
+                continue
+            day = _berlin_day(r.started_at)
+            share = r.worked_area_m2 / task_pace.area_m2
+            each = task_pace.crew_s * share / people / HOUR
+            cost = Decimal(0)
+            for user_id in s.crew_user_ids:
+                if (rate := rates.person(user_id, roles.get(user_id), day)) is not None:
+                    cost += each * rate
+            if s.helpers and (helper_rate := rates.helper(day)) is not None:
+                cost += s.helpers * each * helper_rate
+            line = labour.setdefault(
+                (r.plot_id, s.work_type_id), LabourLine(r.plot_id, s.work_type_id)
+            )
+            line.cost += cost
+            line.estimated_cost += cost
+            for machine_id in (s.machine_id, s.implement_id):
+                if machine_id is None or not task_pace.machine_s.get(machine_id):
+                    continue
+                machine_rate = rates.machine(machine_id, day)
+                if machine_rate is None:
+                    continue
+                m = machine_lines.setdefault(
+                    (machine_id, r.plot_id, s.work_type_id),
+                    MachineLine(machine_id, r.plot_id, s.work_type_id),
+                )
+                estimate = task_pace.machine_s[machine_id] * share / HOUR * machine_rate
+                m.cost += estimate
+                m.estimated_cost += estimate

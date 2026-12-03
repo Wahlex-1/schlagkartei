@@ -23,6 +23,8 @@ class LabourOut(BaseModel):
     transit_time_s: int
     worked_area_m2: float
     cost: float
+    # Part of the cost estimated for work only ticked off (ADR-080).
+    estimated_cost: float
     hours_without_rate: float
 
 
@@ -32,6 +34,7 @@ class MachineOut(BaseModel):
     work_type_id: uuid.UUID
     time_s: int
     cost: float
+    estimated_cost: float
     hours_without_rate: float
 
 
@@ -106,7 +109,9 @@ async def get_report(
         first_day, last_day = season_bounds(season)
     if first_day is None or last_day is None or last_day < first_day:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "invalid_period")
-    r = await build_report(session, first_day, last_day, include_transit=include_transit)
+    r = await build_report(
+        session, first_day, last_day, include_transit=include_transit, estimate_ticked=True
+    )
     return ReportOut(
         first_day=r.first_day,
         last_day=r.last_day,
@@ -119,6 +124,7 @@ async def get_report(
                 transit_time_s=x.transit_time_s,
                 worked_area_m2=float(round(x.worked_area_m2, 1)),
                 cost=float(round(x.cost, 2)),
+                estimated_cost=float(round(x.estimated_cost, 2)),
                 hours_without_rate=float(round(x.hours_without_rate, 2)),
             )
             for x in r.labour
@@ -130,6 +136,7 @@ async def get_report(
                 work_type_id=x.work_type_id,
                 time_s=x.time_s,
                 cost=float(round(x.cost, 2)),
+                estimated_cost=float(round(x.estimated_cost, 2)),
                 hours_without_rate=float(round(x.hours_without_rate, 2)),
             )
             for x in r.machines

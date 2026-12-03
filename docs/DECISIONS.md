@@ -922,3 +922,31 @@ Derzeit keine offenen Architekturentscheidungen.
 
 **Folgen:** Ein dauerhaft gestörter Lauf verzögert ein Update um bis zu 35 Minuten, weil `update.sh` vorher sichert. Server ohne restic sehen nichts.
 
+
+
+## ADR-079 · „Ganzer Schlag“ nach einem Teil ist der Rest (03.12.2026)
+
+**Kontext:** Bei einer Aufgabe wird ein Schlag oft erst zum Teil bearbeitet (Zeilen oder Anteil) und an einem späteren Tag als „ganzer Schlag“ gebucht. Gemeint ist dann der Rest. Innerhalb eines Auswertungszeitraums ergab ADR-055 das schon, lag der Teil aber vor dem Zeitraum, zählte „ganzer Schlag“ die volle Fläche. Außerdem zählte die App beim Erfassen und in der Detailansicht einen doppelt angefangenen Schlag doppelt.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Ein Eintrag zählt in der Auswertung höchstens die Fläche, die vom Schlag in diesem Durchgang noch übrig ist; „ganzer Schlag“ nach einem Teil ist also der Rest. Bei einer Aufgabe zählen dafür auch ihre Einträge vor dem gewählten Zeitraum mit.
+- Die App zählt in der Summe eines Eintrags jeden Schlag höchstens mit seiner Fläche, wie die Auswertung.
+- Die gebuchten Bewegungsdaten bleiben unverändert (CLAUDE.md Regel 2); gerechnet wird nur in der Auswertung und Anzeige.
+
+**Folgen:** Die Fläche eines Zeitraums kann kleiner werden als bisher, wenn eine Aufgabe schon vorher begonnen war. Stunden und Kosten ändern sich nicht.
+
+
+## ADR-080 · Kosten für abgehakte Arbeit aus der Zeit der Aufgabe schätzen (03.12.2026)
+
+**Kontext:** Nur abgehakte Arbeit (ADR-047) hat keine Zeiten und damit bisher keine Kosten. In der Kostenaufschlüsselung je Schlag fehlte sie dadurch.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Abgehakte Arbeit in einer Aufgabe bekommt Kosten nach dem Durchschnitt der Aufgabe. Grundlage sind die Einträge der Aufgabe mit Zeiten, an jedem Tag, also auch vor dem gewählten Zeitraum.
+  - Lohn: AKh/ha der ganzen Kolonne samt Helfern mal abgehakter Fläche. Die Stunden werden gleichmäßig auf die Leute des abgehakten Eintrags verteilt, jeweils mit ihrem Satz, Helfer mit dem Helfersatz.
+  - Maschinen: Maschinenstunden je ha der Aufgabe für dieselbe Maschine mal Fläche, mit dem Maschinensatz.
+- Nur die Kosten werden geschätzt. Stunden, Fläche, AKh/ha und Stundenzähler der Maschinen bleiben ohne die abgehakte Arbeit.
+- Ohne Aufgabe oder in einer Aufgabe ohne Einträge mit Zeiten bleibt es bei keinen Kosten.
+- Nur die eigene Auswertung schätzt (`build_report(..., estimate_ticked=True)`); der Forschungs-Vergleich und andere Nutzer der Auswertung bekommen keine Schätzung.
+- Anzeige unauffällig: geschätzte Kostenzellen mit „*“, darüber ein kleiner grauer Hinweis. Die API liefert `estimated_cost` je Lohn- und Maschinenzeile.
+
+**Folgen:** Kosten je Schlag und je ha steigen, wo Arbeit nur abgehakt wurde. Der Maschinensatz-Vergleich (ADR-077) zählt die geschätzten Maschinenkosten zu „verrechnet“.

@@ -25,6 +25,8 @@ ReportData _data() => ReportData.fromJson({
       'transit_time_s': 0,
       'worked_area_m2': 5000,
       'cost': 100,
+      // Ticked off in a task, estimated from its hours (ADR-080).
+      'estimated_cost': 30,
       'hours_without_rate': 2,
     },
     // Workshop: no plot.
@@ -127,6 +129,15 @@ void main() {
     expect(t.totalCost, 220 + 100 + 40 + 60 + 48);
     expect(t.hoursWithoutRate, 2);
     expect(t.productsWithoutPrice, 1);
+  });
+
+  test('costs with an estimate for work ticked off are marked', () {
+    final plots = reportRows(_data(), ReportView.plots, 'de', noVariety: '');
+    expect(_row(plots, 'Sonnenhang').estimated, isTrue);
+    expect(_row(plots, 'Kirchberg').estimated, isFalse);
+    expect(reportTotals(_data()).estimatedCost, 30);
+    final types = reportRows(_data(), ReportView.workTypes, 'de', noVariety: '');
+    expect(_row(types, 'Rebschnitt').estimated, isTrue);
   });
 
   test('CSV for German Excel', () {

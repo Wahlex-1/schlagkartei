@@ -23,6 +23,7 @@ class LabourLine {
       transitHours = _num(j['transit_time_s']) / 3600,
       workedAreaM2 = _num(j['worked_area_m2']),
       cost = _num(j['cost']),
+      estimatedCost = _num(j['estimated_cost']),
       hoursWithoutRate = _num(j['hours_without_rate']);
 
   final String? plotId;
@@ -31,6 +32,9 @@ class LabourLine {
   final double transitHours;
   final double workedAreaM2;
   final double cost;
+
+  /// Part of [cost] for work only ticked off, estimated from the task (ADR-080).
+  final double estimatedCost;
   final double hoursWithoutRate;
 }
 
@@ -41,6 +45,7 @@ class MachineLine {
       workTypeId = j['work_type_id'] as String,
       hours = _num(j['time_s']) / 3600,
       cost = _num(j['cost']),
+      estimatedCost = _num(j['estimated_cost']),
       hoursWithoutRate = _num(j['hours_without_rate']);
 
   final String machineId;
@@ -48,6 +53,7 @@ class MachineLine {
   final String workTypeId;
   final double hours;
   final double cost;
+  final double estimatedCost;
   final double hoursWithoutRate;
 }
 
@@ -212,9 +218,12 @@ bool isCost(ReportMetric m) => switch (m) {
 };
 
 class ReportRow {
-  ReportRow(this.label, this.values, {this.unit});
+  ReportRow(this.label, this.values, {this.unit, this.estimated = false});
 
   final String label;
+
+  /// Its costs include an estimate for work only ticked off (ADR-080).
+  final bool estimated;
 
   /// Unit of [ReportMetric.quantity] (material).
   final String? unit;
@@ -233,6 +242,7 @@ class _Sum {
   double labour = 0;
   double machine = 0;
   double material = 0;
+  double estimated = 0;
 
   double? perHa(double value, double m2) => m2 > 0 ? value / (m2 / Units.m2PerHa) : null;
 
@@ -303,14 +313,16 @@ List<ReportRow> reportRows(
           ..hours += x.fieldHours
           ..transit += x.transitHours
           ..worked += x.workedAreaM2
-          ..labour += x.cost;
+          ..labour += x.cost
+          ..estimated += x.estimatedCost;
       }
       for (final x in d.machines) {
         final key = keyOf(x.plotId);
         if (key == null) continue;
         at(key, labelOf(key))
           ..machineHours += x.hours
-          ..machine += x.cost;
+          ..machine += x.cost
+          ..estimated += x.estimatedCost;
       }
       for (final x in d.material) {
         final key = keyOf(x.plotId);
@@ -323,17 +335,21 @@ List<ReportRow> reportRows(
           ..hours += x.fieldHours
           ..transit += x.transitHours
           ..worked += x.workedAreaM2
-          ..labour += x.cost;
+          ..labour += x.cost
+          ..estimated += x.estimatedCost;
       }
       for (final x in d.machines) {
-        at(x.workTypeId, d.workTypeName(x.workTypeId, language)).machine += x.cost;
+        at(x.workTypeId, d.workTypeName(x.workTypeId, language))
+          ..machine += x.cost
+          ..estimated += x.estimatedCost;
       }
     case ReportView.machines:
       for (final x in d.machines) {
         final key = '${x.machineId}|${x.workTypeId}';
         at(key, '${d.machineNames[x.machineId] ?? ''} · ${d.workTypeName(x.workTypeId, language)}')
           ..machineHours += x.hours
-          ..machine += x.cost;
+          ..machine += x.cost
+          ..estimated += x.estimatedCost;
       }
       // Hours added by hand have no plot and no work type (ADR-077).
       for (final y in d.machineYears.where((y) => y.addedHours > 0)) {
@@ -353,7 +369,12 @@ List<ReportRow> reportRows(
   final perPlotArea = view == ReportView.plots || view == ReportView.varieties;
   return [
     for (final e in sums.entries)
-      ReportRow(labels[e.key]!, e.value.values(perPlotArea: perPlotArea), unit: units[e.key]),
+      ReportRow(
+        labels[e.key]!,
+        e.value.values(perPlotArea: perPlotArea),
+        unit: units[e.key],
+        estimated: e.value.estimated > 0,
+      ),
   ]..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
 }
 
@@ -368,6 +389,7 @@ class ReportTotals {
     required this.hoursWithoutRate,
     required this.machineHoursWithoutRate,
     required this.productsWithoutPrice,
+    this.estimatedCost = 0,
   });
 
   final double hours;
@@ -379,6 +401,9 @@ class ReportTotals {
   final double hoursWithoutRate;
   final double machineHoursWithoutRate;
   final int productsWithoutPrice;
+
+  /// Part of the costs estimated for work only ticked off (ADR-080).
+  final double estimatedCost;
 
   double get totalCost => labourCost + machineCost + materialCost;
 }
@@ -400,6 +425,7 @@ ReportTotals reportTotals(ReportData d) {
       for (final x in d.material)
         if (x.quantityWithoutPrice > 0) x.productId,
     }.length,
+    estimatedCost: sum(d.labour, (x) => x.estimatedCost) + sum(d.machines, (x) => x.estimatedCost),
   );
 }
 
