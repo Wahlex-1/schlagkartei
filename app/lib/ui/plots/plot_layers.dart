@@ -6,8 +6,8 @@ import '../../map/place_names.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
 
-const _whiteVariety = Color(0xFFC6D63F);
-const _redVariety = Color(0xFF9B3D74);
+const whiteVarietyColor = Color(0xFFC6D63F);
+const redVarietyColor = Color(0xFF9B3D74);
 const _vineyard = Color(0xFF6E9E2E);
 const _arable = Color(0xFFD9A441);
 const _review = Color(0xFFFF6D00);
@@ -16,8 +16,8 @@ const _fallow = Color(0xFF8D6E63);
 Color plotColor(PlotInfo plot) => switch (plot.kind) {
   _ when plot.status == PlotStatus.cleared => _fallow,
   PlotKind.arable => _arable,
-  PlotKind.vineyard when plot.varietyIsRed == true => _redVariety,
-  PlotKind.vineyard when plot.varietyName != null => _whiteVariety,
+  PlotKind.vineyard when plot.varietyIsRed == true => redVarietyColor,
+  PlotKind.vineyard when plot.varietyName != null => whiteVarietyColor,
   PlotKind.vineyard => _vineyard,
 };
 

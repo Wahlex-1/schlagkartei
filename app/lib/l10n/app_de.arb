@@ -99,6 +99,13 @@
   "plotKind": "Nutzung",
   "plotVariety": "Rebsorte",
   "plotVarietyNone": "keine",
+  "plotVarietySearch": "Sorte suchen",
+  "plotVarietyOwn": "Im Betrieb",
+  "plotVarietyMore": "Weitere Sorten",
+  "plotVarietyNewWhite": "„{name}“ als weiße Sorte anlegen",
+  "plotVarietyNewRed": "„{name}“ als rote Sorte anlegen",
+  "@plotVarietyNewWhite": {"placeholders": {"name": {"type": "String"}}},
+  "@plotVarietyNewRed": {"placeholders": {"name": {"type": "String"}}},
   "plotRootstock": "Unterlage",
   "plotPlantingYear": "Pflanzjahr",
   "plotRowCount": "Zeilen",
@@ -1227,5 +1234,8 @@
   "@backupFailingSince": {"placeholders": {"date": {"type": "String"}}},
   "backupLastSuccess": "Letzte erfolgreiche Sicherung: {date}",
   "@backupLastSuccess": {"placeholders": {"date": {"type": "String"}}},
-  "backupNeverSucceeded": "Noch keine erfolgreiche Sicherung"
+  "backupNeverSucceeded": "Noch keine erfolgreiche Sicherung",
+  "workPlotsMore": "+{count} weitere",
+  "@workPlotsMore": {"placeholders": {"count": {"type": "int"}}},
+  "reportEstimatedHint": "* Enthält geschätzte Kosten für nur abgehakte Arbeit, nach der erfassten Zeit der Aufgabe."
 }

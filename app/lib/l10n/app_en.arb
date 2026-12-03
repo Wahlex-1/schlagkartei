@@ -658,6 +658,11 @@
   "plotUnitName": "Unit name",
   "plotKind": "Use",
   "plotVarietyNone": "none",
+  "plotVarietySearch": "Search variety",
+  "plotVarietyOwn": "On the farm",
+  "plotVarietyMore": "More varieties",
+  "plotVarietyNewWhite": "Add “{name}” as a white variety",
+  "plotVarietyNewRed": "Add “{name}” as a red variety",
   "plotRootstock": "Rootstock",
   "plotPlantingYear": "Planting year",
   "plotRowCount": "Rows",
@@ -953,5 +958,7 @@
   "exportApply": "Apply",
   "backupFailingSince": "Backup failing since {date}",
   "backupLastSuccess": "Last successful backup: {date}",
-  "backupNeverSucceeded": "No successful backup yet"
+  "backupNeverSucceeded": "No successful backup yet",
+  "workPlotsMore": "+{count} more",
+  "reportEstimatedHint": "* Includes estimated costs for work only ticked off, based on the recorded time of the task."
 }

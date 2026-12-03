@@ -87,6 +87,11 @@
   "plotKind": "Użytkowanie",
   "plotVariety": "Odmiana",
   "plotVarietyNone": "brak",
+  "plotVarietySearch": "Szukaj odmiany",
+  "plotVarietyOwn": "W gospodarstwie",
+  "plotVarietyMore": "Inne odmiany",
+  "plotVarietyNewWhite": "Dodaj „{name}” jako odmianę białą",
+  "plotVarietyNewRed": "Dodaj „{name}” jako odmianę czerwoną",
   "plotRootstock": "Podkładka",
   "plotPlantingYear": "Rok nasadzenia",
   "plotRowCount": "Rzędy",
@@ -951,5 +956,7 @@
   "exportApply": "Zastosuj",
   "backupFailingSince": "Kopia zapasowa nie działa od {date}",
   "backupLastSuccess": "Ostatnia udana kopia: {date}",
-  "backupNeverSucceeded": "Brak udanej kopii zapasowej"
+  "backupNeverSucceeded": "Brak udanej kopii zapasowej",
+  "workPlotsMore": "+{count} więcej",
+  "reportEstimatedHint": "* Zawiera szacunkowe koszty prac tylko odhaczonych, według zarejestrowanego czasu zadania."
 }

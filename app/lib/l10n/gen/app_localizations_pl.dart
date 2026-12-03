@@ -323,6 +323,25 @@ class AppLocalizationsPl extends AppLocalizations {
   String get plotVarietyNone => 'brak';
 
   @override
+  String get plotVarietySearch => 'Szukaj odmiany';
+
+  @override
+  String get plotVarietyOwn => 'W gospodarstwie';
+
+  @override
+  String get plotVarietyMore => 'Inne odmiany';
+
+  @override
+  String plotVarietyNewWhite(String name) {
+    return 'Dodaj „$name” jako odmianę białą';
+  }
+
+  @override
+  String plotVarietyNewRed(String name) {
+    return 'Dodaj „$name” jako odmianę czerwoną';
+  }
+
+  @override
   String get plotRootstock => 'Podkładka';
 
   @override
@@ -3392,4 +3411,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get backupNeverSucceeded => 'Brak udanej kopii zapasowej';
+
+  @override
+  String workPlotsMore(int count) {
+    return '+$count więcej';
+  }
+
+  @override
+  String get reportEstimatedHint =>
+      '* Zawiera szacunkowe koszty prac tylko odhaczonych, według zarejestrowanego czasu zadania.';
 }

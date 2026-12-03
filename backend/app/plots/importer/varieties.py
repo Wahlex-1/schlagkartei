@@ -81,3 +81,13 @@ def is_red(name: str) -> bool | None:
     if n in _GROUP or n in _WHITE:
         return False  # all other synonym groups are white varieties
     return None
+
+
+def catalogue() -> list[tuple[str, bool, list[str]]]:
+    """All varieties known here as (name, red, other names), sorted by name; the
+    first name of a synonym group is the official one."""
+    entries = [(group[0], bool(is_red(group[0])), group[1:]) for group in _SYNONYMS]
+    for name in sorted(_RED | _WHITE):
+        if name not in _GROUP:
+            entries.append((name.title(), name in _RED, []))  # "gelber orleans"
+    return sorted(entries, key=lambda e: normalise(e[0]))

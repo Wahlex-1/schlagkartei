@@ -32,6 +32,7 @@ from app.models import (
     VarietyColor,
 )
 from app.plots import service
+from app.plots.importer import varieties as variety_names
 from app.plots.naming import refresh_field_labels
 from app.plots.service import ParcelInput
 
@@ -197,6 +198,32 @@ async def _commit_variety(session: SessionDep, variety: Variety) -> VarietyOut:
 @router.get("/varieties")
 async def list_varieties(_: AdminDep, session: SessionDep) -> list[VarietyOut]:
     return [_variety_out(v) for v in await session.scalars(select(Variety).order_by(Variety.name))]
+
+
+class CatalogueVarietyOut(BaseModel):
+    name: str
+    color: VarietyColor
+    other_names: list[str]
+    # The farm's variety when it has this one already, under whichever name.
+    variety_id: uuid.UUID | None
+
+
+@router.get("/varieties/catalogue")
+async def variety_catalogue(_: AdminDep, session: SessionDep) -> list[CatalogueVarietyOut]:
+    """Known varieties to pick from, so a missing one need not be typed in."""
+    farm = list(await session.scalars(select(Variety)))
+    out = []
+    for name, red, other_names in variety_names.catalogue():
+        own = next((v for v in farm if variety_names.same_variety(name, v.name)), None)
+        out.append(
+            CatalogueVarietyOut(
+                name=name,
+                color=VarietyColor.red if red else VarietyColor.white,
+                other_names=other_names,
+                variety_id=own.id if own else None,
+            )
+        )
+    return out
 
 
 @router.post("/varieties", status_code=status.HTTP_201_CREATED)

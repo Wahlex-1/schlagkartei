@@ -10,7 +10,7 @@ import 'plot_fields_form.dart';
 
 /// Edits the master data of the current period; returns true if saved.
 Future<bool?> showPlotFieldsDialog(BuildContext context, PlotAdminApi api, PlotInfo plot) async {
-  final varieties = await api.varieties();
+  final (varieties, catalogue) = await (api.varieties(), api.varietyCatalogue()).wait;
   if (!context.mounted) return false;
   final form = GlobalKey<PlotFieldsFormState>();
   return showAppSheet<bool>(
@@ -25,6 +25,7 @@ Future<bool?> showPlotFieldsDialog(BuildContext context, PlotAdminApi api, PlotI
             child: PlotFieldsForm(
               key: form,
               varieties: varieties,
+              catalogue: catalogue,
               initial: plot,
               kindEditable: false,
               statusEditable: true,
@@ -37,8 +38,9 @@ Future<bool?> showPlotFieldsDialog(BuildContext context, PlotAdminApi api, PlotI
             onPressed: () async {
               final state = form.currentState;
               if (state == null || !state.validate()) return;
-              final values = state.values()..remove('kind');
               try {
+                await state.saveNewVariety(api);
+                final values = state.values()..remove('kind');
                 await api.updatePlot(plot.id, plot.version, values);
                 if (context.mounted) Navigator.pop(context, true);
               } on Object catch (e) {
@@ -55,7 +57,7 @@ Future<bool?> showPlotFieldsDialog(BuildContext context, PlotAdminApi api, PlotI
 
 /// Starts a new validity period (clearing, replanting, other outline, ADR-021).
 Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotInfo plot) async {
-  final varieties = await api.varieties();
+  final (varieties, catalogue) = await (api.varieties(), api.varietyCatalogue()).wait;
   if (!context.mounted) return false;
   final form = GlobalKey<PlotFieldsFormState>();
   final today = AppTime.toBerlin(AppTime.nowUtc());
@@ -94,7 +96,12 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
                     },
                   ),
                   const SizedBox(height: 12),
-                  PlotFieldsForm(key: form, varieties: varieties, initial: plot),
+                  PlotFieldsForm(
+                    key: form,
+                    varieties: varieties,
+                    catalogue: catalogue,
+                    initial: plot,
+                  ),
                 ],
               ),
             ),
@@ -106,6 +113,7 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
                 final state = form.currentState;
                 if (state == null || !state.validate()) return;
                 try {
+                  await state.saveNewVariety(api);
                   await api.startSuccessor(plot.id, plot.version, from, state.values());
                   if (context.mounted) Navigator.pop(context, true);
                 } on Object catch (e) {

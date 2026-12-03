@@ -317,6 +317,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plotVarietyNone => 'keine';
 
   @override
+  String get plotVarietySearch => 'Sorte suchen';
+
+  @override
+  String get plotVarietyOwn => 'Im Betrieb';
+
+  @override
+  String get plotVarietyMore => 'Weitere Sorten';
+
+  @override
+  String plotVarietyNewWhite(String name) {
+    return '„$name“ als weiße Sorte anlegen';
+  }
+
+  @override
+  String plotVarietyNewRed(String name) {
+    return '„$name“ als rote Sorte anlegen';
+  }
+
+  @override
   String get plotRootstock => 'Unterlage';
 
   @override
@@ -3366,4 +3385,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get backupNeverSucceeded => 'Noch keine erfolgreiche Sicherung';
+
+  @override
+  String workPlotsMore(int count) {
+    return '+$count weitere';
+  }
+
+  @override
+  String get reportEstimatedHint =>
+      '* Enthält geschätzte Kosten für nur abgehakte Arbeit, nach der erfassten Zeit der Aufgabe.';
 }

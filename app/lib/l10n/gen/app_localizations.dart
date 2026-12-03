@@ -622,6 +622,36 @@ abstract class AppLocalizations {
   /// **'keine'**
   String get plotVarietyNone;
 
+  /// No description provided for @plotVarietySearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Sorte suchen'**
+  String get plotVarietySearch;
+
+  /// No description provided for @plotVarietyOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Betrieb'**
+  String get plotVarietyOwn;
+
+  /// No description provided for @plotVarietyMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Sorten'**
+  String get plotVarietyMore;
+
+  /// No description provided for @plotVarietyNewWhite.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ als weiße Sorte anlegen'**
+  String plotVarietyNewWhite(String name);
+
+  /// No description provided for @plotVarietyNewRed.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ als rote Sorte anlegen'**
+  String plotVarietyNewRed(String name);
+
   /// No description provided for @plotRootstock.
   ///
   /// In de, this message translates to:
@@ -5811,6 +5841,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Noch keine erfolgreiche Sicherung'**
   String get backupNeverSucceeded;
+
+  /// No description provided for @workPlotsMore.
+  ///
+  /// In de, this message translates to:
+  /// **'+{count} weitere'**
+  String workPlotsMore(int count);
+
+  /// No description provided for @reportEstimatedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'* Enthält geschätzte Kosten für nur abgehakte Arbeit, nach der erfassten Zeit der Aufgabe.'**
+  String get reportEstimatedHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -6,6 +6,7 @@ import '../plots/plot.dart';
 import '../plots/plot_group.dart';
 import '../plots/plot_import.dart';
 import 'api_client.dart';
+import 'api_exception.dart';
 
 class District {
   const District({required this.number, required this.name, required this.county});
@@ -65,6 +66,28 @@ class Variety {
   final bool active;
 }
 
+/// A known variety to pick from; [varietyId] is the farm's when it has it already.
+class CatalogueVariety {
+  const CatalogueVariety({
+    required this.name,
+    required this.isRed,
+    this.otherNames = const [],
+    this.varietyId,
+  });
+
+  factory CatalogueVariety.fromJson(Map<String, dynamic> j) => CatalogueVariety(
+    name: j['name'] as String,
+    isRed: j['color'] == 'red',
+    otherNames: [for (final n in j['other_names'] as List<dynamic>) n as String],
+    varietyId: j['variety_id'] as String?,
+  );
+
+  final String name;
+  final bool isRed;
+  final List<String> otherNames;
+  final String? varietyId;
+}
+
 /// Online-only plot management for `admin` (CLAUDE.md rule 4).
 class PlotAdminApi {
   PlotAdminApi(this._api);
@@ -106,6 +129,26 @@ class PlotAdminApi {
     for (final v in await _api.get('/api/v1/admin/varieties') as List<dynamic>)
       Variety.fromJson(v as Map<String, dynamic>),
   ];
+
+  /// Empty from a server without the list (older version), then only the
+  /// farm's own varieties are offered.
+  Future<List<CatalogueVariety>> varietyCatalogue() async {
+    try {
+      return [
+        for (final v in await _api.get('/api/v1/admin/varieties/catalogue') as List<dynamic>)
+          CatalogueVariety.fromJson(v as Map<String, dynamic>),
+      ];
+    } on ApiException {
+      return const [];
+    }
+  }
+
+  Future<Variety> createVariety(String name, {required bool isRed}) async => Variety.fromJson(
+    await _api.post(
+      '/api/v1/admin/varieties',
+      body: {'name': name, 'color': isRed ? 'red' : 'white'},
+    ) as Map<String, dynamic>,
+  );
 
   Future<Map<String, (String, bool)>> _varietyNames() async => {
     for (final v in await varieties()) v.id: (v.name, v.isRed),

@@ -279,3 +279,25 @@ async def test_preview_reports_districts_the_wfs_does_not_know(
 
     assert body["loaded_districts"] == []
     assert body["failed_districts"] == ["9032"]
+
+
+async def test_catalogue_offers_known_varieties_and_marks_the_farms(
+    client: AsyncClient, admin: AdminLogin
+) -> None:
+    url = "/api/v1/admin/varieties"
+    own = (await client.get(url, headers=admin.headers)).json()
+    grau = next((v for v in own if varieties.same_variety(v["name"], "Ruländer")), None)
+    if grau is None:
+        body = {"name": "Grauburgunder", "color": "white"}
+        grau = (await client.post(url, json=body, headers=admin.headers)).json()
+
+    response = await client.get(f"{url}/catalogue", headers=admin.headers)
+    assert response.status_code == 200
+    entries = {e["name"]: e for e in response.json()}
+    assert entries["Ruländer"]["variety_id"] == grau["id"]
+    assert "Grauburgunder" in entries["Ruländer"]["other_names"]
+    assert entries["Dornfelder"]["color"] == "red"
+    assert entries["Gelber Orleans"]["color"] == "white"
+    assert entries["Souvignier Gris"]["other_names"] == []
+    names = [e["name"] for e in response.json()]
+    assert names == sorted(names, key=varieties.normalise)

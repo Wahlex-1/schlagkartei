@@ -320,6 +320,25 @@ class AppLocalizationsRo extends AppLocalizations {
   String get plotVarietyNone => 'niciunul';
 
   @override
+  String get plotVarietySearch => 'Caută soiul';
+
+  @override
+  String get plotVarietyOwn => 'În exploatație';
+
+  @override
+  String get plotVarietyMore => 'Alte soiuri';
+
+  @override
+  String plotVarietyNewWhite(String name) {
+    return 'Adaugă „$name” ca soi alb';
+  }
+
+  @override
+  String plotVarietyNewRed(String name) {
+    return 'Adaugă „$name” ca soi roșu';
+  }
+
+  @override
   String get plotRootstock => 'Portaltoi';
 
   @override
@@ -3378,4 +3397,13 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get backupNeverSucceeded => 'Nicio copie reușită încă';
+
+  @override
+  String workPlotsMore(int count) {
+    return '+$count altele';
+  }
+
+  @override
+  String get reportEstimatedHint =>
+      '* Include costuri estimate pentru lucrări doar bifate, după timpul înregistrat al sarcinii.';
 }

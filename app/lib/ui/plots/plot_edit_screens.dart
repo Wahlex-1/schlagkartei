@@ -100,13 +100,21 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
   final _form = GlobalKey<PlotFieldsFormState>();
   final _parcels = <PickedParcel>[];
   List<Variety>? _varieties;
+  var _catalogue = const <CatalogueVariety>[];
   var _saving = false;
 
   @override
   void initState() {
     super.initState();
     final api = ref.read(servicesProvider)?.plotAdmin;
-    api?.varieties().then((v) => mounted ? setState(() => _varieties = v) : null).ignore();
+    if (api == null) return;
+    (api.varieties(), api.varietyCatalogue()).wait.then((r) {
+      if (!mounted) return;
+      setState(() {
+        _varieties = r.$1;
+        _catalogue = r.$2;
+      });
+    }).ignore();
   }
 
   Future<void> _save() async {
@@ -116,6 +124,7 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
     if (state == null || api == null || !state.validate() || _parcels.isEmpty) return;
     setState(() => _saving = true);
     try {
+      await state.saveNewVariety(api);
       final plot = await api.createPlot(state.values(), [for (final p in _parcels) p.toInput()]);
       await _afterSave(ref);
       if (mounted) context.pushReplacement('/plots/${plot.id}');
@@ -149,7 +158,7 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
           : ListView(
               padding: Readable.padding(context, const EdgeInsets.all(16)),
               children: [
-                PlotFieldsForm(key: _form, varieties: varieties),
+                PlotFieldsForm(key: _form, varieties: varieties, catalogue: _catalogue),
                 const SizedBox(height: 24),
                 Text(l10n.plotParcels, style: Theme.of(context).textTheme.titleMedium),
                 ParcelPicker(api: api, parcels: _parcels, onChanged: () => setState(() {})),

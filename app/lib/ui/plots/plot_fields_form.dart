@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../api/api_exception.dart';
 import '../../api/plot_admin_api.dart';
 import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import 'plot_texts.dart';
+import 'variety_picker.dart';
 
 /// Editable master data of a plot; [values] returns them as the admin API expects.
 class PlotFieldsForm extends ConsumerStatefulWidget {
   const PlotFieldsForm({
     required this.varieties,
+    this.catalogue = const [],
     this.initial,
     this.kindEditable = true,
     this.statusEditable = false,
@@ -18,6 +21,9 @@ class PlotFieldsForm extends ConsumerStatefulWidget {
   });
 
   final List<Variety> varieties;
+
+  /// Known varieties the farm may not have yet; picking one creates it on save.
+  final List<CatalogueVariety> catalogue;
   final PlotInfo? initial;
 
   /// The use of a plot is fixed once created; a change needs a new period.
@@ -46,6 +52,8 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
   FarmType get _farm => ref.read(farmTypeProvider).value ?? FarmType.all;
   late var _kind = widget.initial?.kind ?? _farm.onlyKind ?? PlotKind.vineyard;
   late String? _varietyId = widget.initial?.varietyId;
+  // Picked but not yet a variety of the farm; created by [saveNewVariety].
+  VarietyOption? _newVariety;
   late var _fallow = widget.initial?.status == PlotStatus.cleared;
 
   static String _text(Object? v) => v == null ? '' : '$v'.replaceAll('.', ',');
@@ -72,6 +80,44 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
   PlotKind get kind => _kind;
 
   bool validate() => _form.currentState?.validate() ?? false;
+
+  /// Creates a variety picked from the list of known ones; call before [values].
+  Future<void> saveNewVariety(PlotAdminApi api) async {
+    final pending = _newVariety;
+    if (pending == null || _kind != PlotKind.vineyard) return;
+    String id;
+    try {
+      id = (await api.createVariety(pending.name, isRed: pending.isRed)).id;
+    } on ApiException catch (e) {
+      if (e.code != 'variety_name_taken') rethrow;
+      // Created meanwhile, e.g. by a second try after a failed save.
+      final name = pending.name.toLowerCase();
+      id = (await api.varieties()).firstWhere((v) => v.name.toLowerCase() == name).id;
+    }
+    if (!mounted) return;
+    setState(() {
+      _varietyId = id;
+      _newVariety = null;
+    });
+  }
+
+  Future<void> _pickVariety(List<VarietyOption> options) async {
+    final choice = await pickVariety(context, options);
+    if (choice == null || !mounted) return;
+    setState(() {
+      switch (choice) {
+        case NoVariety():
+          _varietyId = null;
+          _newVariety = null;
+        case PickedVariety(:final option) when option.own:
+          _varietyId = option.id;
+          _newVariety = null;
+        case PickedVariety(:final option):
+          _varietyId = null;
+          _newVariety = option;
+      }
+    });
+  }
 
   static double? _decimal(String text) => double.tryParse(text.trim().replaceAll(',', '.'));
 
@@ -116,8 +162,14 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
       ),
     );
     final vineyard = _kind == PlotKind.vineyard;
-    final varieties = [...widget.varieties.where((v) => v.active || v.id == _varietyId)]
-      ..sort((a, b) => a.name.compareTo(b.name));
+    final varietyChoices = varietyOptions(
+      widget.varieties,
+      widget.catalogue,
+      current: widget.initial?.varietyId,
+    );
+    final varietyName =
+        _newVariety?.name ??
+        varietyChoices.where((o) => o.own && o.id == _varietyId).firstOrNull?.name;
 
     return Form(
       key: _form,
@@ -146,14 +198,15 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
           if (vineyard) ...[
             SizedBox(
               width: 200,
-              child: DropdownButtonFormField<String?>(
-                initialValue: _varietyId,
-                decoration: InputDecoration(labelText: l10n.plotVariety),
-                items: [
-                  DropdownMenuItem(value: null, child: Text(l10n.plotVarietyNone)),
-                  for (final v in varieties) DropdownMenuItem(value: v.id, child: Text(v.name)),
-                ],
-                onChanged: (v) => setState(() => _varietyId = v),
+              child: InkWell(
+                onTap: () => _pickVariety(varietyChoices),
+                child: InputDecorator(
+                  decoration: InputDecoration(
+                    labelText: l10n.plotVariety,
+                    suffixIcon: const Icon(Icons.search),
+                  ),
+                  child: Text(varietyName ?? l10n.plotVarietyNone, overflow: TextOverflow.ellipsis),
+                ),
               ),
             ),
             field(_rootstock, l10n.plotRootstock),
