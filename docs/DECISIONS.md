@@ -964,3 +964,16 @@ Derzeit keine offenen Architekturentscheidungen.
 - Bewegungsdaten bleiben unverändert (CLAUDE.md Regel 2); nur die Anzeige ändert sich. Backend unverändert.
 
 **Folgen:** Eine wiederhergestellte Arbeit zählt wieder überall mit. Ob ein Ersatz eine Änderung oder eine Wiederherstellung ist, erkennt die App am gleichen Inhalt.
+
+
+## ADR-082 · Mehrere Besuche eines Schlags beim Abschluss zusammenfassen (05.12.2026)
+
+**Kontext:** Wer in einem Arbeitsgang mehrmals auf denselben Schlag zurückkehrt, bekam beim Beenden für jeden Besuch eine eigene Karte mit eigener Flächenangabe.
+
+**Entscheidung:**
+- Beim Beenden steht jeder Schlag einmal, mit den Zeiten aller Besuche darunter und einer Flächenangabe für den ganzen Schlag. Ebenso fasst die Ansicht eines Eintrags die Besuche je Schlag in einer Zeile zusammen.
+- Gespeichert wird weiter ein Abschnitt je Besuch, damit Zeiten stimmen und ältere Server (ADR-056: Feldzeit = Spanne, keine Überschneidung) die Buchung annehmen.
+- Die Fläche wird nach Zeit auf die Besuche verteilt (`splitArea`): „ganz“ bleibt bei jedem Besuch ganz, der Durchgang zählt den Schlag nur einmal (ADR-055). Reihen: jeder Besuch mindestens eine, der Rest nach Zeit; gibt es weniger Reihen als Besuche, wird daraus ein Anteil. Ein Anteil in % wird nach Zeit geteilt.
+- Ungültige Eingaben werden unverändert weitergegeben, damit die Prüfung sie am Schlag meldet.
+
+**Folgen:** Die Summe der Reihen oder Anteile eines Schlags entspricht der Eingabe; einzelne Besuche tragen nur Teilmengen.

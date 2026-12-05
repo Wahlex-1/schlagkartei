@@ -21,6 +21,7 @@ import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
+import '../spray/spray_texts.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
@@ -350,12 +351,25 @@ class _Finished {
   /// From GPS (ADR-033); null is the whole part.
   final Duration? fieldTime;
   final Duration transitTime;
-  final area = AreaInput();
+
+  Duration get time => fieldTime ?? part.endedAt!.difference(part.startedAt);
 }
 
 class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
   /// Set while the person checks the parts before saving.
   List<_Finished>? _finished;
+
+  /// What was worked of each plot, entered once for all its visits (ADR-082).
+  final _areas = <String?, AreaInput>{};
+
+  AreaInput _area(String? plotId) => _areas.putIfAbsent(plotId, AreaInput.new);
+
+  void _clearAreas() {
+    for (final a in _areas.values) {
+      a.dispose();
+    }
+    _areas.clear();
+  }
 
   /// GPS: when finish was pressed; the entry ends there.
   DateTime? _finishedAt;
@@ -365,9 +379,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
   @override
   void dispose() {
     _note.dispose();
-    for (final f in _finished ?? const <_Finished>[]) {
-      f.area.dispose();
-    }
+    _clearAreas();
     super.dispose();
   }
 
@@ -499,17 +511,47 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     if (mounted) context.go('/tasks');
   }
 
-  List<WorkSegment> _segments(Map<String, PlotInfo> plots) => [
-    for (final f in _finished ?? const <_Finished>[])
-      workSegment(
-        plots[f.part.plotId],
-        f.area,
-        startedAt: f.part.startedAt,
-        endedAt: f.part.endedAt!,
-        fieldTime: f.fieldTime,
-        transitTime: f.transitTime,
-      ),
-  ];
+  /// Indexes of the finished visits per plot, in the order of the first visit.
+  Map<String?, List<int>> _byPlot() {
+    final groups = <String?, List<int>>{};
+    for (final (i, f) in (_finished ?? const <_Finished>[]).indexed) {
+      groups.putIfAbsent(f.part.plotId, () => []).add(i);
+    }
+    return groups;
+  }
+
+  /// One segment per visit; the area of a plot split over its visits.
+  List<WorkSegment> _segments(Map<String, PlotInfo> plots) {
+    final finished = _finished ?? const <_Finished>[];
+    final segments = List<WorkSegment?>.filled(finished.length, null);
+    for (final MapEntry(key: plotId, value: indexes) in _byPlot().entries) {
+      final plot = plots[plotId];
+      final input = _area(plotId);
+      final split = splitArea(
+        [for (final i in indexes) finished[i].time],
+        mode: input.mode,
+        rows: input.rows,
+        sharePct: input.sharePct,
+        rowCount: plot?.rowCount,
+      );
+      for (final (k, i) in indexes.indexed) {
+        final f = finished[i];
+        segments[i] = WorkSegment(
+          fieldTime: f.fieldTime,
+          transitTime: f.transitTime,
+          plotId: plot?.id,
+          plotAreaM2: plot == null ? null : plotAreaM2(plot),
+          plotRowCount: plot?.rowCount,
+          startedAt: f.part.startedAt,
+          endedAt: f.part.endedAt!,
+          areaMode: split[k].mode,
+          rows: split[k].rows,
+          sharePct: split[k].sharePct,
+        );
+      }
+    }
+    return segments.cast<WorkSegment>();
+  }
 
   Future<void> _save(LiveWork work, Map<String, PlotInfo> plots, WorkTypeInfo? type) async {
     final segments = _segments(plots);
@@ -687,36 +729,45 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final (i, f) in finished.indexed)
+                  for (final MapEntry(key: plotId, value: indexes) in _byPlot().entries)
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              work.check
-                                  ? '${plotName(f.part.plotId)} · '
-                                        '${l10n.checkTickedAt(AppTime.formatTime(f.part.startedAt, locale))}'
-                                  : '${plotName(f.part.plotId)} · ${times(f.part)} · '
-                                        '${f.fieldTime == null ? formatHours(f.part.durationAt(f.part.endedAt!)) : l10n.gpsVisitTimes(formatHours(f.fieldTime!), formatHours(f.transitTime))}',
-                              style: theme.textTheme.titleSmall,
-                            ),
-                            if (plots[f.part.plotId] case final plot?) ...[
+                            Text(plotName(plotId), style: theme.textTheme.titleSmall),
+                            // Each visit on its own line, the plot once.
+                            for (final i in indexes)
+                              Text(
+                                work.check
+                                    ? l10n.checkTickedAt(
+                                        AppTime.formatTime(finished[i].part.startedAt, locale),
+                                      )
+                                    : '${times(finished[i].part)} · '
+                                          '${finished[i].fieldTime == null ? formatHours(finished[i].time) : l10n.gpsVisitTimes(formatHours(finished[i].fieldTime!), formatHours(finished[i].transitTime))}',
+                                style: theme.textTheme.bodySmall,
+                              ),
+                            if (plots[plotId] case final plot?) ...[
                               const SizedBox(height: 8),
                               AreaModeEditor(
                                 plot: plot,
-                                input: f.area,
-                                workedAreaM2: segments[i].workedAreaM2,
+                                input: _area(plotId),
+                                workedAreaM2: workSegment(
+                                  plot,
+                                  _area(plotId),
+                                  startedAt: finished[indexes.first].part.startedAt,
+                                  endedAt: finished[indexes.first].part.endedAt!,
+                                ).workedAreaM2,
                                 onChanged: () => setState(() {}),
                               ),
                             ],
-                            for (final p in problems)
-                              if (p.index == i)
-                                Text(
-                                  segmentProblemText(l10n, p, plots[f.part.plotId]),
-                                  style: TextStyle(color: theme.colorScheme.error),
-                                ),
+                            for (final text in {
+                              for (final p in problems)
+                                if (indexes.contains(p.index))
+                                  segmentProblemText(l10n, p, plots[plotId]),
+                            })
+                              Text(text, style: TextStyle(color: theme.colorScheme.error)),
                           ],
                         ),
                       ),
@@ -753,9 +804,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
                   onPressed: () async {
                     if (work.gps) await _update((w, now) => w.switchTo(null, now));
                     setState(() {
-                      for (final f in finished) {
-                        f.area.dispose();
-                      }
+                      _clearAreas();
                       _finished = null;
                       _finishedAt = null;
                     });

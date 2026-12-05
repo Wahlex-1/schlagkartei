@@ -12,6 +12,7 @@ import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
+import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
@@ -132,8 +133,7 @@ class WorkSessionScreen extends ConsumerWidget {
                 onPressed: () => _restore(context, ref, s),
               ),
             ),
-          if (replacement != null)
-            _LinkTile(text: l10n.workReplacedHint, to: replacement.id),
+          if (replacement != null) _LinkTile(text: l10n.workReplacedHint, to: replacement.id),
           if (earlier != null)
             _LinkTile(
               text: sameWork(earlier, s) ? l10n.workRestoredHint : l10n.workChangedHint,
@@ -144,28 +144,50 @@ class WorkSessionScreen extends ConsumerWidget {
             header: l10n.workSegments,
             dividerIndent: 16,
             children: [
-              for (final r in s.segments)
+              // A plot worked in several visits stands once (ADR-082).
+              for (final MapEntry(key: plotId, value: visits) in {
+                for (final r in s.segments)
+                  r.plotId: [
+                    for (final x in s.segments)
+                      if (x.plotId == r.plotId) x,
+                  ],
+              }.entries)
                 ListTile(
-                  title: Text(switch (r.plotId) {
+                  title: Text(switch (plotId) {
                     final id? => plots[id]?.name ?? l10n.sprayUnknown,
                     null => l10n.workNoPlot,
                   }),
                   subtitle: Text(
                     [
                       if (s.isCheck)
-                        l10n.checkTickedAt(AppTime.formatTime(r.startedAt, locale))
+                        l10n.checkTickedAt(AppTime.formatTime(visits.first.startedAt, locale))
                       else ...[
-                        '${AppTime.formatTime(r.startedAt, locale)}–${AppTime.formatTime(r.endedAt, locale)}',
-                        formatHours(r.fieldTime),
+                        [
+                          for (final r in visits)
+                            '${AppTime.formatTime(r.startedAt, locale)}–${AppTime.formatTime(r.endedAt, locale)}',
+                        ].join(', '),
+                        formatHours(visits.fold(Duration.zero, (sum, r) => sum + r.fieldTime)),
                       ],
-                      if (r.workedRows != null) l10n.workRowsCount(r.workedRows!),
-                      if (r.workedSharePct != null)
-                        '${Units.decimal(r.workedSharePct!, locale, digits: 0)} %',
+                      if (visits.every((r) => r.workedRows != null))
+                        l10n.workRowsCount(visits.fold(0, (sum, r) => sum + r.workedRows!)),
+                      if (visits.every((r) => r.workedSharePct != null))
+                        '${Units.decimal(visits.fold(0.0, (sum, r) => sum + r.workedSharePct!), locale, digits: 0)} %',
                     ].join(' · '),
                   ),
-                  trailing: r.workedAreaM2 == null
-                      ? null
-                      : Text(Units.area(r.workedAreaM2!, locale)),
+                  trailing: switch (totalWorkedArea([
+                    for (final r in visits)
+                      (
+                        plotId: r.plotId,
+                        m2: r.workedAreaM2,
+                        plotM2: switch (plots[r.plotId]) {
+                          final plot? => plotAreaM2(plot),
+                          null => null,
+                        },
+                      ),
+                  ])) {
+                    0 => null,
+                    final m2 => Text(Units.area(m2, locale)),
+                  },
                 ),
             ],
           ),

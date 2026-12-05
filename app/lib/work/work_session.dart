@@ -316,6 +316,59 @@ List<SegmentProblem> checkSegments(
   return problems;
 }
 
+/// How much of a plot one visit worked.
+typedef VisitArea = ({AreaMode mode, int? rows, double? sharePct});
+
+/// The area entered once for all visits of a plot, split over the visits by
+/// their time (ADR-082). "Whole" stays whole on each visit; the pass counts the
+/// plot once (ADR-055). Rows give each visit at least one row, or become a share
+/// when there are more visits than rows. Invalid input is passed on unchanged,
+/// so that the check of the segments names it.
+List<VisitArea> splitArea(
+  List<Duration> times, {
+  required AreaMode mode,
+  int? rows,
+  double? sharePct,
+  int? rowCount,
+}) {
+  final n = times.length;
+  final same = [for (var i = 0; i < n; i++) (mode: mode, rows: rows, sharePct: sharePct)];
+  if (n < 2 || mode == AreaMode.full) return same;
+  final total = times.fold<int>(0, (s, t) => s + t.inSeconds);
+  final weights = [for (final t in times) total == 0 ? 1.0 : t.inSeconds / total];
+  final weightSum = weights.fold<double>(0, (s, w) => s + w);
+  List<VisitArea> shares(double pct) {
+    double round2(double v) => (v * 100).round() / 100;
+    final parts = [for (final w in weights) max(0.01, round2(pct * w / weightSum))];
+    final rest = round2(pct - parts.take(n - 1).fold<double>(0, (s, v) => s + v));
+    parts[n - 1] = max(0.01, rest);
+    return [for (final v in parts) (mode: AreaMode.share, rows: null, sharePct: v)];
+  }
+
+  switch (mode) {
+    case AreaMode.rows:
+      if (rows == null || rowCount == null || rows < 1 || rows > rowCount) return same;
+      if (rows < n) return shares(rows / rowCount * 100);
+      // One row each, the others by largest remainder.
+      final extra = rows - n;
+      final exact = [for (final w in weights) extra * w / weightSum];
+      final counts = [for (final e in exact) e.floor()];
+      final order = [for (var i = 0; i < n; i++) i]
+        ..sort((a, b) => (exact[b] - counts[b]).compareTo(exact[a] - counts[a]));
+      var left = extra - counts.fold<int>(0, (s, c) => s + c);
+      for (final i in order) {
+        if (left-- <= 0) break;
+        counts[i]++;
+      }
+      return [for (final c in counts) (mode: AreaMode.rows, rows: c + 1, sharePct: null)];
+    case AreaMode.share:
+      if (sharePct == null || sharePct <= 0 || sharePct > 100) return same;
+      return shares(sharePct);
+    case AreaMode.full:
+      return same;
+  }
+}
+
 /// Ids of entries that have been reversed.
 Set<String> reversedSessions(Iterable<WorkSessionInfo> all) => {
   for (final s in all)

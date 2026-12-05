@@ -417,4 +417,40 @@ void main() {
       expect(crewAlreadyBooked(changed, [earlier, other, changed]), {'anna'});
     });
   });
+
+  group('area entered once for several visits of a plot (ADR-082)', () {
+    const hour = Duration(hours: 1);
+
+    test('whole stays whole, one visit stays as entered', () {
+      expect(splitArea([hour, hour], mode: AreaMode.full), [
+        (mode: AreaMode.full, rows: null, sharePct: null),
+        (mode: AreaMode.full, rows: null, sharePct: null),
+      ]);
+      expect(splitArea([hour], mode: AreaMode.rows, rows: 7, rowCount: 20), [
+        (mode: AreaMode.rows, rows: 7, sharePct: null),
+      ]);
+    });
+
+    test('rows by time, each visit at least one', () {
+      final split = splitArea(
+        [hour * 3, hour, const Duration(minutes: 5)],
+        mode: AreaMode.rows,
+        rows: 10,
+        rowCount: 20,
+      );
+      expect([for (final v in split) v.rows], [6, 3, 1]);
+    });
+
+    test('fewer rows than visits become a share', () {
+      final split = splitArea([hour, hour, hour], mode: AreaMode.rows, rows: 2, rowCount: 20);
+      expect(split.every((v) => v.mode == AreaMode.share), isTrue);
+      expect(split.fold<double>(0, (s, v) => s + v.sharePct!), closeTo(10, 0.001));
+    });
+
+    test('a share by time; invalid input unchanged', () {
+      final split = splitArea([hour * 3, hour], mode: AreaMode.share, sharePct: 50);
+      expect([for (final v in split) v.sharePct], [37.5, 12.5]);
+      expect(splitArea([hour, hour], mode: AreaMode.rows, rows: 25, rowCount: 20).first.rows, 25);
+    });
+  });
 }
