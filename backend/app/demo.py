@@ -6,6 +6,7 @@ Only on a server with `DEMO_MODE=true`, so it can never touch a real farm:
     python -m app.cli demo-codes --count 3 --days 30
 """
 
+import math
 import random
 import uuid
 from dataclasses import dataclass
@@ -18,19 +19,36 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.security import hash_password, hash_token, new_secret
+from app.bvl import service as bvl_service
 from app.config import Settings
 from app.farm import FARM_SETTINGS_KEY, FARM_TYPE_KEY
 from app.geo import from_geojson, measure
 from app.models import (
     Alert,
     AlertCategory,
+    BvlProduct,
     EnrollmentToken,
     FarmSetting,
     Machine,
+    MachineEvent,
+    MachineEventKind,
     MachineKind,
+    MaintenanceItem,
     Plot,
     PlotCrop,
     PlotKind,
+    Product,
+    ProductKind,
+    ProductSource,
+    ProductUnit,
+    SprayApplication,
+    SprayApplicationItem,
+    SprayApplicationPlot,
+    SprayPlan,
+    SprayPlanItem,
+    SprayPlanStatus,
+    StockMovement,
+    StockMovementKind,
     Task,
     TaskPriority,
     User,
@@ -131,6 +149,45 @@ ARABLE_WORK = [
     ("arable_harvest", 7, 24, 0.6, 1, "tractor"),
     ("tillage", 9, 5, 0.9, 1, "tractor"),
 ]
+
+
+# Plant protection of the season, checked against the BVL authorisations (data of
+# 01.12.2026): every product is authorised for the crop, the pest and the BBCH stage,
+# the dose is the authorised one of that stage, the waiting periods end long before the
+# harvest. Registration number, name as in the BVL, unit.
+PRODUCTS = {
+    "folpan": ("024256-00", "FOLPAN 500 SC", ProductUnit.l),  # Plasmopara, ES 61: 1,2 l/ha
+    "vivando": ("025628-00", "Vivando", ProductUnit.l),  # Oidium, ES 61: 0,16 l/ha
+    "profiler": ("026499-00", "Profiler", ProductUnit.kg),  # Plasmopara, BBCH 53-79, ES 71: 2,25
+    "talendo": ("025678-60", "TALENDO", ProductUnit.l),  # Oidium, ES 71: 0,3 l/ha
+    "ascra": ("008219-00", "Ascra Xpro", ProductUnit.l),  # Weizen BBCH 30-61, 1,5 l/ha
+    "spectrum": ("006889-00", "Spectrum Plus", ProductUnit.l),  # Mais Vorauflauf BBCH 00-09
+}
+
+
+@dataclass(frozen=True)
+class Treatment:
+    bbch: str
+    water_l_per_ha: int
+    target: str
+    doses: tuple[tuple[str, str], ...]  # product key, dose per ha
+
+
+# Keyed by crop and month of the plant protection work in VINEYARD_WORK / ARABLE_WORK.
+TREATMENTS = {
+    ("VITVI", 6): Treatment("61", 400, "Peronospora, Oidium",
+                            (("folpan", "1.2"), ("vivando", "0.16"))),
+    ("VITVI", 7): Treatment("73", 400, "Peronospora, Oidium",
+                            (("profiler", "2.25"), ("talendo", "0.3"))),
+    ("TRZAW", 4): Treatment("32", 300, "Septoria-Blattdürre, Halmbruch", (("ascra", "1.5"),)),
+    ("TRZAW", 5): Treatment("32", 300, "Septoria-Blattdürre, Halmbruch", (("ascra", "1.5"),)),
+    ("ZEAMX", 4): Treatment("05", 300, "Unkräuter und Hirsen im Vorauflauf",
+                            (("spectrum", "4"),)),
+    ("ZEAMX", 5): Treatment("05", 300, "Unkräuter und Hirsen im Vorauflauf",
+                            (("spectrum", "4"),)),
+}  # fmt: skip
+# First treatment of the next season, still a draft: base doses (before ES 61).
+NEXT_PLAN = (("folpan", "0.6"), ("vivando", "0.08"))
 
 
 class NotDemo(RuntimeError):
@@ -301,8 +358,217 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
             created_by=staff.id,
         )
     )
+    sprayed = await _protection(session, today)
     await session.commit()
-    return f"{len(plots)} Schläge, {len(people) + 1} Personen, {entries} Arbeitseinträge angelegt."
+    return (
+        f"{len(plots)} Schläge, {len(people) + 1} Personen, {entries} Arbeitseinträge, "
+        f"{sprayed} angelegt."
+    )
+
+
+async def protection(session: AsyncSession, settings: Settings) -> str:
+    """Adds plant protection, stock and machine upkeep to a demo farm seeded without them."""
+    _check(settings)
+    if not await session.scalar(select(func.count()).select_from(Plot)):
+        raise NotDemo("Erst den Musterbetrieb anlegen (demo-seed).")
+    if await session.scalar(select(func.count()).select_from(Product)):
+        raise NotDemo("Es gibt schon Mittel; der Pflanzenschutz wird nur einmal angelegt.")
+    summary = await _protection(session, datetime.now(BERLIN).date())
+    await session.commit()
+    return f"{summary} angelegt."
+
+
+async def _protection(session: AsyncSession, today: date) -> str:
+    """Spray records for the plant protection work already booked, the stock behind them,
+    a draft plan for the next season and the upkeep of the machines."""
+    admin = await session.scalar(select(User).where(User.username == DEMO_ADMIN))
+    staff = await session.scalar(select(User).where(User.display_name == DEMO_STAFF))
+    if admin is None or staff is None:
+        raise NotDemo("Erst den Musterbetrieb anlegen (demo-seed).")
+    ctx = await bvl_service.farm_context(session)
+    products: dict[str, Product] = {}
+    for key, (number, name, unit) in PRODUCTS.items():
+        bvl = await session.get(BvlProduct, number)
+        product = Product(
+            kind=ProductKind.ppp,
+            name=bvl.name if bvl else name,
+            registration_number=number,
+            manufacturer=bvl.manufacturer if bvl else None,
+            unit=unit,
+            source=ProductSource.bvl,
+        )
+        # Without BVL data (yet) the nightly refresh fills in the uses later.
+        bvl_service.apply_values(product, bvl_service.product_values(bvl, ctx))
+        session.add(product)
+        products[key] = product
+    await session.flush()
+
+    crops = {c.plot_id: c.crop_eppo_code for c in await session.scalars(select(PlotCrop))}
+    plots = {p.id: p for p in await session.scalars(select(Plot))}
+    spray_type = await session.scalar(select(WorkType).where(WorkType.key == "plant_protection"))
+    # Only the work the demo seed booked: valid and not reversed since.
+    reversed_ids = select(WorkSession.corrects_id).where(WorkSession.corrects_id.is_not(None))
+    records = (
+        list(
+            await session.scalars(
+                select(WorkRecord)
+                .join(WorkSession, WorkSession.id == WorkRecord.session_id)
+                .where(
+                    WorkRecord.work_type_id == spray_type.id,
+                    WorkRecord.plot_id.is_not(None),
+                    WorkSession.is_reversal.is_(False),
+                    WorkSession.id.not_in(reversed_ids),
+                    WorkSession.created_by == staff.id,
+                    WorkSession.source == WorkSource.manual,
+                )
+                .order_by(WorkRecord.started_at)
+            )
+        )
+        if spray_type
+        else []
+    )
+    used: dict[str, Decimal] = {}
+    applications = 0
+    first_use: datetime | None = None
+    for record in records:
+        if record.plot_id is None:
+            continue
+        plot = plots[record.plot_id]
+        crop = "VITVI" if plot.kind == PlotKind.vineyard else crops.get(plot.id)
+        local = record.started_at.astimezone(BERLIN)
+        treatment = TREATMENTS.get((crop or "", local.month))
+        if treatment is None:
+            continue
+        area = Decimal(plot.area_m2_calc)
+        application = SprayApplication(
+            applicator_user_id=record.user_id,
+            started_at=record.started_at,
+            ended_at=record.ended_at,
+            bbch_stage=treatment.bbch,
+            water_l_per_ha=Decimal(treatment.water_l_per_ha),
+            target=treatment.target,
+            weather_note="trocken, kaum Wind",
+            created_by=record.user_id,
+        )
+        session.add(application)
+        await session.flush()
+        session.add(
+            SprayApplicationPlot(
+                application_id=application.id,
+                plot_id=plot.id,
+                treated_area_m2=area,
+                crop_eppo_code=crop,
+            )
+        )
+        for key, dose in treatment.doses:
+            product = products[key]
+            total = (Decimal(dose) * area / 10_000).quantize(Decimal("0.001"))
+            session.add(
+                SprayApplicationItem(
+                    application_id=application.id,
+                    product_id=product.id,
+                    dose_per_ha=Decimal(dose),
+                    total_quantity=total,
+                    product_name=product.name,
+                    registration_number=product.registration_number,
+                )
+            )
+            session.add(
+                StockMovement(
+                    product_id=product.id,
+                    kind=StockMovementKind.consumption,
+                    quantity=-total,
+                    ts=record.ended_at or record.started_at,
+                    spray_application_id=application.id,
+                    created_by=record.user_id,
+                )
+            )
+            used[key] = used.get(key, Decimal(0)) + total
+        first_use = first_use or record.started_at
+        applications += 1
+
+    # Bought before the season: what was used, rounded up, and one unit more.
+    bought = (first_use or datetime.now(UTC)).astimezone(BERLIN).replace(month=3, day=1)
+    for key, product in products.items():
+        quantity = math.ceil(used.get(key, Decimal(0))) + 1
+        session.add(
+            StockMovement(
+                product_id=product.id,
+                kind=StockMovementKind.purchase,
+                quantity=Decimal(quantity),
+                ts=bought.astimezone(UTC),
+                created_by=admin.id,
+            )
+        )
+
+    vineyards = [p for p in plots.values() if p.kind == PlotKind.vineyard and p.active]
+    may = date(today.year, 5, 20)
+    plan = SprayPlan(
+        planned_date=may if may > today else date(today.year + 1, 5, 20),
+        plot_ids=[p.id for p in vineyards],
+        water_l_per_ha=Decimal(400),
+        tank_volume_l=Decimal(1000),
+        notes="Erste Behandlung nach dem Austrieb.",
+        status=SprayPlanStatus.draft,
+    )
+    session.add(plan)
+    await session.flush()
+    for position, (key, dose) in enumerate(NEXT_PLAN):
+        session.add(
+            SprayPlanItem(
+                plan_id=plan.id,
+                product_id=products[key].id,
+                dose_per_ha=Decimal(dose),
+                position=position,
+            )
+        )
+
+    await _upkeep(session, today, admin, staff)
+    return f"{len(products)} Mittel, {applications} Pflanzenschutz-Anwendungen"
+
+
+async def _upkeep(session: AsyncSession, today: date, admin: User, staff: User) -> None:
+    """Maintenance items with their last service, and one open defect."""
+    machines = {m.kind: m for m in await session.scalars(select(Machine))}
+    now = datetime.combine(today, time(9), BERLIN).astimezone(UTC)
+    items = [
+        # machine, title, interval hours, interval days, done days ago, hours at service
+        (MachineKind.tractor, "Motoröl und Ölfilter wechseln", Decimal(250), None, 330,
+         Decimal("1520.0")),
+        (MachineKind.sprayer, "Düsen, Filter und Manometer prüfen", None, 365, 355, None),
+        (MachineKind.sprayer, "Gerätekontrolle Pflanzenschutzgerät", None, 3 * 365, 600, None),
+        (MachineKind.implement, "Schlegel und Lager prüfen", None, 365, 200, None),
+    ]  # fmt: skip
+    for kind, title, hours, days, ago, at in items:
+        machine = machines.get(kind)
+        if machine is None:
+            continue
+        item = MaintenanceItem(
+            machine_id=machine.id, title=title, interval_hours=hours, interval_days=days
+        )
+        session.add(item)
+        await session.flush()
+        session.add(
+            MachineEvent(
+                machine_id=machine.id,
+                kind=MachineEventKind.maintenance_done,
+                ts=now - timedelta(days=ago),
+                hours=at,
+                maintenance_item_id=item.id,
+                created_by=admin.id,
+            )
+        )
+    mulcher = machines.get(MachineKind.implement)
+    if mulcher is not None:
+        session.add(
+            MachineEvent(
+                machine_id=mulcher.id,
+                kind=MachineEventKind.defect,
+                ts=now - timedelta(days=2),
+                text="Ein Schlegel fehlt, Mulcher läuft unruhig.",
+                created_by=staff.id,
+            )
+        )
 
 
 async def codes(session: AsyncSession, settings: Settings, count: int, days: int) -> list[str]:

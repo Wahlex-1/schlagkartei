@@ -16,7 +16,16 @@ from app import demo
 from app.config import Settings
 from app.db import create_engine, create_sessionmaker
 from app.main import create_app
-from app.models import Plot, WorkRecord
+from app.models import (
+    MaintenanceItem,
+    Plot,
+    Product,
+    SprayApplication,
+    SprayApplicationItem,
+    SprayPlan,
+    StockMovement,
+    WorkRecord,
+)
 from tests.conftest import BACKEND_DIR
 
 
@@ -80,3 +89,32 @@ async def test_seed_and_sign_in_with_a_demo_code(demo_settings: Settings) -> Non
             headers={"Authorization": f"Bearer {login.json()['access_token']}"},
         )
         assert farm.json()["chosen"] is True
+
+
+async def test_seed_records_plant_protection_and_upkeep(demo_settings: Settings) -> None:
+    engine = create_engine(demo_settings.database_url)
+    async with create_sessionmaker(engine)() as session:
+        summary = await demo.seed(session, demo_settings, "demo-passwort-123")
+        assert "6 Mittel" in summary
+        assert await session.scalar(select(func.count()).select_from(Product)) == 6
+        # Two treatments per vineyard (June, July), one per arable plot (April/May).
+        assert await session.scalar(select(func.count()).select_from(SprayApplication)) == 14
+        doses = {
+            (i.product_name, str(i.dose_per_ha.normalize()))
+            for i in await session.scalars(select(SprayApplicationItem))
+        }
+        assert doses == {
+            ("FOLPAN 500 SC", "1.2"), ("Vivando", "0.16"), ("Profiler", "2.25"),
+            ("TALENDO", "0.3"), ("Ascra Xpro", "1.5"), ("Spectrum Plus", "4"),
+        }  # fmt: skip
+        stock = await session.execute(
+            select(StockMovement.product_id, func.sum(StockMovement.quantity)).group_by(
+                StockMovement.product_id
+            )
+        )
+        assert all(1 <= left < 2 for _, left in stock.all())
+        assert await session.scalar(select(func.count()).select_from(SprayPlan)) == 1
+        assert await session.scalar(select(func.count()).select_from(MaintenanceItem)) == 4
+        with pytest.raises(demo.NotDemo):
+            await demo.protection(session, demo_settings)
+    await engine.dispose()

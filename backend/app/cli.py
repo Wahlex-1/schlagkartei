@@ -261,6 +261,20 @@ async def run_demo_seed(password: str) -> None:
         await engine.dispose()
 
 
+async def run_demo_protection() -> None:
+    from app import demo
+
+    settings = get_settings()
+    engine = create_engine(settings.database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            print(await demo.protection(session, settings))
+    except demo.NotDemo as error:
+        sys.exit(str(error))
+    finally:
+        await engine.dispose()
+
+
 async def run_demo_codes(count: int, days: int) -> None:
     from app import demo
 
@@ -332,6 +346,10 @@ def main() -> None:
     )
     purge.add_argument("--confirm", action="store_true", help="wirklich löschen")
     commands.add_parser("demo-seed", help="Musterbetrieb anlegen (nur DEMO_MODE, ADR-062)")
+    commands.add_parser(
+        "demo-protection",
+        help="Pflanzenschutz, Lager und Wartung im bestehenden Musterbetrieb ergänzen",
+    )
     demo_codes = commands.add_parser("demo-codes", help="Anmelde-Links für den Musterbetrieb")
     demo_codes.add_argument("--count", type=int, default=3)
     demo_codes.add_argument("--days", type=int, default=30)
@@ -339,6 +357,8 @@ def main() -> None:
 
     if args.command == "demo-seed":
         asyncio.run(run_demo_seed(_read_password()))
+    elif args.command == "demo-protection":
+        asyncio.run(run_demo_protection())
     elif args.command == "demo-codes":
         asyncio.run(run_demo_codes(args.count, args.days))
     elif args.command == "create-admin":
