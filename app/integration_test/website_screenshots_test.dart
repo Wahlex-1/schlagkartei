@@ -72,14 +72,27 @@ void main() {
     await _tap(tester, find.text('Verwerfen'));
     await _wait(tester, const Duration(seconds: 2));
 
+    // Plant protection: the planned treatment with its stock check, the
+    // documented applications and one of them in detail.
     await _tap(tester, find.text('Mehr'));
     await _tap(tester, find.text('Pflanzenschutz'));
+    await _tap(tester, find.text('Pläne'));
+    await _tap(tester, find.textContaining('FOLPAN'));
+    await _shot(tester, '12_spritzplan');
+    Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+    await _wait(tester, const Duration(seconds: 1));
     await _tap(tester, find.text('Anwendungen'));
-    await _shot(tester, '12_pflanzenschutz');
+    await _shot(tester, '13_anwendungen');
+    await _until(tester, find.byIcon(Icons.water_drop_outlined));
+    await tester.tap(find.byIcon(Icons.water_drop_outlined).first);
+    await _shot(tester, '14_anwendung');
+    Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+    await _wait(tester, const Duration(seconds: 1));
 
+    // A sprayer with its maintenance items.
     await _tap(tester, find.text('Mehr'));
     await _tap(tester, find.text('Maschinen'));
-    await _tap(tester, find.text('Schmalspurschlepper'));
-    await _shot(tester, '13_maschinen');
+    await _tap(tester, find.text('Tunnelsprühgerät'));
+    await _shot(tester, '15_wartung');
   });
 }
