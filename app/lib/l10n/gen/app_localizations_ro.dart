@@ -2651,6 +2651,31 @@ class AppLocalizationsRo extends AppLocalizations {
   String get plotImportAction => 'Preluați parcele din cerere';
 
   @override
+  String get plotFillFieldNames => 'Completare denumiri Gewann';
+
+  @override
+  String get plotFillFieldNamesRunning => 'Se cer denumirile Gewann de la cadastru …';
+
+  @override
+  String plotFillFieldNamesDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcele',
+      one: '1 parcelă',
+    );
+    return 'Gewann completat pentru $_temp0';
+  }
+
+  @override
+  String get plotFillFieldNamesNone =>
+      'Nimic de completat: toate parcelele au Gewann sau terenurile lor nu sunt în cadastrul din Renania-Palatinat.';
+
+  @override
+  String get plotFillFieldNamesFailed =>
+      'Serviciul de cadastru nu poate fi accesat acum. Încercați din nou mai târziu.';
+
+  @override
   String get plotImportTitle => 'Preluare din cerere';
 
   @override

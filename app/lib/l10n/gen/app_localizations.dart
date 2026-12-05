@@ -4624,6 +4624,36 @@ abstract class AppLocalizations {
   /// **'Schläge aus Antrag übernehmen'**
   String get plotImportAction;
 
+  /// No description provided for @plotFillFieldNames.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewannen ergänzen'**
+  String get plotFillFieldNames;
+
+  /// No description provided for @plotFillFieldNamesRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewannen werden beim Kataster abgefragt …'**
+  String get plotFillFieldNamesRunning;
+
+  /// No description provided for @plotFillFieldNamesDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Bei {count, plural, =1{1 Schlag} other{{count} Schlägen}} die Gewanne ergänzt'**
+  String plotFillFieldNamesDone(int count);
+
+  /// No description provided for @plotFillFieldNamesNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Gewannen zu ergänzen: alle Schläge haben eine, oder ihre Flurstücke sind nicht im Kataster von Rheinland-Pfalz.'**
+  String get plotFillFieldNamesNone;
+
+  /// No description provided for @plotFillFieldNamesFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Kataster-Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.'**
+  String get plotFillFieldNamesFailed;
+
   /// No description provided for @plotImportTitle.
   ///
   /// In de, this message translates to:

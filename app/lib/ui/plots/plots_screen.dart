@@ -79,6 +79,33 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
   var _showMap = true;
   var _query = '';
 
+  /// Gewann names from the land's cadastre for plots without one (ADR-084).
+  Future<void> _fillFieldNames() async {
+    final l10n = AppLocalizations.of(context);
+    final services = ref.read(servicesProvider);
+    if (services == null) return;
+    showSnack(context, l10n.plotFillFieldNamesRunning);
+    try {
+      final result = await services.plotAdmin.fillFieldNames();
+      if (!mounted) return;
+      showSnack(
+        context,
+        result.failed
+            ? l10n.plotFillFieldNamesFailed
+            : result.filled == 0
+            ? l10n.plotFillFieldNamesNone
+            : l10n.plotFillFieldNamesDone(result.filled),
+      );
+      if (result.filled > 0) {
+        // Phones get the names with the next sync, the web reads them anew.
+        unawaited(services.scheduler?.runNow());
+        ref.invalidate(plotsProvider);
+      }
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -116,6 +143,13 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
             onPressed: () => context.push('/plots/import'),
           ),
         if (isAdmin) AddAction(tooltip: l10n.plotAdd, onPressed: () => context.push('/plots/new')),
+        if (isAdmin)
+          PopupMenuButton<String>(
+            onSelected: (_) => _fillFieldNames(),
+            itemBuilder: (_) => [
+              PopupMenuItem(value: 'fill', child: Text(l10n.plotFillFieldNames)),
+            ],
+          ),
       ],
       body: Column(
         children: [

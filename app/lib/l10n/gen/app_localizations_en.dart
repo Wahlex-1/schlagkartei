@@ -2629,6 +2629,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plotImportAction => 'Import plots from applications';
 
   @override
+  String get plotFillFieldNames => 'Fill in Gewann names';
+
+  @override
+  String get plotFillFieldNamesRunning => 'Asking the cadastre for Gewann names …';
+
+  @override
+  String plotFillFieldNamesDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plots',
+      one: '1 plot',
+    );
+    return 'Gewann filled in for $_temp0';
+  }
+
+  @override
+  String get plotFillFieldNamesNone =>
+      'Nothing to fill in: all plots have a Gewann, or their parcels are not in the Rhineland-Palatinate cadastre.';
+
+  @override
+  String get plotFillFieldNamesFailed =>
+      'The cadastre service cannot be reached right now. Please try again later.';
+
+  @override
   String get plotImportTitle => 'Import from applications';
 
   @override

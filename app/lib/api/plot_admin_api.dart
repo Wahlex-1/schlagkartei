@@ -99,6 +99,16 @@ class PlotAdminApi {
       District.fromJson(d as Map<String, dynamic>),
   ];
 
+  /// Fills in the Gewann of plots without one from the land's cadastre (ADR-084):
+  /// how many got one, and whether the service failed.
+  Future<({int filled, bool failed})> fillFieldNames() async {
+    final json = await _api.post(
+      '/api/v1/admin/plots/fill-field-names',
+      body: const {},
+    ) as Map<String, dynamic>;
+    return (filled: json['filled'] as int, failed: json['failed'] as bool);
+  }
+
   Future<(List<CadastralParcel>, List<String>)> lookupParcels(
     String districtNumber,
     List<String> numbers,

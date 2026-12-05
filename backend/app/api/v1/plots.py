@@ -18,6 +18,7 @@ from app import geo
 from app.auth.deps import AdminDep, SessionDep
 from app.cadastre import directory
 from app.cadastre.auto import fetch_missing_districts
+from app.cadastre.sites import fill_field_names
 from app.config import Settings
 from app.errors import ApiError
 from app.models import (
@@ -497,12 +498,38 @@ async def get_plot(plot_id: uuid.UUID, _: AdminDep, session: SessionDep) -> Plot
     return await _load_out(session, plot_id)
 
 
+async def fill_sites(request: Request, session: SessionDep, plot_ids: set[uuid.UUID]) -> None:
+    """A new plot without a Gewann gets it from the WFS (ADR-084); best effort."""
+    settings: Settings = request.app.state.settings
+    if settings.cadastre_auto_fetch:
+        await fill_field_names(session, request.app.state.cadastre_transport, plot_ids)
+
+
+class FieldNamesOut(BaseModel):
+    filled: int
+    failed: bool
+
+
+@router.post("/plots/fill-field-names")
+async def fill_plot_field_names(
+    _: AdminDep, session: SessionDep, request: Request
+) -> FieldNamesOut:
+    """Gewann for every current plot without one, from the ALKIS WFS (ADR-084)."""
+    report = await fill_field_names(session, request.app.state.cadastre_transport)
+    await refresh_field_labels(session)
+    await session.commit()
+    return FieldNamesOut(filled=report.filled, failed=report.failed)
+
+
 @router.post("/plots", status_code=status.HTTP_201_CREATED)
-async def create_plot(body: PlotCreate, _: AdminDep, session: SessionDep) -> PlotOut:
+async def create_plot(
+    body: PlotCreate, _: AdminDep, session: SessionDep, request: Request
+) -> PlotOut:
     await _check_variety(session, body.variety_id)
     plot = _new_plot(body)
     plot.valid_from = body.valid_from or _today()
     await service.create_plot(session, plot, [p.to_input() for p in body.parcels], body.geometry)
+    await fill_sites(request, session, {plot.id})
     await refresh_field_labels(session)
     await session.commit()
     return await _load_out(session, plot.id)
@@ -536,10 +563,12 @@ async def update_geometry(
 
 @router.put("/plots/{plot_id}/parcels")
 async def update_parcels(
-    plot_id: uuid.UUID, body: ParcelsUpdate, _: AdminDep, session: SessionDep
+    plot_id: uuid.UUID, body: ParcelsUpdate, _: AdminDep, session: SessionDep, request: Request
 ) -> PlotOut:
     plot = await _get_plot(session, plot_id, body.version)
     await service.replace_parcels(session, plot, [p.to_input() for p in body.parcels])
+    await fill_sites(request, session, {plot.id})
+    await refresh_field_labels(session)
     await session.commit()
     return await _load_out(session, plot_id)
 

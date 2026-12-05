@@ -991,3 +991,16 @@ Derzeit keine offenen Architekturentscheidungen.
 - Jeder Eintrag hat wie bisher alle Personen mit denselben Schlägen und Zeiten; der Server bleibt unverändert (ADR-056). GPS-Punkte gehen an den Eintrag ihrer Zeit.
 
 **Folgen:** Eine Arbeit mit Wechseln erscheint in der Liste als mehrere Einträge. Die Fläche eines Schlags zählt je Durchgang weiter nur einmal (ADR-055).
+
+
+## ADR-084 · Gewannen aus dem ALKIS-WFS Rheinland-Pfalz (05.12.2026)
+
+**Kontext:** Die Gewanne eines Schlags (ADR-052) kam bisher aus der Weingut.db (nur der eigene Betrieb), aus der Lage im FNN oder von Hand. Schläge aus der Flurstückssuche oder von Hand angelegte hatten keine.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Der freie ALKIS-WFS des LVermGeo RLP (ADR-071) liefert je Flurstück die amtliche Lagebezeichnung (`lagebeztxt`, z. B. „In der Lautergewanne“). Ein aktueller Schlag ohne Gewanne bekommt die Lagebezeichnung des Flurstücks mit dem größten Anteil, wie beim Import.
+- Automatisch beim Anlegen eines Schlags, beim Ändern seiner Flurstücke und nach dem Import (nur Schläge, denen der FNN keine Lage gab), sofern `cadastre_auto_fetch` an ist. Schlägt der Dienst fehl, bleibt der Schlag ohne Gewanne; das Anlegen scheitert nicht daran.
+- Für vorhandene Schläge gibt es in der Schläge-Ansicht unter ⋮ „Gewannen ergänzen“ (`POST /admin/plots/fill-field-names`).
+- Schläge mit Gewanne werden nie überschrieben. Nur Flurstücke in Rheinland-Pfalz (Kennzeichen beginnt mit 07).
+
+**Folgen:** Die Lagebezeichnung ist bei Flurstücken an Straßen eine Adresse („Hauptstraße 68 A“); bei Weinbergen und Äckern ist es die Gewanne. Andere Bundesländer bräuchten ihren eigenen Dienst.

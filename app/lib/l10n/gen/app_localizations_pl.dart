@@ -2665,6 +2665,31 @@ class AppLocalizationsPl extends AppLocalizations {
   String get plotImportAction => 'Przejmij działki z wniosku';
 
   @override
+  String get plotFillFieldNames => 'Uzupełnij nazwy Gewann';
+
+  @override
+  String get plotFillFieldNamesRunning => 'Pobieranie nazw Gewann z katastru …';
+
+  @override
+  String plotFillFieldNamesDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count działek',
+      one: '1 działki',
+    );
+    return 'Uzupełniono Gewann dla $_temp0';
+  }
+
+  @override
+  String get plotFillFieldNamesNone =>
+      'Nic do uzupełnienia: wszystkie działki mają Gewann albo ich parcele nie są w katastrze Nadrenii-Palatynatu.';
+
+  @override
+  String get plotFillFieldNamesFailed =>
+      'Usługa katastru jest teraz niedostępna. Spróbuj ponownie później.';
+
+  @override
   String get plotImportTitle => 'Przejmij z wniosku';
 
   @override

@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from fastapi import APIRouter, Request, status
 from pydantic import BaseModel, Field
 
+from app.api.v1.plots import fill_sites
 from app.auth.deps import AdminDep, SessionDep
 from app.cadastre.auto import FetchReport, fetch_missing_districts
 from app.config import Settings
@@ -82,10 +83,12 @@ async def preview(
 
 
 @router.post("/apply", status_code=status.HTTP_201_CREATED)
-async def apply(body: ApplyIn, _: AdminDep, session: SessionDep) -> ApplyOut:
+async def apply(body: ApplyIn, _: AdminDep, session: SessionDep, request: Request) -> ApplyOut:
     chosen = [p for p in body.proposals if p.creatable]
     today = datetime.now(ZoneInfo("Europe/Berlin")).date()
     created = await importer.apply(session, chosen, today)
+    # The Lage of the FNN is kept; plots without one get the official Gewann (ADR-084).
+    await fill_sites(request, session, set(created))
     await refresh_field_labels(session)
     await session.commit()
     return ApplyOut(created=len(created))

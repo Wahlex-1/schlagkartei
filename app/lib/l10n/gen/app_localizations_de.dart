@@ -2638,6 +2638,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plotImportAction => 'Schläge aus Antrag übernehmen';
 
   @override
+  String get plotFillFieldNames => 'Gewannen ergänzen';
+
+  @override
+  String get plotFillFieldNamesRunning => 'Gewannen werden beim Kataster abgefragt …';
+
+  @override
+  String plotFillFieldNamesDone(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schlägen',
+      one: '1 Schlag',
+    );
+    return 'Bei $_temp0 die Gewanne ergänzt';
+  }
+
+  @override
+  String get plotFillFieldNamesNone =>
+      'Keine Gewannen zu ergänzen: alle Schläge haben eine, oder ihre Flurstücke sind nicht im Kataster von Rheinland-Pfalz.';
+
+  @override
+  String get plotFillFieldNamesFailed =>
+      'Der Kataster-Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.';
+
+  @override
   String get plotImportTitle => 'Aus Antrag übernehmen';
 
   @override
