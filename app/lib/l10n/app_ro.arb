@@ -511,6 +511,8 @@
   "liveTooShort": "Pe nicio parcelă nu s-a înregistrat cel puțin un minut, deci nu este nimic de salvat. Puteți continua sau renunța la lucrare.",
   "liveContinue": "Continuați lucrul",
   "liveDiscard": "Renunțați",
+  "liveBlockedLegend": "Roșu punctat: zonă blocată, nu face parte din această sarcină",
+  "taskBranch": "Sarcină pentru",
   "liveCrewChange": "Modificare persoane",
   "liveCrewChangeHint": "Persoanele noi se socotesc de acum, cele scoase până acum. La salvare, lucrarea se împarte pentru asta în mai multe înregistrări.",
   "liveDiscardConfirm": "Renunțați la lucrul în desfășurare? Orele se pierd.",

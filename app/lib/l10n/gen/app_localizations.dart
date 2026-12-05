@@ -3166,6 +3166,18 @@ abstract class AppLocalizations {
   /// **'Verwerfen'**
   String get liveDiscard;
 
+  /// No description provided for @liveBlockedLegend.
+  ///
+  /// In de, this message translates to:
+  /// **'Rot gestrichelt: Sperrfläche, nicht Teil dieser Aufgabe'**
+  String get liveBlockedLegend;
+
+  /// No description provided for @taskBranch.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe für'**
+  String get taskBranch;
+
   /// No description provided for @liveCrewChange.
   ///
   /// In de, this message translates to:

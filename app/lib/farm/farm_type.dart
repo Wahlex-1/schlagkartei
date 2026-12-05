@@ -107,3 +107,21 @@ Future<FarmType> saveFarmType(
     body: {'version': version, 'vineyard': vineyard, 'arable': arable},
   ) as Map<String, dynamic>,
 );
+
+/// The branch of a task (ADR-086): from its plots, else from its work type;
+/// both when nothing tells.
+FarmType taskBranch(List<PlotKind> plotKinds, String? workTypeKey) {
+  final kinds = plotKinds.toSet();
+  if (kinds.length == 1) {
+    return kinds.single == PlotKind.vineyard
+        ? const FarmType(vineyard: true, arable: false)
+        : const FarmType(vineyard: false, arable: true);
+  }
+  if (kinds.isEmpty && FarmType.vineyardWork.contains(workTypeKey)) {
+    return const FarmType(vineyard: true, arable: false);
+  }
+  if (kinds.isEmpty && FarmType.arableWork.contains(workTypeKey)) {
+    return const FarmType(vineyard: false, arable: true);
+  }
+  return FarmType.all;
+}

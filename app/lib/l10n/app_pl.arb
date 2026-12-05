@@ -511,6 +511,8 @@
   "liveTooShort": "Na żadnej działce nie zarejestrowano co najmniej jednej minuty, więc nie ma czego zapisać. Możesz kontynuować lub odrzucić pracę.",
   "liveContinue": "Pracuj dalej",
   "liveDiscard": "Odrzuć",
+  "liveBlockedLegend": "Czerwona przerywana: obszar zablokowany, nie należy do tego zadania",
+  "taskBranch": "Zadanie dla",
   "liveCrewChange": "Zmień osoby",
   "liveCrewChangeHint": "Nowe osoby liczą się od teraz, usunięte do teraz. Przy zapisie praca zostanie w tym celu podzielona na kilka wpisów.",
   "liveDiscardConfirm": "Odrzucić trwającą pracę? Godziny przepadną.",

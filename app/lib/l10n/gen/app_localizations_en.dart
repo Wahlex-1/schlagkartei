@@ -1790,6 +1790,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveDiscard => 'Discard';
 
   @override
+  String get liveBlockedLegend => 'Red dashed: blocked area, not part of this task';
+
+  @override
+  String get taskBranch => 'Task for';
+
+  @override
   String get liveCrewChange => 'Change people';
 
   @override

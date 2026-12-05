@@ -1814,6 +1814,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get liveDiscard => 'Odrzuć';
 
   @override
+  String get liveBlockedLegend =>
+      'Czerwona przerywana: obszar zablokowany, nie należy do tego zadania';
+
+  @override
+  String get taskBranch => 'Zadanie dla';
+
+  @override
   String get liveCrewChange => 'Zmień osoby';
 
   @override

@@ -79,6 +79,21 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   var _submitted = false;
   var _busy = false;
 
+  /// Vineyards, arable land or both: limits work types and plots (ADR-086).
+  /// Not stored; an existing task shows the branch of its plots.
+  late FarmType _branch = taskBranch([
+    for (final p in widget.plots)
+      if (_plotIds.contains(p.id)) p.kind,
+  ], widget.types.where((t) => t.id == _workTypeId).firstOrNull?.key);
+
+  void _setBranch(FarmType branch) => setState(() {
+    _branch = branch;
+    final kinds = {for (final p in widget.plots) p.id: p.kind};
+    _plotIds.removeWhere((id) => kinds[id] != null && !branch.allows(kinds[id]!));
+    final type = widget.types.where((t) => t.id == _workTypeId).firstOrNull;
+    if (type != null && !branch.showsWorkType(type.key)) _workTypeId = null;
+  });
+
   bool get _fromPlan => widget.task?.sprayPlanId != null;
 
   @override
@@ -91,7 +106,10 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   Future<void> _pickPlots() async {
     final chosen = await showPlotPicker(
       context,
-      plots: widget.plots,
+      plots: [
+        for (final p in widget.plots)
+          if (_branch.allows(p.kind) || _plotIds.contains(p.id)) p,
+      ],
       selected: _plotIds,
       groups: ref.read(allPlotGroupsProvider),
       fertiliserAreas:
@@ -166,11 +184,14 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     final error = theme.colorScheme.error;
     final plotNames = {for (final p in widget.plots) p.id: p.name};
     final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
-    final types = [...farm.pickable(widget.types, keep: _workTypeId)]
-      ..sort((a, b) {
-        final c = a.category.index.compareTo(b.category.index);
-        return c != 0 ? c : a.nameIn(language).compareTo(b.nameIn(language));
-      });
+    final types =
+        [
+          for (final t in farm.pickable(widget.types, keep: _workTypeId))
+            if (t.id == _workTypeId || _branch.showsWorkType(t.key)) t,
+        ]..sort((a, b) {
+          final c = a.category.index.compareTo(b.category.index);
+          return c != 0 ? c : a.nameIn(language).compareTo(b.nameIn(language));
+        });
 
     return Scaffold(
       appBar: AppBar(
@@ -185,6 +206,23 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(l10n.taskFromPlanHint, style: theme.textTheme.bodySmall),
             ),
+          // Only a farm with both branches chooses (ADR-061, ADR-086).
+          if (farm.both && !_fromPlan) ...[
+            Text(l10n.taskBranch, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 4),
+            SegmentedButton<(bool, bool)>(
+              showSelectedIcon: false,
+              segments: [
+                ButtonSegment(value: (true, false), label: Text(l10n.farmTypeVineyard)),
+                ButtonSegment(value: (false, true), label: Text(l10n.farmTypeArable)),
+                ButtonSegment(value: (true, true), label: Text(l10n.farmTypeBoth)),
+              ],
+              selected: {(_branch.vineyard, _branch.arable)},
+              onSelectionChanged: (v) =>
+                  _setBranch(FarmType(vineyard: v.single.$1, arable: v.single.$2)),
+            ),
+            const SizedBox(height: 8),
+          ],
           TextField(
             controller: _title,
             decoration: InputDecoration(

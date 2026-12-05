@@ -1016,3 +1016,15 @@ Derzeit keine offenen Architekturentscheidungen.
 - Der Vermerk auf der Karte bleibt.
 
 **Folgen:** Neue Datenquellen kommen in `dataSources` (`app/lib/ui/shell/data_sources_screen.dart`). Für die BVL-Schnittstelle sind keine eigenen Nutzungsbedingungen bekannt; vor einer breiten Verteilung beim BVL nachfragen.
+
+
+## ADR-086 · Aufgaben nach Weinbau/Ackerbau, Sperrflächen auf der Arbeitskarte (05.12.2026)
+
+**Kontext:** Ein Betrieb mit Weinbau und Ackerbau sah beim Anlegen einer Aufgabe alle Arbeitsarten und Schläge. Auf der Arbeitskarte waren Schläge außerhalb der Aufgabe grau wie offene Schläge der Aufgabe.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Beim Anlegen und Ändern einer Aufgabe wählt ein Betrieb mit beiden Zweigen „Weinbau“, „Ackerbau“ oder „Beides“. Danach werden nur passende Arbeitsarten (`FarmType.showsWorkType`) und in der Schlagauswahl nur Weinberge bzw. Äcker angeboten. Ein Wechsel nimmt unpassende Schläge und die unpassende Arbeitsart heraus.
+- Die Wahl wird nicht gespeichert: Eine vorhandene Aufgabe zeigt den Zweig ihrer Schläge, ohne Schläge den ihrer Arbeitsart, sonst „Beides“ (`taskBranch`). Server und Datenmodell bleiben unverändert.
+- Auf der Arbeitskarte einer Aufgabe ist jeder Schlag außerhalb der Aufgabe eine Sperrfläche: rote Füllung, rot gestrichelter Rand, darüber ein Hinweis. Wird ein solcher Schlag trotzdem bearbeitet, zeigt er wie jeder andere seinen Fortschritt. Sperrflächen zählen nicht zur Hektar-Anzeige.
+
+**Folgen:** Arbeit außerhalb der Aufgabe bleibt möglich (z. B. über „Anderer Schlag“), fällt aber auf der Karte auf.

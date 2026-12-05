@@ -1805,6 +1805,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get liveDiscard => 'Renunțați';
 
   @override
+  String get liveBlockedLegend => 'Roșu punctat: zonă blocată, nu face parte din această sarcină';
+
+  @override
+  String get taskBranch => 'Sarcină pentru';
+
+  @override
   String get liveCrewChange => 'Modificare persoane';
 
   @override

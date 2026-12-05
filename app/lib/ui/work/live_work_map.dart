@@ -44,6 +44,9 @@ const _open = Color(0xFF5F6368);
 const _started = Color(0xFFFFC400);
 const _done = Color(0xFF34A853);
 
+/// Plots outside the task: blocked, not to be worked in it (ADR-086).
+const _blocked = Color(0xFFD92D20);
+
 /// A full red in light and dark alike, so "Finish" stands out with white text.
 const _stop = Color(0xFFD92D20);
 
@@ -184,9 +187,18 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
     final progress = widget.task == null
         ? null
         : ref.watch(taskProgressProvider)[widget.task!.id]?.plots;
+    // Every plot outside the task is a blocked area, unless worked anyway.
+    final blocked = taskPlots.isEmpty
+        ? const <String>{}
+        : {
+            for (final p in widget.plots)
+              if (!taskPlots.contains(p.id) && !current.contains(p.id) && !worked.contains(p.id))
+                p.id,
+          };
     Color colorOf(PlotInfo plot) {
       if (current.contains(plot.id)) return _started;
       if (worked.contains(plot.id)) return _done;
+      if (blocked.contains(plot.id)) return _blocked;
       return switch (progress?[plot.id]) {
         PlotProgress.done => _done,
         PlotProgress.started => _started,
@@ -198,6 +210,7 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
     final hectares = {_done: 0.0, _started: 0.0, _open: 0.0};
     for (final plot in widget.plots) {
       final color = colorOf(plot);
+      if (color == _blocked) continue;
       if (taskPlots.isEmpty || taskPlots.contains(plot.id) || color != _open) {
         hectares[color] = hectares[color]! + plotAreaM2(plot);
       }
@@ -256,6 +269,17 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
               IgnorePointer(
                 child: PolygonLayer<Object>(
                   polygons: [
+                    // Blocked areas get a dashed red edge, like a barrier tape.
+                    for (final id in blocked)
+                      for (final rings in byId[id]?.polygons ?? const <PolygonRings>[])
+                        Polygon<Object>(
+                          points: rings.outer,
+                          holePointsList: rings.holes,
+                          color: _blocked.withValues(alpha: 0.25),
+                          borderColor: _blocked,
+                          borderStrokeWidth: 3,
+                          pattern: StrokePattern.dashed(segments: const [10, 6]),
+                        ),
                     // The plots of the task stand out from the others.
                     for (final id in taskPlots.difference(current))
                       ...outline(id, color: Colors.white, width: 3),
@@ -390,6 +414,22 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                                 done: hectares[_done]!,
                                 started: hectares[_started]!,
                                 open: hectares[_open]!,
+                              ),
+                            ),
+                          if (blocked.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.block, size: 16, color: _blocked),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      l10n.liveBlockedLegend,
+                                      style: theme.textTheme.bodySmall,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                         ],

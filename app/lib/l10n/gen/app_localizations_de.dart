@@ -1796,6 +1796,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveDiscard => 'Verwerfen';
 
   @override
+  String get liveBlockedLegend => 'Rot gestrichelt: Sperrfläche, nicht Teil dieser Aufgabe';
+
+  @override
+  String get taskBranch => 'Aufgabe für';
+
+  @override
   String get liveCrewChange => 'Personen ändern';
 
   @override
