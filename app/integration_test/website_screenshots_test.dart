@@ -1,0 +1,85 @@
+// Pictures of single features for the website, against the demo server (ADR-062).
+// Same mechanics as store_screenshots_test.dart: prints "SHOT <name>", the script
+// takes the simulator screenshot. Live work is started only for the picture and
+// discarded again, so nothing is booked on the demo server.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:schlagkartei/main.dart' as app;
+
+const _link = String.fromEnvironment('ENROLL_LINK');
+
+Future<void> _wait(WidgetTester tester, Duration d) async {
+  final end = DateTime.now().add(d);
+  while (DateTime.now().isBefore(end)) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+Future<void> _until(WidgetTester tester, Finder f, {int seconds = 60}) async {
+  final end = DateTime.now().add(Duration(seconds: seconds));
+  while (f.evaluate().isEmpty) {
+    if (DateTime.now().isAfter(end)) fail('not found: $f');
+    await tester.pump(const Duration(milliseconds: 200));
+  }
+}
+
+Future<void> _shot(WidgetTester tester, String name, {int settle = 4}) async {
+  await _wait(tester, Duration(seconds: settle));
+  // ignore: avoid_print
+  print('SHOT $name');
+  await _wait(tester, const Duration(seconds: 4));
+}
+
+Future<void> _tap(WidgetTester tester, Finder f) async {
+  await _until(tester, f, seconds: 20);
+  await tester.tap(f.last);
+  await _wait(tester, const Duration(seconds: 1));
+}
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('website screenshots', (tester) async {
+    expect(_link, isNotEmpty, reason: '--dart-define=ENROLL_LINK=...');
+    await app.main();
+    await _tap(tester, find.text('Link einfügen'));
+    await tester.enterText(find.byType(TextField), _link);
+    await _tap(tester, find.text('Gerät anmelden'));
+    await _tap(tester, find.text('Verbinden'));
+    await _until(tester, find.text('Übersicht'));
+    await _wait(tester, const Duration(seconds: 15));
+
+    // A task with its progress.
+    await tester.tap(find.text('Arbeit').last);
+    await _wait(tester, const Duration(seconds: 1));
+    await tester.tap(find.text('Arbeitsgänge'));
+    await _wait(tester, const Duration(seconds: 2));
+    await tester.tap(find.text('Aufgaben'));
+    await _wait(tester, const Duration(seconds: 2));
+    await _until(tester, find.textContaining('Rebschnitt fertigstellen'));
+    await _tap(tester, find.textContaining('Rebschnitt fertigstellen'));
+    await _shot(tester, '10_aufgabe');
+
+    // Working on the task: its plots stand out, all others are blocked areas.
+    await _tap(tester, find.text('Starten'));
+    await _tap(tester, find.text('Mit GPS erfassen'));
+    await tester.scrollUntilVisible(find.text('Starten').last, 200);
+    await _tap(tester, find.text('Starten'));
+    await _shot(tester, '11_sperrflaechen', settle: 30);
+    await _tap(tester, find.byIcon(Icons.more_horiz));
+    await _tap(tester, find.text('Verwerfen'));
+    await _tap(tester, find.text('Verwerfen'));
+    await _wait(tester, const Duration(seconds: 2));
+
+    await _tap(tester, find.text('Mehr'));
+    await _tap(tester, find.text('Pflanzenschutz'));
+    await _tap(tester, find.text('Anwendungen'));
+    await _shot(tester, '12_pflanzenschutz');
+
+    await _tap(tester, find.text('Mehr'));
+    await _tap(tester, find.text('Maschinen'));
+    await _tap(tester, find.text('Schmalspurschlepper'));
+    await _shot(tester, '13_maschinen');
+  });
+}
