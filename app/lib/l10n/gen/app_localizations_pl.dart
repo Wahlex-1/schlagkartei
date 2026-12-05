@@ -2555,6 +2555,34 @@ class AppLocalizationsPl extends AppLocalizations {
   String get navMore => 'Więcej';
 
   @override
+  String get sourcesTitle => 'Źródła danych';
+
+  @override
+  String get sourcesIntro =>
+      'Aplikacja korzysta z otwartych danych urzędów. Ich licencje wymagają tych informacji o źródle.';
+
+  @override
+  String get sourceLvermgeo =>
+      'Zdjęcia lotnicze (DOP20), działki ewidencyjne i nazwy Gewann (ALKIS) – urząd geodezyjny Nadrenii-Palatynatu';
+
+  @override
+  String get sourceBasemap => 'Mapa bazowa basemap.de – Federalny Urząd Kartografii i Geodezji';
+
+  @override
+  String get sourceGn250 => 'Nazwy miejscowości GN250 – Federalny Urząd Kartografii i Geodezji';
+
+  @override
+  String get sourceFertiliser =>
+      'Obszary zagrożone (rozporządzenie o nawożeniu) – urząd środowiska Nadrenii-Palatynatu';
+
+  @override
+  String get sourceBvl =>
+      'Dopuszczone środki ochrony roślin – Federalny Urząd Ochrony Konsumentów i Bezpieczeństwa Żywności';
+
+  @override
+  String get sourcesSoftware => 'Licencje oprogramowania';
+
+  @override
   String get navSectionReports => 'Raporty';
 
   @override

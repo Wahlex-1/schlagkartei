@@ -2521,6 +2521,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navMore => 'More';
 
   @override
+  String get sourcesTitle => 'Data sources';
+
+  @override
+  String get sourcesIntro =>
+      'The app uses open data from public authorities. Their licences require these notices.';
+
+  @override
+  String get sourceLvermgeo =>
+      'Aerial images (DOP20), parcels and Gewann names (ALKIS) – Rhineland-Palatinate surveying office';
+
+  @override
+  String get sourceBasemap => 'Base map basemap.de – Federal Agency for Cartography and Geodesy';
+
+  @override
+  String get sourceGn250 => 'Place names GN250 – Federal Agency for Cartography and Geodesy';
+
+  @override
+  String get sourceFertiliser =>
+      'Nitrate-polluted areas (fertiliser ordinance) – Rhineland-Palatinate environment office';
+
+  @override
+  String get sourceBvl =>
+      'Approved plant protection products – Federal Office of Consumer Protection and Food Safety';
+
+  @override
+  String get sourcesSoftware => 'Software licences';
+
+  @override
   String get navSectionReports => 'Reports';
 
   @override

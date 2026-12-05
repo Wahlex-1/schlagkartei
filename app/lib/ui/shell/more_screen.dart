@@ -84,6 +84,12 @@ class MoreScreen extends ConsumerWidget {
                   title: l10n.mapDownloadTitle,
                   onTap: () => context.push('/more/maps'),
                 ),
+              InsetRow(
+                icon: Icons.info_outline,
+                iconColor: Colors.blueGrey,
+                title: l10n.sourcesTitle,
+                onTap: () => context.push('/more/sources'),
+              ),
               SwitchListTile(
                 secondary: const Icon(Icons.signpost_outlined, color: Colors.brown),
                 title: Text(l10n.menuPlotNaming),

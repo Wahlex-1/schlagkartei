@@ -38,6 +38,7 @@ import 'ui/reports/cost_rates_screen.dart';
 import 'ui/reports/reports_screen.dart';
 import 'ui/research/research_screen.dart';
 import 'ui/shell/app_shell.dart';
+import 'ui/shell/data_sources_screen.dart';
 import 'ui/shell/map_download_screen.dart';
 import 'ui/shell/more_screen.dart';
 import 'ui/splash_screen.dart';
@@ -117,6 +118,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/', builder: (_, _) => const PlotsScreen()),
           GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
           GoRoute(path: '/more/maps', builder: (_, _) => const MapDownloadScreen()),
+          GoRoute(path: '/more/sources', builder: (_, _) => const DataSourcesScreen()),
           GoRoute(path: '/probes', builder: (_, _) => const HomeScreen()),
           GoRoute(path: '/plots/new', builder: (_, _) => const PlotCreateScreen()),
           GoRoute(path: '/plots/groups', builder: (_, _) => const PlotGroupsScreen()),

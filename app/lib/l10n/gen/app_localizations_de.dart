@@ -2530,6 +2530,34 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navMore => 'Mehr';
 
   @override
+  String get sourcesTitle => 'Datenquellen';
+
+  @override
+  String get sourcesIntro =>
+      'Die App nutzt offene Daten von Behörden. Deren Lizenzen verlangen diese Quellenvermerke.';
+
+  @override
+  String get sourceLvermgeo =>
+      'Luftbilder (DOP20), Flurstücke und Gewannen (ALKIS) – Landesamt für Vermessung und Geobasisinformation Rheinland-Pfalz';
+
+  @override
+  String get sourceBasemap => 'Grundkarte basemap.de – Bundesamt für Kartographie und Geodäsie';
+
+  @override
+  String get sourceGn250 => 'Ortsnamen GN250 – Bundesamt für Kartographie und Geodäsie';
+
+  @override
+  String get sourceFertiliser =>
+      'Belastete Gebiete nach Düngeverordnung – Landesamt für Umwelt Rheinland-Pfalz';
+
+  @override
+  String get sourceBvl =>
+      'Zugelassene Pflanzenschutzmittel – Bundesamt für Verbraucherschutz und Lebensmittelsicherheit';
+
+  @override
+  String get sourcesSoftware => 'Software-Lizenzen';
+
+  @override
   String get navSectionReports => 'Auswertung';
 
   @override

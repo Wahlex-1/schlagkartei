@@ -2542,6 +2542,36 @@ class AppLocalizationsRo extends AppLocalizations {
   String get navMore => 'Mai mult';
 
   @override
+  String get sourcesTitle => 'Surse de date';
+
+  @override
+  String get sourcesIntro =>
+      'Aplicația folosește date deschise ale autorităților. Licențele lor cer aceste mențiuni ale sursei.';
+
+  @override
+  String get sourceLvermgeo =>
+      'Imagini aeriene (DOP20), parcele cadastrale și denumiri Gewann (ALKIS) – oficiul de cadastru Renania-Palatinat';
+
+  @override
+  String get sourceBasemap =>
+      'Hartă de bază basemap.de – Agenția Federală de Cartografie și Geodezie';
+
+  @override
+  String get sourceGn250 =>
+      'Denumiri de localități GN250 – Agenția Federală de Cartografie și Geodezie';
+
+  @override
+  String get sourceFertiliser =>
+      'Zone poluate (ordonanța privind îngrășămintele) – oficiul de mediu Renania-Palatinat';
+
+  @override
+  String get sourceBvl =>
+      'Produse de protecția plantelor autorizate – Oficiul Federal pentru Protecția Consumatorilor și Siguranța Alimentară';
+
+  @override
+  String get sourcesSoftware => 'Licențe software';
+
+  @override
   String get navSectionReports => 'Rapoarte';
 
   @override

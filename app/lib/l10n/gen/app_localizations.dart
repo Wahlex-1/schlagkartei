@@ -4450,6 +4450,54 @@ abstract class AppLocalizations {
   /// **'Mehr'**
   String get navMore;
 
+  /// No description provided for @sourcesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Datenquellen'**
+  String get sourcesTitle;
+
+  /// No description provided for @sourcesIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Die App nutzt offene Daten von Behörden. Deren Lizenzen verlangen diese Quellenvermerke.'**
+  String get sourcesIntro;
+
+  /// No description provided for @sourceLvermgeo.
+  ///
+  /// In de, this message translates to:
+  /// **'Luftbilder (DOP20), Flurstücke und Gewannen (ALKIS) – Landesamt für Vermessung und Geobasisinformation Rheinland-Pfalz'**
+  String get sourceLvermgeo;
+
+  /// No description provided for @sourceBasemap.
+  ///
+  /// In de, this message translates to:
+  /// **'Grundkarte basemap.de – Bundesamt für Kartographie und Geodäsie'**
+  String get sourceBasemap;
+
+  /// No description provided for @sourceGn250.
+  ///
+  /// In de, this message translates to:
+  /// **'Ortsnamen GN250 – Bundesamt für Kartographie und Geodäsie'**
+  String get sourceGn250;
+
+  /// No description provided for @sourceFertiliser.
+  ///
+  /// In de, this message translates to:
+  /// **'Belastete Gebiete nach Düngeverordnung – Landesamt für Umwelt Rheinland-Pfalz'**
+  String get sourceFertiliser;
+
+  /// No description provided for @sourceBvl.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugelassene Pflanzenschutzmittel – Bundesamt für Verbraucherschutz und Lebensmittelsicherheit'**
+  String get sourceBvl;
+
+  /// No description provided for @sourcesSoftware.
+  ///
+  /// In de, this message translates to:
+  /// **'Software-Lizenzen'**
+  String get sourcesSoftware;
+
   /// No description provided for @navSectionReports.
   ///
   /// In de, this message translates to:

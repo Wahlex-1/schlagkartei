@@ -1004,3 +1004,15 @@ Derzeit keine offenen Architekturentscheidungen.
 - Schläge mit Gewanne werden nie überschrieben. Nur Flurstücke in Rheinland-Pfalz (Kennzeichen beginnt mit 07).
 
 **Folgen:** Die Lagebezeichnung ist bei Flurstücken an Straßen eine Adresse („Hauptstraße 68 A“); bei Weinbergen und Äckern ist es die Gewanne. Andere Bundesländer bräuchten ihren eigenen Dienst.
+
+
+## ADR-085 · Seite „Datenquellen“ mit allen Quellenvermerken (05.12.2026)
+
+**Kontext:** Die Lizenzen der genutzten offenen Daten (dl-de/by-2.0, CC BY 4.0) verlangen einen Quellenvermerk. Er stand bisher nur auf der Karte; Gewannen aus ALKIS (ADR-084) erscheinen aber auch in Listen und Auswertungen.
+
+**Entscheidung:**
+- „Mehr › Datenquellen“ nennt jede Quelle mit ihrem Zweck und dem Vermerk im Wortlaut des Lizenzgebers (nicht übersetzt), mit Link zur Lizenz: LVermGeo RLP (DOP20, Flurstücke, Gewannen; „[Daten bearbeitet]“), BKG basemap.de und GN250, LfU RLP (belastete Gebiete nach DüV), BVL (Pflanzenschutzmittel-Datenbank).
+- Dazu die Lizenzen der verwendeten Software (`showLicensePage`).
+- Der Vermerk auf der Karte bleibt.
+
+**Folgen:** Neue Datenquellen kommen in `dataSources` (`app/lib/ui/shell/data_sources_screen.dart`). Für die BVL-Schnittstelle sind keine eigenen Nutzungsbedingungen bekannt; vor einer breiten Verteilung beim BVL nachfragen.
