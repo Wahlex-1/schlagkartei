@@ -1814,6 +1814,13 @@ class AppLocalizationsPl extends AppLocalizations {
   String get liveDiscard => 'Odrzuć';
 
   @override
+  String get liveCrewChange => 'Zmień osoby';
+
+  @override
+  String get liveCrewChangeHint =>
+      'Nowe osoby liczą się od teraz, usunięte do teraz. Przy zapisie praca zostanie w tym celu podzielona na kilka wpisów.';
+
+  @override
   String get liveDiscardConfirm => 'Odrzucić trwającą pracę? Godziny przepadną.';
 
   @override

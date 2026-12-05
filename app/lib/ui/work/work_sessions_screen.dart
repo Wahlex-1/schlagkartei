@@ -128,12 +128,14 @@ class _SessionList extends ConsumerWidget {
         final crew = [for (final id in s.crewUserIds) names[id] ?? l10n.sprayUnknown];
         return SwipeToReverse(
           key: ValueKey('reverse-${s.id}'),
-          enabled: swipe && canReverseSession(
-            s,
-            userId: services?.session.user.id ?? '',
-            isAdmin: services?.session.isAdmin ?? false,
-            reversed: reversed,
-          ),
+          enabled:
+              swipe &&
+              canReverseSession(
+                s,
+                userId: services?.session.user.id ?? '',
+                isAdmin: services?.session.isAdmin ?? false,
+                reversed: reversed,
+              ),
           onReverse: () => reverseSession(context, ref, s),
           child: ListTile(
             leading: Icon(switch (s.syncState) {

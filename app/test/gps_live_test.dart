@@ -212,6 +212,32 @@ void main() {
       await recorder.dispose();
     });
 
+    test('after a crew change each entry gets the points of its time', () async {
+      final tracks = TrackStore(db);
+      for (var s = 0; s < 10; s++) {
+        await tracks.add('S', _p(s, 25, 15));
+      }
+      await tracks.handOver(
+        'S',
+        from: _t0,
+        to: _t0.add(const Duration(seconds: 4)),
+        more: [
+          (
+            sessionId: 'T',
+            from: _t0.add(const Duration(seconds: 5)),
+            to: _t0.add(const Duration(seconds: 9)),
+          ),
+        ],
+      );
+      final rows = await db.select(db.outbox).get();
+      final chunks = [for (final r in rows) jsonDecode(r.payload) as Map<String, dynamic>];
+      expect(
+        [for (final c in chunks) (c['session_id'], (c['points'] as List).length)],
+        [('S', 5), ('T', 5)],
+      );
+      expect(await tracks.points('S'), isEmpty);
+    });
+
     test('saved points go to the outbox in chunks and are deleted', () async {
       final tracks = TrackStore(db);
       for (var s = 0; s < 1500; s++) {

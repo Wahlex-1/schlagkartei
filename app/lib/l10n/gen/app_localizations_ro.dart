@@ -1805,6 +1805,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get liveDiscard => 'Renunțați';
 
   @override
+  String get liveCrewChange => 'Modificare persoane';
+
+  @override
+  String get liveCrewChangeHint =>
+      'Persoanele noi se socotesc de acum, cele scoase până acum. La salvare, lucrarea se împarte pentru asta în mai multe înregistrări.';
+
+  @override
   String get liveDiscardConfirm => 'Renunțați la lucrul în desfășurare? Orele se pierd.';
 
   @override

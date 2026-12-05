@@ -61,26 +61,36 @@ class TrackStore {
       (db.delete(db.localTrackPoints)..where((t) => t.sessionId.equals(sessionId))).go();
 
   /// After the entry is in the outbox: the points follow it in chunks and are
-  /// deleted here; only points within [from]–[to] are sent.
-  Future<void> handOver(String sessionId, {required DateTime from, required DateTime to}) async {
-    final all = [
-      for (final p in await points(sessionId))
-        if (!p.ts.isBefore(from) && !p.ts.isAfter(to)) p,
-    ];
+  /// deleted here; only points within [from]–[to] are sent. When the crew
+  /// changed, the work became several entries: each of [more] gets the points
+  /// of its own time (ADR-083).
+  Future<void> handOver(
+    String sessionId, {
+    required DateTime from,
+    required DateTime to,
+    List<({String sessionId, DateTime from, DateTime to})> more = const [],
+  }) async {
+    final points = await this.points(sessionId);
     await db.transaction(() async {
-      for (var i = 0; i < all.length; i += chunkSize) {
-        final chunk = all.sublist(i, i + chunkSize > all.length ? all.length : i + chunkSize);
-        await db
-            .into(db.outbox)
-            .insert(
-              OutboxCompanion.insert(
-                targetTable: 'track_chunks',
-                rowId: newId(),
-                payload: jsonEncode(trackChunkPayload(sessionId, chunk)),
-                createdAt: DateTime.now().toUtc(),
-                status: OutboxStatus.pending,
-              ),
-            );
+      for (final target in [(sessionId: sessionId, from: from, to: to), ...more]) {
+        final all = [
+          for (final p in points)
+            if (!p.ts.isBefore(target.from) && !p.ts.isAfter(target.to)) p,
+        ];
+        for (var i = 0; i < all.length; i += chunkSize) {
+          final chunk = all.sublist(i, i + chunkSize > all.length ? all.length : i + chunkSize);
+          await db
+              .into(db.outbox)
+              .insert(
+                OutboxCompanion.insert(
+                  targetTable: 'track_chunks',
+                  rowId: newId(),
+                  payload: jsonEncode(trackChunkPayload(target.sessionId, chunk)),
+                  createdAt: DateTime.now().toUtc(),
+                  status: OutboxStatus.pending,
+                ),
+              );
+        }
       }
       await delete(sessionId);
     });

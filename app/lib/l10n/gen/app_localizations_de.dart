@@ -1796,6 +1796,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveDiscard => 'Verwerfen';
 
   @override
+  String get liveCrewChange => 'Personen ändern';
+
+  @override
+  String get liveCrewChangeHint =>
+      'Neue Personen zählen ab jetzt, herausgenommene bis jetzt. Beim Speichern wird die Arbeit dafür in mehrere Einträge geteilt.';
+
+  @override
   String get liveDiscardConfirm => 'Laufende Arbeit verwerfen? Die Zeiten gehen verloren.';
 
   @override

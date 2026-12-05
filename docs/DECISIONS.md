@@ -977,3 +977,17 @@ Derzeit keine offenen Architekturentscheidungen.
 - Ungültige Eingaben werden unverändert weitergegeben, damit die Prüfung sie am Schlag meldet.
 
 **Folgen:** Die Summe der Reihen oder Anteile eines Schlags entspricht der Eingabe; einzelne Besuche tragen nur Teilmengen.
+
+
+## ADR-083 · Personen während laufender Arbeit hinzufügen und herausnehmen (05.12.2026)
+
+**Kontext:** Die Kolonne einer laufenden Arbeit (ADR-032/035) stand beim Start fest. Wer später dazukam oder früher ging, ließ sich nicht richtig erfassen.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Im Menü der laufenden Arbeit gibt es „Personen ändern“: Personen und Fremdarbeitskräfte (Helfer) hinzufügen oder herausnehmen. Nur wer eine Kolonne führen darf, sieht den Punkt.
+- Die Zeit zählt ab dem Hinzufügen bzw. bis zum Herausnehmen. Die laufende Arbeit merkt sich frühere Kolonnen mit ihrem Ende (`crew_before`).
+- Eine Änderung innerhalb einer Minute nach Start oder letzter Änderung gilt als Korrektur und ersetzt die Kolonne, ohne neuen Zeitabschnitt.
+- Beim Speichern wird die Arbeit an den Wechselzeiten geteilt: ein Eintrag je Kolonne, jeweils vom Wechsel bis zum nächsten. Ein Besuch über einen Wechsel hinweg wird geteilt; GPS-Feldzeit anteilig nach Spanne, die Anfahrt bleibt beim ersten Teil. Abgehakte Schläge gehören zur Kolonne zur Zeit des Hakens.
+- Jeder Eintrag hat wie bisher alle Personen mit denselben Schlägen und Zeiten; der Server bleibt unverändert (ADR-056). GPS-Punkte gehen an den Eintrag ihrer Zeit.
+
+**Folgen:** Eine Arbeit mit Wechseln erscheint in der Liste als mehrere Einträge. Die Fläche eines Schlags zählt je Durchgang weiter nur einmal (ADR-055).

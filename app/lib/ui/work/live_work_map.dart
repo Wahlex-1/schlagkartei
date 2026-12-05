@@ -64,6 +64,7 @@ class LiveWorkMap extends ConsumerStatefulWidget {
     required this.onList,
     required this.onBack,
     required this.onDiscard,
+    this.onCrew,
     this.onToggle,
     super.key,
   });
@@ -88,6 +89,9 @@ class LiveWorkMap extends ConsumerStatefulWidget {
   /// Leaves the map; the work keeps running.
   final VoidCallback onBack;
   final VoidCallback onDiscard;
+
+  /// Add or remove people while the work runs; null when this person leads no crew.
+  final VoidCallback? onCrew;
 
   /// Ticking off only: ticks [plotId] off or takes it back.
   final ValueChanged<String>? onToggle;
@@ -276,6 +280,12 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
           ),
         MenuAnchor(
           menuChildren: [
+            if (widget.onCrew case final onCrew?)
+              MenuItemButton(
+                leadingIcon: const Icon(Icons.group_add_outlined),
+                onPressed: onCrew,
+                child: Text(l10n.liveCrewChange),
+              ),
             MenuItemButton(
               leadingIcon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
               onPressed: widget.onDiscard,

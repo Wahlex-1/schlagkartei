@@ -355,6 +355,26 @@ class _Finished {
   Duration get time => fieldTime ?? part.endedAt!.difference(part.startedAt);
 }
 
+/// Visits cut where the crew changed, so each piece has one crew (ADR-083).
+/// GPS field time is shared by span; the way to a plot stays with its first piece.
+List<_Finished> _cutAtCrewChanges(List<_Finished> visits, List<DateTime> changes) => [
+  for (final f in visits)
+    for (final (k, (from, to)) in cutAt(f.part.startedAt, f.part.endedAt!, changes).indexed)
+      _Finished(
+        LivePart(plotId: f.part.plotId, startedAt: from, endedAt: to),
+        fieldTime: switch (f.fieldTime) {
+          final field? when f.part.endedAt!.isAfter(f.part.startedAt) => Duration(
+            seconds:
+                field.inSeconds *
+                to.difference(from).inSeconds ~/
+                f.part.endedAt!.difference(f.part.startedAt).inSeconds,
+          ),
+          final field => field,
+        },
+        transitTime: k == 0 ? f.transitTime : Duration.zero,
+      ),
+];
+
 class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
   /// Set while the person checks the parts before saving.
   List<_Finished>? _finished;
@@ -430,6 +450,46 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     });
   }
 
+  /// People come or leave while the work runs; their time counts from now
+  /// or up to now (ADR-083).
+  Future<void> _changeCrew(LiveWork work) async {
+    final l10n = AppLocalizations.of(context);
+    final candidates = ref.read(crewCandidatesProvider).value ?? const <CrewMember>[];
+    var crew = [...work.crewUserIds];
+    var helpers = work.helpers;
+    final ok = await showAppSheet<bool>(
+      context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheet) => SheetForm(
+          title: Text(l10n.liveCrewChange),
+          content: SizedBox(
+            width: 360,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CrewField(
+                  candidates: candidates,
+                  crew: crew,
+                  helpers: helpers,
+                  onCrewChanged: (c) => setSheet(() => crew = c),
+                  onHelpersChanged: (v) => setSheet(() => helpers = v),
+                ),
+                const SizedBox(height: 8),
+                Text(l10n.liveCrewChangeHint, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.save)),
+          ],
+        ),
+      ),
+    );
+    if (ok ?? false) await _update((w, now) => w.changeCrew(crew, helpers, now));
+  }
+
   Future<void> _finish(LiveWork work) async {
     final now = AppTime.nowUtc();
     if (work.check) {
@@ -453,7 +513,9 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
       final booked = liveBookings(work, now, countsArea: type?.countsArea ?? true);
       setState(() {
         _finishedAt = work.recorded(now).last.endedAt;
-        _finished = [for (final b in booked) _Finished(b.part, transitTime: b.transit)];
+        _finished = _cutAtCrewChanges([
+          for (final b in booked) _Finished(b.part, transitTime: b.transit),
+        ], work.crewChanges);
       });
       return;
     }
@@ -476,14 +538,14 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     if (!mounted) return;
     setState(() {
       _finishedAt = end;
-      _finished = [
+      _finished = _cutAtCrewChanges([
         for (final v in state.visits)
           _Finished(
             LivePart(plotId: v.plotId, startedAt: v.start, endedAt: v.end),
             fieldTime: v.fieldTime,
             transitTime: v.transitTime,
           ),
-      ];
+      ], paused.crewChanges);
     });
   }
 
@@ -569,36 +631,34 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     }
     final services = ref.read(servicesProvider);
     if (services == null) return;
-    final session = WorkBookings(userId: services.session.user.id).create(
-      crewUserIds: work.crewUserIds,
-      helpers: work.helpers,
-      workTypeId: work.workTypeId,
-      machineId: work.machineId,
-      implementId: work.implementId,
-      taskId: work.taskId,
+    final sessions = liveEntries(
+      work,
+      segments,
+      bookings: WorkBookings(userId: services.session.user.id),
       source: work.check
           ? checkSource
           : work.gps
           ? 'gps'
           : 'live',
       note: _note.text.trim().isEmpty ? null : _note.text.trim(),
-      segments: segments,
-      // The entry runs from start to stop (ADR-036); from GPS it keeps the id
-      // of its points.
-      id: work.gps ? work.sessionId : null,
-      // Ticked off: from the first to the last tick, like the plots.
-      startedAt: work.check ? null : work.startedAt,
-      endedAt: work.check ? null : _finishedAt,
+      endedAt: _finishedAt,
     );
-    if (!await confirmNotBookedTwice(context, ref, session) || !mounted) return;
+    for (final session in sessions) {
+      if (!await confirmNotBookedTwice(context, ref, session) || !mounted) return;
+    }
     setState(() => _busy = true);
     try {
-      await services.workSessions.record(session);
+      for (final session in sessions) {
+        await services.workSessions.record(session);
+      }
       if (work.gps) {
         await services.tracks?.handOver(
           work.sessionId,
-          from: session.startedAt,
-          to: session.endedAt,
+          from: sessions.first.startedAt,
+          to: sessions.first.endedAt,
+          more: [
+            for (final s in sessions.skip(1)) (sessionId: s.id, from: s.startedAt, to: s.endedAt),
+          ],
         );
       }
       await services.liveWork?.save(null);
@@ -606,7 +666,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
       ref.invalidate(workSessionsProvider);
       if (!mounted) return;
       showSnack(context, l10n.workSaved);
-      context.go('/work/${session.id}');
+      context.go(sessions.length == 1 ? '/work/${sessions.single.id}' : '/work');
     } on Object catch (e) {
       if (mounted) showSnack(context, workSessionErrorText(l10n, e));
     } finally {
@@ -678,6 +738,9 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
             onToggle: (id) => _update((w, now) => w.toggle(id, now)),
             onBack: () => context.canPop() ? context.pop() : context.go('/tasks'),
             onDiscard: _discard,
+            onCrew: (ref.watch(crewCandidatesProvider).value?.length ?? 0) > 1
+                ? () => _changeCrew(work)
+                : null,
           ),
         ),
       );
@@ -697,12 +760,21 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
       body: ListView(
         padding: Readable.padding(context, const EdgeInsets.all(16)),
         children: [
-          Text(
-            crewText(l10n, [
-              for (final id in work.crewUserIds) names[id] ?? l10n.sprayUnknown,
-            ], work.helpers),
-            style: theme.textTheme.bodySmall,
-          ),
+          // Who worked when, if people came or left (ADR-083).
+          for (var i = 0; i <= work.crewBefore.length; i++)
+            Text(
+              [
+                if (work.crewBefore.isNotEmpty)
+                  [
+                    AppTime.formatTime(i == 0 ? work.startedAt : work.crewChanges[i - 1], locale),
+                    if (i < work.crewBefore.length) AppTime.formatTime(work.crewChanges[i], locale),
+                  ].join('–'),
+                crewText(l10n, [
+                  for (final id in work.crew(i).$1) names[id] ?? l10n.sprayUnknown,
+                ], work.crew(i).$2),
+              ].join(' · '),
+              style: theme.textTheme.bodySmall,
+            ),
           ...[
             const SizedBox(height: 16),
             Text(l10n.liveCheck, style: theme.textTheme.titleMedium),

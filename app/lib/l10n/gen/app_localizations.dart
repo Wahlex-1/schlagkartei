@@ -3166,6 +3166,18 @@ abstract class AppLocalizations {
   /// **'Verwerfen'**
   String get liveDiscard;
 
+  /// No description provided for @liveCrewChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Personen ändern'**
+  String get liveCrewChange;
+
+  /// No description provided for @liveCrewChangeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Personen zählen ab jetzt, herausgenommene bis jetzt. Beim Speichern wird die Arbeit dafür in mehrere Einträge geteilt.'**
+  String get liveCrewChangeHint;
+
   /// No description provided for @liveDiscardConfirm.
   ///
   /// In de, this message translates to:

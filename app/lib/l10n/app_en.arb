@@ -452,6 +452,8 @@
   "liveTooShort": "No plot was worked for at least one minute, so there is nothing to save. You can continue or discard the work.",
   "liveContinue": "Keep working",
   "liveDiscard": "Discard",
+  "liveCrewChange": "Change people",
+  "liveCrewChangeHint": "New people count from now, removed ones up to now. On saving, the work is split into several entries for this.",
   "liveDiscardConfirm": "Discard the running work? The times are lost.",
   "machineAnnualHours": "Hours per year (optional)",
   "machineAnnualHoursHint": "Estimated hours of use per year. With purchase price and service life this gives a machine rate if none is entered.",
