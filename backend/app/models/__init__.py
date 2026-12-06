@@ -72,6 +72,7 @@ from app.models.weingut import (
     WeingutUpload,
 )
 from app.models.work import (
+    LiveTrack,
     Machine,
     MachineKind,
     TrackChunk,
@@ -107,6 +108,7 @@ __all__ = [
     "FarmSetting",
     "HintStatus",
     "Language",
+    "LiveTrack",
     "Machine",
     "MachineEvent",
     "MachineEventKind",

@@ -20,6 +20,7 @@ from app.api.v1 import (
     spray_plans,
     stock,
     sync,
+    task_tracks,
     tasks,
     weingut,
     work,
@@ -41,6 +42,7 @@ router.include_router(stock.router)
 router.include_router(spray_plans.router)
 router.include_router(spray_applications.router)
 router.include_router(tasks.router)
+router.include_router(task_tracks.router)
 router.include_router(alerts.router)
 router.include_router(work.router)
 router.include_router(machines.router)

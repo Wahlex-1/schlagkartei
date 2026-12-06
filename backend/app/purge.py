@@ -25,6 +25,7 @@ RECORD_TABLES = (
     "spray_application_items",
     "spray_application_plots",
     "spray_applications",
+    "live_tracks",
     "track_chunks",
     "work_records",
     "work_sessions",

@@ -157,3 +157,31 @@ class TrackChunk(MovementMixin, Base):
     ended_at: Mapped[datetime] = mapped_column(index=True)
     # [{"ts": ISO time, "lat", "lon", "accuracy_m", "speed_mps"}, ...] in time order.
     points: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+
+
+class LiveTrack(Base):
+    """The track of GPS work for a task while it runs (ADR-087).
+
+    Sent by the recording device every few seconds, so the others working on the
+    task see the line and where the machine is. Not synced and not movement data:
+    the device overwrites its own row, and it is deleted once the saved entry's
+    track chunks took over, after a week at the latest, and with the task closed
+    nobody but `admin` sees track lines any more.
+    """
+
+    __tablename__ = "live_tracks"
+
+    # The id of the live work; the first saved entry keeps it (ADR-035).
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True)
+    task_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("tasks.id"), index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    device_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("devices.id"))
+    work_type_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("work_types.id"))
+    machine_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
+    implement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
+    started_at: Mapped[datetime]
+    updated_at: Mapped[datetime] = mapped_column(index=True)
+    paused: Mapped[bool] = mapped_column(server_default=text("false"))
+    ended_at: Mapped[datetime | None]
+    # [{"ts": ISO time, "lat", "lon"}, ...] in time order, only appended.
+    points: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)

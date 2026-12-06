@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.bvl.scheduler import BERLIN, seconds_until
 from app.models import TrackChunk
+from app.work.task_tracks import delete_old_live_tracks
 
 logger = logging.getLogger(__name__)
 
@@ -47,8 +48,11 @@ async def run_retention_nightly(
         try:
             async with sessionmaker() as session:
                 deleted = await delete_old_tracks(session, datetime.now(UTC), retention_days)
+                live = await delete_old_live_tracks(session, datetime.now(UTC))
             if deleted:
                 logger.info("GPS-Rohpunkte: %d alte Pakete gelöscht", deleted)
+            if live:
+                logger.info("Live-Fahrlinien: %d gelöscht", live)
         except Exception:
             logger.exception("Löschen alter GPS-Rohpunkte fehlgeschlagen")
         await asyncio.sleep(seconds_until(hour, datetime.now(BERLIN)))
