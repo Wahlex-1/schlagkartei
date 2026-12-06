@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:schlagkartei/main.dart' as app;
+import 'package:schlagkartei/ui/tasks/task_screen.dart';
 import 'package:schlagkartei/ui/tasks/task_track_map.dart';
 
 const _link = String.fromEnvironment('ENROLL_LINK');
@@ -82,16 +83,25 @@ void main() {
     await tester.tap(find.text('Aufgaben'));
     await _wait(tester, const Duration(seconds: 2));
     await _tap(tester, find.textContaining('Gassen mulchen'));
-    await tester.scrollUntilVisible(find.byType(TaskTrackMap), 300);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -260));
+    final list = find
+        .descendant(of: find.byType(TaskScreen), matching: find.byType(Scrollable))
+        .first;
+    await tester.scrollUntilVisible(find.byType(TaskTrackMap), 300, scrollable: list);
+    await tester.drag(list, const Offset(0, -260));
     await _shot(tester, '16_fahrlinien_aufgabe', settle: 20);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
+    // Open the task again at the top, where the start button is.
+    Navigator.of(tester.element(find.byType(TaskScreen))).pop();
+    await _wait(tester, const Duration(seconds: 1));
+    await _tap(tester, find.textContaining('Gassen mulchen'));
     await _wait(tester, const Duration(seconds: 1));
     await _tap(tester, find.text('Starten'));
+    // Without GPS in the simulator (no location prompt), on a plot from the list.
     await _tap(tester, find.text('Mit GPS erfassen'));
     await tester.scrollUntilVisible(find.text('Starten').last, 200);
     await _tap(tester, find.text('Starten'));
-    await _shot(tester, '17_fahrlinien_karte', settle: 30);
+    await _tap(tester, find.text('Liste'));
+    await _tap(tester, find.text('Krummer Weg Riesling'));
+    await _shot(tester, '17_fahrlinien_karte', settle: 25);
     await _tap(tester, find.byIcon(Icons.more_horiz));
     await _tap(tester, find.text('Verwerfen'));
     await _tap(tester, find.text('Verwerfen'));
