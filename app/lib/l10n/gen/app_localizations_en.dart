@@ -1799,6 +1799,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveCrewChange => 'Change people';
 
   @override
+  String get liveShowTracks => 'Show track lines';
+
+  @override
   String get liveCrewChangeHint =>
       'New people count from now, removed ones up to now. On saving, the work is split into several entries for this.';
 

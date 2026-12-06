@@ -10,6 +10,7 @@ import 'package:schlagkartei/plots/plot.dart';
 import 'package:schlagkartei/ui/theme.dart';
 import 'package:schlagkartei/ui/work/live_work_banner.dart';
 import 'package:schlagkartei/ui/work/live_work_map.dart';
+import 'package:schlagkartei/ui/work/task_track_layers.dart';
 import 'package:schlagkartei/work/live_work.dart';
 
 void main() {
@@ -99,6 +100,19 @@ void main() {
     await tester.tap(find.text('Verwerfen'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(calls, ['resume', 'discard']);
+    await done(tester);
+  });
+
+  testWidgets('track lines are on by default and switch off in the menu', (tester) async {
+    await pumpMap(tester, running: true);
+    final element = tester.element(find.byType(LiveWorkMap));
+    final container = ProviderScope.containerOf(element);
+    expect(container.read(showTracksProvider), isTrue);
+    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Fahrlinien anzeigen'));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(container.read(showTracksProvider), isFalse);
     await done(tester);
   });
 

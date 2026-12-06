@@ -3184,6 +3184,12 @@ abstract class AppLocalizations {
   /// **'Personen ändern'**
   String get liveCrewChange;
 
+  /// No description provided for @liveShowTracks.
+  ///
+  /// In de, this message translates to:
+  /// **'Fahrlinien anzeigen'**
+  String get liveShowTracks;
+
   /// No description provided for @liveCrewChangeHint.
   ///
   /// In de, this message translates to:

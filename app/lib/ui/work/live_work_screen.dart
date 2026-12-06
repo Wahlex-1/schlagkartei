@@ -569,7 +569,10 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     final services = ref.read(servicesProvider);
     final work = await services?.liveWork?.load();
     await services?.liveWork?.save(null);
-    if (work != null) await services?.tracks?.delete(work.sessionId);
+    if (work != null) {
+      await services?.liveTrackSharer?.discarded(work);
+      await services?.tracks?.delete(work.sessionId);
+    }
     if (mounted) context.go('/tasks');
   }
 
@@ -652,6 +655,8 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
         await services.workSessions.record(session);
       }
       if (work.gps) {
+        // The others on the task see the line end (ADR-087).
+        await services.liveTrackSharer?.finished(work);
         await services.tracks?.handOver(
           work.sessionId,
           from: sessions.first.startedAt,

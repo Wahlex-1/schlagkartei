@@ -18,6 +18,7 @@ import '../../tasks/task.dart';
 import '../../work/gps_assignment.dart';
 import '../../work/gps_live.dart';
 import '../../work/live_work.dart';
+import '../../work/task_tracks.dart';
 import '../../work/work_master.dart';
 import '../messages.dart';
 import '../plots/plot_layers.dart';
@@ -25,6 +26,7 @@ import '../spray/spray_texts.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/glass.dart';
 import 'live_work_banner.dart';
+import 'task_track_layers.dart';
 
 /// Raw points of the running GPS work (ADR-035).
 final liveTrackProvider = StreamProvider.autoDispose.family<List<TrackPoint>, String>((ref, id) {
@@ -217,6 +219,13 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
     }
 
     final last = gps?.last;
+    // Lines of the task: the own one while recording, the others' and the
+    // saved ones from the server (ADR-087).
+    final showTracks = ref.watch(showTracksProvider);
+    final taskLines = widget.task == null || !showTracks
+        ? const <TaskTrackLine>[]
+        : ref.watch(taskTracksProvider(widget.task!.id)).value ?? const <TaskTrackLine>[];
+    final me = ref.watch(currentUserProvider)?.id;
     final weak = last == null || last.accuracyM > params.maxAccuracyM;
     final names = [for (final id in current) byId[id]?.name ?? l10n.sprayUnknown]..sort();
     final countsArea = widget.type?.countsArea ?? true;
@@ -290,6 +299,14 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
             ],
           ),
         ),
+        ...taskTrackLayers(
+          lines: taskLines,
+          own: work.gps && showTracks
+              ? splitAtPauses(points, work.pauses(AppTime.nowUtc()))
+              : const [],
+          me: me,
+          ownSessionId: work.sessionId,
+        ),
         if (last != null) ...positionLayers(last),
       ],
       controls: [
@@ -310,6 +327,11 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                 onPressed: onCrew,
                 child: Text(l10n.liveCrewChange),
               ),
+            CheckboxMenuButton(
+              value: showTracks,
+              onChanged: (v) => ref.read(showTracksProvider.notifier).set(show: v ?? true),
+              child: Text(l10n.liveShowTracks),
+            ),
             MenuItemButton(
               leadingIcon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
               onPressed: widget.onDiscard,

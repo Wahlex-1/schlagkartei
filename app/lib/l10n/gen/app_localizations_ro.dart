@@ -1814,6 +1814,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get liveCrewChange => 'Modificare persoane';
 
   @override
+  String get liveShowTracks => 'Afișare trasee parcurse';
+
+  @override
   String get liveCrewChangeHint =>
       'Persoanele noi se socotesc de acum, cele scoase până acum. La salvare, lucrarea se împarte pentru asta în mai multe înregistrări.';
 

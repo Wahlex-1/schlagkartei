@@ -455,6 +455,7 @@
   "liveBlockedLegend": "Red dashed: blocked area, not part of this task",
   "taskBranch": "Task for",
   "liveCrewChange": "Change people",
+  "liveShowTracks": "Show track lines",
   "liveCrewChangeHint": "New people count from now, removed ones up to now. On saving, the work is split into several entries for this.",
   "liveDiscardConfirm": "Discard the running work? The times are lost.",
   "machineAnnualHours": "Hours per year (optional)",

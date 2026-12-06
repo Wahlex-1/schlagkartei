@@ -1824,6 +1824,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get liveCrewChange => 'Zmień osoby';
 
   @override
+  String get liveShowTracks => 'Pokaż ślady przejazdu';
+
+  @override
   String get liveCrewChangeHint =>
       'Nowe osoby liczą się od teraz, usunięte do teraz. Przy zapisie praca zostanie w tym celu podzielona na kilka wpisów.';
 

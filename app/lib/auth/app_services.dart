@@ -32,6 +32,7 @@ import '../tasks/task_repository.dart';
 import '../work/geolocator_source.dart';
 import '../work/gps_live.dart';
 import '../work/live_work.dart';
+import '../work/task_tracks.dart';
 import '../work/work_repository.dart';
 import '../work/work_session_repository.dart';
 import 'session.dart';
@@ -65,6 +66,7 @@ class AppServices {
     this.liveWork,
     this.tracks,
     this.gpsRecorder,
+    this.liveTrackSharer,
     this.location,
     this.db,
     this.sync,
@@ -102,6 +104,12 @@ class AppServices {
   /// GPS live work, mobile only (ADR-035).
   final TrackStore? tracks;
   final GpsRecorder? gpsRecorder;
+
+  /// Sends the running GPS work of a task to the others on it (ADR-087).
+  final LiveTrackSharer? liveTrackSharer;
+
+  /// Track lines of a task on the work map (ADR-087).
+  TaskTracksApi get taskTracks => HttpTaskTracksApi(api);
   final LocationSource? location;
 
   /// Only on mobile; the web client has no local database (ADR-013).
@@ -195,6 +203,11 @@ class AppServices {
       notificationText: l10n.gpsNotificationText,
     );
     final gpsRecorder = GpsRecorder(liveWork: liveWork, tracks: tracks, source: location)..start();
+    final liveTrackSharer = LiveTrackSharer(
+      liveWork: liveWork,
+      tracks: tracks,
+      api: HttpTaskTracksApi(api),
+    )..start();
     return AppServices._(
       session: session,
       api: api,
@@ -245,6 +258,7 @@ class AppServices {
       liveWork: liveWork,
       tracks: tracks,
       gpsRecorder: gpsRecorder,
+      liveTrackSharer: liveTrackSharer,
       location: location,
       db: db,
       sync: sync,
@@ -263,6 +277,7 @@ class AppServices {
 
   Future<void> dispose() async {
     await gpsRecorder?.dispose();
+    await liveTrackSharer?.dispose();
     scheduler?.dispose();
     plots.dispose();
     plotGroups.dispose();

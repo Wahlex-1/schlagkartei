@@ -514,6 +514,7 @@
   "liveBlockedLegend": "Czerwona przerywana: obszar zablokowany, nie należy do tego zadania",
   "taskBranch": "Zadanie dla",
   "liveCrewChange": "Zmień osoby",
+  "liveShowTracks": "Pokaż ślady przejazdu",
   "liveCrewChangeHint": "Nowe osoby liczą się od teraz, usunięte do teraz. Przy zapisie praca zostanie w tym celu podzielona na kilka wpisów.",
   "liveDiscardConfirm": "Odrzucić trwającą pracę? Godziny przepadną.",
   "machineAnnualHours": "Godziny w roku (opcjonalnie)",
