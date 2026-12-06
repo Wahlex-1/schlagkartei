@@ -118,6 +118,7 @@ Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geän
 | `work_sessions` | `crew_user_ids` (Kolonne, ADR-031), `helpers` (Helfer ohne Namen, ADR-049), `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `source` (`gps`/`live`/`manual`), `note` |
 | `work_records` | `session_id`, `user_id`, `plot_id`, `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `field_time_s`, `transit_time_s`, `worked_area_m2`, `source`, `note` |
 | `track_chunks` | `session_id`, `started_at`, `ended_at`, `points` (JSON-Liste mit `ts`, `lat`, `lon`, `accuracy_m`, `speed_mps`; bis 1000 Punkte je Paket; nur Push, nur `admin` liest; Löschfrist §12, ADR-035) |
+| `live_tracks` | `task_id`, `user_id`, `machine_id`, `points` (laufende GPS-Arbeit für eine Aufgabe, nicht synchronisiert; sehen alle auf der offenen Aufgabe; gelöscht nach dem Speichern bzw. spätestens nach 7 Tagen, ADR-087) |
 | `farm_settings` | `key`, `value` (JSON), z. B. die GPS-Parameter; Stammdaten von `admin` (ADR-035) |
 | `tasks` | `title`, `work_type_id`, `plot_ids`, `due_date`, `priority`, `assigned_user_ids`, `notes`, `spray_plan_id` (Stammdaten-Charakter, nur `admin`; ADR-032) |
 | `task_events` | `task_id`, `user_id`, `kind` (`started`/`plot_done`/`done`/`comment`/`cancelled`), `plot_id`, `ts`, `text` |
@@ -312,10 +313,10 @@ Es gibt keine Auswertung je Person (§12).
 Hinweis: Dies ist ein technisches Konzept und keine Rechtsberatung. Vor dem Echtbetrieb mit Beschäftigten fachlich prüfen lassen.
 
 - **Zweck:** Dokumentation von Arbeiten und Pflanzenschutzanwendungen, betriebliche Kostenrechnung. Keine Leistungs- oder Verhaltenskontrolle außerhalb dieses Zwecks.
-- **Standortdaten:** nur während einer aktiv gestarteten Arbeitssitzung, mit sichtbarer Anzeige auf dem Gerät. Keine Erfassung von Pausen oder Fahrten außerhalb einer Sitzung.
+- **Standortdaten:** nur während einer aktiv gestarteten Arbeitssitzung, mit sichtbarer Anzeige auf dem Gerät. Keine Erfassung von Pausen oder Fahrten außerhalb einer Sitzung. GPS-Arbeit für eine Aufgabe wird währenddessen an den Server gesendet (ADR-087).
 - **Information:** Ein eigenes Merkblatt in der App entfällt (Entscheidung der Betriebsleitung, 02.11.2026); die Betriebsleitung informiert die Personen selbst.
 - **Löschfristen (Vorschlag):** GPS-Rohpunkte 90 Tage, danach nur noch die aggregierten Arbeitsgänge. Konten von Saisonkräften nach Saisonende deaktivieren. Pflanzenschutz-Aufzeichnungen gemäß gesetzlicher Aufbewahrungsfrist.
-- **Zugriff:** Rohspuren nur für `admin`.
+- **Zugriff:** Rohspuren nur für `admin`. Ausnahme (ADR-087): Solange eine Aufgabe offen ist, sehen alle, die daran arbeiten dürfen, auf ihrer Arbeitskarte die Fahrlinien der Aufgabe und den aktuellen Standort der anderen (Maschinensymbol und Vorname).
 - **Private Geräte:** keine Geräteverwaltung; beim Abmelden oder Sperren werden alle lokalen Daten gelöscht.
 
 ## 13. Offene Punkte

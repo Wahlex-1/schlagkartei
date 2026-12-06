@@ -1028,3 +1028,20 @@ Derzeit keine offenen Architekturentscheidungen.
 - Auf der Arbeitskarte einer Aufgabe ist jeder Schlag außerhalb der Aufgabe eine Sperrfläche: rote Füllung, rot gestrichelter Rand, darüber ein Hinweis. Wird ein solcher Schlag trotzdem bearbeitet, zeigt er wie jeder andere seinen Fortschritt. Sperrflächen zählen nicht zur Hektar-Anzeige.
 
 **Folgen:** Arbeit außerhalb der Aufgabe bleibt möglich (z. B. über „Anderer Schlag“), fällt aber auf der Karte auf.
+
+---
+
+## ADR-087 · Fahrlinien einer Aufgabe für alle, die daran arbeiten (06.12.2026)
+
+**Kontext:** Bei GPS-Arbeit sah man auf der Arbeitskarte nur den eigenen Standortpunkt und keine gefahrene Linie. Wer eine Aufgabe zu mehreren oder über mehrere Tage bearbeitet, sah nicht, wo schon gefahren wurde und wo die anderen gerade sind. Bisher durfte nur `admin` Rohspuren lesen, und zwar erst nach dem Speichern (ADR-035).
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Die eigene Linie wird während der GPS-Arbeit aus den Punkten auf dem Gerät gezeichnet (blau, an Pausen getrennt). Das funktioniert auch ohne Netz.
+- Läuft GPS-Arbeit für eine Aufgabe, sendet das Gerät seine Punkte etwa alle 10 s an den Server (`PUT /tasks/{id}/live/{live_id}`, Tabelle `live_tracks`). Ohne neue Punkte geht der Stand höchstens einmal pro Minute. Die Sendung läuft nebenher und ohne dass etwas darauf wartet (Regel 1). Ohne Netz warten die Punkte auf dem Gerät, Abschluss und Verwerfen bleiben gemerkt, bis der Server sie hat. Arbeit ohne Aufgabe und Arbeit ohne GPS wird nicht geteilt.
+- **Alle, die an der Aufgabe arbeiten dürfen** (`admin`, `staff`, zugewiesene Saisonkräfte), sehen auf der Arbeitskarte der Aufgabe die Linien der gespeicherten GPS-Einträge dieser Aufgabe, die laufenden Linien der anderen sowie deren aktuellen Standort. Der Standort erscheint als Symbol der Maschine (Traktor, Spritze, Fahrzeug, Erntemaschine; zu Fuß ohne Maschine) mit dem Vornamen. Jede Person hat eine feste Farbe, die eigene ist blau. Eine Linie gilt als laufend, wenn das Gerät sich in den letzten 2 Minuten gemeldet hat. Gelöschte Einträge (ADR-081) zeigen keine Linie.
+- Die App fragt alle 10 s ab (`POST /tasks/{id}/tracks` mit der Zahl der Punkte, die sie schon hat; der Server schickt nur den Rest). Ein Echtzeitkanal (WebSocket) wäre für einen Betrieb dieser Größe zu aufwendig. Das Gerät behält die letzte Fassung, damit die Linien auch ohne Netz sichtbar bleiben.
+- **Sichtbar, solange die Aufgabe offen ist.** Ist sie erledigt oder abgebrochen (und nicht zurückgenommen) oder inaktiv, liefert der Server keine Linien mehr und nimmt keine Punkte mehr an. Die Kopie auf dem Gerät wird beim nächsten Abruf gelöscht und nach 90 Tagen nicht mehr gezeigt. Danach gilt wieder ADR-035: Nur `admin` sieht die Spur je Eintrag, solange die Löschfrist läuft.
+- Im Menü ⋮ der laufenden Arbeit schaltet „Fahrlinien anzeigen“ alle Linien und Symbole auf der Karte aus und wieder ein. Standard ist an. Die Wahl gilt je Gerät (Schlüssel `show_tracks`). Ausgeschaltet holt die Karte auch keine Linien mehr ab. Das eigene Senden bleibt davon unberührt.
+- `live_tracks` ist eine Brücke bis zum Speichern. Sie wird nicht synchronisiert und ist keine Bewegungsdatentabelle. Nachts löscht der Server Zeilen, deren gespeicherter Eintrag seine Pakete hat (nach einer Stunde), spätestens aber nach 7 Tagen.
+
+**Folgen:** Beschäftigte sehen den Standort von Kollegen während einer Aufgabe. Das ist eine Ausweitung gegenüber SPEC §12 und muss den Personen mitgeteilt werden (die Information übernimmt die Betriebsleitung, §12). Bei Funklöchern hinkt die Anzeige hinterher. Das Verwerfen ohne Netz entfernt die Linie erst, wenn das Gerät wieder online ist.
