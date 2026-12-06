@@ -1827,6 +1827,31 @@ class AppLocalizationsPl extends AppLocalizations {
   String get liveShowTracks => 'Pokaż ślady przejazdu';
 
   @override
+  String get taskTracks => 'Ślady przejazdu';
+
+  @override
+  String get taskTracksNone =>
+      'Brak śladów przejazdu. Powstają, gdy ktoś pracuje przy tym zadaniu z GPS.';
+
+  @override
+  String taskTracksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count śladu przejazdu',
+      many: '$count śladów przejazdu',
+      few: '$count ślady przejazdu',
+      one: '1 ślad przejazdu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String taskTracksNow(String names) {
+    return 'Teraz w pracy: $names';
+  }
+
+  @override
   String get liveCrewChangeHint =>
       'Nowe osoby liczą się od teraz, usunięte do teraz. Przy zapisie praca zostanie w tym celu podzielona na kilka wpisów.';
 

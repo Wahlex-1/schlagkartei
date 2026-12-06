@@ -3190,6 +3190,30 @@ abstract class AppLocalizations {
   /// **'Fahrlinien anzeigen'**
   String get liveShowTracks;
 
+  /// No description provided for @taskTracks.
+  ///
+  /// In de, this message translates to:
+  /// **'Fahrlinien'**
+  String get taskTracks;
+
+  /// No description provided for @taskTracksNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Fahrlinien. Sie entstehen, wenn jemand mit GPS für diese Aufgabe arbeitet.'**
+  String get taskTracksNone;
+
+  /// No description provided for @taskTracksCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Fahrlinie} other{{count} Fahrlinien}}'**
+  String taskTracksCount(int count);
+
+  /// No description provided for @taskTracksNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade unterwegs: {names}'**
+  String taskTracksNow(String names);
+
   /// No description provided for @liveCrewChangeHint.
   ///
   /// In de, this message translates to:

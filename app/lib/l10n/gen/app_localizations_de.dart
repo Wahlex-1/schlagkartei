@@ -1808,6 +1808,29 @@ class AppLocalizationsDe extends AppLocalizations {
   String get liveShowTracks => 'Fahrlinien anzeigen';
 
   @override
+  String get taskTracks => 'Fahrlinien';
+
+  @override
+  String get taskTracksNone =>
+      'Noch keine Fahrlinien. Sie entstehen, wenn jemand mit GPS für diese Aufgabe arbeitet.';
+
+  @override
+  String taskTracksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fahrlinien',
+      one: '1 Fahrlinie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String taskTracksNow(String names) {
+    return 'Gerade unterwegs: $names';
+  }
+
+  @override
   String get liveCrewChangeHint =>
       'Neue Personen zählen ab jetzt, herausgenommene bis jetzt. Beim Speichern wird die Arbeit dafür in mehrere Einträge geteilt.';
 

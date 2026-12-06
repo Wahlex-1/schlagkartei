@@ -19,6 +19,7 @@ import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import 'task_texts.dart';
+import 'task_track_map.dart';
 
 /// One task with its progress per plot (docs/SPEC.md §4, ADR-032).
 class TaskScreen extends ConsumerWidget {
@@ -192,6 +193,18 @@ class TaskScreen extends ConsumerWidget {
                 }(),
             ],
           ),
+          // Where was driven and who is working on it now (ADR-087).
+          if (open && mayWork)
+            InsetGroup(
+              header: l10n.taskTracks,
+              children: [
+                TaskTrackMap(
+                  taskId: task.id,
+                  plots: plots.values.toList(),
+                  taskPlotIds: task.plotIds,
+                ),
+              ],
+            ),
           if (comments.isNotEmpty)
             InsetGroup(
               header: l10n.taskComments,

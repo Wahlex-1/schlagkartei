@@ -1802,6 +1802,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveShowTracks => 'Show track lines';
 
   @override
+  String get taskTracks => 'Track lines';
+
+  @override
+  String get taskTracksNone =>
+      'No track lines yet. They appear when someone works on this task with GPS.';
+
+  @override
+  String taskTracksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count track lines',
+      one: '1 track line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String taskTracksNow(String names) {
+    return 'Working now: $names';
+  }
+
+  @override
   String get liveCrewChangeHint =>
       'New people count from now, removed ones up to now. On saving, the work is split into several entries for this.';
 

@@ -1817,6 +1817,30 @@ class AppLocalizationsRo extends AppLocalizations {
   String get liveShowTracks => 'Afișare trasee parcurse';
 
   @override
+  String get taskTracks => 'Trasee parcurse';
+
+  @override
+  String get taskTracksNone =>
+      'Încă nu există trasee. Apar când cineva lucrează la această sarcină cu GPS.';
+
+  @override
+  String taskTracksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de trasee',
+      few: '$count trasee',
+      one: '1 traseu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String taskTracksNow(String names) {
+    return 'Lucrează acum: $names';
+  }
+
+  @override
   String get liveCrewChangeHint =>
       'Persoanele noi se socotesc de acum, cele scoase până acum. La salvare, lucrarea se împarte pentru asta în mai multe înregistrări.';
 
