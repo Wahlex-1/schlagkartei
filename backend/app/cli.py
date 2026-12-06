@@ -275,6 +275,25 @@ async def run_demo_protection() -> None:
         await engine.dispose()
 
 
+async def run_demo_tracks(hold: int) -> None:
+    from app import demo, demo_tracks
+
+    settings = get_settings()
+    engine = create_engine(settings.database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            print(await demo_tracks.tracks(session, settings))
+            # Live lines count as running for two minutes; keep them so for pictures.
+            end = asyncio.get_running_loop().time() + hold
+            while asyncio.get_running_loop().time() < end:
+                await asyncio.sleep(30)
+                await demo_tracks.keep_live(session)
+    except demo.NotDemo as error:
+        sys.exit(str(error))
+    finally:
+        await engine.dispose()
+
+
 async def run_demo_codes(count: int, days: int) -> None:
     from app import demo
 
@@ -350,6 +369,12 @@ def main() -> None:
         "demo-protection",
         help="Pflanzenschutz, Lager und Wartung im bestehenden Musterbetrieb ergänzen",
     )
+    demo_tracks = commands.add_parser(
+        "demo-tracks", help="Aufgabe mit Fahrlinien im Musterbetrieb (ADR-087)"
+    )
+    demo_tracks.add_argument(
+        "--hold", type=int, default=0, help="Sekunden, die die Fahrlinien als laufend gelten"
+    )
     demo_codes = commands.add_parser("demo-codes", help="Anmelde-Links für den Musterbetrieb")
     demo_codes.add_argument("--count", type=int, default=3)
     demo_codes.add_argument("--days", type=int, default=30)
@@ -359,6 +384,8 @@ def main() -> None:
         asyncio.run(run_demo_seed(_read_password()))
     elif args.command == "demo-protection":
         asyncio.run(run_demo_protection())
+    elif args.command == "demo-tracks":
+        asyncio.run(run_demo_tracks(args.hold))
     elif args.command == "demo-codes":
         asyncio.run(run_demo_codes(args.count, args.days))
     elif args.command == "create-admin":

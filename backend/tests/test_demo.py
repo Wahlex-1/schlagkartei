@@ -3,6 +3,7 @@
 import asyncio
 import uuid
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime
 from urllib.parse import parse_qs, urlparse
 
 import pytest
@@ -12,7 +13,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app import demo
+from app import demo, demo_tracks
 from app.config import Settings
 from app.db import create_engine, create_sessionmaker
 from app.main import create_app
@@ -24,8 +25,10 @@ from app.models import (
     SprayApplicationItem,
     SprayPlan,
     StockMovement,
+    Task,
     WorkRecord,
 )
+from app.work.task_tracks import task_lines
 from tests.conftest import BACKEND_DIR
 
 
@@ -118,3 +121,22 @@ async def test_seed_records_plant_protection_and_upkeep(demo_settings: Settings)
         with pytest.raises(demo.NotDemo):
             await demo.protection(session, demo_settings)
     await engine.dispose()
+
+
+async def test_demo_task_shows_saved_and_live_track_lines(demo_settings: Settings) -> None:
+    engine = create_engine(demo_settings.database_url)
+    async with create_sessionmaker(engine)() as session:
+        await demo.seed(session, demo_settings, "demo-passwort-123")
+        assert "2 gespeicherte und 2 laufende" in await demo_tracks.tracks(session, demo_settings)
+        # Again: the saved lines stay, the live ones start anew.
+        await demo_tracks.tracks(session, demo_settings)
+        await demo_tracks.keep_live(session)
+        task = await session.scalar(select(Task).where(Task.title == demo_tracks.TASK_TITLE))
+        assert task is not None
+        lines = await task_lines(session, task.id, datetime.now(UTC))
+    await engine.dispose()
+    assert sorted(line.live for line in lines) == [False, False, True, True]
+    # The lanes are driven back and forth: many points, all near the plots.
+    for line in lines:
+        assert len(line.points) > 20
+        assert all(49.22 < p["lat"] < 49.23 and 8.09 < p["lon"] < 8.11 for p in line.points)

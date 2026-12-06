@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:schlagkartei/main.dart' as app;
+import 'package:schlagkartei/ui/tasks/task_track_map.dart';
 
 const _link = String.fromEnvironment('ENROLL_LINK');
 
@@ -67,6 +68,30 @@ void main() {
     await tester.scrollUntilVisible(find.text('Starten').last, 200);
     await _tap(tester, find.text('Starten'));
     await _shot(tester, '11_sperrflaechen', settle: 30);
+    await _tap(tester, find.byIcon(Icons.more_horiz));
+    await _tap(tester, find.text('Verwerfen'));
+    await _tap(tester, find.text('Verwerfen'));
+    await _wait(tester, const Duration(seconds: 2));
+
+    // Track lines of a task (ADR-087): in the task view, then on the work map
+    // with the others driving right now (demo-tracks --hold on the server).
+    await tester.tap(find.text('Arbeit').last);
+    await _wait(tester, const Duration(seconds: 1));
+    await tester.tap(find.text('Arbeitsgänge'));
+    await _wait(tester, const Duration(seconds: 2));
+    await tester.tap(find.text('Aufgaben'));
+    await _wait(tester, const Duration(seconds: 2));
+    await _tap(tester, find.textContaining('Gassen mulchen'));
+    await tester.scrollUntilVisible(find.byType(TaskTrackMap), 300);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, -260));
+    await _shot(tester, '16_fahrlinien_aufgabe', settle: 20);
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
+    await _wait(tester, const Duration(seconds: 1));
+    await _tap(tester, find.text('Starten'));
+    await _tap(tester, find.text('Mit GPS erfassen'));
+    await tester.scrollUntilVisible(find.text('Starten').last, 200);
+    await _tap(tester, find.text('Starten'));
+    await _shot(tester, '17_fahrlinien_karte', settle: 30);
     await _tap(tester, find.byIcon(Icons.more_horiz));
     await _tap(tester, find.text('Verwerfen'));
     await _tap(tester, find.text('Verwerfen'));

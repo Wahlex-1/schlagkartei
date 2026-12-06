@@ -78,7 +78,7 @@ async def _kinds(session: AsyncSession, ids: set[uuid.UUID]) -> dict[uuid.UUID, 
     if not ids:
         return {}
     rows = await session.execute(select(Machine.id, Machine.kind).where(Machine.id.in_(ids)))
-    return {i: k for i, k in rows.tuples()}
+    return {i: k for i, k in rows}
 
 
 async def task_lines(session: AsyncSession, task_id: uuid.UUID, now: datetime) -> list[Line]:
