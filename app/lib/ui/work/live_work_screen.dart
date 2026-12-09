@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ import '../../tasks/task.dart';
 import '../../work/gps_assignment.dart';
 import '../../work/gps_live.dart';
 import '../../work/live_work.dart';
+import '../../work/notification_access.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../../work/work_session_repository.dart';
@@ -157,6 +159,11 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
           access == LocationAccess.serviceOff ? l10n.gpsServiceOff : l10n.gpsDenied,
         );
         return;
+      }
+      // Android 13+ hides the "work running" notification without it; the work runs anyway.
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        await requestNotificationAccess();
+        if (!mounted) return;
       }
     }
     setState(() => _busy = true);
