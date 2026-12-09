@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:schlagkartei/auth/auth_controller.dart';
 import 'package:schlagkartei/data/database.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
+import 'package:schlagkartei/plots/plot.dart';
 import 'package:schlagkartei/spray/spray_application.dart';
+import 'package:schlagkartei/ui/plots/plots_screen.dart';
+import 'package:schlagkartei/ui/spray/application_texts.dart';
 import 'package:schlagkartei/ui/spray/export_applications_picker.dart';
 import 'package:schlagkartei/ui/spray/export_dialog.dart';
+import 'package:schlagkartei/ui/widgets/sheet.dart';
 
 SprayApplicationInfo _appl(
   String id,
@@ -138,5 +144,38 @@ void main() {
     await tester.tap(find.text('Übernehmen'));
     await tester.pumpAndSettle();
     expect(result, hasLength(1));
+  });
+
+  testWidgets('the export form sits on its own card in the web, not on the page', (tester) async {
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          servicesProvider.overrideWithValue(null),
+          plotsProvider.overrideWith((_) => const AsyncData(<PlotInfo>[])),
+          sprayApplicationsProvider.overrideWith(
+            (_) => Stream.value(const <SprayApplicationInfo>[]),
+          ),
+        ],
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) =>
+                TextButton(onPressed: () => showExportDialog(context), child: const Text('open')),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SheetForm), findsOneWidget);
+    expect(
+      find.ancestor(of: find.byType(SheetForm), matching: find.byType(Dialog)),
+      findsOneWidget,
+    );
   });
 }

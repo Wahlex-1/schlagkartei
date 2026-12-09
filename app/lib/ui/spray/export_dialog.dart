@@ -54,8 +54,10 @@ String exportFileName(DateTime from, DateTime to, ExportFormat format) =>
     'pflanzenschutz_${_day(from)}_${_day(to)}.${format.name}';
 
 /// Plant protection record for a period and plots (docs/SPEC.md §8); admin, online.
+/// Opened via [showAppSheet], which gives the [SheetForm] its surface; a bare
+/// showDialog left it transparent over the page.
 Future<void> showExportDialog(BuildContext context) =>
-    showDialog<void>(context: context, builder: (_) => const _ExportDialog());
+    showAppSheet<void>(context, builder: (_) => const _ExportDialog());
 
 class _ExportDialog extends ConsumerStatefulWidget {
   const _ExportDialog();
