@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import '../core/ids.dart';
+import '../core/time.dart';
 import '../data/database.dart';
 
 /// How much of a plot was worked; the full plot unless stated (docs/SPEC.md §7).
@@ -209,6 +210,77 @@ double totalWorkedArea(Iterable<({String? plotId, double? m2, double? plotM2})> 
   }
   return sums.entries.fold(0, (s, e) => s + min(e.value, limits[e.key] ?? e.value));
 }
+
+/// Area of each record as the reports count it (ADR-055, ADR-079), by record id:
+/// in one pass over a plot (a task, else the work type on one day) a plot counts
+/// at most with what is left of it, so "whole plot" after a part is the rest,
+/// also when the part was on an earlier day. [plotM2] is the area of each plot.
+/// A visit of the crew counts once: the first of its records carries the area,
+/// the others of the crew 0, and visits of only part of the crew count too
+/// (ADR-083). Only valid entries with times are in it; ticked ones count no area.
+Map<String, double> passAreas(Iterable<WorkSessionInfo> all, Map<String, double> plotM2) {
+  final reversed = reversedSessions(all);
+  final sessions = [
+    for (final s in all)
+      if (!s.isReversal &&
+          !s.isCheck &&
+          !reversed.contains(s.id) &&
+          s.syncState != RowSyncState.rejected)
+        s,
+  ]..sort((a, b) => a.startedAt.compareTo(b.startedAt));
+  final booked = <String, double>{};
+  final areas = <String, double>{};
+  for (final s in sessions) {
+    for (final visit in _visits(s.records)) {
+      final r = visit.first;
+      final (id, m2) = (r.plotId, r.workedAreaM2);
+      if (id == null || m2 == null) continue;
+      final day = AppTime.toBerlin(r.startedAt);
+      final key = s.taskId != null
+          ? 'task|${s.taskId}|$id'
+          : 'day|${s.workTypeId}|$id|${day.year}-${day.month}-${day.day}';
+      final before = booked[key] ?? 0;
+      final area = switch (plotM2[id]) {
+        final limit? => max(0.0, min(m2, limit - before)),
+        null => m2,
+      };
+      booked[key] = before + area;
+      areas[r.id] = area;
+      for (final other in visit.skip(1)) {
+        areas[other.id] = 0;
+      }
+    }
+  }
+  return areas;
+}
+
+/// Records of a crew grouped by visit (same plot and times), in order of time.
+List<List<WorkRecordInfo>> _visits(Iterable<WorkRecordInfo> records) {
+  final visits = <String, List<WorkRecordInfo>>{};
+  for (final r in records) {
+    visits
+        .putIfAbsent(
+          '${r.plotId}|${r.startedAt.toIso8601String()}|${r.endedAt.toIso8601String()}',
+          () => [],
+        )
+        .add(r);
+  }
+  return visits.values.toList()..sort((a, b) => a.first.startedAt.compareTo(b.first.startedAt));
+}
+
+/// Worked area of [records], which may be the whole crew's, with [passAreas];
+/// records not in it as booked, each visit once.
+double recordsArea(Iterable<WorkRecordInfo> records, Map<String, double> pass) =>
+    records.any((r) => pass.containsKey(r.id))
+    ? records.fold(0.0, (sum, r) => sum + (pass[r.id] ?? 0))
+    : totalWorkedArea([
+        for (final visit in _visits(records))
+          (
+            plotId: visit.first.plotId,
+            m2: visit.first.workedAreaM2,
+            plotM2: visit.first.areaMode == AreaMode.full ? visit.first.workedAreaM2 : null,
+          ),
+      ]);
 
 /// One plot (or none) with from-to times, as entered in the form.
 class WorkSegment {

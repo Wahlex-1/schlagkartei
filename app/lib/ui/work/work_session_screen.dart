@@ -74,6 +74,9 @@ class WorkSessionScreen extends ConsumerWidget {
       reversed: reversed,
     );
     String person(String id) => names[id] ?? l10n.sprayUnknown;
+    // After part of a plot, "whole plot" on a later day is the rest (ADR-079).
+    final pass = passAreas(all.value!, {for (final p in plots.values) p.id: plotAreaM2(p)});
+    final area = recordsArea(s.records, pass);
     final facts = <(String, String)>[
       (l10n.workType, workTypeName(types, s.workTypeId, language, l10n)),
       (l10n.workDay, AppTime.formatDate(s.startedAt, locale)),
@@ -88,7 +91,7 @@ class WorkSessionScreen extends ConsumerWidget {
       if (s.people > 1 && !s.isCheck) (l10n.workCrewTimeLabel, formatHours(s.crewTime)),
       if (s.machineId != null) (l10n.workMachine, machines[s.machineId] ?? l10n.sprayUnknown),
       if (s.implementId != null) (l10n.workImplement, machines[s.implementId] ?? l10n.sprayUnknown),
-      if (s.workedAreaM2 > 0) (l10n.workArea, Units.area(s.workedAreaM2, locale)),
+      if (area > 0) (l10n.workArea, Units.area(area, locale)),
       if (s.note != null) (l10n.sprayNotes, s.note!),
       (l10n.workRecordedBy, person(s.createdBy)),
     ];
@@ -174,17 +177,7 @@ class WorkSessionScreen extends ConsumerWidget {
                         '${Units.decimal(visits.fold(0.0, (sum, r) => sum + r.workedSharePct!), locale, digits: 0)} %',
                     ].join(' · '),
                   ),
-                  trailing: switch (totalWorkedArea([
-                    for (final r in visits)
-                      (
-                        plotId: r.plotId,
-                        m2: r.workedAreaM2,
-                        plotM2: switch (plots[r.plotId]) {
-                          final plot? => plotAreaM2(plot),
-                          null => null,
-                        },
-                      ),
-                  ])) {
+                  trailing: switch (recordsArea(s.records.where((x) => x.plotId == plotId), pass)) {
                     0 => null,
                     final m2 => Text(Units.area(m2, locale)),
                   },

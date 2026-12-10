@@ -1046,3 +1046,17 @@ Derzeit keine offenen Architekturentscheidungen.
 - `live_tracks` ist eine Brücke bis zum Speichern. Sie wird nicht synchronisiert und ist keine Bewegungsdatentabelle. Nachts löscht der Server Zeilen, deren gespeicherter Eintrag seine Pakete hat (nach einer Stunde), spätestens aber nach 7 Tagen.
 
 **Folgen:** Beschäftigte sehen den Standort von Kollegen während einer Aufgabe. Das ist eine Ausweitung gegenüber SPEC §12 und muss den Personen mitgeteilt werden (die Information übernimmt die Betriebsleitung, §12). Bei Funklöchern hinkt die Anzeige hinterher. Das Verwerfen ohne Netz entfernt die Linie erst, wenn das Gerät wieder online ist.
+
+---
+
+## ADR-088 · Rest des Schlags auch in der Arbeitsliste (10.12.2026)
+
+**Kontext:** ADR-079 rechnete „ganzer Schlag“ nach einem Teil nur in der Auswertung als Rest. Die Arbeitsliste der App und die Ansicht eines Eintrags zählten weiter die volle Fläche. Beispiel: Beim Rebschnitt 2027 stand am 10.12. 1,40 ha in der Liste, obwohl vom Dornfelder nur noch ein Rest offen war.
+
+**Entscheidung:**
+- Liste und Eintragsansicht rechnen die Fläche wie die Auswertung (`passAreas`). Ein Durchgang ist eine Aufgabe, ohne Aufgabe die Arbeitsart an einem Tag. Der Schlag zählt darin höchstens mit dem, was von ihm noch übrig ist, auch wenn der Teil an einem früheren Tag gebucht wurde.
+- Ein Besuch der Kolonne zählt einmal, auch wenn nur ein Teil der Kolonne dabei war (ADR-083).
+- Abgehakte, gelöschte und abgelehnte Einträge zählen nicht für den Rest; sie zeigen ihre Fläche wie gebucht.
+- Die gebuchten Bewegungsdaten bleiben unverändert (CLAUDE.md Regel 2).
+
+**Folgen:** Die App rechnet mit den Einträgen, die sie kennt. Fehlt ein älterer Eintrag der Aufgabe auf dem Gerät, kann die Fläche dort größer erscheinen als in der Auswertung.

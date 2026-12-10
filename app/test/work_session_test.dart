@@ -418,6 +418,100 @@ void main() {
     });
   });
 
+  group('whole plot after a part on an earlier day is the rest (ADR-079)', () {
+    final plots = {'p1': 4000.0, 'p2': 4000.0};
+    WorkSessionInfo entry(
+      List<WorkSegment> segments, {
+      String? task = 'pruning-2027',
+      DateTime? at,
+      String source = 'live',
+    }) => _bookings.create(
+      crewUserIds: ['leader', 'anna'],
+      workTypeId: 'pruning',
+      taskId: task,
+      source: source,
+      segments: [
+        for (final x in segments)
+          WorkSegment(
+            plotId: x.plotId,
+            plotAreaM2: x.plotAreaM2,
+            plotRowCount: x.plotRowCount,
+            startedAt: (at ?? _at(0)).add(x.startedAt.difference(_at(0))),
+            endedAt: (at ?? _at(0)).add(x.endedAt.difference(_at(0))),
+            areaMode: x.areaMode,
+            rows: x.rows,
+            sharePct: x.sharePct,
+          ),
+      ],
+    );
+
+    test('counts only what was left of the plot', () {
+      final monday = entry([_segment('p1', 6, 9, mode: AreaMode.share, amount: 80)]);
+      final today = entry([
+        _segment('p1', 6, 7),
+        _segment('p2', 7, 10, mode: AreaMode.rows, amount: 10),
+      ], at: DateTime.utc(2026, 5, 7));
+      final pass = passAreas([today, monday], plots);
+
+      expect(recordsArea(monday.records, pass), 3200);
+      // 800 m² left of p1, half of p2.
+      expect(recordsArea(today.records, pass), 800 + 2000);
+      expect(today.workedAreaM2, 4000 + 2000);
+    });
+
+    test('without a task only on the same day', () {
+      final monday = entry([_segment('p1', 6, 9, mode: AreaMode.share, amount: 80)], task: null);
+      final later = entry([_segment('p1', 6, 7)], task: null, at: DateTime.utc(2026, 5, 7));
+      final same = entry([_segment('p1', 10, 11)], task: null);
+      final pass = passAreas([monday, later, same], plots);
+
+      expect(recordsArea(later.records, pass), 4000);
+      expect(recordsArea(same.records, pass), 800);
+    });
+
+    test('a deleted part and a ticked plot do not count', () {
+      final part = entry([_segment('p1', 6, 9, mode: AreaMode.share, amount: 80)]);
+      final reversal = _bookings.reversal(part);
+      final ticked = entry([_segment('p2', 5, 5)], source: checkSource);
+      final rest = entry([
+        _segment('p1', 10, 11),
+        _segment('p2', 11, 12),
+      ], at: DateTime.utc(2026, 5, 7));
+      final pass = passAreas([part, reversal, ticked, rest], plots);
+
+      expect(recordsArea(rest.records, pass), 8000);
+      // Outside the passes: as booked.
+      expect(recordsArea(ticked.records, pass), 4000);
+      expect(recordsArea(part.records, pass), 3200);
+    });
+
+    test('a visit of only part of the crew counts too (ADR-083)', () {
+      final crew = entry([_segment('p1', 6, 8, mode: AreaMode.share, amount: 50)]);
+      final alone = entry([_segment('p1', 8, 9, mode: AreaMode.share, amount: 25)]);
+      // Anna was taken out for the second visit.
+      final both = WorkSessionInfo(
+        id: 'both',
+        crewUserIds: crew.crewUserIds,
+        workTypeId: crew.workTypeId,
+        taskId: crew.taskId,
+        startedAt: crew.startedAt,
+        endedAt: alone.endedAt,
+        createdBy: 'leader',
+        source: 'live',
+        records: [
+          ...crew.records,
+          for (final r in alone.records)
+            if (r.userId == 'leader') r,
+        ],
+      );
+      final rest = entry([_segment('p1', 6, 7)], at: DateTime.utc(2026, 5, 7));
+      final pass = passAreas([both, rest], plots);
+
+      expect(recordsArea(both.records, pass), 3000);
+      expect(recordsArea(rest.records, pass), 1000);
+    });
+  });
+
   group('area entered once for several visits of a plot (ADR-082)', () {
     const hour = Duration(hours: 1);
 

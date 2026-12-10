@@ -15,6 +15,7 @@ import '../../work/work_session.dart';
 import '../home_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
+import '../spray/spray_texts.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
@@ -117,6 +118,8 @@ class _SessionList extends ConsumerWidget {
     final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
     final services = ref.watch(servicesProvider);
     final reversed = reversedSessions(all);
+    // After part of a plot, "whole plot" on a later day is the rest (ADR-079).
+    final pass = passAreas(all, {for (final p in plots.values) p.id: plotAreaM2(p)});
     return GroupedList(
       itemCount: shown.length,
       itemBuilder: (context, i) {
@@ -126,6 +129,7 @@ class _SessionList extends ConsumerWidget {
             if (r.plotId case final id?) plots[id]?.name ?? l10n.sprayUnknown,
         };
         final crew = [for (final id in s.crewUserIds) names[id] ?? l10n.sprayUnknown];
+        final area = recordsArea(s.records, pass);
         return SwipeToReverse(
           key: ValueKey('reverse-${s.id}'),
           enabled:
@@ -166,7 +170,7 @@ class _SessionList extends ConsumerWidget {
                         formatHours(s.fieldTime),
                       ],
                       if (s.people > 1) l10n.workCrewCount(s.people),
-                      if (s.workedAreaM2 > 0) Units.area(s.workedAreaM2, locale),
+                      if (area > 0) Units.area(area, locale),
                     ].join(' · '),
                     maxLines: 2,
                   ),
