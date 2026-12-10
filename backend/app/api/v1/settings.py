@@ -15,8 +15,11 @@ from app.farm import (
     FARM_TYPE_KEY,
     FarmDetails,
     FarmType,
+    Modules,
     load_farm,
     load_farm_type,
+    load_modules,
+    store_modules,
 )
 from app.models import FarmSetting
 from app.work.gps import GPS_SETTINGS_KEY, GpsParams
@@ -144,3 +147,32 @@ async def put_farm_type(body: FarmTypeUpdate, _: AdminDep, session: SessionDep) 
     await session.commit()
     await session.refresh(row)
     return _farm_type_out(FarmType.model_validate(row.value), row.version)
+
+
+class ModulesOut(BaseModel):
+    leases: bool
+    # Null while nothing is stored (all off).
+    version: int | None
+
+
+class ModulesUpdate(BaseModel):
+    version: int | None
+    leases: bool
+
+
+@public_router.get("/modules")
+async def get_modules(_: PrincipalDep, session: SessionDep) -> ModulesOut:
+    """Optional modules (ADR-089); switching off only hides, the data stay."""
+    modules, version = await load_modules(session)
+    return ModulesOut(leases=modules.leases, version=version)
+
+
+@router.put("/modules")
+async def put_modules(body: ModulesUpdate, _: AdminDep, session: SessionDep) -> ModulesOut:
+    if (await load_modules(session))[1] != body.version:
+        raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
+    row = await store_modules(session, Modules(leases=body.leases))
+    await session.commit()
+    await session.refresh(row)
+    modules = Modules.model_validate(row.value)
+    return ModulesOut(leases=modules.leases, version=row.version)

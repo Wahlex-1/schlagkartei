@@ -22,6 +22,17 @@ from app.models.auth import (
 from app.models.base import Base, MasterDataMixin, MovementMixin, SyncedMixin
 from app.models.cadastre import CadastralParcel, District
 from app.models.costs import CostDefaults, CostRate, CostSubject, MachineHoursAdded
+from app.models.land import (
+    Agreement,
+    AgreementFile,
+    AgreementKind,
+    CompensationPayer,
+    LandParcel,
+    Lease,
+    Lessor,
+    PloughSwap,
+    Tenure,
+)
 from app.models.machines import (
     MachineEvent,
     MachineEventKind,
@@ -84,6 +95,9 @@ from app.models.work import (
 )
 
 __all__ = [
+    "Agreement",
+    "AgreementFile",
+    "AgreementKind",
     "Alert",
     "AlertCategory",
     "AlertEvent",
@@ -99,6 +113,7 @@ __all__ = [
     "BvlRestriction",
     "BvlState",
     "CadastralParcel",
+    "CompensationPayer",
     "CostDefaults",
     "CostRate",
     "CostSubject",
@@ -107,7 +122,10 @@ __all__ = [
     "EnrollmentToken",
     "FarmSetting",
     "HintStatus",
+    "LandParcel",
     "Language",
+    "Lease",
+    "Lessor",
     "LiveTrack",
     "Machine",
     "MachineEvent",
@@ -127,6 +145,7 @@ __all__ = [
     "PlotNaming",
     "PlotParcel",
     "PlotStatus",
+    "PloughSwap",
     "Product",
     "ProductKind",
     "ProductSource",
@@ -149,6 +168,7 @@ __all__ = [
     "TaskEvent",
     "TaskEventKind",
     "TaskPriority",
+    "Tenure",
     "TrackChunk",
     "User",
     "UserRole",

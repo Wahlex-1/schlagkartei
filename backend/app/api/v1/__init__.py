@@ -8,6 +8,7 @@ from app.api.v1 import (
     benchmark,
     costs,
     health,
+    land,
     machines,
     plot_groups,
     plot_import,
@@ -46,6 +47,7 @@ router.include_router(task_tracks.router)
 router.include_router(alerts.router)
 router.include_router(work.router)
 router.include_router(machines.router)
+router.include_router(land.router)
 router.include_router(work_sessions.router)
 router.include_router(costs.router)
 router.include_router(reports.router)

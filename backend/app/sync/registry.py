@@ -26,7 +26,7 @@ from app.alerts.service import (
     check_alert_photo,
 )
 from app.auth.deps import Principal
-from app.farm import FARM_TYPE_KEY
+from app.farm import FARM_TYPE_KEY, MODULES_KEY
 from app.machines.service import check_machine_event, check_machine_event_photo
 from app.models import (
     Alert,
@@ -514,7 +514,7 @@ def _not_for_seasonal(principal: Principal) -> ColumnElement[bool] | None:
     return None
 
 
-DEVICE_SETTING_KEYS = (GPS_SETTINGS_KEY, FARM_TYPE_KEY)
+DEVICE_SETTING_KEYS = (GPS_SETTINGS_KEY, FARM_TYPE_KEY, MODULES_KEY)
 
 
 def _device_settings(_: Principal) -> ColumnElement[bool]:

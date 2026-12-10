@@ -92,6 +92,15 @@ async def test_seed_and_sign_in_with_a_demo_code(demo_settings: Settings) -> Non
             headers={"Authorization": f"Bearer {login.json()['access_token']}"},
         )
         assert farm.json()["chosen"] is True
+        land = await client.get(
+            "/api/v1/admin/land",
+            headers={"Authorization": f"Bearer {login.json()['access_token']}"},
+        )
+        assert land.status_code == 200, land.text
+        body = land.json()
+        assert len(body["parcels"]) == 7
+        assert {lease["status"] for lease in body["leases"]} >= {"renewed", "running"}
+        assert len(body["swaps"]) == 2
 
 
 async def test_seed_records_plant_protection_and_upkeep(demo_settings: Settings) -> None:

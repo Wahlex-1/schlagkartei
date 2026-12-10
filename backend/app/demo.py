@@ -21,14 +21,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth.security import hash_password, hash_token, new_secret
 from app.bvl import service as bvl_service
 from app.config import Settings
-from app.farm import FARM_SETTINGS_KEY, FARM_TYPE_KEY
+from app.farm import FARM_SETTINGS_KEY, FARM_TYPE_KEY, MODULES_KEY
 from app.geo import from_geojson, measure
 from app.models import (
+    Agreement,
+    AgreementKind,
     Alert,
     AlertCategory,
     BvlProduct,
+    CompensationPayer,
     EnrollmentToken,
     FarmSetting,
+    LandParcel,
+    Lease,
+    Lessor,
     Machine,
     MachineEvent,
     MachineEventKind,
@@ -37,6 +43,7 @@ from app.models import (
     Plot,
     PlotCrop,
     PlotKind,
+    PloughSwap,
     Product,
     ProductKind,
     ProductSource,
@@ -51,6 +58,7 @@ from app.models import (
     StockMovementKind,
     Task,
     TaskPriority,
+    Tenure,
     User,
     UserRole,
     Variety,
@@ -224,6 +232,7 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
             "address": "Musterstraße 1, 55555 Musterdorf",
         }),
         FarmSetting(key=FARM_TYPE_KEY, value={"vineyard": True, "arable": True}),
+        FarmSetting(key=MODULES_KEY, value={"leases": True}),
     ])  # fmt: skip
     admin = User(
         username=DEMO_ADMIN,
@@ -359,6 +368,7 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
         )
     )
     sprayed = await _protection(session, today)
+    await _land(session, [plot for _, plot in plots], today)
     await session.commit()
     return (
         f"{len(plots)} Schläge, {len(people) + 1} Personen, {entries} Arbeitseinträge, "
@@ -525,6 +535,59 @@ async def _protection(session: AsyncSession, today: date) -> str:
 
     await _upkeep(session, today, admin, staff)
     return f"{len(products)} Mittel, {applications} Pflanzenschutz-Anwendungen"
+
+
+async def _land(session: AsyncSession, plots: list[Plot], today: date) -> None:
+    """Made-up leases and a two-step plough swap on the demo plots (ADR-089)."""
+    tenures = [Tenure.owned, Tenure.leased, Tenure.leased, Tenure.leased, Tenure.owned,
+               Tenure.swapped_in]  # fmt: skip
+    parcels = [
+        LandParcel(
+            district_number="9999",
+            district="Musterdorf",
+            parcel_number=f"{1200 + 7 * i}",
+            area_m2=plot.area_m2_calc,
+            tenure=tenure,
+            geometry=func.ST_Multi(plot.geometry),
+            note="Musterdaten",
+        )
+        for i, (plot, tenure) in enumerate(zip(plots, tenures, strict=False))
+    ]
+    # The middle step of the swap chain is no plot of ours: given on at once.
+    middle = LandParcel(district_number="9999", district="Musterdorf", parcel_number="1455/2",
+                        area_m2=Decimal("1830.0"), tenure=Tenure.swapped_in)  # fmt: skip
+    lessors = [
+        Lessor(name="Beispiel Hildegard", address="Kirchgasse 4, 55555 Musterdorf"),
+        Lessor(name="Muster Karl", phone="06341 000000"),
+        Lessor(name="Erbengemeinschaft Probst", note="Zahlung an Frau Probst-Lang"),
+    ]
+    contract = Agreement(kind=AgreementKind.written, title="Pachtvertrag Beispiel 2015",
+                         partner="Beispiel Hildegard", concluded_on=date(2015, 9, 1))  # fmt: skip
+    oral = Agreement(kind=AgreementKind.oral, title="Pflugtausch Nachbar Hans",
+                     partner="Nachbar Hans", concluded_on=date(2021, 10, 15),
+                     note="Per Handschlag: wir zahlen 40 € im Jahr Ausgleich, "
+                          "Pfähle bleiben stehen.")  # fmt: skip
+    session.add_all([*parcels, middle, *lessors, contract, oral])
+    await session.flush()
+    year = today.year
+    session.add_all([
+        Lease(land_parcel_id=parcels[1].id, lessor_id=lessors[0].id, agreement_id=contract.id,
+              starts_on=date(2015, 11, 11), ends_on=date(2024, 11, 11), renews_years=1,
+              notice_months=12, rent_per_a=Decimal("6")),
+        Lease(land_parcel_id=parcels[2].id, lessor_id=lessors[1].id,
+              starts_on=date(2018, 11, 11), ends_on=date(year + 1, 11, 11),
+              rent_per_year=Decimal("250"), note="Mündlich, Vertrag fehlt noch"),
+        Lease(land_parcel_id=parcels[3].id, lessor_id=lessors[2].id,
+              starts_on=date(2020, 11, 11), ends_on=date(2032, 11, 11),
+              rent_per_a=Decimal("5.5")),
+        PloughSwap(given_parcel_id=parcels[4].id, received_parcel_id=middle.id,
+                   partner="Nachbar Hans", agreement_id=oral.id, starts_on=date(2021, 11, 11),
+                   compensation_per_year=Decimal("40"),
+                   compensation_payer=CompensationPayer.farm),
+        PloughSwap(given_parcel_id=middle.id, received_parcel_id=parcels[5].id,
+                   partner="Weingut Beispielhof", starts_on=date(2021, 11, 11),
+                   note="Weitergetauscht, damit wir am Stück arbeiten können."),
+    ])  # fmt: skip
 
 
 async def _upkeep(session: AsyncSession, today: date, admin: User, staff: User) -> None:

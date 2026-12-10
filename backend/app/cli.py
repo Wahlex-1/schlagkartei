@@ -309,6 +309,21 @@ async def run_demo_codes(count: int, days: int) -> None:
         await engine.dispose()
 
 
+async def set_module(name: str, on: bool) -> None:
+    """Switches an optional module on or off, e.g. from infra/install.sh (ADR-089)."""
+    from app.farm import load_modules, store_modules
+
+    engine = create_engine(get_settings().database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            modules, _ = await load_modules(session)
+            await store_modules(session, modules.model_copy(update={name: on}))
+            await session.commit()
+    finally:
+        await engine.dispose()
+    print(f"Modul {name}: {'an' if on else 'aus'}")
+
+
 def _read_password() -> str:
     password = getpass.getpass("Passwort: ")
     if len(password) < PASSWORD_MIN_LENGTH:
@@ -378,9 +393,14 @@ def main() -> None:
     demo_codes = commands.add_parser("demo-codes", help="Anmelde-Links für den Musterbetrieb")
     demo_codes.add_argument("--count", type=int, default=3)
     demo_codes.add_argument("--days", type=int, default=30)
+    module = commands.add_parser("set-module", help="Zusatzmodul ein- oder ausschalten")
+    module.add_argument("name", choices=["leases"])
+    module.add_argument("state", choices=["an", "aus"])
     args = parser.parse_args()
 
-    if args.command == "demo-seed":
+    if args.command == "set-module":
+        asyncio.run(set_module(args.name, args.state == "an"))
+    elif args.command == "demo-seed":
         asyncio.run(run_demo_seed(_read_password()))
     elif args.command == "demo-protection":
         asyncio.run(run_demo_protection())

@@ -11,6 +11,7 @@ from app.models import FarmSetting
 
 FARM_SETTINGS_KEY = "farm"
 FARM_TYPE_KEY = "farm_type"
+MODULES_KEY = "modules"
 
 
 class FarmDetails(BaseModel):
@@ -44,3 +45,29 @@ async def load_farm_type(session: AsyncSession) -> tuple[FarmType | None, int | 
     if row is None:
         return None, None
     return FarmType.model_validate(row.value), row.version
+
+
+class Modules(BaseModel):
+    """Optional parts of the Schlagkartei a farm can switch on (ADR-089)."""
+
+    # Leases, plough swaps and their agreements.
+    leases: bool = False
+
+
+async def load_modules(session: AsyncSession) -> tuple[Modules, int | None]:
+    """The switched-on modules and their version; all off while nothing is stored."""
+    row = await session.scalar(select(FarmSetting).where(FarmSetting.key == MODULES_KEY))
+    if row is None:
+        return Modules(), None
+    return Modules.model_validate(row.value), row.version
+
+
+async def store_modules(session: AsyncSession, modules: Modules) -> FarmSetting:
+    """Saves the switches; the caller commits."""
+    row = await session.scalar(select(FarmSetting).where(FarmSetting.key == MODULES_KEY))
+    if row is None:
+        row = FarmSetting(key=MODULES_KEY, value=modules.model_dump())
+        session.add(row)
+    else:
+        row.value = modules.model_dump()
+    return row

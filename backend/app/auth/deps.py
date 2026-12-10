@@ -40,7 +40,8 @@ def device_revoked() -> ApiError:
 
 # The Weingut sync on the iMac (ADR-046) reads for its chat and writes only its own
 # endpoints; a copied settings file must not be able to change anything else (ADR-064).
-DESKTOP_WRITABLE = ("/api/v1/admin/weingut/", "/api/v1/auth/logout")
+# The Weingut sync on the iMac also keeps the leases in step (ADR-089).
+DESKTOP_WRITABLE = ("/api/v1/admin/weingut/", "/api/v1/admin/land/", "/api/v1/auth/logout")
 READ_METHODS = frozenset({"GET", "HEAD"})
 
 
