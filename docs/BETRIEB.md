@@ -93,9 +93,17 @@ Für einen externen Uptime-Dienst eignet sich `https://schlagkartei.example.de/a
 0 4 * * 0  /opt/schlagkartei/infra/update.sh >> $HOME/schlagkartei-update.log 2>&1
 ```
 
+### Module ein- und ausschalten
+
+Pacht und Pflugtausch (ADR-089) schaltet die Betriebsleitung unter Mehr → Betrieb um, auf dem Server geht es auch so:
+
+```bash
+docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli set-module leases an   # oder aus
+```
+
 ## 7. Sicherung
 
-`infra/backup.sh` erstellt einen `pg_dump` der Datenbank und sichert ihn zusammen mit dem Fotoverzeichnis verschlüsselt mit restic an `RESTIC_REPOSITORY`. Beim ersten Lauf wird das Repository angelegt. Danach werden alte Stände nach `BACKUP_KEEP_*` ausgedünnt, und 5 % der Daten werden stichprobenartig geprüft.
+`infra/backup.sh` erstellt einen `pg_dump` der Datenbank und sichert ihn zusammen mit dem Fotoverzeichnis und den hochgeladenen Verträgen (Volume `documents`, ADR-089) verschlüsselt mit restic an `RESTIC_REPOSITORY`. Beim ersten Lauf wird das Repository angelegt. Danach werden alte Stände nach `BACKUP_KEEP_*` ausgedünnt, und 5 % der Daten werden stichprobenartig geprüft.
 
 Nächtlich per cron (`crontab -e`):
 

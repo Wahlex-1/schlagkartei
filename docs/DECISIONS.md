@@ -1060,3 +1060,22 @@ Derzeit keine offenen Architekturentscheidungen.
 - Die gebuchten Bewegungsdaten bleiben unverändert (CLAUDE.md Regel 2).
 
 **Folgen:** Die App rechnet mit den Einträgen, die sie kennt. Fehlt ein älterer Eintrag der Aufgabe auf dem Gerät, kann die Fläche dort größer erscheinen als in der Auswertung.
+
+---
+
+## ADR-089 · Pacht und Pflugtausch als zuschaltbares Modul (10.12.2026)
+
+**Kontext:** Die Betriebsleitung möchte je Flurstück sehen, ob es Eigentum, gepachtet oder im Pflugtausch ist, mit dem Pachtvertrag dazu oder dem Hinweis, dass er fehlt. Pflugtausche laufen teils über mehrere Schritte (wir geben A, bekommen B, B wird gegen C weitergetauscht) und sind oft nur mündlich abgesprochen. Nicht jeder Betrieb braucht das.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- **Zuschaltbar.** `install.sh` fragt einmal „Pacht und Pflugtausch“ (Standard: nein, `SK_PACHT`). Später schaltet die Betriebsleitung es in der Web-App unter Mehr → Betrieb ein oder aus, oder per `python -m app.cli set-module leases an|aus`. Gespeichert in `farm_settings` unter `modules` (`{"leases": bool}`), auf die Geräte übertragen wie die Betriebsart. Ausschalten blendet nur aus, die Daten bleiben.
+- **Nur `admin`, nur online** (Regel 4). Ausgeschaltet antwortet `/api/v1/admin/land` mit 404 `module_off`. Die Tabellen werden nicht auf Geräte synchronisiert.
+- **Eigene Flurstücke** (`land_parcels`) statt der Katasterzeilen: Ein Pachtflurstück muss nicht im eingespielten Kataster liegen, und eine Änderung am Kataster darf keine Pacht verlieren. Beim Anlegen werden Fläche und Umriss aus dem Kataster übernommen, sonst von Hand. Art: Eigentum, Pacht, Pflugtausch (bewirtschaftet), Sonstiges.
+- **Vereinbarungen** (`agreements`) sind schriftlich mit Dateien (PDF, JPEG, PNG, HEIC bis 40 MB, Ordner `documents`, nach SHA-256 abgelegt) oder mündlich mit Freitext. Eine Vereinbarung kann mehrere Pachten oder Tausche abdecken. „Abgelöst“ hält alte Verträge lesbar.
+- **Pacht** (`leases`) je Flurstück: Verpächter, Beginn, Ende, stillschweigende Verlängerung um n Jahre, Kündigungsfrist, Pacht je Ar oder im Jahr, Teilfläche, Notiz. Den Stand (läuft, läuft bald aus, verlängert, abgelaufen) und die Kündigungsfrist rechnet der Server.
+- **Pflugtausch** (`plough_swaps`): abgegebenes und bewirtschaftetes Flurstück (eins darf fehlen), Partner als Freitext, Flächen, Ausgleich im Jahr mit Zahlrichtung, Vereinbarung, Freitext. Mehrstufige Tausche ergeben sich als Kette über gemeinsame Flurstücke; die App zeigt sie in Reihenfolge.
+- **Keine Zahlungen.** Nur die Höhe der Pacht und unter „11.11.“ eine Zusammenfassung, was jeder Verpächter an Martini aus den laufenden Pachten bekäme.
+- Die App zeigt eine Karte, eingefärbt nach Stand (mit Vertrag, ohne Vertrag, läuft aus, Pacht fehlt, Tausch), eine Liste nach Gemarkung mit Filtern und die Martini-Übersicht.
+- Die Weingut.db des eigenen Betriebs bleibt parallel bestehen. Abgleich und Erstimport laufen über den privaten Weingut-Abgleich, nicht über dieses Repository.
+
+**Folgen:** Die Sicherung umfasst jetzt auch das Volume `documents`. Pachtdaten sind personenbezogen (Verpächter) und nur für `admin` sichtbar. Ohne Netz gibt es keine Pachtansicht.

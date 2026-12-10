@@ -133,9 +133,13 @@ sudo /opt/schlagkartei/infra/install.sh
 
 Es fragt dann nur noch nach der Betriebsleitung und der Sicherung und zeigt das Sicherungspasswort an. Was beim ersten Start passiert ist, steht in `/var/log/schlagkartei-install.log`.
 
+### Pacht und Pflugtausch (optional)
+
+Das Skript fragt, ob die Betriebsleitung Pacht und Pflugtausch je Flurstück verwalten will: Karte nach Eigentum, Pacht und Tausch, Pachtverträge zum Hochladen, mündliche Absprachen, mehrstufige Pflugtausche und eine Übersicht, was jeder Verpächter am 11.11. bekommt. Wer zuerst „nein“ sagt, schaltet es später in der Web-App unter **Mehr → Betrieb** ein. Beim cloud-init steuert `SK_PACHT="ja"` das (ADR-089).
+
 ### Sicherung
 
-Die Sicherung verschlüsselt die Datenbank und die Fotos mit restic und legt sie jede Nacht um 2:30 Uhr an einem zweiten Ort ab. Mögliche Ziele:
+Die Sicherung verschlüsselt die Datenbank, die Fotos und die hochgeladenen Verträge mit restic und legt sie jede Nacht um 2:30 Uhr an einem zweiten Ort ab. Mögliche Ziele:
 
 | Ziel | Eingabe im Skript |
 |---|---|
