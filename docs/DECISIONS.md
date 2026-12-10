@@ -1079,3 +1079,25 @@ Derzeit keine offenen Architekturentscheidungen.
 - Die Weingut.db des eigenen Betriebs bleibt parallel bestehen. Abgleich und Erstimport laufen über den privaten Weingut-Abgleich, nicht über dieses Repository.
 
 **Folgen:** Die Sicherung umfasst jetzt auch das Volume `documents`. Pachtdaten sind personenbezogen (Verpächter) und nur für `admin` sichtbar. Ohne Netz gibt es keine Pachtansicht.
+
+---
+
+## ADR-090 · Feldgrenzen für Lenksysteme exportieren (10.12.2026)
+
+**Kontext:** Damit ein RTK-Lenksystem auf dem Traktor die Felder kennt, braucht es die Grenzen als Datei auf einem USB-Stick. Welches Format das Terminal liest, hängt vom Hersteller ab. Die gezeichneten Schlaggrenzen sind dafür oft zu ungenau.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- Unter Mehr → Betrieb gibt es den Punkt „Fläche für Lenksysteme exportieren“. Er ist nur für `admin` und funktioniert nur online (Regel 4). Man tippt die Schläge auf einer Karte an, wählt das Format und bekommt eine ZIP-Datei, die man auf den Stick entpackt.
+- **Grenze aus dem Kataster.** Die Grenze eines Schlags ist die Vereinigung seiner ganzen amtlichen Flurstücke. Benachbarte Flurstücke werden zu einer Fläche ohne innere Linien. Die gezeichnete Schlaggrenze wird nicht verwendet.
+- **Ohne Flurstück kein Export.** Schläge ohne Flurstück oder mit einem Flurstück, das im eingespielten Kataster fehlt, sind auf der Karte grau. Beim Antippen erscheint eine Meldung. Der Server lehnt sie mit 422 `guidance_no_parcels` ab und nennt die Schläge.
+- **Teilflächen nur auf Wunsch.** Hat ein Schlag nur einen Teil eines Flurstücks (gleiche Regel wie in ADR-020), weist die App darauf hin und exportiert das ganze Flurstück. Erst wenn man für diesen Schlag „Nur den Teil des Schlags exportieren“ einschaltet, wird das Flurstück an der Schlaggrenze abgeschnitten (`part_plot_ids`).
+- **Formate**, alle in WGS84 (EPSG:4326):
+  - ISO-XML: ISOBUS-Auftragsdaten nach ISO 11783-10, Version 3, Ordner `TASKDATA`. Jeder Schlag wird ein Feld (`PFD`) mit Feldgrenze (`PLN` Typ 1). Das Format ist voreingestellt, weil der eigene Betrieb Fendt fährt. Es eignet sich auch für Claas, Müller-Elektronik, Topcon und andere ISOBUS-Terminals.
+  - Shapefile, allgemein: eine Datei mit allen Schlägen, z. B. für das John Deere Operations Center oder FendtONE.
+  - Shapefile für Trimble: je Feld eine `Boundary.shp` unter `AgGPS/Data/<Betrieb>/<Betrieb>/<Feld>`.
+  - Shapefile für Case IH / New Holland: je Feld eine Datei im Ordner `Shapefile`.
+  - KML.
+- **Shapefiles schreibt das Backend selbst** (`app/guidance/shapefile.py`) statt über eine weitere Bibliothek. Äußere Ringe laufen im Uhrzeigersinn. Texte stehen in Windows-1252, weil ältere Terminals die `.cpg`-Datei nicht beachten. Datei- und Ordnernamen sind in ASCII umgeschrieben (ä → ae).
+- Herstellereigene Formate (John-Deere-Setup-Dateien, CNH `.CN1`) erzeugen wir nicht. Jedes dieser Systeme liest auch eines der offenen Formate.
+
+**Folgen:** Die Ordnerstruktur auf dem Stick ist nach Herstellerangaben und Anleitungen Dritter gebaut. An einem echten Terminal getestet ist sie noch nicht; zuerst ist ISO-XML auf dem Fendt zu prüfen. Grenzen gibt es nur, wo das Kataster eingespielt ist (bisher Rheinland-Pfalz).
