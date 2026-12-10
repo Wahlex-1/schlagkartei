@@ -27,5 +27,7 @@ runcmd:
       export SK_SICHERUNG=""
       # Neue Versionen sonntags um 4 Uhr von selbst einspielen
       export SK_UPDATES="ja"
+      # Pacht und Pflugtausch verwalten (nur die Betriebsleitung sieht es), später umschaltbar
+      export SK_PACHT="nein"
       curl -fsSL https://raw.githubusercontent.com/Wahlex-1/schlagkartei/stable/infra/install.sh \
         | bash >/var/log/schlagkartei-install.log 2>&1

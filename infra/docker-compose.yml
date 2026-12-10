@@ -41,6 +41,7 @@ services:
       # Flutter web build (cd app && flutter build web); Phase 0, later baked into the image
       - ../app/build/web:/srv/web:ro
       - photos:/srv/photos
+      - documents:/srv/documents
       - weingut:/srv/weingut
     depends_on:
       db:
@@ -95,6 +96,7 @@ services:
 volumes:
   db-data:
   photos:
+  documents:
   weingut:
 
 networks:

@@ -63,6 +63,8 @@ services:
       RESEARCH_URL: ${RESEARCH_URL-https://forschung.open-schlagkartei.de}
     volumes:
       - photos:/srv/photos
+      # Pachtverträge und Vereinbarungen (ADR-089)
+      - documents:/srv/documents
       # Kopien der Weingut.db vom iMac, 90 Tage (ADR-045)
       - weingut:/srv/weingut
       # Ergebnis der nächtlichen Sicherung von infra/backup.sh (ADR-078)
@@ -151,6 +153,7 @@ services:
       WEINGUT_DIR: /tmp/weingut
     volumes:
       - demo-photos:/srv/photos
+      - demo-documents:/srv/documents
     depends_on:
       demo-db:
         condition: service_healthy
@@ -235,6 +238,7 @@ services:
     volumes:
       - ./backup/restic.sh:/scripts/restic.sh:ro
       - photos:/backup/photos:ro
+      - documents:/backup/documents:ro
       - weingut:/backup/weingut:ro
       - research:/backup/research:ro
       - restic-cache:/root/.cache/restic
@@ -246,11 +250,13 @@ services:
 volumes:
   db-data:
   photos:
+  documents:
   weingut:
   restic-cache:
   research:
   demo-db-data:
   demo-photos:
+  demo-documents:
   caddy-data:
   caddy-config:
 

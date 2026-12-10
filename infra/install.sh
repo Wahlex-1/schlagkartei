@@ -17,7 +17,7 @@
 # Ohne Rückfragen (z. B. cloud-init, infra/cloud-init.yml) über Umgebungsvariablen:
 #   SK_ADRESSE  SK_BETRIEB  SK_MIETSERVER=ja|nein  SK_ZUGANG=direkt|tunnel
 #   SK_TUNNEL_TOKEN (nur beim Tunnel)  SK_GEMARKUNGEN="Kapsweyer, 5356"  SK_SICHERUNG
-#   SK_UPDATES=ja|nein (Vorgabe ja)
+#   SK_UPDATES=ja|nein (Vorgabe ja)  SK_PACHT=ja|nein (Pacht und Pflugtausch, Vorgabe nein)
 # Die erste Betriebsleitung legt dann ein zweiter Aufruf im Terminal an (Passwort nötig).
 set -euo pipefail
 
@@ -397,6 +397,22 @@ if [[ $(sql "SELECT count(*) FROM cadastral_parcels") == 0 ]]; then
     fi
   else
     info "Übersprungen. Später mit: sudo ${COMPOSE[*]} exec api python -m app.cli fetch-cadastre Gemarkung"
+  fi
+fi
+
+# --- Zusatzmodule ---------------------------------------------------------------------------
+
+# Nur beim ersten Mal fragen; danach schaltet die Betriebsleitung es unter Mehr → Betrieb.
+if [[ $(sql "SELECT count(*) FROM farm_settings WHERE key = 'modules'") == 0 ]]; then
+  schritt "Pacht und Pflugtausch"
+  info "Eine Karte mit Eigentum, Pacht und Pflugtausch je Flurstück, mit Verträgen zum"
+  info "Hochladen und einer Übersicht, wer am 11.11. wie viel Pacht bekommt."
+  info "Nur die Betriebsleitung sieht es. Später jederzeit unter Mehr → Betrieb zu- oder abschaltbar."
+  frage SK_PACHT "Pacht und Pflugtausch verwalten? (ja/nein)" nein
+  if ja "$SK_PACHT"; then
+    "${COMPOSE[@]}" exec -T api python -m app.cli set-module leases an >/dev/null && ok "eingeschaltet"
+  else
+    "${COMPOSE[@]}" exec -T api python -m app.cli set-module leases aus >/dev/null && ok "nicht eingeschaltet"
   fi
 fi
 
