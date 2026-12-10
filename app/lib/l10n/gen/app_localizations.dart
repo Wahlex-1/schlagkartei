@@ -6819,6 +6819,120 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count, plural, =1{verlängert sich um 1 Jahr} other{verlängert sich um {count} Jahre}}'**
   String landRenewsYears(int count);
+
+  /// No description provided for @guidanceTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Fläche für Lenksysteme exportieren'**
+  String get guidanceTitle;
+
+  /// No description provided for @guidanceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücksgrenzen als Datei für das RTK-Lenksystem auf dem Traktor'**
+  String get guidanceHint;
+
+  /// No description provided for @guidanceFormat.
+  ///
+  /// In de, this message translates to:
+  /// **'Dateiformat'**
+  String get guidanceFormat;
+
+  /// No description provided for @guidanceFormatIsoxml.
+  ///
+  /// In de, this message translates to:
+  /// **'ISO-XML – Fendt, Claas, Müller, Topcon (ISOBUS)'**
+  String get guidanceFormatIsoxml;
+
+  /// No description provided for @guidanceFormatShapefile.
+  ///
+  /// In de, this message translates to:
+  /// **'Shapefile – John Deere Operations Center, allgemein'**
+  String get guidanceFormatShapefile;
+
+  /// No description provided for @guidanceFormatTrimble.
+  ///
+  /// In de, this message translates to:
+  /// **'Shapefile für Trimble (Ordner AgGPS)'**
+  String get guidanceFormatTrimble;
+
+  /// No description provided for @guidanceFormatCnh.
+  ///
+  /// In de, this message translates to:
+  /// **'Shapefile für Case IH / New Holland (Ordner Shapefile)'**
+  String get guidanceFormatCnh;
+
+  /// No description provided for @guidanceFormatKml.
+  ///
+  /// In de, this message translates to:
+  /// **'KML – Google Earth, Raven, Apps'**
+  String get guidanceFormatKml;
+
+  /// No description provided for @guidanceTapHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge auf der Karte antippen, die exportiert werden sollen. Exportiert werden die amtlichen Flurstücksgrenzen, nicht die gezeichneten Schlaggrenzen.'**
+  String get guidanceTapHint;
+
+  /// No description provided for @guidanceUsbHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Den Inhalt der ZIP-Datei direkt auf einen leeren USB-Stick entpacken. John Deere: die ZIP im Operations Center unter Grenzen hochladen.'**
+  String get guidanceUsbHint;
+
+  /// No description provided for @guidanceSelectAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle auswählen'**
+  String get guidanceSelectAll;
+
+  /// No description provided for @guidanceSelectNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswahl aufheben'**
+  String get guidanceSelectNone;
+
+  /// No description provided for @guidanceExport.
+  ///
+  /// In de, this message translates to:
+  /// **'Exportieren'**
+  String get guidanceExport;
+
+  /// No description provided for @guidanceNothingChosen.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Schlag ausgewählt'**
+  String get guidanceNothingChosen;
+
+  /// No description provided for @guidanceNoParcels.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: Kein Flurstück hinterlegt. Ohne Flurstück kann die Grenze nicht exportiert werden.'**
+  String guidanceNoParcels(String name);
+
+  /// No description provided for @guidanceNotInCadastre.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: Ein Flurstück fehlt im Kataster. Ohne amtliche Grenze kann der Schlag nicht exportiert werden.'**
+  String guidanceNotInCadastre(String name);
+
+  /// No description provided for @guidancePartial.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} hat nur einen Teil von Flurstück {parcels}. Exportiert wird das ganze Flurstück.'**
+  String guidancePartial(String name, String parcels);
+
+  /// No description provided for @guidancePartOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur den Teil des Schlags exportieren'**
+  String get guidancePartOnly;
+
+  /// No description provided for @guidanceBlocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Flurstück, nicht exportiert: {names}'**
+  String guidanceBlocked(String names);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

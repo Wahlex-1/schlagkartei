@@ -3979,4 +3979,71 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get guidanceTitle => 'Fläche für Lenksysteme exportieren';
+
+  @override
+  String get guidanceHint => 'Flurstücksgrenzen als Datei für das RTK-Lenksystem auf dem Traktor';
+
+  @override
+  String get guidanceFormat => 'Dateiformat';
+
+  @override
+  String get guidanceFormatIsoxml => 'ISO-XML – Fendt, Claas, Müller, Topcon (ISOBUS)';
+
+  @override
+  String get guidanceFormatShapefile => 'Shapefile – John Deere Operations Center, allgemein';
+
+  @override
+  String get guidanceFormatTrimble => 'Shapefile für Trimble (Ordner AgGPS)';
+
+  @override
+  String get guidanceFormatCnh => 'Shapefile für Case IH / New Holland (Ordner Shapefile)';
+
+  @override
+  String get guidanceFormatKml => 'KML – Google Earth, Raven, Apps';
+
+  @override
+  String get guidanceTapHint =>
+      'Schläge auf der Karte antippen, die exportiert werden sollen. Exportiert werden die amtlichen Flurstücksgrenzen, nicht die gezeichneten Schlaggrenzen.';
+
+  @override
+  String get guidanceUsbHint =>
+      'Den Inhalt der ZIP-Datei direkt auf einen leeren USB-Stick entpacken. John Deere: die ZIP im Operations Center unter Grenzen hochladen.';
+
+  @override
+  String get guidanceSelectAll => 'Alle auswählen';
+
+  @override
+  String get guidanceSelectNone => 'Auswahl aufheben';
+
+  @override
+  String get guidanceExport => 'Exportieren';
+
+  @override
+  String get guidanceNothingChosen => 'Noch kein Schlag ausgewählt';
+
+  @override
+  String guidanceNoParcels(String name) {
+    return '$name: Kein Flurstück hinterlegt. Ohne Flurstück kann die Grenze nicht exportiert werden.';
+  }
+
+  @override
+  String guidanceNotInCadastre(String name) {
+    return '$name: Ein Flurstück fehlt im Kataster. Ohne amtliche Grenze kann der Schlag nicht exportiert werden.';
+  }
+
+  @override
+  String guidancePartial(String name, String parcels) {
+    return '$name hat nur einen Teil von Flurstück $parcels. Exportiert wird das ganze Flurstück.';
+  }
+
+  @override
+  String get guidancePartOnly => 'Nur den Teil des Schlags exportieren';
+
+  @override
+  String guidanceBlocked(String names) {
+    return 'Ohne Flurstück, nicht exportiert: $names';
+  }
 }

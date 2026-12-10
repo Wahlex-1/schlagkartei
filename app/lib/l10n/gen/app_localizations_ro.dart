@@ -3999,4 +3999,72 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get guidanceTitle => 'Export parcele pentru sisteme de ghidare';
+
+  @override
+  String get guidanceHint =>
+      'Limitele parcelelor cadastrale ca fișier pentru sistemul RTK al tractorului';
+
+  @override
+  String get guidanceFormat => 'Format fișier';
+
+  @override
+  String get guidanceFormatIsoxml => 'ISO-XML – Fendt, Claas, Müller, Topcon (ISOBUS)';
+
+  @override
+  String get guidanceFormatShapefile => 'Shapefile – John Deere Operations Center, general';
+
+  @override
+  String get guidanceFormatTrimble => 'Shapefile pentru Trimble (dosarul AgGPS)';
+
+  @override
+  String get guidanceFormatCnh => 'Shapefile pentru Case IH / New Holland (dosarul Shapefile)';
+
+  @override
+  String get guidanceFormatKml => 'KML – Google Earth, Raven, aplicații';
+
+  @override
+  String get guidanceTapHint =>
+      'Atingeți pe hartă parcelele de exportat. Se exportă limitele cadastrale oficiale, nu contururile desenate.';
+
+  @override
+  String get guidanceUsbHint =>
+      'Dezarhivați ZIP-ul direct pe un stick USB gol. John Deere: încărcați ZIP-ul ca limite în Operations Center.';
+
+  @override
+  String get guidanceSelectAll => 'Selectează tot';
+
+  @override
+  String get guidanceSelectNone => 'Golește selecția';
+
+  @override
+  String get guidanceExport => 'Exportă';
+
+  @override
+  String get guidanceNothingChosen => 'Nicio parcelă selectată';
+
+  @override
+  String guidanceNoParcels(String name) {
+    return '$name: nicio parcelă cadastrală înregistrată. Fără ea limita nu poate fi exportată.';
+  }
+
+  @override
+  String guidanceNotInCadastre(String name) {
+    return '$name: o parcelă lipsește din cadastru. Fără limită oficială parcela nu poate fi exportată.';
+  }
+
+  @override
+  String guidancePartial(String name, String parcels) {
+    return '$name cuprinde doar o parte din parcela $parcels. Se exportă parcela întreagă.';
+  }
+
+  @override
+  String get guidancePartOnly => 'Exportă doar partea parcelei';
+
+  @override
+  String guidanceBlocked(String names) {
+    return 'Fără parcelă cadastrală, neexportat: $names';
+  }
 }

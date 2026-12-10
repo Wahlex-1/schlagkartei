@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../data/database.dart';
@@ -141,6 +142,14 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
                   subtitle: Text(l10n.landModuleHint),
                   value: _leases,
                   onChanged: (v) => setState(() => _leases = v),
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.agriculture_outlined),
+                  title: Text(l10n.guidanceTitle),
+                  subtitle: Text(l10n.guidanceHint),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/admin/farm/guidance'),
                 ),
                 const SizedBox(height: 24),
                 Text(l10n.farmHint, style: theme.textTheme.bodySmall),

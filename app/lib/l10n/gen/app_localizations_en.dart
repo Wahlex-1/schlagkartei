@@ -3969,4 +3969,72 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get guidanceTitle => 'Export fields for steering systems';
+
+  @override
+  String get guidanceHint =>
+      'Cadastral parcel boundaries as a file for the tractor\'s RTK steering system';
+
+  @override
+  String get guidanceFormat => 'File format';
+
+  @override
+  String get guidanceFormatIsoxml => 'ISO-XML – Fendt, Claas, Müller, Topcon (ISOBUS)';
+
+  @override
+  String get guidanceFormatShapefile => 'Shapefile – John Deere Operations Center, general';
+
+  @override
+  String get guidanceFormatTrimble => 'Shapefile for Trimble (AgGPS folder)';
+
+  @override
+  String get guidanceFormatCnh => 'Shapefile for Case IH / New Holland (Shapefile folder)';
+
+  @override
+  String get guidanceFormatKml => 'KML – Google Earth, Raven, apps';
+
+  @override
+  String get guidanceTapHint =>
+      'Tap the plots to export on the map. The official parcel boundaries are exported, not the drawn plot outlines.';
+
+  @override
+  String get guidanceUsbHint =>
+      'Unpack the ZIP straight onto an empty USB stick. John Deere: upload the ZIP as boundaries in the Operations Center.';
+
+  @override
+  String get guidanceSelectAll => 'Select all';
+
+  @override
+  String get guidanceSelectNone => 'Clear selection';
+
+  @override
+  String get guidanceExport => 'Export';
+
+  @override
+  String get guidanceNothingChosen => 'No plot selected yet';
+
+  @override
+  String guidanceNoParcels(String name) {
+    return '$name: no cadastral parcel recorded. Without one the boundary cannot be exported.';
+  }
+
+  @override
+  String guidanceNotInCadastre(String name) {
+    return '$name: a parcel is missing from the cadastre. Without an official boundary the plot cannot be exported.';
+  }
+
+  @override
+  String guidancePartial(String name, String parcels) {
+    return '$name holds only part of parcel $parcels. The whole parcel is exported.';
+  }
+
+  @override
+  String get guidancePartOnly => 'Export only the plot\'s part';
+
+  @override
+  String guidanceBlocked(String names) {
+    return 'No cadastral parcel, not exported: $names';
+  }
 }

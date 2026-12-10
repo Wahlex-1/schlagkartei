@@ -12,6 +12,7 @@ import 'auth/enroll_link.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'land/land.dart';
 import 'ui/admin/farm_screen.dart';
+import 'ui/admin/guidance_export_screen.dart';
 import 'ui/admin/user_detail_screen.dart';
 import 'ui/admin/users_screen.dart';
 import 'ui/alerts/alert_edit_screen.dart';
@@ -276,7 +277,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'machines', builder: (_, _) => const MachinesScreen()),
               GoRoute(path: 'cost-rates', builder: (_, _) => const CostRatesScreen()),
               GoRoute(path: 'gps', builder: (_, _) => const GpsSettingsScreen()),
-              GoRoute(path: 'farm', builder: (_, _) => const FarmScreen()),
+              GoRoute(
+                path: 'farm',
+                builder: (_, _) => const FarmScreen(),
+                routes: [
+                  // Field boundaries for steering systems (ADR-090).
+                  GoRoute(path: 'guidance', builder: (_, _) => const GuidanceExportScreen()),
+                ],
+              ),
               GoRoute(path: 'research', builder: (_, _) => const ResearchScreen()),
               GoRoute(path: 'alert-subtypes', builder: (_, _) => const AlertSubtypesScreen()),
               // Leases and plough swaps (ADR-089).

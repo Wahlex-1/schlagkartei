@@ -4019,4 +4019,71 @@ class AppLocalizationsPl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get guidanceTitle => 'Eksport pól do systemów prowadzenia';
+
+  @override
+  String get guidanceHint => 'Granice działek jako plik dla systemu RTK w ciągniku';
+
+  @override
+  String get guidanceFormat => 'Format pliku';
+
+  @override
+  String get guidanceFormatIsoxml => 'ISO-XML – Fendt, Claas, Müller, Topcon (ISOBUS)';
+
+  @override
+  String get guidanceFormatShapefile => 'Shapefile – John Deere Operations Center, ogólny';
+
+  @override
+  String get guidanceFormatTrimble => 'Shapefile dla Trimble (folder AgGPS)';
+
+  @override
+  String get guidanceFormatCnh => 'Shapefile dla Case IH / New Holland (folder Shapefile)';
+
+  @override
+  String get guidanceFormatKml => 'KML – Google Earth, Raven, aplikacje';
+
+  @override
+  String get guidanceTapHint =>
+      'Dotknij na mapie pól do eksportu. Eksportowane są urzędowe granice działek, a nie narysowane obrysy pól.';
+
+  @override
+  String get guidanceUsbHint =>
+      'Rozpakuj ZIP bezpośrednio na pusty pendrive. John Deere: wgraj ZIP jako granice w Operations Center.';
+
+  @override
+  String get guidanceSelectAll => 'Zaznacz wszystkie';
+
+  @override
+  String get guidanceSelectNone => 'Wyczyść wybór';
+
+  @override
+  String get guidanceExport => 'Eksportuj';
+
+  @override
+  String get guidanceNothingChosen => 'Nie wybrano jeszcze pola';
+
+  @override
+  String guidanceNoParcels(String name) {
+    return '$name: brak przypisanej działki. Bez niej granicy nie można wyeksportować.';
+  }
+
+  @override
+  String guidanceNotInCadastre(String name) {
+    return '$name: działki brak w katastrze. Bez urzędowej granicy pola nie można wyeksportować.';
+  }
+
+  @override
+  String guidancePartial(String name, String parcels) {
+    return '$name obejmuje tylko część działki $parcels. Eksportowana jest cała działka.';
+  }
+
+  @override
+  String get guidancePartOnly => 'Eksportuj tylko część pola';
+
+  @override
+  String guidanceBlocked(String names) {
+    return 'Bez działki, nie wyeksportowano: $names';
+  }
 }
