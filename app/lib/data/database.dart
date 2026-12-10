@@ -707,6 +707,9 @@ class AppDatabase extends _$AppDatabase {
   /// Vineyard, arable or both (ADR-061), as JSON; absent means both.
   static const farmTypeKey = 'farm_type';
 
+  /// Optional modules such as leases (ADR-089), as JSON; absent means none.
+  static const modulesKey = 'modules';
+
   /// Whether alert photos may be uploaded over mobile data (ADR-038), "true".
   static const photosOnMobileDataKey = 'photos_mobile_data';
 

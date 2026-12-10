@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:schlagkartei/auth/auth_controller.dart';
 import 'package:schlagkartei/auth/session.dart';
 import 'package:schlagkartei/farm/farm_type.dart';
+import 'package:schlagkartei/farm/modules.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/ui/admin/farm_setup_screen.dart';
 import 'package:schlagkartei/ui/shell/app_shell.dart';
@@ -61,6 +62,15 @@ void main() {
     // Alerts move to "More" where plant protection takes their tab.
     final staff = groupsFor(Role.staff, withTabs: false).expand((g) => g).toSet();
     expect(staff, {Area.alerts, Area.machines, Area.probes});
+  });
+
+  test('leases show for the farm manager only where switched on (ADR-089)', () {
+    bool land(Role role, FarmModules modules) =>
+        groupsFor(role, withTabs: true, modules: modules).expand((g) => g).contains(Area.land);
+    expect(land(Role.admin, FarmModules.none), isFalse);
+    expect(land(Role.admin, const FarmModules(leases: true)), isTrue);
+    expect(land(Role.staff, const FarmModules(leases: true)), isFalse);
+    expect(Area.of('/admin/land/parcels/x'), Area.land);
   });
 
   test('the data donation is offered to vineyards only', () {

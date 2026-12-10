@@ -14,3 +14,8 @@ Future<void> saveFile(Uint8List bytes, String name, String mimeType, {Rect? orig
     ),
   );
 }
+
+/// Mobile: a document to look at goes to the share sheet too, where the
+/// system offers to open it (Files, a PDF viewer).
+Future<void> openFile(Uint8List bytes, String name, String mimeType, {Rect? origin}) =>
+    saveFile(bytes, name, mimeType, origin: origin);

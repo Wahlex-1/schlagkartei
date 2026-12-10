@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/auth_controller.dart';
+import '../../data/database.dart';
 import '../../farm/farm_type.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/readable.dart';
@@ -25,6 +28,8 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
   int? _version;
   var _type = FarmTypeChoice.both;
   FarmType _savedType = FarmType.all;
+  FarmModules _savedModules = FarmModules.none;
+  var _leases = false;
   var _loaded = false;
   var _busy = false;
   Object? _error;
@@ -48,7 +53,10 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
       final j = await api.get('/api/v1/admin/settings/farm') as Map<String, dynamic>;
       _details.fill(j['details'] as Map<String, dynamic>);
       final type = await loadFarmType(api);
+      final modules = await loadModules(api);
       setState(() {
+        _savedModules = modules;
+        _leases = modules.leases;
         _savedType = type;
         _type = FarmTypeChoice.of(type);
         _version = j['version'] as int?;
@@ -79,6 +87,15 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
         );
         setState(() => _savedType = type);
         ref.invalidate(farmTypeProvider);
+      }
+      if (_leases != _savedModules.leases) {
+        final modules = await saveModules(api, leases: _leases, version: _savedModules.version);
+        setState(() => _savedModules = modules);
+        await ref
+            .read(servicesProvider)
+            ?.db
+            ?.setKeyValue(AppDatabase.modulesKey, jsonEncode({'leases': modules.leases}));
+        ref.invalidate(farmModulesProvider);
       }
       if (mounted) showSnack(context, l10n.saved);
     } on Object catch (e) {
@@ -116,6 +133,15 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(l10n.farmTypeChangeHint, style: theme.textTheme.bodySmall),
+                const SizedBox(height: 16),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.handshake_outlined),
+                  title: Text(l10n.landModule),
+                  subtitle: Text(l10n.landModuleHint),
+                  value: _leases,
+                  onChanged: (v) => setState(() => _leases = v),
+                ),
                 const SizedBox(height: 24),
                 Text(l10n.farmHint, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 8),

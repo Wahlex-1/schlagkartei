@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../../auth/session.dart';
 import '../../farm/farm_type.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 /// The areas of the app, from which tab bar, sidebar and "More" are built
@@ -14,6 +15,7 @@ enum Area {
   spray,
   alerts,
   machines,
+  land,
   reports,
   costRates,
   users,
@@ -32,6 +34,7 @@ enum Area {
     spray => l10n.navSpray,
     alerts => l10n.navAlerts,
     machines => l10n.machinesTitle,
+    land => l10n.landTitle,
     reports => l10n.reportsTitle,
     costRates => l10n.costRatesTitle,
     users => l10n.adminUsersTitle,
@@ -54,6 +57,7 @@ enum Area {
     spray => Icons.water_drop_outlined,
     alerts => Icons.report_outlined,
     machines => Icons.agriculture_outlined,
+    land => Icons.handshake_outlined,
     reports => Icons.bar_chart_outlined,
     costRates => Icons.euro_outlined,
     users => Icons.people_outline,
@@ -73,6 +77,7 @@ enum Area {
     spray => Icons.water_drop,
     alerts => Icons.report,
     machines => Icons.agriculture,
+    land => Icons.handshake,
     reports => Icons.bar_chart,
     costRates => Icons.euro,
     users => Icons.people,
@@ -92,6 +97,7 @@ enum Area {
     spray => '/spray-plans',
     alerts => '/alerts',
     machines => '/machines',
+    land => '/admin/land',
     reports => '/reports',
     costRates => '/admin/cost-rates',
     users => '/admin',
@@ -106,6 +112,7 @@ enum Area {
 
   bool visibleTo(Role role) => switch (this) {
     spray => role != Role.seasonal,
+    land ||
     reports ||
     costRates ||
     users ||
@@ -131,6 +138,7 @@ enum Area {
     if (under('/machines') || under('/admin/machines')) return machines;
     if (under('/reports')) return reports;
     if (under('/admin/cost-rates')) return costRates;
+    if (under('/admin/land')) return land;
     if (under('/admin/farm')) return farm;
     if (under('/admin/gps')) return gps;
     if (under('/admin/work-types')) return workTypes;
@@ -168,9 +176,14 @@ const tabRoots = {
 };
 
 /// Groups of the sidebar and of "More": daily work, reports, administration.
-List<List<Area>> groupsFor(Role role, {required bool withTabs, FarmType farm = FarmType.all}) => [
+List<List<Area>> groupsFor(
+  Role role, {
+  required bool withTabs,
+  FarmType farm = FarmType.all,
+  FarmModules modules = FarmModules.none,
+}) => [
   for (final group in const [
-    [Area.overview, Area.plots, Area.work, Area.spray, Area.alerts, Area.machines],
+    [Area.overview, Area.plots, Area.work, Area.spray, Area.alerts, Area.machines, Area.land],
     [Area.reports, Area.costRates],
     [Area.users, Area.farm, Area.gps, Area.workTypes, Area.alertSubtypes, Area.research],
     [Area.probes],
@@ -180,7 +193,9 @@ List<List<Area>> groupsFor(Role role, {required bool withTabs, FarmType farm = F
         if (a.visibleTo(role) &&
             (withTabs || !tabsFor(role).contains(a)) &&
             // Data donation and comparison cover vineyards only (ADR-058, ADR-061).
-            (a != Area.research || farm.vineyard))
+            (a != Area.research || farm.vineyard) &&
+            // Leases only where the farm switched them on (ADR-089).
+            (a != Area.land || modules.leases))
           a,
     ],
 ].where((g) => g.isNotEmpty).toList();

@@ -3511,4 +3511,472 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get reportEstimatedHint =>
       '* Enthält geschätzte Kosten für nur abgehakte Arbeit, nach der erfassten Zeit der Aufgabe.';
+
+  @override
+  String get landTitle => 'Pacht';
+
+  @override
+  String get landModule => 'Pacht und Pflugtausch';
+
+  @override
+  String get landModuleHint =>
+      'Karte mit Eigentum, Pacht und Pflugtausch je Flurstück, mit Verträgen und der Pacht zum 11.11. Nur für die Betriebsleitung. Ausschalten blendet nur aus, die Daten bleiben.';
+
+  @override
+  String get landRefresh => 'Neu laden';
+
+  @override
+  String get landAdd => 'Hinzufügen';
+
+  @override
+  String get landAddParcels => 'Flurstücke hinzufügen';
+
+  @override
+  String get landAddParcelsHint =>
+      'Gemarkung suchen und Flurstücksnummern eingeben, mehrere mit Komma. Fehlende Gemarkungen lädt der Server nach.';
+
+  @override
+  String get landAddLessor => 'Verpächter anlegen';
+
+  @override
+  String get landEditLessor => 'Verpächter bearbeiten';
+
+  @override
+  String get landAddLease => 'Pacht eintragen';
+
+  @override
+  String get landEditLease => 'Pacht bearbeiten';
+
+  @override
+  String get landAddSwap => 'Pflugtausch eintragen';
+
+  @override
+  String get landEditSwap => 'Pflugtausch bearbeiten';
+
+  @override
+  String get landAddOral => 'Mündliche Vereinbarung';
+
+  @override
+  String get landUploadContract => 'Vertrag hochladen';
+
+  @override
+  String get landAgreement => 'Vereinbarung';
+
+  @override
+  String get landWritten => 'Schriftlich';
+
+  @override
+  String get landOral => 'Mündlich';
+
+  @override
+  String get landViewMap => 'Karte';
+
+  @override
+  String get landViewList => 'Liste';
+
+  @override
+  String get landViewPayday => '11.11.';
+
+  @override
+  String get landLegend => 'Legende';
+
+  @override
+  String get landEmpty => 'Noch keine Flurstücke. Über + Flurstücke hinzufügen.';
+
+  @override
+  String get landTenure => 'Art';
+
+  @override
+  String get landEditTenure => 'Art und Notiz ändern';
+
+  @override
+  String get landTenureOwned => 'Eigentum';
+
+  @override
+  String get landTenureLeased => 'Pacht';
+
+  @override
+  String get landTenureSwappedIn => 'Pflugtausch (bewirtschaftet)';
+
+  @override
+  String get landTenureOther => 'Sonstiges';
+
+  @override
+  String get landStateLeased => 'Pacht mit Vertrag';
+
+  @override
+  String get landStateEnding => 'Pacht läuft bald aus';
+
+  @override
+  String get landStateNoContract => 'Pacht ohne Vertrag';
+
+  @override
+  String get landStateNoLease => 'Pacht fehlt';
+
+  @override
+  String get landStateSwappedOut => 'Weggetauscht';
+
+  @override
+  String get landLeaseUpcoming => 'beginnt später';
+
+  @override
+  String get landLeaseRunning => 'läuft';
+
+  @override
+  String get landLeaseEnding => 'läuft bald aus';
+
+  @override
+  String get landLeaseRenewed => 'stillschweigend verlängert';
+
+  @override
+  String get landLeaseEnded => 'abgelaufen';
+
+  @override
+  String get landRentPerYear => 'Pacht im Jahr';
+
+  @override
+  String get landRentPerA => 'Pacht je Ar (€/a)';
+
+  @override
+  String get landRentHint => 'Entweder je Ar oder im Jahr; die Summe rechnet die Schlagkartei.';
+
+  @override
+  String get landLeasedArea => 'Gepachtete Teilfläche (m²)';
+
+  @override
+  String get landLeasedAreaHint => 'Leer lassen, wenn das ganze Flurstück gepachtet ist.';
+
+  @override
+  String get landRenews => 'Verlängert sich um Jahre';
+
+  @override
+  String get landRenewsHint => 'Stillschweigende Verlängerung, wenn niemand kündigt; leer = endet.';
+
+  @override
+  String get landNoticeMonths => 'Kündigungsfrist (Monate)';
+
+  @override
+  String get landStart => 'Beginn';
+
+  @override
+  String get landEnd => 'Ende';
+
+  @override
+  String get landNote => 'Notiz';
+
+  @override
+  String get landFreeTextHint => 'Freitext, z. B. was genau abgesprochen ist';
+
+  @override
+  String get landParcel => 'Flurstück';
+
+  @override
+  String get landParcelShort => 'Fl.';
+
+  @override
+  String get landParcelUnknown => 'Flurstück nicht gefunden';
+
+  @override
+  String get landDistrict => 'Gemarkung';
+
+  @override
+  String get landFlur => 'Flur';
+
+  @override
+  String get landArea => 'Fläche';
+
+  @override
+  String get landPlots => 'Schläge';
+
+  @override
+  String get landLeases => 'Pacht';
+
+  @override
+  String get landSwaps => 'Pflugtausch';
+
+  @override
+  String get landSwapsHint =>
+      'Gegeben → bewirtschaftet. Wird ein getauschtes Flurstück weitergetauscht, zeigt die Kette alle Schritte.';
+
+  @override
+  String get landSwapFormHint =>
+      'Wir geben ein Flurstück ab und bewirtschaften dafür ein anderes. Eins von beiden genügt, wenn das andere nicht in der Schlagkartei steht.';
+
+  @override
+  String get landGiven => 'Abgegeben (unser Flurstück)';
+
+  @override
+  String get landReceived => 'Bewirtschaftet dafür';
+
+  @override
+  String get landGivenArea => 'Abgegeben m²';
+
+  @override
+  String get landReceivedArea => 'Bewirtschaftet m²';
+
+  @override
+  String get landPartner => 'Mit wem';
+
+  @override
+  String get landPartnerHint => 'Name, auch mehrere';
+
+  @override
+  String get landCompensation => 'Ausgleich im Jahr (€)';
+
+  @override
+  String get landWePay => 'Wir zahlen';
+
+  @override
+  String get landPartnerPays => 'Wir bekommen';
+
+  @override
+  String get landLessor => 'Verpächter';
+
+  @override
+  String get landLessors => 'Verpächter';
+
+  @override
+  String get landNoLessor => 'Ohne Verpächter';
+
+  @override
+  String get landNone => 'Keins';
+
+  @override
+  String get landName => 'Name (Nachname Vorname)';
+
+  @override
+  String get landNameRequired => 'Bitte einen Namen eingeben.';
+
+  @override
+  String get landAddress => 'Anschrift';
+
+  @override
+  String get landPhone => 'Telefon';
+
+  @override
+  String get landEmail => 'E-Mail';
+
+  @override
+  String get landEdit => 'Bearbeiten';
+
+  @override
+  String get landDelete => 'Löschen';
+
+  @override
+  String get landDeleteParcel => 'Flurstück entfernen';
+
+  @override
+  String get landDeleteLeaseAsk => 'Diese Pacht löschen?';
+
+  @override
+  String get landDeleteSwapAsk => 'Diesen Pflugtausch löschen?';
+
+  @override
+  String get landTitleField => 'Bezeichnung';
+
+  @override
+  String get landTitleRequired => 'Bitte eine Bezeichnung eingeben.';
+
+  @override
+  String get landSignedOn => 'Unterschrieben am';
+
+  @override
+  String get landAgreedOn => 'Abgesprochen am';
+
+  @override
+  String get landWhatAgreed => 'Was abgesprochen ist';
+
+  @override
+  String get landSuperseded => 'Abgelöst';
+
+  @override
+  String get landSupersededHint => 'Durch eine neuere Vereinbarung ersetzt; bleibt zum Nachlesen.';
+
+  @override
+  String get landFilesTitle => 'Dateien';
+
+  @override
+  String get landUploadFile => 'Datei hochladen';
+
+  @override
+  String get landTakePhoto => 'Foto aufnehmen';
+
+  @override
+  String get landUploadHint => 'PDF, JPEG, PNG oder HEIC, bis 40 MB.';
+
+  @override
+  String get landUploaded => 'Hochgeladen';
+
+  @override
+  String get landPickParcels => 'Bitte erst Flurstücke suchen.';
+
+  @override
+  String get landPickParcel => 'Bitte ein Flurstück wählen.';
+
+  @override
+  String get landFilterAll => 'Alle';
+
+  @override
+  String get landFilterNoContract => 'Ohne Vertrag';
+
+  @override
+  String get landFilterSwaps => 'Pflugtausch';
+
+  @override
+  String get landOpenEnded => 'unbefristet';
+
+  @override
+  String get landEnded => 'beendet';
+
+  @override
+  String get landPaydayDay => 'Stichtag';
+
+  @override
+  String get landPaydayHint =>
+      'Was jeder Verpächter an diesem Tag bekommen würde, aus den laufenden Pachten. Zahlungen werden nicht gebucht.';
+
+  @override
+  String get landPaydayWho => 'Wer bekommt wie viel';
+
+  @override
+  String get landPaydayTotal => 'Zusammen';
+
+  @override
+  String get landErrorParcelInUse => 'An dem Flurstück hängen noch Pacht oder Pflugtausch.';
+
+  @override
+  String get landErrorLessorInUse => 'Der Verpächter hat noch Pachten.';
+
+  @override
+  String get landErrorParcelExists => 'Das Flurstück ist schon eingetragen.';
+
+  @override
+  String get landErrorParcelNotFound => 'Flurstück nicht im Kataster gefunden.';
+
+  @override
+  String get landErrorFileType => 'Nur PDF, JPEG, PNG oder HEIC.';
+
+  @override
+  String get landErrorFileTooLarge => 'Die Datei ist größer als 40 MB.';
+
+  @override
+  String get landErrorModuleOff => 'Pacht ist ausgeschaltet (Mehr → Betrieb).';
+
+  @override
+  String landDeleteAsk(String name) {
+    return '„$name“ löschen?';
+  }
+
+  @override
+  String landDeleteParcelAsk(String name) {
+    return 'Flurstück $name entfernen? Es verschwindet nur aus der Pacht-Übersicht.';
+  }
+
+  @override
+  String landUntil(String date) {
+    return 'bis $date';
+  }
+
+  @override
+  String landSince(String date) {
+    return 'seit $date';
+  }
+
+  @override
+  String landWith(String name) {
+    return 'mit $name';
+  }
+
+  @override
+  String landNoticeBy(String date) {
+    return 'kündigen bis $date';
+  }
+
+  @override
+  String landPartArea(String area) {
+    return 'Teilfläche $area';
+  }
+
+  @override
+  String landPerYear(String amount) {
+    return '$amount/Jahr';
+  }
+
+  @override
+  String landCompensationOut(String amount) {
+    return 'wir zahlen $amount/Jahr';
+  }
+
+  @override
+  String landCompensationIn(String amount) {
+    return 'wir bekommen $amount/Jahr';
+  }
+
+  @override
+  String landChain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kette mit $count Schritten',
+      one: '1 Schritt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien',
+      one: '1 Datei',
+      zero: 'keine Datei',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landLessorLeases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Pachten',
+      one: '1 Pacht',
+      zero: 'keine Pacht',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landParcelsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Flurstücke hinzugefügt',
+      one: '1 Flurstück hinzugefügt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landWithoutRent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ohne Pachtzins',
+      one: '1 ohne Pachtzins',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landRenewsYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'verlängert sich um $count Jahre',
+      one: 'verlängert sich um 1 Jahr',
+    );
+    return '$_temp0';
+  }
 }

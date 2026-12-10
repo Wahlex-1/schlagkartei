@@ -63,6 +63,14 @@ class ApiClient {
   Future<Object?> putBytes(String path, Uint8List bytes, {required String contentType}) =>
       _send('PUT', path, body: _Upload(bytes, contentType));
 
+  /// A file upload as the raw body of a POST, e.g. a scanned contract (ADR-089).
+  Future<Object?> postBytes(
+    String path,
+    Uint8List bytes, {
+    required String contentType,
+    Map<String, Object>? query,
+  }) => _send('POST', path, query: query, body: _Upload(bytes, contentType));
+
   /// Requests that do not need a signed-in device (enroll, login).
   Future<Object?> postAnonymous(String path, {Object? body}) =>
       _send('POST', path, body: body, authenticated: false);

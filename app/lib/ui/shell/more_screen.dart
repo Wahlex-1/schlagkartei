@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/languages.dart';
 import '../../farm/farm_type.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../admin/users_screen.dart';
 import '../theme.dart';
@@ -27,6 +28,7 @@ class MoreScreen extends ConsumerWidget {
       user.role,
       withTabs: false,
       farm: ref.watch(farmTypeProvider).value ?? FarmType.all,
+      modules: ref.watch(farmModulesProvider).value ?? FarmModules.none,
     );
     final headers = {
       Area.reports: l10n.navSectionReports,
@@ -114,6 +116,7 @@ class MoreScreen extends ConsumerWidget {
   /// Like iOS settings: each kind of entry has its own colour.
   static Color _color(Area area, ThemeData theme) => switch (area) {
     Area.machines => Colors.orange.shade700,
+    Area.land => Colors.brown.shade400,
     Area.reports || Area.costRates => Colors.blue.shade600,
     Area.users => Colors.teal.shade600,
     Area.research => Colors.pink.shade400,

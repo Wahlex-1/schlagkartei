@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'auth/auth_controller.dart';
 import 'auth/enroll_link.dart';
 import 'l10n/gen/app_localizations.dart';
+import 'land/land.dart';
 import 'ui/admin/farm_screen.dart';
 import 'ui/admin/user_detail_screen.dart';
 import 'ui/admin/users_screen.dart';
@@ -19,6 +20,9 @@ import 'ui/alerts/alert_subtypes_screen.dart';
 import 'ui/alerts/alerts_screen.dart';
 import 'ui/enroll_screen.dart';
 import 'ui/home_screen.dart';
+import 'ui/land/land_detail_screens.dart';
+import 'ui/land/land_forms.dart';
+import 'ui/land/land_screen.dart';
 import 'ui/login_screen.dart';
 import 'ui/machines/defect_edit_screen.dart';
 import 'ui/machines/machine_list_screen.dart';
@@ -275,6 +279,60 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'farm', builder: (_, _) => const FarmScreen()),
               GoRoute(path: 'research', builder: (_, _) => const ResearchScreen()),
               GoRoute(path: 'alert-subtypes', builder: (_, _) => const AlertSubtypesScreen()),
+              // Leases and plough swaps (ADR-089).
+              GoRoute(
+                path: 'land',
+                builder: (_, _) => const LandScreen(),
+                routes: [
+                  GoRoute(path: 'parcels/new', builder: (_, _) => const LandParcelsAddScreen()),
+                  GoRoute(
+                    path: 'parcels/:id',
+                    builder: (_, state) => LandParcelScreen(parcelId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(path: 'lessors/new', builder: (_, _) => const LessorFormScreen()),
+                  GoRoute(
+                    path: 'lessors/:id',
+                    builder: (_, state) => LessorScreen(lessorId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'lessors/:id/edit',
+                    builder: (_, state) => LessorFormScreen(lessorId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'leases/new',
+                    builder: (_, state) =>
+                        LeaseFormScreen(parcelId: state.uri.queryParameters['parcel']),
+                  ),
+                  GoRoute(
+                    path: 'leases/:id',
+                    builder: (_, state) => LeaseFormScreen(leaseId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'swaps/new',
+                    builder: (_, state) =>
+                        SwapFormScreen(parcelId: state.uri.queryParameters['parcel']),
+                  ),
+                  GoRoute(
+                    path: 'swaps/:id',
+                    builder: (_, state) => SwapFormScreen(swapId: state.pathParameters['id']!),
+                  ),
+                  GoRoute(
+                    path: 'agreements/new',
+                    builder: (_, state) => AgreementScreen(
+                      leaseId: state.uri.queryParameters['lease'],
+                      swapId: state.uri.queryParameters['swap'],
+                      kind: state.uri.queryParameters['kind'] == 'oral'
+                          ? AgreementKind.oral
+                          : AgreementKind.written,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'agreements/:id',
+                    builder: (_, state) =>
+                        AgreementScreen(agreementId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
               GoRoute(
                 path: 'users/:id',
                 builder: (_, state) => UserDetailScreen(userId: state.pathParameters['id']!),

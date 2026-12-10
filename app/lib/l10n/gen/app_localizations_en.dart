@@ -3501,4 +3501,472 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportEstimatedHint =>
       '* Includes estimated costs for work only ticked off, based on the recorded time of the task.';
+
+  @override
+  String get landTitle => 'Leases';
+
+  @override
+  String get landModule => 'Leases and plough swaps';
+
+  @override
+  String get landModuleHint =>
+      'Map of owned, leased and swapped parcels with contracts and the rent due on 11 November. Farm manager only. Switching off only hides it; the data stay.';
+
+  @override
+  String get landRefresh => 'Reload';
+
+  @override
+  String get landAdd => 'Add';
+
+  @override
+  String get landAddParcels => 'Add parcels';
+
+  @override
+  String get landAddParcelsHint =>
+      'Search the district and enter parcel numbers, several separated by commas. Missing districts are fetched by the server.';
+
+  @override
+  String get landAddLessor => 'Add lessor';
+
+  @override
+  String get landEditLessor => 'Edit lessor';
+
+  @override
+  String get landAddLease => 'Add lease';
+
+  @override
+  String get landEditLease => 'Edit lease';
+
+  @override
+  String get landAddSwap => 'Add plough swap';
+
+  @override
+  String get landEditSwap => 'Edit plough swap';
+
+  @override
+  String get landAddOral => 'Oral agreement';
+
+  @override
+  String get landUploadContract => 'Upload contract';
+
+  @override
+  String get landAgreement => 'Agreement';
+
+  @override
+  String get landWritten => 'Written';
+
+  @override
+  String get landOral => 'Oral';
+
+  @override
+  String get landViewMap => 'Map';
+
+  @override
+  String get landViewList => 'List';
+
+  @override
+  String get landViewPayday => '11 Nov';
+
+  @override
+  String get landLegend => 'Legend';
+
+  @override
+  String get landEmpty => 'No parcels yet. Add parcels with +.';
+
+  @override
+  String get landTenure => 'Tenure';
+
+  @override
+  String get landEditTenure => 'Change tenure and note';
+
+  @override
+  String get landTenureOwned => 'Owned';
+
+  @override
+  String get landTenureLeased => 'Leased';
+
+  @override
+  String get landTenureSwappedIn => 'Plough swap (worked)';
+
+  @override
+  String get landTenureOther => 'Other';
+
+  @override
+  String get landStateLeased => 'Leased with contract';
+
+  @override
+  String get landStateEnding => 'Lease ending soon';
+
+  @override
+  String get landStateNoContract => 'Lease without contract';
+
+  @override
+  String get landStateNoLease => 'Lease missing';
+
+  @override
+  String get landStateSwappedOut => 'Swapped away';
+
+  @override
+  String get landLeaseUpcoming => 'starts later';
+
+  @override
+  String get landLeaseRunning => 'running';
+
+  @override
+  String get landLeaseEnding => 'ending soon';
+
+  @override
+  String get landLeaseRenewed => 'renewed silently';
+
+  @override
+  String get landLeaseEnded => 'ended';
+
+  @override
+  String get landRentPerYear => 'Rent per year';
+
+  @override
+  String get landRentPerA => 'Rent per are (€/a)';
+
+  @override
+  String get landRentHint => 'Either per are or per year; the total is worked out.';
+
+  @override
+  String get landLeasedArea => 'Leased part (m²)';
+
+  @override
+  String get landLeasedAreaHint => 'Leave empty when the whole parcel is leased.';
+
+  @override
+  String get landRenews => 'Renews by years';
+
+  @override
+  String get landRenewsHint => 'Silent renewal when nobody gives notice; empty = it ends.';
+
+  @override
+  String get landNoticeMonths => 'Notice period (months)';
+
+  @override
+  String get landStart => 'Start';
+
+  @override
+  String get landEnd => 'End';
+
+  @override
+  String get landNote => 'Note';
+
+  @override
+  String get landFreeTextHint => 'Free text, e.g. what exactly was agreed';
+
+  @override
+  String get landParcel => 'Parcel';
+
+  @override
+  String get landParcelShort => 'Parcel';
+
+  @override
+  String get landParcelUnknown => 'Parcel not found';
+
+  @override
+  String get landDistrict => 'District';
+
+  @override
+  String get landFlur => 'Flur';
+
+  @override
+  String get landArea => 'Area';
+
+  @override
+  String get landPlots => 'Plots';
+
+  @override
+  String get landLeases => 'Leases';
+
+  @override
+  String get landSwaps => 'Plough swaps';
+
+  @override
+  String get landSwapsHint =>
+      'Given → worked. When a swapped parcel is swapped on, the chain shows every step.';
+
+  @override
+  String get landSwapFormHint =>
+      'We hand over one parcel and work another instead. One of both is enough if the other is not in the app.';
+
+  @override
+  String get landGiven => 'Given (our parcel)';
+
+  @override
+  String get landReceived => 'Worked instead';
+
+  @override
+  String get landGivenArea => 'Given m²';
+
+  @override
+  String get landReceivedArea => 'Worked m²';
+
+  @override
+  String get landPartner => 'With whom';
+
+  @override
+  String get landPartnerHint => 'Name, several possible';
+
+  @override
+  String get landCompensation => 'Compensation per year (€)';
+
+  @override
+  String get landWePay => 'We pay';
+
+  @override
+  String get landPartnerPays => 'We receive';
+
+  @override
+  String get landLessor => 'Lessor';
+
+  @override
+  String get landLessors => 'Lessors';
+
+  @override
+  String get landNoLessor => 'Without lessor';
+
+  @override
+  String get landNone => 'None';
+
+  @override
+  String get landName => 'Name (surname first name)';
+
+  @override
+  String get landNameRequired => 'Please enter a name.';
+
+  @override
+  String get landAddress => 'Address';
+
+  @override
+  String get landPhone => 'Phone';
+
+  @override
+  String get landEmail => 'Email';
+
+  @override
+  String get landEdit => 'Edit';
+
+  @override
+  String get landDelete => 'Delete';
+
+  @override
+  String get landDeleteParcel => 'Remove parcel';
+
+  @override
+  String get landDeleteLeaseAsk => 'Delete this lease?';
+
+  @override
+  String get landDeleteSwapAsk => 'Delete this plough swap?';
+
+  @override
+  String get landTitleField => 'Title';
+
+  @override
+  String get landTitleRequired => 'Please enter a title.';
+
+  @override
+  String get landSignedOn => 'Signed on';
+
+  @override
+  String get landAgreedOn => 'Agreed on';
+
+  @override
+  String get landWhatAgreed => 'What was agreed';
+
+  @override
+  String get landSuperseded => 'Superseded';
+
+  @override
+  String get landSupersededHint => 'Replaced by a newer agreement; kept for reference.';
+
+  @override
+  String get landFilesTitle => 'Files';
+
+  @override
+  String get landUploadFile => 'Upload file';
+
+  @override
+  String get landTakePhoto => 'Take photo';
+
+  @override
+  String get landUploadHint => 'PDF, JPEG, PNG or HEIC, up to 40 MB.';
+
+  @override
+  String get landUploaded => 'Uploaded';
+
+  @override
+  String get landPickParcels => 'Please look up parcels first.';
+
+  @override
+  String get landPickParcel => 'Please choose a parcel.';
+
+  @override
+  String get landFilterAll => 'All';
+
+  @override
+  String get landFilterNoContract => 'Without contract';
+
+  @override
+  String get landFilterSwaps => 'Plough swaps';
+
+  @override
+  String get landOpenEnded => 'open-ended';
+
+  @override
+  String get landEnded => 'ended';
+
+  @override
+  String get landPaydayDay => 'Day';
+
+  @override
+  String get landPaydayHint =>
+      'What each lessor would get on that day, from the running leases. Payments are not booked.';
+
+  @override
+  String get landPaydayWho => 'Who gets how much';
+
+  @override
+  String get landPaydayTotal => 'Total';
+
+  @override
+  String get landErrorParcelInUse => 'A lease or plough swap still refers to this parcel.';
+
+  @override
+  String get landErrorLessorInUse => 'The lessor still has leases.';
+
+  @override
+  String get landErrorParcelExists => 'The parcel is already there.';
+
+  @override
+  String get landErrorParcelNotFound => 'Parcel not found in the cadastre.';
+
+  @override
+  String get landErrorFileType => 'Only PDF, JPEG, PNG or HEIC.';
+
+  @override
+  String get landErrorFileTooLarge => 'The file is larger than 40 MB.';
+
+  @override
+  String get landErrorModuleOff => 'Leases are switched off (More → Farm).';
+
+  @override
+  String landDeleteAsk(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String landDeleteParcelAsk(String name) {
+    return 'Remove parcel $name? It only leaves the lease overview.';
+  }
+
+  @override
+  String landUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String landSince(String date) {
+    return 'since $date';
+  }
+
+  @override
+  String landWith(String name) {
+    return 'with $name';
+  }
+
+  @override
+  String landNoticeBy(String date) {
+    return 'notice by $date';
+  }
+
+  @override
+  String landPartArea(String area) {
+    return 'part $area';
+  }
+
+  @override
+  String landPerYear(String amount) {
+    return '$amount/year';
+  }
+
+  @override
+  String landCompensationOut(String amount) {
+    return 'we pay $amount/year';
+  }
+
+  @override
+  String landCompensationIn(String amount) {
+    return 'we receive $amount/year';
+  }
+
+  @override
+  String landChain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Chain of $count steps',
+      one: '1 step',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files',
+      one: '1 file',
+      zero: 'no file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landLessorLeases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count leases',
+      one: '1 lease',
+      zero: 'no lease',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landParcelsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcels added',
+      one: '1 parcel added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landWithoutRent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count without rent',
+      one: '1 without rent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landRenewsYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'renews by $count years',
+      one: 'renews by 1 year',
+    );
+    return '$_temp0';
+  }
 }

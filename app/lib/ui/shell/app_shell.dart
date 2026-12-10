@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
 import '../../farm/farm_type.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../admin/farm_setup_screen.dart';
 import '../admin/users_screen.dart';
@@ -205,6 +206,7 @@ class Sidebar extends ConsumerWidget {
       role,
       withTabs: true,
       farm: ref.watch(farmTypeProvider).value ?? FarmType.all,
+      modules: ref.watch(farmModulesProvider).value ?? FarmModules.none,
     );
 
     Widget entry(IconData icon, String label, {bool selected = false, VoidCallback? onTap}) =>

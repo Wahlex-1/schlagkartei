@@ -693,11 +693,13 @@ class SyncService {
               ),
             );
       case 'farm_settings':
-        // GPS parameters (ADR-035) and the farm type (ADR-061); defaults apply
+        // GPS parameters (ADR-035), the farm type (ADR-061) and the modules
+        // (ADR-089); defaults apply
         // without them. The farm details are only needed online.
         final key = switch (d['key']) {
           'gps' => AppDatabase.gpsParamsKey,
           'farm_type' => AppDatabase.farmTypeKey,
+          'modules' => AppDatabase.modulesKey,
           _ => null,
         };
         if (key != null) {

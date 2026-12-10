@@ -3525,4 +3525,478 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get reportEstimatedHint =>
       '* Include costuri estimate pentru lucrări doar bifate, după timpul înregistrat al sarcinii.';
+
+  @override
+  String get landTitle => 'Arendă';
+
+  @override
+  String get landModule => 'Arendă și schimburi de teren';
+
+  @override
+  String get landModuleHint =>
+      'Hartă cu parcele proprii, arendate și schimbate, cu contracte și arenda la 11 noiembrie. Doar pentru conducere. Dezactivarea doar ascunde, datele rămân.';
+
+  @override
+  String get landRefresh => 'Reîncarcă';
+
+  @override
+  String get landAdd => 'Adaugă';
+
+  @override
+  String get landAddParcels => 'Adaugă parcele';
+
+  @override
+  String get landAddParcelsHint =>
+      'Căutați zona cadastrală și introduceți numerele parcelelor, mai multe separate prin virgulă. Zonele lipsă sunt descărcate de server.';
+
+  @override
+  String get landAddLessor => 'Adaugă arendator';
+
+  @override
+  String get landEditLessor => 'Editează arendatorul';
+
+  @override
+  String get landAddLease => 'Adaugă arendă';
+
+  @override
+  String get landEditLease => 'Editează arenda';
+
+  @override
+  String get landAddSwap => 'Adaugă schimb de teren';
+
+  @override
+  String get landEditSwap => 'Editează schimbul de teren';
+
+  @override
+  String get landAddOral => 'Înțelegere verbală';
+
+  @override
+  String get landUploadContract => 'Încarcă contractul';
+
+  @override
+  String get landAgreement => 'Înțelegere';
+
+  @override
+  String get landWritten => 'Scrisă';
+
+  @override
+  String get landOral => 'Verbală';
+
+  @override
+  String get landViewMap => 'Hartă';
+
+  @override
+  String get landViewList => 'Listă';
+
+  @override
+  String get landViewPayday => '11.11.';
+
+  @override
+  String get landLegend => 'Legendă';
+
+  @override
+  String get landEmpty => 'Încă nu există parcele. Adăugați parcele cu +.';
+
+  @override
+  String get landTenure => 'Tip';
+
+  @override
+  String get landEditTenure => 'Modifică tipul și nota';
+
+  @override
+  String get landTenureOwned => 'Proprietate';
+
+  @override
+  String get landTenureLeased => 'Arendat';
+
+  @override
+  String get landTenureSwappedIn => 'Schimb (lucrat)';
+
+  @override
+  String get landTenureOther => 'Altele';
+
+  @override
+  String get landStateLeased => 'Arendat cu contract';
+
+  @override
+  String get landStateEnding => 'Arenda expiră curând';
+
+  @override
+  String get landStateNoContract => 'Arendă fără contract';
+
+  @override
+  String get landStateNoLease => 'Arendă lipsă';
+
+  @override
+  String get landStateSwappedOut => 'Dat la schimb';
+
+  @override
+  String get landLeaseUpcoming => 'începe mai târziu';
+
+  @override
+  String get landLeaseRunning => 'în curs';
+
+  @override
+  String get landLeaseEnding => 'expiră curând';
+
+  @override
+  String get landLeaseRenewed => 'prelungită tacit';
+
+  @override
+  String get landLeaseEnded => 'expirată';
+
+  @override
+  String get landRentPerYear => 'Arendă pe an';
+
+  @override
+  String get landRentPerA => 'Arendă pe ar (€/a)';
+
+  @override
+  String get landRentHint => 'Fie pe ar, fie pe an; totalul se calculează.';
+
+  @override
+  String get landLeasedArea => 'Parte arendată (m²)';
+
+  @override
+  String get landLeasedAreaHint => 'Lăsați gol dacă se arendează toată parcela.';
+
+  @override
+  String get landRenews => 'Se prelungește cu ani';
+
+  @override
+  String get landRenewsHint => 'Prelungire tacită fără reziliere; gol = se încheie.';
+
+  @override
+  String get landNoticeMonths => 'Termen de reziliere (luni)';
+
+  @override
+  String get landStart => 'Început';
+
+  @override
+  String get landEnd => 'Sfârșit';
+
+  @override
+  String get landNote => 'Notă';
+
+  @override
+  String get landFreeTextHint => 'Text liber, de ex. ce s-a stabilit exact';
+
+  @override
+  String get landParcel => 'Parcelă';
+
+  @override
+  String get landParcelShort => 'Parc.';
+
+  @override
+  String get landParcelUnknown => 'Parcela nu a fost găsită';
+
+  @override
+  String get landDistrict => 'Zonă cadastrală';
+
+  @override
+  String get landFlur => 'Tarla';
+
+  @override
+  String get landArea => 'Suprafață';
+
+  @override
+  String get landPlots => 'Loturi';
+
+  @override
+  String get landLeases => 'Arende';
+
+  @override
+  String get landSwaps => 'Schimburi de teren';
+
+  @override
+  String get landSwapsHint =>
+      'Dată → lucrată. Când o parcelă schimbată este schimbată mai departe, lanțul arată toți pașii.';
+
+  @override
+  String get landSwapFormHint =>
+      'Cedăm o parcelă și lucrăm alta în schimb. Una dintre ele ajunge dacă cealaltă nu este în aplicație.';
+
+  @override
+  String get landGiven => 'Cedată (parcela noastră)';
+
+  @override
+  String get landReceived => 'Lucrată în schimb';
+
+  @override
+  String get landGivenArea => 'Cedat m²';
+
+  @override
+  String get landReceivedArea => 'Lucrat m²';
+
+  @override
+  String get landPartner => 'Cu cine';
+
+  @override
+  String get landPartnerHint => 'Nume, pot fi mai multe';
+
+  @override
+  String get landCompensation => 'Compensație pe an (€)';
+
+  @override
+  String get landWePay => 'Noi plătim';
+
+  @override
+  String get landPartnerPays => 'Primim';
+
+  @override
+  String get landLessor => 'Arendator';
+
+  @override
+  String get landLessors => 'Arendatori';
+
+  @override
+  String get landNoLessor => 'Fără arendator';
+
+  @override
+  String get landNone => 'Niciunul';
+
+  @override
+  String get landName => 'Nume (nume prenume)';
+
+  @override
+  String get landNameRequired => 'Introduceți un nume.';
+
+  @override
+  String get landAddress => 'Adresă';
+
+  @override
+  String get landPhone => 'Telefon';
+
+  @override
+  String get landEmail => 'E-mail';
+
+  @override
+  String get landEdit => 'Editează';
+
+  @override
+  String get landDelete => 'Șterge';
+
+  @override
+  String get landDeleteParcel => 'Elimină parcela';
+
+  @override
+  String get landDeleteLeaseAsk => 'Ștergeți această arendă?';
+
+  @override
+  String get landDeleteSwapAsk => 'Ștergeți acest schimb?';
+
+  @override
+  String get landTitleField => 'Denumire';
+
+  @override
+  String get landTitleRequired => 'Introduceți o denumire.';
+
+  @override
+  String get landSignedOn => 'Semnat la';
+
+  @override
+  String get landAgreedOn => 'Stabilit la';
+
+  @override
+  String get landWhatAgreed => 'Ce s-a stabilit';
+
+  @override
+  String get landSuperseded => 'Înlocuit';
+
+  @override
+  String get landSupersededHint => 'Înlocuit de o înțelegere mai nouă; rămâne pentru consultare.';
+
+  @override
+  String get landFilesTitle => 'Fișiere';
+
+  @override
+  String get landUploadFile => 'Încarcă fișier';
+
+  @override
+  String get landTakePhoto => 'Fă o fotografie';
+
+  @override
+  String get landUploadHint => 'PDF, JPEG, PNG sau HEIC, până la 40 MB.';
+
+  @override
+  String get landUploaded => 'Încărcat';
+
+  @override
+  String get landPickParcels => 'Căutați mai întâi parcelele.';
+
+  @override
+  String get landPickParcel => 'Alegeți o parcelă.';
+
+  @override
+  String get landFilterAll => 'Toate';
+
+  @override
+  String get landFilterNoContract => 'Fără contract';
+
+  @override
+  String get landFilterSwaps => 'Schimburi';
+
+  @override
+  String get landOpenEnded => 'pe termen nelimitat';
+
+  @override
+  String get landEnded => 'încheiat';
+
+  @override
+  String get landPaydayDay => 'Ziua';
+
+  @override
+  String get landPaydayHint =>
+      'Cât ar primi fiecare arendator în acea zi, din arendele în curs. Plățile nu sunt înregistrate.';
+
+  @override
+  String get landPaydayWho => 'Cine cât primește';
+
+  @override
+  String get landPaydayTotal => 'Total';
+
+  @override
+  String get landErrorParcelInUse => 'De parcelă depinde încă o arendă sau un schimb.';
+
+  @override
+  String get landErrorLessorInUse => 'Arendatorul are încă arende.';
+
+  @override
+  String get landErrorParcelExists => 'Parcela este deja înregistrată.';
+
+  @override
+  String get landErrorParcelNotFound => 'Parcela nu a fost găsită în cadastru.';
+
+  @override
+  String get landErrorFileType => 'Doar PDF, JPEG, PNG sau HEIC.';
+
+  @override
+  String get landErrorFileTooLarge => 'Fișierul depășește 40 MB.';
+
+  @override
+  String get landErrorModuleOff => 'Arenda este dezactivată (Mai mult → Fermă).';
+
+  @override
+  String landDeleteAsk(String name) {
+    return 'Ștergeți „$name”?';
+  }
+
+  @override
+  String landDeleteParcelAsk(String name) {
+    return 'Eliminați parcela $name? Dispare doar din evidența arendelor.';
+  }
+
+  @override
+  String landUntil(String date) {
+    return 'până la $date';
+  }
+
+  @override
+  String landSince(String date) {
+    return 'din $date';
+  }
+
+  @override
+  String landWith(String name) {
+    return 'cu $name';
+  }
+
+  @override
+  String landNoticeBy(String date) {
+    return 'reziliere până la $date';
+  }
+
+  @override
+  String landPartArea(String area) {
+    return 'parte $area';
+  }
+
+  @override
+  String landPerYear(String amount) {
+    return '$amount/an';
+  }
+
+  @override
+  String landCompensationOut(String amount) {
+    return 'plătim $amount/an';
+  }
+
+  @override
+  String landCompensationIn(String amount) {
+    return 'primim $amount/an';
+  }
+
+  @override
+  String landChain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Lanț cu $count de pași',
+      few: 'Lanț cu $count pași',
+      one: '1 pas',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de fișiere',
+      few: '$count fișiere',
+      one: '1 fișier',
+      zero: 'niciun fișier',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landLessorLeases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de arende',
+      few: '$count arende',
+      one: '1 arendă',
+      zero: 'nicio arendă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landParcelsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de parcele adăugate',
+      few: '$count parcele adăugate',
+      one: '1 parcelă adăugată',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landWithoutRent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fără arendă',
+      few: '$count fără arendă',
+      one: '1 fără arendă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landRenewsYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'se prelungește cu $count de ani',
+      few: 'se prelungește cu $count ani',
+      one: 'se prelungește cu 1 an',
+    );
+    return '$_temp0';
+  }
 }

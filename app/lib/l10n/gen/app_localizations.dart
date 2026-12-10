@@ -6033,6 +6033,792 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'* Enthält geschätzte Kosten für nur abgehakte Arbeit, nach der erfassten Zeit der Aufgabe.'**
   String get reportEstimatedHint;
+
+  /// No description provided for @landTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht'**
+  String get landTitle;
+
+  /// No description provided for @landModule.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht und Pflugtausch'**
+  String get landModule;
+
+  /// No description provided for @landModuleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte mit Eigentum, Pacht und Pflugtausch je Flurstück, mit Verträgen und der Pacht zum 11.11. Nur für die Betriebsleitung. Ausschalten blendet nur aus, die Daten bleiben.'**
+  String get landModuleHint;
+
+  /// No description provided for @landRefresh.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu laden'**
+  String get landRefresh;
+
+  /// No description provided for @landAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzufügen'**
+  String get landAdd;
+
+  /// No description provided for @landAddParcels.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücke hinzufügen'**
+  String get landAddParcels;
+
+  /// No description provided for @landAddParcelsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemarkung suchen und Flurstücksnummern eingeben, mehrere mit Komma. Fehlende Gemarkungen lädt der Server nach.'**
+  String get landAddParcelsHint;
+
+  /// No description provided for @landAddLessor.
+  ///
+  /// In de, this message translates to:
+  /// **'Verpächter anlegen'**
+  String get landAddLessor;
+
+  /// No description provided for @landEditLessor.
+  ///
+  /// In de, this message translates to:
+  /// **'Verpächter bearbeiten'**
+  String get landEditLessor;
+
+  /// No description provided for @landAddLease.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht eintragen'**
+  String get landAddLease;
+
+  /// No description provided for @landEditLease.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht bearbeiten'**
+  String get landEditLease;
+
+  /// No description provided for @landAddSwap.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflugtausch eintragen'**
+  String get landAddSwap;
+
+  /// No description provided for @landEditSwap.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflugtausch bearbeiten'**
+  String get landEditSwap;
+
+  /// No description provided for @landAddOral.
+  ///
+  /// In de, this message translates to:
+  /// **'Mündliche Vereinbarung'**
+  String get landAddOral;
+
+  /// No description provided for @landUploadContract.
+  ///
+  /// In de, this message translates to:
+  /// **'Vertrag hochladen'**
+  String get landUploadContract;
+
+  /// No description provided for @landAgreement.
+  ///
+  /// In de, this message translates to:
+  /// **'Vereinbarung'**
+  String get landAgreement;
+
+  /// No description provided for @landWritten.
+  ///
+  /// In de, this message translates to:
+  /// **'Schriftlich'**
+  String get landWritten;
+
+  /// No description provided for @landOral.
+  ///
+  /// In de, this message translates to:
+  /// **'Mündlich'**
+  String get landOral;
+
+  /// No description provided for @landViewMap.
+  ///
+  /// In de, this message translates to:
+  /// **'Karte'**
+  String get landViewMap;
+
+  /// No description provided for @landViewList.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste'**
+  String get landViewList;
+
+  /// No description provided for @landViewPayday.
+  ///
+  /// In de, this message translates to:
+  /// **'11.11.'**
+  String get landViewPayday;
+
+  /// No description provided for @landLegend.
+  ///
+  /// In de, this message translates to:
+  /// **'Legende'**
+  String get landLegend;
+
+  /// No description provided for @landEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Flurstücke. Über + Flurstücke hinzufügen.'**
+  String get landEmpty;
+
+  /// No description provided for @landTenure.
+  ///
+  /// In de, this message translates to:
+  /// **'Art'**
+  String get landTenure;
+
+  /// No description provided for @landEditTenure.
+  ///
+  /// In de, this message translates to:
+  /// **'Art und Notiz ändern'**
+  String get landEditTenure;
+
+  /// No description provided for @landTenureOwned.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigentum'**
+  String get landTenureOwned;
+
+  /// No description provided for @landTenureLeased.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht'**
+  String get landTenureLeased;
+
+  /// No description provided for @landTenureSwappedIn.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflugtausch (bewirtschaftet)'**
+  String get landTenureSwappedIn;
+
+  /// No description provided for @landTenureOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstiges'**
+  String get landTenureOther;
+
+  /// No description provided for @landStateLeased.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht mit Vertrag'**
+  String get landStateLeased;
+
+  /// No description provided for @landStateEnding.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht läuft bald aus'**
+  String get landStateEnding;
+
+  /// No description provided for @landStateNoContract.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht ohne Vertrag'**
+  String get landStateNoContract;
+
+  /// No description provided for @landStateNoLease.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht fehlt'**
+  String get landStateNoLease;
+
+  /// No description provided for @landStateSwappedOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Weggetauscht'**
+  String get landStateSwappedOut;
+
+  /// No description provided for @landLeaseUpcoming.
+  ///
+  /// In de, this message translates to:
+  /// **'beginnt später'**
+  String get landLeaseUpcoming;
+
+  /// No description provided for @landLeaseRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'läuft'**
+  String get landLeaseRunning;
+
+  /// No description provided for @landLeaseEnding.
+  ///
+  /// In de, this message translates to:
+  /// **'läuft bald aus'**
+  String get landLeaseEnding;
+
+  /// No description provided for @landLeaseRenewed.
+  ///
+  /// In de, this message translates to:
+  /// **'stillschweigend verlängert'**
+  String get landLeaseRenewed;
+
+  /// No description provided for @landLeaseEnded.
+  ///
+  /// In de, this message translates to:
+  /// **'abgelaufen'**
+  String get landLeaseEnded;
+
+  /// No description provided for @landRentPerYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht im Jahr'**
+  String get landRentPerYear;
+
+  /// No description provided for @landRentPerA.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht je Ar (€/a)'**
+  String get landRentPerA;
+
+  /// No description provided for @landRentHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Entweder je Ar oder im Jahr; die Summe rechnet die Schlagkartei.'**
+  String get landRentHint;
+
+  /// No description provided for @landLeasedArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Gepachtete Teilfläche (m²)'**
+  String get landLeasedArea;
+
+  /// No description provided for @landLeasedAreaHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer lassen, wenn das ganze Flurstück gepachtet ist.'**
+  String get landLeasedAreaHint;
+
+  /// No description provided for @landRenews.
+  ///
+  /// In de, this message translates to:
+  /// **'Verlängert sich um Jahre'**
+  String get landRenews;
+
+  /// No description provided for @landRenewsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Stillschweigende Verlängerung, wenn niemand kündigt; leer = endet.'**
+  String get landRenewsHint;
+
+  /// No description provided for @landNoticeMonths.
+  ///
+  /// In de, this message translates to:
+  /// **'Kündigungsfrist (Monate)'**
+  String get landNoticeMonths;
+
+  /// No description provided for @landStart.
+  ///
+  /// In de, this message translates to:
+  /// **'Beginn'**
+  String get landStart;
+
+  /// No description provided for @landEnd.
+  ///
+  /// In de, this message translates to:
+  /// **'Ende'**
+  String get landEnd;
+
+  /// No description provided for @landNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz'**
+  String get landNote;
+
+  /// No description provided for @landFreeTextHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Freitext, z. B. was genau abgesprochen ist'**
+  String get landFreeTextHint;
+
+  /// No description provided for @landParcel.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstück'**
+  String get landParcel;
+
+  /// No description provided for @landParcelShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Fl.'**
+  String get landParcelShort;
+
+  /// No description provided for @landParcelUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstück nicht gefunden'**
+  String get landParcelUnknown;
+
+  /// No description provided for @landDistrict.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemarkung'**
+  String get landDistrict;
+
+  /// No description provided for @landFlur.
+  ///
+  /// In de, this message translates to:
+  /// **'Flur'**
+  String get landFlur;
+
+  /// No description provided for @landArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Fläche'**
+  String get landArea;
+
+  /// No description provided for @landPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge'**
+  String get landPlots;
+
+  /// No description provided for @landLeases.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht'**
+  String get landLeases;
+
+  /// No description provided for @landSwaps.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflugtausch'**
+  String get landSwaps;
+
+  /// No description provided for @landSwapsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gegeben → bewirtschaftet. Wird ein getauschtes Flurstück weitergetauscht, zeigt die Kette alle Schritte.'**
+  String get landSwapsHint;
+
+  /// No description provided for @landSwapFormHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir geben ein Flurstück ab und bewirtschaften dafür ein anderes. Eins von beiden genügt, wenn das andere nicht in der Schlagkartei steht.'**
+  String get landSwapFormHint;
+
+  /// No description provided for @landGiven.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgegeben (unser Flurstück)'**
+  String get landGiven;
+
+  /// No description provided for @landReceived.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewirtschaftet dafür'**
+  String get landReceived;
+
+  /// No description provided for @landGivenArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgegeben m²'**
+  String get landGivenArea;
+
+  /// No description provided for @landReceivedArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewirtschaftet m²'**
+  String get landReceivedArea;
+
+  /// No description provided for @landPartner.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit wem'**
+  String get landPartner;
+
+  /// No description provided for @landPartnerHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name, auch mehrere'**
+  String get landPartnerHint;
+
+  /// No description provided for @landCompensation.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgleich im Jahr (€)'**
+  String get landCompensation;
+
+  /// No description provided for @landWePay.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir zahlen'**
+  String get landWePay;
+
+  /// No description provided for @landPartnerPays.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir bekommen'**
+  String get landPartnerPays;
+
+  /// No description provided for @landLessor.
+  ///
+  /// In de, this message translates to:
+  /// **'Verpächter'**
+  String get landLessor;
+
+  /// No description provided for @landLessors.
+  ///
+  /// In de, this message translates to:
+  /// **'Verpächter'**
+  String get landLessors;
+
+  /// No description provided for @landNoLessor.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Verpächter'**
+  String get landNoLessor;
+
+  /// No description provided for @landNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keins'**
+  String get landNone;
+
+  /// No description provided for @landName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name (Nachname Vorname)'**
+  String get landName;
+
+  /// No description provided for @landNameRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen eingeben.'**
+  String get landNameRequired;
+
+  /// No description provided for @landAddress.
+  ///
+  /// In de, this message translates to:
+  /// **'Anschrift'**
+  String get landAddress;
+
+  /// No description provided for @landPhone.
+  ///
+  /// In de, this message translates to:
+  /// **'Telefon'**
+  String get landPhone;
+
+  /// No description provided for @landEmail.
+  ///
+  /// In de, this message translates to:
+  /// **'E-Mail'**
+  String get landEmail;
+
+  /// No description provided for @landEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Bearbeiten'**
+  String get landEdit;
+
+  /// No description provided for @landDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get landDelete;
+
+  /// No description provided for @landDeleteParcel.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstück entfernen'**
+  String get landDeleteParcel;
+
+  /// No description provided for @landDeleteLeaseAsk.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Pacht löschen?'**
+  String get landDeleteLeaseAsk;
+
+  /// No description provided for @landDeleteSwapAsk.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Pflugtausch löschen?'**
+  String get landDeleteSwapAsk;
+
+  /// No description provided for @landTitleField.
+  ///
+  /// In de, this message translates to:
+  /// **'Bezeichnung'**
+  String get landTitleField;
+
+  /// No description provided for @landTitleRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Bezeichnung eingeben.'**
+  String get landTitleRequired;
+
+  /// No description provided for @landSignedOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterschrieben am'**
+  String get landSignedOn;
+
+  /// No description provided for @landAgreedOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgesprochen am'**
+  String get landAgreedOn;
+
+  /// No description provided for @landWhatAgreed.
+  ///
+  /// In de, this message translates to:
+  /// **'Was abgesprochen ist'**
+  String get landWhatAgreed;
+
+  /// No description provided for @landSuperseded.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelöst'**
+  String get landSuperseded;
+
+  /// No description provided for @landSupersededHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Durch eine neuere Vereinbarung ersetzt; bleibt zum Nachlesen.'**
+  String get landSupersededHint;
+
+  /// No description provided for @landFilesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Dateien'**
+  String get landFilesTitle;
+
+  /// No description provided for @landUploadFile.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei hochladen'**
+  String get landUploadFile;
+
+  /// No description provided for @landTakePhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto aufnehmen'**
+  String get landTakePhoto;
+
+  /// No description provided for @landUploadHint.
+  ///
+  /// In de, this message translates to:
+  /// **'PDF, JPEG, PNG oder HEIC, bis 40 MB.'**
+  String get landUploadHint;
+
+  /// No description provided for @landUploaded.
+  ///
+  /// In de, this message translates to:
+  /// **'Hochgeladen'**
+  String get landUploaded;
+
+  /// No description provided for @landPickParcels.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte erst Flurstücke suchen.'**
+  String get landPickParcels;
+
+  /// No description provided for @landPickParcel.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte ein Flurstück wählen.'**
+  String get landPickParcel;
+
+  /// No description provided for @landFilterAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get landFilterAll;
+
+  /// No description provided for @landFilterNoContract.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Vertrag'**
+  String get landFilterNoContract;
+
+  /// No description provided for @landFilterSwaps.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflugtausch'**
+  String get landFilterSwaps;
+
+  /// No description provided for @landOpenEnded.
+  ///
+  /// In de, this message translates to:
+  /// **'unbefristet'**
+  String get landOpenEnded;
+
+  /// No description provided for @landEnded.
+  ///
+  /// In de, this message translates to:
+  /// **'beendet'**
+  String get landEnded;
+
+  /// No description provided for @landPaydayDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Stichtag'**
+  String get landPaydayDay;
+
+  /// No description provided for @landPaydayHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Was jeder Verpächter an diesem Tag bekommen würde, aus den laufenden Pachten. Zahlungen werden nicht gebucht.'**
+  String get landPaydayHint;
+
+  /// No description provided for @landPaydayWho.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer bekommt wie viel'**
+  String get landPaydayWho;
+
+  /// No description provided for @landPaydayTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Zusammen'**
+  String get landPaydayTotal;
+
+  /// No description provided for @landErrorParcelInUse.
+  ///
+  /// In de, this message translates to:
+  /// **'An dem Flurstück hängen noch Pacht oder Pflugtausch.'**
+  String get landErrorParcelInUse;
+
+  /// No description provided for @landErrorLessorInUse.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Verpächter hat noch Pachten.'**
+  String get landErrorLessorInUse;
+
+  /// No description provided for @landErrorParcelExists.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Flurstück ist schon eingetragen.'**
+  String get landErrorParcelExists;
+
+  /// No description provided for @landErrorParcelNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstück nicht im Kataster gefunden.'**
+  String get landErrorParcelNotFound;
+
+  /// No description provided for @landErrorFileType.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur PDF, JPEG, PNG oder HEIC.'**
+  String get landErrorFileType;
+
+  /// No description provided for @landErrorFileTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist größer als 40 MB.'**
+  String get landErrorFileTooLarge;
+
+  /// No description provided for @landErrorModuleOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht ist ausgeschaltet (Mehr → Betrieb).'**
+  String get landErrorModuleOff;
+
+  /// No description provided for @landDeleteAsk.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ löschen?'**
+  String landDeleteAsk(String name);
+
+  /// No description provided for @landDeleteParcelAsk.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstück {name} entfernen? Es verschwindet nur aus der Pacht-Übersicht.'**
+  String landDeleteParcelAsk(String name);
+
+  /// No description provided for @landUntil.
+  ///
+  /// In de, this message translates to:
+  /// **'bis {date}'**
+  String landUntil(String date);
+
+  /// No description provided for @landSince.
+  ///
+  /// In de, this message translates to:
+  /// **'seit {date}'**
+  String landSince(String date);
+
+  /// No description provided for @landWith.
+  ///
+  /// In de, this message translates to:
+  /// **'mit {name}'**
+  String landWith(String name);
+
+  /// No description provided for @landNoticeBy.
+  ///
+  /// In de, this message translates to:
+  /// **'kündigen bis {date}'**
+  String landNoticeBy(String date);
+
+  /// No description provided for @landPartArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilfläche {area}'**
+  String landPartArea(String area);
+
+  /// No description provided for @landPerYear.
+  ///
+  /// In de, this message translates to:
+  /// **'{amount}/Jahr'**
+  String landPerYear(String amount);
+
+  /// No description provided for @landCompensationOut.
+  ///
+  /// In de, this message translates to:
+  /// **'wir zahlen {amount}/Jahr'**
+  String landCompensationOut(String amount);
+
+  /// No description provided for @landCompensationIn.
+  ///
+  /// In de, this message translates to:
+  /// **'wir bekommen {amount}/Jahr'**
+  String landCompensationIn(String amount);
+
+  /// No description provided for @landChain.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Schritt} other{Kette mit {count} Schritten}}'**
+  String landChain(int count);
+
+  /// No description provided for @landFiles.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{keine Datei} =1{1 Datei} other{{count} Dateien}}'**
+  String landFiles(int count);
+
+  /// No description provided for @landLessorLeases.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{keine Pacht} =1{1 Pacht} other{{count} Pachten}}'**
+  String landLessorLeases(int count);
+
+  /// No description provided for @landParcelsAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Flurstück hinzugefügt} other{{count} Flurstücke hinzugefügt}}'**
+  String landParcelsAdded(int count);
+
+  /// No description provided for @landWithoutRent.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 ohne Pachtzins} other{{count} ohne Pachtzins}}'**
+  String landWithoutRent(int count);
+
+  /// No description provided for @landRenewsYears.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{verlängert sich um 1 Jahr} other{verlängert sich um {count} Jahre}}'**
+  String landRenewsYears(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -3539,4 +3539,484 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get reportEstimatedHint =>
       '* Zawiera szacunkowe koszty prac tylko odhaczonych, według zarejestrowanego czasu zadania.';
+
+  @override
+  String get landTitle => 'Dzierżawy';
+
+  @override
+  String get landModule => 'Dzierżawy i zamiany pól';
+
+  @override
+  String get landModuleHint =>
+      'Mapa działek własnych, dzierżawionych i zamienionych z umowami i czynszem na 11 listopada. Tylko dla kierownictwa. Wyłączenie tylko ukrywa, dane pozostają.';
+
+  @override
+  String get landRefresh => 'Odśwież';
+
+  @override
+  String get landAdd => 'Dodaj';
+
+  @override
+  String get landAddParcels => 'Dodaj działki';
+
+  @override
+  String get landAddParcelsHint =>
+      'Wyszukaj obręb i wpisz numery działek, kilka oddzielonych przecinkiem. Brakujące obręby serwer pobierze sam.';
+
+  @override
+  String get landAddLessor => 'Dodaj wydzierżawiającego';
+
+  @override
+  String get landEditLessor => 'Edytuj wydzierżawiającego';
+
+  @override
+  String get landAddLease => 'Dodaj dzierżawę';
+
+  @override
+  String get landEditLease => 'Edytuj dzierżawę';
+
+  @override
+  String get landAddSwap => 'Dodaj zamianę pól';
+
+  @override
+  String get landEditSwap => 'Edytuj zamianę pól';
+
+  @override
+  String get landAddOral => 'Umowa ustna';
+
+  @override
+  String get landUploadContract => 'Prześlij umowę';
+
+  @override
+  String get landAgreement => 'Umowa';
+
+  @override
+  String get landWritten => 'Pisemna';
+
+  @override
+  String get landOral => 'Ustna';
+
+  @override
+  String get landViewMap => 'Mapa';
+
+  @override
+  String get landViewList => 'Lista';
+
+  @override
+  String get landViewPayday => '11.11.';
+
+  @override
+  String get landLegend => 'Legenda';
+
+  @override
+  String get landEmpty => 'Brak działek. Dodaj działki przez +.';
+
+  @override
+  String get landTenure => 'Rodzaj';
+
+  @override
+  String get landEditTenure => 'Zmień rodzaj i notatkę';
+
+  @override
+  String get landTenureOwned => 'Własność';
+
+  @override
+  String get landTenureLeased => 'Dzierżawa';
+
+  @override
+  String get landTenureSwappedIn => 'Zamiana (uprawiana)';
+
+  @override
+  String get landTenureOther => 'Inne';
+
+  @override
+  String get landStateLeased => 'Dzierżawa z umową';
+
+  @override
+  String get landStateEnding => 'Dzierżawa wkrótce wygasa';
+
+  @override
+  String get landStateNoContract => 'Dzierżawa bez umowy';
+
+  @override
+  String get landStateNoLease => 'Brak dzierżawy';
+
+  @override
+  String get landStateSwappedOut => 'Oddana w zamianie';
+
+  @override
+  String get landLeaseUpcoming => 'zaczyna się później';
+
+  @override
+  String get landLeaseRunning => 'trwa';
+
+  @override
+  String get landLeaseEnding => 'wkrótce wygasa';
+
+  @override
+  String get landLeaseRenewed => 'przedłużona milcząco';
+
+  @override
+  String get landLeaseEnded => 'wygasła';
+
+  @override
+  String get landRentPerYear => 'Czynsz rocznie';
+
+  @override
+  String get landRentPerA => 'Czynsz za ar (€/a)';
+
+  @override
+  String get landRentHint => 'Za ar albo rocznie; sumę oblicza aplikacja.';
+
+  @override
+  String get landLeasedArea => 'Dzierżawiona część (m²)';
+
+  @override
+  String get landLeasedAreaHint => 'Zostaw puste, jeśli dzierżawiona jest cała działka.';
+
+  @override
+  String get landRenews => 'Przedłuża się o lata';
+
+  @override
+  String get landRenewsHint => 'Milczące przedłużenie bez wypowiedzenia; puste = wygasa.';
+
+  @override
+  String get landNoticeMonths => 'Okres wypowiedzenia (miesiące)';
+
+  @override
+  String get landStart => 'Początek';
+
+  @override
+  String get landEnd => 'Koniec';
+
+  @override
+  String get landNote => 'Notatka';
+
+  @override
+  String get landFreeTextHint => 'Dowolny tekst, np. co dokładnie ustalono';
+
+  @override
+  String get landParcel => 'Działka';
+
+  @override
+  String get landParcelShort => 'Dz.';
+
+  @override
+  String get landParcelUnknown => 'Nie znaleziono działki';
+
+  @override
+  String get landDistrict => 'Obręb';
+
+  @override
+  String get landFlur => 'Arkusz';
+
+  @override
+  String get landArea => 'Powierzchnia';
+
+  @override
+  String get landPlots => 'Pola';
+
+  @override
+  String get landLeases => 'Dzierżawy';
+
+  @override
+  String get landSwaps => 'Zamiany pól';
+
+  @override
+  String get landSwapsHint =>
+      'Oddana → uprawiana. Gdy zamieniona działka jest zamieniana dalej, łańcuch pokazuje wszystkie kroki.';
+
+  @override
+  String get landSwapFormHint =>
+      'Oddajemy jedną działkę i uprawiamy w zamian inną. Wystarczy jedna z nich, jeśli drugiej nie ma w aplikacji.';
+
+  @override
+  String get landGiven => 'Oddana (nasza działka)';
+
+  @override
+  String get landReceived => 'Uprawiana w zamian';
+
+  @override
+  String get landGivenArea => 'Oddane m²';
+
+  @override
+  String get landReceivedArea => 'Uprawiane m²';
+
+  @override
+  String get landPartner => 'Z kim';
+
+  @override
+  String get landPartnerHint => 'Imię i nazwisko, może być kilka';
+
+  @override
+  String get landCompensation => 'Wyrównanie rocznie (€)';
+
+  @override
+  String get landWePay => 'My płacimy';
+
+  @override
+  String get landPartnerPays => 'Otrzymujemy';
+
+  @override
+  String get landLessor => 'Wydzierżawiający';
+
+  @override
+  String get landLessors => 'Wydzierżawiający';
+
+  @override
+  String get landNoLessor => 'Bez wydzierżawiającego';
+
+  @override
+  String get landNone => 'Brak';
+
+  @override
+  String get landName => 'Nazwisko i imię';
+
+  @override
+  String get landNameRequired => 'Proszę podać nazwisko.';
+
+  @override
+  String get landAddress => 'Adres';
+
+  @override
+  String get landPhone => 'Telefon';
+
+  @override
+  String get landEmail => 'E-mail';
+
+  @override
+  String get landEdit => 'Edytuj';
+
+  @override
+  String get landDelete => 'Usuń';
+
+  @override
+  String get landDeleteParcel => 'Usuń działkę';
+
+  @override
+  String get landDeleteLeaseAsk => 'Usunąć tę dzierżawę?';
+
+  @override
+  String get landDeleteSwapAsk => 'Usunąć tę zamianę?';
+
+  @override
+  String get landTitleField => 'Nazwa';
+
+  @override
+  String get landTitleRequired => 'Proszę podać nazwę.';
+
+  @override
+  String get landSignedOn => 'Podpisano dnia';
+
+  @override
+  String get landAgreedOn => 'Ustalono dnia';
+
+  @override
+  String get landWhatAgreed => 'Co ustalono';
+
+  @override
+  String get landSuperseded => 'Zastąpiona';
+
+  @override
+  String get landSupersededHint => 'Zastąpiona nowszą umową; zostaje do wglądu.';
+
+  @override
+  String get landFilesTitle => 'Pliki';
+
+  @override
+  String get landUploadFile => 'Prześlij plik';
+
+  @override
+  String get landTakePhoto => 'Zrób zdjęcie';
+
+  @override
+  String get landUploadHint => 'PDF, JPEG, PNG lub HEIC, do 40 MB.';
+
+  @override
+  String get landUploaded => 'Przesłano';
+
+  @override
+  String get landPickParcels => 'Najpierw wyszukaj działki.';
+
+  @override
+  String get landPickParcel => 'Wybierz działkę.';
+
+  @override
+  String get landFilterAll => 'Wszystkie';
+
+  @override
+  String get landFilterNoContract => 'Bez umowy';
+
+  @override
+  String get landFilterSwaps => 'Zamiany';
+
+  @override
+  String get landOpenEnded => 'bezterminowo';
+
+  @override
+  String get landEnded => 'zakończona';
+
+  @override
+  String get landPaydayDay => 'Dzień';
+
+  @override
+  String get landPaydayHint =>
+      'Ile otrzymałby każdy wydzierżawiający tego dnia, z bieżących dzierżaw. Płatności nie są księgowane.';
+
+  @override
+  String get landPaydayWho => 'Kto ile otrzymuje';
+
+  @override
+  String get landPaydayTotal => 'Razem';
+
+  @override
+  String get landErrorParcelInUse => 'Do działki odnosi się jeszcze dzierżawa lub zamiana.';
+
+  @override
+  String get landErrorLessorInUse => 'Wydzierżawiający ma jeszcze dzierżawy.';
+
+  @override
+  String get landErrorParcelExists => 'Działka jest już wpisana.';
+
+  @override
+  String get landErrorParcelNotFound => 'Nie znaleziono działki w katastrze.';
+
+  @override
+  String get landErrorFileType => 'Tylko PDF, JPEG, PNG lub HEIC.';
+
+  @override
+  String get landErrorFileTooLarge => 'Plik jest większy niż 40 MB.';
+
+  @override
+  String get landErrorModuleOff => 'Dzierżawy są wyłączone (Więcej → Gospodarstwo).';
+
+  @override
+  String landDeleteAsk(String name) {
+    return 'Usunąć „$name”?';
+  }
+
+  @override
+  String landDeleteParcelAsk(String name) {
+    return 'Usunąć działkę $name? Zniknie tylko z przeglądu dzierżaw.';
+  }
+
+  @override
+  String landUntil(String date) {
+    return 'do $date';
+  }
+
+  @override
+  String landSince(String date) {
+    return 'od $date';
+  }
+
+  @override
+  String landWith(String name) {
+    return 'z $name';
+  }
+
+  @override
+  String landNoticeBy(String date) {
+    return 'wypowiedzenie do $date';
+  }
+
+  @override
+  String landPartArea(String area) {
+    return 'część $area';
+  }
+
+  @override
+  String landPerYear(String amount) {
+    return '$amount/rok';
+  }
+
+  @override
+  String landCompensationOut(String amount) {
+    return 'płacimy $amount/rok';
+  }
+
+  @override
+  String landCompensationIn(String amount) {
+    return 'otrzymujemy $amount/rok';
+  }
+
+  @override
+  String landChain(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Łańcuch $count kroku',
+      many: 'Łańcuch $count kroków',
+      few: 'Łańcuch $count kroków',
+      one: '1 krok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landFiles(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pliku',
+      many: '$count plików',
+      few: '$count pliki',
+      one: '1 plik',
+      zero: 'brak pliku',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landLessorLeases(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dzierżawy',
+      many: '$count dzierżaw',
+      few: '$count dzierżawy',
+      one: '1 dzierżawa',
+      zero: 'brak dzierżawy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landParcelsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dodano $count działki',
+      many: 'Dodano $count działek',
+      few: 'Dodano $count działki',
+      one: 'Dodano 1 działkę',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landWithoutRent(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bez czynszu',
+      many: '$count bez czynszu',
+      few: '$count bez czynszu',
+      one: '1 bez czynszu',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String landRenewsYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'przedłuża się o $count roku',
+      many: 'przedłuża się o $count lat',
+      few: 'przedłuża się o $count lata',
+      one: 'przedłuża się o 1 rok',
+    );
+    return '$_temp0';
+  }
 }
