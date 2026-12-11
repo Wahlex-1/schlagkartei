@@ -42,6 +42,10 @@ class Task(MasterDataMixin, Base):
     spray_plan_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("spray_plans.id"), unique=True
     )
+    # Set on the task a released fertiliser plan creates (ADR-091).
+    fertiliser_plan_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("fertiliser_plans.id"), unique=True
+    )
 
 
 class TaskEventKind(StrEnum):

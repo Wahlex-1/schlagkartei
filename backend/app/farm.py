@@ -52,6 +52,8 @@ class Modules(BaseModel):
 
     # Leases, plough swaps and their agreements.
     leases: bool = False
+    # Fertiliser needs, plans and records after the DüV (ADR-091).
+    fertilising: bool = False
 
 
 async def load_modules(session: AsyncSession) -> tuple[Modules, int | None]:

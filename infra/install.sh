@@ -18,6 +18,7 @@
 #   SK_ADRESSE  SK_BETRIEB  SK_MIETSERVER=ja|nein  SK_ZUGANG=direkt|tunnel
 #   SK_TUNNEL_TOKEN (nur beim Tunnel)  SK_GEMARKUNGEN="Kapsweyer, 5356"  SK_SICHERUNG
 #   SK_UPDATES=ja|nein (Vorgabe ja)  SK_PACHT=ja|nein (Pacht und Pflugtausch, Vorgabe nein)
+#   SK_DUENGUNG=ja|nein (Düngung nach DüV, Vorgabe nein)
 # Die erste Betriebsleitung legt dann ein zweiter Aufruf im Terminal an (Passwort nötig).
 set -euo pipefail
 
@@ -413,6 +414,16 @@ if [[ $(sql "SELECT count(*) FROM farm_settings WHERE key = 'modules'") == 0 ]];
     "${COMPOSE[@]}" exec -T api python -m app.cli set-module leases an >/dev/null && ok "eingeschaltet"
   else
     "${COMPOSE[@]}" exec -T api python -m app.cli set-module leases aus >/dev/null && ok "nicht eingeschaltet"
+  fi
+  schritt "Düngung"
+  info "Düngebedarfsermittlung, Düngeplan und Düngeaufzeichnung nach der Düngeverordnung,"
+  info "mit roten und gelben Gebieten, Fristen, Höchstmengen und Export für die Behörde."
+  info "Später jederzeit unter Mehr → Betrieb zu- oder abschaltbar."
+  frage SK_DUENGUNG "Düngung aufzeichnen? (ja/nein)" nein
+  if ja "$SK_DUENGUNG"; then
+    "${COMPOSE[@]}" exec -T api python -m app.cli set-module fertilising an >/dev/null && ok "eingeschaltet"
+  else
+    "${COMPOSE[@]}" exec -T api python -m app.cli set-module fertilising aus >/dev/null && ok "nicht eingeschaltet"
   fi
 fi
 

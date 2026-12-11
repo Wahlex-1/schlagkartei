@@ -394,7 +394,7 @@ def main() -> None:
     demo_codes.add_argument("--count", type=int, default=3)
     demo_codes.add_argument("--days", type=int, default=30)
     module = commands.add_parser("set-module", help="Zusatzmodul ein- oder ausschalten")
-    module.add_argument("name", choices=["leases"])
+    module.add_argument("name", choices=["leases", "fertilising"])
     module.add_argument("state", choices=["an", "aus"])
     args = parser.parse_args()
 

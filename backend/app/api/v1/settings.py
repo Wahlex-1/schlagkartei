@@ -151,28 +151,36 @@ async def put_farm_type(body: FarmTypeUpdate, _: AdminDep, session: SessionDep) 
 
 class ModulesOut(BaseModel):
     leases: bool
+    fertilising: bool
     # Null while nothing is stored (all off).
     version: int | None
 
 
 class ModulesUpdate(BaseModel):
     version: int | None
-    leases: bool
+    # A switch left out keeps its stored value (older apps know only some).
+    leases: bool | None = None
+    fertilising: bool | None = None
 
 
 @public_router.get("/modules")
 async def get_modules(_: PrincipalDep, session: SessionDep) -> ModulesOut:
     """Optional modules (ADR-089); switching off only hides, the data stay."""
     modules, version = await load_modules(session)
-    return ModulesOut(leases=modules.leases, version=version)
+    return ModulesOut(leases=modules.leases, fertilising=modules.fertilising, version=version)
 
 
 @router.put("/modules")
 async def put_modules(body: ModulesUpdate, _: AdminDep, session: SessionDep) -> ModulesOut:
-    if (await load_modules(session))[1] != body.version:
+    current, version = await load_modules(session)
+    if version != body.version:
         raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
-    row = await store_modules(session, Modules(leases=body.leases))
+    wanted = Modules(
+        leases=current.leases if body.leases is None else body.leases,
+        fertilising=current.fertilising if body.fertilising is None else body.fertilising,
+    )
+    row = await store_modules(session, wanted)
     await session.commit()
     await session.refresh(row)
     modules = Modules.model_validate(row.value)
-    return ModulesOut(leases=modules.leases, version=row.version)
+    return ModulesOut(leases=modules.leases, fertilising=modules.fertilising, version=row.version)

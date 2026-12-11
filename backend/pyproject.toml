@@ -11,6 +11,7 @@ dependencies = [
     "fastapi==0.162.0",
     "geoalchemy2==0.20.0",
     "httpx==0.28.1",
+    "openpyxl==3.1.5",
     "pydantic==2.14.1",
     "pydantic-settings==2.16.1",
     "pyjwt==2.15.1",
@@ -52,7 +53,7 @@ python_version = "3.12"
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["testcontainers.*", "geoalchemy2.*", "shapely.*", "reportlab.*"]
+module = ["testcontainers.*", "geoalchemy2.*", "shapely.*", "reportlab.*", "openpyxl.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

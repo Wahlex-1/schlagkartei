@@ -58,6 +58,7 @@ class TaskOut(BaseModel):
     assigned_user_ids: list[uuid.UUID]
     notes: str | None
     spray_plan_id: uuid.UUID | None
+    fertiliser_plan_id: uuid.UUID | None
     active: bool
     version: int
     created_at: datetime
@@ -165,12 +166,16 @@ async def update_task(
     task = await _get_task(session, task_id, body.version)
     await _check_refs(session, body)
     # Work type, plots and date of a spray plan's task follow the plan (ADR-032).
-    if task.spray_plan_id is not None and (
+    changes_plan = (
         body.work_type_id != task.work_type_id
         or sorted(body.plot_ids) != sorted(task.plot_ids)
         or body.due_date != task.due_date
-    ):
+    )
+    if task.spray_plan_id is not None and changes_plan:
         raise ApiError(status.HTTP_409_CONFLICT, "task_follows_spray_plan")
+    # The same for a fertiliser plan's task (ADR-091).
+    if task.fertiliser_plan_id is not None and changes_plan:
+        raise ApiError(status.HTTP_409_CONFLICT, "task_follows_fertiliser_plan")
     _set_fields(task, body)
     return await _commit(session, task)
 
@@ -182,5 +187,7 @@ async def patch_task(
     task = await _get_task(session, task_id, body.version)
     if task.spray_plan_id is not None:
         raise ApiError(status.HTTP_409_CONFLICT, "task_follows_spray_plan")
+    if task.fertiliser_plan_id is not None:
+        raise ApiError(status.HTTP_409_CONFLICT, "task_follows_fertiliser_plan")
     task.active = body.active
     return await _commit(session, task)

@@ -135,3 +135,10 @@ class Product(MasterDataMixin, Base):
     uses: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
     bvl_synced_at: Mapped[datetime | None]
     notes: Mapped[str | None] = mapped_column(Text)
+    # Fertilisers only (ADR-091): content in kg per dt (= %), N effect in %
+    # (100 = mineral, less = organic), solid manure or compost.
+    n_per_dt: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
+    n_effect_pct: Mapped[Decimal | None] = mapped_column(Numeric(5, 1))
+    p2o5_per_dt: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
+    k2o_per_dt: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
+    solid_organic: Mapped[bool] = mapped_column(server_default=text("false"))

@@ -27,6 +27,7 @@ from app.alerts.service import (
 )
 from app.auth.deps import Principal
 from app.farm import FARM_TYPE_KEY, MODULES_KEY
+from app.fertilising.service import check_record, store_record
 from app.machines.service import check_machine_event, check_machine_event_photo
 from app.models import (
     Alert,
@@ -37,6 +38,8 @@ from app.models import (
     AlertSubtype,
     Base,
     FarmSetting,
+    FertiliserPlan,
+    FertiliserRecord,
     Machine,
     MachineEvent,
     MachineEventKind,
@@ -220,6 +223,21 @@ class SprayApplicationItemPayload(PushPayload):
     product_id: uuid.UUID
     dose_per_ha: Decimal = Field(gt=0, max_digits=10, decimal_places=4)
     total_quantity: Decimal = Field(gt=0, max_digits=12, decimal_places=3)
+
+
+class FertiliserRecordPayload(MovementPayload):
+    """Düngeaufzeichnung (ADR-091); the server adds the fertiliser's content."""
+
+    plot_id: uuid.UUID
+    product_id: uuid.UUID
+    applied_on: date
+    season: int = Field(ge=2000, le=2100)
+    amount_kg_per_ha: Decimal = Field(ge=0, max_digits=9, decimal_places=2)
+    area_m2: Decimal = Field(gt=0, max_digits=12, decimal_places=1)
+    plan_id: uuid.UUID | None = None
+    task_id: uuid.UUID | None = None
+    applicator_user_id: uuid.UUID
+    notes: str | None = Field(default=None, max_length=2000)
 
 
 class SprayApplicationPayload(MovementPayload):
@@ -648,6 +666,43 @@ SYNC_TABLES: dict[str, SyncTable] = {
             visible=_not_for_seasonal,
         ),
         SyncTable(
+            name="fertiliser_plans",
+            model=FertiliserPlan,
+            pull_fields=(
+                *MASTER_FIELDS,
+                "planned_date",
+                "plot_ids",
+                "product_id",
+                "amount_kg_per_ha",
+                "notes",
+                "status",
+            ),
+        ),
+        SyncTable(
+            name="fertiliser_records",
+            model=FertiliserRecord,
+            pull_fields=(
+                *MOVEMENT_FIELDS,
+                "plot_id",
+                "product_id",
+                "applied_on",
+                "season",
+                "amount_kg_per_ha",
+                "area_m2",
+                "plan_id",
+                "task_id",
+                "applicator_user_id",
+                "notes",
+                "product_name",
+            ),
+            # Seasonal workers record no fertilising.
+            visible=_not_for_seasonal,
+            push_payload=FertiliserRecordPayload,
+            push_roles=frozenset({UserRole.admin, UserRole.staff}),
+            push_check=check_record,
+            push_store=store_record,
+        ),
+        SyncTable(
             name="spray_plans",
             model=SprayPlan,
             pull_fields=(
@@ -754,6 +809,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "assigned_user_ids",
                 "notes",
                 "spray_plan_id",
+                "fertiliser_plan_id",
             ),
         ),
         SyncTable(

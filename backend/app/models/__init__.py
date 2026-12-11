@@ -22,6 +22,14 @@ from app.models.auth import (
 from app.models.base import Base, MasterDataMixin, MovementMixin, SyncedMixin
 from app.models.cadastre import CadastralParcel, District
 from app.models.costs import CostDefaults, CostRate, CostSubject, MachineHoursAdded
+from app.models.fertilising import (
+    FertiliserNeed,
+    FertiliserPlan,
+    FertiliserPlanStatus,
+    FertiliserRecord,
+    FertiliserZone,
+    NeedKindColumn,
+)
 from app.models.land import (
     Agreement,
     AgreementFile,
@@ -121,6 +129,11 @@ __all__ = [
     "District",
     "EnrollmentToken",
     "FarmSetting",
+    "FertiliserNeed",
+    "FertiliserPlan",
+    "FertiliserPlanStatus",
+    "FertiliserRecord",
+    "FertiliserZone",
     "HintStatus",
     "LandParcel",
     "Language",
@@ -136,6 +149,7 @@ __all__ = [
     "MaintenanceItem",
     "MasterDataMixin",
     "MovementMixin",
+    "NeedKindColumn",
     "OpStatus",
     "Platform",
     "Plot",
