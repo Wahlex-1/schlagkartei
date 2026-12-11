@@ -16,6 +16,7 @@ enum Area {
   alerts,
   machines,
   land,
+  fertilising,
   reports,
   costRates,
   users,
@@ -35,6 +36,7 @@ enum Area {
     alerts => l10n.navAlerts,
     machines => l10n.machinesTitle,
     land => l10n.landTitle,
+    fertilising => l10n.fertTitle,
     reports => l10n.reportsTitle,
     costRates => l10n.costRatesTitle,
     users => l10n.adminUsersTitle,
@@ -58,6 +60,7 @@ enum Area {
     alerts => Icons.report_outlined,
     machines => Icons.agriculture_outlined,
     land => Icons.handshake_outlined,
+    fertilising => Icons.grass_outlined,
     reports => Icons.bar_chart_outlined,
     costRates => Icons.euro_outlined,
     users => Icons.people_outline,
@@ -78,6 +81,7 @@ enum Area {
     alerts => Icons.report,
     machines => Icons.agriculture,
     land => Icons.handshake,
+    fertilising => Icons.grass,
     reports => Icons.bar_chart,
     costRates => Icons.euro,
     users => Icons.people,
@@ -98,6 +102,7 @@ enum Area {
     alerts => '/alerts',
     machines => '/machines',
     land => '/admin/land',
+    fertilising => '/fertilising',
     reports => '/reports',
     costRates => '/admin/cost-rates',
     users => '/admin',
@@ -111,7 +116,8 @@ enum Area {
   };
 
   bool visibleTo(Role role) => switch (this) {
-    spray => role != Role.seasonal,
+    // Admin and staff record fertilising; seasonal workers do not (ADR-091).
+    spray || fertilising => role != Role.seasonal,
     land ||
     reports ||
     costRates ||
@@ -139,6 +145,7 @@ enum Area {
     if (under('/reports')) return reports;
     if (under('/admin/cost-rates')) return costRates;
     if (under('/admin/land')) return land;
+    if (under('/fertilising')) return fertilising;
     if (under('/admin/farm')) return farm;
     if (under('/admin/gps')) return gps;
     if (under('/admin/work-types')) return workTypes;
@@ -171,6 +178,7 @@ const tabRoots = {
   '/spray-plans',
   '/spray-applications',
   '/products',
+  '/fertilising',
   '/alerts',
   '/more',
 };
@@ -183,7 +191,16 @@ List<List<Area>> groupsFor(
   FarmModules modules = FarmModules.none,
 }) => [
   for (final group in const [
-    [Area.overview, Area.plots, Area.work, Area.spray, Area.alerts, Area.machines, Area.land],
+    [
+      Area.overview,
+      Area.plots,
+      Area.work,
+      Area.spray,
+      Area.fertilising,
+      Area.alerts,
+      Area.machines,
+      Area.land,
+    ],
     [Area.reports, Area.costRates],
     [Area.users, Area.farm, Area.gps, Area.workTypes, Area.alertSubtypes, Area.research],
     [Area.probes],
@@ -195,7 +212,8 @@ List<List<Area>> groupsFor(
             // Data donation and comparison cover vineyards only (ADR-058, ADR-061).
             (a != Area.research || farm.vineyard) &&
             // Leases only where the farm switched them on (ADR-089).
-            (a != Area.land || modules.leases))
+            (a != Area.land || modules.leases) &&
+            (a != Area.fertilising || modules.fertilising))
           a,
     ],
 ].where((g) => g.isNotEmpty).toList();

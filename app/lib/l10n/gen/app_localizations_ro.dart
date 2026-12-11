@@ -4067,4 +4067,641 @@ class AppLocalizationsRo extends AppLocalizations {
   String guidanceBlocked(String names) {
     return 'Fără parcelă cadastrală, neexportat: $names';
   }
+
+  @override
+  String get fertTitle => 'Fertilizare';
+
+  @override
+  String get fertModule => 'Fertilizare';
+
+  @override
+  String get fertModuleHint =>
+      'Necesar, planuri, evidență și export al fertilizării conform DüV, cu zone roșii și galbene';
+
+  @override
+  String fertSeasonShort(int year) {
+    return 'Recolta $year';
+  }
+
+  @override
+  String get fertRecords => 'Evidență';
+
+  @override
+  String get fertNeeds => 'Necesar';
+
+  @override
+  String get fertPlans => 'Planuri';
+
+  @override
+  String get fertPlan => 'Plan de fertilizare';
+
+  @override
+  String get fertEvaluation => 'Evaluare';
+
+  @override
+  String get fertFertilisers => 'Îngrășăminte';
+
+  @override
+  String get fertZones => 'Zone roșii și galbene';
+
+  @override
+  String get fertRules => 'Reguli și termene';
+
+  @override
+  String get fertExportPdf => 'Export PDF';
+
+  @override
+  String get fertExportXlsx => 'Export Excel';
+
+  @override
+  String get fertRecordAdd => 'Înregistrează fertilizarea';
+
+  @override
+  String get fertRecordEdit => 'Modifică înregistrarea';
+
+  @override
+  String get fertRecordEditHint => 'Înregistrarea veche rămâne ca stornare.';
+
+  @override
+  String get fertRecordGone => 'Această înregistrare a fost deja modificată sau ștearsă.';
+
+  @override
+  String get fertRecordDelete => 'Șterge înregistrarea';
+
+  @override
+  String get fertRecordDeleteHint => 'Înregistrarea este stornată și nu mai contează.';
+
+  @override
+  String get fertRecordsEmpty => 'Nicio fertilizare înregistrată în acest an de recoltă.';
+
+  @override
+  String fertRecordsHeader(int count, String total) {
+    return '$count înregistrări · $total';
+  }
+
+  @override
+  String fertRejected(String reason) {
+    return 'Respins de server: $reason';
+  }
+
+  @override
+  String get fertDate => 'Data';
+
+  @override
+  String get fertFertiliser => 'Îngrășământ';
+
+  @override
+  String get fertFertiliserRequired => 'Alege îngrășământul';
+
+  @override
+  String get fertNoFertilisers =>
+      'Conducerea fermei adaugă îngrășăminte la Fertilizare → Îngrășăminte.';
+
+  @override
+  String get fertAmountPerHa => 'Cantitate pe ha';
+
+  @override
+  String get fertAmountRequired => 'Introdu cantitatea în kg/ha';
+
+  @override
+  String get fertAmountTotal => 'Cantitate totală';
+
+  @override
+  String get fertAreaHa => 'Suprafață';
+
+  @override
+  String get fertApplicator => 'Aplicat de';
+
+  @override
+  String get fertTaskHeader => 'Fertilizare conform planului';
+
+  @override
+  String get fertNeedAdd => 'Determină necesarul';
+
+  @override
+  String get fertNeedDelete => 'Șterge necesarul';
+
+  @override
+  String fertNeedDeleteHint(String name) {
+    return '„$name” va fi șters.';
+  }
+
+  @override
+  String get fertNeedsEmpty => 'Necesarul pentru acest an de recoltă nu a fost încă determinat.';
+
+  @override
+  String fertNeedsCopy(int year) {
+    return 'Preia din anul $year';
+  }
+
+  @override
+  String fertNeedsHeader(int count, String area) {
+    return '$count unități · $area';
+  }
+
+  @override
+  String get fertNeedsHint =>
+      'Parcelele cu aceeași cultură și administrare pot forma o unitate. Evidența se ține pe parcelă.';
+
+  @override
+  String fertDeterminedOn(String date) {
+    return 'Determinat la $date';
+  }
+
+  @override
+  String get fertDeterminedOnSet => 'Setează data determinării';
+
+  @override
+  String get fertUnitName => 'Unitate / parcelă';
+
+  @override
+  String get fertKind => 'Utilizare';
+
+  @override
+  String get fertKindVineyard => 'Viticultură';
+
+  @override
+  String get fertKindArable => 'Culturi de câmp';
+
+  @override
+  String get fertKindGrassland => 'Pajiști';
+
+  @override
+  String get fertKindFieldForage => 'Furaje de câmp';
+
+  @override
+  String get fertKindCatchCrop => 'Cultură secundară și intermediară';
+
+  @override
+  String get fertFieldYieldClass => 'Producția de struguri';
+
+  @override
+  String get fertFieldSoil => 'Tip de sol și humus';
+
+  @override
+  String get fertFieldGrowth => 'Creșterea viței';
+
+  @override
+  String get fertFieldSoilCare => 'Întreținerea solului';
+
+  @override
+  String get fertFieldAlleys => 'Intervale';
+
+  @override
+  String get fertFieldOrganicPrev => 'N din fertilizarea organică a anului trecut';
+
+  @override
+  String get fertFieldP2o5Removal => 'Export de P2O5';
+
+  @override
+  String get fertFieldCrop => 'Cultură';
+
+  @override
+  String get fertFieldTargetYield => 'Producție țintă (gol: producția de bază)';
+
+  @override
+  String get fertFieldPreviousCrop => 'Premergătoare';
+
+  @override
+  String get fertFieldCatchCrop => 'Cultură intermediară';
+
+  @override
+  String get fertFieldNmin => 'Nmin';
+
+  @override
+  String get fertFieldHumus => 'Conținut de humus';
+
+  @override
+  String get fertFieldPasture24 => 'Pondere pășunat 24 ore';
+
+  @override
+  String get fertFieldPasture12 => 'Pondere pășunat 12 ore';
+
+  @override
+  String get fertFieldYieldDm => 'Producție (substanță uscată)';
+
+  @override
+  String get fertFieldProtein => 'Proteină brută în substanța uscată';
+
+  @override
+  String get fertFieldLegumes => 'Leguminoase';
+
+  @override
+  String get fertFieldSoilSupply => 'Aport din sol';
+
+  @override
+  String get fertFieldPureStand => 'Cultură pură de leguminoase';
+
+  @override
+  String get fertStepBase => 'Valoarea necesarului de N';
+
+  @override
+  String get fertStepYield => 'Producție';
+
+  @override
+  String get fertStepCap => 'Limitare';
+
+  @override
+  String get fertNLimit => 'Limita de N';
+
+  @override
+  String get fertP2o5Removal => 'Export de P2O5';
+
+  @override
+  String fertNminDepth(int depth) {
+    return 'Nmin până la $depth cm adâncime';
+  }
+
+  @override
+  String fertForArea(String amount) {
+    return 'Pe suprafață cel mult $amount N';
+  }
+
+  @override
+  String get fertOverrides => 'Stabilește manual';
+
+  @override
+  String get fertOverridesHint => 'Lasă gol pentru a folosi valoarea calculată.';
+
+  @override
+  String fertPlotsInOtherUnit(String plots) {
+    return 'Deja în altă unitate: $plots';
+  }
+
+  @override
+  String get fertRequired => 'Câmp obligatoriu';
+
+  @override
+  String get fertNumber => 'Număr nevalid';
+
+  @override
+  String get fertPlanAdd => 'Adaugă plan de fertilizare';
+
+  @override
+  String get fertPlansEmpty => 'Niciun plan de fertilizare încă.';
+
+  @override
+  String get fertPlanDraft => 'Ciornă';
+
+  @override
+  String get fertPlanReleased => 'Aprobat – sarcină creată';
+
+  @override
+  String get fertPlanDone => 'Finalizat – toate parcelele înregistrate';
+
+  @override
+  String get fertPlanRelease => 'Aprobă și creează sarcina';
+
+  @override
+  String get fertPlanReleaseHint =>
+      'După aprobare, planul apare ca sarcină cu cantitatea pe ha și pe parcelă.';
+
+  @override
+  String get fertPlanReleasedHint => 'Aprobat – sarcina a fost creată.';
+
+  @override
+  String get fertPlanWithdraw => 'Înapoi la ciornă';
+
+  @override
+  String get fertPlanDelete => 'Șterge planul de fertilizare';
+
+  @override
+  String get fertPlanDeleteHint => 'Planul și sarcina dispar; înregistrările rămân.';
+
+  @override
+  String fertPlanNLine(String before, String planned, String limit) {
+    return 'N disponibil: $before + $planned din $limit';
+  }
+
+  @override
+  String fertRemaining(String amount) {
+    return 'Apoi rămân $amount';
+  }
+
+  @override
+  String get fertPlanPlotRecorded => 'Deja înregistrat';
+
+  @override
+  String get fertNoContent => 'Lipsește conținutul de nutrienți – introdu-l la Îngrășăminte';
+
+  @override
+  String fertPlotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcele',
+      one: '1 parcelă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fertWarnings => 'Observații';
+
+  @override
+  String get fertFarm => 'Fermă';
+
+  @override
+  String get fertAreaWithNeed => 'Suprafață cu necesar determinat';
+
+  @override
+  String get fertOrganicAverage => 'N din îngrășăminte organice în medie';
+
+  @override
+  String fertAtMost(String value) {
+    return 'cel mult $value';
+  }
+
+  @override
+  String get fertSummaryDeadline => 'Înregistrează totalul anual până la';
+
+  @override
+  String get fertRedAreas => 'Zone roșii (nitrați)';
+
+  @override
+  String get fertArea => 'Suprafață';
+
+  @override
+  String get fertLimitSum => 'Suma limitelor de N';
+
+  @override
+  String fertAllowed(String pct) {
+    return 'Permis (minus $pct %)';
+  }
+
+  @override
+  String get fertAppliedAvailable => 'Aplicat (N disponibil)';
+
+  @override
+  String fertAlternative(String mineral, String total) {
+    return 'Sau în medie cel mult $mineral N mineral / $total N total pe ha';
+  }
+
+  @override
+  String get fertResult => 'Rezultat';
+
+  @override
+  String get fertResultOk => 'respectat';
+
+  @override
+  String get fertResultExceeded => 'depășit';
+
+  @override
+  String get fertUnits => 'Unități';
+
+  @override
+  String get fertNAvailable => 'N disponibil';
+
+  @override
+  String get fertP2o5 => 'P2O5';
+
+  @override
+  String get fertK2o => 'K2O';
+
+  @override
+  String get fertN => 'N total';
+
+  @override
+  String get fertEffect => 'Eficiența N';
+
+  @override
+  String get fertName => 'Denumire';
+
+  @override
+  String get fertFertiliserAdd => 'Adaugă îngrășământ propriu';
+
+  @override
+  String get fertFertilisersEmpty =>
+      'Niciun îngrășământ. Adaugă propriile sau preia din lista RLP.';
+
+  @override
+  String get fertFromCatalog => 'Preia din lista RLP';
+
+  @override
+  String fertAddCount(int count) {
+    return 'Adaugă $count';
+  }
+
+  @override
+  String fertContentLine(String n, String effect, String p, String k) {
+    return 'N $n % · eficiență $effect % · P2O5 $p % · K2O $k %';
+  }
+
+  @override
+  String get fertContentHint =>
+      'Conținut în kg pe dt (= %). Eficiență 100 % = mineral, mai puțin = organic.';
+
+  @override
+  String get fertSolid => 'Gunoi de grajd solid sau compost';
+
+  @override
+  String get fertSolidHint => 'Are o perioadă de interdicție proprie, mai scurtă.';
+
+  @override
+  String get fertActive => 'Activ';
+
+  @override
+  String fertApplyToSeason(int year) {
+    return 'Actualizează înregistrările din anul $year';
+  }
+
+  @override
+  String get fertApplyToSeasonHint =>
+      'Fiecare înregistrare afectată este stornată și rescrisă cu noul conținut.';
+
+  @override
+  String fertCorrected(int count) {
+    return '$count înregistrări actualizate';
+  }
+
+  @override
+  String get fertRed => 'Roșu';
+
+  @override
+  String get fertYellow => 'Galben';
+
+  @override
+  String get fertByHand => 'manual';
+
+  @override
+  String get fertZonesRefresh => 'Verifică cu harta landului';
+
+  @override
+  String get fertZonesNever => 'Neverificat încă';
+
+  @override
+  String fertZonesChecked(String date) {
+    return 'Verificat la $date';
+  }
+
+  @override
+  String get fertZonesHint =>
+      'De la jumătate din suprafață, parcela este considerată în zonă. Atinge pentru a seta manual.';
+
+  @override
+  String get fertZoneAuto => 'Conform hărții landului';
+
+  @override
+  String get fertZoneInside => 'În zonă';
+
+  @override
+  String get fertZoneOutside => 'În afara zonei';
+
+  @override
+  String get fertRulesHint =>
+      'Valori implicite conform DüV și ordonanței RLP. Fiecare valoare poate fi schimbată pe an de recoltă; evaluarea folosește mereu valorile actuale, și retroactiv.';
+
+  @override
+  String get fertRulesReset => 'Resetează la valorile implicite';
+
+  @override
+  String fertRuleDefault(String value) {
+    return 'Implicit: $value';
+  }
+
+  @override
+  String fertRuleChanged(String value) {
+    return 'Modificat, implicit: $value';
+  }
+
+  @override
+  String get fertRuleVineCap => 'Limita maximă de N în viticultură';
+
+  @override
+  String get fertRuleRedReduction => 'Zone roșii: reducere';
+
+  @override
+  String get fertRuleRedMineral => 'Zone roșii: sau N mineral în medie cel mult';
+
+  @override
+  String get fertRuleRedTotal => 'Zone roșii: și N total în medie cel mult';
+
+  @override
+  String get fertRuleOrganic => 'N din îngrășăminte organice cel mult';
+
+  @override
+  String get fertRuleRecordDays => 'Înregistrează în';
+
+  @override
+  String get fertRuleNeedDeadline => 'Zone roșii: necesar determinat până la';
+
+  @override
+  String get fertRuleSummary => 'Total anual până la (anul următor)';
+
+  @override
+  String get fertClosedPeriods => 'Perioade de interdicție pentru îngrășăminte cu N';
+
+  @override
+  String get fertRuleClosedArable => 'Teren arabil';
+
+  @override
+  String get fertRuleClosedVineyard => 'Vie';
+
+  @override
+  String get fertRuleClosedGrassland => 'Pajiști și furaje';
+
+  @override
+  String get fertRuleClosedGrasslandRed => 'Pajiști în zone roșii';
+
+  @override
+  String get fertRuleClosedSolid => 'Gunoi solid și compost';
+
+  @override
+  String get fertFrom => 'de la';
+
+  @override
+  String get fertTo => 'până la';
+
+  @override
+  String get fertDays => 'zile';
+
+  @override
+  String get fertMonthDay => 'Introdu zilele ca ZZ.LL., de ex. 31.03.';
+
+  @override
+  String get fertWarnNoNeed => 'Necesar nedeterminat';
+
+  @override
+  String fertWarnNLimit(String applied, String limit) {
+    return 'Limita de N depășită: $applied din $limit kg N/ha';
+  }
+
+  @override
+  String fertWarnP2o5(String applied, String limit) {
+    return 'Exportul de P2O5 depășit în zona galbenă: $applied din $limit kg/ha';
+  }
+
+  @override
+  String fertWarnClosed(String start, String end) {
+    return 'În perioada de interdicție ($start – $end)';
+  }
+
+  @override
+  String get fertWarnInputs => 'Date incomplete';
+
+  @override
+  String get fertWarnPartlyRed => 'Doar parțial în zona roșie';
+
+  @override
+  String get fertWarnUndated => 'Lipsește data determinării necesarului';
+
+  @override
+  String fertWarnAfterDeadline(String deadline) {
+    return 'Necesar determinat după $deadline';
+  }
+
+  @override
+  String fertWarnAfterFirstDose(String first) {
+    return 'Necesar determinat după prima fertilizare din $first';
+  }
+
+  @override
+  String fertWarnMissingDeadline(String deadline) {
+    return 'Lipsește necesarul, termenul a fost $deadline';
+  }
+
+  @override
+  String fertWarnOrganicPlot(String plot, String applied, String limit) {
+    return '$plot: $applied kg N/ha din îngrășăminte organice, permis $limit';
+  }
+
+  @override
+  String fertWarnLate(String days) {
+    return 'Înregistrat la $days zile după fertilizare';
+  }
+
+  @override
+  String fertWarnRecordsWithoutNeed(String plots) {
+    return 'Fertilizat fără necesar: $plots';
+  }
+
+  @override
+  String fertWarnPlotsWithoutNeed(String plots) {
+    return 'Parcele fără necesar: $plots';
+  }
+
+  @override
+  String fertWarnZonesUnchecked(String count) {
+    return '$count parcele neverificate față de zonele roșii/galbene';
+  }
+
+  @override
+  String fertWarnTwoUnits(String plot, String units) {
+    return '$plot este în două unități: $units';
+  }
+
+  @override
+  String fertWarnRed(String applied, String allowed) {
+    return 'Zone roșii: aplicat $applied kg N disponibil, permis $allowed kg';
+  }
+
+  @override
+  String fertWarnOrganicFarm(String applied, String limit) {
+    return '$applied kg N/ha din îngrășăminte organice în fermă, permis $limit';
+  }
+
+  @override
+  String fertLiveLine(String perHa, String total) {
+    return '$perHa · aici $total';
+  }
 }

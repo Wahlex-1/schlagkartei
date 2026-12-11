@@ -4046,4 +4046,641 @@ class AppLocalizationsDe extends AppLocalizations {
   String guidanceBlocked(String names) {
     return 'Ohne Flurstück, nicht exportiert: $names';
   }
+
+  @override
+  String get fertTitle => 'Düngung';
+
+  @override
+  String get fertModule => 'Düngung';
+
+  @override
+  String get fertModuleHint =>
+      'Düngebedarf, Düngeplan, Aufzeichnung und Export nach DüV, mit roten und gelben Gebieten';
+
+  @override
+  String fertSeasonShort(int year) {
+    return 'Erntejahr $year';
+  }
+
+  @override
+  String get fertRecords => 'Aufzeichnung';
+
+  @override
+  String get fertNeeds => 'Bedarf';
+
+  @override
+  String get fertPlans => 'Pläne';
+
+  @override
+  String get fertPlan => 'Düngeplan';
+
+  @override
+  String get fertEvaluation => 'Auswertung';
+
+  @override
+  String get fertFertilisers => 'Dünger';
+
+  @override
+  String get fertZones => 'Rote und gelbe Gebiete';
+
+  @override
+  String get fertRules => 'Regeln und Fristen';
+
+  @override
+  String get fertExportPdf => 'Export als PDF';
+
+  @override
+  String get fertExportXlsx => 'Export als Excel';
+
+  @override
+  String get fertRecordAdd => 'Düngung aufzeichnen';
+
+  @override
+  String get fertRecordEdit => 'Aufzeichnung ändern';
+
+  @override
+  String get fertRecordEditHint => 'Die alte Aufzeichnung bleibt als Storno erhalten.';
+
+  @override
+  String get fertRecordGone => 'Diese Aufzeichnung wurde schon geändert oder gelöscht.';
+
+  @override
+  String get fertRecordDelete => 'Aufzeichnung löschen';
+
+  @override
+  String get fertRecordDeleteHint => 'Die Aufzeichnung wird storniert und zählt nicht mehr.';
+
+  @override
+  String get fertRecordsEmpty => 'Noch keine Düngung in diesem Erntejahr aufgezeichnet.';
+
+  @override
+  String fertRecordsHeader(int count, String total) {
+    return '$count Aufzeichnungen · $total';
+  }
+
+  @override
+  String fertRejected(String reason) {
+    return 'Vom Server abgelehnt: $reason';
+  }
+
+  @override
+  String get fertDate => 'Datum';
+
+  @override
+  String get fertFertiliser => 'Dünger';
+
+  @override
+  String get fertFertiliserRequired => 'Dünger wählen';
+
+  @override
+  String get fertNoFertilisers => 'Die Betriebsleitung legt Dünger unter Düngung → Dünger an.';
+
+  @override
+  String get fertAmountPerHa => 'Menge je ha';
+
+  @override
+  String get fertAmountRequired => 'Menge in kg/ha eingeben';
+
+  @override
+  String get fertAmountTotal => 'Menge gesamt';
+
+  @override
+  String get fertAreaHa => 'Fläche';
+
+  @override
+  String get fertApplicator => 'Ausgebracht von';
+
+  @override
+  String get fertTaskHeader => 'Düngung nach Plan';
+
+  @override
+  String get fertNeedAdd => 'Bedarf ermitteln';
+
+  @override
+  String get fertNeedDelete => 'Bedarfsermittlung löschen';
+
+  @override
+  String fertNeedDeleteHint(String name) {
+    return '„$name“ wird gelöscht.';
+  }
+
+  @override
+  String get fertNeedsEmpty => 'Für dieses Erntejahr ist noch kein Düngebedarf ermittelt.';
+
+  @override
+  String fertNeedsCopy(int year) {
+    return 'Aus Erntejahr $year übernehmen';
+  }
+
+  @override
+  String fertNeedsHeader(int count, String area) {
+    return '$count Einheiten · $area';
+  }
+
+  @override
+  String get fertNeedsHint =>
+      'Mehrere Schläge mit gleicher Kultur und Bewirtschaftung dürfen eine Bewirtschaftungseinheit bilden. Aufgezeichnet wird je Schlag.';
+
+  @override
+  String fertDeterminedOn(String date) {
+    return 'Ermittelt am $date';
+  }
+
+  @override
+  String get fertDeterminedOnSet => 'Datum der Ermittlung setzen';
+
+  @override
+  String get fertUnitName => 'Bewirtschaftungseinheit / Schlag';
+
+  @override
+  String get fertKind => 'Nutzung';
+
+  @override
+  String get fertKindVineyard => 'Weinbau';
+
+  @override
+  String get fertKindArable => 'Ackerbau';
+
+  @override
+  String get fertKindGrassland => 'Grünland';
+
+  @override
+  String get fertKindFieldForage => 'Feldfutter';
+
+  @override
+  String get fertKindCatchCrop => 'Zweit- und Zwischenfrucht';
+
+  @override
+  String get fertFieldYieldClass => 'Traubenertrag';
+
+  @override
+  String get fertFieldSoil => 'Bodenart und Humusgehalt';
+
+  @override
+  String get fertFieldGrowth => 'Rebenwachstum';
+
+  @override
+  String get fertFieldSoilCare => 'Bodenpflege';
+
+  @override
+  String get fertFieldAlleys => 'Gassen';
+
+  @override
+  String get fertFieldOrganicPrev => 'N aus organischer Düngung des Vorjahres';
+
+  @override
+  String get fertFieldP2o5Removal => 'P2O5-Abfuhr';
+
+  @override
+  String get fertFieldCrop => 'Kultur';
+
+  @override
+  String get fertFieldTargetYield => 'Ertragsziel (leer: Basisertrag)';
+
+  @override
+  String get fertFieldPreviousCrop => 'Vorfrucht';
+
+  @override
+  String get fertFieldCatchCrop => 'Zwischenfrucht';
+
+  @override
+  String get fertFieldNmin => 'Nmin';
+
+  @override
+  String get fertFieldHumus => 'Humusgehalt';
+
+  @override
+  String get fertFieldPasture24 => 'Anteil 24-Stunden-Weide';
+
+  @override
+  String get fertFieldPasture12 => 'Anteil 12-Stunden-Weide';
+
+  @override
+  String get fertFieldYieldDm => 'Ertrag (Trockenmasse)';
+
+  @override
+  String get fertFieldProtein => 'Rohprotein in der Trockenmasse';
+
+  @override
+  String get fertFieldLegumes => 'Leguminosen';
+
+  @override
+  String get fertFieldSoilSupply => 'Nachlieferung aus dem Boden';
+
+  @override
+  String get fertFieldPureStand => 'Leguminosen-Reinbestand';
+
+  @override
+  String get fertStepBase => 'N-Bedarfswert';
+
+  @override
+  String get fertStepYield => 'Ertrag';
+
+  @override
+  String get fertStepCap => 'Begrenzung';
+
+  @override
+  String get fertNLimit => 'N-Obergrenze';
+
+  @override
+  String get fertP2o5Removal => 'P2O5-Abfuhr';
+
+  @override
+  String fertNminDepth(int depth) {
+    return 'Nmin bis $depth cm Tiefe';
+  }
+
+  @override
+  String fertForArea(String amount) {
+    return 'Auf der Fläche höchstens $amount N';
+  }
+
+  @override
+  String get fertOverrides => 'Von Hand festlegen';
+
+  @override
+  String get fertOverridesHint => 'Leer lassen, um den berechneten Wert zu nehmen.';
+
+  @override
+  String fertPlotsInOtherUnit(String plots) {
+    return 'Schon in einer anderen Einheit: $plots';
+  }
+
+  @override
+  String get fertRequired => 'Pflichtfeld';
+
+  @override
+  String get fertNumber => 'Keine gültige Zahl';
+
+  @override
+  String get fertPlanAdd => 'Düngeplan anlegen';
+
+  @override
+  String get fertPlansEmpty => 'Noch kein Düngeplan.';
+
+  @override
+  String get fertPlanDraft => 'Entwurf';
+
+  @override
+  String get fertPlanReleased => 'Freigegeben – Aufgabe angelegt';
+
+  @override
+  String get fertPlanDone => 'Erledigt – alle Schläge aufgezeichnet';
+
+  @override
+  String get fertPlanRelease => 'Freigeben und Aufgabe anlegen';
+
+  @override
+  String get fertPlanReleaseHint =>
+      'Freigegeben erscheint der Plan als Aufgabe mit Menge je ha und je Schlag.';
+
+  @override
+  String get fertPlanReleasedHint => 'Freigegeben – die Aufgabe ist angelegt.';
+
+  @override
+  String get fertPlanWithdraw => 'Zurück zum Entwurf';
+
+  @override
+  String get fertPlanDelete => 'Düngeplan löschen';
+
+  @override
+  String get fertPlanDeleteHint =>
+      'Der Plan und seine Aufgabe verschwinden; Aufzeichnungen bleiben.';
+
+  @override
+  String fertPlanNLine(String before, String planned, String limit) {
+    return 'N verfügbar: $before + $planned von $limit';
+  }
+
+  @override
+  String fertRemaining(String amount) {
+    return 'Danach noch $amount';
+  }
+
+  @override
+  String get fertPlanPlotRecorded => 'Schon aufgezeichnet';
+
+  @override
+  String get fertNoContent => 'Nährstoffgehalt fehlt – bitte unter Dünger eintragen';
+
+  @override
+  String fertPlotCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schläge',
+      one: '1 Schlag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fertWarnings => 'Hinweise';
+
+  @override
+  String get fertFarm => 'Betrieb';
+
+  @override
+  String get fertAreaWithNeed => 'Fläche mit Bedarfsermittlung';
+
+  @override
+  String get fertOrganicAverage => 'N aus organischen Düngern im Schnitt';
+
+  @override
+  String fertAtMost(String value) {
+    return 'höchstens $value';
+  }
+
+  @override
+  String get fertSummaryDeadline => 'Jahressumme aufzeichnen bis';
+
+  @override
+  String get fertRedAreas => 'Rote Gebiete (Nitrat)';
+
+  @override
+  String get fertArea => 'Fläche';
+
+  @override
+  String get fertLimitSum => 'Summe der N-Obergrenzen';
+
+  @override
+  String fertAllowed(String pct) {
+    return 'Erlaubt (minus $pct %)';
+  }
+
+  @override
+  String get fertAppliedAvailable => 'Gedüngt (verfügbarer N)';
+
+  @override
+  String fertAlternative(String mineral, String total) {
+    return 'Oder im Schnitt höchstens $mineral Mineral-N / $total Gesamt-N je ha';
+  }
+
+  @override
+  String get fertResult => 'Ergebnis';
+
+  @override
+  String get fertResultOk => 'eingehalten';
+
+  @override
+  String get fertResultExceeded => 'nicht eingehalten';
+
+  @override
+  String get fertUnits => 'Bewirtschaftungseinheiten';
+
+  @override
+  String get fertNAvailable => 'N verfügbar';
+
+  @override
+  String get fertP2o5 => 'P2O5';
+
+  @override
+  String get fertK2o => 'K2O';
+
+  @override
+  String get fertN => 'N gesamt';
+
+  @override
+  String get fertEffect => 'N-Wirksamkeit';
+
+  @override
+  String get fertName => 'Name';
+
+  @override
+  String get fertFertiliserAdd => 'Eigenen Dünger anlegen';
+
+  @override
+  String get fertFertilisersEmpty =>
+      'Noch keine Dünger. Eigene anlegen oder aus der RLP-Liste übernehmen.';
+
+  @override
+  String get fertFromCatalog => 'Aus RLP-Liste übernehmen';
+
+  @override
+  String fertAddCount(int count) {
+    return '$count übernehmen';
+  }
+
+  @override
+  String fertContentLine(String n, String effect, String p, String k) {
+    return 'N $n % · Wirkung $effect % · P2O5 $p % · K2O $k %';
+  }
+
+  @override
+  String get fertContentHint =>
+      'Gehalte in kg je dt (= %). Wirksamkeit 100 % = mineralisch, weniger = organisch.';
+
+  @override
+  String get fertSolid => 'Festmist oder Kompost';
+
+  @override
+  String get fertSolidHint => 'Hat eine eigene, kürzere Sperrfrist.';
+
+  @override
+  String get fertActive => 'Aktiv';
+
+  @override
+  String fertApplyToSeason(int year) {
+    return 'Aufzeichnungen im Erntejahr $year anpassen';
+  }
+
+  @override
+  String get fertApplyToSeasonHint =>
+      'Jede betroffene Aufzeichnung wird storniert und mit dem neuen Gehalt neu angelegt.';
+
+  @override
+  String fertCorrected(int count) {
+    return '$count Aufzeichnungen angepasst';
+  }
+
+  @override
+  String get fertRed => 'Rot';
+
+  @override
+  String get fertYellow => 'Gelb';
+
+  @override
+  String get fertByHand => 'von Hand';
+
+  @override
+  String get fertZonesRefresh => 'Mit Landeskarte abgleichen';
+
+  @override
+  String get fertZonesNever => 'Noch nicht abgeglichen';
+
+  @override
+  String fertZonesChecked(String date) {
+    return 'Abgeglichen am $date';
+  }
+
+  @override
+  String get fertZonesHint =>
+      'Ab der Hälfte der Fläche gilt ein Schlag als im Gebiet. Antippen, um es von Hand festzulegen.';
+
+  @override
+  String get fertZoneAuto => 'Nach Landeskarte';
+
+  @override
+  String get fertZoneInside => 'Im Gebiet';
+
+  @override
+  String get fertZoneOutside => 'Nicht im Gebiet';
+
+  @override
+  String get fertRulesHint =>
+      'Vorgaben nach DüV und Landesdüngeverordnung RLP. Jeder Wert lässt sich je Erntejahr ändern; die Auswertung rechnet immer mit den aktuellen Werten, auch rückwirkend.';
+
+  @override
+  String get fertRulesReset => 'Auf Vorgaben zurücksetzen';
+
+  @override
+  String fertRuleDefault(String value) {
+    return 'Vorgabe: $value';
+  }
+
+  @override
+  String fertRuleChanged(String value) {
+    return 'Geändert, Vorgabe: $value';
+  }
+
+  @override
+  String get fertRuleVineCap => 'Höchste N-Obergrenze im Weinbau';
+
+  @override
+  String get fertRuleRedReduction => 'Rote Gebiete: Abschlag';
+
+  @override
+  String get fertRuleRedMineral => 'Rote Gebiete: oder Mineral-N im Schnitt höchstens';
+
+  @override
+  String get fertRuleRedTotal => 'Rote Gebiete: und Gesamt-N im Schnitt höchstens';
+
+  @override
+  String get fertRuleOrganic => 'N aus organischen Düngern höchstens';
+
+  @override
+  String get fertRuleRecordDays => 'Aufzeichnen innerhalb von';
+
+  @override
+  String get fertRuleNeedDeadline => 'Rote Gebiete: Bedarf ermittelt bis';
+
+  @override
+  String get fertRuleSummary => 'Jahressumme bis (Folgejahr)';
+
+  @override
+  String get fertClosedPeriods => 'Sperrfristen für N-Dünger';
+
+  @override
+  String get fertRuleClosedArable => 'Ackerland';
+
+  @override
+  String get fertRuleClosedVineyard => 'Weinberg';
+
+  @override
+  String get fertRuleClosedGrassland => 'Grünland und Feldfutter';
+
+  @override
+  String get fertRuleClosedGrasslandRed => 'Grünland im roten Gebiet';
+
+  @override
+  String get fertRuleClosedSolid => 'Festmist und Kompost';
+
+  @override
+  String get fertFrom => 'von';
+
+  @override
+  String get fertTo => 'bis';
+
+  @override
+  String get fertDays => 'Tagen';
+
+  @override
+  String get fertMonthDay => 'Tage als TT.MM. eingeben, z. B. 31.03.';
+
+  @override
+  String get fertWarnNoNeed => 'Keine Bedarfsermittlung';
+
+  @override
+  String fertWarnNLimit(String applied, String limit) {
+    return 'N-Obergrenze überschritten: $applied von $limit kg N/ha';
+  }
+
+  @override
+  String fertWarnP2o5(String applied, String limit) {
+    return 'P2O5-Abfuhr im gelben Gebiet überschritten: $applied von $limit kg/ha';
+  }
+
+  @override
+  String fertWarnClosed(String start, String end) {
+    return 'In der Sperrfrist ($start bis $end)';
+  }
+
+  @override
+  String get fertWarnInputs => 'Angaben unvollständig';
+
+  @override
+  String get fertWarnPartlyRed => 'Nur teilweise im roten Gebiet';
+
+  @override
+  String get fertWarnUndated => 'Datum der Bedarfsermittlung fehlt';
+
+  @override
+  String fertWarnAfterDeadline(String deadline) {
+    return 'Bedarf erst nach dem $deadline ermittelt';
+  }
+
+  @override
+  String fertWarnAfterFirstDose(String first) {
+    return 'Bedarf erst nach der ersten Düngung am $first ermittelt';
+  }
+
+  @override
+  String fertWarnMissingDeadline(String deadline) {
+    return 'Bedarfsermittlung fehlt, Frist war der $deadline';
+  }
+
+  @override
+  String fertWarnOrganicPlot(String plot, String applied, String limit) {
+    return '$plot: $applied kg N/ha aus organischen Düngern, erlaubt $limit';
+  }
+
+  @override
+  String fertWarnLate(String days) {
+    return 'Erst $days Tage nach der Düngung aufgezeichnet';
+  }
+
+  @override
+  String fertWarnRecordsWithoutNeed(String plots) {
+    return 'Gedüngt ohne Bedarfsermittlung: $plots';
+  }
+
+  @override
+  String fertWarnPlotsWithoutNeed(String plots) {
+    return 'Schläge ohne Bedarfsermittlung: $plots';
+  }
+
+  @override
+  String fertWarnZonesUnchecked(String count) {
+    return '$count Schläge nicht mit roten/gelben Gebieten abgeglichen';
+  }
+
+  @override
+  String fertWarnTwoUnits(String plot, String units) {
+    return '$plot steht in zwei Einheiten: $units';
+  }
+
+  @override
+  String fertWarnRed(String applied, String allowed) {
+    return 'Rote Gebiete: $applied kg verfügbarer N gedüngt, erlaubt $allowed kg';
+  }
+
+  @override
+  String fertWarnOrganicFarm(String applied, String limit) {
+    return '$applied kg N/ha aus organischen Düngern im Betrieb, erlaubt $limit';
+  }
+
+  @override
+  String fertLiveLine(String perHa, String total) {
+    return '$perHa · hier $total';
+  }
 }

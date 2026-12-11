@@ -20,6 +20,12 @@ import 'ui/alerts/alert_screen.dart';
 import 'ui/alerts/alert_subtypes_screen.dart';
 import 'ui/alerts/alerts_screen.dart';
 import 'ui/enroll_screen.dart';
+import 'ui/fertilising/fert_need_screen.dart';
+import 'ui/fertilising/fert_plan_screen.dart';
+import 'ui/fertilising/fert_record_screen.dart';
+import 'ui/fertilising/fert_settings_screens.dart';
+import 'ui/fertilising/fert_texts.dart';
+import 'ui/fertilising/fertilising_screen.dart';
 import 'ui/home_screen.dart';
 import 'ui/land/land_detail_screens.dart';
 import 'ui/land/land_forms.dart';
@@ -89,7 +95,9 @@ bool _adminOnly(String path) =>
     path == '/spray-plans/new' ||
     path.endsWith('/edit') ||
     path.endsWith('/parcels') ||
-    path.endsWith('/outline');
+    path.endsWith('/outline') ||
+    // Need, plans and settings of fertilising; records are open to staff (ADR-091).
+    (path.startsWith('/fertilising/') && !path.startsWith('/fertilising/records'));
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -151,6 +159,43 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: ':id',
                 builder: (_, state) => ProductDetailScreen(productId: state.pathParameters['id']!),
               ),
+            ],
+          ),
+          // Fertilising after the DüV (ADR-091).
+          GoRoute(
+            path: '/fertilising',
+            builder: (_, _) => const FertilisingScreen(),
+            routes: [
+              GoRoute(
+                path: 'records/new',
+                builder: (_, state) => FertRecordScreen(
+                  planId: state.uri.queryParameters['plan'],
+                  taskId: state.uri.queryParameters['task'],
+                ),
+              ),
+              GoRoute(
+                path: 'records/:id',
+                builder: (_, state) => FertRecordScreen(
+                  recordId: state.pathParameters['id'],
+                  season: int.tryParse(state.uri.queryParameters['season'] ?? ''),
+                ),
+              ),
+              GoRoute(path: 'needs/new', builder: (_, _) => const _FertNeedRoute()),
+              GoRoute(
+                path: 'needs/:id',
+                builder: (_, state) => _FertNeedRoute(
+                  needId: state.pathParameters['id'],
+                  season: int.tryParse(state.uri.queryParameters['season'] ?? ''),
+                ),
+              ),
+              GoRoute(path: 'plans/new', builder: (_, _) => const FertPlanScreen()),
+              GoRoute(
+                path: 'plans/:id',
+                builder: (_, state) => FertPlanScreen(planId: state.pathParameters['id']),
+              ),
+              GoRoute(path: 'fertilisers', builder: (_, _) => const FertilisersScreen()),
+              GoRoute(path: 'zones', builder: (_, _) => const FertZonesScreen()),
+              GoRoute(path: 'rules', builder: (_, _) => const FertRulesScreen()),
             ],
           ),
           GoRoute(
@@ -408,4 +453,16 @@ class _SchlagkarteiAppState extends ConsumerState<SchlagkarteiApp> {
       routerConfig: ref.watch(routerProvider),
     );
   }
+}
+
+/// The need form for the season chosen in the fertilising area.
+class _FertNeedRoute extends ConsumerWidget {
+  const _FertNeedRoute({this.needId, this.season});
+
+  final String? needId;
+  final int? season;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      FertNeedScreen(needId: needId, season: season ?? ref.watch(fertSeasonProvider));
 }

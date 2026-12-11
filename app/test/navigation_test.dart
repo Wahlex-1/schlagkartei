@@ -73,6 +73,19 @@ void main() {
     expect(Area.of('/admin/land/parcels/x'), Area.land);
   });
 
+  test('fertilising shows for admin and staff where switched on (ADR-091)', () {
+    bool shown(Role role, FarmModules modules) => groupsFor(
+      role,
+      withTabs: true,
+      modules: modules,
+    ).expand((g) => g).contains(Area.fertilising);
+    expect(shown(Role.admin, FarmModules.none), isFalse);
+    expect(shown(Role.admin, const FarmModules(fertilising: true)), isTrue);
+    expect(shown(Role.staff, const FarmModules(fertilising: true)), isTrue);
+    expect(shown(Role.seasonal, const FarmModules(fertilising: true)), isFalse);
+    expect(Area.of('/fertilising/records/new'), Area.fertilising);
+  });
+
   test('the data donation is offered to vineyards only', () {
     bool research(FarmType farm) =>
         groupsFor(Role.admin, withTabs: true, farm: farm).expand((g) => g).contains(Area.research);

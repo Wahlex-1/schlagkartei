@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../tasks/task.dart';
 import '../../work/work_master.dart';
+import '../fertilising/fertilising_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
@@ -115,7 +116,8 @@ class TaskScreen extends ConsumerWidget {
                 PopupMenuItem(value: 'cancel', child: Text(l10n.taskCancel)),
               ] else
                 PopupMenuItem(value: 'reopen', child: Text(l10n.taskReopen)),
-              if (!isSpray) PopupMenuItem(value: 'delete', child: Text(l10n.taskDelete)),
+              if (!isSpray && task.fertiliserPlanId == null)
+                PopupMenuItem(value: 'delete', child: Text(l10n.taskDelete)),
             ],
           ),
       ],
@@ -123,6 +125,9 @@ class TaskScreen extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           FactGroup(facts),
+          // What to spread per hectare and per plot (ADR-091).
+          if (task.fertiliserPlanId case final planId?)
+            FertiliserPlanCard(planId: planId, plotIds: task.plotIds),
           if (open && mayWork)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -151,6 +156,12 @@ class TaskScreen extends ConsumerWidget {
                       label: Text(l10n.workAdd),
                       onPressed: () => context.push('/work/new?task=${task.id}'),
                     ),
+                    if (task.fertiliserPlanId case final planId? when me.role != Role.seasonal)
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.grass_outlined),
+                        label: Text(l10n.fertRecordAdd),
+                        onPressed: () => recordFromTask(context, planId: planId, taskId: task.id),
+                      ),
                   ],
                 ],
               ),

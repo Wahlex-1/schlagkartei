@@ -1,0 +1,224 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../auth/auth_controller.dart';
+import '../../core/units.dart';
+import '../../fertilising/fertilising.dart';
+import '../../fertilising/fertilising_api.dart';
+import '../../fertilising/fertilising_repository.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../products/product.dart';
+import '../products/product_texts.dart';
+import '../products/products_screen.dart';
+
+/// Harvest year shown in the fertilising area; starts with the current one.
+class FertSeason extends Notifier<int> {
+  @override
+  int build() => DateTime.now().year;
+
+  void set(int season) => state = season;
+}
+
+final fertSeasonProvider = NotifierProvider<FertSeason, int>(FertSeason.new);
+
+final fertilisingApiProvider = Provider<FertilisingApi?>((ref) {
+  final api = ref.watch(servicesProvider)?.api;
+  return api == null ? null : FertilisingApi(api);
+});
+
+final fertPlansProvider = StreamProvider<List<FertiliserPlanInfo>>((ref) {
+  final repo = ref.watch(servicesProvider)?.fertilising;
+  return repo?.watchPlans() ?? Stream.value(const []);
+});
+
+final fertRecordsProvider = StreamProvider.family<List<FertiliserRecordInfo>, int>((ref, season) {
+  final repo = ref.watch(servicesProvider)?.fertilising;
+  return repo?.watchRecords(season) ?? Stream.value(const []);
+});
+
+/// Fertilisers of the product list (offline on mobile).
+final fertiliserProductsProvider = Provider<List<ProductInfo>>((ref) {
+  final all = ref.watch(productsProvider).value ?? const <ProductInfo>[];
+  return [
+    for (final p in all)
+      if (p.kind == ProductKind.fertilizer) p,
+  ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+});
+
+/// Online data of the admin screens; invalidated after every change.
+final fertCatalogProvider = FutureProvider.autoDispose<NeedCatalog>((ref) async {
+  final api = ref.watch(fertilisingApiProvider);
+  if (api == null) throw StateError('signed out');
+  return api.catalog();
+});
+
+final fertNeedsProvider = FutureProvider.autoDispose.family<List<Need>, int>((ref, season) async {
+  final api = ref.watch(fertilisingApiProvider);
+  if (api == null) return const [];
+  return api.needs(season);
+});
+
+final fertAdminPlansProvider = FutureProvider.autoDispose<List<PlanDetail>>((ref) async {
+  final api = ref.watch(fertilisingApiProvider);
+  if (api == null) return const [];
+  return api.plans();
+});
+
+final fertEvaluationProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, int>((
+  ref,
+  season,
+) async {
+  final api = ref.watch(fertilisingApiProvider);
+  if (api == null) return const {};
+  return api.evaluation(season);
+});
+
+final fertilisersProvider = FutureProvider.autoDispose<List<Fertiliser>>((ref) async {
+  final api = ref.watch(fertilisingApiProvider);
+  if (api == null) return const [];
+  return api.fertilisers();
+});
+
+final fertZonesProvider = FutureProvider.autoDispose<List<Zone>>((ref) async {
+  final api = ref.watch(fertilisingApiProvider);
+  if (api == null) return const [];
+  return api.zones();
+});
+
+/// After a change online: read everything of the area again.
+void refreshFertilising(WidgetRef ref) {
+  ref
+    ..invalidate(fertNeedsProvider)
+    ..invalidate(fertAdminPlansProvider)
+    ..invalidate(fertEvaluationProvider)
+    ..invalidate(fertilisersProvider)
+    ..invalidate(fertZonesProvider)
+    ..invalidate(fertRecordsProvider);
+  // The web reads records from the server and does not see changes made there.
+  if (ref.read(servicesProvider)?.fertilising case final RemoteFertilisingRepository r) {
+    r.refresh();
+  }
+}
+
+const needKinds = ['vineyard', 'arable', 'grassland', 'field_forage', 'catch_crop'];
+
+String needKindText(AppLocalizations l10n, String kind) => switch (kind) {
+  'vineyard' => l10n.fertKindVineyard,
+  'arable' => l10n.fertKindArable,
+  'grassland' => l10n.fertKindGrassland,
+  'field_forage' => l10n.fertKindFieldForage,
+  'catch_crop' => l10n.fertKindCatchCrop,
+  _ => kind,
+};
+
+String needFieldText(AppLocalizations l10n, String key) => switch (key) {
+  'yield_class' => l10n.fertFieldYieldClass,
+  'soil' => l10n.fertFieldSoil,
+  'growth' => l10n.fertFieldGrowth,
+  'soil_care' => l10n.fertFieldSoilCare,
+  'alleys' => l10n.fertFieldAlleys,
+  'organic_prev' => l10n.fertFieldOrganicPrev,
+  'p2o5_removal' => l10n.fertFieldP2o5Removal,
+  'crop' => l10n.fertFieldCrop,
+  'target_yield_dt' || 'target_yield_dt_dm' => l10n.fertFieldTargetYield,
+  'previous_crop' => l10n.fertFieldPreviousCrop,
+  'catch_crop' => l10n.fertFieldCatchCrop,
+  'nmin' => l10n.fertFieldNmin,
+  'humus' => l10n.fertFieldHumus,
+  'pasture_24h_pct' => l10n.fertFieldPasture24,
+  'pasture_12h_pct' => l10n.fertFieldPasture12,
+  'yield_dt_dm' => l10n.fertFieldYieldDm,
+  'crude_protein_pct' => l10n.fertFieldProtein,
+  'legumes' || 'legume_pct' => l10n.fertFieldLegumes,
+  'soil_supply' => l10n.fertFieldSoilSupply,
+  'pure_stand' => l10n.fertFieldPureStand,
+  _ => key,
+};
+
+String needStepText(AppLocalizations l10n, String code) => switch (code) {
+  'base' => l10n.fertStepBase,
+  'yield' => l10n.fertStepYield,
+  'soil' => l10n.fertFieldSoil,
+  'growth' => l10n.fertFieldGrowth,
+  'soil_care' => l10n.fertFieldSoilCare,
+  'organic_prev' => l10n.fertFieldOrganicPrev,
+  'nmin' => l10n.fertFieldNmin,
+  'humus' => l10n.fertFieldHumus,
+  'previous_crop' => l10n.fertFieldPreviousCrop,
+  'catch_crop' => l10n.fertFieldCatchCrop,
+  'soil_supply' => l10n.fertFieldSoilSupply,
+  'legumes' => l10n.fertFieldLegumes,
+  'cap' => l10n.fertStepCap,
+  _ => code,
+};
+
+String planStatusText(AppLocalizations l10n, String status) => switch (status) {
+  'released' => l10n.fertPlanReleased,
+  'done' => l10n.fertPlanDone,
+  _ => l10n.fertPlanDraft,
+};
+
+String _p(Map<String, dynamic> params, String key, String locale) => switch (params[key]) {
+  final num n => Units.decimal(n.toDouble(), locale, digits: n == n.roundToDouble() ? 0 : 1),
+  final List<dynamic> l => l.join(', '),
+  final String s when RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(s) => formatDate(
+    DateTime.parse(s),
+    locale,
+  ),
+  final Object o => o.toString(),
+  null => '',
+};
+
+/// Hints of plan preview and evaluation, by code.
+String fertWarningText(AppLocalizations l10n, Warning w, String locale) {
+  String p(String key) => _p(w.params, key, locale);
+  return switch (w.code) {
+    'no_need' => l10n.fertWarnNoNeed,
+    'n_limit_exceeded' => l10n.fertWarnNLimit(p('applied'), p('limit')),
+    'p2o5_exceeded' => l10n.fertWarnP2o5(p('applied'), p('limit')),
+    'closed_period' => l10n.fertWarnClosed(p('start'), p('end')),
+    'inputs_invalid' => l10n.fertWarnInputs,
+    'unit_partly_red' => l10n.fertWarnPartlyRed,
+    'need_undated' => l10n.fertWarnUndated,
+    'need_after_deadline' => l10n.fertWarnAfterDeadline(p('deadline')),
+    'need_after_first_dose' => l10n.fertWarnAfterFirstDose(p('first')),
+    'need_missing_deadline' => l10n.fertWarnMissingDeadline(p('deadline')),
+    'organic_plot_exceeded' => l10n.fertWarnOrganicPlot(p('plot'), p('applied'), p('limit')),
+    'recorded_late' => l10n.fertWarnLate(p('days')),
+    'records_without_need' => l10n.fertWarnRecordsWithoutNeed(p('plots')),
+    'plots_without_need' => l10n.fertWarnPlotsWithoutNeed(p('plots')),
+    'zones_unchecked' => l10n.fertWarnZonesUnchecked(p('count')),
+    'plot_in_two_units' => l10n.fertWarnTwoUnits(p('plot'), p('units')),
+    'red_exceeded' => l10n.fertWarnRed(p('applied'), p('allowed')),
+    'organic_farm_exceeded' => l10n.fertWarnOrganicFarm(p('applied'), p('limit')),
+    _ => w.code,
+  };
+}
+
+String kg(double value, String locale, {int digits = 0}) =>
+    '${Units.decimal(value, locale, digits: digits)} kg';
+
+String kgHa(double value, String locale, {int digits = 0}) =>
+    '${Units.decimal(value, locale, digits: digits)} kg/ha';
+
+/// Asks before a change that cannot be taken back (a reversal stays).
+Future<bool> fertConfirm(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String action,
+}) async {
+  final l10n = AppLocalizations.of(context);
+  return await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
+          ],
+        ),
+      ) ??
+      false;
+}

@@ -9,15 +9,24 @@ import '../data/database.dart';
 /// Optional parts of the Schlagkartei a farm switches on (ADR-089). Switching
 /// off only hides them; the data stay on the server.
 class FarmModules {
-  const FarmModules({this.leases = false, this.version});
+  const FarmModules({this.leases = false, this.fertilising = false, this.version});
 
-  factory FarmModules.fromJson(Map<String, dynamic> j) =>
-      FarmModules(leases: j['leases'] as bool? ?? false, version: j['version'] as int?);
+  factory FarmModules.fromJson(Map<String, dynamic> j) => FarmModules(
+    leases: j['leases'] as bool? ?? false,
+    fertilising: j['fertilising'] as bool? ?? false,
+    version: j['version'] as int?,
+  );
 
   static const none = FarmModules();
 
   /// Leases, plough swaps and their agreements.
   final bool leases;
+
+  /// Fertilising after the DüV: need, plans, records, export (ADR-091).
+  final bool fertilising;
+
+  /// As stored on devices.
+  Map<String, Object> toJson() => {'leases': leases, 'fertilising': fertilising};
 
   /// Null while nothing is stored.
   final int? version;
@@ -34,7 +43,7 @@ final farmModulesProvider = StreamProvider<FarmModules>((ref) {
       // Switched on before this app knew the setting: its pull went past it.
       final online = await loadModules(services.api);
       if (online.version != null) {
-        await db.setKeyValue(AppDatabase.modulesKey, jsonEncode({'leases': online.leases}));
+        await db.setKeyValue(AppDatabase.modulesKey, jsonEncode(online.toJson()));
       }
       return online;
     });
@@ -54,8 +63,11 @@ Future<FarmModules> loadModules(ApiClient api) async {
 Future<FarmModules> saveModules(
   ApiClient api, {
   required bool leases,
+  required bool fertilising,
   required int? version,
 }) async => FarmModules.fromJson(
-  await api.put('/api/v1/admin/settings/modules', body: {'version': version, 'leases': leases})
-      as Map<String, dynamic>,
+  await api.put(
+    '/api/v1/admin/settings/modules',
+    body: {'version': version, 'leases': leases, 'fertilising': fertilising},
+  ) as Map<String, dynamic>,
 );

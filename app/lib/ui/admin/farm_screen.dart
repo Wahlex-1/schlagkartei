@@ -31,6 +31,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
   FarmType _savedType = FarmType.all;
   FarmModules _savedModules = FarmModules.none;
   var _leases = false;
+  var _fertilising = false;
   var _loaded = false;
   var _busy = false;
   Object? _error;
@@ -58,6 +59,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
       setState(() {
         _savedModules = modules;
         _leases = modules.leases;
+        _fertilising = modules.fertilising;
         _savedType = type;
         _type = FarmTypeChoice.of(type);
         _version = j['version'] as int?;
@@ -89,13 +91,18 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
         setState(() => _savedType = type);
         ref.invalidate(farmTypeProvider);
       }
-      if (_leases != _savedModules.leases) {
-        final modules = await saveModules(api, leases: _leases, version: _savedModules.version);
+      if (_leases != _savedModules.leases || _fertilising != _savedModules.fertilising) {
+        final modules = await saveModules(
+          api,
+          leases: _leases,
+          fertilising: _fertilising,
+          version: _savedModules.version,
+        );
         setState(() => _savedModules = modules);
         await ref
             .read(servicesProvider)
             ?.db
-            ?.setKeyValue(AppDatabase.modulesKey, jsonEncode({'leases': modules.leases}));
+            ?.setKeyValue(AppDatabase.modulesKey, jsonEncode(modules.toJson()));
         ref.invalidate(farmModulesProvider);
       }
       if (mounted) showSnack(context, l10n.saved);
@@ -142,6 +149,14 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
                   subtitle: Text(l10n.landModuleHint),
                   value: _leases,
                   onChanged: (v) => setState(() => _leases = v),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.grass_outlined),
+                  title: Text(l10n.fertModule),
+                  subtitle: Text(l10n.fertModuleHint),
+                  value: _fertilising,
+                  onChanged: (v) => setState(() => _fertilising = v),
                 ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,

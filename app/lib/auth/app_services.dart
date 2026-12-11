@@ -17,6 +17,7 @@ import '../api/work_admin_api.dart';
 import '../data/database.dart';
 import '../data/database_files.dart';
 import '../data/probe_repository.dart';
+import '../fertilising/fertilising_repository.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../machines/machine_repository.dart';
 import '../plots/plot_group_repository.dart';
@@ -63,6 +64,7 @@ class AppServices {
     required this.reports,
     required this.alerts,
     required this.machineUpkeep,
+    required this.fertilising,
     this.liveWork,
     this.tracks,
     this.gpsRecorder,
@@ -97,6 +99,9 @@ class AppServices {
 
   /// Readings, maintenance and defects of the machines (ADR-039).
   final MachineUpkeepRepository machineUpkeep;
+
+  /// Fertiliser plans and records (ADR-091).
+  final FertilisingRepository fertilising;
 
   /// Live work runs only on mobile, where it survives restarts (ADR-032).
   final LiveWorkStore? liveWork;
@@ -165,6 +170,7 @@ class AppServices {
           userId: session.user.id,
           isAdmin: session.isAdmin,
         ),
+        fertilising: RemoteFertilisingRepository(api, enabled: session.isAdmin),
       );
     }
 
@@ -255,6 +261,11 @@ class AppServices {
         store: photos,
         onWritten: scheduler.requestSoon,
       ),
+      fertilising: LocalFertilisingRepository(
+        db: db,
+        deviceId: session.deviceId,
+        onWritten: scheduler.requestSoon,
+      ),
       liveWork: liveWork,
       tracks: tracks,
       gpsRecorder: gpsRecorder,
@@ -290,6 +301,7 @@ class AppServices {
     tasks.dispose();
     alerts.dispose();
     machineUpkeep.dispose();
+    fertilising.dispose();
     await sync?.dispose();
     await db?.close();
     api.close();

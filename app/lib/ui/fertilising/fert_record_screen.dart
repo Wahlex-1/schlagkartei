@@ -1,0 +1,424 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../auth/auth_controller.dart';
+import '../../core/ids.dart';
+import '../../core/units.dart';
+import '../../fertilising/fertilising.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../plots/plot.dart';
+import '../../products/product.dart';
+import '../../spray/spray_application_repository.dart';
+import '../messages.dart';
+import '../plots/plot_groups_screen.dart';
+import '../plots/plot_picker_dialog.dart';
+import '../plots/plots_screen.dart';
+import '../products/product_texts.dart';
+import '../widgets/readable.dart';
+import '../widgets/sheet.dart' show pickDate;
+import 'fert_texts.dart';
+
+/// Records a fertiliser on one or more plots, offline on mobile (ADR-091).
+/// With [recordId] the record is changed: reversal plus the record as it
+/// should read (CLAUDE.md rule 2); "delete" writes the reversal alone.
+class FertRecordScreen extends ConsumerWidget {
+  const FertRecordScreen({this.recordId, this.season, this.planId, this.taskId, super.key});
+
+  final String? recordId;
+  final int? season;
+  final String? planId;
+  final String? taskId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final plots = ref.watch(plotsProvider);
+    final plans = ref.watch(fertPlansProvider);
+    final records = ref.watch(fertRecordsProvider(season ?? DateTime.now().year));
+    final ready = plots.hasValue && plans.hasValue && records.hasValue;
+    if (!ready) {
+      final error = plots.error ?? plans.error ?? records.error;
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.fertRecordAdd)),
+        body: Center(
+          child: error == null ? const CircularProgressIndicator() : Text(errorText(l10n, error)),
+        ),
+      );
+    }
+    final record = recordId == null
+        ? null
+        : validFertiliserRecords(records.value!).where((r) => r.id == recordId).firstOrNull;
+    if (recordId != null && record == null) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.fertRecordEdit)),
+        body: Center(child: Text(l10n.fertRecordGone)),
+      );
+    }
+    final plan = plans.value!.where((p) => p.id == (record?.planId ?? planId)).firstOrNull;
+    return _RecordForm(
+      plots: plots.value!,
+      record: record,
+      plan: plan,
+      taskId: record?.taskId ?? taskId,
+      recorded: {
+        for (final r in validFertiliserRecords(records.value!))
+          if (plan != null && r.planId == plan.id) r.plotId,
+      },
+    );
+  }
+}
+
+class _RecordForm extends ConsumerStatefulWidget {
+  const _RecordForm({
+    required this.plots,
+    required this.recorded,
+    this.record,
+    this.plan,
+    this.taskId,
+  });
+
+  final List<PlotInfo> plots;
+  final FertiliserRecordInfo? record;
+  final FertiliserPlanInfo? plan;
+  final String? taskId;
+
+  /// Plots of [plan] that already have a record.
+  final Set<String> recorded;
+
+  @override
+  ConsumerState<_RecordForm> createState() => _RecordFormState();
+}
+
+class _RecordFormState extends ConsumerState<_RecordForm> {
+  final _form = GlobalKey<FormState>();
+  late final _plotById = {for (final p in widget.plots) p.id: p};
+  late var _day = widget.record?.appliedOn ?? _today();
+  late var _season = widget.record?.season ?? seasonOf(_day);
+  late final _plotIds = <String>[
+    if (widget.record case final r?)
+      r.plotId
+    else if (widget.plan case final p?)
+      ...p.plotIds.where((id) => !widget.recorded.contains(id)),
+  ];
+  late String? _productId = widget.record?.productId ?? widget.plan?.productId;
+  late final _amount = TextEditingController(
+    text: plainNumber(widget.record?.amountKgPerHa ?? widget.plan?.amountKgPerHa, digits: 2),
+  );
+
+  /// Area per plot in m², when it differs from the whole plot.
+  late final _areas = <String, TextEditingController>{
+    if (widget.record case final r?)
+      r.plotId: TextEditingController(text: plainNumber(r.areaM2 / 10000, digits: 4)),
+  };
+  late final _notes = TextEditingController(text: widget.record?.notes ?? '');
+  String? _applicatorId;
+  List<Applicator> _applicators = const [];
+  var _busy = false;
+  var _submitted = false;
+
+  static DateTime _today() {
+    final now = DateTime.now();
+    return DateTime.utc(now.year, now.month, now.day);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final services = ref.read(servicesProvider);
+    _applicatorId = widget.record?.applicatorUserId ?? services?.session.user.id;
+    if (services?.session.isAdmin ?? false) {
+      unawaited(
+        services!.sprayApplications.applicators().then((a) {
+          if (mounted) setState(() => _applicators = a);
+        }),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _notes.dispose();
+    for (final c in _areas.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  double _plotArea(String id) {
+    final plot = _plotById[id];
+    return plot == null ? 0 : (plot.areaM2Official ?? plot.areaM2Calc);
+  }
+
+  double _areaOf(String id) {
+    final ha = Units.parse(_areas[id]?.text ?? '');
+    return ha == null || ha <= 0 ? _plotArea(id) : ha * 10000;
+  }
+
+  Future<void> _choosePlots() async {
+    final chosen = await showPlotPicker(
+      context,
+      plots: widget.plots,
+      selected: _plotIds,
+      groups: ref.read(allPlotGroupsProvider),
+      fertiliserAreas: true,
+    );
+    if (chosen != null) {
+      setState(() {
+        _plotIds
+          ..clear()
+          ..addAll(chosen);
+      });
+    }
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    final services = ref.read(servicesProvider);
+    setState(() => _submitted = true);
+    final amount = Units.parse(_amount.text);
+    if (!_form.currentState!.validate() ||
+        _plotIds.isEmpty ||
+        _productId == null ||
+        amount == null ||
+        services == null) {
+      return;
+    }
+    final me = services.session.user.id;
+    final old = widget.record;
+    final notes = _notes.text.trim();
+    final rows = <FertiliserRecordInfo>[
+      if (old != null) old.reversal(id: newId(), createdBy: me),
+      for (final plotId in _plotIds)
+        FertiliserRecordInfo(
+          id: newId(),
+          plotId: plotId,
+          productId: _productId!,
+          appliedOn: _day,
+          season: _season,
+          amountKgPerHa: amount,
+          areaM2: _areaOf(plotId),
+          planId: widget.plan?.id,
+          taskId: widget.taskId,
+          applicatorUserId: _applicatorId ?? me,
+          notes: notes.isEmpty ? null : notes,
+          correctsId: old?.id,
+          createdBy: me,
+        ),
+    ];
+    setState(() => _busy = true);
+    try {
+      await services.fertilising.save(rows);
+      refreshFertilising(ref);
+      if (mounted) {
+        showSnack(context, l10n.saved);
+        context.pop();
+      }
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _delete() async {
+    final l10n = AppLocalizations.of(context);
+    final services = ref.read(servicesProvider);
+    final old = widget.record;
+    if (old == null || services == null) return;
+    final ok = await fertConfirm(
+      context,
+      title: l10n.fertRecordDelete,
+      message: l10n.fertRecordDeleteHint,
+      action: l10n.fertRecordDelete,
+    );
+    if (!ok) return;
+    try {
+      await services.fertilising.save([
+        old.reversal(id: newId(), createdBy: services.session.user.id),
+      ]);
+      refreshFertilising(ref);
+      if (mounted) context.pop();
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final theme = Theme.of(context);
+    final fertilisers = ref.watch(fertiliserProductsProvider);
+    final amount = Units.parse(_amount.text) ?? 0;
+    final editing = widget.record != null;
+    final total = _plotIds.fold(0.0, (s, id) => s + amount * _areaOf(id) / 10000);
+    final now = DateTime.now().year;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(editing ? l10n.fertRecordEdit : l10n.fertRecordAdd),
+        actions: [
+          if (editing)
+            IconButton(
+              tooltip: l10n.fertRecordDelete,
+              icon: const Icon(Icons.delete_outline),
+              onPressed: _busy ? null : _delete,
+            ),
+          TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save)),
+        ],
+      ),
+      body: Form(
+        key: _form,
+        onChanged: () => setState(() {}),
+        child: ListView(
+          padding: Readable.padding(context, const EdgeInsets.all(16)),
+          children: [
+            if (editing)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(l10n.fertRecordEditHint, style: theme.textTheme.bodySmall),
+              ),
+            Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.event),
+                  label: Text('${l10n.fertDate}: ${formatDate(_day, locale)}'),
+                  onPressed: () async {
+                    final picked = await pickDate(
+                      context: context,
+                      initialDate: _day,
+                      firstDate: DateTime(_day.year - 2),
+                      lastDate: DateTime(_today().year, 12, 31),
+                      locale: Locale(locale.split('-').first),
+                    );
+                    if (picked != null) {
+                      setState(() {
+                        final seasonFollows = _season == seasonOf(_day);
+                        _day = DateTime.utc(picked.year, picked.month, picked.day);
+                        if (seasonFollows) _season = seasonOf(_day);
+                      });
+                    }
+                  },
+                ),
+                DropdownButton<int>(
+                  value: _season,
+                  items: [
+                    for (final y in {for (var y = now + 1; y >= now - 3; y--) y, _season})
+                      DropdownMenuItem(value: y, child: Text(l10n.fertSeasonShort(y))),
+                  ],
+                  onChanged: (v) => setState(() => _season = v ?? _season),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              initialValue: fertilisers.any((p) => p.id == _productId) ? _productId : null,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l10n.fertFertiliser),
+              items: [
+                for (final ProductInfo p in fertilisers)
+                  DropdownMenuItem(value: p.id, child: Text(p.name)),
+              ],
+              validator: (v) => v == null ? l10n.fertFertiliserRequired : null,
+              onChanged: (v) => setState(() => _productId = v),
+            ),
+            if (fertilisers.isEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(l10n.fertNoFertilisers, style: theme.textTheme.bodySmall),
+              ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _amount,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: l10n.fertAmountPerHa, suffixText: 'kg/ha'),
+              validator: (v) {
+                final x = Units.parse(v ?? '');
+                return x == null || x < 0 ? l10n.fertAmountRequired : null;
+              },
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Text(l10n.sprayPlots, style: theme.textTheme.titleMedium),
+                const Spacer(),
+                if (!editing)
+                  TextButton.icon(
+                    icon: const Icon(Icons.checklist),
+                    label: Text(l10n.sprayPlotsChoose),
+                    onPressed: _choosePlots,
+                  ),
+              ],
+            ),
+            if (_plotIds.isEmpty && _submitted)
+              Text(l10n.sprayPlotsRequired, style: TextStyle(color: theme.colorScheme.error)),
+            for (final id in _plotIds)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${_plotById[id]?.name ?? l10n.sprayUnknown}\n'
+                        '${kg(amount * _areaOf(id) / 10000, locale)}',
+                      ),
+                    ),
+                    SizedBox(
+                      width: 120,
+                      child: TextFormField(
+                        controller: _areas.putIfAbsent(id, TextEditingController.new),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          labelText: l10n.fertAreaHa,
+                          hintText: plainNumber(_plotArea(id) / 10000, digits: 4),
+                          suffixText: 'ha',
+                        ),
+                      ),
+                    ),
+                    if (!editing)
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => setState(() => _plotIds.remove(id)),
+                      ),
+                  ],
+                ),
+              ),
+            if (_plotIds.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  '${l10n.fertAmountTotal}: ${kg(total, locale)}',
+                  style: theme.textTheme.titleSmall,
+                ),
+              ),
+            if (_applicators.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                initialValue: _applicators.any((a) => a.id == _applicatorId) ? _applicatorId : null,
+                decoration: InputDecoration(labelText: l10n.fertApplicator),
+                items: [
+                  for (final a in _applicators) DropdownMenuItem(value: a.id, child: Text(a.name)),
+                ],
+                onChanged: (v) => setState(() => _applicatorId = v),
+              ),
+            ],
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _notes,
+              maxLines: 3,
+              decoration: InputDecoration(labelText: l10n.sprayNotes),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

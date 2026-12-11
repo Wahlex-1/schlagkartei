@@ -1,0 +1,723 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../core/units.dart';
+import '../../fertilising/fertilising_api.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../messages.dart';
+import '../products/product_texts.dart';
+import '../widgets/inset_group.dart';
+import '../widgets/readable.dart';
+import '../widgets/sheet.dart';
+import 'fert_texts.dart';
+
+// --- fertilisers ---------------------------------------------------------------------
+
+/// Fertilisers with their content; own ones or from the RLP list (ADR-091).
+class FertilisersScreen extends ConsumerWidget {
+  const FertilisersScreen({super.key});
+
+  Future<void> _fromCatalog(BuildContext context, WidgetRef ref, List<Fertiliser> have) async {
+    final l10n = AppLocalizations.of(context);
+    final api = ref.read(fertilisingApiProvider);
+    if (api == null) return;
+    try {
+      final catalog = await ref.read(fertCatalogProvider.future);
+      if (!context.mounted) return;
+      final names = {for (final f in have) f.name};
+      final chosen = await showAppSheet<List<String>>(
+        context,
+        builder: (_) => _CatalogPicker(
+          fertilisers: [
+            for (final f in catalog.fertilisers)
+              if (!names.contains(f.name)) f,
+          ],
+        ),
+      );
+      if (chosen == null || chosen.isEmpty) return;
+      await api.addFromCatalog(chosen);
+      refreshFertilising(ref);
+    } on Object catch (e) {
+      if (context.mounted) showSnack(context, errorText(l10n, e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final fertilisers = ref.watch(fertilisersProvider);
+    String c(double? v) => v == null ? '–' : Units.decimal(v, locale, digits: v % 1 == 0 ? 0 : 2);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.fertFertilisers),
+        actions: [
+          IconButton(
+            tooltip: l10n.fertFromCatalog,
+            icon: const Icon(Icons.library_add_outlined),
+            onPressed: () => _fromCatalog(context, ref, fertilisers.value ?? const []),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        icon: const Icon(Icons.add),
+        label: Text(l10n.fertFertiliserAdd),
+        onPressed: () =>
+            showAppSheet<void>(context, builder: (_) => const _FertiliserForm(fertiliser: null)),
+      ),
+      body: switch (fertilisers) {
+        AsyncData(:final value) when value.isEmpty => Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Text(l10n.fertFertilisersEmpty, textAlign: TextAlign.center),
+          ),
+        ),
+        AsyncData(:final value) => ListView(
+          padding: const EdgeInsets.only(top: 8, bottom: 96),
+          children: [
+            InsetGroup(
+              footer: l10n.fertContentHint,
+              dividerIndent: 16,
+              children: [
+                for (final f in value)
+                  ListTile(
+                    title: Text(f.name),
+                    subtitle: Text(
+                      f.hasContent
+                          ? l10n.fertContentLine(c(f.n), c(f.effect), c(f.p2o5), c(f.k2o))
+                          : l10n.fertNoContent,
+                    ),
+                    enabled: f.active,
+                    trailing: f.solidOrganic ? const Icon(Icons.compost_outlined) : null,
+                    onTap: () =>
+                        showAppSheet<void>(context, builder: (_) => _FertiliserForm(fertiliser: f)),
+                  ),
+              ],
+            ),
+          ],
+        ),
+        AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
+    );
+  }
+}
+
+class _CatalogPicker extends StatefulWidget {
+  const _CatalogPicker({required this.fertilisers});
+
+  final List<CatalogFertiliser> fertilisers;
+
+  @override
+  State<_CatalogPicker> createState() => _CatalogPickerState();
+}
+
+class _CatalogPickerState extends State<_CatalogPicker> {
+  final _chosen = <String>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    String c(double v) => Units.decimal(v, locale, digits: v % 1 == 0 ? 0 : 2);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.fertFromCatalog),
+        actions: [
+          TextButton(
+            onPressed: _chosen.isEmpty ? null : () => Navigator.pop(context, _chosen.toList()),
+            child: Text(l10n.fertAddCount(_chosen.length)),
+          ),
+        ],
+      ),
+      body: ListView(
+        children: [
+          for (final f in widget.fertilisers)
+            CheckboxListTile(
+              value: _chosen.contains(f.name),
+              title: Text(f.name),
+              subtitle: Text(l10n.fertContentLine(c(f.n), c(f.effect), c(f.p2o5), c(f.k2o))),
+              onChanged: (v) =>
+                  setState(() => v == true ? _chosen.add(f.name) : _chosen.remove(f.name)),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FertiliserForm extends ConsumerStatefulWidget {
+  const _FertiliserForm({required this.fertiliser});
+
+  final Fertiliser? fertiliser;
+
+  @override
+  ConsumerState<_FertiliserForm> createState() => _FertiliserFormState();
+}
+
+class _FertiliserFormState extends ConsumerState<_FertiliserForm> {
+  final _form = GlobalKey<FormState>();
+  late final f = widget.fertiliser;
+  late final _name = TextEditingController(text: f?.name ?? '');
+  late final _n = TextEditingController(text: plainNumber(f?.n));
+  late final _effect = TextEditingController(text: plainNumber(f?.effect ?? 100));
+  late final _p = TextEditingController(text: plainNumber(f?.p2o5 ?? 0));
+  late final _k = TextEditingController(text: plainNumber(f?.k2o ?? 0));
+  late final _notes = TextEditingController(text: f?.notes ?? '');
+  late var _solid = f?.solidOrganic ?? false;
+  late var _active = f?.active ?? true;
+  var _apply = false;
+  var _busy = false;
+
+  @override
+  void dispose() {
+    for (final c in [_name, _n, _effect, _p, _k, _notes]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  bool get _contentChanged =>
+      f != null &&
+      f!.n != null &&
+      (Units.parse(_n.text) != f!.n ||
+          Units.parse(_effect.text) != f!.effect ||
+          Units.parse(_p.text) != f!.p2o5 ||
+          Units.parse(_k.text) != f!.k2o);
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    final api = ref.read(fertilisingApiProvider);
+    if (!_form.currentState!.validate() || api == null) return;
+    final body = <String, Object?>{
+      'name': _name.text.trim(),
+      'n_per_dt': Units.parse(_n.text),
+      'n_effect_pct': Units.parse(_effect.text),
+      'p2o5_per_dt': Units.parse(_p.text) ?? 0,
+      'k2o_per_dt': Units.parse(_k.text) ?? 0,
+      'solid_organic': _solid,
+      'notes': _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+    };
+    setState(() => _busy = true);
+    try {
+      if (f == null) {
+        await api.createFertiliser(body);
+      } else {
+        final saved = await api.updateFertiliser(f!.id, {
+          ...body,
+          'version': f!.version,
+          'active': _active,
+          if (_apply && _contentChanged) 'apply_to_season': ref.read(fertSeasonProvider),
+        });
+        if (saved.corrected > 0 && mounted) {
+          showSnack(context, l10n.fertCorrected(saved.corrected));
+        }
+      }
+      refreshFertilising(ref);
+      if (mounted) Navigator.pop(context);
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    String? number(String? v, {bool required = false, double max = 100}) {
+      final x = Units.parse(v ?? '');
+      if (x == null) return required ? l10n.fertRequired : null;
+      return x < 0 || x > max ? l10n.fertNumber : null;
+    }
+
+    Widget field(TextEditingController c, String label, {bool required = false}) => Expanded(
+      child: TextFormField(
+        controller: c,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(labelText: label, suffixText: '%'),
+        validator: (v) => number(v, required: required),
+      ),
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(f == null ? l10n.fertFertiliserAdd : f!.name),
+        actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
+      ),
+      body: Form(
+        key: _form,
+        onChanged: () => setState(() {}),
+        child: ListView(
+          padding: Readable.padding(context, const EdgeInsets.all(16)),
+          children: [
+            TextFormField(
+              controller: _name,
+              decoration: InputDecoration(labelText: l10n.fertName),
+              validator: (v) => (v ?? '').trim().isEmpty ? l10n.fertRequired : null,
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                field(_n, l10n.fertN, required: true),
+                const SizedBox(width: 12),
+                field(_effect, l10n.fertEffect, required: true),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                field(_p, l10n.fertP2o5),
+                const SizedBox(width: 12),
+                field(_k, l10n.fertK2o),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(l10n.fertContentHint, style: Theme.of(context).textTheme.bodySmall),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.fertSolid),
+              subtitle: Text(l10n.fertSolidHint),
+              value: _solid,
+              onChanged: (v) => setState(() => _solid = v),
+            ),
+            if (f != null)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.fertActive),
+                value: _active,
+                onChanged: (v) => setState(() => _active = v),
+              ),
+            if (_contentChanged)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.fertApplyToSeason(ref.watch(fertSeasonProvider))),
+                subtitle: Text(l10n.fertApplyToSeasonHint),
+                value: _apply,
+                onChanged: (v) => setState(() => _apply = v ?? false),
+              ),
+            TextFormField(
+              controller: _notes,
+              maxLines: 2,
+              decoration: InputDecoration(labelText: l10n.sprayNotes),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// --- nitrate and phosphate areas ------------------------------------------------------
+
+/// Which plots lie in the red and yellow areas; measured against the state's
+/// map, overridable per plot (ADR-091).
+class FertZonesScreen extends ConsumerStatefulWidget {
+  const FertZonesScreen({super.key});
+
+  @override
+  ConsumerState<FertZonesScreen> createState() => _FertZonesScreenState();
+}
+
+class _FertZonesScreenState extends ConsumerState<FertZonesScreen> {
+  var _busy = false;
+
+  Future<void> _run(Future<void> Function(FertilisingApi api) action) async {
+    final l10n = AppLocalizations.of(context);
+    final api = ref.read(fertilisingApiProvider);
+    if (api == null) return;
+    setState(() => _busy = true);
+    try {
+      await action(api);
+      refreshFertilising(ref);
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _override(Zone z) async {
+    final l10n = AppLocalizations.of(context);
+    final choice = await showDialog<(bool?, bool?)>(
+      context: context,
+      builder: (context) => _ZoneDialog(zone: z),
+    );
+    if (choice == null) return;
+    await _run((api) => api.overrideZone(z.plotId, nitrate: choice.$1, phosphate: choice.$2));
+    if (mounted) showSnack(context, l10n.saved);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final zones = ref.watch(fertZonesProvider);
+    String share(double? v) => v == null ? '–' : '${Units.decimal(v * 100, locale, digits: 0)} %';
+    final checked = zones.value
+        ?.map((z) => z.checkedAt)
+        .whereType<DateTime>()
+        .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.fertZones),
+        actions: [
+          IconButton(
+            tooltip: l10n.fertZonesRefresh,
+            icon: const Icon(Icons.sync),
+            onPressed: _busy ? null : () => _run((api) => api.refreshZones()),
+          ),
+        ],
+      ),
+      body: switch (zones) {
+        AsyncData(:final value) => ListView(
+          padding: const EdgeInsets.only(top: 8, bottom: 32),
+          children: [
+            if (_busy) const LinearProgressIndicator(),
+            InsetGroup(
+              header: checked == null
+                  ? l10n.fertZonesNever
+                  : l10n.fertZonesChecked(formatDate(checked.toLocal(), locale)),
+              footer: l10n.fertZonesHint,
+              dividerIndent: 16,
+              children: [
+                for (final z in value)
+                  ListTile(
+                    title: Text(z.plotName),
+                    subtitle: Text(
+                      '${l10n.fertRed}: ${share(z.nitrateShare)}'
+                      '${z.nitrateOverride == null ? '' : ' · ${l10n.fertByHand}'}\n'
+                      '${l10n.fertYellow}: ${share(z.phosphateShare)}'
+                      '${z.phosphateOverride == null ? '' : ' · ${l10n.fertByHand}'}',
+                    ),
+                    isThreeLine: true,
+                    trailing: Wrap(
+                      spacing: 4,
+                      children: [
+                        if (z.nitrate)
+                          Chip(label: Text(l10n.fertRed), backgroundColor: Colors.red.shade100),
+                        if (z.phosphate)
+                          Chip(
+                            label: Text(l10n.fertYellow),
+                            backgroundColor: Colors.yellow.shade200,
+                          ),
+                      ],
+                    ),
+                    onTap: _busy ? null : () => _override(z),
+                  ),
+              ],
+            ),
+          ],
+        ),
+        AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
+    );
+  }
+}
+
+class _ZoneDialog extends StatefulWidget {
+  const _ZoneDialog({required this.zone});
+
+  final Zone zone;
+
+  @override
+  State<_ZoneDialog> createState() => _ZoneDialogState();
+}
+
+class _ZoneDialogState extends State<_ZoneDialog> {
+  late bool? _nitrate = widget.zone.nitrateOverride;
+  late bool? _phosphate = widget.zone.phosphateOverride;
+
+  Widget _choice(String label, bool? value, ValueChanged<bool?> onChanged) {
+    final l10n = AppLocalizations.of(context);
+    return DropdownButtonFormField<int>(
+      initialValue: value == null ? 0 : (value ? 1 : 2),
+      decoration: InputDecoration(labelText: label),
+      items: [
+        DropdownMenuItem(value: 0, child: Text(l10n.fertZoneAuto)),
+        DropdownMenuItem(value: 1, child: Text(l10n.fertZoneInside)),
+        DropdownMenuItem(value: 2, child: Text(l10n.fertZoneOutside)),
+      ],
+      onChanged: (v) => onChanged(switch (v) {
+        1 => true,
+        2 => false,
+        _ => null,
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.zone.plotName),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _choice(l10n.fertRed, _nitrate, (v) => setState(() => _nitrate = v)),
+          const SizedBox(height: 12),
+          _choice(l10n.fertYellow, _phosphate, (v) => setState(() => _phosphate = v)),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, (_nitrate, _phosphate)),
+          child: Text(l10n.save),
+        ),
+      ],
+    );
+  }
+}
+
+// --- rules and deadlines --------------------------------------------------------------
+
+/// Limits and deadlines of the DüV/LDüV RLP per harvest year; every value can be
+/// overridden, and the evaluation always uses the values in force now (ADR-091).
+class FertRulesScreen extends ConsumerStatefulWidget {
+  const FertRulesScreen({super.key});
+
+  @override
+  ConsumerState<FertRulesScreen> createState() => _FertRulesScreenState();
+}
+
+class _FertRulesScreenState extends ConsumerState<FertRulesScreen> {
+  RulesState? _state;
+  Object? _error;
+  final _fields = <String, TextEditingController>{};
+  var _busy = false;
+  int? _season;
+
+  static const _numbers = [
+    'vine_n_cap',
+    'red_reduction_pct',
+    'red_alt_mineral_max',
+    'red_alt_total_max',
+    'organic_n_max',
+    'record_days',
+  ];
+  static const _days = ['need_deadline_red', 'summary_deadline'];
+  static const _periods = [
+    'closed_arable',
+    'closed_vineyard',
+    'closed_grassland',
+    'closed_grassland_red',
+    'closed_solid',
+  ];
+
+  @override
+  void dispose() {
+    for (final c in _fields.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _load(int season) async {
+    _season = season;
+    final api = ref.read(fertilisingApiProvider);
+    if (api == null) return;
+    try {
+      final state = await api.rules(season);
+      if (!mounted) return;
+      setState(() {
+        _state = state;
+        _error = null;
+        for (final key in [..._numbers, ..._days]) {
+          _controller(key).text = _show(state.rules[key]);
+        }
+        for (final key in _periods) {
+          final p = state.rules[key] as Map<String, dynamic>;
+          _controller('$key.start').text = _show(p['start']);
+          _controller('$key.end').text = _show(p['end']);
+        }
+      });
+    } on Object catch (e) {
+      if (mounted) setState(() => _error = e);
+    }
+  }
+
+  TextEditingController _controller(String key) =>
+      _fields.putIfAbsent(key, TextEditingController.new);
+
+  /// Month-days as "31.03.", numbers with a decimal comma.
+  static String _show(Object? v) => switch (v) {
+    final String s when s.length == 5 => '${s.substring(3)}.${s.substring(0, 2)}.',
+    final num n => plainNumber(n),
+    _ => '',
+  };
+
+  static String? _monthDay(String text) {
+    final m = RegExp(r'^\s*(\d{1,2})\.(\d{1,2})\.?\s*$').firstMatch(text);
+    if (m == null) return null;
+    final day = int.parse(m[1]!);
+    final month = int.parse(m[2]!);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    return '${month.toString().padLeft(2, '0')}-${day.toString().padLeft(2, '0')}';
+  }
+
+  Future<void> _save({bool reset = false}) async {
+    final l10n = AppLocalizations.of(context);
+    final api = ref.read(fertilisingApiProvider);
+    final state = _state;
+    final season = _season;
+    if (api == null || state == null || season == null) return;
+    final overrides = <String, Object?>{};
+    if (!reset) {
+      for (final key in _numbers) {
+        final v = Units.parse(_controller(key).text);
+        if (v == null) {
+          showSnack(context, l10n.fertNumber);
+          return;
+        }
+        if (v != (state.defaults[key] as num).toDouble()) {
+          overrides[key] = key == 'record_days' ? v.round() : v;
+        }
+      }
+      for (final key in _days) {
+        final v = _monthDay(_controller(key).text);
+        if (v == null) {
+          showSnack(context, l10n.fertMonthDay);
+          return;
+        }
+        if (v != state.defaults[key]) overrides[key] = v;
+      }
+      for (final key in _periods) {
+        final start = _monthDay(_controller('$key.start').text);
+        final end = _monthDay(_controller('$key.end').text);
+        if (start == null || end == null) {
+          showSnack(context, l10n.fertMonthDay);
+          return;
+        }
+        final d = state.defaults[key] as Map<String, dynamic>;
+        if (start != d['start'] || end != d['end']) overrides[key] = {'start': start, 'end': end};
+      }
+    }
+    setState(() => _busy = true);
+    try {
+      await api.saveRules(season, state.version, overrides);
+      refreshFertilising(ref);
+      await _load(season);
+      if (mounted) showSnack(context, l10n.saved);
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  String _ruleText(AppLocalizations l10n, String key) => switch (key) {
+    'vine_n_cap' => l10n.fertRuleVineCap,
+    'red_reduction_pct' => l10n.fertRuleRedReduction,
+    'red_alt_mineral_max' => l10n.fertRuleRedMineral,
+    'red_alt_total_max' => l10n.fertRuleRedTotal,
+    'organic_n_max' => l10n.fertRuleOrganic,
+    'record_days' => l10n.fertRuleRecordDays,
+    'need_deadline_red' => l10n.fertRuleNeedDeadline,
+    'summary_deadline' => l10n.fertRuleSummary,
+    'closed_arable' => l10n.fertRuleClosedArable,
+    'closed_vineyard' => l10n.fertRuleClosedVineyard,
+    'closed_grassland' => l10n.fertRuleClosedGrassland,
+    'closed_grassland_red' => l10n.fertRuleClosedGrasslandRed,
+    'closed_solid' => l10n.fertRuleClosedSolid,
+    _ => key,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final season = ref.watch(fertSeasonProvider);
+    if (season != _season) Future.microtask(() => _load(season));
+    final state = _state;
+    String unit(String key) => switch (key) {
+      'red_reduction_pct' => '%',
+      'record_days' => l10n.fertDays,
+      _ => 'kg N/ha',
+    };
+    Widget hint(String key) {
+      final d = state?.defaults[key];
+      final text = d is Map ? '${_show(d['start'])} – ${_show(d['end'])}' : _show(d);
+      final changed = state?.overrides.containsKey(key) ?? false;
+      return Text(
+        changed ? l10n.fertRuleChanged(text) : l10n.fertRuleDefault(text),
+        style: TextStyle(
+          fontSize: 12,
+          color: changed ? Theme.of(context).colorScheme.tertiary : null,
+        ),
+      );
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('${l10n.fertRules} · ${l10n.fertSeasonShort(season)}'),
+        actions: [
+          PopupMenuButton<String>(
+            enabled: !_busy,
+            onSelected: (_) => _save(reset: true),
+            itemBuilder: (_) => [PopupMenuItem(value: 'reset', child: Text(l10n.fertRulesReset))],
+          ),
+          TextButton(onPressed: _busy || state == null ? null : _save, child: Text(l10n.save)),
+        ],
+      ),
+      body: _error != null
+          ? Center(child: Text(errorText(l10n, _error!)))
+          : state == null
+          ? const Center(child: CircularProgressIndicator())
+          : ListView(
+              padding: Readable.padding(context, const EdgeInsets.all(16)),
+              children: [
+                Text(l10n.fertRulesHint, style: Theme.of(context).textTheme.bodySmall),
+                const SizedBox(height: 8),
+                for (final key in _numbers) ...[
+                  TextField(
+                    controller: _controller(key),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: _ruleText(l10n, key),
+                      suffixText: unit(key),
+                    ),
+                  ),
+                  hint(key),
+                  const SizedBox(height: 8),
+                ],
+                for (final key in _days) ...[
+                  TextField(
+                    controller: _controller(key),
+                    decoration: InputDecoration(
+                      labelText: _ruleText(l10n, key),
+                      hintText: 'TT.MM.',
+                    ),
+                  ),
+                  hint(key),
+                  const SizedBox(height: 8),
+                ],
+                const SizedBox(height: 8),
+                Text(l10n.fertClosedPeriods, style: Theme.of(context).textTheme.titleSmall),
+                for (final key in _periods) ...[
+                  Row(
+                    children: [
+                      Expanded(flex: 2, child: Text(_ruleText(l10n, key))),
+                      Expanded(
+                        child: TextField(
+                          controller: _controller('$key.start'),
+                          decoration: InputDecoration(labelText: l10n.fertFrom),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _controller('$key.end'),
+                          decoration: InputDecoration(labelText: l10n.fertTo),
+                        ),
+                      ),
+                    ],
+                  ),
+                  hint(key),
+                  const SizedBox(height: 8),
+                ],
+              ],
+            ),
+    );
+  }
+}

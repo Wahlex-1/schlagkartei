@@ -356,6 +356,51 @@ class LocalTrackPoints extends Table {
   RealColumn get speedMps => real().nullable()();
 }
 
+/// Fertiliser plan (planning data, read-only on the client, ADR-091). Plot ids
+/// as JSON list.
+class LocalFertiliserPlans extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get plannedDate => dateTime()();
+  TextColumn get plotIds => text()();
+  TextColumn get productId => text()();
+  RealColumn get amountKgPerHa => real()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get status => text()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Düngeaufzeichnung (movement data, append-only except the sync fields; ADR-091).
+class LocalFertiliserRecords extends Table {
+  TextColumn get id => text()();
+  TextColumn get plotId => text()();
+  TextColumn get productId => text()();
+  DateTimeColumn get appliedOn => dateTime()();
+  IntColumn get season => integer()();
+  RealColumn get amountKgPerHa => real()();
+  RealColumn get areaM2 => real()();
+  TextColumn get planId => text().nullable()();
+  TextColumn get taskId => text().nullable()();
+  TextColumn get applicatorUserId => text()();
+  TextColumn get notes => text().nullable()();
+  TextColumn get productName => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  TextColumn get deviceId => text().nullable()();
+  TextColumn get correctsId => text().nullable()();
+  BoolColumn get isReversal => boolean().withDefault(const Constant(false))();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Task (planning data, read-only on the client, ADR-032). Plot and person ids
 /// as JSON lists.
 class LocalTasks extends Table {
@@ -368,6 +413,7 @@ class LocalTasks extends Table {
   TextColumn get assignedUserIds => text()();
   TextColumn get notes => text().nullable()();
   TextColumn get sprayPlanId => text().nullable()();
+  TextColumn get fertiliserPlanId => text().nullable()();
   BoolColumn get active => boolean()();
   IntColumn get version => integer()();
   IntColumn get serverSeq => integer()();
@@ -596,6 +642,8 @@ class SyncKeyValues extends Table {
     LocalMaintenanceItems,
     LocalMachineEvents,
     LocalMachineEventPhotos,
+    LocalFertiliserPlans,
+    LocalFertiliserRecords,
     Outbox,
     SyncKeyValues,
   ],
@@ -605,7 +653,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -676,6 +724,13 @@ class AppDatabase extends _$AppDatabase {
           from < 16 &&
           !await _hasColumn('local_spray_applications', 'plant_height_cm')) {
         await m.addColumn(localSprayApplications, localSprayApplications.plantHeightCm);
+      }
+      if (from >= 10 && from < 17 && !await _hasColumn('local_tasks', 'fertiliser_plan_id')) {
+        await m.addColumn(localTasks, localTasks.fertiliserPlanId);
+      }
+      if (from < 17) {
+        await m.createTable(localFertiliserPlans);
+        await m.createTable(localFertiliserRecords);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

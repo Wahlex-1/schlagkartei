@@ -6933,6 +6933,1098 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ohne Flurstück, nicht exportiert: {names}'**
   String guidanceBlocked(String names);
+
+  /// No description provided for @fertTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Düngung'**
+  String get fertTitle;
+
+  /// No description provided for @fertModule.
+  ///
+  /// In de, this message translates to:
+  /// **'Düngung'**
+  String get fertModule;
+
+  /// No description provided for @fertModuleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Düngebedarf, Düngeplan, Aufzeichnung und Export nach DüV, mit roten und gelben Gebieten'**
+  String get fertModuleHint;
+
+  /// No description provided for @fertSeasonShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Erntejahr {year}'**
+  String fertSeasonShort(int year);
+
+  /// No description provided for @fertRecords.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufzeichnung'**
+  String get fertRecords;
+
+  /// No description provided for @fertNeeds.
+  ///
+  /// In de, this message translates to:
+  /// **'Bedarf'**
+  String get fertNeeds;
+
+  /// No description provided for @fertPlans.
+  ///
+  /// In de, this message translates to:
+  /// **'Pläne'**
+  String get fertPlans;
+
+  /// No description provided for @fertPlan.
+  ///
+  /// In de, this message translates to:
+  /// **'Düngeplan'**
+  String get fertPlan;
+
+  /// No description provided for @fertEvaluation.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswertung'**
+  String get fertEvaluation;
+
+  /// No description provided for @fertFertilisers.
+  ///
+  /// In de, this message translates to:
+  /// **'Dünger'**
+  String get fertFertilisers;
+
+  /// No description provided for @fertZones.
+  ///
+  /// In de, this message translates to:
+  /// **'Rote und gelbe Gebiete'**
+  String get fertZones;
+
+  /// No description provided for @fertRules.
+  ///
+  /// In de, this message translates to:
+  /// **'Regeln und Fristen'**
+  String get fertRules;
+
+  /// No description provided for @fertExportPdf.
+  ///
+  /// In de, this message translates to:
+  /// **'Export als PDF'**
+  String get fertExportPdf;
+
+  /// No description provided for @fertExportXlsx.
+  ///
+  /// In de, this message translates to:
+  /// **'Export als Excel'**
+  String get fertExportXlsx;
+
+  /// No description provided for @fertRecordAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Düngung aufzeichnen'**
+  String get fertRecordAdd;
+
+  /// No description provided for @fertRecordEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufzeichnung ändern'**
+  String get fertRecordEdit;
+
+  /// No description provided for @fertRecordEditHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die alte Aufzeichnung bleibt als Storno erhalten.'**
+  String get fertRecordEditHint;
+
+  /// No description provided for @fertRecordGone.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Aufzeichnung wurde schon geändert oder gelöscht.'**
+  String get fertRecordGone;
+
+  /// No description provided for @fertRecordDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufzeichnung löschen'**
+  String get fertRecordDelete;
+
+  /// No description provided for @fertRecordDeleteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Aufzeichnung wird storniert und zählt nicht mehr.'**
+  String get fertRecordDeleteHint;
+
+  /// No description provided for @fertRecordsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Düngung in diesem Erntejahr aufgezeichnet.'**
+  String get fertRecordsEmpty;
+
+  /// No description provided for @fertRecordsHeader.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Aufzeichnungen · {total}'**
+  String fertRecordsHeader(int count, String total);
+
+  /// No description provided for @fertRejected.
+  ///
+  /// In de, this message translates to:
+  /// **'Vom Server abgelehnt: {reason}'**
+  String fertRejected(String reason);
+
+  /// No description provided for @fertDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum'**
+  String get fertDate;
+
+  /// No description provided for @fertFertiliser.
+  ///
+  /// In de, this message translates to:
+  /// **'Dünger'**
+  String get fertFertiliser;
+
+  /// No description provided for @fertFertiliserRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Dünger wählen'**
+  String get fertFertiliserRequired;
+
+  /// No description provided for @fertNoFertilisers.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Betriebsleitung legt Dünger unter Düngung → Dünger an.'**
+  String get fertNoFertilisers;
+
+  /// No description provided for @fertAmountPerHa.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge je ha'**
+  String get fertAmountPerHa;
+
+  /// No description provided for @fertAmountRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge in kg/ha eingeben'**
+  String get fertAmountRequired;
+
+  /// No description provided for @fertAmountTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge gesamt'**
+  String get fertAmountTotal;
+
+  /// No description provided for @fertAreaHa.
+  ///
+  /// In de, this message translates to:
+  /// **'Fläche'**
+  String get fertAreaHa;
+
+  /// No description provided for @fertApplicator.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausgebracht von'**
+  String get fertApplicator;
+
+  /// No description provided for @fertTaskHeader.
+  ///
+  /// In de, this message translates to:
+  /// **'Düngung nach Plan'**
+  String get fertTaskHeader;
+
+  /// No description provided for @fertNeedAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Bedarf ermitteln'**
+  String get fertNeedAdd;
+
+  /// No description provided for @fertNeedDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Bedarfsermittlung löschen'**
+  String get fertNeedDelete;
+
+  /// No description provided for @fertNeedDeleteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ wird gelöscht.'**
+  String fertNeedDeleteHint(String name);
+
+  /// No description provided for @fertNeedsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Für dieses Erntejahr ist noch kein Düngebedarf ermittelt.'**
+  String get fertNeedsEmpty;
+
+  /// No description provided for @fertNeedsCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus Erntejahr {year} übernehmen'**
+  String fertNeedsCopy(int year);
+
+  /// No description provided for @fertNeedsHeader.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Einheiten · {area}'**
+  String fertNeedsHeader(int count, String area);
+
+  /// No description provided for @fertNeedsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehrere Schläge mit gleicher Kultur und Bewirtschaftung dürfen eine Bewirtschaftungseinheit bilden. Aufgezeichnet wird je Schlag.'**
+  String get fertNeedsHint;
+
+  /// No description provided for @fertDeterminedOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Ermittelt am {date}'**
+  String fertDeterminedOn(String date);
+
+  /// No description provided for @fertDeterminedOnSet.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum der Ermittlung setzen'**
+  String get fertDeterminedOnSet;
+
+  /// No description provided for @fertUnitName.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewirtschaftungseinheit / Schlag'**
+  String get fertUnitName;
+
+  /// No description provided for @fertKind.
+  ///
+  /// In de, this message translates to:
+  /// **'Nutzung'**
+  String get fertKind;
+
+  /// No description provided for @fertKindVineyard.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinbau'**
+  String get fertKindVineyard;
+
+  /// No description provided for @fertKindArable.
+  ///
+  /// In de, this message translates to:
+  /// **'Ackerbau'**
+  String get fertKindArable;
+
+  /// No description provided for @fertKindGrassland.
+  ///
+  /// In de, this message translates to:
+  /// **'Grünland'**
+  String get fertKindGrassland;
+
+  /// No description provided for @fertKindFieldForage.
+  ///
+  /// In de, this message translates to:
+  /// **'Feldfutter'**
+  String get fertKindFieldForage;
+
+  /// No description provided for @fertKindCatchCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Zweit- und Zwischenfrucht'**
+  String get fertKindCatchCrop;
+
+  /// No description provided for @fertFieldYieldClass.
+  ///
+  /// In de, this message translates to:
+  /// **'Traubenertrag'**
+  String get fertFieldYieldClass;
+
+  /// No description provided for @fertFieldSoil.
+  ///
+  /// In de, this message translates to:
+  /// **'Bodenart und Humusgehalt'**
+  String get fertFieldSoil;
+
+  /// No description provided for @fertFieldGrowth.
+  ///
+  /// In de, this message translates to:
+  /// **'Rebenwachstum'**
+  String get fertFieldGrowth;
+
+  /// No description provided for @fertFieldSoilCare.
+  ///
+  /// In de, this message translates to:
+  /// **'Bodenpflege'**
+  String get fertFieldSoilCare;
+
+  /// No description provided for @fertFieldAlleys.
+  ///
+  /// In de, this message translates to:
+  /// **'Gassen'**
+  String get fertFieldAlleys;
+
+  /// No description provided for @fertFieldOrganicPrev.
+  ///
+  /// In de, this message translates to:
+  /// **'N aus organischer Düngung des Vorjahres'**
+  String get fertFieldOrganicPrev;
+
+  /// No description provided for @fertFieldP2o5Removal.
+  ///
+  /// In de, this message translates to:
+  /// **'P2O5-Abfuhr'**
+  String get fertFieldP2o5Removal;
+
+  /// No description provided for @fertFieldCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Kultur'**
+  String get fertFieldCrop;
+
+  /// No description provided for @fertFieldTargetYield.
+  ///
+  /// In de, this message translates to:
+  /// **'Ertragsziel (leer: Basisertrag)'**
+  String get fertFieldTargetYield;
+
+  /// No description provided for @fertFieldPreviousCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorfrucht'**
+  String get fertFieldPreviousCrop;
+
+  /// No description provided for @fertFieldCatchCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenfrucht'**
+  String get fertFieldCatchCrop;
+
+  /// No description provided for @fertFieldNmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Nmin'**
+  String get fertFieldNmin;
+
+  /// No description provided for @fertFieldHumus.
+  ///
+  /// In de, this message translates to:
+  /// **'Humusgehalt'**
+  String get fertFieldHumus;
+
+  /// No description provided for @fertFieldPasture24.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil 24-Stunden-Weide'**
+  String get fertFieldPasture24;
+
+  /// No description provided for @fertFieldPasture12.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil 12-Stunden-Weide'**
+  String get fertFieldPasture12;
+
+  /// No description provided for @fertFieldYieldDm.
+  ///
+  /// In de, this message translates to:
+  /// **'Ertrag (Trockenmasse)'**
+  String get fertFieldYieldDm;
+
+  /// No description provided for @fertFieldProtein.
+  ///
+  /// In de, this message translates to:
+  /// **'Rohprotein in der Trockenmasse'**
+  String get fertFieldProtein;
+
+  /// No description provided for @fertFieldLegumes.
+  ///
+  /// In de, this message translates to:
+  /// **'Leguminosen'**
+  String get fertFieldLegumes;
+
+  /// No description provided for @fertFieldSoilSupply.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachlieferung aus dem Boden'**
+  String get fertFieldSoilSupply;
+
+  /// No description provided for @fertFieldPureStand.
+  ///
+  /// In de, this message translates to:
+  /// **'Leguminosen-Reinbestand'**
+  String get fertFieldPureStand;
+
+  /// No description provided for @fertStepBase.
+  ///
+  /// In de, this message translates to:
+  /// **'N-Bedarfswert'**
+  String get fertStepBase;
+
+  /// No description provided for @fertStepYield.
+  ///
+  /// In de, this message translates to:
+  /// **'Ertrag'**
+  String get fertStepYield;
+
+  /// No description provided for @fertStepCap.
+  ///
+  /// In de, this message translates to:
+  /// **'Begrenzung'**
+  String get fertStepCap;
+
+  /// No description provided for @fertNLimit.
+  ///
+  /// In de, this message translates to:
+  /// **'N-Obergrenze'**
+  String get fertNLimit;
+
+  /// No description provided for @fertP2o5Removal.
+  ///
+  /// In de, this message translates to:
+  /// **'P2O5-Abfuhr'**
+  String get fertP2o5Removal;
+
+  /// No description provided for @fertNminDepth.
+  ///
+  /// In de, this message translates to:
+  /// **'Nmin bis {depth} cm Tiefe'**
+  String fertNminDepth(int depth);
+
+  /// No description provided for @fertForArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf der Fläche höchstens {amount} N'**
+  String fertForArea(String amount);
+
+  /// No description provided for @fertOverrides.
+  ///
+  /// In de, this message translates to:
+  /// **'Von Hand festlegen'**
+  String get fertOverrides;
+
+  /// No description provided for @fertOverridesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer lassen, um den berechneten Wert zu nehmen.'**
+  String get fertOverridesHint;
+
+  /// No description provided for @fertPlotsInOtherUnit.
+  ///
+  /// In de, this message translates to:
+  /// **'Schon in einer anderen Einheit: {plots}'**
+  String fertPlotsInOtherUnit(String plots);
+
+  /// No description provided for @fertRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflichtfeld'**
+  String get fertRequired;
+
+  /// No description provided for @fertNumber.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine gültige Zahl'**
+  String get fertNumber;
+
+  /// No description provided for @fertPlanAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Düngeplan anlegen'**
+  String get fertPlanAdd;
+
+  /// No description provided for @fertPlansEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Düngeplan.'**
+  String get fertPlansEmpty;
+
+  /// No description provided for @fertPlanDraft.
+  ///
+  /// In de, this message translates to:
+  /// **'Entwurf'**
+  String get fertPlanDraft;
+
+  /// No description provided for @fertPlanReleased.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigegeben – Aufgabe angelegt'**
+  String get fertPlanReleased;
+
+  /// No description provided for @fertPlanDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt – alle Schläge aufgezeichnet'**
+  String get fertPlanDone;
+
+  /// No description provided for @fertPlanRelease.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigeben und Aufgabe anlegen'**
+  String get fertPlanRelease;
+
+  /// No description provided for @fertPlanReleaseHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigegeben erscheint der Plan als Aufgabe mit Menge je ha und je Schlag.'**
+  String get fertPlanReleaseHint;
+
+  /// No description provided for @fertPlanReleasedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigegeben – die Aufgabe ist angelegt.'**
+  String get fertPlanReleasedHint;
+
+  /// No description provided for @fertPlanWithdraw.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück zum Entwurf'**
+  String get fertPlanWithdraw;
+
+  /// No description provided for @fertPlanDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Düngeplan löschen'**
+  String get fertPlanDelete;
+
+  /// No description provided for @fertPlanDeleteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Plan und seine Aufgabe verschwinden; Aufzeichnungen bleiben.'**
+  String get fertPlanDeleteHint;
+
+  /// No description provided for @fertPlanNLine.
+  ///
+  /// In de, this message translates to:
+  /// **'N verfügbar: {before} + {planned} von {limit}'**
+  String fertPlanNLine(String before, String planned, String limit);
+
+  /// No description provided for @fertRemaining.
+  ///
+  /// In de, this message translates to:
+  /// **'Danach noch {amount}'**
+  String fertRemaining(String amount);
+
+  /// No description provided for @fertPlanPlotRecorded.
+  ///
+  /// In de, this message translates to:
+  /// **'Schon aufgezeichnet'**
+  String get fertPlanPlotRecorded;
+
+  /// No description provided for @fertNoContent.
+  ///
+  /// In de, this message translates to:
+  /// **'Nährstoffgehalt fehlt – bitte unter Dünger eintragen'**
+  String get fertNoContent;
+
+  /// No description provided for @fertPlotCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Schlag} other{{count} Schläge}}'**
+  String fertPlotCount(int count);
+
+  /// No description provided for @fertWarnings.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweise'**
+  String get fertWarnings;
+
+  /// No description provided for @fertFarm.
+  ///
+  /// In de, this message translates to:
+  /// **'Betrieb'**
+  String get fertFarm;
+
+  /// No description provided for @fertAreaWithNeed.
+  ///
+  /// In de, this message translates to:
+  /// **'Fläche mit Bedarfsermittlung'**
+  String get fertAreaWithNeed;
+
+  /// No description provided for @fertOrganicAverage.
+  ///
+  /// In de, this message translates to:
+  /// **'N aus organischen Düngern im Schnitt'**
+  String get fertOrganicAverage;
+
+  /// No description provided for @fertAtMost.
+  ///
+  /// In de, this message translates to:
+  /// **'höchstens {value}'**
+  String fertAtMost(String value);
+
+  /// No description provided for @fertSummaryDeadline.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahressumme aufzeichnen bis'**
+  String get fertSummaryDeadline;
+
+  /// No description provided for @fertRedAreas.
+  ///
+  /// In de, this message translates to:
+  /// **'Rote Gebiete (Nitrat)'**
+  String get fertRedAreas;
+
+  /// No description provided for @fertArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Fläche'**
+  String get fertArea;
+
+  /// No description provided for @fertLimitSum.
+  ///
+  /// In de, this message translates to:
+  /// **'Summe der N-Obergrenzen'**
+  String get fertLimitSum;
+
+  /// No description provided for @fertAllowed.
+  ///
+  /// In de, this message translates to:
+  /// **'Erlaubt (minus {pct} %)'**
+  String fertAllowed(String pct);
+
+  /// No description provided for @fertAppliedAvailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Gedüngt (verfügbarer N)'**
+  String get fertAppliedAvailable;
+
+  /// No description provided for @fertAlternative.
+  ///
+  /// In de, this message translates to:
+  /// **'Oder im Schnitt höchstens {mineral} Mineral-N / {total} Gesamt-N je ha'**
+  String fertAlternative(String mineral, String total);
+
+  /// No description provided for @fertResult.
+  ///
+  /// In de, this message translates to:
+  /// **'Ergebnis'**
+  String get fertResult;
+
+  /// No description provided for @fertResultOk.
+  ///
+  /// In de, this message translates to:
+  /// **'eingehalten'**
+  String get fertResultOk;
+
+  /// No description provided for @fertResultExceeded.
+  ///
+  /// In de, this message translates to:
+  /// **'nicht eingehalten'**
+  String get fertResultExceeded;
+
+  /// No description provided for @fertUnits.
+  ///
+  /// In de, this message translates to:
+  /// **'Bewirtschaftungseinheiten'**
+  String get fertUnits;
+
+  /// No description provided for @fertNAvailable.
+  ///
+  /// In de, this message translates to:
+  /// **'N verfügbar'**
+  String get fertNAvailable;
+
+  /// No description provided for @fertP2o5.
+  ///
+  /// In de, this message translates to:
+  /// **'P2O5'**
+  String get fertP2o5;
+
+  /// No description provided for @fertK2o.
+  ///
+  /// In de, this message translates to:
+  /// **'K2O'**
+  String get fertK2o;
+
+  /// No description provided for @fertN.
+  ///
+  /// In de, this message translates to:
+  /// **'N gesamt'**
+  String get fertN;
+
+  /// No description provided for @fertEffect.
+  ///
+  /// In de, this message translates to:
+  /// **'N-Wirksamkeit'**
+  String get fertEffect;
+
+  /// No description provided for @fertName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name'**
+  String get fertName;
+
+  /// No description provided for @fertFertiliserAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenen Dünger anlegen'**
+  String get fertFertiliserAdd;
+
+  /// No description provided for @fertFertilisersEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Dünger. Eigene anlegen oder aus der RLP-Liste übernehmen.'**
+  String get fertFertilisersEmpty;
+
+  /// No description provided for @fertFromCatalog.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus RLP-Liste übernehmen'**
+  String get fertFromCatalog;
+
+  /// No description provided for @fertAddCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} übernehmen'**
+  String fertAddCount(int count);
+
+  /// No description provided for @fertContentLine.
+  ///
+  /// In de, this message translates to:
+  /// **'N {n} % · Wirkung {effect} % · P2O5 {p} % · K2O {k} %'**
+  String fertContentLine(String n, String effect, String p, String k);
+
+  /// No description provided for @fertContentHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gehalte in kg je dt (= %). Wirksamkeit 100 % = mineralisch, weniger = organisch.'**
+  String get fertContentHint;
+
+  /// No description provided for @fertSolid.
+  ///
+  /// In de, this message translates to:
+  /// **'Festmist oder Kompost'**
+  String get fertSolid;
+
+  /// No description provided for @fertSolidHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Hat eine eigene, kürzere Sperrfrist.'**
+  String get fertSolidHint;
+
+  /// No description provided for @fertActive.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktiv'**
+  String get fertActive;
+
+  /// No description provided for @fertApplyToSeason.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufzeichnungen im Erntejahr {year} anpassen'**
+  String fertApplyToSeason(int year);
+
+  /// No description provided for @fertApplyToSeasonHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Jede betroffene Aufzeichnung wird storniert und mit dem neuen Gehalt neu angelegt.'**
+  String get fertApplyToSeasonHint;
+
+  /// No description provided for @fertCorrected.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Aufzeichnungen angepasst'**
+  String fertCorrected(int count);
+
+  /// No description provided for @fertRed.
+  ///
+  /// In de, this message translates to:
+  /// **'Rot'**
+  String get fertRed;
+
+  /// No description provided for @fertYellow.
+  ///
+  /// In de, this message translates to:
+  /// **'Gelb'**
+  String get fertYellow;
+
+  /// No description provided for @fertByHand.
+  ///
+  /// In de, this message translates to:
+  /// **'von Hand'**
+  String get fertByHand;
+
+  /// No description provided for @fertZonesRefresh.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit Landeskarte abgleichen'**
+  String get fertZonesRefresh;
+
+  /// No description provided for @fertZonesNever.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht abgeglichen'**
+  String get fertZonesNever;
+
+  /// No description provided for @fertZonesChecked.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgeglichen am {date}'**
+  String fertZonesChecked(String date);
+
+  /// No description provided for @fertZonesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab der Hälfte der Fläche gilt ein Schlag als im Gebiet. Antippen, um es von Hand festzulegen.'**
+  String get fertZonesHint;
+
+  /// No description provided for @fertZoneAuto.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach Landeskarte'**
+  String get fertZoneAuto;
+
+  /// No description provided for @fertZoneInside.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Gebiet'**
+  String get fertZoneInside;
+
+  /// No description provided for @fertZoneOutside.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht im Gebiet'**
+  String get fertZoneOutside;
+
+  /// No description provided for @fertRulesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorgaben nach DüV und Landesdüngeverordnung RLP. Jeder Wert lässt sich je Erntejahr ändern; die Auswertung rechnet immer mit den aktuellen Werten, auch rückwirkend.'**
+  String get fertRulesHint;
+
+  /// No description provided for @fertRulesReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf Vorgaben zurücksetzen'**
+  String get fertRulesReset;
+
+  /// No description provided for @fertRuleDefault.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorgabe: {value}'**
+  String fertRuleDefault(String value);
+
+  /// No description provided for @fertRuleChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Geändert, Vorgabe: {value}'**
+  String fertRuleChanged(String value);
+
+  /// No description provided for @fertRuleVineCap.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchste N-Obergrenze im Weinbau'**
+  String get fertRuleVineCap;
+
+  /// No description provided for @fertRuleRedReduction.
+  ///
+  /// In de, this message translates to:
+  /// **'Rote Gebiete: Abschlag'**
+  String get fertRuleRedReduction;
+
+  /// No description provided for @fertRuleRedMineral.
+  ///
+  /// In de, this message translates to:
+  /// **'Rote Gebiete: oder Mineral-N im Schnitt höchstens'**
+  String get fertRuleRedMineral;
+
+  /// No description provided for @fertRuleRedTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Rote Gebiete: und Gesamt-N im Schnitt höchstens'**
+  String get fertRuleRedTotal;
+
+  /// No description provided for @fertRuleOrganic.
+  ///
+  /// In de, this message translates to:
+  /// **'N aus organischen Düngern höchstens'**
+  String get fertRuleOrganic;
+
+  /// No description provided for @fertRuleRecordDays.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufzeichnen innerhalb von'**
+  String get fertRuleRecordDays;
+
+  /// No description provided for @fertRuleNeedDeadline.
+  ///
+  /// In de, this message translates to:
+  /// **'Rote Gebiete: Bedarf ermittelt bis'**
+  String get fertRuleNeedDeadline;
+
+  /// No description provided for @fertRuleSummary.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahressumme bis (Folgejahr)'**
+  String get fertRuleSummary;
+
+  /// No description provided for @fertClosedPeriods.
+  ///
+  /// In de, this message translates to:
+  /// **'Sperrfristen für N-Dünger'**
+  String get fertClosedPeriods;
+
+  /// No description provided for @fertRuleClosedArable.
+  ///
+  /// In de, this message translates to:
+  /// **'Ackerland'**
+  String get fertRuleClosedArable;
+
+  /// No description provided for @fertRuleClosedVineyard.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinberg'**
+  String get fertRuleClosedVineyard;
+
+  /// No description provided for @fertRuleClosedGrassland.
+  ///
+  /// In de, this message translates to:
+  /// **'Grünland und Feldfutter'**
+  String get fertRuleClosedGrassland;
+
+  /// No description provided for @fertRuleClosedGrasslandRed.
+  ///
+  /// In de, this message translates to:
+  /// **'Grünland im roten Gebiet'**
+  String get fertRuleClosedGrasslandRed;
+
+  /// No description provided for @fertRuleClosedSolid.
+  ///
+  /// In de, this message translates to:
+  /// **'Festmist und Kompost'**
+  String get fertRuleClosedSolid;
+
+  /// No description provided for @fertFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'von'**
+  String get fertFrom;
+
+  /// No description provided for @fertTo.
+  ///
+  /// In de, this message translates to:
+  /// **'bis'**
+  String get fertTo;
+
+  /// No description provided for @fertDays.
+  ///
+  /// In de, this message translates to:
+  /// **'Tagen'**
+  String get fertDays;
+
+  /// No description provided for @fertMonthDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Tage als TT.MM. eingeben, z. B. 31.03.'**
+  String get fertMonthDay;
+
+  /// No description provided for @fertWarnNoNeed.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Bedarfsermittlung'**
+  String get fertWarnNoNeed;
+
+  /// No description provided for @fertWarnNLimit.
+  ///
+  /// In de, this message translates to:
+  /// **'N-Obergrenze überschritten: {applied} von {limit} kg N/ha'**
+  String fertWarnNLimit(String applied, String limit);
+
+  /// No description provided for @fertWarnP2o5.
+  ///
+  /// In de, this message translates to:
+  /// **'P2O5-Abfuhr im gelben Gebiet überschritten: {applied} von {limit} kg/ha'**
+  String fertWarnP2o5(String applied, String limit);
+
+  /// No description provided for @fertWarnClosed.
+  ///
+  /// In de, this message translates to:
+  /// **'In der Sperrfrist ({start} bis {end})'**
+  String fertWarnClosed(String start, String end);
+
+  /// No description provided for @fertWarnInputs.
+  ///
+  /// In de, this message translates to:
+  /// **'Angaben unvollständig'**
+  String get fertWarnInputs;
+
+  /// No description provided for @fertWarnPartlyRed.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur teilweise im roten Gebiet'**
+  String get fertWarnPartlyRed;
+
+  /// No description provided for @fertWarnUndated.
+  ///
+  /// In de, this message translates to:
+  /// **'Datum der Bedarfsermittlung fehlt'**
+  String get fertWarnUndated;
+
+  /// No description provided for @fertWarnAfterDeadline.
+  ///
+  /// In de, this message translates to:
+  /// **'Bedarf erst nach dem {deadline} ermittelt'**
+  String fertWarnAfterDeadline(String deadline);
+
+  /// No description provided for @fertWarnAfterFirstDose.
+  ///
+  /// In de, this message translates to:
+  /// **'Bedarf erst nach der ersten Düngung am {first} ermittelt'**
+  String fertWarnAfterFirstDose(String first);
+
+  /// No description provided for @fertWarnMissingDeadline.
+  ///
+  /// In de, this message translates to:
+  /// **'Bedarfsermittlung fehlt, Frist war der {deadline}'**
+  String fertWarnMissingDeadline(String deadline);
+
+  /// No description provided for @fertWarnOrganicPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'{plot}: {applied} kg N/ha aus organischen Düngern, erlaubt {limit}'**
+  String fertWarnOrganicPlot(String plot, String applied, String limit);
+
+  /// No description provided for @fertWarnLate.
+  ///
+  /// In de, this message translates to:
+  /// **'Erst {days} Tage nach der Düngung aufgezeichnet'**
+  String fertWarnLate(String days);
+
+  /// No description provided for @fertWarnRecordsWithoutNeed.
+  ///
+  /// In de, this message translates to:
+  /// **'Gedüngt ohne Bedarfsermittlung: {plots}'**
+  String fertWarnRecordsWithoutNeed(String plots);
+
+  /// No description provided for @fertWarnPlotsWithoutNeed.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge ohne Bedarfsermittlung: {plots}'**
+  String fertWarnPlotsWithoutNeed(String plots);
+
+  /// No description provided for @fertWarnZonesUnchecked.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Schläge nicht mit roten/gelben Gebieten abgeglichen'**
+  String fertWarnZonesUnchecked(String count);
+
+  /// No description provided for @fertWarnTwoUnits.
+  ///
+  /// In de, this message translates to:
+  /// **'{plot} steht in zwei Einheiten: {units}'**
+  String fertWarnTwoUnits(String plot, String units);
+
+  /// No description provided for @fertWarnRed.
+  ///
+  /// In de, this message translates to:
+  /// **'Rote Gebiete: {applied} kg verfügbarer N gedüngt, erlaubt {allowed} kg'**
+  String fertWarnRed(String applied, String allowed);
+
+  /// No description provided for @fertWarnOrganicFarm.
+  ///
+  /// In de, this message translates to:
+  /// **'{applied} kg N/ha aus organischen Düngern im Betrieb, erlaubt {limit}'**
+  String fertWarnOrganicFarm(String applied, String limit);
+
+  /// No description provided for @fertLiveLine.
+  ///
+  /// In de, this message translates to:
+  /// **'{perHa} · hier {total}'**
+  String fertLiveLine(String perHa, String total);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

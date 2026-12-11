@@ -20,6 +20,7 @@ import '../../work/gps_live.dart';
 import '../../work/live_work.dart';
 import '../../work/task_tracks.dart';
 import '../../work/work_master.dart';
+import '../fertilising/fert_texts.dart';
 import '../messages.dart';
 import '../plots/plot_layers.dart';
 import '../spray/spray_texts.dart';
@@ -228,6 +229,22 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
     final me = ref.watch(currentUserProvider)?.id;
     final weak = last == null || last.accuracyM > params.maxAccuracyM;
     final names = [for (final id in current) byId[id]?.name ?? l10n.sprayUnknown]..sort();
+    final fertPlan = widget.task?.fertiliserPlanId == null
+        ? null
+        : ref
+              .watch(fertPlansProvider)
+              .value
+              ?.where((p) => p.id == widget.task!.fertiliserPlanId)
+              .firstOrNull;
+    String? fertiliserText(Set<String> here) {
+      if (fertPlan == null) return null;
+      final plots = [for (final id in here) ?byId[id]];
+      final perHa = kgHa(fertPlan.amountKgPerHa, locale, digits: 1);
+      if (plots.isEmpty) return perHa;
+      final total = plots.fold(0.0, (s, p) => s + fertPlan.kgFor(p.areaM2Official ?? p.areaM2Calc));
+      return l10n.fertLiveLine(perHa, kg(total, locale));
+    }
+
     final countsArea = widget.type?.countsArea ?? true;
 
     final status = work.check
@@ -413,6 +430,16 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                                       overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.bodySmall,
                                     ),
+                                    // What to spread here, from the fertiliser plan (ADR-091).
+                                    if (fertiliserText(current) case final text?)
+                                      Text(
+                                        text,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: theme.textTheme.bodyMedium?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
                                   ],
                                 ),
                               ),

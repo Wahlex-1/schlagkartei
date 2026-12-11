@@ -117,6 +117,7 @@ class MoreScreen extends ConsumerWidget {
   static Color _color(Area area, ThemeData theme) => switch (area) {
     Area.machines => Colors.orange.shade700,
     Area.land => Colors.brown.shade400,
+    Area.fertilising => Colors.green.shade600,
     Area.reports || Area.costRates => Colors.blue.shade600,
     Area.users => Colors.teal.shade600,
     Area.research => Colors.pink.shade400,

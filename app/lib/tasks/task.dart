@@ -34,6 +34,7 @@ class TaskInfo {
     this.assignedUserIds = const [],
     this.notes,
     this.sprayPlanId,
+    this.fertiliserPlanId,
   });
 
   factory TaskInfo.fromJson(Map<String, dynamic> j) => TaskInfo(
@@ -46,6 +47,7 @@ class TaskInfo {
     assignedUserIds: _ids(j['assigned_user_ids'] ?? const []),
     notes: j['notes'] as String?,
     sprayPlanId: j['spray_plan_id'] as String?,
+    fertiliserPlanId: j['fertiliser_plan_id'] as String?,
     active: j['active'] as bool? ?? true,
     version: j['version'] as int,
   );
@@ -65,6 +67,9 @@ class TaskInfo {
 
   /// Set on the task of a released spray plan; it is done by applications.
   final String? sprayPlanId;
+
+  /// Set on the task of a released fertiliser plan (ADR-091).
+  final String? fertiliserPlanId;
   final bool active;
   final int version;
 

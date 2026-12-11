@@ -11556,6 +11556,15 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _fertiliserPlanIdMeta = const VerificationMeta('fertiliserPlanId');
+  @override
+  late final GeneratedColumn<String> fertiliserPlanId = GeneratedColumn<String>(
+    'fertiliser_plan_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _activeMeta = const VerificationMeta('active');
   @override
   late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
@@ -11595,6 +11604,7 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     assignedUserIds,
     notes,
     sprayPlanId,
+    fertiliserPlanId,
     active,
     version,
     serverSeq,
@@ -11660,6 +11670,12 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
         sprayPlanId.isAcceptableOrUnknown(data['spray_plan_id']!, _sprayPlanIdMeta),
       );
     }
+    if (data.containsKey('fertiliser_plan_id')) {
+      context.handle(
+        _fertiliserPlanIdMeta,
+        fertiliserPlanId.isAcceptableOrUnknown(data['fertiliser_plan_id']!, _fertiliserPlanIdMeta),
+      );
+    }
     if (data.containsKey('active')) {
       context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
     } else if (isInserting) {
@@ -11720,6 +11736,10 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
         DriftSqlType.string,
         data['${effectivePrefix}spray_plan_id'],
       ),
+      fertiliserPlanId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fertiliser_plan_id'],
+      ),
       active: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}active'],
@@ -11751,6 +11771,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
   final String assignedUserIds;
   final String? notes;
   final String? sprayPlanId;
+  final String? fertiliserPlanId;
   final bool active;
   final int version;
   final int serverSeq;
@@ -11764,6 +11785,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     required this.assignedUserIds,
     this.notes,
     this.sprayPlanId,
+    this.fertiliserPlanId,
     required this.active,
     required this.version,
     required this.serverSeq,
@@ -11788,6 +11810,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     if (!nullToAbsent || sprayPlanId != null) {
       map['spray_plan_id'] = Variable<String>(sprayPlanId);
     }
+    if (!nullToAbsent || fertiliserPlanId != null) {
+      map['fertiliser_plan_id'] = Variable<String>(fertiliserPlanId);
+    }
     map['active'] = Variable<bool>(active);
     map['version'] = Variable<int>(version);
     map['server_seq'] = Variable<int>(serverSeq);
@@ -11805,6 +11830,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       assignedUserIds: Value(assignedUserIds),
       notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
       sprayPlanId: sprayPlanId == null && nullToAbsent ? const Value.absent() : Value(sprayPlanId),
+      fertiliserPlanId: fertiliserPlanId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fertiliserPlanId),
       active: Value(active),
       version: Value(version),
       serverSeq: Value(serverSeq),
@@ -11823,6 +11851,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       assignedUserIds: serializer.fromJson<String>(json['assignedUserIds']),
       notes: serializer.fromJson<String?>(json['notes']),
       sprayPlanId: serializer.fromJson<String?>(json['sprayPlanId']),
+      fertiliserPlanId: serializer.fromJson<String?>(json['fertiliserPlanId']),
       active: serializer.fromJson<bool>(json['active']),
       version: serializer.fromJson<int>(json['version']),
       serverSeq: serializer.fromJson<int>(json['serverSeq']),
@@ -11841,6 +11870,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       'assignedUserIds': serializer.toJson<String>(assignedUserIds),
       'notes': serializer.toJson<String?>(notes),
       'sprayPlanId': serializer.toJson<String?>(sprayPlanId),
+      'fertiliserPlanId': serializer.toJson<String?>(fertiliserPlanId),
       'active': serializer.toJson<bool>(active),
       'version': serializer.toJson<int>(version),
       'serverSeq': serializer.toJson<int>(serverSeq),
@@ -11857,6 +11887,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     String? assignedUserIds,
     Value<String?> notes = const Value.absent(),
     Value<String?> sprayPlanId = const Value.absent(),
+    Value<String?> fertiliserPlanId = const Value.absent(),
     bool? active,
     int? version,
     int? serverSeq,
@@ -11870,6 +11901,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     assignedUserIds: assignedUserIds ?? this.assignedUserIds,
     notes: notes.present ? notes.value : this.notes,
     sprayPlanId: sprayPlanId.present ? sprayPlanId.value : this.sprayPlanId,
+    fertiliserPlanId: fertiliserPlanId.present ? fertiliserPlanId.value : this.fertiliserPlanId,
     active: active ?? this.active,
     version: version ?? this.version,
     serverSeq: serverSeq ?? this.serverSeq,
@@ -11887,6 +11919,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           : this.assignedUserIds,
       notes: data.notes.present ? data.notes.value : this.notes,
       sprayPlanId: data.sprayPlanId.present ? data.sprayPlanId.value : this.sprayPlanId,
+      fertiliserPlanId: data.fertiliserPlanId.present
+          ? data.fertiliserPlanId.value
+          : this.fertiliserPlanId,
       active: data.active.present ? data.active.value : this.active,
       version: data.version.present ? data.version.value : this.version,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
@@ -11905,6 +11940,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ..write('assignedUserIds: $assignedUserIds, ')
           ..write('notes: $notes, ')
           ..write('sprayPlanId: $sprayPlanId, ')
+          ..write('fertiliserPlanId: $fertiliserPlanId, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
           ..write('serverSeq: $serverSeq')
@@ -11923,6 +11959,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     assignedUserIds,
     notes,
     sprayPlanId,
+    fertiliserPlanId,
     active,
     version,
     serverSeq,
@@ -11940,6 +11977,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           other.assignedUserIds == this.assignedUserIds &&
           other.notes == this.notes &&
           other.sprayPlanId == this.sprayPlanId &&
+          other.fertiliserPlanId == this.fertiliserPlanId &&
           other.active == this.active &&
           other.version == this.version &&
           other.serverSeq == this.serverSeq);
@@ -11955,6 +11993,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
   final Value<String> assignedUserIds;
   final Value<String?> notes;
   final Value<String?> sprayPlanId;
+  final Value<String?> fertiliserPlanId;
   final Value<bool> active;
   final Value<int> version;
   final Value<int> serverSeq;
@@ -11969,6 +12008,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     this.assignedUserIds = const Value.absent(),
     this.notes = const Value.absent(),
     this.sprayPlanId = const Value.absent(),
+    this.fertiliserPlanId = const Value.absent(),
     this.active = const Value.absent(),
     this.version = const Value.absent(),
     this.serverSeq = const Value.absent(),
@@ -11984,6 +12024,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     required String assignedUserIds,
     this.notes = const Value.absent(),
     this.sprayPlanId = const Value.absent(),
+    this.fertiliserPlanId = const Value.absent(),
     required bool active,
     required int version,
     required int serverSeq,
@@ -12006,6 +12047,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     Expression<String>? assignedUserIds,
     Expression<String>? notes,
     Expression<String>? sprayPlanId,
+    Expression<String>? fertiliserPlanId,
     Expression<bool>? active,
     Expression<int>? version,
     Expression<int>? serverSeq,
@@ -12021,6 +12063,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       if (assignedUserIds != null) 'assigned_user_ids': assignedUserIds,
       if (notes != null) 'notes': notes,
       if (sprayPlanId != null) 'spray_plan_id': sprayPlanId,
+      if (fertiliserPlanId != null) 'fertiliser_plan_id': fertiliserPlanId,
       if (active != null) 'active': active,
       if (version != null) 'version': version,
       if (serverSeq != null) 'server_seq': serverSeq,
@@ -12038,6 +12081,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     Value<String>? assignedUserIds,
     Value<String?>? notes,
     Value<String?>? sprayPlanId,
+    Value<String?>? fertiliserPlanId,
     Value<bool>? active,
     Value<int>? version,
     Value<int>? serverSeq,
@@ -12053,6 +12097,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       assignedUserIds: assignedUserIds ?? this.assignedUserIds,
       notes: notes ?? this.notes,
       sprayPlanId: sprayPlanId ?? this.sprayPlanId,
+      fertiliserPlanId: fertiliserPlanId ?? this.fertiliserPlanId,
       active: active ?? this.active,
       version: version ?? this.version,
       serverSeq: serverSeq ?? this.serverSeq,
@@ -12090,6 +12135,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     if (sprayPlanId.present) {
       map['spray_plan_id'] = Variable<String>(sprayPlanId.value);
     }
+    if (fertiliserPlanId.present) {
+      map['fertiliser_plan_id'] = Variable<String>(fertiliserPlanId.value);
+    }
     if (active.present) {
       map['active'] = Variable<bool>(active.value);
     }
@@ -12117,6 +12165,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
           ..write('assignedUserIds: $assignedUserIds, ')
           ..write('notes: $notes, ')
           ..write('sprayPlanId: $sprayPlanId, ')
+          ..write('fertiliserPlanId: $fertiliserPlanId, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
           ..write('serverSeq: $serverSeq, ')
@@ -18426,6 +18475,1603 @@ class LocalMachineEventPhotosCompanion extends UpdateCompanion<LocalMachineEvent
   }
 }
 
+class $LocalFertiliserPlansTable extends LocalFertiliserPlans
+    with TableInfo<$LocalFertiliserPlansTable, LocalFertiliserPlan> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalFertiliserPlansTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plannedDateMeta = const VerificationMeta('plannedDate');
+  @override
+  late final GeneratedColumn<DateTime> plannedDate = GeneratedColumn<DateTime>(
+    'planned_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plotIdsMeta = const VerificationMeta('plotIds');
+  @override
+  late final GeneratedColumn<String> plotIds = GeneratedColumn<String>(
+    'plot_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta('productId');
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountKgPerHaMeta = const VerificationMeta('amountKgPerHa');
+  @override
+  late final GeneratedColumn<double> amountKgPerHa = GeneratedColumn<double>(
+    'amount_kg_per_ha',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    plannedDate,
+    plotIds,
+    productId,
+    amountKgPerHa,
+    notes,
+    status,
+    active,
+    version,
+    serverSeq,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_fertiliser_plans';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalFertiliserPlan> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('planned_date')) {
+      context.handle(
+        _plannedDateMeta,
+        plannedDate.isAcceptableOrUnknown(data['planned_date']!, _plannedDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_plannedDateMeta);
+    }
+    if (data.containsKey('plot_ids')) {
+      context.handle(_plotIdsMeta, plotIds.isAcceptableOrUnknown(data['plot_ids']!, _plotIdsMeta));
+    } else if (isInserting) {
+      context.missing(_plotIdsMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('amount_kg_per_ha')) {
+      context.handle(
+        _amountKgPerHaMeta,
+        amountKgPerHa.isAcceptableOrUnknown(data['amount_kg_per_ha']!, _amountKgPerHaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountKgPerHaMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('status')) {
+      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+    } else if (isInserting) {
+      context.missing(_statusMeta);
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalFertiliserPlan map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalFertiliserPlan(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      plannedDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}planned_date'],
+      )!,
+      plotIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot_ids'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      amountKgPerHa: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount_kg_per_ha'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalFertiliserPlansTable createAlias(String alias) {
+    return $LocalFertiliserPlansTable(attachedDatabase, alias);
+  }
+}
+
+class LocalFertiliserPlan extends DataClass implements Insertable<LocalFertiliserPlan> {
+  final String id;
+  final DateTime plannedDate;
+  final String plotIds;
+  final String productId;
+  final double amountKgPerHa;
+  final String? notes;
+  final String status;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalFertiliserPlan({
+    required this.id,
+    required this.plannedDate,
+    required this.plotIds,
+    required this.productId,
+    required this.amountKgPerHa,
+    this.notes,
+    required this.status,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['planned_date'] = Variable<DateTime>(plannedDate);
+    map['plot_ids'] = Variable<String>(plotIds);
+    map['product_id'] = Variable<String>(productId);
+    map['amount_kg_per_ha'] = Variable<double>(amountKgPerHa);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['status'] = Variable<String>(status);
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalFertiliserPlansCompanion toCompanion(bool nullToAbsent) {
+    return LocalFertiliserPlansCompanion(
+      id: Value(id),
+      plannedDate: Value(plannedDate),
+      plotIds: Value(plotIds),
+      productId: Value(productId),
+      amountKgPerHa: Value(amountKgPerHa),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      status: Value(status),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalFertiliserPlan.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalFertiliserPlan(
+      id: serializer.fromJson<String>(json['id']),
+      plannedDate: serializer.fromJson<DateTime>(json['plannedDate']),
+      plotIds: serializer.fromJson<String>(json['plotIds']),
+      productId: serializer.fromJson<String>(json['productId']),
+      amountKgPerHa: serializer.fromJson<double>(json['amountKgPerHa']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      status: serializer.fromJson<String>(json['status']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'plannedDate': serializer.toJson<DateTime>(plannedDate),
+      'plotIds': serializer.toJson<String>(plotIds),
+      'productId': serializer.toJson<String>(productId),
+      'amountKgPerHa': serializer.toJson<double>(amountKgPerHa),
+      'notes': serializer.toJson<String?>(notes),
+      'status': serializer.toJson<String>(status),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalFertiliserPlan copyWith({
+    String? id,
+    DateTime? plannedDate,
+    String? plotIds,
+    String? productId,
+    double? amountKgPerHa,
+    Value<String?> notes = const Value.absent(),
+    String? status,
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalFertiliserPlan(
+    id: id ?? this.id,
+    plannedDate: plannedDate ?? this.plannedDate,
+    plotIds: plotIds ?? this.plotIds,
+    productId: productId ?? this.productId,
+    amountKgPerHa: amountKgPerHa ?? this.amountKgPerHa,
+    notes: notes.present ? notes.value : this.notes,
+    status: status ?? this.status,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalFertiliserPlan copyWithCompanion(LocalFertiliserPlansCompanion data) {
+    return LocalFertiliserPlan(
+      id: data.id.present ? data.id.value : this.id,
+      plannedDate: data.plannedDate.present ? data.plannedDate.value : this.plannedDate,
+      plotIds: data.plotIds.present ? data.plotIds.value : this.plotIds,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      amountKgPerHa: data.amountKgPerHa.present ? data.amountKgPerHa.value : this.amountKgPerHa,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      status: data.status.present ? data.status.value : this.status,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalFertiliserPlan(')
+          ..write('id: $id, ')
+          ..write('plannedDate: $plannedDate, ')
+          ..write('plotIds: $plotIds, ')
+          ..write('productId: $productId, ')
+          ..write('amountKgPerHa: $amountKgPerHa, ')
+          ..write('notes: $notes, ')
+          ..write('status: $status, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    plannedDate,
+    plotIds,
+    productId,
+    amountKgPerHa,
+    notes,
+    status,
+    active,
+    version,
+    serverSeq,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalFertiliserPlan &&
+          other.id == this.id &&
+          other.plannedDate == this.plannedDate &&
+          other.plotIds == this.plotIds &&
+          other.productId == this.productId &&
+          other.amountKgPerHa == this.amountKgPerHa &&
+          other.notes == this.notes &&
+          other.status == this.status &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalFertiliserPlansCompanion extends UpdateCompanion<LocalFertiliserPlan> {
+  final Value<String> id;
+  final Value<DateTime> plannedDate;
+  final Value<String> plotIds;
+  final Value<String> productId;
+  final Value<double> amountKgPerHa;
+  final Value<String?> notes;
+  final Value<String> status;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalFertiliserPlansCompanion({
+    this.id = const Value.absent(),
+    this.plannedDate = const Value.absent(),
+    this.plotIds = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.amountKgPerHa = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.status = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalFertiliserPlansCompanion.insert({
+    required String id,
+    required DateTime plannedDate,
+    required String plotIds,
+    required String productId,
+    required double amountKgPerHa,
+    this.notes = const Value.absent(),
+    required String status,
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       plannedDate = Value(plannedDate),
+       plotIds = Value(plotIds),
+       productId = Value(productId),
+       amountKgPerHa = Value(amountKgPerHa),
+       status = Value(status),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalFertiliserPlan> custom({
+    Expression<String>? id,
+    Expression<DateTime>? plannedDate,
+    Expression<String>? plotIds,
+    Expression<String>? productId,
+    Expression<double>? amountKgPerHa,
+    Expression<String>? notes,
+    Expression<String>? status,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (plannedDate != null) 'planned_date': plannedDate,
+      if (plotIds != null) 'plot_ids': plotIds,
+      if (productId != null) 'product_id': productId,
+      if (amountKgPerHa != null) 'amount_kg_per_ha': amountKgPerHa,
+      if (notes != null) 'notes': notes,
+      if (status != null) 'status': status,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalFertiliserPlansCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? plannedDate,
+    Value<String>? plotIds,
+    Value<String>? productId,
+    Value<double>? amountKgPerHa,
+    Value<String?>? notes,
+    Value<String>? status,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalFertiliserPlansCompanion(
+      id: id ?? this.id,
+      plannedDate: plannedDate ?? this.plannedDate,
+      plotIds: plotIds ?? this.plotIds,
+      productId: productId ?? this.productId,
+      amountKgPerHa: amountKgPerHa ?? this.amountKgPerHa,
+      notes: notes ?? this.notes,
+      status: status ?? this.status,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (plannedDate.present) {
+      map['planned_date'] = Variable<DateTime>(plannedDate.value);
+    }
+    if (plotIds.present) {
+      map['plot_ids'] = Variable<String>(plotIds.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (amountKgPerHa.present) {
+      map['amount_kg_per_ha'] = Variable<double>(amountKgPerHa.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalFertiliserPlansCompanion(')
+          ..write('id: $id, ')
+          ..write('plannedDate: $plannedDate, ')
+          ..write('plotIds: $plotIds, ')
+          ..write('productId: $productId, ')
+          ..write('amountKgPerHa: $amountKgPerHa, ')
+          ..write('notes: $notes, ')
+          ..write('status: $status, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
+    with TableInfo<$LocalFertiliserRecordsTable, LocalFertiliserRecord> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalFertiliserRecordsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plotIdMeta = const VerificationMeta('plotId');
+  @override
+  late final GeneratedColumn<String> plotId = GeneratedColumn<String>(
+    'plot_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta('productId');
+  @override
+  late final GeneratedColumn<String> productId = GeneratedColumn<String>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _appliedOnMeta = const VerificationMeta('appliedOn');
+  @override
+  late final GeneratedColumn<DateTime> appliedOn = GeneratedColumn<DateTime>(
+    'applied_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seasonMeta = const VerificationMeta('season');
+  @override
+  late final GeneratedColumn<int> season = GeneratedColumn<int>(
+    'season',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _amountKgPerHaMeta = const VerificationMeta('amountKgPerHa');
+  @override
+  late final GeneratedColumn<double> amountKgPerHa = GeneratedColumn<double>(
+    'amount_kg_per_ha',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _areaM2Meta = const VerificationMeta('areaM2');
+  @override
+  late final GeneratedColumn<double> areaM2 = GeneratedColumn<double>(
+    'area_m2',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _planIdMeta = const VerificationMeta('planId');
+  @override
+  late final GeneratedColumn<String> planId = GeneratedColumn<String>(
+    'plan_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _applicatorUserIdMeta = const VerificationMeta('applicatorUserId');
+  @override
+  late final GeneratedColumn<String> applicatorUserId = GeneratedColumn<String>(
+    'applicator_user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _productNameMeta = const VerificationMeta('productName');
+  @override
+  late final GeneratedColumn<String> productName = GeneratedColumn<String>(
+    'product_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  @override
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  @override
+  late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
+    'corrects_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  @override
+  late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
+    'is_reversal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RowSyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RowSyncState>($LocalFertiliserRecordsTable.$convertersyncState);
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  @override
+  late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
+    'reject_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    plotId,
+    productId,
+    appliedOn,
+    season,
+    amountKgPerHa,
+    areaM2,
+    planId,
+    taskId,
+    applicatorUserId,
+    notes,
+    productName,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_fertiliser_records';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalFertiliserRecord> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('plot_id')) {
+      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+    } else if (isInserting) {
+      context.missing(_plotIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('applied_on')) {
+      context.handle(
+        _appliedOnMeta,
+        appliedOn.isAcceptableOrUnknown(data['applied_on']!, _appliedOnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_appliedOnMeta);
+    }
+    if (data.containsKey('season')) {
+      context.handle(_seasonMeta, season.isAcceptableOrUnknown(data['season']!, _seasonMeta));
+    } else if (isInserting) {
+      context.missing(_seasonMeta);
+    }
+    if (data.containsKey('amount_kg_per_ha')) {
+      context.handle(
+        _amountKgPerHaMeta,
+        amountKgPerHa.isAcceptableOrUnknown(data['amount_kg_per_ha']!, _amountKgPerHaMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountKgPerHaMeta);
+    }
+    if (data.containsKey('area_m2')) {
+      context.handle(_areaM2Meta, areaM2.isAcceptableOrUnknown(data['area_m2']!, _areaM2Meta));
+    } else if (isInserting) {
+      context.missing(_areaM2Meta);
+    }
+    if (data.containsKey('plan_id')) {
+      context.handle(_planIdMeta, planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta));
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(_taskIdMeta, taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta));
+    }
+    if (data.containsKey('applicator_user_id')) {
+      context.handle(
+        _applicatorUserIdMeta,
+        applicatorUserId.isAcceptableOrUnknown(data['applicator_user_id']!, _applicatorUserIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_applicatorUserIdMeta);
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('product_name')) {
+      context.handle(
+        _productNameMeta,
+        productName.isAcceptableOrUnknown(data['product_name']!, _productNameMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    }
+    if (data.containsKey('corrects_id')) {
+      context.handle(
+        _correctsIdMeta,
+        correctsId.isAcceptableOrUnknown(data['corrects_id']!, _correctsIdMeta),
+      );
+    }
+    if (data.containsKey('is_reversal')) {
+      context.handle(
+        _isReversalMeta,
+        isReversal.isAcceptableOrUnknown(data['is_reversal']!, _isReversalMeta),
+      );
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('reject_reason')) {
+      context.handle(
+        _rejectReasonMeta,
+        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalFertiliserRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalFertiliserRecord(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      plotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_id'],
+      )!,
+      appliedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}applied_on'],
+      )!,
+      season: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season'],
+      )!,
+      amountKgPerHa: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount_kg_per_ha'],
+      )!,
+      areaM2: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}area_m2'],
+      )!,
+      planId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plan_id'],
+      ),
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
+      applicatorUserId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}applicator_user_id'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      productName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}product_name'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      ),
+      correctsId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}corrects_id'],
+      ),
+      isReversal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_reversal'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      syncState: $LocalFertiliserRecordsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      rejectReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reject_reason'],
+      ),
+    );
+  }
+
+  @override
+  $LocalFertiliserRecordsTable createAlias(String alias) {
+    return $LocalFertiliserRecordsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<RowSyncState, String, String> $convertersyncState =
+      const EnumNameConverter<RowSyncState>(RowSyncState.values);
+}
+
+class LocalFertiliserRecord extends DataClass implements Insertable<LocalFertiliserRecord> {
+  final String id;
+  final String plotId;
+  final String productId;
+  final DateTime appliedOn;
+  final int season;
+  final double amountKgPerHa;
+  final double areaM2;
+  final String? planId;
+  final String? taskId;
+  final String applicatorUserId;
+  final String? notes;
+  final String? productName;
+  final DateTime createdAt;
+  final String createdBy;
+  final String? deviceId;
+  final String? correctsId;
+  final bool isReversal;
+  final int? serverSeq;
+  final RowSyncState syncState;
+  final String? rejectReason;
+  const LocalFertiliserRecord({
+    required this.id,
+    required this.plotId,
+    required this.productId,
+    required this.appliedOn,
+    required this.season,
+    required this.amountKgPerHa,
+    required this.areaM2,
+    this.planId,
+    this.taskId,
+    required this.applicatorUserId,
+    this.notes,
+    this.productName,
+    required this.createdAt,
+    required this.createdBy,
+    this.deviceId,
+    this.correctsId,
+    required this.isReversal,
+    this.serverSeq,
+    required this.syncState,
+    this.rejectReason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['plot_id'] = Variable<String>(plotId);
+    map['product_id'] = Variable<String>(productId);
+    map['applied_on'] = Variable<DateTime>(appliedOn);
+    map['season'] = Variable<int>(season);
+    map['amount_kg_per_ha'] = Variable<double>(amountKgPerHa);
+    map['area_m2'] = Variable<double>(areaM2);
+    if (!nullToAbsent || planId != null) {
+      map['plan_id'] = Variable<String>(planId);
+    }
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
+    }
+    map['applicator_user_id'] = Variable<String>(applicatorUserId);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || productName != null) {
+      map['product_name'] = Variable<String>(productName);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || deviceId != null) {
+      map['device_id'] = Variable<String>(deviceId);
+    }
+    if (!nullToAbsent || correctsId != null) {
+      map['corrects_id'] = Variable<String>(correctsId);
+    }
+    map['is_reversal'] = Variable<bool>(isReversal);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $LocalFertiliserRecordsTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    if (!nullToAbsent || rejectReason != null) {
+      map['reject_reason'] = Variable<String>(rejectReason);
+    }
+    return map;
+  }
+
+  LocalFertiliserRecordsCompanion toCompanion(bool nullToAbsent) {
+    return LocalFertiliserRecordsCompanion(
+      id: Value(id),
+      plotId: Value(plotId),
+      productId: Value(productId),
+      appliedOn: Value(appliedOn),
+      season: Value(season),
+      amountKgPerHa: Value(amountKgPerHa),
+      areaM2: Value(areaM2),
+      planId: planId == null && nullToAbsent ? const Value.absent() : Value(planId),
+      taskId: taskId == null && nullToAbsent ? const Value.absent() : Value(taskId),
+      applicatorUserId: Value(applicatorUserId),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      productName: productName == null && nullToAbsent ? const Value.absent() : Value(productName),
+      createdAt: Value(createdAt),
+      createdBy: Value(createdBy),
+      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      isReversal: Value(isReversal),
+      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      syncState: Value(syncState),
+      rejectReason: rejectReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectReason),
+    );
+  }
+
+  factory LocalFertiliserRecord.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalFertiliserRecord(
+      id: serializer.fromJson<String>(json['id']),
+      plotId: serializer.fromJson<String>(json['plotId']),
+      productId: serializer.fromJson<String>(json['productId']),
+      appliedOn: serializer.fromJson<DateTime>(json['appliedOn']),
+      season: serializer.fromJson<int>(json['season']),
+      amountKgPerHa: serializer.fromJson<double>(json['amountKgPerHa']),
+      areaM2: serializer.fromJson<double>(json['areaM2']),
+      planId: serializer.fromJson<String?>(json['planId']),
+      taskId: serializer.fromJson<String?>(json['taskId']),
+      applicatorUserId: serializer.fromJson<String>(json['applicatorUserId']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      productName: serializer.fromJson<String?>(json['productName']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      deviceId: serializer.fromJson<String?>(json['deviceId']),
+      correctsId: serializer.fromJson<String?>(json['correctsId']),
+      isReversal: serializer.fromJson<bool>(json['isReversal']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      syncState: $LocalFertiliserRecordsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      rejectReason: serializer.fromJson<String?>(json['rejectReason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'plotId': serializer.toJson<String>(plotId),
+      'productId': serializer.toJson<String>(productId),
+      'appliedOn': serializer.toJson<DateTime>(appliedOn),
+      'season': serializer.toJson<int>(season),
+      'amountKgPerHa': serializer.toJson<double>(amountKgPerHa),
+      'areaM2': serializer.toJson<double>(areaM2),
+      'planId': serializer.toJson<String?>(planId),
+      'taskId': serializer.toJson<String?>(taskId),
+      'applicatorUserId': serializer.toJson<String>(applicatorUserId),
+      'notes': serializer.toJson<String?>(notes),
+      'productName': serializer.toJson<String?>(productName),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'deviceId': serializer.toJson<String?>(deviceId),
+      'correctsId': serializer.toJson<String?>(correctsId),
+      'isReversal': serializer.toJson<bool>(isReversal),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'syncState': serializer.toJson<String>(
+        $LocalFertiliserRecordsTable.$convertersyncState.toJson(syncState),
+      ),
+      'rejectReason': serializer.toJson<String?>(rejectReason),
+    };
+  }
+
+  LocalFertiliserRecord copyWith({
+    String? id,
+    String? plotId,
+    String? productId,
+    DateTime? appliedOn,
+    int? season,
+    double? amountKgPerHa,
+    double? areaM2,
+    Value<String?> planId = const Value.absent(),
+    Value<String?> taskId = const Value.absent(),
+    String? applicatorUserId,
+    Value<String?> notes = const Value.absent(),
+    Value<String?> productName = const Value.absent(),
+    DateTime? createdAt,
+    String? createdBy,
+    Value<String?> deviceId = const Value.absent(),
+    Value<String?> correctsId = const Value.absent(),
+    bool? isReversal,
+    Value<int?> serverSeq = const Value.absent(),
+    RowSyncState? syncState,
+    Value<String?> rejectReason = const Value.absent(),
+  }) => LocalFertiliserRecord(
+    id: id ?? this.id,
+    plotId: plotId ?? this.plotId,
+    productId: productId ?? this.productId,
+    appliedOn: appliedOn ?? this.appliedOn,
+    season: season ?? this.season,
+    amountKgPerHa: amountKgPerHa ?? this.amountKgPerHa,
+    areaM2: areaM2 ?? this.areaM2,
+    planId: planId.present ? planId.value : this.planId,
+    taskId: taskId.present ? taskId.value : this.taskId,
+    applicatorUserId: applicatorUserId ?? this.applicatorUserId,
+    notes: notes.present ? notes.value : this.notes,
+    productName: productName.present ? productName.value : this.productName,
+    createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy ?? this.createdBy,
+    deviceId: deviceId.present ? deviceId.value : this.deviceId,
+    correctsId: correctsId.present ? correctsId.value : this.correctsId,
+    isReversal: isReversal ?? this.isReversal,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    syncState: syncState ?? this.syncState,
+    rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
+  );
+  LocalFertiliserRecord copyWithCompanion(LocalFertiliserRecordsCompanion data) {
+    return LocalFertiliserRecord(
+      id: data.id.present ? data.id.value : this.id,
+      plotId: data.plotId.present ? data.plotId.value : this.plotId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      appliedOn: data.appliedOn.present ? data.appliedOn.value : this.appliedOn,
+      season: data.season.present ? data.season.value : this.season,
+      amountKgPerHa: data.amountKgPerHa.present ? data.amountKgPerHa.value : this.amountKgPerHa,
+      areaM2: data.areaM2.present ? data.areaM2.value : this.areaM2,
+      planId: data.planId.present ? data.planId.value : this.planId,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      applicatorUserId: data.applicatorUserId.present
+          ? data.applicatorUserId.value
+          : this.applicatorUserId,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      productName: data.productName.present ? data.productName.value : this.productName,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
+      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalFertiliserRecord(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('productId: $productId, ')
+          ..write('appliedOn: $appliedOn, ')
+          ..write('season: $season, ')
+          ..write('amountKgPerHa: $amountKgPerHa, ')
+          ..write('areaM2: $areaM2, ')
+          ..write('planId: $planId, ')
+          ..write('taskId: $taskId, ')
+          ..write('applicatorUserId: $applicatorUserId, ')
+          ..write('notes: $notes, ')
+          ..write('productName: $productName, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    plotId,
+    productId,
+    appliedOn,
+    season,
+    amountKgPerHa,
+    areaM2,
+    planId,
+    taskId,
+    applicatorUserId,
+    notes,
+    productName,
+    createdAt,
+    createdBy,
+    deviceId,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalFertiliserRecord &&
+          other.id == this.id &&
+          other.plotId == this.plotId &&
+          other.productId == this.productId &&
+          other.appliedOn == this.appliedOn &&
+          other.season == this.season &&
+          other.amountKgPerHa == this.amountKgPerHa &&
+          other.areaM2 == this.areaM2 &&
+          other.planId == this.planId &&
+          other.taskId == this.taskId &&
+          other.applicatorUserId == this.applicatorUserId &&
+          other.notes == this.notes &&
+          other.productName == this.productName &&
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.deviceId == this.deviceId &&
+          other.correctsId == this.correctsId &&
+          other.isReversal == this.isReversal &&
+          other.serverSeq == this.serverSeq &&
+          other.syncState == this.syncState &&
+          other.rejectReason == this.rejectReason);
+}
+
+class LocalFertiliserRecordsCompanion extends UpdateCompanion<LocalFertiliserRecord> {
+  final Value<String> id;
+  final Value<String> plotId;
+  final Value<String> productId;
+  final Value<DateTime> appliedOn;
+  final Value<int> season;
+  final Value<double> amountKgPerHa;
+  final Value<double> areaM2;
+  final Value<String?> planId;
+  final Value<String?> taskId;
+  final Value<String> applicatorUserId;
+  final Value<String?> notes;
+  final Value<String?> productName;
+  final Value<DateTime> createdAt;
+  final Value<String> createdBy;
+  final Value<String?> deviceId;
+  final Value<String?> correctsId;
+  final Value<bool> isReversal;
+  final Value<int?> serverSeq;
+  final Value<RowSyncState> syncState;
+  final Value<String?> rejectReason;
+  final Value<int> rowid;
+  const LocalFertiliserRecordsCompanion({
+    this.id = const Value.absent(),
+    this.plotId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.appliedOn = const Value.absent(),
+    this.season = const Value.absent(),
+    this.amountKgPerHa = const Value.absent(),
+    this.areaM2 = const Value.absent(),
+    this.planId = const Value.absent(),
+    this.taskId = const Value.absent(),
+    this.applicatorUserId = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.productName = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalFertiliserRecordsCompanion.insert({
+    required String id,
+    required String plotId,
+    required String productId,
+    required DateTime appliedOn,
+    required int season,
+    required double amountKgPerHa,
+    required double areaM2,
+    this.planId = const Value.absent(),
+    this.taskId = const Value.absent(),
+    required String applicatorUserId,
+    this.notes = const Value.absent(),
+    this.productName = const Value.absent(),
+    required DateTime createdAt,
+    required String createdBy,
+    this.deviceId = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    required RowSyncState syncState,
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       plotId = Value(plotId),
+       productId = Value(productId),
+       appliedOn = Value(appliedOn),
+       season = Value(season),
+       amountKgPerHa = Value(amountKgPerHa),
+       areaM2 = Value(areaM2),
+       applicatorUserId = Value(applicatorUserId),
+       createdAt = Value(createdAt),
+       createdBy = Value(createdBy),
+       syncState = Value(syncState);
+  static Insertable<LocalFertiliserRecord> custom({
+    Expression<String>? id,
+    Expression<String>? plotId,
+    Expression<String>? productId,
+    Expression<DateTime>? appliedOn,
+    Expression<int>? season,
+    Expression<double>? amountKgPerHa,
+    Expression<double>? areaM2,
+    Expression<String>? planId,
+    Expression<String>? taskId,
+    Expression<String>? applicatorUserId,
+    Expression<String>? notes,
+    Expression<String>? productName,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? deviceId,
+    Expression<String>? correctsId,
+    Expression<bool>? isReversal,
+    Expression<int>? serverSeq,
+    Expression<String>? syncState,
+    Expression<String>? rejectReason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (plotId != null) 'plot_id': plotId,
+      if (productId != null) 'product_id': productId,
+      if (appliedOn != null) 'applied_on': appliedOn,
+      if (season != null) 'season': season,
+      if (amountKgPerHa != null) 'amount_kg_per_ha': amountKgPerHa,
+      if (areaM2 != null) 'area_m2': areaM2,
+      if (planId != null) 'plan_id': planId,
+      if (taskId != null) 'task_id': taskId,
+      if (applicatorUserId != null) 'applicator_user_id': applicatorUserId,
+      if (notes != null) 'notes': notes,
+      if (productName != null) 'product_name': productName,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (deviceId != null) 'device_id': deviceId,
+      if (correctsId != null) 'corrects_id': correctsId,
+      if (isReversal != null) 'is_reversal': isReversal,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (syncState != null) 'sync_state': syncState,
+      if (rejectReason != null) 'reject_reason': rejectReason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalFertiliserRecordsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? plotId,
+    Value<String>? productId,
+    Value<DateTime>? appliedOn,
+    Value<int>? season,
+    Value<double>? amountKgPerHa,
+    Value<double>? areaM2,
+    Value<String?>? planId,
+    Value<String?>? taskId,
+    Value<String>? applicatorUserId,
+    Value<String?>? notes,
+    Value<String?>? productName,
+    Value<DateTime>? createdAt,
+    Value<String>? createdBy,
+    Value<String?>? deviceId,
+    Value<String?>? correctsId,
+    Value<bool>? isReversal,
+    Value<int?>? serverSeq,
+    Value<RowSyncState>? syncState,
+    Value<String?>? rejectReason,
+    Value<int>? rowid,
+  }) {
+    return LocalFertiliserRecordsCompanion(
+      id: id ?? this.id,
+      plotId: plotId ?? this.plotId,
+      productId: productId ?? this.productId,
+      appliedOn: appliedOn ?? this.appliedOn,
+      season: season ?? this.season,
+      amountKgPerHa: amountKgPerHa ?? this.amountKgPerHa,
+      areaM2: areaM2 ?? this.areaM2,
+      planId: planId ?? this.planId,
+      taskId: taskId ?? this.taskId,
+      applicatorUserId: applicatorUserId ?? this.applicatorUserId,
+      notes: notes ?? this.notes,
+      productName: productName ?? this.productName,
+      createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      deviceId: deviceId ?? this.deviceId,
+      correctsId: correctsId ?? this.correctsId,
+      isReversal: isReversal ?? this.isReversal,
+      serverSeq: serverSeq ?? this.serverSeq,
+      syncState: syncState ?? this.syncState,
+      rejectReason: rejectReason ?? this.rejectReason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (plotId.present) {
+      map['plot_id'] = Variable<String>(plotId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<String>(productId.value);
+    }
+    if (appliedOn.present) {
+      map['applied_on'] = Variable<DateTime>(appliedOn.value);
+    }
+    if (season.present) {
+      map['season'] = Variable<int>(season.value);
+    }
+    if (amountKgPerHa.present) {
+      map['amount_kg_per_ha'] = Variable<double>(amountKgPerHa.value);
+    }
+    if (areaM2.present) {
+      map['area_m2'] = Variable<double>(areaM2.value);
+    }
+    if (planId.present) {
+      map['plan_id'] = Variable<String>(planId.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (applicatorUserId.present) {
+      map['applicator_user_id'] = Variable<String>(applicatorUserId.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (productName.present) {
+      map['product_name'] = Variable<String>(productName.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (correctsId.present) {
+      map['corrects_id'] = Variable<String>(correctsId.value);
+    }
+    if (isReversal.present) {
+      map['is_reversal'] = Variable<bool>(isReversal.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $LocalFertiliserRecordsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (rejectReason.present) {
+      map['reject_reason'] = Variable<String>(rejectReason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalFertiliserRecordsCompanion(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('productId: $productId, ')
+          ..write('appliedOn: $appliedOn, ')
+          ..write('season: $season, ')
+          ..write('amountKgPerHa: $amountKgPerHa, ')
+          ..write('areaM2: $areaM2, ')
+          ..write('planId: $planId, ')
+          ..write('taskId: $taskId, ')
+          ..write('applicatorUserId: $applicatorUserId, ')
+          ..write('notes: $notes, ')
+          ..write('productName: $productName, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -19107,6 +20753,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalMachineEventPhotosTable localMachineEventPhotos = $LocalMachineEventPhotosTable(
     this,
   );
+  late final $LocalFertiliserPlansTable localFertiliserPlans = $LocalFertiliserPlansTable(this);
+  late final $LocalFertiliserRecordsTable localFertiliserRecords = $LocalFertiliserRecordsTable(
+    this,
+  );
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncKeyValuesTable syncKeyValues = $SyncKeyValuesTable(this);
   @override
@@ -19142,6 +20792,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localMaintenanceItems,
     localMachineEvents,
     localMachineEventPhotos,
+    localFertiliserPlans,
+    localFertiliserRecords,
     outbox,
     syncKeyValues,
   ];
@@ -24234,6 +25886,7 @@ typedef $$LocalTasksTableCreateCompanionBuilder = LocalTasksCompanion Function({
   required String assignedUserIds,
   Value<String?> notes,
   Value<String?> sprayPlanId,
+  Value<String?> fertiliserPlanId,
   required bool active,
   required int version,
   required int serverSeq,
@@ -24249,6 +25902,7 @@ typedef $$LocalTasksTableUpdateCompanionBuilder = LocalTasksCompanion Function({
   Value<String> assignedUserIds,
   Value<String?> notes,
   Value<String?> sprayPlanId,
+  Value<String?> fertiliserPlanId,
   Value<bool> active,
   Value<int> version,
   Value<int> serverSeq,
@@ -24291,6 +25945,11 @@ class $$LocalTasksTableFilterComposer extends Composer<_$AppDatabase, $LocalTask
 
   ColumnFilters<String> get sprayPlanId =>
       $composableBuilder(column: $table.sprayPlanId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get fertiliserPlanId => $composableBuilder(
+    column: $table.fertiliserPlanId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
@@ -24339,6 +25998,11 @@ class $$LocalTasksTableOrderingComposer extends Composer<_$AppDatabase, $LocalTa
   ColumnOrderings<String> get sprayPlanId =>
       $composableBuilder(column: $table.sprayPlanId, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get fertiliserPlanId => $composableBuilder(
+    column: $table.fertiliserPlanId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
 
@@ -24383,6 +26047,9 @@ class $$LocalTasksTableAnnotationComposer extends Composer<_$AppDatabase, $Local
 
   GeneratedColumn<String> get sprayPlanId =>
       $composableBuilder(column: $table.sprayPlanId, builder: (column) => column);
+
+  GeneratedColumn<String> get fertiliserPlanId =>
+      $composableBuilder(column: $table.fertiliserPlanId, builder: (column) => column);
 
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
@@ -24429,6 +26096,7 @@ class $$LocalTasksTableTableManager
                 Value<String> assignedUserIds = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String?> sprayPlanId = const Value.absent(),
+                Value<String?> fertiliserPlanId = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<int> serverSeq = const Value.absent(),
@@ -24443,6 +26111,7 @@ class $$LocalTasksTableTableManager
                 assignedUserIds: assignedUserIds,
                 notes: notes,
                 sprayPlanId: sprayPlanId,
+                fertiliserPlanId: fertiliserPlanId,
                 active: active,
                 version: version,
                 serverSeq: serverSeq,
@@ -24459,6 +26128,7 @@ class $$LocalTasksTableTableManager
                 required String assignedUserIds,
                 Value<String?> notes = const Value.absent(),
                 Value<String?> sprayPlanId = const Value.absent(),
+                Value<String?> fertiliserPlanId = const Value.absent(),
                 required bool active,
                 required int version,
                 required int serverSeq,
@@ -24473,6 +26143,7 @@ class $$LocalTasksTableTableManager
                 assignedUserIds: assignedUserIds,
                 notes: notes,
                 sprayPlanId: sprayPlanId,
+                fertiliserPlanId: fertiliserPlanId,
                 active: active,
                 version: version,
                 serverSeq: serverSeq,
@@ -27236,6 +28907,693 @@ typedef $$LocalMachineEventPhotosTableProcessedTableManager =
       LocalMachineEventPhoto,
       PrefetchHooks Function()
     >;
+typedef $$LocalFertiliserPlansTableCreateCompanionBuilder = LocalFertiliserPlansCompanion Function({
+  required String id,
+  required DateTime plannedDate,
+  required String plotIds,
+  required String productId,
+  required double amountKgPerHa,
+  Value<String?> notes,
+  required String status,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalFertiliserPlansTableUpdateCompanionBuilder = LocalFertiliserPlansCompanion Function({
+  Value<String> id,
+  Value<DateTime> plannedDate,
+  Value<String> plotIds,
+  Value<String> productId,
+  Value<double> amountKgPerHa,
+  Value<String?> notes,
+  Value<String> status,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalFertiliserPlansTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalFertiliserPlansTable> {
+  $$LocalFertiliserPlansTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get plannedDate =>
+      $composableBuilder(column: $table.plannedDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plotIds =>
+      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get amountKgPerHa =>
+      $composableBuilder(column: $table.amountKgPerHa, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalFertiliserPlansTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalFertiliserPlansTable> {
+  $$LocalFertiliserPlansTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get plannedDate =>
+      $composableBuilder(column: $table.plannedDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get plotIds =>
+      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get amountKgPerHa => $composableBuilder(
+    column: $table.amountKgPerHa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalFertiliserPlansTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalFertiliserPlansTable> {
+  $$LocalFertiliserPlansTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get plannedDate =>
+      $composableBuilder(column: $table.plannedDate, builder: (column) => column);
+
+  GeneratedColumn<String> get plotIds =>
+      $composableBuilder(column: $table.plotIds, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<double> get amountKgPerHa =>
+      $composableBuilder(column: $table.amountKgPerHa, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalFertiliserPlansTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalFertiliserPlansTable,
+          LocalFertiliserPlan,
+          $$LocalFertiliserPlansTableFilterComposer,
+          $$LocalFertiliserPlansTableOrderingComposer,
+          $$LocalFertiliserPlansTableAnnotationComposer,
+          $$LocalFertiliserPlansTableCreateCompanionBuilder,
+          $$LocalFertiliserPlansTableUpdateCompanionBuilder,
+          (
+            LocalFertiliserPlan,
+            BaseReferences<_$AppDatabase, $LocalFertiliserPlansTable, LocalFertiliserPlan>,
+          ),
+          LocalFertiliserPlan,
+          PrefetchHooks Function()
+        > {
+  $$LocalFertiliserPlansTableTableManager(_$AppDatabase db, $LocalFertiliserPlansTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalFertiliserPlansTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalFertiliserPlansTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalFertiliserPlansTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> plannedDate = const Value.absent(),
+                Value<String> plotIds = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<double> amountKgPerHa = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalFertiliserPlansCompanion(
+                id: id,
+                plannedDate: plannedDate,
+                plotIds: plotIds,
+                productId: productId,
+                amountKgPerHa: amountKgPerHa,
+                notes: notes,
+                status: status,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime plannedDate,
+                required String plotIds,
+                required String productId,
+                required double amountKgPerHa,
+                Value<String?> notes = const Value.absent(),
+                required String status,
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalFertiliserPlansCompanion.insert(
+                id: id,
+                plannedDate: plannedDate,
+                plotIds: plotIds,
+                productId: productId,
+                amountKgPerHa: amountKgPerHa,
+                notes: notes,
+                status: status,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalFertiliserPlansTable, LocalFertiliserPlan>(table),
+                  BaseReferences<_$AppDatabase, $LocalFertiliserPlansTable, LocalFertiliserPlan>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalFertiliserPlansTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalFertiliserPlansTable,
+      LocalFertiliserPlan,
+      $$LocalFertiliserPlansTableFilterComposer,
+      $$LocalFertiliserPlansTableOrderingComposer,
+      $$LocalFertiliserPlansTableAnnotationComposer,
+      $$LocalFertiliserPlansTableCreateCompanionBuilder,
+      $$LocalFertiliserPlansTableUpdateCompanionBuilder,
+      (
+        LocalFertiliserPlan,
+        BaseReferences<_$AppDatabase, $LocalFertiliserPlansTable, LocalFertiliserPlan>,
+      ),
+      LocalFertiliserPlan,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalFertiliserRecordsTableCreateCompanionBuilder =
+    LocalFertiliserRecordsCompanion Function({
+      required String id,
+      required String plotId,
+      required String productId,
+      required DateTime appliedOn,
+      required int season,
+      required double amountKgPerHa,
+      required double areaM2,
+      Value<String?> planId,
+      Value<String?> taskId,
+      required String applicatorUserId,
+      Value<String?> notes,
+      Value<String?> productName,
+      required DateTime createdAt,
+      required String createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      required RowSyncState syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
+typedef $$LocalFertiliserRecordsTableUpdateCompanionBuilder =
+    LocalFertiliserRecordsCompanion Function({
+      Value<String> id,
+      Value<String> plotId,
+      Value<String> productId,
+      Value<DateTime> appliedOn,
+      Value<int> season,
+      Value<double> amountKgPerHa,
+      Value<double> areaM2,
+      Value<String?> planId,
+      Value<String?> taskId,
+      Value<String> applicatorUserId,
+      Value<String?> notes,
+      Value<String?> productName,
+      Value<DateTime> createdAt,
+      Value<String> createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      Value<RowSyncState> syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
+
+class $$LocalFertiliserRecordsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalFertiliserRecordsTable> {
+  $$LocalFertiliserRecordsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get appliedOn =>
+      $composableBuilder(column: $table.appliedOn, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get amountKgPerHa =>
+      $composableBuilder(column: $table.amountKgPerHa, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get areaM2 =>
+      $composableBuilder(column: $table.areaM2, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get planId =>
+      $composableBuilder(column: $table.planId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get applicatorUserId => $composableBuilder(
+    column: $table.applicatorUserId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get productName =>
+      $composableBuilder(column: $table.productName, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalFertiliserRecordsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalFertiliserRecordsTable> {
+  $$LocalFertiliserRecordsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get appliedOn =>
+      $composableBuilder(column: $table.appliedOn, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get amountKgPerHa => $composableBuilder(
+    column: $table.amountKgPerHa,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get areaM2 =>
+      $composableBuilder(column: $table.areaM2, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get planId =>
+      $composableBuilder(column: $table.planId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get applicatorUserId => $composableBuilder(
+    column: $table.applicatorUserId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get productName =>
+      $composableBuilder(column: $table.productName, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalFertiliserRecordsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalFertiliserRecordsTable> {
+  $$LocalFertiliserRecordsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => column);
+
+  GeneratedColumn<String> get productId =>
+      $composableBuilder(column: $table.productId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get appliedOn =>
+      $composableBuilder(column: $table.appliedOn, builder: (column) => column);
+
+  GeneratedColumn<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => column);
+
+  GeneratedColumn<double> get amountKgPerHa =>
+      $composableBuilder(column: $table.amountKgPerHa, builder: (column) => column);
+
+  GeneratedColumn<double> get areaM2 =>
+      $composableBuilder(column: $table.areaM2, builder: (column) => column);
+
+  GeneratedColumn<String> get planId =>
+      $composableBuilder(column: $table.planId, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
+
+  GeneratedColumn<String> get applicatorUserId =>
+      $composableBuilder(column: $table.applicatorUserId, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get productName =>
+      $composableBuilder(column: $table.productName, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get deviceId =>
+      $composableBuilder(column: $table.deviceId, builder: (column) => column);
+
+  GeneratedColumn<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+}
+
+class $$LocalFertiliserRecordsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalFertiliserRecordsTable,
+          LocalFertiliserRecord,
+          $$LocalFertiliserRecordsTableFilterComposer,
+          $$LocalFertiliserRecordsTableOrderingComposer,
+          $$LocalFertiliserRecordsTableAnnotationComposer,
+          $$LocalFertiliserRecordsTableCreateCompanionBuilder,
+          $$LocalFertiliserRecordsTableUpdateCompanionBuilder,
+          (
+            LocalFertiliserRecord,
+            BaseReferences<_$AppDatabase, $LocalFertiliserRecordsTable, LocalFertiliserRecord>,
+          ),
+          LocalFertiliserRecord,
+          PrefetchHooks Function()
+        > {
+  $$LocalFertiliserRecordsTableTableManager(_$AppDatabase db, $LocalFertiliserRecordsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalFertiliserRecordsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalFertiliserRecordsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalFertiliserRecordsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> plotId = const Value.absent(),
+                Value<String> productId = const Value.absent(),
+                Value<DateTime> appliedOn = const Value.absent(),
+                Value<int> season = const Value.absent(),
+                Value<double> amountKgPerHa = const Value.absent(),
+                Value<double> areaM2 = const Value.absent(),
+                Value<String?> planId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                Value<String> applicatorUserId = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String?> productName = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<RowSyncState> syncState = const Value.absent(),
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalFertiliserRecordsCompanion(
+                id: id,
+                plotId: plotId,
+                productId: productId,
+                appliedOn: appliedOn,
+                season: season,
+                amountKgPerHa: amountKgPerHa,
+                areaM2: areaM2,
+                planId: planId,
+                taskId: taskId,
+                applicatorUserId: applicatorUserId,
+                notes: notes,
+                productName: productName,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String plotId,
+                required String productId,
+                required DateTime appliedOn,
+                required int season,
+                required double amountKgPerHa,
+                required double areaM2,
+                Value<String?> planId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
+                required String applicatorUserId,
+                Value<String?> notes = const Value.absent(),
+                Value<String?> productName = const Value.absent(),
+                required DateTime createdAt,
+                required String createdBy,
+                Value<String?> deviceId = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                required RowSyncState syncState,
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalFertiliserRecordsCompanion.insert(
+                id: id,
+                plotId: plotId,
+                productId: productId,
+                appliedOn: appliedOn,
+                season: season,
+                amountKgPerHa: amountKgPerHa,
+                areaM2: areaM2,
+                planId: planId,
+                taskId: taskId,
+                applicatorUserId: applicatorUserId,
+                notes: notes,
+                productName: productName,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                deviceId: deviceId,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalFertiliserRecordsTable, LocalFertiliserRecord>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalFertiliserRecordsTable,
+                    LocalFertiliserRecord
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalFertiliserRecordsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalFertiliserRecordsTable,
+      LocalFertiliserRecord,
+      $$LocalFertiliserRecordsTableFilterComposer,
+      $$LocalFertiliserRecordsTableOrderingComposer,
+      $$LocalFertiliserRecordsTableAnnotationComposer,
+      $$LocalFertiliserRecordsTableCreateCompanionBuilder,
+      $$LocalFertiliserRecordsTableUpdateCompanionBuilder,
+      (
+        LocalFertiliserRecord,
+        BaseReferences<_$AppDatabase, $LocalFertiliserRecordsTable, LocalFertiliserRecord>,
+      ),
+      LocalFertiliserRecord,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String targetTable,
@@ -27627,6 +29985,10 @@ class $AppDatabaseManager {
       $$LocalMachineEventsTableTableManager(_db, _db.localMachineEvents);
   $$LocalMachineEventPhotosTableTableManager get localMachineEventPhotos =>
       $$LocalMachineEventPhotosTableTableManager(_db, _db.localMachineEventPhotos);
+  $$LocalFertiliserPlansTableTableManager get localFertiliserPlans =>
+      $$LocalFertiliserPlansTableTableManager(_db, _db.localFertiliserPlans);
+  $$LocalFertiliserRecordsTableTableManager get localFertiliserRecords =>
+      $$LocalFertiliserRecordsTableTableManager(_db, _db.localFertiliserRecords);
   $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncKeyValuesTableTableManager get syncKeyValues =>
       $$SyncKeyValuesTableTableManager(_db, _db.syncKeyValues);

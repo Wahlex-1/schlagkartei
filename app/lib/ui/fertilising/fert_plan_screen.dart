@@ -1,0 +1,370 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/units.dart';
+import '../../fertilising/fertilising_api.dart';
+import '../../l10n/gen/app_localizations.dart';
+import '../../plots/plot.dart';
+import '../messages.dart';
+import '../plots/plot_groups_screen.dart';
+import '../plots/plot_picker_dialog.dart';
+import '../plots/plots_screen.dart';
+import '../products/product_texts.dart';
+import '../widgets/readable.dart';
+import '../widgets/sheet.dart' show pickDate;
+import 'fert_texts.dart';
+
+/// Fertiliser plan: one fertiliser at one amount on chosen plots, checked
+/// against need and records; released it becomes a task (ADR-091).
+class FertPlanScreen extends ConsumerWidget {
+  const FertPlanScreen({this.planId, super.key});
+
+  final String? planId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final plans = ref.watch(fertAdminPlansProvider);
+    final fertilisers = ref.watch(fertilisersProvider);
+    final plots = ref.watch(plotsProvider);
+    final error = plans.error ?? fertilisers.error ?? plots.error;
+    if (!plans.hasValue || !fertilisers.hasValue || !plots.hasValue) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.fertPlanAdd)),
+        body: Center(
+          child: error == null ? const CircularProgressIndicator() : Text(errorText(l10n, error)),
+        ),
+      );
+    }
+    return _PlanForm(
+      plan: plans.value!.where((p) => p.id == planId).firstOrNull,
+      fertilisers: [
+        for (final f in fertilisers.value!)
+          if (f.active) f,
+      ],
+      plots: plots.value!,
+    );
+  }
+}
+
+class _PlanForm extends ConsumerStatefulWidget {
+  const _PlanForm({required this.fertilisers, required this.plots, this.plan});
+
+  final PlanDetail? plan;
+  final List<Fertiliser> fertilisers;
+  final List<PlotInfo> plots;
+
+  @override
+  ConsumerState<_PlanForm> createState() => _PlanFormState();
+}
+
+class _PlanFormState extends ConsumerState<_PlanForm> {
+  final _form = GlobalKey<FormState>();
+  late PlanDetail? _plan = widget.plan;
+  late var _day = widget.plan?.plannedDate ?? _today();
+  late final _plotIds = <String>[...?widget.plan?.plotIds];
+  late String? _productId = widget.plan?.productId;
+  late final _amount = TextEditingController(text: plainNumber(widget.plan?.amountKgPerHa));
+  late final _notes = TextEditingController(text: widget.plan?.notes ?? '');
+  late final _plotById = {for (final p in widget.plots) p.id: p};
+  late List<PlanPlot> _preview = widget.plan?.plots ?? const [];
+  Timer? _debounce;
+  var _busy = false;
+  var _submitted = false;
+
+  static DateTime _today() {
+    final now = DateTime.now();
+    return DateTime.utc(now.year, now.month, now.day);
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _amount.dispose();
+    _notes.dispose();
+    super.dispose();
+  }
+
+  String _wire(DateTime d) => d.toIso8601String().substring(0, 10);
+
+  Map<String, Object?>? _body() {
+    final amount = Units.parse(_amount.text);
+    if (_plotIds.isEmpty || _productId == null || amount == null || amount <= 0) return null;
+    return {
+      'planned_date': _wire(_day),
+      'plot_ids': _plotIds,
+      'product_id': _productId,
+      'amount_kg_per_ha': amount,
+      'notes': _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+    };
+  }
+
+  void _schedulePreview() {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 350), () async {
+      final body = _body();
+      final api = ref.read(fertilisingApiProvider);
+      if (body == null || api == null) return;
+      try {
+        final preview = await api.previewPlan(body);
+        if (mounted) setState(() => _preview = preview);
+      } on Object {
+        // The preview is a help only; saving reports errors.
+      }
+    });
+  }
+
+  Future<void> _choosePlots() async {
+    final chosen = await showPlotPicker(
+      context,
+      plots: widget.plots,
+      selected: _plotIds,
+      groups: ref.read(allPlotGroupsProvider),
+      fertiliserAreas: true,
+    );
+    if (chosen == null) return;
+    setState(() {
+      _plotIds
+        ..clear()
+        ..addAll(chosen);
+    });
+    _schedulePreview();
+  }
+
+  Future<void> _save({String? status}) async {
+    final l10n = AppLocalizations.of(context);
+    final api = ref.read(fertilisingApiProvider);
+    setState(() => _submitted = true);
+    final body = _body();
+    if (!_form.currentState!.validate() || body == null || api == null) return;
+    setState(() => _busy = true);
+    try {
+      var plan = await api.savePlan(_plan?.id, {...body, 'version': ?_plan?.version});
+      if (status != null && status != plan.status) {
+        plan = await api.patchPlan(plan.id, plan.version, status: status);
+      }
+      refreshFertilising(ref);
+      if (!mounted) return;
+      setState(() {
+        _plan = plan;
+        _preview = plan.plots;
+      });
+      showSnack(context, status == 'released' ? l10n.fertPlanReleasedHint : l10n.saved);
+      if (widget.plan == null) context.pop();
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _patch({String? status, bool? active}) async {
+    final l10n = AppLocalizations.of(context);
+    final plan = _plan;
+    final api = ref.read(fertilisingApiProvider);
+    if (plan == null || api == null) return;
+    if (active == false) {
+      final ok = await fertConfirm(
+        context,
+        title: l10n.fertPlanDelete,
+        message: l10n.fertPlanDeleteHint,
+        action: l10n.fertPlanDelete,
+      );
+      if (!ok) return;
+    }
+    setState(() => _busy = true);
+    try {
+      final updated = await api.patchPlan(plan.id, plan.version, status: status, active: active);
+      refreshFertilising(ref);
+      if (!mounted) return;
+      if (active == false) {
+        context.pop();
+        return;
+      }
+      setState(() {
+        _plan = updated;
+        _preview = updated.plots;
+      });
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(l10n, e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final theme = Theme.of(context);
+    final plan = _plan;
+    final status = plan?.status ?? 'draft';
+    final amount = Units.parse(_amount.text) ?? 0;
+    final total = _plotIds.fold(0.0, (s, id) {
+      final p = _plotById[id];
+      return s + (p == null ? 0 : amount * (p.areaM2Official ?? p.areaM2Calc) / 10000);
+    });
+    final fertiliser = widget.fertilisers.where((f) => f.id == _productId).firstOrNull;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(plan == null ? l10n.fertPlanAdd : l10n.fertPlan),
+        actions: [
+          if (plan != null)
+            PopupMenuButton<String>(
+              enabled: !_busy,
+              onSelected: (v) => switch (v) {
+                'draft' => _patch(status: 'draft'),
+                'delete' => _patch(active: false),
+                _ => null,
+              },
+              itemBuilder: (_) => [
+                if (status != 'draft')
+                  PopupMenuItem(value: 'draft', child: Text(l10n.fertPlanWithdraw)),
+                PopupMenuItem(value: 'delete', child: Text(l10n.fertPlanDelete)),
+              ],
+            ),
+          TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save)),
+        ],
+      ),
+      body: Form(
+        key: _form,
+        onChanged: () {
+          setState(() {});
+          _schedulePreview();
+        },
+        child: ListView(
+          padding: Readable.padding(context, const EdgeInsets.all(16)),
+          children: [
+            if (plan != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(planStatusText(l10n, status), style: theme.textTheme.titleSmall),
+              ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.event),
+                label: Text('${l10n.fertDate}: ${formatDate(_day, locale)}'),
+                onPressed: () async {
+                  final picked = await pickDate(
+                    context: context,
+                    initialDate: _day,
+                    firstDate: DateTime(_day.year - 1),
+                    lastDate: DateTime(_day.year + 2),
+                    locale: Locale(locale.split('-').first),
+                  );
+                  if (picked != null) {
+                    setState(() => _day = DateTime.utc(picked.year, picked.month, picked.day));
+                    _schedulePreview();
+                  }
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: fertiliser?.id,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: l10n.fertFertiliser),
+              items: [
+                for (final f in widget.fertilisers)
+                  DropdownMenuItem(value: f.id, child: Text(f.name)),
+              ],
+              validator: (v) => v == null ? l10n.fertFertiliserRequired : null,
+              onChanged: (v) => setState(() => _productId = v),
+            ),
+            if (fertiliser != null && !fertiliser.hasContent)
+              Text(l10n.fertNoContent, style: TextStyle(color: theme.colorScheme.error)),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _amount,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: l10n.fertAmountPerHa, suffixText: 'kg/ha'),
+              validator: (v) {
+                final x = Units.parse(v ?? '');
+                return x == null || x <= 0 ? l10n.fertAmountRequired : null;
+              },
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '${l10n.sprayPlots} · ${l10n.fertAmountTotal}: ${kg(total, locale)}',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                ),
+                TextButton.icon(
+                  icon: const Icon(Icons.checklist),
+                  label: Text(l10n.sprayPlotsChoose),
+                  onPressed: _choosePlots,
+                ),
+              ],
+            ),
+            if (_plotIds.isEmpty && _submitted)
+              Text(l10n.sprayPlotsRequired, style: TextStyle(color: theme.colorScheme.error)),
+            for (final id in _plotIds)
+              () {
+                final row = _preview.where((p) => p.plotId == id).firstOrNull;
+                final plot = _plotById[id];
+                final area = plot == null ? 0.0 : (plot.areaM2Official ?? plot.areaM2Calc);
+                return Card(
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  child: ListTile(
+                    title: Text(
+                      '${plot?.name ?? l10n.sprayUnknown} · ${kg(amount * area / 10000, locale)}',
+                    ),
+                    subtitle: row == null
+                        ? null
+                        : Text(
+                            [
+                              if (row.needName != null && row.nLimit != null)
+                                l10n.fertPlanNLine(
+                                  kgHa(row.applied['n_available'] ?? 0, locale),
+                                  kgHa(row.planned['n_available'] ?? 0, locale),
+                                  kgHa(row.nLimit!, locale),
+                                ),
+                              if (row.remainingN case final r?) l10n.fertRemaining(kgHa(r, locale)),
+                              if (row.recorded) l10n.fertPlanPlotRecorded,
+                              for (final w in row.warnings) fertWarningText(l10n, w, locale),
+                            ].join('\n'),
+                            style: row.warnings.isEmpty
+                                ? null
+                                : TextStyle(color: theme.colorScheme.error),
+                          ),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () {
+                        setState(() => _plotIds.remove(id));
+                        _schedulePreview();
+                      },
+                    ),
+                  ),
+                );
+              }(),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _notes,
+              maxLines: 3,
+              decoration: InputDecoration(labelText: l10n.sprayNotes),
+            ),
+            const SizedBox(height: 16),
+            if (status == 'draft')
+              FilledButton.icon(
+                icon: const Icon(Icons.task_alt),
+                label: Text(l10n.fertPlanRelease),
+                onPressed: _busy ? null : () => _save(status: 'released'),
+              ),
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(l10n.fertPlanReleaseHint, style: theme.textTheme.bodySmall),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

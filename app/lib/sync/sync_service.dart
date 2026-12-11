@@ -147,6 +147,10 @@ class SyncService {
         await (db.update(db.localWorkSessions)..where((s) => s.id.equals(id))).write(
           LocalWorkSessionsCompanion(syncState: Value(state), rejectReason: Value(reason)),
         );
+      case 'fertiliser_records':
+        await (db.update(db.localFertiliserRecords)..where((r) => r.id.equals(id))).write(
+          LocalFertiliserRecordsCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
     }
   }
 
@@ -503,6 +507,7 @@ class SyncService {
                 assignedUserIds: jsonEncode(d['assigned_user_ids']),
                 notes: Value(d['notes'] as String?),
                 sprayPlanId: Value(d['spray_plan_id'] as String?),
+                fertiliserPlanId: Value(d['fertiliser_plan_id'] as String?),
                 active: d['active'] as bool,
                 version: d['version'] as int,
                 serverSeq: change.serverSeq,
@@ -682,6 +687,50 @@ class SyncService {
                 sizeBytes: d['size_bytes'] as int,
                 width: d['width'] as int,
                 height: d['height'] as int,
+                createdAt: DateTime.parse(d['created_at'] as String),
+                createdBy: d['created_by'] as String,
+                deviceId: Value(d['device_id'] as String?),
+                correctsId: Value(d['corrects_id'] as String?),
+                isReversal: Value(d['is_reversal'] as bool),
+                serverSeq: Value(change.serverSeq),
+                syncState: RowSyncState.synced,
+                rejectReason: const Value(null),
+              ),
+            );
+      case 'fertiliser_plans':
+        await db
+            .into(db.localFertiliserPlans)
+            .insertOnConflictUpdate(
+              LocalFertiliserPlansCompanion.insert(
+                id: change.id,
+                plannedDate: _date(d['planned_date'])!,
+                plotIds: jsonEncode(d['plot_ids']),
+                productId: d['product_id'] as String,
+                amountKgPerHa: _double(d['amount_kg_per_ha'])!,
+                notes: Value(d['notes'] as String?),
+                status: d['status'] as String,
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
+      case 'fertiliser_records':
+        await db
+            .into(db.localFertiliserRecords)
+            .insertOnConflictUpdate(
+              LocalFertiliserRecordsCompanion.insert(
+                id: change.id,
+                plotId: d['plot_id'] as String,
+                productId: d['product_id'] as String,
+                appliedOn: _date(d['applied_on'])!,
+                season: d['season'] as int,
+                amountKgPerHa: _double(d['amount_kg_per_ha'])!,
+                areaM2: _double(d['area_m2'])!,
+                planId: Value(d['plan_id'] as String?),
+                taskId: Value(d['task_id'] as String?),
+                applicatorUserId: d['applicator_user_id'] as String,
+                notes: Value(d['notes'] as String?),
+                productName: Value(d['product_name'] as String?),
                 createdAt: DateTime.parse(d['created_at'] as String),
                 createdBy: d['created_by'] as String,
                 deviceId: Value(d['device_id'] as String?),

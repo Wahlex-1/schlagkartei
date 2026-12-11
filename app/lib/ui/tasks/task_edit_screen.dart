@@ -94,7 +94,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     if (type != null && !branch.showsWorkType(type.key)) _workTypeId = null;
   });
 
-  bool get _fromPlan => widget.task?.sprayPlanId != null;
+  bool get _fromPlan => widget.task?.sprayPlanId != null || widget.task?.fertiliserPlanId != null;
 
   @override
   void dispose() {
