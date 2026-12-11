@@ -137,6 +137,10 @@ Es fragt dann nur noch nach der Betriebsleitung und der Sicherung und zeigt das 
 
 Das Skript fragt, ob die Betriebsleitung Pacht und Pflugtausch je Flurstück verwalten will: Karte nach Eigentum, Pacht und Tausch, Pachtverträge zum Hochladen, mündliche Absprachen, mehrstufige Pflugtausche und eine Übersicht, was jeder Verpächter am 11.11. bekommt. Wer zuerst „nein“ sagt, schaltet es später in der Web-App unter **Mehr → Betrieb** ein. Beim cloud-init steuert `SK_PACHT="ja"` das (ADR-089).
 
+### Düngung (optional)
+
+Das Skript fragt außerdem, ob der Betrieb die Düngung nach Düngeverordnung in der Schlagkartei führen will: Düngebedarfsermittlung für Weinbau, Ackerbau, Grünland, Feldfutter und Zwischenfrüchte, rote und gelbe Gebiete, Düngepläne als Aufgaben, Düngeaufzeichnung auf dem Handy und Export als PDF und Excel. Später geht es ebenfalls unter **Mehr → Betrieb**. Beim cloud-init steuert `SK_DUENGUNG="ja"` das (ADR-091).
+
 ### Sicherung
 
 Die Sicherung verschlüsselt die Datenbank, die Fotos und die hochgeladenen Verträge mit restic und legt sie jede Nacht um 2:30 Uhr an einem zweiten Ort ab. Mögliche Ziele:

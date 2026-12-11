@@ -95,11 +95,14 @@ Für einen externen Uptime-Dienst eignet sich `https://schlagkartei.example.de/a
 
 ### Module ein- und ausschalten
 
-Pacht und Pflugtausch (ADR-089) schaltet die Betriebsleitung unter Mehr → Betrieb um, auf dem Server geht es auch so:
+Pacht und Pflugtausch (ADR-089) und die Düngung (ADR-091) schaltet die Betriebsleitung unter Mehr → Betrieb um, auf dem Server geht es auch so:
 
 ```bash
-docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli set-module leases an   # oder aus
+docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli set-module leases an        # oder aus
+docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli set-module fertilising an   # oder aus
 ```
+
+Die roten und gelben Gebiete holt der Server auf Knopfdruck (Düngung → Rote und gelbe Gebiete → Abgleichen) beim Geodienst des Landes Rheinland-Pfalz; dafür braucht er Internet.
 
 ## 7. Sicherung
 
