@@ -4683,4 +4683,219 @@ class AppLocalizationsDe extends AppLocalizations {
   String fertLiveLine(String perHa, String total) {
     return '$perHa · hier $total';
   }
+
+  @override
+  String get setupTitle => 'Schlagkartei einrichten';
+
+  @override
+  String get setupIntro =>
+      'Legen Sie die Betriebsleitung an. Damit melden Sie sich künftig im Browser an und richten alles Weitere ein.';
+
+  @override
+  String get setupCode => 'Einrichtungscode';
+
+  @override
+  String get setupCodeHint =>
+      'Steht im Link, den das Einrichtungsskript angezeigt hat, oder ist der Code aus Ihrer cloud-init-Vorlage.';
+
+  @override
+  String get setupRequired => 'Bitte ausfüllen';
+
+  @override
+  String get setupDisplayName => 'Vollständiger Name';
+
+  @override
+  String get setupUsernameHint => 'Nur Buchstaben, Ziffern, Punkt, Minus und Unterstrich';
+
+  @override
+  String setupPasswordShort(int count) {
+    return 'Mindestens $count Zeichen';
+  }
+
+  @override
+  String get setupPasswordRepeat => 'Passwort wiederholen';
+
+  @override
+  String get setupPasswordMismatch => 'Die Passwörter stimmen nicht überein';
+
+  @override
+  String get setupButton => 'Betriebsleitung anlegen';
+
+  @override
+  String get setupCodeInvalid =>
+      'Der Einrichtungscode stimmt nicht oder ist abgelaufen. Einen neuen Link zeigt: sudo /opt/schlagkartei/infra/install.sh';
+
+  @override
+  String get setupLocked => 'Zu viele falsche Versuche. Bitte in 15 Minuten erneut versuchen.';
+
+  @override
+  String get setupClosed => 'Diese Schlagkartei ist schon eingerichtet. Bitte normal anmelden.';
+
+  @override
+  String get setupToLogin => 'Zur Anmeldung';
+
+  @override
+  String get setupUsernameTaken => 'Dieser Benutzername ist schon vergeben.';
+
+  @override
+  String get setupLoginHint =>
+      'Neue Schlagkartei: zuerst die Betriebsleitung mit dem Einrichtungscode anlegen';
+
+  @override
+  String setupChecklistTitle(int done, int total) {
+    return 'Einrichtung: $done von $total erledigt';
+  }
+
+  @override
+  String get setupChecklistHide => 'Ausblenden';
+
+  @override
+  String get setupChecklistShow => 'Einrichtungs-Checkliste anzeigen';
+
+  @override
+  String get setupStepFarm => 'Betrieb und Anschrift eintragen';
+
+  @override
+  String get setupStepFarmHint => 'Erscheinen auf Exporten und Aufzeichnungen';
+
+  @override
+  String get setupStepPlots => 'Schläge aus dem Antrag übernehmen';
+
+  @override
+  String get setupStepPlotsHint =>
+      'Flächen- und Nutzungsnachweis oder Rebflächenverzeichnis als PDF hochladen';
+
+  @override
+  String get setupStepOutlines => 'Umrisse prüfen';
+
+  @override
+  String setupStepOutlinesOpen(int count) {
+    return 'Umrisse prüfen: noch $count Schläge';
+  }
+
+  @override
+  String get setupStepOutlinesHint =>
+      'Schläge mit nur einem Teil eines Flurstücks auf der Karte nachzeichnen';
+
+  @override
+  String get setupStepProducts => 'Mittel anlegen';
+
+  @override
+  String get setupStepProductsHint =>
+      'Pflanzenschutzmittel aus der BVL-Liste wählen, Dünger und Sonstiges anlegen';
+
+  @override
+  String get setupStepMachines => 'Maschinen anlegen';
+
+  @override
+  String get setupStepMachinesHint => 'Schlepper, Anbaugeräte und Spritzen';
+
+  @override
+  String get setupStepDevices => 'Handys anmelden';
+
+  @override
+  String get setupStepDevicesHint =>
+      'Personen anlegen, Anmeldecode erzeugen und mit der App scannen';
+
+  @override
+  String get setupStepBackup => 'Sicherung einrichten';
+
+  @override
+  String get setupStepBackupHint =>
+      'Ziel an einem anderen Ort eintragen und eine Probesicherung machen';
+
+  @override
+  String get setupStepModules => 'Zusatzmodule ansehen';
+
+  @override
+  String get setupStepModulesHint =>
+      'Pacht und Pflugtausch, Düngung; zum Abhaken das Kästchen antippen';
+
+  @override
+  String get serverTitle => 'Server und Sicherung';
+
+  @override
+  String get serverHint =>
+      'Sicherungsziel, Probesicherung, automatische Updates, Sicherungspasswort';
+
+  @override
+  String get serverHelperMissing => 'Der Server-Helfer fehlt noch. Einmal am Server ausführen:';
+
+  @override
+  String get serverRunning => 'Läuft auf dem Server …';
+
+  @override
+  String get serverPasswordTitle => 'Sicherungspasswort';
+
+  @override
+  String get serverPasswordHint =>
+      'Ohne dieses Passwort lässt sich keine Sicherung wiederherstellen. Notfallblatt ausdrucken oder abschreiben und im Büro aufbewahren, nicht auf dem Server.';
+
+  @override
+  String get serverEmergencySheet => 'Notfallblatt (PDF)';
+
+  @override
+  String get serverPasswordNoted => 'Passwort notiert';
+
+  @override
+  String get serverPasswordNotedConfirm =>
+      'Danach zeigt die Schlagkartei das Sicherungspasswort nicht mehr an. Es steht dann nur noch in infra/.env auf dem Server.';
+
+  @override
+  String get serverBackupTitle => 'Sicherung';
+
+  @override
+  String get serverBackupNone => 'Noch keine Sicherung eingerichtet.';
+
+  @override
+  String get serverTarget => 'Sicherungsziel';
+
+  @override
+  String get serverTargetHint =>
+      'An einem anderen Ort als dieser Server, z. B.\nsftp://u12345@u12345.your-storagebox.de:23//schlagkartei (Hetzner Storage Box)\nsftp:benutzer@nas.example.de:/schlagkartei (NAS)\ns3:https://s3.anbieter.de/eimer/schlagkartei · b2:eimer:schlagkartei';
+
+  @override
+  String get serverKeyId => 'Zugangsschlüssel (Key ID)';
+
+  @override
+  String get serverKeySecret => 'Geheimer Schlüssel';
+
+  @override
+  String get serverRegion => 'Region (falls nötig)';
+
+  @override
+  String get serverOwnPassword => 'Ihr Passwort';
+
+  @override
+  String get serverOwnPasswordHint =>
+      'Zur Sicherheit, damit niemand mit einer fremden Sitzung das Ziel umlenkt';
+
+  @override
+  String get serverPasswordWrong => 'Das Passwort stimmt nicht.';
+
+  @override
+  String get serverTargetSave => 'Ziel speichern';
+
+  @override
+  String get serverBackupTest => 'Probesicherung starten';
+
+  @override
+  String get serverPublicKey => 'Schlüssel für das Sicherungsziel';
+
+  @override
+  String get serverPublicKeyHint =>
+      'Beim Ziel hinterlegen (authorized_keys bzw. SSH-Schlüssel der Storage Box), dann die Probesicherung starten.';
+
+  @override
+  String get serverCopy => 'Kopieren';
+
+  @override
+  String get serverCopied => 'Kopiert';
+
+  @override
+  String get serverAutoUpdate => 'Automatische Updates';
+
+  @override
+  String get serverAutoUpdateHint =>
+      'Neue freigegebene Versionen sonntags um 4 Uhr, mit Sicherung vorher';
 }

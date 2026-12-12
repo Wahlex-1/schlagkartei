@@ -13,6 +13,7 @@ import 'l10n/gen/app_localizations.dart';
 import 'land/land.dart';
 import 'ui/admin/farm_screen.dart';
 import 'ui/admin/guidance_export_screen.dart';
+import 'ui/admin/server_screen.dart';
 import 'ui/admin/user_detail_screen.dart';
 import 'ui/admin/users_screen.dart';
 import 'ui/alerts/alert_edit_screen.dart';
@@ -48,6 +49,7 @@ import 'ui/reports/benchmark_screen.dart';
 import 'ui/reports/cost_rates_screen.dart';
 import 'ui/reports/reports_screen.dart';
 import 'ui/research/research_screen.dart';
+import 'ui/setup_screen.dart';
 import 'ui/shell/app_shell.dart';
 import 'ui/shell/data_sources_screen.dart';
 import 'ui/shell/map_download_screen.dart';
@@ -111,9 +113,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       final auth = ref.read(authControllerProvider);
       final path = state.matchedLocation;
       final signInPath = kIsWeb ? '/login' : '/enroll';
+      // The setup link of a new server (ADR-092) works before anyone is signed in.
+      final setup = kIsWeb && path == '/setup';
       return switch (auth) {
-        AuthLoading() => path == '/splash' ? null : '/splash',
-        SignedOut() => path == signInPath ? null : signInPath,
+        AuthLoading() => path == '/splash' || setup ? null : '/splash',
+        SignedOut() => path == signInPath || setup ? null : signInPath,
+        SignedIn() when setup => '/overview',
         SignedIn(:final session) when _adminOnly(path) && !session.isAdmin => '/',
         SignedIn() when path == '/splash' || path == signInPath => '/overview',
         SignedIn() => null,
@@ -123,6 +128,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/enroll', builder: (_, _) => const EnrollScreen()),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+      GoRoute(
+        path: '/setup',
+        builder: (_, state) => SetupScreen(code: state.uri.queryParameters['code']),
+      ),
       // Every signed-in page sits in the frame with tab bar or sidebar (ADR-042).
       ShellRoute(
         builder: (_, state, child) => AppShell(location: state.uri.path, child: child),
@@ -328,6 +337,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   // Field boundaries for steering systems (ADR-090).
                   GoRoute(path: 'guidance', builder: (_, _) => const GuidanceExportScreen()),
+                  // Backup target, updates and backup password (ADR-092).
+                  GoRoute(path: 'server', builder: (_, _) => const ServerScreen()),
                 ],
               ),
               GoRoute(path: 'research', builder: (_, _) => const ResearchScreen()),

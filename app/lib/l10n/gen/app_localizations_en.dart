@@ -4674,4 +4674,214 @@ class AppLocalizationsEn extends AppLocalizations {
   String fertLiveLine(String perHa, String total) {
     return '$perHa · here $total';
   }
+
+  @override
+  String get setupTitle => 'Set up the Schlagkartei';
+
+  @override
+  String get setupIntro =>
+      'Create the farm manager. You will use it to sign in on the browser and set up everything else.';
+
+  @override
+  String get setupCode => 'Setup code';
+
+  @override
+  String get setupCodeHint =>
+      'It is part of the link the setup script showed, or the code from your cloud-init template.';
+
+  @override
+  String get setupRequired => 'Please fill in';
+
+  @override
+  String get setupDisplayName => 'Full name';
+
+  @override
+  String get setupUsernameHint => 'Only letters, digits, dot, hyphen and underscore';
+
+  @override
+  String setupPasswordShort(int count) {
+    return 'At least $count characters';
+  }
+
+  @override
+  String get setupPasswordRepeat => 'Repeat password';
+
+  @override
+  String get setupPasswordMismatch => 'The passwords do not match';
+
+  @override
+  String get setupButton => 'Create farm manager';
+
+  @override
+  String get setupCodeInvalid =>
+      'The setup code is wrong or has expired. A new link: sudo /opt/schlagkartei/infra/install.sh';
+
+  @override
+  String get setupLocked => 'Too many wrong attempts. Please try again in 15 minutes.';
+
+  @override
+  String get setupClosed => 'This Schlagkartei is already set up. Please sign in as usual.';
+
+  @override
+  String get setupToLogin => 'To sign-in';
+
+  @override
+  String get setupUsernameTaken => 'This username is already taken.';
+
+  @override
+  String get setupLoginHint =>
+      'New Schlagkartei: first create the farm manager with the setup code';
+
+  @override
+  String setupChecklistTitle(int done, int total) {
+    return 'Setup: $done of $total done';
+  }
+
+  @override
+  String get setupChecklistHide => 'Hide';
+
+  @override
+  String get setupChecklistShow => 'Show setup checklist';
+
+  @override
+  String get setupStepFarm => 'Enter farm and address';
+
+  @override
+  String get setupStepFarmHint => 'Shown on exports and records';
+
+  @override
+  String get setupStepPlots => 'Take plots from the application';
+
+  @override
+  String get setupStepPlotsHint => 'Upload the land use statement or the vineyard register as PDF';
+
+  @override
+  String get setupStepOutlines => 'Check outlines';
+
+  @override
+  String setupStepOutlinesOpen(int count) {
+    return 'Check outlines: $count plots left';
+  }
+
+  @override
+  String get setupStepOutlinesHint => 'Redraw plots that only cover part of a parcel on the map';
+
+  @override
+  String get setupStepProducts => 'Add products';
+
+  @override
+  String get setupStepProductsHint =>
+      'Choose plant protection products from the BVL list, add fertilisers and others';
+
+  @override
+  String get setupStepMachines => 'Add machines';
+
+  @override
+  String get setupStepMachinesHint => 'Tractors, implements and sprayers';
+
+  @override
+  String get setupStepDevices => 'Sign in phones';
+
+  @override
+  String get setupStepDevicesHint => 'Add people, create a sign-in code and scan it with the app';
+
+  @override
+  String get setupStepBackup => 'Set up backup';
+
+  @override
+  String get setupStepBackupHint => 'Enter a target at another place and run a test backup';
+
+  @override
+  String get setupStepModules => 'Look at add-on modules';
+
+  @override
+  String get setupStepModulesHint =>
+      'Leases and plough swaps, fertilising; tap the box to tick off';
+
+  @override
+  String get serverTitle => 'Server and backup';
+
+  @override
+  String get serverHint => 'Backup target, test backup, automatic updates, backup password';
+
+  @override
+  String get serverHelperMissing => 'The server helper is missing. Run once on the server:';
+
+  @override
+  String get serverRunning => 'Running on the server …';
+
+  @override
+  String get serverPasswordTitle => 'Backup password';
+
+  @override
+  String get serverPasswordHint =>
+      'Without this password no backup can be restored. Print the emergency sheet or write it down and keep it in the office, not on the server.';
+
+  @override
+  String get serverEmergencySheet => 'Emergency sheet (PDF)';
+
+  @override
+  String get serverPasswordNoted => 'Password noted';
+
+  @override
+  String get serverPasswordNotedConfirm =>
+      'After this the Schlagkartei no longer shows the backup password. It then only remains in infra/.env on the server.';
+
+  @override
+  String get serverBackupTitle => 'Backup';
+
+  @override
+  String get serverBackupNone => 'No backup set up yet.';
+
+  @override
+  String get serverTarget => 'Backup target';
+
+  @override
+  String get serverTargetHint =>
+      'At another place than this server, e.g.\nsftp://u12345@u12345.your-storagebox.de:23//schlagkartei (Hetzner Storage Box)\nsftp:user@nas.example.com:/schlagkartei (NAS)\ns3:https://s3.provider.com/bucket/schlagkartei · b2:bucket:schlagkartei';
+
+  @override
+  String get serverKeyId => 'Access key (key ID)';
+
+  @override
+  String get serverKeySecret => 'Secret key';
+
+  @override
+  String get serverRegion => 'Region (if needed)';
+
+  @override
+  String get serverOwnPassword => 'Your password';
+
+  @override
+  String get serverOwnPasswordHint =>
+      'For safety, so nobody redirects the target from a taken-over session';
+
+  @override
+  String get serverPasswordWrong => 'The password is wrong.';
+
+  @override
+  String get serverTargetSave => 'Save target';
+
+  @override
+  String get serverBackupTest => 'Start test backup';
+
+  @override
+  String get serverPublicKey => 'Key for the backup target';
+
+  @override
+  String get serverPublicKeyHint =>
+      'Add it at the target (authorized_keys or the Storage Box SSH keys), then start the test backup.';
+
+  @override
+  String get serverCopy => 'Copy';
+
+  @override
+  String get serverCopied => 'Copied';
+
+  @override
+  String get serverAutoUpdate => 'Automatic updates';
+
+  @override
+  String get serverAutoUpdateHint =>
+      'New released versions on Sundays at 4 am, with a backup first';
 }

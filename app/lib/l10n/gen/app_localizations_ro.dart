@@ -4704,4 +4704,216 @@ class AppLocalizationsRo extends AppLocalizations {
   String fertLiveLine(String perHa, String total) {
     return '$perHa · aici $total';
   }
+
+  @override
+  String get setupTitle => 'Configurarea Schlagkartei';
+
+  @override
+  String get setupIntro =>
+      'Creați conducerea fermei. Cu acest cont vă conectați în browser și configurați restul.';
+
+  @override
+  String get setupCode => 'Cod de configurare';
+
+  @override
+  String get setupCodeHint =>
+      'Face parte din linkul afișat de scriptul de instalare sau este codul din șablonul cloud-init.';
+
+  @override
+  String get setupRequired => 'Vă rugăm completați';
+
+  @override
+  String get setupDisplayName => 'Nume complet';
+
+  @override
+  String get setupUsernameHint => 'Doar litere, cifre, punct, cratimă și liniuță jos';
+
+  @override
+  String setupPasswordShort(int count) {
+    return 'Cel puțin $count caractere';
+  }
+
+  @override
+  String get setupPasswordRepeat => 'Repetați parola';
+
+  @override
+  String get setupPasswordMismatch => 'Parolele nu coincid';
+
+  @override
+  String get setupButton => 'Creați conducerea fermei';
+
+  @override
+  String get setupCodeInvalid =>
+      'Codul de configurare este greșit sau a expirat. Link nou: sudo /opt/schlagkartei/infra/install.sh';
+
+  @override
+  String get setupLocked => 'Prea multe încercări greșite. Încercați din nou peste 15 minute.';
+
+  @override
+  String get setupClosed =>
+      'Această Schlagkartei este deja configurată. Vă rugăm să vă conectați normal.';
+
+  @override
+  String get setupToLogin => 'La conectare';
+
+  @override
+  String get setupUsernameTaken => 'Acest nume de utilizator este deja folosit.';
+
+  @override
+  String get setupLoginHint =>
+      'Schlagkartei nouă: mai întâi creați conducerea fermei cu codul de configurare';
+
+  @override
+  String setupChecklistTitle(int done, int total) {
+    return 'Configurare: $done din $total gata';
+  }
+
+  @override
+  String get setupChecklistHide => 'Ascunde';
+
+  @override
+  String get setupChecklistShow => 'Afișează lista de configurare';
+
+  @override
+  String get setupStepFarm => 'Introduceți ferma și adresa';
+
+  @override
+  String get setupStepFarmHint => 'Apar pe exporturi și evidențe';
+
+  @override
+  String get setupStepPlots => 'Preluați parcelele din cerere';
+
+  @override
+  String get setupStepPlotsHint => 'Încărcați declarația de suprafețe sau registrul viticol ca PDF';
+
+  @override
+  String get setupStepOutlines => 'Verificați contururile';
+
+  @override
+  String setupStepOutlinesOpen(int count) {
+    return 'Verificați contururile: mai sunt $count parcele';
+  }
+
+  @override
+  String get setupStepOutlinesHint =>
+      'Redesenați pe hartă parcelele care acoperă doar o parte a unei parcele cadastrale';
+
+  @override
+  String get setupStepProducts => 'Adăugați produse';
+
+  @override
+  String get setupStepProductsHint =>
+      'Alegeți produse fitosanitare din lista BVL, adăugați îngrășăminte și altele';
+
+  @override
+  String get setupStepMachines => 'Adăugați utilaje';
+
+  @override
+  String get setupStepMachinesHint => 'Tractoare, echipamente și mașini de stropit';
+
+  @override
+  String get setupStepDevices => 'Conectați telefoanele';
+
+  @override
+  String get setupStepDevicesHint =>
+      'Adăugați persoane, creați un cod de conectare și scanați-l cu aplicația';
+
+  @override
+  String get setupStepBackup => 'Configurați copia de siguranță';
+
+  @override
+  String get setupStepBackupHint =>
+      'Introduceți o destinație în alt loc și faceți o copie de probă';
+
+  @override
+  String get setupStepModules => 'Priviți modulele suplimentare';
+
+  @override
+  String get setupStepModulesHint => 'Arendă și schimb, fertilizare; atingeți căsuța pentru a bifa';
+
+  @override
+  String get serverTitle => 'Server și copie de siguranță';
+
+  @override
+  String get serverHint => 'Destinația copiei, copie de probă, actualizări automate, parola copiei';
+
+  @override
+  String get serverHelperMissing => 'Lipsește asistentul serverului. Rulați o dată pe server:';
+
+  @override
+  String get serverRunning => 'Rulează pe server …';
+
+  @override
+  String get serverPasswordTitle => 'Parola copiei de siguranță';
+
+  @override
+  String get serverPasswordHint =>
+      'Fără această parolă nu se poate restaura nicio copie. Tipăriți fișa de urgență sau notați parola și păstrați-o la birou, nu pe server.';
+
+  @override
+  String get serverEmergencySheet => 'Fișă de urgență (PDF)';
+
+  @override
+  String get serverPasswordNoted => 'Parola notată';
+
+  @override
+  String get serverPasswordNotedConfirm =>
+      'După aceasta, Schlagkartei nu mai afișează parola. Rămâne doar în infra/.env pe server.';
+
+  @override
+  String get serverBackupTitle => 'Copie de siguranță';
+
+  @override
+  String get serverBackupNone => 'Nicio copie de siguranță configurată încă.';
+
+  @override
+  String get serverTarget => 'Destinația copiei';
+
+  @override
+  String get serverTargetHint =>
+      'În alt loc decât acest server, de ex.\nsftp://u12345@u12345.your-storagebox.de:23//schlagkartei (Hetzner Storage Box)\nsftp:utilizator@nas.example.ro:/schlagkartei (NAS)\ns3:https://s3.furnizor.ro/galeata/schlagkartei · b2:galeata:schlagkartei';
+
+  @override
+  String get serverKeyId => 'Cheie de acces (key ID)';
+
+  @override
+  String get serverKeySecret => 'Cheie secretă';
+
+  @override
+  String get serverRegion => 'Regiune (dacă e necesar)';
+
+  @override
+  String get serverOwnPassword => 'Parola dvs.';
+
+  @override
+  String get serverOwnPasswordHint =>
+      'Pentru siguranță, ca nimeni să nu schimbe destinația dintr-o sesiune preluată';
+
+  @override
+  String get serverPasswordWrong => 'Parola este greșită.';
+
+  @override
+  String get serverTargetSave => 'Salvați destinația';
+
+  @override
+  String get serverBackupTest => 'Porniți copia de probă';
+
+  @override
+  String get serverPublicKey => 'Cheia pentru destinația copiei';
+
+  @override
+  String get serverPublicKeyHint =>
+      'Adăugați-o la destinație (authorized_keys sau cheile SSH ale Storage Box), apoi porniți copia de probă.';
+
+  @override
+  String get serverCopy => 'Copiați';
+
+  @override
+  String get serverCopied => 'Copiat';
+
+  @override
+  String get serverAutoUpdate => 'Actualizări automate';
+
+  @override
+  String get serverAutoUpdateHint => 'Versiuni noi lansate duminica la ora 4, cu copie înainte';
 }

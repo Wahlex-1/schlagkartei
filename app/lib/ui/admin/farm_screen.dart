@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +12,7 @@ import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../overview/setup_checklist.dart';
 import '../widgets/readable.dart';
 import 'farm_details_form.dart';
 import 'farm_setup_screen.dart';
@@ -67,6 +69,19 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
       });
     } on Object catch (e) {
       setState(() => _error = e);
+    }
+  }
+
+  /// Shows the setup checklist on the overview again (ADR-092).
+  Future<void> _showChecklist() async {
+    final api = ref.read(servicesProvider)?.api;
+    if (api == null) return;
+    try {
+      await api.put(checklistPath, body: {'hidden': false});
+      ref.invalidate(setupChecklistProvider);
+      if (mounted) context.go('/overview');
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(AppLocalizations.of(context), e));
     }
   }
 
@@ -166,6 +181,24 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/admin/farm/guidance'),
                 ),
+                if (kIsWeb) ...[
+                  // Backup, automatic updates and the backup password (ADR-092).
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.dns_outlined),
+                    title: Text(l10n.serverTitle),
+                    subtitle: Text(l10n.serverHint),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/admin/farm/server'),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.checklist),
+                    title: Text(l10n.setupChecklistShow),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: _showChecklist,
+                  ),
+                ],
                 const SizedBox(height: 24),
                 Text(l10n.farmHint, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 8),

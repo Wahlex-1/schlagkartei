@@ -4722,4 +4722,213 @@ class AppLocalizationsPl extends AppLocalizations {
   String fertLiveLine(String perHa, String total) {
     return '$perHa · tutaj $total';
   }
+
+  @override
+  String get setupTitle => 'Konfiguracja Schlagkartei';
+
+  @override
+  String get setupIntro =>
+      'Utwórz konto kierownika gospodarstwa. Za jego pomocą logujesz się w przeglądarce i konfigurujesz resztę.';
+
+  @override
+  String get setupCode => 'Kod konfiguracji';
+
+  @override
+  String get setupCodeHint =>
+      'Jest częścią linku pokazanego przez skrypt instalacyjny lub to kod z szablonu cloud-init.';
+
+  @override
+  String get setupRequired => 'Proszę wypełnić';
+
+  @override
+  String get setupDisplayName => 'Imię i nazwisko';
+
+  @override
+  String get setupUsernameHint => 'Tylko litery, cyfry, kropka, minus i podkreślenie';
+
+  @override
+  String setupPasswordShort(int count) {
+    return 'Co najmniej $count znaków';
+  }
+
+  @override
+  String get setupPasswordRepeat => 'Powtórz hasło';
+
+  @override
+  String get setupPasswordMismatch => 'Hasła nie są zgodne';
+
+  @override
+  String get setupButton => 'Utwórz kierownika';
+
+  @override
+  String get setupCodeInvalid =>
+      'Kod konfiguracji jest błędny lub wygasł. Nowy link: sudo /opt/schlagkartei/infra/install.sh';
+
+  @override
+  String get setupLocked => 'Zbyt wiele błędnych prób. Spróbuj ponownie za 15 minut.';
+
+  @override
+  String get setupClosed => 'Ta Schlagkartei jest już skonfigurowana. Zaloguj się normalnie.';
+
+  @override
+  String get setupToLogin => 'Do logowania';
+
+  @override
+  String get setupUsernameTaken => 'Ta nazwa użytkownika jest już zajęta.';
+
+  @override
+  String get setupLoginHint => 'Nowa Schlagkartei: najpierw utwórz kierownika kodem konfiguracji';
+
+  @override
+  String setupChecklistTitle(int done, int total) {
+    return 'Konfiguracja: $done z $total gotowe';
+  }
+
+  @override
+  String get setupChecklistHide => 'Ukryj';
+
+  @override
+  String get setupChecklistShow => 'Pokaż listę konfiguracji';
+
+  @override
+  String get setupStepFarm => 'Wpisz gospodarstwo i adres';
+
+  @override
+  String get setupStepFarmHint => 'Pojawiają się na eksportach i ewidencjach';
+
+  @override
+  String get setupStepPlots => 'Przejmij działki z wniosku';
+
+  @override
+  String get setupStepPlotsHint => 'Prześlij wykaz powierzchni lub rejestr winnic jako PDF';
+
+  @override
+  String get setupStepOutlines => 'Sprawdź obrysy';
+
+  @override
+  String setupStepOutlinesOpen(int count) {
+    return 'Sprawdź obrysy: zostało $count działek';
+  }
+
+  @override
+  String get setupStepOutlinesHint =>
+      'Obrysuj na mapie działki obejmujące tylko część działki ewidencyjnej';
+
+  @override
+  String get setupStepProducts => 'Dodaj środki';
+
+  @override
+  String get setupStepProductsHint =>
+      'Wybierz środki ochrony roślin z listy BVL, dodaj nawozy i inne';
+
+  @override
+  String get setupStepMachines => 'Dodaj maszyny';
+
+  @override
+  String get setupStepMachinesHint => 'Ciągniki, maszyny doczepiane i opryskiwacze';
+
+  @override
+  String get setupStepDevices => 'Zaloguj telefony';
+
+  @override
+  String get setupStepDevicesHint => 'Dodaj osoby, utwórz kod logowania i zeskanuj go aplikacją';
+
+  @override
+  String get setupStepBackup => 'Skonfiguruj kopię zapasową';
+
+  @override
+  String get setupStepBackupHint =>
+      'Wpisz miejsce docelowe w innej lokalizacji i wykonaj kopię próbną';
+
+  @override
+  String get setupStepModules => 'Zobacz moduły dodatkowe';
+
+  @override
+  String get setupStepModulesHint => 'Dzierżawa i zamiana, nawożenie; zaznacz pole, aby odhaczyć';
+
+  @override
+  String get serverTitle => 'Serwer i kopia zapasowa';
+
+  @override
+  String get serverHint => 'Miejsce kopii, kopia próbna, automatyczne aktualizacje, hasło kopii';
+
+  @override
+  String get serverHelperMissing => 'Brakuje pomocnika serwera. Uruchom raz na serwerze:';
+
+  @override
+  String get serverRunning => 'Trwa na serwerze …';
+
+  @override
+  String get serverPasswordTitle => 'Hasło kopii zapasowej';
+
+  @override
+  String get serverPasswordHint =>
+      'Bez tego hasła nie da się odtworzyć żadnej kopii. Wydrukuj kartę awaryjną lub zapisz hasło i przechowuj w biurze, nie na serwerze.';
+
+  @override
+  String get serverEmergencySheet => 'Karta awaryjna (PDF)';
+
+  @override
+  String get serverPasswordNoted => 'Hasło zapisane';
+
+  @override
+  String get serverPasswordNotedConfirm =>
+      'Potem Schlagkartei nie pokaże już hasła. Pozostanie tylko w infra/.env na serwerze.';
+
+  @override
+  String get serverBackupTitle => 'Kopia zapasowa';
+
+  @override
+  String get serverBackupNone => 'Kopia zapasowa nie jest jeszcze skonfigurowana.';
+
+  @override
+  String get serverTarget => 'Miejsce kopii';
+
+  @override
+  String get serverTargetHint =>
+      'W innym miejscu niż ten serwer, np.\nsftp://u12345@u12345.your-storagebox.de:23//schlagkartei (Hetzner Storage Box)\nsftp:uzytkownik@nas.example.pl:/schlagkartei (NAS)\ns3:https://s3.dostawca.pl/kubel/schlagkartei · b2:kubel:schlagkartei';
+
+  @override
+  String get serverKeyId => 'Klucz dostępu (key ID)';
+
+  @override
+  String get serverKeySecret => 'Klucz tajny';
+
+  @override
+  String get serverRegion => 'Region (jeśli potrzebny)';
+
+  @override
+  String get serverOwnPassword => 'Twoje hasło';
+
+  @override
+  String get serverOwnPasswordHint =>
+      'Dla bezpieczeństwa, by nikt nie zmienił miejsca z przejętej sesji';
+
+  @override
+  String get serverPasswordWrong => 'Hasło jest błędne.';
+
+  @override
+  String get serverTargetSave => 'Zapisz miejsce';
+
+  @override
+  String get serverBackupTest => 'Uruchom kopię próbną';
+
+  @override
+  String get serverPublicKey => 'Klucz dla miejsca kopii';
+
+  @override
+  String get serverPublicKeyHint =>
+      'Dodaj go w miejscu docelowym (authorized_keys lub klucze SSH Storage Box), potem uruchom kopię próbną.';
+
+  @override
+  String get serverCopy => 'Kopiuj';
+
+  @override
+  String get serverCopied => 'Skopiowano';
+
+  @override
+  String get serverAutoUpdate => 'Automatyczne aktualizacje';
+
+  @override
+  String get serverAutoUpdateHint => 'Nowe wydane wersje w niedziele o 4:00, z kopią przed';
 }

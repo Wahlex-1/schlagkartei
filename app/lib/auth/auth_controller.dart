@@ -195,6 +195,42 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
+  /// Web: true while the server has no farm manager yet; then the login page points to
+  /// the setup link from infra/install.sh (ADR-092).
+  Future<bool> setupOpen() async {
+    final api = _anonymousApi(webServer);
+    try {
+      final json = await api.getAnonymous('/api/v1/setup/status') as Map<String, dynamic>;
+      return json['open'] == true;
+    } finally {
+      api.close();
+    }
+  }
+
+  /// Web: creates the first farm manager with the one-time setup code and signs in.
+  Future<void> setupAdmin({
+    required String code,
+    required String username,
+    required String displayName,
+    required String password,
+  }) async {
+    final api = _anonymousApi(webServer);
+    try {
+      final json = await api.postAnonymous(
+        '/api/v1/setup/admin',
+        body: {
+          'code': code,
+          'username': username,
+          'display_name': displayName,
+          'password': password,
+        },
+      ) as Map<String, dynamic>;
+      state = SignedIn(await _servicesFromTokenResponse(webServer, json));
+    } finally {
+      api.close();
+    }
+  }
+
   /// Logout deletes all local data (docs/SPEC.md §6). The caller asks for
   /// confirmation first if the outbox still has unsent entries.
   Future<void> logout() async {

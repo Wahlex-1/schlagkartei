@@ -75,6 +75,9 @@ class ApiClient {
   Future<Object?> postAnonymous(String path, {Object? body}) =>
       _send('POST', path, body: body, authenticated: false);
 
+  /// E.g. whether the server still waits for its first farm manager (ADR-092).
+  Future<Object?> getAnonymous(String path) => _send('GET', path, authenticated: false);
+
   Future<Object?> _send(
     String method,
     String path, {

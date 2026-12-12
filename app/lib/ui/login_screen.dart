@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../api/api_exception.dart';
 import '../auth/auth_controller.dart';
@@ -19,6 +20,16 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
   bool _busy = false;
   String? _error;
+  // A new server without farm manager: point to the setup link (ADR-092).
+  bool _setupOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.read(authControllerProvider.notifier).setupOpen().then((open) {
+      if (mounted && open) setState(() => _setupOpen = true);
+    }, onError: (Object _) {});
+  }
 
   @override
   void dispose() {
@@ -69,6 +80,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(l10n.loginTitle, style: Theme.of(context).textTheme.headlineSmall),
+                      if (_setupOpen) ...[
+                        const SizedBox(height: 16),
+                        Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.key_outlined),
+                            title: Text(l10n.setupLoginHint),
+                            trailing: const Icon(Icons.chevron_right),
+                            onTap: () => context.go('/setup'),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: 24),
                       TextField(
                         controller: _username,

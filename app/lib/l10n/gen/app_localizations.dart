@@ -8025,6 +8025,390 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{perHa} · hier {total}'**
   String fertLiveLine(String perHa, String total);
+
+  /// No description provided for @setupTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlagkartei einrichten'**
+  String get setupTitle;
+
+  /// No description provided for @setupIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Legen Sie die Betriebsleitung an. Damit melden Sie sich künftig im Browser an und richten alles Weitere ein.'**
+  String get setupIntro;
+
+  /// No description provided for @setupCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Einrichtungscode'**
+  String get setupCode;
+
+  /// No description provided for @setupCodeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Steht im Link, den das Einrichtungsskript angezeigt hat, oder ist der Code aus Ihrer cloud-init-Vorlage.'**
+  String get setupCodeHint;
+
+  /// No description provided for @setupRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte ausfüllen'**
+  String get setupRequired;
+
+  /// No description provided for @setupDisplayName.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollständiger Name'**
+  String get setupDisplayName;
+
+  /// No description provided for @setupUsernameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur Buchstaben, Ziffern, Punkt, Minus und Unterstrich'**
+  String get setupUsernameHint;
+
+  /// No description provided for @setupPasswordShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestens {count} Zeichen'**
+  String setupPasswordShort(int count);
+
+  /// No description provided for @setupPasswordRepeat.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort wiederholen'**
+  String get setupPasswordRepeat;
+
+  /// No description provided for @setupPasswordMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Passwörter stimmen nicht überein'**
+  String get setupPasswordMismatch;
+
+  /// No description provided for @setupButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Betriebsleitung anlegen'**
+  String get setupButton;
+
+  /// No description provided for @setupCodeInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Einrichtungscode stimmt nicht oder ist abgelaufen. Einen neuen Link zeigt: sudo /opt/schlagkartei/infra/install.sh'**
+  String get setupCodeInvalid;
+
+  /// No description provided for @setupLocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu viele falsche Versuche. Bitte in 15 Minuten erneut versuchen.'**
+  String get setupLocked;
+
+  /// No description provided for @setupClosed.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Schlagkartei ist schon eingerichtet. Bitte normal anmelden.'**
+  String get setupClosed;
+
+  /// No description provided for @setupToLogin.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Anmeldung'**
+  String get setupToLogin;
+
+  /// No description provided for @setupUsernameTaken.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Benutzername ist schon vergeben.'**
+  String get setupUsernameTaken;
+
+  /// No description provided for @setupLoginHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Schlagkartei: zuerst die Betriebsleitung mit dem Einrichtungscode anlegen'**
+  String get setupLoginHint;
+
+  /// No description provided for @setupChecklistTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Einrichtung: {done} von {total} erledigt'**
+  String setupChecklistTitle(int done, int total);
+
+  /// No description provided for @setupChecklistHide.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausblenden'**
+  String get setupChecklistHide;
+
+  /// No description provided for @setupChecklistShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Einrichtungs-Checkliste anzeigen'**
+  String get setupChecklistShow;
+
+  /// No description provided for @setupStepFarm.
+  ///
+  /// In de, this message translates to:
+  /// **'Betrieb und Anschrift eintragen'**
+  String get setupStepFarm;
+
+  /// No description provided for @setupStepFarmHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Erscheinen auf Exporten und Aufzeichnungen'**
+  String get setupStepFarmHint;
+
+  /// No description provided for @setupStepPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge aus dem Antrag übernehmen'**
+  String get setupStepPlots;
+
+  /// No description provided for @setupStepPlotsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Flächen- und Nutzungsnachweis oder Rebflächenverzeichnis als PDF hochladen'**
+  String get setupStepPlotsHint;
+
+  /// No description provided for @setupStepOutlines.
+  ///
+  /// In de, this message translates to:
+  /// **'Umrisse prüfen'**
+  String get setupStepOutlines;
+
+  /// No description provided for @setupStepOutlinesOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Umrisse prüfen: noch {count} Schläge'**
+  String setupStepOutlinesOpen(int count);
+
+  /// No description provided for @setupStepOutlinesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge mit nur einem Teil eines Flurstücks auf der Karte nachzeichnen'**
+  String get setupStepOutlinesHint;
+
+  /// No description provided for @setupStepProducts.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel anlegen'**
+  String get setupStepProducts;
+
+  /// No description provided for @setupStepProductsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenschutzmittel aus der BVL-Liste wählen, Dünger und Sonstiges anlegen'**
+  String get setupStepProductsHint;
+
+  /// No description provided for @setupStepMachines.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschinen anlegen'**
+  String get setupStepMachines;
+
+  /// No description provided for @setupStepMachinesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlepper, Anbaugeräte und Spritzen'**
+  String get setupStepMachinesHint;
+
+  /// No description provided for @setupStepDevices.
+  ///
+  /// In de, this message translates to:
+  /// **'Handys anmelden'**
+  String get setupStepDevices;
+
+  /// No description provided for @setupStepDevicesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Personen anlegen, Anmeldecode erzeugen und mit der App scannen'**
+  String get setupStepDevicesHint;
+
+  /// No description provided for @setupStepBackup.
+  ///
+  /// In de, this message translates to:
+  /// **'Sicherung einrichten'**
+  String get setupStepBackup;
+
+  /// No description provided for @setupStepBackupHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel an einem anderen Ort eintragen und eine Probesicherung machen'**
+  String get setupStepBackupHint;
+
+  /// No description provided for @setupStepModules.
+  ///
+  /// In de, this message translates to:
+  /// **'Zusatzmodule ansehen'**
+  String get setupStepModules;
+
+  /// No description provided for @setupStepModulesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht und Pflugtausch, Düngung; zum Abhaken das Kästchen antippen'**
+  String get setupStepModulesHint;
+
+  /// No description provided for @serverTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Server und Sicherung'**
+  String get serverTitle;
+
+  /// No description provided for @serverHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Sicherungsziel, Probesicherung, automatische Updates, Sicherungspasswort'**
+  String get serverHint;
+
+  /// No description provided for @serverHelperMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server-Helfer fehlt noch. Einmal am Server ausführen:'**
+  String get serverHelperMissing;
+
+  /// No description provided for @serverRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Läuft auf dem Server …'**
+  String get serverRunning;
+
+  /// No description provided for @serverPasswordTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Sicherungspasswort'**
+  String get serverPasswordTitle;
+
+  /// No description provided for @serverPasswordHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne dieses Passwort lässt sich keine Sicherung wiederherstellen. Notfallblatt ausdrucken oder abschreiben und im Büro aufbewahren, nicht auf dem Server.'**
+  String get serverPasswordHint;
+
+  /// No description provided for @serverEmergencySheet.
+  ///
+  /// In de, this message translates to:
+  /// **'Notfallblatt (PDF)'**
+  String get serverEmergencySheet;
+
+  /// No description provided for @serverPasswordNoted.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort notiert'**
+  String get serverPasswordNoted;
+
+  /// No description provided for @serverPasswordNotedConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Danach zeigt die Schlagkartei das Sicherungspasswort nicht mehr an. Es steht dann nur noch in infra/.env auf dem Server.'**
+  String get serverPasswordNotedConfirm;
+
+  /// No description provided for @serverBackupTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Sicherung'**
+  String get serverBackupTitle;
+
+  /// No description provided for @serverBackupNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Sicherung eingerichtet.'**
+  String get serverBackupNone;
+
+  /// No description provided for @serverTarget.
+  ///
+  /// In de, this message translates to:
+  /// **'Sicherungsziel'**
+  String get serverTarget;
+
+  /// No description provided for @serverTargetHint.
+  ///
+  /// In de, this message translates to:
+  /// **'An einem anderen Ort als dieser Server, z. B.\nsftp://u12345@u12345.your-storagebox.de:23//schlagkartei (Hetzner Storage Box)\nsftp:benutzer@nas.example.de:/schlagkartei (NAS)\ns3:https://s3.anbieter.de/eimer/schlagkartei · b2:eimer:schlagkartei'**
+  String get serverTargetHint;
+
+  /// No description provided for @serverKeyId.
+  ///
+  /// In de, this message translates to:
+  /// **'Zugangsschlüssel (Key ID)'**
+  String get serverKeyId;
+
+  /// No description provided for @serverKeySecret.
+  ///
+  /// In de, this message translates to:
+  /// **'Geheimer Schlüssel'**
+  String get serverKeySecret;
+
+  /// No description provided for @serverRegion.
+  ///
+  /// In de, this message translates to:
+  /// **'Region (falls nötig)'**
+  String get serverRegion;
+
+  /// No description provided for @serverOwnPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihr Passwort'**
+  String get serverOwnPassword;
+
+  /// No description provided for @serverOwnPasswordHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Sicherheit, damit niemand mit einer fremden Sitzung das Ziel umlenkt'**
+  String get serverOwnPasswordHint;
+
+  /// No description provided for @serverPasswordWrong.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort stimmt nicht.'**
+  String get serverPasswordWrong;
+
+  /// No description provided for @serverTargetSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Ziel speichern'**
+  String get serverTargetSave;
+
+  /// No description provided for @serverBackupTest.
+  ///
+  /// In de, this message translates to:
+  /// **'Probesicherung starten'**
+  String get serverBackupTest;
+
+  /// No description provided for @serverPublicKey.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlüssel für das Sicherungsziel'**
+  String get serverPublicKey;
+
+  /// No description provided for @serverPublicKeyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim Ziel hinterlegen (authorized_keys bzw. SSH-Schlüssel der Storage Box), dann die Probesicherung starten.'**
+  String get serverPublicKeyHint;
+
+  /// No description provided for @serverCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopieren'**
+  String get serverCopy;
+
+  /// No description provided for @serverCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopiert'**
+  String get serverCopied;
+
+  /// No description provided for @serverAutoUpdate.
+  ///
+  /// In de, this message translates to:
+  /// **'Automatische Updates'**
+  String get serverAutoUpdate;
+
+  /// No description provided for @serverAutoUpdateHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue freigegebene Versionen sonntags um 4 Uhr, mit Sicherung vorher'**
+  String get serverAutoUpdateHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
