@@ -106,65 +106,65 @@ curl -fsSL https://raw.githubusercontent.com/Wahlex-1/schlagkartei/stable/infra/
 
 Wer vorher lesen will, was das Skript tut: [`infra/install.sh`](../infra/install.sh).
 
-Das Skript fragt nach
+Das Skript fragt nur nach
 
 - ob es ein gemieteter Server ist (es schlägt die Antwort selbst vor), und dort, ob der Zugang **direkt** oder über einen **Tunnel** laufen soll,
-- der Adresse und beim Tunnel dem Token aus Schritt 2,
-- dem Namen des Betriebs,
-- Benutzername, Name und Passwort der ersten Betriebsleitung,
-- den Gemarkungen Ihrer Flächen (nur Rheinland-Pfalz, siehe Schritt 4),
-- dem Ziel der Sicherung (darf leer bleiben, siehe unten).
+- der Adresse und beim Tunnel dem Token aus Schritt 2.
 
-Danach erledigt es den Rest in etwa 5 Minuten: Docker installieren, Programm laden, Passwörter erzeugen, starten, Zulassungsdaten des BVL und Flurstücke laden, automatische Sicherheitsupdates und auf dem gemieteten Server die Absicherung. Die Programme kommen fertig gebaut von GitHub.
+Danach erledigt es den Rest in etwa 5 Minuten: Docker installieren, Programm laden, Passwörter erzeugen, starten, Zulassungsdaten des BVL laden, den Server-Helfer einrichten, automatische Sicherheitsupdates und auf dem gemieteten Server die Absicherung. Die Programme kommen fertig gebaut von GitHub.
 
-**Am Ende zeigt das Skript das Sicherungspasswort an. Ausdrucken oder abschreiben und im Büro aufbewahren.** Ohne dieses Passwort lässt sich keine Sicherung wiederherstellen. Alle Einstellungen stehen in `/opt/schlagkartei/infra/.env`.
+**Am Ende zeigt das Skript einen Einrichtungslink**, z. B. `https://schlagkartei.ihr-weingut.de/setup?code=…`. Er gilt einen Tag und nur, solange es noch keine Betriebsleitung gibt. Abgelaufen? Das Skript einfach noch einmal starten, es zeigt dann einen neuen Link.
 
-Danach im Browser Ihre Adresse öffnen und anmelden. Als Erstes fragt die Schlagkartei, wofür Sie sie nutzen: **Weinbau**, **Ackerbau** oder **beides**. Danach zeigt sie nur, was Sie brauchen. Auf derselben Seite tragen Sie Name und Anschrift des Betriebs ein. Beides lässt sich später unter **Mehr → Betrieb** ändern.
+Den Link im Browser öffnen und die Betriebsleitung anlegen: Name, Benutzername und Passwort (mindestens 12 Zeichen). Danach fragt die Schlagkartei, wofür Sie sie nutzen (**Weinbau**, **Ackerbau** oder **beides**), und nach Name und Anschrift des Betriebs. Auf der Übersicht steht dann eine **Einrichtungs-Checkliste**, die durch alles Weitere führt:
+
+1. Betrieb und Anschrift eintragen
+2. Schläge aus dem Antrag übernehmen (Schritt 4)
+3. Umrisse prüfen
+4. Mittel anlegen
+5. Maschinen anlegen
+6. Handys anmelden (Schritt 5)
+7. Sicherung einrichten (siehe unten)
+8. Zusatzmodule ansehen: Pacht und Pflugtausch, Düngung
+
+Erledigte Punkte hakt die Schlagkartei selbst ab. Die Checkliste lässt sich ausblenden und unter **Mehr → Betrieb** wieder anzeigen.
+
+**Das Sicherungspasswort** steht unter **Mehr → Betrieb → Server und Sicherung**, mit einem Notfallblatt zum Ausdrucken. Ausdrucken oder abschreiben und im Büro aufbewahren, dann „Passwort notiert“ tippen; danach zeigt die Schlagkartei es nicht mehr an. Ohne dieses Passwort lässt sich keine Sicherung wiederherstellen. Das Skript zeigt es zusätzlich am Ende an. Alle Einstellungen stehen in `/opt/schlagkartei/infra/.env`.
 
 ### Gemieteter Server: ganz ohne Anmelden (cloud-init)
 
-Viele Anbieter (z. B. Hetzner Cloud) haben bei der Bestellung ein Feld **„Cloud-Init“** oder **„User Data“**. Dort die Vorlage [`infra/cloud-init.yml`](../infra/cloud-init.yml) einfügen und Adresse, Betriebsname und Gemarkungen eintragen. Der Server richtet sich dann beim ersten Start selbst ein (direkter Zugang, Absicherung, Flurstücke).
+Viele Anbieter (z. B. Hetzner Cloud) haben bei der Bestellung ein Feld **„Cloud-Init“** oder **„User Data“**. Dort die Vorlage [`infra/cloud-init.yml`](../infra/cloud-init.yml) einfügen, die Adresse eintragen und einen **eigenen Einrichtungscode** wählen (mindestens 12 Zeichen). Der Server richtet sich dann beim ersten Start selbst ein (direkter Zugang, Absicherung).
 
-Danach den DNS-Eintrag aus Schritt 2 auf die neue IP-Adresse setzen, nach etwa 10 Minuten einmal am Server anmelden und das Skript starten:
+Danach den DNS-Eintrag aus Schritt 2 auf die neue IP-Adresse setzen, nach etwa 10 Minuten `https://<Ihre Adresse>/setup` öffnen, den Einrichtungscode eingeben und die Betriebsleitung anlegen. Am Server anmelden muss man sich dafür nicht. Was beim ersten Start passiert ist, steht in `/var/log/schlagkartei-install.log`.
 
-```bash
-sudo /opt/schlagkartei/infra/install.sh
-```
+### Zusatzmodule (optional)
 
-Es fragt dann nur noch nach der Betriebsleitung und der Sicherung und zeigt das Sicherungspasswort an. Was beim ersten Start passiert ist, steht in `/var/log/schlagkartei-install.log`.
+**Pacht und Pflugtausch** (ADR-089): Karte nach Eigentum, Pacht und Tausch, Pachtverträge zum Hochladen, mündliche Absprachen, mehrstufige Pflugtausche und eine Übersicht, was jeder Verpächter am 11.11. bekommt.
 
-### Pacht und Pflugtausch (optional)
+**Düngung** (ADR-091): Düngebedarfsermittlung für Weinbau, Ackerbau, Grünland, Feldfutter und Zwischenfrüchte, rote und gelbe Gebiete, Düngepläne als Aufgaben, Düngeaufzeichnung auf dem Handy und Export als PDF und Excel.
 
-Das Skript fragt, ob die Betriebsleitung Pacht und Pflugtausch je Flurstück verwalten will: Karte nach Eigentum, Pacht und Tausch, Pachtverträge zum Hochladen, mündliche Absprachen, mehrstufige Pflugtausche und eine Übersicht, was jeder Verpächter am 11.11. bekommt. Wer zuerst „nein“ sagt, schaltet es später in der Web-App unter **Mehr → Betrieb** ein. Beim cloud-init steuert `SK_PACHT="ja"` das (ADR-089).
-
-### Düngung (optional)
-
-Das Skript fragt außerdem, ob der Betrieb die Düngung nach Düngeverordnung in der Schlagkartei führen will: Düngebedarfsermittlung für Weinbau, Ackerbau, Grünland, Feldfutter und Zwischenfrüchte, rote und gelbe Gebiete, Düngepläne als Aufgaben, Düngeaufzeichnung auf dem Handy und Export als PDF und Excel. Später geht es ebenfalls unter **Mehr → Betrieb**. Beim cloud-init steuert `SK_DUENGUNG="ja"` das (ADR-091).
+Beide schaltet die Betriebsleitung unter **Mehr → Betrieb** ein und aus. Beim cloud-init gehen auch `SK_PACHT="ja"` und `SK_DUENGUNG="ja"`.
 
 ### Sicherung
 
-Die Sicherung verschlüsselt die Datenbank, die Fotos und die hochgeladenen Verträge mit restic und legt sie jede Nacht um 2:30 Uhr an einem zweiten Ort ab. Mögliche Ziele:
+Die Sicherung verschlüsselt die Datenbank, die Fotos und die hochgeladenen Verträge mit restic und legt sie jede Nacht um 2:30 Uhr an einem zweiten Ort ab. Eingerichtet wird sie im Browser unter **Mehr → Betrieb → Server und Sicherung**: Ziel eintragen, zur Bestätigung das eigene Passwort eingeben, „Ziel speichern“, dann „Probesicherung starten“. Mögliche Ziele:
 
-| Ziel | Eingabe im Skript |
+| Ziel | Eingabe |
 |---|---|
 | NAS oder anderer Rechner per SFTP | `sftp:benutzer@nas.example.de:/schlagkartei` |
 | Hetzner Storage Box | `sftp://u12345@u12345.your-storagebox.de:23//schlagkartei` |
-| S3-Speicher | `s3:https://s3.anbieter.de/eimer/schlagkartei` |
-| Backblaze B2 | `b2:eimer:schlagkartei` |
+| S3-Speicher | `s3:https://s3.anbieter.de/eimer/schlagkartei` (mit Zugangsschlüssel) |
+| Backblaze B2 | `b2:eimer:schlagkartei` (mit Zugangsschlüssel) |
 
-Bei SFTP zeigt das Skript einen Schlüssel an, der beim Ziel hinterlegt werden muss, und macht danach eine Probesicherung. Für S3 und B2 die Zugangsdaten in `infra/.env` eintragen. Wer das Ziel erst später einrichtet, startet das Skript einfach noch einmal, es fragt dann nur noch nach der Sicherung:
+Bei SFTP zeigt die Seite einen Schlüssel, der beim Ziel hinterlegt werden muss (bei der Storage Box unter SSH-Schlüssel), erst danach klappt die Probesicherung. Auf derselben Seite lassen sich die automatischen Updates aus- und einschalten.
 
-```bash
-sudo /opt/schlagkartei/infra/install.sh
-```
+Diese Dinge laufen außerhalb der Schlagkartei auf dem Server selbst. Das erledigt der **Server-Helfer** (`infra/helfer.py`, ADR-092): Die Web-Oberfläche legt einen Auftrag ab, der Helfer prüft ihn, führt ihn aus und meldet das Ergebnis zurück. Er kann nur diese wenigen festen Dinge.
 
 **Mindestens einmal im Quartal** die Wiederherstellung testen, wie in [`BETRIEB.md`](BETRIEB.md), Abschnitt 8, beschrieben.
 
 ## 4. Flurstücke (nur Rheinland-Pfalz)
 
-Damit sich Schläge über Gemarkung und Flurstücksnummer anlegen lassen, braucht der Server die Flurstücke Ihrer Gegend. Dafür gibt es drei Wege, die sich ergänzen:
+Damit sich Schläge über Gemarkung und Flurstücksnummer anlegen lassen, braucht der Server die Flurstücke Ihrer Gegend. Meist geht das von selbst:
 
-- **Bei der Einrichtung** zeigt das Skript ein Suchmenü: Name einer Gemarkung oder Gemeinde eintippen, aus der Trefferliste die passenden Nummern wählen, weitersuchen oder mit Enter fertig. Die Suche findet auch alle Gemarkungen einer Gemeinde, z. B. „Billigheim“ auch Appenhofen, Ingenheim und Mühlhofen, und Umlaute in jeder Schreibweise.
 - **Beim Hochladen des Flächennachweises** (siehe unten) lädt der Server die darin genannten Gemarkungen selbst nach, wenn sie noch fehlen.
 - **Beim Anlegen eines Schlags von Hand** findet die Gemarkungssuche alle Gemarkungen in Rheinland-Pfalz. Fehlt eine noch, wird sie beim Suchen der Flurstücke nachgeladen. Das dauert beim ersten Mal ein paar Sekunden.
 - **Von Hand**, z. B. für einen neueren Stand nach Teilungen:
@@ -229,7 +229,7 @@ sudo /opt/schlagkartei/infra/install.sh
 
 Das Skript holt den neuen Stand, lädt die neuen Programme, startet neu und passt die Datenbank automatisch an. Die Einstellungen bleiben, wie sie sind. Vorher lohnt ein Blick in die Änderungen (`git log`) und eine frische Sicherung (`infra/backup.sh`).
 
-**Automatisch:** Bei der Einrichtung fragt das Skript, ob Updates von selbst kommen sollen (Vorgabe: ja). Dann schaut der Server jeden Sonntag um 4 Uhr nach einer neuen Version. Gibt es eine, sichert er zuerst und spielt sie dann ein; scheitert die Sicherung, bleibt alles beim Alten. Es kommen nur freigegebene Versionen (Zweig `stable`), nicht jeder Zwischenstand der Entwicklung. Protokoll: `/var/log/schlagkartei-update.log`. Aus- oder einschalten: `AUTO_UPDATE=nein` bzw. `ja` in `/opt/schlagkartei/infra/.env`, dann `install.sh` erneut starten.
+**Automatisch:** Nach der Einrichtung sind automatische Updates an. Dann schaut der Server jeden Sonntag um 4 Uhr nach einer neuen Version. Gibt es eine, sichert er zuerst und spielt sie dann ein; scheitert die Sicherung, bleibt alles beim Alten. Es kommen nur freigegebene Versionen (Zweig `stable`), nicht jeder Zwischenstand der Entwicklung. Protokoll: `/var/log/schlagkartei-update.log`. Aus- oder einschalten im Browser unter **Mehr → Betrieb → Server und Sicherung**.
 
 ## 7. Freiwillige Datenspende für die Forschung
 

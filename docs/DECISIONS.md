@@ -1120,3 +1120,30 @@ Derzeit keine offenen Architekturentscheidungen.
 - **Export** als PDF und Excel (openpyxl, neue Abhängigkeit) mit den Spalten der Mappe: Bedarfsermittlung, Aufzeichnung und Auswertung. Die amtliche Excel-Datei wird nicht befüllt.
 
 **Folgen:** Die Lagerbuchung für Dünger ist noch nicht mit den Aufzeichnungen verbunden. Die Gebiete prüft nur der Server; er braucht dafür Internet und funktioniert in Rheinland-Pfalz. Neue Kulturen oder geänderte Tabellen der Mappe sind ein Code-Update in `catalog.py`.
+
+## ADR-092 · Einrichtung im Browser (12.12.2026)
+
+**Kontext:** Ein neuer Betrieb musste bisher viel im Terminal machen. Das Einrichtungsskript fragte nach Betriebsname, Betriebsleitung mit Passwort, Gemarkungen, Zusatzmodulen, Sicherungsziel und Updates. Danach musste man selbst wissen, was als Nächstes kommt. Für die meisten Betriebe ist das ohne Hilfe nicht machbar.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- **Das Skript fragt nur noch, was es selbst braucht:** Mietserver ja/nein, direkt oder Tunnel, die Adresse und beim Tunnel den Token. Gemarkungen lädt der Server ohnehin nach (ADR-071). Module, Sicherung und Updates gehen in den Browser; für cloud-init bleiben die `SK_`-Variablen.
+- **Einrichtungslink statt Passwort im Terminal.** Am Ende zeigt das Skript `https://<Adresse>/setup?code=…` (CLI `setup-code`). Gespeichert ist nur ein Hash des Codes in `farm_settings` (`setup_code`).
+  - Der Code gilt **einen Tag** und nur, solange es keine Betriebsleitung gibt. Danach wird er gelöscht.
+  - Mehr als 10 falsche Codes in 15 Minuten sperren die Einrichtung vorübergehend.
+  - Erfolg und Fehlschläge stehen im Anmeldeprotokoll (`setup_completed`, `setup_failed`).
+  - Bei cloud-init wählt man den Code selbst (`SK_EINRICHTUNGSCODE`, mindestens 12 Zeichen) und gibt ihn unter `/setup` ein. Man muss sich nie am Server anmelden.
+  - `create-admin` bleibt als Notweg.
+- **Einrichtungs-Checkliste** auf der Übersicht der Web-App (`/admin/setup/checklist`), mit acht Punkten: Betrieb, Schläge, Umrisse, Mittel, Maschinen, Handys, Sicherung, Zusatzmodule.
+  - Der Server hakt die Punkte nach den vorhandenen Daten ab. Nur „Zusatzmodule ansehen“ hakt man von Hand ab.
+  - Sie lässt sich ausblenden und unter Mehr → Betrieb wieder anzeigen.
+- **Server-Helfer.** Die API bekommt keine Root-Rechte.
+  - Für Sicherungsziel, Probesicherung, automatische Updates und das Sicherungspasswort legt sie einen JSON-Auftrag in `infra/state/auftraege`. Das ist der einzige beschreibbare Ordner, eingebunden als `/srv/requests`.
+  - `infra/helfer.py` läuft als root, gestartet von einer systemd-Path-Unit und alle 5 Minuten von einem Timer. Es prüft jeden Auftrag streng, kennt nur diese vier Aufträge und schreibt das Ergebnis nach `infra/state/helfer.json`.
+  - Es nutzt nur die Python-Standardbibliothek. `deploy.sh` richtet es als root mit ein und startet sich nach einem Pull, der es selbst geändert hat, neu. So bekommen bestehende Server den Helfer beim nächsten Update.
+- **Sicherungsziel nur mit eigenem Passwort.** Die Betriebsleitung bestätigt eine Änderung mit ihrem Passwort, und die Änderung wird protokolliert (`backup_target_changed`). Wer eine fremde Sitzung übernimmt, kann die Sicherung so nicht umlenken. Ein umgelenktes Ziel bekäme ohnehin nur verschlüsselte Daten.
+- **Sicherungspasswort im Browser, bis es notiert ist.** Nach der Erstinstallation legt der Helfer es in `infra/state/notfall.json` ab. Die Datei können nur root und der API-Benutzer lesen.
+  - Die Web-App zeigt das Passwort und ein Notfallblatt als PDF (Adresse, Ziel, Passwort).
+  - Nach „Passwort notiert“ löscht der Helfer die Datei. Das Passwort steht dann nur noch in `infra/.env`.
+  - Bestehende Server bekommen die Datei nicht.
+
+**Folgen:** Die Einrichtung im Terminal dauert nur noch wenige Fragen. Die Adresse lässt sich weiterhin nur im Skript ändern, weil ein Fehler dabei alle aussperren würde. Eine Adresse ohne eigene Domain ist noch offen. Am echten Server getestet ist der Helfer bisher nur in einem Linux-Container, nicht mit systemd.

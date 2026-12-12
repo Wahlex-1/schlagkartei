@@ -104,6 +104,17 @@ docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli set-m
 
 Die roten und gelben Gebiete holt der Server auf Knopfdruck (Düngung → Rote und gelbe Gebiete → Abgleichen) beim Geodienst des Landes Rheinland-Pfalz; dafür braucht er Internet.
 
+### Server-Helfer (ADR-092)
+
+Sicherungsziel, Probesicherung, automatische Updates und das Sicherungspasswort stellt die Betriebsleitung im Browser ein (Mehr → Betrieb → Server und Sicherung). Ausgeführt wird das auf dem Server von `infra/helfer.py`. Die API legt Aufträge in `infra/state/auftraege` ab, das ist der einzige Ordner, den sie beschreiben darf. Eine systemd-Path-Unit startet den Helfer sofort, ein Timer zusätzlich alle 5 Minuten. Das Ergebnis steht in `infra/state/helfer.json`. Eingerichtet wird das von `install.sh` bzw. `deploy.sh`, wenn sie als root laufen (`infra/helfer-einrichten.sh`).
+
+```bash
+systemctl status schlagkartei-helfer.path schlagkartei-helfer.timer
+journalctl -u schlagkartei-helfer.service --since today
+```
+
+Zeigt die Web-Oberfläche „Der Server-Helfer fehlt noch“, einmal `sudo /opt/schlagkartei/infra/deploy.sh` ausführen.
+
 ## 7. Sicherung
 
 `infra/backup.sh` erstellt einen `pg_dump` der Datenbank und sichert ihn zusammen mit dem Fotoverzeichnis und den hochgeladenen Verträgen (Volume `documents`, ADR-089) verschlüsselt mit restic an `RESTIC_REPOSITORY`. Beim ersten Lauf wird das Repository angelegt. Danach werden alte Stände nach `BACKUP_KEEP_*` ausgedünnt, und 5 % der Daten werden stichprobenartig geprüft.
