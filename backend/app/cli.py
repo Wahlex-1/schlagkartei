@@ -30,6 +30,7 @@ import logging
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from sqlalchemy import select
 
@@ -324,6 +325,31 @@ async def set_module(name: str, on: bool) -> None:
     print(f"Modul {name}: {'an' if on else 'aus'}")
 
 
+async def run_setup_code(from_stdin: bool) -> None:
+    """Prints the setup link for the first farm manager (ADR-092), e.g. for install.sh.
+
+    Exit code 3: a farm manager exists already, no link needed.
+    """
+    from app.setup import code
+
+    own = sys.stdin.readline().strip() if from_stdin else None
+    settings = get_settings()
+    engine = create_engine(settings.database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            try:
+                value, _expires = await code.create(session, own or None)
+            except code.SetupClosed:
+                print("Es gibt schon eine Betriebsleitung.", file=sys.stderr)
+                sys.exit(3)
+            except ValueError:
+                sys.exit(f"Der Einrichtungscode braucht mindestens {code.MIN_LENGTH} Zeichen.")
+            await session.commit()
+    finally:
+        await engine.dispose()
+    print(f"{settings.public_base_url.rstrip('/')}/setup?code={quote(value, safe='')}")
+
+
 def _read_password() -> str:
     password = getpass.getpass("Passwort: ")
     if len(password) < PASSWORD_MIN_LENGTH:
@@ -396,9 +422,17 @@ def main() -> None:
     module = commands.add_parser("set-module", help="Zusatzmodul ein- oder ausschalten")
     module.add_argument("name", choices=["leases", "fertilising"])
     module.add_argument("state", choices=["an", "aus"])
+    setup = commands.add_parser(
+        "setup-code", help="Einrichtungslink für die erste Betriebsleitung (1 Tag gültig)"
+    )
+    setup.add_argument(
+        "--stdin", action="store_true", help="eigenen Code von stdin lesen (cloud-init)"
+    )
     args = parser.parse_args()
 
-    if args.command == "set-module":
+    if args.command == "setup-code":
+        asyncio.run(run_setup_code(args.stdin))
+    elif args.command == "set-module":
         asyncio.run(set_module(args.name, args.state == "an"))
     elif args.command == "demo-seed":
         asyncio.run(run_demo_seed(_read_password()))

@@ -41,6 +41,11 @@ class Settings(BaseSettings):
     weingut_keep_days: int = Field(default=90, ge=1)
     # Written by infra/backup.sh after each nightly backup (ADR-078); missing = no backup set up.
     backup_status_file: str = "/srv/state/backup.json"
+    # Server helper on the host (ADR-092): requests go here, its state and the backup
+    # password come back in infra/state.
+    helper_request_dir: str = "/srv/requests"
+    helper_state_file: str = "/srv/state/helfer.json"
+    helper_emergency_file: str = "/srv/state/notfall.json"
     # Demo server with made-up data (ADR-062); allows app.demo to seed and hand out codes.
     demo_mode: bool = False
     # /docs, /redoc and /openapi.json; off in production, they map the whole API.

@@ -19,6 +19,7 @@ from app.api.v1 import (
     reports,
     research,
     settings,
+    setup,
     spray_applications,
     spray_plans,
     stock,
@@ -57,5 +58,7 @@ router.include_router(costs.router)
 router.include_router(reports.router)
 router.include_router(settings.router)
 router.include_router(settings.public_router)
+router.include_router(setup.public_router)
+router.include_router(setup.router)
 router.include_router(sync.router)
 router.include_router(weingut.router)

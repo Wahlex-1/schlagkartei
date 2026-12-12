@@ -103,6 +103,10 @@ class AuthEventKind(StrEnum):
     user_deactivated = "user_deactivated"
     user_reactivated = "user_reactivated"
     user_deleted = "user_deleted"
+    # First farm manager through the setup link (ADR-092)
+    setup_completed = "setup_completed"
+    setup_failed = "setup_failed"
+    backup_target_changed = "backup_target_changed"
 
 
 class AuthEvent(Base):
