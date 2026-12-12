@@ -4050,7 +4050,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get guidanceUsbHint =>
-      'Rozpakuj ZIP bezpośrednio na pusty pendrive. John Deere: wgraj ZIP jako granice w Operations Center.';
+      'Rozpakuj zawartość pliku ZIP bezpośrednio na pusty pendrive. FendtONE: prześlij ZIP w FendtONE offboard w Pola → Import, wtedy granice trafią jako pola (z pendrive\'a na terminalu trafiają do Task Doc). John Deere: prześlij ZIP w Operations Center w sekcji Granice.';
 
   @override
   String get guidanceSelectAll => 'Zaznacz wszystkie';

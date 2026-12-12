@@ -1129,7 +1129,7 @@
   "guidanceFormatCnh": "Shapefile pentru Case IH / New Holland (dosarul Shapefile)",
   "guidanceFormatKml": "KML – Google Earth, Raven, aplicații",
   "guidanceTapHint": "Atingeți pe hartă parcelele de exportat. Se exportă limitele cadastrale oficiale, nu contururile desenate.",
-  "guidanceUsbHint": "Dezarhivați ZIP-ul direct pe un stick USB gol. John Deere: încărcați ZIP-ul ca limite în Operations Center.",
+  "guidanceUsbHint": "Dezarhivați conținutul fișierului ZIP direct pe un stick USB gol. FendtONE: încărcați ZIP-ul în FendtONE offboard la Câmpuri → Import, astfel limitele ajung ca și câmpuri (de pe stick la terminal ajung în Task Doc). John Deere: încărcați ZIP-ul în Operations Center la Limite.",
   "guidanceSelectAll": "Selectează tot",
   "guidanceSelectNone": "Golește selecția",
   "guidanceExport": "Exportă",

@@ -4031,7 +4031,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get guidanceUsbHint =>
-      'Dezarhivați ZIP-ul direct pe un stick USB gol. John Deere: încărcați ZIP-ul ca limite în Operations Center.';
+      'Dezarhivați conținutul fișierului ZIP direct pe un stick USB gol. FendtONE: încărcați ZIP-ul în FendtONE offboard la Câmpuri → Import, astfel limitele ajung ca și câmpuri (de pe stick la terminal ajung în Task Doc). John Deere: încărcați ZIP-ul în Operations Center la Limite.';
 
   @override
   String get guidanceSelectAll => 'Selectează tot';

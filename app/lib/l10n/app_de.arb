@@ -1427,7 +1427,7 @@
   "guidanceFormatCnh": "Shapefile für Case IH / New Holland (Ordner Shapefile)",
   "guidanceFormatKml": "KML – Google Earth, Raven, Apps",
   "guidanceTapHint": "Schläge auf der Karte antippen, die exportiert werden sollen. Exportiert werden die amtlichen Flurstücksgrenzen, nicht die gezeichneten Schlaggrenzen.",
-  "guidanceUsbHint": "Den Inhalt der ZIP-Datei direkt auf einen leeren USB-Stick entpacken. John Deere: die ZIP im Operations Center unter Grenzen hochladen.",
+  "guidanceUsbHint": "Den Inhalt der ZIP-Datei direkt auf einen leeren USB-Stick entpacken. FendtONE: die ZIP in FendtONE offboard unter Felder → Importieren hochladen, dann kommen die Grenzen als Felder an (vom Stick am Terminal landen sie in Task Doc). John Deere: die ZIP im Operations Center unter Grenzen hochladen.",
   "guidanceSelectAll": "Alle auswählen",
   "guidanceSelectNone": "Auswahl aufheben",
   "guidanceExport": "Exportieren",

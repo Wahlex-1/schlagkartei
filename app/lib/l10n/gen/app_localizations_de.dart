@@ -4010,7 +4010,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get guidanceUsbHint =>
-      'Den Inhalt der ZIP-Datei direkt auf einen leeren USB-Stick entpacken. John Deere: die ZIP im Operations Center unter Grenzen hochladen.';
+      'Den Inhalt der ZIP-Datei direkt auf einen leeren USB-Stick entpacken. FendtONE: die ZIP in FendtONE offboard unter Felder → Importieren hochladen, dann kommen die Grenzen als Felder an (vom Stick am Terminal landen sie in Task Doc). John Deere: die ZIP im Operations Center unter Grenzen hochladen.';
 
   @override
   String get guidanceSelectAll => 'Alle auswählen';

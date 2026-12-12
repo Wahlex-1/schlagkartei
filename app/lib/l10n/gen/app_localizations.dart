@@ -6877,7 +6877,7 @@ abstract class AppLocalizations {
   /// No description provided for @guidanceUsbHint.
   ///
   /// In de, this message translates to:
-  /// **'Den Inhalt der ZIP-Datei direkt auf einen leeren USB-Stick entpacken. John Deere: die ZIP im Operations Center unter Grenzen hochladen.'**
+  /// **'Den Inhalt der ZIP-Datei direkt auf einen leeren USB-Stick entpacken. FendtONE: die ZIP in FendtONE offboard unter Felder → Importieren hochladen, dann kommen die Grenzen als Felder an (vom Stick am Terminal landen sie in Task Doc). John Deere: die ZIP im Operations Center unter Grenzen hochladen.'**
   String get guidanceUsbHint;
 
   /// No description provided for @guidanceSelectAll.

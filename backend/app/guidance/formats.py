@@ -1,7 +1,7 @@
 """Boundary files for steering terminals, packed as a ZIP for a USB stick (ADR-090).
 
-- ISO-XML: ISOBUS task data (ISO 11783-10, version 3), folder TASKDATA; read by
-  Fendt, Claas, Müller-Elektronik, Topcon and most ISOBUS terminals.
+- ISO-XML: ISOBUS task data (ISO 11783-10, version 4.3, as FendtONE asks for version 4),
+  folder TASKDATA; read by Fendt, Claas, Müller-Elektronik, Topcon and most ISOBUS terminals.
 - Shapefile: one file with every field, WGS84; e.g. for the John Deere
   Operations Center or FendtONE.
 - Trimble: one Boundary.shp per field under AgGPS/Data/<client>/<farm>/<field>.
@@ -86,7 +86,7 @@ def isoxml(fields: list[Field], farm: str) -> dict[str, bytes]:
     root = ET.Element(
         "ISO11783_TaskData",
         {
-            "VersionMajor": "3",
+            "VersionMajor": "4",
             "VersionMinor": "3",
             "ManagementSoftwareManufacturer": SOFTWARE,
             "ManagementSoftwareVersion": "1",

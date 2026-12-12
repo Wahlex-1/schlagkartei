@@ -68,7 +68,7 @@ async def test_boundary_is_the_union_of_whole_parcels(
 
     files = _files(await _export(client, admin, "isoxml", plot["id"]))
     root = ET.fromstring(files["TASKDATA/TASKDATA.XML"])  # noqa: S314
-    assert root.get("VersionMajor") == "3"
+    assert root.get("VersionMajor") == "4"
     pfd = root.find("PFD")
     assert pfd is not None
     assert pfd.get("C") == "Am Weg"
