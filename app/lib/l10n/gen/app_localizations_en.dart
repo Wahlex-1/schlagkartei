@@ -10,7 +10,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Schlagkartei';
+  String get appTitle => 'Open-Schlagkartei';
 
   @override
   String get loading => 'Loading …';
@@ -4912,10 +4912,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Machines and implements at work, operating hours, maintenance and defects';
 
   @override
-  String get moduleAlerts => 'Reports';
+  String get moduleAlerts => 'Notes';
 
   @override
-  String get moduleAlertsHint => 'Report damage, infestation and scouting with photo and location';
+  String get moduleAlertsHint =>
+      'Report disease, pests, damage or trellis problems with photo and location';
 
   @override
   String get moduleGps => 'GPS and track lines';

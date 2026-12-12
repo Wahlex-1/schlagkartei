@@ -1,6 +1,6 @@
 {
   "@@locale": "ro",
-  "appTitle": "Schlagkartei",
+  "appTitle": "Open-Schlagkartei",
   "loading": "Se încarcă …",
   "save": "Salvați",
   "cancel": "Anulați",
@@ -1393,8 +1393,8 @@
   "moduleStockHint": "Stocul produselor cu intrări și inventar; oprit, consumul se înregistrează în continuare",
   "moduleMachines": "Utilaje și întreținere",
   "moduleMachinesHint": "Utilaje și echipamente la lucru, ore de funcționare, întreținere și defecte",
-  "moduleAlerts": "Sesizări",
-  "moduleAlertsHint": "Raportarea pagubelor, infestărilor și observațiilor cu fotografie și locație",
+  "moduleAlerts": "Semnalări",
+  "moduleAlertsHint": "Raportarea bolilor, dăunătorilor, pagubelor sau problemelor de spalier cu fotografie și locație",
   "moduleGps": "GPS și linii de parcurs",
   "moduleGpsHint": "Atribuirea parcelelor prin GPS în timpul lucrului, linii de parcurs și poziția colegilor; oprit, se înregistrează prin atingere",
   "moduleCosts": "Costuri",

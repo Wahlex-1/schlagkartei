@@ -134,6 +134,8 @@ enum Area {
     alertSubtypes => role == Role.admin,
     // The data donation is decided in the web app only (ADR-058).
     research => kIsWeb && role == Role.admin,
+    // Test entries of phase 0 (sync check); only in debug builds, not for farms.
+    probes => kDebugMode,
     _ => true,
   };
 

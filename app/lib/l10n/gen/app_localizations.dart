@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In de, this message translates to:
-  /// **'Schlagkartei'**
+  /// **'Open-Schlagkartei'**
   String get appTitle;
 
   /// No description provided for @loading.
@@ -8461,13 +8461,13 @@ abstract class AppLocalizations {
   /// No description provided for @moduleAlerts.
   ///
   /// In de, this message translates to:
-  /// **'Meldungen'**
+  /// **'Hinweise'**
   String get moduleAlerts;
 
   /// No description provided for @moduleAlertsHint.
   ///
   /// In de, this message translates to:
-  /// **'Schäden, Befall und Bonituren mit Foto und Standort melden'**
+  /// **'Krankheit, Schädling, Schaden oder Anlage mit Foto und Standort melden'**
   String get moduleAlertsHint;
 
   /// No description provided for @moduleGps.

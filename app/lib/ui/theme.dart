@@ -169,12 +169,25 @@ abstract final class AppTheme {
         selectedColor: tint.withValues(alpha: dark ? 0.30 : 0.16),
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
-        style: SegmentedButton.styleFrom(
-          selectedBackgroundColor: elevated,
-          selectedForegroundColor: scheme.onSurface,
-          backgroundColor: grouped,
-          side: BorderSide.none,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        // Like Apple's segmented control: grey track, the chosen part a white pill,
+        // all labels in the text colour (green unselected labels read as "chosen").
+        style: ButtonStyle(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected)
+                ? (dark ? const Color(0xFF5A5A5E) : elevated)
+                : (dark ? _elevatedDark : _separatorLight.withValues(alpha: .55)),
+          ),
+          foregroundColor: WidgetStatePropertyAll(scheme.onSurface),
+          iconColor: WidgetStatePropertyAll(scheme.onSurface),
+          textStyle: WidgetStateProperty.resolveWith(
+            (s) => text.labelLarge?.copyWith(
+              fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+          side: const WidgetStatePropertyAll(BorderSide.none),
+          shape: WidgetStatePropertyAll(
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+          ),
         ),
       ),
       dialogTheme: DialogThemeData(

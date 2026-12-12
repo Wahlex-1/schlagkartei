@@ -10,7 +10,7 @@ class AppLocalizationsPl extends AppLocalizations {
   AppLocalizationsPl([String locale = 'pl']) : super(locale);
 
   @override
-  String get appTitle => 'Schlagkartei';
+  String get appTitle => 'Open-Schlagkartei';
 
   @override
   String get loading => 'Ładowanie …';
@@ -4966,7 +4966,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get moduleAlertsHint =>
-      'Zgłaszanie szkód, porażenia i lustracji ze zdjęciem i lokalizacją';
+      'Zgłaszanie chorób, szkodników, szkód lub usterek konstrukcji ze zdjęciem i lokalizacją';
 
   @override
   String get moduleGps => 'GPS i ślady przejazdu';

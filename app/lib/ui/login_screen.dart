@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -65,8 +66,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final auth = ref.watch(authControllerProvider);
+    final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
+      appBar: AppBar(),
       body: Column(
         children: [
           if (auth is SignedOut) SignOutBanner(reason: auth.reason),
@@ -79,7 +81,30 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(l10n.loginTitle, style: Theme.of(context).textTheme.headlineSmall),
+                      // Logo, name and the server the sign-in goes to (web), so it is
+                      // clear where one is before typing the password.
+                      Center(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: Image.asset('assets/images/logo.png', width: 72, height: 72),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        l10n.appTitle,
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                      if (kIsWeb)
+                        Text(
+                          Uri.base.host,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      const SizedBox(height: 28),
+                      Text(l10n.loginTitle, style: theme.textTheme.titleLarge),
                       if (_setupOpen) ...[
                         const SizedBox(height: 16),
                         Card(

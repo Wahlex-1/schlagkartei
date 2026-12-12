@@ -31,9 +31,9 @@ class SprayAreaSwitcher extends StatelessWidget implements PreferredSizeWidget {
         child: SegmentedButton<SprayPart>(
           showSelectedIcon: false,
           segments: [
-            ButtonSegment(value: SprayPart.plans, label: Text(l10n.sprayTabPlans)),
-            ButtonSegment(value: SprayPart.applications, label: Text(l10n.navApplications)),
-            ButtonSegment(value: SprayPart.products, label: Text(l10n.navProducts)),
+            ButtonSegment(value: SprayPart.plans, label: _OneLine(l10n.sprayTabPlans)),
+            ButtonSegment(value: SprayPart.applications, label: _OneLine(l10n.navApplications)),
+            ButtonSegment(value: SprayPart.products, label: _OneLine(l10n.navProducts)),
           ],
           selected: {current},
           onSelectionChanged: (s) => context.go(_path(s.first)),
@@ -41,4 +41,16 @@ class SprayAreaSwitcher extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
   }
+}
+
+/// Narrow phones: shrinks a long label ("Anwendungen", "Aplicări") instead of
+/// breaking it inside the word.
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, softWrap: false));
 }

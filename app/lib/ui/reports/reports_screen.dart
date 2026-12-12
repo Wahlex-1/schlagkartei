@@ -15,6 +15,7 @@ import '../../reports/cost_rate.dart';
 import '../../reports/report.dart';
 import '../messages.dart';
 import '../products/product_texts.dart';
+import '../widgets/app_page.dart';
 import 'machine_usage.dart';
 
 typedef ReportQuery = ({DateTime from, DateTime to, bool includeTransit});
@@ -166,33 +167,33 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final current = seasonOf(berlinToday());
     final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.reportsTitle),
-        actions: [
-          // The comparison covers vineyards only (ADR-059, ADR-061).
-          if ((ref.watch(farmTypeProvider).value ?? FarmType.all).vineyard && modules.research)
-            IconButton(
-              tooltip: l10n.benchmarkTitle,
-              icon: const Icon(Icons.leaderboard_outlined),
-              onPressed: () => context.push('/reports/benchmark'),
-            ),
-          if (modules.costs)
-            IconButton(
-              tooltip: l10n.costRatesTitle,
-              icon: const Icon(Icons.euro),
-              onPressed: () async {
-                await context.push('/admin/cost-rates');
-                ref.invalidate(reportProvider);
-              },
-            ),
+    // A main area: large title like Übersicht and Arbeit.
+    return AppPage(
+      title: l10n.reportsTitle,
+      grouped: false,
+      actions: [
+        // The comparison covers vineyards only (ADR-059, ADR-061).
+        if ((ref.watch(farmTypeProvider).value ?? FarmType.all).vineyard && modules.research)
           IconButton(
-            tooltip: l10n.reportExportCsv,
-            icon: const Icon(Icons.download),
-            onPressed: data == null || rows.isEmpty ? null : () => _export(data, rows),
+            tooltip: l10n.benchmarkTitle,
+            icon: const Icon(Icons.leaderboard_outlined),
+            onPressed: () => context.push('/reports/benchmark'),
           ),
-        ],
-      ),
+        if (modules.costs)
+          IconButton(
+            tooltip: l10n.costRatesTitle,
+            icon: const Icon(Icons.euro),
+            onPressed: () async {
+              await context.push('/admin/cost-rates');
+              ref.invalidate(reportProvider);
+            },
+          ),
+        IconButton(
+          tooltip: l10n.reportExportCsv,
+          icon: const Icon(Icons.download),
+          onPressed: data == null || rows.isEmpty ? null : () => _export(data, rows),
+        ),
+      ],
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -222,11 +223,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 label: Text(l10n.reportPeriod),
                 onPressed: _pickRange,
               ),
-              FilterChip(
-                label: Text(l10n.reportIncludeTransit),
-                selected: _includeTransit,
-                onSelected: (v) => setState(() => _includeTransit = v),
-              ),
+              // Travel time only changes the costs (ADR-093: no costs, no switch).
+              if (modules.costs)
+                FilterChip(
+                  label: Text(l10n.reportIncludeTransit),
+                  selected: _includeTransit,
+                  onSelected: (v) => setState(() => _includeTransit = v),
+                ),
             ],
           ),
           if (_range == null)

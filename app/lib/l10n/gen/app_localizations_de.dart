@@ -10,7 +10,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get appTitle => 'Schlagkartei';
+  String get appTitle => 'Open-Schlagkartei';
 
   @override
   String get loading => 'Wird geladen …';
@@ -4928,10 +4928,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Maschinen und Anbaugeräte bei der Arbeit, Betriebsstunden, Wartung und Mängel';
 
   @override
-  String get moduleAlerts => 'Meldungen';
+  String get moduleAlerts => 'Hinweise';
 
   @override
-  String get moduleAlertsHint => 'Schäden, Befall und Bonituren mit Foto und Standort melden';
+  String get moduleAlertsHint =>
+      'Krankheit, Schädling, Schaden oder Anlage mit Foto und Standort melden';
 
   @override
   String get moduleGps => 'GPS und Fahrlinien';

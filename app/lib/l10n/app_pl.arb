@@ -1,6 +1,6 @@
 {
   "@@locale": "pl",
-  "appTitle": "Schlagkartei",
+  "appTitle": "Open-Schlagkartei",
   "loading": "Ładowanie …",
   "save": "Zapisz",
   "cancel": "Anuluj",
@@ -1394,7 +1394,7 @@
   "moduleMachines": "Maszyny i konserwacja",
   "moduleMachinesHint": "Maszyny i narzędzia przy pracy, motogodziny, konserwacja i usterki",
   "moduleAlerts": "Zgłoszenia",
-  "moduleAlertsHint": "Zgłaszanie szkód, porażenia i lustracji ze zdjęciem i lokalizacją",
+  "moduleAlertsHint": "Zgłaszanie chorób, szkodników, szkód lub usterek konstrukcji ze zdjęciem i lokalizacją",
   "moduleGps": "GPS i ślady przejazdu",
   "moduleGpsHint": "Przypisywanie działek przez GPS w trakcie pracy, ślady przejazdu i pozycja współpracowników; po wyłączeniu księgowanie przez dotknięcie",
   "moduleCosts": "Koszty",

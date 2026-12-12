@@ -1,6 +1,6 @@
 {
   "@@locale": "de",
-  "appTitle": "Schlagkartei",
+  "appTitle": "Open-Schlagkartei",
   "loading": "Wird geladen …",
   "save": "Speichern",
   "cancel": "Abbrechen",
@@ -1736,8 +1736,8 @@
   "moduleStockHint": "Bestand der Mittel mit Zugängen und Inventur; ausgeschaltet wird der Verbrauch trotzdem mitgebucht",
   "moduleMachines": "Maschinen und Maschinenpflege",
   "moduleMachinesHint": "Maschinen und Anbaugeräte bei der Arbeit, Betriebsstunden, Wartung und Mängel",
-  "moduleAlerts": "Meldungen",
-  "moduleAlertsHint": "Schäden, Befall und Bonituren mit Foto und Standort melden",
+  "moduleAlerts": "Hinweise",
+  "moduleAlertsHint": "Krankheit, Schädling, Schaden oder Anlage mit Foto und Standort melden",
   "moduleGps": "GPS und Fahrlinien",
   "moduleGpsHint": "Schläge beim Arbeiten per GPS zuordnen, Fahrlinien und Standort der Kollegen; ausgeschaltet wird per Antippen gebucht",
   "moduleCosts": "Kosten",

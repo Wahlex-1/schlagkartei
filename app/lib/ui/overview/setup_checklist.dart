@@ -148,7 +148,6 @@ class _SetupChecklistCardState extends ConsumerState<SetupChecklistCard> {
         ),
         for (final step in list.steps)
           ListTile(
-            dense: true,
             leading: step.manual
                 ? Checkbox(
                     value: step.done,

@@ -10,7 +10,7 @@ class AppLocalizationsRo extends AppLocalizations {
   AppLocalizationsRo([String locale = 'ro']) : super(locale);
 
   @override
-  String get appTitle => 'Schlagkartei';
+  String get appTitle => 'Open-Schlagkartei';
 
   @override
   String get loading => 'Se încarcă …';
@@ -4945,11 +4945,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Utilaje și echipamente la lucru, ore de funcționare, întreținere și defecte';
 
   @override
-  String get moduleAlerts => 'Sesizări';
+  String get moduleAlerts => 'Semnalări';
 
   @override
   String get moduleAlertsHint =>
-      'Raportarea pagubelor, infestărilor și observațiilor cu fotografie și locație';
+      'Raportarea bolilor, dăunătorilor, pagubelor sau problemelor de spalier cu fotografie și locație';
 
   @override
   String get moduleGps => 'GPS și linii de parcurs';
