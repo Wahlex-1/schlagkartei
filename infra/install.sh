@@ -4,22 +4,24 @@
 #
 #   curl -fsSL https://raw.githubusercontent.com/Wahlex-1/schlagkartei/stable/infra/install.sh | sudo bash
 #
-# Fragt nach Adresse, Zugang (Cloudflare-Tunnel oder auf einem gemieteten Server direkt
-# mit eigenem Zertifikat), Betriebsname, Gemarkungen und der ersten Betriebsleitung und
-# erledigt den Rest: Docker, Programm, Passwörter, Start, BVL-Daten, Flurstücke,
-# Sicherung per cron, auf Wunsch automatische Updates, auf einem Mietserver zusätzlich Firewall, fail2ban und Anmeldung
-# nur mit Schlüssel.
+# Fragt nur nach Zugang (Cloudflare-Tunnel oder auf einem gemieteten Server direkt mit
+# eigenem Zertifikat) und Adresse und erledigt den Rest: Docker, Programm, Passwörter,
+# Start, BVL-Daten, Server-Helfer, automatische Updates, auf einem Mietserver zusätzlich
+# Firewall, fail2ban und Anmeldung nur mit Schlüssel. Am Ende zeigt es einen
+# Einrichtungslink (1 Tag gültig): Betriebsleitung, Betrieb, Sicherung und alles Weitere
+# richtet man im Browser ein (ADR-092).
 #
 # Erneut aufrufen ist gefahrlos: Eine vorhandene infra/.env bleibt stehen, das Skript
-# spielt dann nur den neuen Stand ein und fragt, was noch fehlt (Betriebsleitung,
-# Flurstücke, Sicherung).
+# spielt dann nur den neuen Stand ein; fehlt noch die Betriebsleitung, zeigt es einen
+# neuen Einrichtungslink.
 #
 # Ohne Rückfragen (z. B. cloud-init, infra/cloud-init.yml) über Umgebungsvariablen:
 #   SK_ADRESSE  SK_BETRIEB  SK_MIETSERVER=ja|nein  SK_ZUGANG=direkt|tunnel
 #   SK_TUNNEL_TOKEN (nur beim Tunnel)  SK_GEMARKUNGEN="Kapsweyer, 5356"  SK_SICHERUNG
 #   SK_UPDATES=ja|nein (Vorgabe ja)  SK_PACHT=ja|nein (Pacht und Pflugtausch, Vorgabe nein)
 #   SK_DUENGUNG=ja|nein (Düngung nach DüV, Vorgabe nein)
-# Die erste Betriebsleitung legt dann ein zweiter Aufruf im Terminal an (Passwort nötig).
+#   SK_EINRICHTUNGSCODE (selbst gewählt, mindestens 12 Zeichen): damit unter
+#   https://<Adresse>/setup die Betriebsleitung anlegen, ohne sich am Server anzumelden
 set -euo pipefail
 
 # Bei "curl … | bash" liest bash das Skript stückweise aus stdin. Befehle wie
@@ -194,8 +196,6 @@ if $erstinstallation; then
     info "Der Token beginnt mit eyJ, bitte nochmal."
     SK_TUNNEL_TOKEN=
   done
-
-  frage SK_BETRIEB "Name des Betriebs, wie er auf Exporten erscheinen soll"
 fi
 
 # --- System ---------------------------------------------------------------------------
@@ -203,7 +203,7 @@ fi
 schritt "System vorbereiten"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq ca-certificates curl git openssl cron unattended-upgrades >/dev/null
+apt-get install -y -qq ca-certificates curl git openssl cron python3 unattended-upgrades >/dev/null
 ok "Grundpakete und automatische Sicherheitsupdates"
 
 if ! docker compose version >/dev/null 2>&1; then
@@ -283,7 +283,8 @@ if $erstinstallation; then
   setze JWT_SECRET "$(zufall)"
   setze RESTIC_PASSWORD "$(zufall)"
   setze PUBLIC_BASE_URL "$SK_ADRESSE"
-  setze FARM_NAME "$SK_BETRIEB"
+  # Name und Anschrift trägt die Betriebsleitung im Browser ein; das hier ist nur die Vorgabe.
+  setze FARM_NAME "${SK_BETRIEB-}"
   if [[ $SK_ZUGANG == direkt ]]; then
     # caddy nimmt 80/443 an und holt das Zertifikat, der Tunnel läuft nicht (ADR-072)
     setze COMPOSE_PROFILES caddy
@@ -317,72 +318,14 @@ if [[ $(sql "SELECT count(*) FROM bvl_products") == 0 ]]; then
 
 fi
 
-admin_neu=false
-if [[ $(sql "SELECT count(*) FROM users WHERE role = 'admin'") == 0 ]]; then
-  schritt "Erste Betriebsleitung anlegen"
-  if [[ -n $TTY ]]; then
-    frage SK_ADMIN_NAME "Benutzername für die Anmeldung" chefin
-    frage SK_ADMIN_ANZEIGE "Vollständiger Name, z. B. Erika Muster"
-    info "Jetzt ein Passwort wählen, mindestens 12 Zeichen."
-    until "${COMPOSE[@]}" exec api python -m app.cli create-admin \
-      --username "$SK_ADMIN_NAME" --display-name "$SK_ADMIN_ANZEIGE" <"$TTY"; do
-      info "Bitte nochmal."
-    done
-    ok "angelegt: $SK_ADMIN_NAME"
-    admin_neu=true
-  else
-    info "Ohne Terminal kein Passwort. Später am Server anmelden und dieses Skript"
-    info "erneut starten, es fragt dann nach der Betriebsleitung: sudo $DIR/infra/install.sh"
-  fi
-fi
-
 # --- Flurstücke ------------------------------------------------------------------------------
 
-# Auswahlmenü: suchen, Treffer nummeriert anzeigen, Nummern wählen; Ergebnis in
-# SK_GEMARKUNGEN (vierstellige Gemarkungsnummern, mit Komma getrennt).
-gemarkungen_menue() {
-  local such wahl i nr name gemeinde kreis treffer=() gewaehlt=() namen=()
-  while :; do
-    echo
-    if ((${#namen[@]})); then
-      info "Ausgewählt: $(IFS=,; echo "${namen[*]}" | sed 's/,/, /g')"
-    fi
-    read -r -p "   Gemarkung oder Gemeinde suchen (leer = fertig): " such <"$TTY"
-    [[ -z $such ]] && break
-    mapfile -t treffer < <("${COMPOSE[@]}" exec -T api python -m app.cli search-districts "$such")
-    if ((${#treffer[@]} == 0)); then
-      info "Nichts gefunden. Anders schreiben oder die Gemeinde suchen."
-      continue
-    fi
-    for i in "${!treffer[@]}"; do
-      IFS=$'\t' read -r nr name gemeinde kreis <<<"${treffer[$i]}"
-      printf '   %2d) %s (%s) – %s, %s\n' $((i + 1)) "$name" "$nr" "$gemeinde" "$kreis"
-    done
-    read -r -p "   Welche? Nummern aus der Liste, z. B. 1 3, oder alle (leer = keine): " wahl <"$TTY"
-    [[ ${wahl,,} == a* ]] && wahl=$(seq -s ' ' 1 ${#treffer[@]})
-    for i in ${wahl//,/ }; do
-      [[ $i =~ ^[0-9]+$ ]] && ((i >= 1 && i <= ${#treffer[@]})) || continue
-      IFS=$'\t' read -r nr name _ _ <<<"${treffer[$((i - 1))]}"
-      [[ " ${gewaehlt[*]} " == *" $nr "* ]] && continue
-      gewaehlt+=("$nr")
-      namen+=("$name")
-    done
-  done
-  SK_GEMARKUNGEN=$(IFS=,; echo "${gewaehlt[*]}")
-}
-
-if [[ $(sql "SELECT count(*) FROM cadastral_parcels") == 0 ]]; then
+# Nur für cloud-init (SK_GEMARKUNGEN). Sonst lädt der Server Gemarkungen selbst, sobald
+# ein Antrag hochgeladen oder ein Schlag angelegt wird (ADR-071).
+SK_GEMARKUNGEN=${SK_GEMARKUNGEN-}
+if [[ -n $SK_GEMARKUNGEN && $(sql "SELECT count(*) FROM cadastral_parcels") == 0 ]]; then
   schritt "Flurstücke (nur Rheinland-Pfalz)"
-  SK_GEMARKUNGEN=${SK_GEMARKUNGEN-}
-  if [[ -z $SK_GEMARKUNGEN && -n $TTY ]]; then
-    info "Damit sich Schläge über Flurstücksnummern anlegen lassen, lädt der Server die"
-    info "Flurstücke Ihrer Gemarkungen beim Vermessungsamt (LVermGeo RLP) herunter."
-    info "Suchen Sie nach Gemarkung oder Gemeinde und wählen Sie die passenden aus."
-    info "Fehlt eine, ist das kein Problem: Beim Hochladen des Flächennachweises lädt"
-    info "der Server die darin genannten Gemarkungen selbst nach."
-    gemarkungen_menue
-  fi
-  if [[ -n $SK_GEMARKUNGEN ]]; then
+  if :; then
     IFS=, read -r -a gemarkungen <<<"$SK_GEMARKUNGEN"
     liste=()
     for g in "${gemarkungen[@]}"; do
@@ -396,52 +339,28 @@ if [[ $(sql "SELECT count(*) FROM cadastral_parcels") == 0 ]]; then
       info "Hat nicht geklappt. Später erneut mit:"
       info "sudo ${COMPOSE[*]} exec api python -m app.cli fetch-cadastre Gemarkung1 Gemarkung2"
     fi
-  else
-    info "Übersprungen. Später mit: sudo ${COMPOSE[*]} exec api python -m app.cli fetch-cadastre Gemarkung"
   fi
 fi
 
 # --- Zusatzmodule ---------------------------------------------------------------------------
 
-# Nur beim ersten Mal fragen; danach schaltet die Betriebsleitung es unter Mehr → Betrieb.
+# Nur über cloud-init; sonst schaltet die Betriebsleitung sie unter Mehr → Betrieb ein.
 if [[ $(sql "SELECT count(*) FROM farm_settings WHERE key = 'modules'") == 0 ]]; then
-  schritt "Pacht und Pflugtausch"
-  info "Eine Karte mit Eigentum, Pacht und Pflugtausch je Flurstück, mit Verträgen zum"
-  info "Hochladen und einer Übersicht, wer am 11.11. wie viel Pacht bekommt."
-  info "Nur die Betriebsleitung sieht es. Später jederzeit unter Mehr → Betrieb zu- oder abschaltbar."
-  frage SK_PACHT "Pacht und Pflugtausch verwalten? (ja/nein)" nein
-  if ja "$SK_PACHT"; then
-    "${COMPOSE[@]}" exec -T api python -m app.cli set-module leases an >/dev/null && ok "eingeschaltet"
-  else
-    "${COMPOSE[@]}" exec -T api python -m app.cli set-module leases aus >/dev/null && ok "nicht eingeschaltet"
+  if ja "${SK_PACHT:-nein}"; then
+    "${COMPOSE[@]}" exec -T api python -m app.cli set-module leases an >/dev/null && ok "Pacht und Pflugtausch eingeschaltet"
   fi
-  schritt "Düngung"
-  info "Düngebedarfsermittlung, Düngeplan und Düngeaufzeichnung nach der Düngeverordnung,"
-  info "mit roten und gelben Gebieten, Fristen, Höchstmengen und Export für die Behörde."
-  info "Später jederzeit unter Mehr → Betrieb zu- oder abschaltbar."
-  frage SK_DUENGUNG "Düngung aufzeichnen? (ja/nein)" nein
-  if ja "$SK_DUENGUNG"; then
-    "${COMPOSE[@]}" exec -T api python -m app.cli set-module fertilising an >/dev/null && ok "eingeschaltet"
-  else
-    "${COMPOSE[@]}" exec -T api python -m app.cli set-module fertilising aus >/dev/null && ok "nicht eingeschaltet"
+  if ja "${SK_DUENGUNG:-nein}"; then
+    "${COMPOSE[@]}" exec -T api python -m app.cli set-module fertilising an >/dev/null && ok "Düngung eingeschaltet"
   fi
 fi
 
 # --- Sicherung -----------------------------------------------------------------------------
 
 schritt "Sicherung"
-if [[ -z $(wert RESTIC_REPOSITORY) ]]; then
-  info "Die Sicherung muss an einem anderen Ort liegen als dieser Server, z. B. eine NAS"
-  info "oder Speicherplatz bei einem zweiten Anbieter. Möglich sind:"
-  info "  sftp:benutzer@rechner:/schlagkartei     (NAS, Hetzner Storage Box mit sftp://…:23//…)"
-  info "  s3:https://s3.anbieter.de/eimer/schlagkartei   oder   b2:eimer:schlagkartei"
-  SK_SICHERUNG=${SK_SICHERUNG-}
-  if [[ -z $SK_SICHERUNG && -n $TTY ]]; then
-    read -r -p "   Ziel der Sicherung (leer lassen = später einrichten): " SK_SICHERUNG <"$TTY"
-  fi
-  if [[ -n $SK_SICHERUNG ]]; then
-    setze RESTIC_REPOSITORY "$SK_SICHERUNG"
-  fi
+# Das Ziel trägt die Betriebsleitung im Browser ein (Mehr → Betrieb → Server und
+# Sicherung); per cloud-init geht es auch mit SK_SICHERUNG.
+if [[ -z $(wert RESTIC_REPOSITORY) && -n ${SK_SICHERUNG-} ]]; then
+  setze RESTIC_REPOSITORY "$SK_SICHERUNG"
 fi
 
 ziel=$(wert RESTIC_REPOSITORY)
@@ -491,17 +410,14 @@ EOF
     info "Ziel und Zugang prüfen, dann dieses Skript erneut starten."
   fi
 else
-  info "Noch keine Sicherung eingerichtet. Später dieses Skript erneut starten:"
-  info "sudo $DIR/infra/install.sh"
+  info "Noch keine Sicherung. Im Browser einrichten: Mehr → Betrieb → Server und Sicherung."
 fi
 
 schritt "Automatische Updates"
 # AUTO_UPDATE in infra/.env merkt sich die Antwort, damit ein erneuter Lauf nicht fragt.
+# Vorgabe an; im Browser abschaltbar (Mehr → Betrieb → Server und Sicherung).
 if [[ -z $(wert AUTO_UPDATE) ]]; then
-  info "Neue Versionen können jeden Sonntag um 4 Uhr von selbst eingespielt werden,"
-  info "mit einer Sicherung vorher. Ohne neue Version passiert nichts."
-  frage SK_UPDATES "Updates automatisch einspielen? (ja/nein)" ja
-  if ja "$SK_UPDATES"; then setze AUTO_UPDATE ja; else setze AUTO_UPDATE nein; fi
+  if ja "${SK_UPDATES:-ja}"; then setze AUTO_UPDATE ja; else setze AUTO_UPDATE nein; fi
 fi
 if ja "$(wert AUTO_UPDATE)"; then
   cat >/etc/cron.d/schlagkartei-update <<EOF
@@ -512,7 +428,7 @@ EOF
   ok "sonntags um 4 Uhr, Protokoll in /var/log/schlagkartei-update.log"
 else
   rm -f /etc/cron.d/schlagkartei-update
-  info "aus. Einschalten: AUTO_UPDATE=ja in $ENV_FILE, dann dieses Skript erneut starten."
+  info "aus. Einschalten im Browser: Mehr → Betrieb → Server und Sicherung."
 fi
 
 # --- Abschluss -----------------------------------------------------------------------------
@@ -538,12 +454,40 @@ else
   info "als verbunden (Healthy) gilt und die Route mit Service URL http://api:8000 eingetragen ist."
 fi
 
+# Sicherungspasswort für die Web-Oberfläche bereitlegen, bis es als notiert bestätigt ist
+if $erstinstallation; then
+  python3 -I "$DIR/infra/helfer.py" --notfall || true
+fi
+
+link=
+if [[ $(sql "SELECT count(*) FROM users WHERE role = 'admin'") == 0 ]]; then
+  # Die Vorlage aus cloud-init.yml wäre für jeden erratbar.
+  [[ ${SK_EINRICHTUNGSCODE-} == bitte-hier-etwas-eigenes ]] && SK_EINRICHTUNGSCODE=
+  if [[ -n ${SK_EINRICHTUNGSCODE-} ]]; then
+    printf '%s\n' "$SK_EINRICHTUNGSCODE" |
+      "${COMPOSE[@]}" exec -T api python -m app.cli setup-code --stdin >/dev/null &&
+      link="$adresse/setup (mit Ihrem Einrichtungscode)"
+  else
+    link=$("${COMPOSE[@]}" exec -T api python -m app.cli setup-code) || link=
+  fi
+fi
+
 schritt "Fertig"
-info "Im Browser öffnen: $adresse"
-if $erstinstallation || $admin_neu; then
+if [[ -n $link ]]; then
+  info "Jetzt im Browser öffnen und die Betriebsleitung anlegen (1 Tag gültig):"
+  echo
+  info "  ${bold}$link${off}"
+  echo
+  info "Danach führt die Schlagkartei durch die Einrichtung: Betrieb, Schläge, Sicherung."
+  info "Abgelaufen? Neuer Link: sudo $DIR/infra/install.sh"
+else
+  info "Im Browser öffnen: $adresse"
+fi
+if $erstinstallation; then
   echo
   info "${bold}Bitte jetzt ausdrucken oder abschreiben und im Büro aufbewahren:${off}"
-  info "Ohne dieses Passwort lässt sich keine Sicherung wiederherstellen."
+  info "Ohne dieses Passwort lässt sich keine Sicherung wiederherstellen. Im Browser steht es"
+  info "auch, mit Notfallblatt zum Drucken, bis Sie dort bestätigen, dass es notiert ist."
   echo
   info "  Sicherungspasswort (RESTIC_PASSWORD): ${bold}$(wert RESTIC_PASSWORD)${off}"
   echo

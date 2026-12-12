@@ -69,6 +69,8 @@ services:
       - weingut:/srv/weingut
       # Ergebnis der nächtlichen Sicherung von infra/backup.sh (ADR-078)
       - ./state:/srv/state:ro
+      # Aufträge an den Server-Helfer, nur dieser Ordner ist beschreibbar (ADR-092)
+      - ./state/auftraege:/srv/requests
     depends_on:
       db:
         condition: service_healthy

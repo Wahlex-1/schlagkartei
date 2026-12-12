@@ -7,10 +7,10 @@
 # Servers zeigt (A-Eintrag). Die IP kennt man erst nach der Bestellung; das Zertifikat wird
 # geholt, sobald der Eintrag gilt.
 #
-# Nach etwa 10 Minuten am Server anmelden (ssh root@IP-Adresse) und die Betriebsleitung
-# anlegen. Das Skript fragt nur noch nach dem, was fehlt, und zeigt das Sicherungspasswort:
-#   sudo /opt/schlagkartei/infra/install.sh
-# Protokoll der Einrichtung: /var/log/schlagkartei-install.log
+# Nach etwa 10 Minuten https://<Adresse>/setup öffnen, den Einrichtungscode von unten
+# eingeben und die Betriebsleitung anlegen; der Code gilt einen Tag. Alles Weitere
+# (Betrieb, Schläge, Sicherung, Sicherungspasswort) führt die Web-Oberfläche durch.
+# Anmelden am Server ist nicht nötig. Protokoll: /var/log/schlagkartei-install.log
 runcmd:
   - - bash
     - -c
@@ -19,15 +19,7 @@ runcmd:
       export SK_ZUGANG=direkt
       # Adresse der Schlagkartei
       export SK_ADRESSE="schlagkartei.ihr-weingut.de"
-      # Name des Betriebs, wie er auf Exporten erscheinen soll
-      export SK_BETRIEB="Weingut Muster"
-      # Gemarkungen Ihrer Flächen (nur Rheinland-Pfalz), Namen oder Nummern, leer = keine
-      export SK_GEMARKUNGEN="Kapsweyer, Steinfeld"
-      # Ziel der Sicherung, leer = später einrichten (siehe docs/INSTALLATION.md)
-      export SK_SICHERUNG=""
-      # Neue Versionen sonntags um 4 Uhr von selbst einspielen
-      export SK_UPDATES="ja"
-      # Pacht und Pflugtausch verwalten (nur die Betriebsleitung sieht es), später umschaltbar
-      export SK_PACHT="nein"
+      # Selbst gewählter Einrichtungscode, mindestens 12 Zeichen, nur für den ersten Zugang
+      export SK_EINRICHTUNGSCODE="bitte-hier-etwas-eigenes"
       curl -fsSL https://raw.githubusercontent.com/Wahlex-1/schlagkartei/stable/infra/install.sh \
         | bash >/var/log/schlagkartei-install.log 2>&1

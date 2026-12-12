@@ -10,7 +10,19 @@ compose=(docker compose -f infra/docker-compose.prod.yml)
 
 [[ -f infra/.env ]] || { echo "infra/.env fehlt (Vorlage: .env.example)" >&2; exit 1; }
 
+vorher=$(sha256sum infra/deploy.sh)
 git pull --ff-only
+# Hat der Pull dieses Skript geändert, mit dem neuen Stand weitermachen.
+if [[ ${SK_DEPLOY_NEU-} != 1 && $(sha256sum infra/deploy.sh) != "$vorher" ]]; then
+  SK_DEPLOY_NEU=1 exec infra/deploy.sh "$@"
+fi
+
+# Server-Helfer für die Web-Oberfläche (ADR-092); braucht root.
+if [[ $EUID -eq 0 ]]; then
+  infra/helfer-einrichten.sh
+elif [[ ! -d infra/state/auftraege ]]; then
+  echo "Hinweis: Server-Helfer fehlt, einmal mit sudo starten: sudo $PWD/infra/deploy.sh" >&2
+fi
 if grep -q '^SCHLAGKARTEI_IMAGE=.' infra/.env; then
   # Ein zweiter Versuch, falls die Registry kurz ablehnt (gesehen: "unauthorized")
   "${compose[@]}" pull --quiet || { sleep 15; "${compose[@]}" pull --quiet; }
