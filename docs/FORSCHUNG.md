@@ -1,6 +1,6 @@
-# Freiwillige Datenspende für die Forschung
+# Betriebsvergleich und Forschung
 
-Betriebe, die die Schlagkartei nutzen, können pseudonymisierte Daten für die Forschung zu Arbeitszeiten in Weinbau und Ackerbau spenden. Die Entscheidung dazu steht in ADR-058. Dieses Dokument richtet sich an den Forschenden: wie der Forschungs-Eingang eingerichtet wird, wie die Daten ausgewertet werden, und es enthält einen Entwurf für Einwilligung und Datenschutzhinweis.
+Betriebe, die die Schlagkartei nutzen, können am **Betriebsvergleich** teilnehmen (ADR-094): Sie sehen ihre Arbeitszeiten je Hektar neben denen anderer Betriebe. Dafür senden sie pseudonymisierte Daten an den Vergleichsdienst (den Forschungs-Eingang). Zusätzlich werden die Daten für die Forschung zu Arbeitszeiten in Weinbau und Ackerbau aufbewahrt. Die Entscheidungen dazu stehen in ADR-058, ADR-059 und ADR-094. Dieses Dokument richtet sich an den Forschenden: wie der Forschungs-Eingang eingerichtet wird, wie die Daten ausgewertet werden, und es enthält einen Entwurf für Einwilligung und Datenschutzhinweis.
 
 ## Ablauf
 
@@ -20,7 +20,7 @@ Der Eingang läuft als eigener Container `research` neben der Schlagkartei. Er h
    RESEARCH_RESEARCHER=Vorname Nachname
    RESEARCH_INSTITUTION=
    RESEARCH_CONTACT=E-Mail-Adresse für Fragen und Löschwünsche
-   RESEARCH_PURPOSE=Arbeitszeiten und Kennzahlen im Weinbau im überbetrieblichen Vergleich
+   RESEARCH_PURPOSE=Betriebsvergleich der Arbeitszeiten im Weinbau; Aufbewahrung für spätere Forschung
    ```
 
 2. Im Cloudflare-Dashboard unter **Zero Trust → Networks → Tunnels → (Tunnel) → Public Hostname** einen zweiten Eintrag anlegen:

@@ -19,7 +19,12 @@ from app.research.service import run_due
 from app.research_inbox.benchmark import benchmarks, farm_values
 from tests.conftest import AdminLogin
 from tests.test_reports import people  # noqa: F401
-from tests.test_research import inbox_app, inbox_dir, research_app  # noqa: F401
+from tests.test_research import (  # noqa: F401
+    inbox_app,
+    inbox_dir,
+    research_app,
+    research_module_on,
+)
 from tests.test_spray_plans import refs as refs  # fixture
 from tests.test_work_sessions import entry, record, work_types  # noqa: F401
 

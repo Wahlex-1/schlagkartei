@@ -36,7 +36,8 @@ from app.models import (
 from app.research.schedule import BERLIN, Quarter, first_day, label, next_quarter
 
 SCHEMA_VERSION = 1
-CONSENT_VERSION = "2026-11-29"
+# 2026-12-12: farm comparison first, keeping for research second (ADR-094).
+CONSENT_VERSION = "2026-12-12"
 
 PLOT_COLUMNS = [
     "plot", "kind", "valid_from", "valid_to", "status", "area_m2", "variety", "variety_color",
@@ -183,6 +184,7 @@ async def build_dataset(
     quarter: Quarter,
     *,
     now: datetime | None = None,
+    consent_version: str = CONSENT_VERSION,
 ) -> Dataset:
     plots, roots = await _plot_roots(session)
     varieties = {v.id: v for v in await session.scalars(select(Variety))}
@@ -276,7 +278,8 @@ async def build_dataset(
         "period_from": start.isoformat(),
         "period_to": (end - timedelta(days=1)).isoformat(),
         "created_at": (now or datetime.now(UTC)).isoformat(timespec="seconds"),
-        "consent_version": CONSENT_VERSION,
+        # The text the farm agreed to; earlier participants keep theirs.
+        "consent_version": consent_version,
         "farm": await _farm(session, plots),
     }
     files = {

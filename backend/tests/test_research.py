@@ -6,6 +6,7 @@ import json
 import uuid
 import zipfile
 from collections import Counter
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
 from typing import Any
@@ -16,7 +17,8 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.models import ResearchExport, ResearchParticipation
+from app.farm import Modules, store_modules
+from app.models import FarmSetting, ResearchExport, ResearchParticipation
 from app.research import schedule
 from app.research.client import InboxClient
 from app.research.dataset import CONSENT_VERSION, build_dataset
@@ -28,6 +30,19 @@ from tests.conftest import AdminLogin
 from tests.test_reports import add_machine, people  # noqa: F401
 from tests.test_spray_plans import refs as refs  # fixture
 from tests.test_work_sessions import entry, mirror, record, work_types  # noqa: F401
+
+
+@pytest.fixture(autouse=True)
+async def research_module_on(sessionmaker: async_sessionmaker[AsyncSession]) -> AsyncIterator[None]:
+    """The research module is off on a new installation (ADR-093)."""
+    async with sessionmaker() as session:
+        await store_modules(session, Modules(research=True))
+        await session.commit()
+    yield
+    async with sessionmaker() as session:
+        await session.execute(delete(FarmSetting).where(FarmSetting.key == "modules"))
+        await session.commit()
+
 
 RESEARCH = "/api/v1/admin/research"
 # A quarter far ahead, so the shared test database has no other work in it.

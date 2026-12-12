@@ -200,6 +200,24 @@ const reportColumns = {
 };
 
 /// The metric the bar chart of a view shows.
+/// The columns of a view; without the costs module no euro columns (ADR-093).
+List<ReportMetric> reportColumnsFor(ReportView view, {required bool costs}) => [
+  for (final m in reportColumns[view]!)
+    if (costs || !isCost(m)) m,
+];
+
+/// The views shown: machines only with the machines module (ADR-093).
+List<ReportView> reportViewsFor({required bool machines}) => [
+  for (final v in ReportView.values)
+    if (machines || v != ReportView.machines) v,
+];
+
+/// The metric of the bar chart; quantities where costs are switched off.
+ReportMetric reportChartMetricFor(ReportView view, {required bool costs}) {
+  final m = reportChartMetric[view]!;
+  return costs || !isCost(m) ? m : ReportMetric.quantity;
+}
+
 const reportChartMetric = {
   ReportView.plots: ReportMetric.akhPerHa,
   ReportView.varieties: ReportMetric.akhPerHa,

@@ -9,7 +9,7 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.backup import backup_status
-from app.farm import load_farm
+from app.farm import load_farm, load_modules
 from app.models import Device, FarmSetting, Machine, Platform, Plot, Product
 
 CHECKLIST_KEY = "setup_checklist"
@@ -23,16 +23,17 @@ class Step(StrEnum):
     machines = "machines"
     devices = "devices"
     backup = "backup"
-    modules = "modules"
 
 
-# Ticked off by hand; the others follow the data.
-MANUAL = {Step.modules}
+# Ticked off by hand; the others follow the data. The modules are chosen on the
+# first sign-in now (ADR-093), so none is left.
+MANUAL: set[Step] = set()
 
 
 class Stored(BaseModel):
     hidden: bool = False
-    ticked: list[Step] = Field(default_factory=list)
+    # Plain strings: a step may disappear in a later version.
+    ticked: list[str] = Field(default_factory=list)
 
 
 class Item(BaseModel):
@@ -94,13 +95,20 @@ async def build(session: AsyncSession, backup_file: Path) -> Checklist:
         Step.machines: machines > 0,
         Step.devices: devices > 0,
         Step.backup: backup.last_success is not None and backup.failing_since is None,
-        Step.modules: Step.modules in stored.ticked,
     }
+    # Steps of switched-off modules are left out (ADR-093).
+    modules, _version = await load_modules(session)
+    shown = [
+        step
+        for step in Step
+        if (step != Step.products or modules.spray or modules.stock)
+        and (step != Step.machines or modules.machines)
+    ]
     counts = {Step.plots: plots, Step.outlines: to_check}
     return Checklist(
         hidden=stored.hidden,
         items=[
             Item(key=step, done=done[step], manual=step in MANUAL, count=counts.get(step))
-            for step in Step
+            for step in shown
         ],
     )

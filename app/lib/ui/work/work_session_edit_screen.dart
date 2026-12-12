@@ -6,6 +6,7 @@ import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../farm/farm_type.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../tasks/task.dart';
@@ -435,30 +436,32 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
             showHint: true,
           ),
           const SizedBox(height: 12),
-          Wrap(
-            spacing: 16,
-            runSpacing: 8,
-            children: [
-              SizedBox(
-                width: 260,
-                child: _MachineField(
-                  label: l10n.workMachine,
-                  machines: widget.machines,
-                  value: _machineId,
-                  onChanged: (v) => setState(() => _machineId = v),
+          // Without the machines module no picker; stored machines stay (ADR-093).
+          if ((ref.watch(farmModulesProvider).value ?? FarmModules.defaults).machines)
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              children: [
+                SizedBox(
+                  width: 260,
+                  child: _MachineField(
+                    label: l10n.workMachine,
+                    machines: widget.machines,
+                    value: _machineId,
+                    onChanged: (v) => setState(() => _machineId = v),
+                  ),
                 ),
-              ),
-              SizedBox(
-                width: 260,
-                child: _MachineField(
-                  label: l10n.workImplement,
-                  machines: widget.machines,
-                  value: _implementId,
-                  onChanged: (v) => setState(() => _implementId = v),
+                SizedBox(
+                  width: 260,
+                  child: _MachineField(
+                    label: l10n.workImplement,
+                    machines: widget.machines,
+                    value: _implementId,
+                    onChanged: (v) => setState(() => _implementId = v),
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           const SizedBox(height: 16),
           Row(
             children: [

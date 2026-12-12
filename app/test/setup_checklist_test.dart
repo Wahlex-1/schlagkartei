@@ -12,7 +12,6 @@ Map<String, dynamic> _json({bool hidden = false, bool allDone = false}) => {
     {'key': 'farm', 'done': true, 'manual': false, 'count': null},
     {'key': 'plots', 'done': true, 'manual': false, 'count': 12},
     {'key': 'outlines', 'done': allDone, 'manual': false, 'count': allDone ? 0 : 3},
-    {'key': 'modules', 'done': allDone, 'manual': true, 'count': null},
   ],
 };
 
@@ -21,7 +20,6 @@ void main() {
     final list = SetupChecklist.fromJson(_json());
     expect(list.done, 2);
     expect(list.complete, isFalse);
-    expect(list.steps.last.manual, isTrue);
     expect(SetupChecklist.fromJson(_json(allDone: true)).complete, isTrue);
     expect(setupStepRoute('backup'), '/admin/farm/server');
   });
@@ -66,9 +64,9 @@ void main() {
   testWidgets('the web app lists the open steps', (tester) async {
     await tester.pumpWidget(app(_json(), web: true));
     await tester.pumpAndSettle();
-    expect(find.text('Einrichtung: 2 von 4 erledigt'), findsOneWidget);
+    expect(find.text('Einrichtung: 2 von 3 erledigt'), findsOneWidget);
     expect(find.text('Umrisse prüfen: noch 3 Schläge'), findsOneWidget);
-    expect(find.byType(Checkbox), findsOneWidget);
+    expect(find.byType(Checkbox), findsNothing);
   });
 
   testWidgets('nothing when hidden, complete or on a phone', (tester) async {

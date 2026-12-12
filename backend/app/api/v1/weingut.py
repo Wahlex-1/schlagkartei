@@ -4,12 +4,13 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from fastapi import APIRouter, Request, status
+from fastapi import APIRouter, Depends, Request, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
 from app.auth.deps import AdminDep, SessionDep, SettingsDep
 from app.errors import ApiError
+from app.farm import load_modules
 from app.models import (
     HintStatus,
     OpStatus,
@@ -21,7 +22,15 @@ from app.models import (
 )
 from app.weingut import service
 
-router = APIRouter(prefix="/admin/weingut", tags=["weingut"])
+
+async def _module_on(_admin: AdminDep, session: SessionDep) -> None:
+    """Only farms that reconcile a Weingut.db switch this on (ADR-093)."""
+    modules, _ = await load_modules(session)
+    if not modules.weingut:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "module_off")
+
+
+router = APIRouter(prefix="/admin/weingut", tags=["weingut"], dependencies=[Depends(_module_on)])
 
 
 class UploadOut(BaseModel):

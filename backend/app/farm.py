@@ -48,12 +48,32 @@ async def load_farm_type(session: AsyncSession) -> tuple[FarmType | None, int | 
 
 
 class Modules(BaseModel):
-    """Optional parts of the Schlagkartei a farm can switch on (ADR-089)."""
+    """Optional parts of the Schlagkartei a farm can switch on (ADR-089, ADR-093).
+
+    The defaults are those of a new installation; switching off hides, the data stay.
+    """
 
     # Leases, plough swaps and their agreements.
     leases: bool = False
     # Fertiliser needs, plans and records after the DüV (ADR-091).
     fertilising: bool = False
+    # Plant protection: plans with tank calculator, applications, export (ADR-026, ADR-028).
+    spray: bool = True
+    # Stock of products, as the sum of its bookings (ADR-025).
+    stock: bool = True
+    # Machines with operating hours, maintenance and defects (ADR-030, ADR-039).
+    machines: bool = True
+    # Damage, infestation and scouting reports with photos (ADR-038).
+    alerts: bool = True
+    # GPS assignment while working, track lines, live position of colleagues (ADR-033, ADR-087).
+    gps: bool = True
+    # Cost rates, machine rate and costs in the reports (ADR-034, ADR-077).
+    costs: bool = False
+    # Farm comparison: the page to join is shown; nothing is sent without the
+    # farm manager's consent (ADR-058, ADR-059, ADR-094).
+    research: bool = True
+    # Reconciliation with a Weingut.db from the iMac (ADR-045).
+    weingut: bool = False
 
 
 async def load_modules(session: AsyncSession) -> tuple[Modules, int | None]:

@@ -42,6 +42,7 @@ from app.cadastre import directory, wfs
 from app.cadastre.importer import import_cadastre, import_districts
 from app.config import get_settings
 from app.db import create_engine, create_sessionmaker
+from app.farm import Modules
 from app.importers.machines import import_machines
 from app.importers.weingut import WeingutReport, import_weingut
 from app.models import HintStatus, User, UserRole, WeingutHint, WeingutLink
@@ -420,7 +421,7 @@ def main() -> None:
     demo_codes.add_argument("--count", type=int, default=3)
     demo_codes.add_argument("--days", type=int, default=30)
     module = commands.add_parser("set-module", help="Zusatzmodul ein- oder ausschalten")
-    module.add_argument("name", choices=["leases", "fertilising"])
+    module.add_argument("name", choices=list(Modules.model_fields))
     module.add_argument("state", choices=["an", "aus"])
     setup = commands.add_parser(
         "setup-code", help="Einrichtungslink für die erste Betriebsleitung (1 Tag gültig)"

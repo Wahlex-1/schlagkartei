@@ -4945,19 +4945,19 @@ abstract class AppLocalizations {
   /// No description provided for @researchTitle.
   ///
   /// In de, this message translates to:
-  /// **'Forschung'**
+  /// **'Betriebsvergleich'**
   String get researchTitle;
 
   /// No description provided for @researchPromptTitle.
   ///
   /// In de, this message translates to:
-  /// **'Daten für die Forschung spenden?'**
+  /// **'Am Betriebsvergleich teilnehmen?'**
   String get researchPromptTitle;
 
   /// No description provided for @researchPromptIntro.
   ///
   /// In de, this message translates to:
-  /// **'{researcher} erforscht, wie viel Arbeitszeit Weinbau und Ackerbau in verschiedenen Betrieben brauchen, um Betriebe miteinander vergleichen zu können. Dafür können Sie freiwillig Daten Ihrer Schlagkartei zur Verfügung stellen. Ohne Ihre Zustimmung wird nichts gesendet.'**
+  /// **'Beim Betriebsvergleich sehen Sie, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Weinbaubetrieben liegen. Dafür sendet Ihr Server Daten Ihrer Schlagkartei ohne Namen an den Vergleichsdienst von {researcher}. Andere Betriebe sehen nie Ihre Daten, nur zusammengefasste Werte. Ohne Ihre Zustimmung wird nichts gesendet.'**
   String researchPromptIntro(String researcher);
 
   /// No description provided for @researchWhatTitle.
@@ -4993,7 +4993,7 @@ abstract class AppLocalizations {
   /// No description provided for @researchSecurity.
   ///
   /// In de, this message translates to:
-  /// **'• Pseudonymisiert: Betrieb, Schläge und Einträge erscheinen nur unter Zufallskennungen. Den Schlüssel dazu behält Ihr eigener Server, die Forschung kann die Daten Ihnen nicht zuordnen.\n• Verschlüsselt übertragen (HTTPS) und nur an den Forschungs-Eingang von {researcher}.\n• Nur für die Forschung genutzt, nicht verkauft und nicht an Dritte weitergegeben. Veröffentlicht werden nur zusammengefasste Ergebnisse, aus denen kein einzelner Betrieb erkennbar ist.\n• Sie können jederzeit unter Forschung aufhören. Dann wird alles bereits Gesendete beim Forschungs-Eingang gelöscht.'**
+  /// **'• Ohne Namen (pseudonymisiert): Betrieb, Schläge und Einträge erscheinen nur unter Zufallskennungen. Den Schlüssel dazu behält Ihr eigener Server, beim Vergleichsdienst kann niemand die Daten Ihrem Betrieb zuordnen.\n• Verschlüsselt übertragen (HTTPS) und nur an den Vergleichsdienst von {researcher}.\n• Nur für den Betriebsvergleich und die Forschung genutzt, nicht verkauft und nicht an Dritte weitergegeben.\n• Sie können jederzeit unter Betriebsvergleich aufhören. Dann wird alles bereits Gesendete beim Vergleichsdienst gelöscht.'**
   String researchSecurity(String researcher);
 
   /// No description provided for @researchWhenTitle.
@@ -5035,13 +5035,13 @@ abstract class AppLocalizations {
   /// No description provided for @researchStatusJoined.
   ///
   /// In de, this message translates to:
-  /// **'Ihr Betrieb macht mit.'**
+  /// **'Ihr Betrieb nimmt am Betriebsvergleich teil.'**
   String get researchStatusJoined;
 
   /// No description provided for @researchStatusDeclined.
   ///
   /// In de, this message translates to:
-  /// **'Ihr Betrieb macht nicht mit.'**
+  /// **'Ihr Betrieb nimmt nicht teil.'**
   String get researchStatusDeclined;
 
   /// No description provided for @researchStatusWithdrawn.
@@ -5077,7 +5077,7 @@ abstract class AppLocalizations {
   /// No description provided for @researchDeletePending.
   ///
   /// In de, this message translates to:
-  /// **'Die Löschung beim Forschungs-Eingang steht noch aus und wird wiederholt.'**
+  /// **'Die Löschung beim Vergleichsdienst steht noch aus und wird wiederholt.'**
   String get researchDeletePending;
 
   /// No description provided for @researchParticipant.
@@ -5089,7 +5089,7 @@ abstract class AppLocalizations {
   /// No description provided for @researchParticipantHint.
   ///
   /// In de, this message translates to:
-  /// **'Unter dieser Kennung liegen Ihre Daten beim Forschungs-Eingang. Mit ihr kann die Forschung sie auf Wunsch auch von Hand löschen.'**
+  /// **'Unter dieser Kennung liegen Ihre Daten beim Vergleichsdienst. Mit ihr lassen sie sich auf Wunsch auch von Hand löschen.'**
   String get researchParticipantHint;
 
   /// No description provided for @researchWithdraw.
@@ -5101,7 +5101,7 @@ abstract class AppLocalizations {
   /// No description provided for @researchWithdrawBody.
   ///
   /// In de, this message translates to:
-  /// **'Es wird nichts mehr gesendet, und alles bereits Gesendete wird beim Forschungs-Eingang gelöscht.'**
+  /// **'Es wird nichts mehr gesendet, und alles bereits Gesendete wird beim Vergleichsdienst gelöscht. Den Vergleich mit anderen Betrieben sehen Sie dann nicht mehr.'**
   String get researchWithdrawBody;
 
   /// No description provided for @researchSent.
@@ -5119,7 +5119,7 @@ abstract class AppLocalizations {
   /// No description provided for @researchDeleted.
   ///
   /// In de, this message translates to:
-  /// **'Beim Forschungs-Eingang gelöscht'**
+  /// **'Beim Vergleichsdienst gelöscht'**
   String get researchDeleted;
 
   /// No description provided for @researchNothingSent.
@@ -5155,13 +5155,13 @@ abstract class AppLocalizations {
   /// No description provided for @researchUnavailable.
   ///
   /// In de, this message translates to:
-  /// **'Auf diesem Server ist keine Datenspende eingerichtet.'**
+  /// **'Auf diesem Server ist der Betriebsvergleich nicht eingerichtet.'**
   String get researchUnavailable;
 
   /// No description provided for @researchUnreachable.
   ///
   /// In de, this message translates to:
-  /// **'Der Forschungs-Eingang ist gerade nicht erreichbar. Bitte später noch einmal versuchen.'**
+  /// **'Der Vergleichsdienst ist gerade nicht erreichbar. Bitte später noch einmal versuchen.'**
   String get researchUnreachable;
 
   /// No description provided for @researchConsentOutdated.
@@ -5179,7 +5179,7 @@ abstract class AppLocalizations {
   /// No description provided for @benchmarkTitle.
   ///
   /// In de, this message translates to:
-  /// **'Vergleich'**
+  /// **'Betriebsvergleich'**
   String get benchmarkTitle;
 
   /// No description provided for @benchmarkHint.
@@ -5257,7 +5257,7 @@ abstract class AppLocalizations {
   /// No description provided for @benchmarkJoinHint.
   ///
   /// In de, this message translates to:
-  /// **'Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst Daten für die Forschung spenden (in der Web-Version unter Forschung).'**
+  /// **'Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst mitmachen (in der Web-Version unter Mehr → Betriebsvergleich).'**
   String get benchmarkJoinHint;
 
   /// No description provided for @benchmarkUnreachable.
@@ -5275,7 +5275,7 @@ abstract class AppLocalizations {
   /// No description provided for @researchBenefit.
   ///
   /// In de, this message translates to:
-  /// **'Dafür sehen Sie unter Auswertungen → Vergleich, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Betrieben liegen. Von den anderen Betrieben gibt es dabei nur zusammengefasste Werte ab fünf Betrieben.'**
+  /// **'Unter Auswertungen → Betriebsvergleich stehen Ihre Werte neben Median und mittlerer Hälfte der anderen Betriebe und den KTBL-Werten. Von anderen Betrieben gibt es nur zusammengefasste Werte ab fünf Betrieben, sodass kein einzelner Betrieb erkennbar ist.'**
   String get researchBenefit;
 
   /// No description provided for @loginLocked.
@@ -5287,7 +5287,7 @@ abstract class AppLocalizations {
   /// No description provided for @benchmarkAwaitingApproval.
   ///
   /// In de, this message translates to:
-  /// **'Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald die Forschung Ihren Betrieb freigegeben hat.'**
+  /// **'Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald Ihr Betrieb für den Vergleich freigegeben ist.'**
   String get benchmarkAwaitingApproval;
 
   /// No description provided for @farmSetupTitle.
@@ -8236,18 +8236,6 @@ abstract class AppLocalizations {
   /// **'Ziel an einem anderen Ort eintragen und eine Probesicherung machen'**
   String get setupStepBackupHint;
 
-  /// No description provided for @setupStepModules.
-  ///
-  /// In de, this message translates to:
-  /// **'Zusatzmodule ansehen'**
-  String get setupStepModules;
-
-  /// No description provided for @setupStepModulesHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Pacht und Pflugtausch, Düngung; zum Abhaken das Kästchen antippen'**
-  String get setupStepModulesHint;
-
   /// No description provided for @serverTitle.
   ///
   /// In de, this message translates to:
@@ -8409,6 +8397,150 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Neue freigegebene Versionen sonntags um 4 Uhr, mit Sicherung vorher'**
   String get serverAutoUpdateHint;
+
+  /// No description provided for @navProductsStock.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel und Lager'**
+  String get navProductsStock;
+
+  /// No description provided for @modulesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Module'**
+  String get modulesTitle;
+
+  /// No description provided for @modulesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Was der Betrieb nutzt. Ausschalten blendet nur aus, die Daten bleiben.'**
+  String get modulesHint;
+
+  /// No description provided for @farmSetupModules.
+  ///
+  /// In de, this message translates to:
+  /// **'Was wollt ihr nutzen?'**
+  String get farmSetupModules;
+
+  /// No description provided for @moduleSpray.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenschutz'**
+  String get moduleSpray;
+
+  /// No description provided for @moduleSprayHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel mit BVL-Zulassung, Spritzpläne mit Tankrechner, Anwendungen und Export für die Aufzeichnung'**
+  String get moduleSprayHint;
+
+  /// No description provided for @moduleStock.
+  ///
+  /// In de, this message translates to:
+  /// **'Lager'**
+  String get moduleStock;
+
+  /// No description provided for @moduleStockHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand der Mittel mit Zugängen und Inventur; ausgeschaltet wird der Verbrauch trotzdem mitgebucht'**
+  String get moduleStockHint;
+
+  /// No description provided for @moduleMachines.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschinen und Maschinenpflege'**
+  String get moduleMachines;
+
+  /// No description provided for @moduleMachinesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschinen und Anbaugeräte bei der Arbeit, Betriebsstunden, Wartung und Mängel'**
+  String get moduleMachinesHint;
+
+  /// No description provided for @moduleAlerts.
+  ///
+  /// In de, this message translates to:
+  /// **'Meldungen'**
+  String get moduleAlerts;
+
+  /// No description provided for @moduleAlertsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Schäden, Befall und Bonituren mit Foto und Standort melden'**
+  String get moduleAlertsHint;
+
+  /// No description provided for @moduleGps.
+  ///
+  /// In de, this message translates to:
+  /// **'GPS und Fahrlinien'**
+  String get moduleGps;
+
+  /// No description provided for @moduleGpsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge beim Arbeiten per GPS zuordnen, Fahrlinien und Standort der Kollegen; ausgeschaltet wird per Antippen gebucht'**
+  String get moduleGpsHint;
+
+  /// No description provided for @moduleCosts.
+  ///
+  /// In de, this message translates to:
+  /// **'Kosten'**
+  String get moduleCosts;
+
+  /// No description provided for @moduleCostsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Kostensätze für Personen und Maschinen, Maschinensatz nach Kurs, Kosten in den Auswertungen'**
+  String get moduleCostsHint;
+
+  /// No description provided for @moduleResearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Betriebsvergleich'**
+  String get moduleResearch;
+
+  /// No description provided for @moduleResearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitszeiten je Hektar ohne Namen mit anderen Betrieben vergleichen; die Daten werden zusätzlich für die Forschung aufbewahrt. Gesendet wird erst nach Zustimmung (nur Weinbau, in der Web-App)'**
+  String get moduleResearchHint;
+
+  /// No description provided for @moduleWeingut.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgleich mit Weingut.db'**
+  String get moduleWeingut;
+
+  /// No description provided for @moduleWeingutHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge, Maschinen und Pacht mit der Weingut-Datenbank vom iMac abgleichen'**
+  String get moduleWeingutHint;
+
+  /// No description provided for @researchAlsoTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Zusätzlich: Forschung'**
+  String get researchAlsoTitle;
+
+  /// No description provided for @researchAlso.
+  ///
+  /// In de, this message translates to:
+  /// **'{researcher} bewahrt die gesendeten Daten außerdem auf, um sie später wissenschaftlich auszuwerten, etwa zum Arbeitszeitbedarf im Weinbau. Auch dafür bleiben sie ohne Namen, veröffentlicht werden nur zusammengefasste Ergebnisse.'**
+  String researchAlso(String researcher);
+
+  /// No description provided for @researchOpenComparison.
+  ///
+  /// In de, this message translates to:
+  /// **'Vergleich ansehen'**
+  String get researchOpenComparison;
+
+  /// No description provided for @researchOpenComparisonHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihre Arbeitszeiten je Hektar neben denen anderer Betriebe und den KTBL-Werten'**
+  String get researchOpenComparisonHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

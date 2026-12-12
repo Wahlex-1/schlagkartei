@@ -20,6 +20,7 @@ from app.auth.security import (
 from app.ids import is_uuid7, uuid7
 from app.models import UserRole
 from tests.conftest import AdminLogin, bearer, create_user, enroll, enrollment_token
+from tests.test_weingut_sync import weingut_module_on  # noqa: F401
 
 SECRET = "s" * 32
 

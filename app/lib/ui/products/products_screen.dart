@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../home_screen.dart';
@@ -40,10 +41,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
     final services = ref.watch(servicesProvider);
     final products = ref.watch(productsProvider);
     final isAdmin = services?.session.isAdmin ?? false;
+    // Without plant protection products stay reachable for the stock (ADR-093).
+    final spray = (ref.watch(farmModulesProvider).value ?? FarmModules.defaults).spray;
 
     return AppPage(
-      title: l10n.sprayAreaTitle,
-      bottom: const SprayAreaSwitcher(current: SprayPart.products),
+      title: spray ? l10n.sprayAreaTitle : l10n.navProductsStock,
+      bottom: spray ? const SprayAreaSwitcher(current: SprayPart.products) : null,
       actions: [
         if (services?.scheduler != null)
           IconButton(

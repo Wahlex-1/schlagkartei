@@ -72,7 +72,19 @@ async def test_module_is_off_until_switched_on_and_devices_receive_it(
     staff = await enrolled_device(client, admin, sessionmaker, UserRole.staff)
 
     modules = await client.get("/api/v1/settings/modules", headers=bearer(staff["access_token"]))
-    assert modules.json() == {"leases": False, "fertilising": False, "version": None}
+    assert modules.json() == {
+        "leases": False,
+        "fertilising": False,
+        "spray": True,
+        "stock": True,
+        "machines": True,
+        "alerts": True,
+        "gps": True,
+        "costs": False,
+        "research": True,
+        "weingut": False,
+        "version": None,
+    }
     off = await client.get(LAND, headers=admin.headers)
     assert off.status_code == 404
     assert off.json()["code"] == "module_off"
@@ -87,7 +99,8 @@ async def test_module_is_off_until_switched_on_and_devices_receive_it(
     assert (await client.get(LAND, headers=bearer(staff["access_token"]))).status_code == 403
     rows = await pull_all(client, staff["access_token"])
     [setting] = [r for r in rows if r["table"] == "farm_settings" and r["data"]["key"] == "modules"]
-    assert setting["data"]["value"] == {"leases": True, "fertilising": False}
+    assert setting["data"]["value"]["leases"] is True
+    assert setting["data"]["value"]["fertilising"] is False
 
     # Switching off hides; the data stay.
     await _post(

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../api/product_admin_api.dart';
 import '../../auth/auth_controller.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../messages.dart';
@@ -38,7 +39,10 @@ class ProductDetailScreen extends ConsumerWidget {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
         AsyncData() when product == null => Center(child: Text(l10n.productsEmpty)),
         _ when product == null => const Center(child: CircularProgressIndicator()),
-        _ => ProductBody(product: product, showStock: true),
+        _ => ProductBody(
+          product: product,
+          showStock: (ref.watch(farmModulesProvider).value ?? FarmModules.defaults).stock,
+        ),
       },
     );
   }

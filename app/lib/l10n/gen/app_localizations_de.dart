@@ -2841,14 +2841,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Flurstück ist inzwischen schon einem Schlag zugeordnet. Bitte neu auslesen.';
 
   @override
-  String get researchTitle => 'Forschung';
+  String get researchTitle => 'Betriebsvergleich';
 
   @override
-  String get researchPromptTitle => 'Daten für die Forschung spenden?';
+  String get researchPromptTitle => 'Am Betriebsvergleich teilnehmen?';
 
   @override
   String researchPromptIntro(String researcher) {
-    return '$researcher erforscht, wie viel Arbeitszeit Weinbau und Ackerbau in verschiedenen Betrieben brauchen, um Betriebe miteinander vergleichen zu können. Dafür können Sie freiwillig Daten Ihrer Schlagkartei zur Verfügung stellen. Ohne Ihre Zustimmung wird nichts gesendet.';
+    return 'Beim Betriebsvergleich sehen Sie, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Weinbaubetrieben liegen. Dafür sendet Ihr Server Daten Ihrer Schlagkartei ohne Namen an den Vergleichsdienst von $researcher. Andere Betriebe sehen nie Ihre Daten, nur zusammengefasste Werte. Ohne Ihre Zustimmung wird nichts gesendet.';
   }
 
   @override
@@ -2870,7 +2870,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String researchSecurity(String researcher) {
-    return '• Pseudonymisiert: Betrieb, Schläge und Einträge erscheinen nur unter Zufallskennungen. Den Schlüssel dazu behält Ihr eigener Server, die Forschung kann die Daten Ihnen nicht zuordnen.\n• Verschlüsselt übertragen (HTTPS) und nur an den Forschungs-Eingang von $researcher.\n• Nur für die Forschung genutzt, nicht verkauft und nicht an Dritte weitergegeben. Veröffentlicht werden nur zusammengefasste Ergebnisse, aus denen kein einzelner Betrieb erkennbar ist.\n• Sie können jederzeit unter Forschung aufhören. Dann wird alles bereits Gesendete beim Forschungs-Eingang gelöscht.';
+    return '• Ohne Namen (pseudonymisiert): Betrieb, Schläge und Einträge erscheinen nur unter Zufallskennungen. Den Schlüssel dazu behält Ihr eigener Server, beim Vergleichsdienst kann niemand die Daten Ihrem Betrieb zuordnen.\n• Verschlüsselt übertragen (HTTPS) und nur an den Vergleichsdienst von $researcher.\n• Nur für den Betriebsvergleich und die Forschung genutzt, nicht verkauft und nicht an Dritte weitergegeben.\n• Sie können jederzeit unter Betriebsvergleich aufhören. Dann wird alles bereits Gesendete beim Vergleichsdienst gelöscht.';
   }
 
   @override
@@ -2897,10 +2897,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get researchDecline => 'Nein, danke';
 
   @override
-  String get researchStatusJoined => 'Ihr Betrieb macht mit.';
+  String get researchStatusJoined => 'Ihr Betrieb nimmt am Betriebsvergleich teil.';
 
   @override
-  String get researchStatusDeclined => 'Ihr Betrieb macht nicht mit.';
+  String get researchStatusDeclined => 'Ihr Betrieb nimmt nicht teil.';
 
   @override
   String get researchStatusWithdrawn => 'Ihr Betrieb hat die Teilnahme beendet.';
@@ -2925,7 +2925,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get researchDeletePending =>
-      'Die Löschung beim Forschungs-Eingang steht noch aus und wird wiederholt.';
+      'Die Löschung beim Vergleichsdienst steht noch aus und wird wiederholt.';
 
   @override
   String researchParticipant(String id) {
@@ -2934,14 +2934,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get researchParticipantHint =>
-      'Unter dieser Kennung liegen Ihre Daten beim Forschungs-Eingang. Mit ihr kann die Forschung sie auf Wunsch auch von Hand löschen.';
+      'Unter dieser Kennung liegen Ihre Daten beim Vergleichsdienst. Mit ihr lassen sie sich auf Wunsch auch von Hand löschen.';
 
   @override
   String get researchWithdraw => 'Teilnahme beenden';
 
   @override
   String get researchWithdrawBody =>
-      'Es wird nichts mehr gesendet, und alles bereits Gesendete wird beim Forschungs-Eingang gelöscht.';
+      'Es wird nichts mehr gesendet, und alles bereits Gesendete wird beim Vergleichsdienst gelöscht. Den Vergleich mit anderen Betrieben sehen Sie dann nicht mehr.';
 
   @override
   String get researchSent => 'Gesendet';
@@ -2952,7 +2952,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get researchDeleted => 'Beim Forschungs-Eingang gelöscht';
+  String get researchDeleted => 'Beim Vergleichsdienst gelöscht';
 
   @override
   String get researchNothingSent => 'Noch nichts gesendet.';
@@ -2975,11 +2975,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'So sieht der Datensatz des letzten Quartals aus, die ersten Zeilen je Datei.';
 
   @override
-  String get researchUnavailable => 'Auf diesem Server ist keine Datenspende eingerichtet.';
+  String get researchUnavailable =>
+      'Auf diesem Server ist der Betriebsvergleich nicht eingerichtet.';
 
   @override
   String get researchUnreachable =>
-      'Der Forschungs-Eingang ist gerade nicht erreichbar. Bitte später noch einmal versuchen.';
+      'Der Vergleichsdienst ist gerade nicht erreichbar. Bitte später noch einmal versuchen.';
 
   @override
   String get researchConsentOutdated =>
@@ -2990,7 +2991,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Löschung der früheren Daten läuft noch. Bitte später erneut mitmachen.';
 
   @override
-  String get benchmarkTitle => 'Vergleich';
+  String get benchmarkTitle => 'Betriebsvergleich';
 
   @override
   String get benchmarkHint =>
@@ -3035,7 +3036,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get benchmarkJoinHint =>
-      'Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst Daten für die Forschung spenden (in der Web-Version unter Forschung).';
+      'Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst mitmachen (in der Web-Version unter Mehr → Betriebsvergleich).';
 
   @override
   String get benchmarkUnreachable => 'Die Werte anderer Betriebe sind gerade nicht erreichbar.';
@@ -3047,7 +3048,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get researchBenefit =>
-      'Dafür sehen Sie unter Auswertungen → Vergleich, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Betrieben liegen. Von den anderen Betrieben gibt es dabei nur zusammengefasste Werte ab fünf Betrieben.';
+      'Unter Auswertungen → Betriebsvergleich stehen Ihre Werte neben Median und mittlerer Hälfte der anderen Betriebe und den KTBL-Werten. Von anderen Betrieben gibt es nur zusammengefasste Werte ab fünf Betrieben, sodass kein einzelner Betrieb erkennbar ist.';
 
   @override
   String get loginLocked =>
@@ -3055,7 +3056,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get benchmarkAwaitingApproval =>
-      'Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald die Forschung Ihren Betrieb freigegeben hat.';
+      'Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald Ihr Betrieb für den Vergleich freigegeben ist.';
 
   @override
   String get farmSetupTitle => 'Wofür nutzen Sie die Schlagkartei?';
@@ -4805,13 +4806,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ziel an einem anderen Ort eintragen und eine Probesicherung machen';
 
   @override
-  String get setupStepModules => 'Zusatzmodule ansehen';
-
-  @override
-  String get setupStepModulesHint =>
-      'Pacht und Pflugtausch, Düngung; zum Abhaken das Kästchen antippen';
-
-  @override
   String get serverTitle => 'Server und Sicherung';
 
   @override
@@ -4898,4 +4892,87 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get serverAutoUpdateHint =>
       'Neue freigegebene Versionen sonntags um 4 Uhr, mit Sicherung vorher';
+
+  @override
+  String get navProductsStock => 'Mittel und Lager';
+
+  @override
+  String get modulesTitle => 'Module';
+
+  @override
+  String get modulesHint =>
+      'Was der Betrieb nutzt. Ausschalten blendet nur aus, die Daten bleiben.';
+
+  @override
+  String get farmSetupModules => 'Was wollt ihr nutzen?';
+
+  @override
+  String get moduleSpray => 'Pflanzenschutz';
+
+  @override
+  String get moduleSprayHint =>
+      'Mittel mit BVL-Zulassung, Spritzpläne mit Tankrechner, Anwendungen und Export für die Aufzeichnung';
+
+  @override
+  String get moduleStock => 'Lager';
+
+  @override
+  String get moduleStockHint =>
+      'Bestand der Mittel mit Zugängen und Inventur; ausgeschaltet wird der Verbrauch trotzdem mitgebucht';
+
+  @override
+  String get moduleMachines => 'Maschinen und Maschinenpflege';
+
+  @override
+  String get moduleMachinesHint =>
+      'Maschinen und Anbaugeräte bei der Arbeit, Betriebsstunden, Wartung und Mängel';
+
+  @override
+  String get moduleAlerts => 'Meldungen';
+
+  @override
+  String get moduleAlertsHint => 'Schäden, Befall und Bonituren mit Foto und Standort melden';
+
+  @override
+  String get moduleGps => 'GPS und Fahrlinien';
+
+  @override
+  String get moduleGpsHint =>
+      'Schläge beim Arbeiten per GPS zuordnen, Fahrlinien und Standort der Kollegen; ausgeschaltet wird per Antippen gebucht';
+
+  @override
+  String get moduleCosts => 'Kosten';
+
+  @override
+  String get moduleCostsHint =>
+      'Kostensätze für Personen und Maschinen, Maschinensatz nach Kurs, Kosten in den Auswertungen';
+
+  @override
+  String get moduleResearch => 'Betriebsvergleich';
+
+  @override
+  String get moduleResearchHint =>
+      'Arbeitszeiten je Hektar ohne Namen mit anderen Betrieben vergleichen; die Daten werden zusätzlich für die Forschung aufbewahrt. Gesendet wird erst nach Zustimmung (nur Weinbau, in der Web-App)';
+
+  @override
+  String get moduleWeingut => 'Abgleich mit Weingut.db';
+
+  @override
+  String get moduleWeingutHint =>
+      'Schläge, Maschinen und Pacht mit der Weingut-Datenbank vom iMac abgleichen';
+
+  @override
+  String get researchAlsoTitle => 'Zusätzlich: Forschung';
+
+  @override
+  String researchAlso(String researcher) {
+    return '$researcher bewahrt die gesendeten Daten außerdem auf, um sie später wissenschaftlich auszuwerten, etwa zum Arbeitszeitbedarf im Weinbau. Auch dafür bleiben sie ohne Namen, veröffentlicht werden nur zusammengefasste Ergebnisse.';
+  }
+
+  @override
+  String get researchOpenComparison => 'Vergleich ansehen';
+
+  @override
+  String get researchOpenComparisonHint =>
+      'Ihre Arbeitszeiten je Hektar neben denen anderer Betriebe und den KTBL-Werten';
 }

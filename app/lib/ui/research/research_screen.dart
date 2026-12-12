@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 import '../../auth/auth_controller.dart';
@@ -149,6 +150,19 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
       };
       final researcher = state.researcher;
       children = [
+        // The comparison is what the farm gets; shown first (ADR-094).
+        if (state.joined)
+          InsetGroup(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.leaderboard_outlined),
+                title: Text(l10n.researchOpenComparison),
+                subtitle: Text(l10n.researchOpenComparisonHint),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/reports/benchmark'),
+              ),
+            ],
+          ),
         InsetGroup(
           children: [
             ListTile(

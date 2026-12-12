@@ -1147,3 +1147,35 @@ Derzeit keine offenen Architekturentscheidungen.
   - Bestehende Server bekommen die Datei nicht.
 
 **Folgen:** Die Einrichtung im Terminal dauert nur noch wenige Fragen. Die Adresse lässt sich weiterhin nur im Skript ändern, weil ein Fehler dabei alle aussperren würde. Eine Adresse ohne eigene Domain ist noch offen. Am echten Server getestet ist der Helfer bisher nur in einem Linux-Container, nicht mit systemd.
+
+## ADR-093 · Module für alles außerhalb des Kerns (12.12.2026)
+
+**Kontext:** Neue Betriebe sahen von Anfang an alle Bereiche, auch solche, die sie nie nutzen (Maschinenpflege, Kosten, Datenspende). Pacht und Düngung waren schon Module (ADR-089, ADR-091).
+
+**Entscheidung:**
+- Kern sind Schläge, Arbeit und Aufgaben, Arbeitsarten, Personen, Übersicht, Betrieb, Server und Sicherung und die Auswertungen ohne Kosten. Der Lenksystem-Export (ADR-090) bleibt ohne Schalter unter Betrieb.
+- Module mit Vorgabe für neue Installationen:
+  - an: Pflanzenschutz, Lager, Maschinen samt Maschinenpflege, Meldungen, GPS und Fahrlinien, Betriebsvergleich (ADR-094)
+  - aus: Düngung, Pacht und Pflugtausch, Kosten, Abgleich mit der Weingut.db
+- Gewählt wird beim ersten Anmelden auf derselben Seite wie Weinbau/Ackerbau, später unter Mehr → Betrieb. Den Weingut-Abgleich zeigt die App nur, wo er schon an ist.
+- Ausschalten blendet nur aus: Tabs, Menüs, Übersicht, Auswahlfelder, Kostenspalten. Gespeicherte Daten bleiben und Uploads von Handys werden weiter angenommen. Ohne Lager wird der Verbrauch trotzdem gebucht, ohne GPS wird per Antippen gebucht, ohne Maschinen behält eine geänderte Buchung ihre Maschine.
+- Der Server sperrt nur, was er selbst ausführt: Uploads der Weingut.db (`module_off`) und das Senden der Datenspende. Ein ausstehender Löschauftrag geht trotzdem raus.
+- Migration 0033: Betriebe mit Schlägen behalten alles, was sie nutzen. Kosten und Weingut-Abgleich werden dort eingeschaltet, wo es Kostensätze oder einen Upload gibt.
+- Eine App, die gegen einen älteren Server läuft, zeigt die Kosten weiter an.
+- Der Checklistenpunkt „Zusatzmodule ansehen“ entfällt. „Mittel anlegen“ erscheint nur mit Pflanzenschutz oder Lager, „Maschinen anlegen“ nur mit Maschinen.
+
+**Folgen:** Kleine Betriebe sehen eine schlanke App. Ohne Pflanzenschutz bleiben die Mittel über „Mittel und Lager“ erreichbar, solange das Lager an ist. Die Forschung bleibt zusätzlich an Weinbau und Web-App gebunden.
+
+## ADR-094 · Forschung wird Betriebsvergleich (12.12.2026)
+
+**Kontext:** Die Datenspende (ADR-058) stand als „Forschung“ im Menü, der Vergleich mit anderen Betrieben (ADR-059) nur als Gegenleistung am Ende. Für Betriebe ist aber der Vergleich der Grund mitzumachen.
+
+**Entscheidung:**
+- Bereich, Modul und Auswertung heißen **Betriebsvergleich**. Der Einwilligungstext nennt zuerst den Vergleich: Arbeitszeiten je Hektar neben anderen Betrieben, ohne Namen, für andere nur zusammengefasst ab fünf Betrieben. Danach folgt als Zusatz „Zusätzlich: Forschung“: Die Daten werden für spätere wissenschaftliche Auswertungen aufbewahrt.
+- Was gesendet wird, wie geschützt und wann, bleibt unverändert. Der Text spricht von „ohne Namen (pseudonymisiert)“ und nicht von anonym, weil der Server des Betriebs den Schlüssel behält.
+- Das Modul ist bei neuen und bestehenden Installationen an. Das zeigt nur die Seite und die einmalige Frage; gesendet wird weiterhin erst nach ausdrücklichem „Ja, mitmachen“.
+- Neue Einwilligungsfassung `2026-12-12`. Wer schon teilnimmt, behält seine Fassung, und die gesendeten Datensätze tragen weiter die Fassung, der der Betrieb zugestimmt hat.
+- Wer teilnimmt, findet auf der Seite oben „Vergleich ansehen“.
+
+**Folgen:** Den Zweck beim Vergleichsdienst (`RESEARCH_PURPOSE`) sollte der Forschende passend formulieren, weil die App ihn im Text anzeigt. Die Webseite spricht noch von Datenspende.
+

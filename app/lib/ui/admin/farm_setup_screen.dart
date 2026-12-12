@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../farm/farm_type.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/readable.dart';
 import 'farm_details_form.dart';
+import 'module_switches.dart';
 
 /// The three choices, also offered under More → Farm.
 enum FarmTypeChoice {
@@ -52,7 +56,23 @@ class FarmSetupScreen extends ConsumerStatefulWidget {
 class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
   final _details = FarmDetailsForm();
   FarmTypeChoice? _choice;
+  // What the farm wants to use (ADR-093); the defaults of a new installation.
+  var _modules = FarmModules.defaults;
   var _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadModules());
+  }
+
+  /// Modules switched on by the install script (cloud-init) are preselected.
+  Future<void> _loadModules() async {
+    final api = ref.read(servicesProvider)?.api;
+    if (api == null) return;
+    final stored = await loadModules(api);
+    if (mounted && stored.version != null) setState(() => _modules = stored);
+  }
 
   @override
   void dispose() {
@@ -75,6 +95,12 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
           'details': _details.toJson(keep: farm['details'] as Map<String, dynamic>),
         },
       );
+      final stored = await loadModules(api);
+      await saveModules(
+        api,
+        FarmModules.fromJson({..._modules.toJson(), 'version': ?stored.version}),
+      );
+      ref.invalidate(farmModulesProvider);
       final current = await loadFarmType(api);
       await saveFarmType(
         api,
@@ -131,6 +157,10 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
             Text(l10n.farmSetupDetails, style: theme.textTheme.titleMedium),
             Text(l10n.farmHint, style: theme.textTheme.bodySmall),
             ..._details.fields(l10n),
+            const SizedBox(height: 24),
+            Text(l10n.farmSetupModules, style: theme.textTheme.titleMedium),
+            Text(l10n.modulesHint, style: theme.textTheme.bodySmall),
+            ModuleSwitches(modules: _modules, onChanged: (m) => setState(() => _modules = m)),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _busy || _choice == null ? null : _start,

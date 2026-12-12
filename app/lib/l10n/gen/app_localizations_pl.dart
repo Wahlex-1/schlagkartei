@@ -2871,14 +2871,14 @@ class AppLocalizationsPl extends AppLocalizations {
       'Działka została w międzyczasie przypisana. Odczytaj pliki ponownie.';
 
   @override
-  String get researchTitle => 'Badania';
+  String get researchTitle => 'Porównanie gospodarstw';
 
   @override
-  String get researchPromptTitle => 'Przekazać dane na badania?';
+  String get researchPromptTitle => 'Dołączyć do porównania gospodarstw?';
 
   @override
   String researchPromptIntro(String researcher) {
-    return '$researcher bada, ile czasu pracy wymaga uprawa winorośli i roli w różnych gospodarstwach, aby można je było porównywać. Możesz dobrowolnie udostępnić w tym celu dane ze swojej kartoteki. Bez Twojej zgody nic nie zostanie wysłane.';
+    return 'Porównanie gospodarstw pokazuje, jak Państwa czas pracy na hektar wypada na tle innych winnic. W tym celu Państwa serwer wysyła dane z Schlagkartei bez nazw do serwisu porównawczego $researcher. Inne gospodarstwa nigdy nie widzą Państwa danych, tylko wartości zbiorcze. Bez Państwa zgody nic nie jest wysyłane.';
   }
 
   @override
@@ -2900,7 +2900,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String researchSecurity(String researcher) {
-    return '• Pseudonimizacja: gospodarstwo, działki i wpisy występują tylko pod losowymi identyfikatorami. Klucz pozostaje na Twoim serwerze; badacz nie może przypisać danych do Ciebie.\n• Przesyłane w formie zaszyfrowanej (HTTPS) i tylko do skrzynki badawczej $researcher.\n• Wykorzystywane wyłącznie do badań, nie są sprzedawane ani przekazywane osobom trzecim. Publikowane są tylko zbiorcze wyniki, z których nie da się rozpoznać pojedynczego gospodarstwa.\n• W każdej chwili możesz zrezygnować w sekcji Badania. Wszystko, co już wysłano, zostanie wtedy usunięte ze skrzynki badawczej.';
+    return '• Bez nazw (pseudonimizacja): gospodarstwo, działki i wpisy występują tylko pod losowymi identyfikatorami. Klucz zostaje na Państwa serwerze; w serwisie porównawczym nikt nie może przypisać danych do Państwa gospodarstwa.\n• Przesyłane w sposób szyfrowany (HTTPS) i tylko do serwisu porównawczego $researcher.\n• Używane tylko do porównania gospodarstw i badań, nie sprzedawane i nie przekazywane osobom trzecim.\n• W każdej chwili można zrezygnować w zakładce Porównanie gospodarstw. Wszystko już wysłane zostanie wtedy usunięte w serwisie porównawczym.';
   }
 
   @override
@@ -2927,10 +2927,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get researchDecline => 'Nie, dziękuję';
 
   @override
-  String get researchStatusJoined => 'Twoje gospodarstwo bierze udział.';
+  String get researchStatusJoined => 'Państwa gospodarstwo uczestniczy w porównaniu.';
 
   @override
-  String get researchStatusDeclined => 'Twoje gospodarstwo nie bierze udziału.';
+  String get researchStatusDeclined => 'Państwa gospodarstwo nie uczestniczy.';
 
   @override
   String get researchStatusWithdrawn => 'Twoje gospodarstwo zakończyło udział.';
@@ -2955,7 +2955,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get researchDeletePending =>
-      'Usunięcie w skrzynce badawczej jeszcze trwa i zostanie powtórzone.';
+      'Usunięcie w serwisie porównawczym jeszcze trwa i zostanie powtórzone.';
 
   @override
   String researchParticipant(String id) {
@@ -2964,14 +2964,14 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get researchParticipantHint =>
-      'Pod tym identyfikatorem Twoje dane znajdują się w skrzynce badawczej. Na życzenie badacz może je też usunąć ręcznie.';
+      'Pod tym identyfikatorem Państwa dane leżą w serwisie porównawczym. Dzięki niemu można je na życzenie usunąć ręcznie.';
 
   @override
   String get researchWithdraw => 'Zakończ udział';
 
   @override
   String get researchWithdrawBody =>
-      'Nic więcej nie zostanie wysłane, a wszystko, co już wysłano, zostanie usunięte ze skrzynki badawczej.';
+      'Nic więcej nie będzie wysyłane, a wszystko już wysłane zostanie usunięte w serwisie porównawczym. Porównania z innymi gospodarstwami nie będzie już widać.';
 
   @override
   String get researchSent => 'Wysłano';
@@ -2982,7 +2982,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get researchDeleted => 'Usunięto ze skrzynki badawczej';
+  String get researchDeleted => 'Usunięto w serwisie porównawczym';
 
   @override
   String get researchNothingSent => 'Jeszcze nic nie wysłano.';
@@ -3005,10 +3005,12 @@ class AppLocalizationsPl extends AppLocalizations {
       'Tak wygląda zbiór danych z ostatniego kwartału, pierwsze wiersze każdego pliku.';
 
   @override
-  String get researchUnavailable => 'Na tym serwerze nie skonfigurowano przekazywania danych.';
+  String get researchUnavailable =>
+      'Na tym serwerze porównanie gospodarstw nie jest skonfigurowane.';
 
   @override
-  String get researchUnreachable => 'Skrzynka badawcza jest teraz niedostępna. Spróbuj później.';
+  String get researchUnreachable =>
+      'Serwis porównawczy jest teraz niedostępny. Proszę spróbować później.';
 
   @override
   String get researchConsentOutdated => 'Tekst zgody został zmieniony. Załaduj stronę ponownie.';
@@ -3018,7 +3020,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Usuwanie wcześniejszych danych jeszcze trwa. Dołącz ponownie później.';
 
   @override
-  String get benchmarkTitle => 'Porównanie';
+  String get benchmarkTitle => 'Porównanie gospodarstw';
 
   @override
   String get benchmarkHint =>
@@ -3063,7 +3065,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get benchmarkJoinHint =>
-      'Porównanie z innymi gospodarstwami widzą tylko gospodarstwa, które same przekazują dane na badania (w wersji web w sekcji Badania).';
+      'Porównanie z innymi gospodarstwami widzą tylko gospodarstwa, które same uczestniczą (w wersji webowej w Więcej → Porównanie gospodarstw).';
 
   @override
   String get benchmarkUnreachable => 'Wartości innych gospodarstw są teraz niedostępne.';
@@ -3075,7 +3077,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get researchBenefit =>
-      'W zamian w sekcji Raporty → Porównanie widzisz, jak Twój czas pracy na hektar wypada na tle innych gospodarstw. Pokazywane są tylko wartości zbiorcze z co najmniej pięciu gospodarstw.';
+      'W Raporty → Porównanie gospodarstw Państwa wartości stoją obok mediany i środkowej połowy innych gospodarstw oraz wartości KTBL. Inne gospodarstwa pojawiają się tylko jako wartości zbiorcze od pięciu gospodarstw, więc żadnego nie da się rozpoznać.';
 
   @override
   String get loginLocked =>
@@ -3083,7 +3085,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get benchmarkAwaitingApproval =>
-      'Twoje gospodarstwo bierze udział. Wartości innych gospodarstw zobaczysz, gdy badacz zatwierdzi Twoje gospodarstwo.';
+      'Państwa gospodarstwo uczestniczy. Wartości innych gospodarstw zobaczą Państwo po zatwierdzeniu gospodarstwa do porównania.';
 
   @override
   String get farmSetupTitle => 'Do czego używasz Schlagkartei?';
@@ -4841,12 +4843,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'Wpisz miejsce docelowe w innej lokalizacji i wykonaj kopię próbną';
 
   @override
-  String get setupStepModules => 'Zobacz moduły dodatkowe';
-
-  @override
-  String get setupStepModulesHint => 'Dzierżawa i zamiana, nawożenie; zaznacz pole, aby odhaczyć';
-
-  @override
   String get serverTitle => 'Serwer i kopia zapasowa';
 
   @override
@@ -4931,4 +4927,86 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get serverAutoUpdateHint => 'Nowe wydane wersje w niedziele o 4:00, z kopią przed';
+
+  @override
+  String get navProductsStock => 'Środki i magazyn';
+
+  @override
+  String get modulesTitle => 'Moduły';
+
+  @override
+  String get modulesHint => 'Z czego korzysta gospodarstwo. Wyłączenie tylko ukrywa, dane zostają.';
+
+  @override
+  String get farmSetupModules => 'Z czego chcecie korzystać?';
+
+  @override
+  String get moduleSpray => 'Ochrona roślin';
+
+  @override
+  String get moduleSprayHint =>
+      'Środki z zezwoleniem BVL, plany oprysków z kalkulatorem zbiornika, zabiegi i eksport do ewidencji';
+
+  @override
+  String get moduleStock => 'Magazyn';
+
+  @override
+  String get moduleStockHint =>
+      'Stan środków z dostawami i inwentaryzacją; po wyłączeniu zużycie jest nadal księgowane';
+
+  @override
+  String get moduleMachines => 'Maszyny i konserwacja';
+
+  @override
+  String get moduleMachinesHint =>
+      'Maszyny i narzędzia przy pracy, motogodziny, konserwacja i usterki';
+
+  @override
+  String get moduleAlerts => 'Zgłoszenia';
+
+  @override
+  String get moduleAlertsHint =>
+      'Zgłaszanie szkód, porażenia i lustracji ze zdjęciem i lokalizacją';
+
+  @override
+  String get moduleGps => 'GPS i ślady przejazdu';
+
+  @override
+  String get moduleGpsHint =>
+      'Przypisywanie działek przez GPS w trakcie pracy, ślady przejazdu i pozycja współpracowników; po wyłączeniu księgowanie przez dotknięcie';
+
+  @override
+  String get moduleCosts => 'Koszty';
+
+  @override
+  String get moduleCostsHint =>
+      'Stawki kosztów dla osób i maszyn, stawka maszynowa, koszty w raportach';
+
+  @override
+  String get moduleResearch => 'Porównanie gospodarstw';
+
+  @override
+  String get moduleResearchHint =>
+      'Porównanie czasu pracy na hektar z innymi gospodarstwami bez nazw; dane są też przechowywane do badań. Wysyłka dopiero po zgodzie (tylko winnice, w aplikacji webowej)';
+
+  @override
+  String get moduleWeingut => 'Uzgadnianie z Weingut.db';
+
+  @override
+  String get moduleWeingutHint => 'Uzgadnianie działek, maszyn i dzierżaw z bazą Weingut z iMaca';
+
+  @override
+  String get researchAlsoTitle => 'Dodatkowo: badania';
+
+  @override
+  String researchAlso(String researcher) {
+    return '$researcher przechowuje też wysłane dane, aby później opracować je naukowo, np. w zakresie nakładu pracy w winiarstwie. Również wtedy pozostają bez nazw, publikowane są tylko wyniki zbiorcze.';
+  }
+
+  @override
+  String get researchOpenComparison => 'Zobacz porównanie';
+
+  @override
+  String get researchOpenComparisonHint =>
+      'Państwa czas pracy na hektar obok innych gospodarstw i wartości KTBL';
 }

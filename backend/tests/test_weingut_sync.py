@@ -2,6 +2,7 @@
 
 import sqlite3
 import uuid
+from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any
 
@@ -10,8 +11,10 @@ from httpx import AsyncClient
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.farm import Modules, store_modules
 from app.importers.weingut import import_weingut
 from app.models import (
+    FarmSetting,
     Plot,
     PlotParcel,
     WeingutHint,
@@ -24,6 +27,19 @@ from app.weingut.compare import Direction, compare
 from app.weingut.service import auto_links
 from tests.conftest import DISTRICT, AdminLogin
 from tests.test_weingut_import import SCHEMA
+
+
+@pytest.fixture(autouse=True)
+async def weingut_module_on(sessionmaker: async_sessionmaker[AsyncSession]) -> AsyncIterator[None]:
+    """The weingut module is off on a new installation (ADR-093)."""
+    async with sessionmaker() as session:
+        await store_modules(session, Modules(weingut=True))
+        await session.commit()
+    yield
+    async with sessionmaker() as session:
+        await session.execute(delete(FarmSetting).where(FarmSetting.key == "modules"))
+        await session.commit()
+
 
 URL = "/api/v1/admin/weingut"
 

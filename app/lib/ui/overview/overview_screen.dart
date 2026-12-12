@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
 import '../../core/time.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../machines/machine_upkeep.dart';
 import '../../overview/overview.dart';
@@ -42,6 +43,7 @@ class OverviewScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final role = ref.watch(servicesProvider)?.session.user.role ?? Role.seasonal;
+    final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
     return AppPage(
       title: l10n.navOverview,
       body: ListView(
@@ -50,12 +52,12 @@ class OverviewScreen extends ConsumerWidget {
           const SetupChecklistCard(),
           const BackupNotice(),
           const UpdateNotice(),
-          const _AlertsBlock(),
+          if (modules.alerts) const _AlertsBlock(),
           const _TasksBlock(),
           if (role != Role.seasonal) ...[
-            const _SprayBlock(),
-            const _StockBlock(),
-            const _MachinesBlock(),
+            if (modules.spray) const _SprayBlock(),
+            if (modules.stock) const _StockBlock(),
+            if (modules.machines) const _MachinesBlock(),
           ],
           if (role == Role.admin) const _SeasonBlock(),
         ],

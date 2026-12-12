@@ -67,7 +67,7 @@ void main() {
   test('leases show for the farm manager only where switched on (ADR-089)', () {
     bool land(Role role, FarmModules modules) =>
         groupsFor(role, withTabs: true, modules: modules).expand((g) => g).contains(Area.land);
-    expect(land(Role.admin, FarmModules.none), isFalse);
+    expect(land(Role.admin, FarmModules.defaults), isFalse);
     expect(land(Role.admin, const FarmModules(leases: true)), isTrue);
     expect(land(Role.staff, const FarmModules(leases: true)), isFalse);
     expect(Area.of('/admin/land/parcels/x'), Area.land);
@@ -79,7 +79,7 @@ void main() {
       withTabs: true,
       modules: modules,
     ).expand((g) => g).contains(Area.fertilising);
-    expect(shown(Role.admin, FarmModules.none), isFalse);
+    expect(shown(Role.admin, FarmModules.defaults), isFalse);
     expect(shown(Role.admin, const FarmModules(fertilising: true)), isTrue);
     expect(shown(Role.staff, const FarmModules(fertilising: true)), isTrue);
     expect(shown(Role.seasonal, const FarmModules(fertilising: true)), isFalse);
@@ -87,9 +87,54 @@ void main() {
   });
 
   test('the data donation is offered to vineyards only', () {
-    bool research(FarmType farm) =>
-        groupsFor(Role.admin, withTabs: true, farm: farm).expand((g) => g).contains(Area.research);
+    bool research(FarmType farm) => groupsFor(
+      Role.admin,
+      withTabs: true,
+      farm: farm,
+      modules: const FarmModules(research: true),
+    ).expand((g) => g).contains(Area.research);
     expect(research(const FarmType(vineyard: false, arable: true)), isFalse);
+  });
+
+  test('switched-off modules leave tabs and menus (ADR-093)', () {
+    Set<Area> areas(Role role, FarmModules modules) =>
+        groupsFor(role, withTabs: true, modules: modules).expand((g) => g).toSet();
+    const lean = FarmModules(spray: false, machines: false, alerts: false, gps: false);
+    expect(tabsFor(Role.admin, modules: lean), [Area.overview, Area.plots, Area.work, Area.more]);
+    final admin = areas(Role.admin, lean);
+    expect(admin, containsAll([Area.products, Area.reports, Area.farm]));
+    expect(
+      admin.intersection({
+        Area.spray,
+        Area.machines,
+        Area.alerts,
+        Area.alertSubtypes,
+        Area.gps,
+        Area.costRates,
+        Area.research,
+      }),
+      isEmpty,
+    );
+    // Without plant protection and stock, products are gone altogether.
+    expect(areas(Role.admin, lean.copyWith({'stock': false})), isNot(contains(Area.products)));
+    expect(Area.of('/products', modules: lean), Area.products);
+    expect(Area.of('/products'), Area.spray);
+    // Without plant protection alerts take the fourth tab again.
+    expect(tabsFor(Role.admin, modules: const FarmModules(spray: false))[3], Area.alerts);
+    // The defaults keep what every farm had.
+    expect(areas(Role.admin, FarmModules.defaults), containsAll([Area.spray, Area.machines]));
+    expect(areas(Role.admin, FarmModules.defaults), isNot(contains(Area.products)));
+  });
+
+  test('modules read from an older server keep costs; the comparison is on', () {
+    final old = FarmModules.fromJson({'leases': true, 'fertilising': false, 'version': 3});
+    expect(old.costs, isTrue);
+    expect(old.research, isTrue);
+    expect(FarmModules.defaults.research, isTrue);
+    expect(old.spray, isTrue);
+    final now = FarmModules.fromJson({'leases': false, 'spray': true, 'version': 4});
+    expect(now.costs, isFalse);
+    expect(now.copyWith({'gps': false}).version, 4);
   });
 
   testWidgets('a new installation first asks what the farm is used for', (tester) async {

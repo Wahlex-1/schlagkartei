@@ -149,10 +149,8 @@ async def put_farm_type(body: FarmTypeUpdate, _: AdminDep, session: SessionDep) 
     return _farm_type_out(FarmType.model_validate(row.value), row.version)
 
 
-class ModulesOut(BaseModel):
-    leases: bool
-    fertilising: bool
-    # Null while nothing is stored (all off).
+class ModulesOut(Modules):
+    # Null while nothing is stored (the defaults apply).
     version: int | None
 
 
@@ -161,13 +159,24 @@ class ModulesUpdate(BaseModel):
     # A switch left out keeps its stored value (older apps know only some).
     leases: bool | None = None
     fertilising: bool | None = None
+    spray: bool | None = None
+    stock: bool | None = None
+    machines: bool | None = None
+    alerts: bool | None = None
+    gps: bool | None = None
+    costs: bool | None = None
+    research: bool | None = None
+    weingut: bool | None = None
+
+
+def _out(modules: Modules, version: int | None) -> ModulesOut:
+    return ModulesOut(**modules.model_dump(), version=version)
 
 
 @public_router.get("/modules")
 async def get_modules(_: PrincipalDep, session: SessionDep) -> ModulesOut:
-    """Optional modules (ADR-089); switching off only hides, the data stay."""
-    modules, version = await load_modules(session)
-    return ModulesOut(leases=modules.leases, fertilising=modules.fertilising, version=version)
+    """Optional modules (ADR-089, ADR-093); switching off only hides, the data stay."""
+    return _out(*await load_modules(session))
 
 
 @router.put("/modules")
@@ -175,12 +184,8 @@ async def put_modules(body: ModulesUpdate, _: AdminDep, session: SessionDep) -> 
     current, version = await load_modules(session)
     if version != body.version:
         raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
-    wanted = Modules(
-        leases=current.leases if body.leases is None else body.leases,
-        fertilising=current.fertilising if body.fertilising is None else body.fertilising,
-    )
-    row = await store_modules(session, wanted)
+    changes = body.model_dump(exclude={"version"}, exclude_none=True)
+    row = await store_modules(session, current.model_copy(update=changes))
     await session.commit()
     await session.refresh(row)
-    modules = Modules.model_validate(row.value)
-    return ModulesOut(leases=modules.leases, fertilising=modules.fertilising, version=row.version)
+    return _out(Modules.model_validate(row.value), row.version)

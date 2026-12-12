@@ -2857,14 +2857,14 @@ class AppLocalizationsRo extends AppLocalizations {
       'O parcelă a fost între timp atribuită. Citiți din nou PDF-urile.';
 
   @override
-  String get researchTitle => 'Cercetare';
+  String get researchTitle => 'Comparație între ferme';
 
   @override
-  String get researchPromptTitle => 'Donați date pentru cercetare?';
+  String get researchPromptTitle => 'Participați la comparația între ferme?';
 
   @override
   String researchPromptIntro(String researcher) {
-    return '$researcher cercetează cât timp de lucru necesită viticultura și agricultura în diferite ferme, pentru a le putea compara. Puteți pune la dispoziție voluntar date din registrul dumneavoastră. Fără acordul dumneavoastră nu se trimite nimic.';
+    return 'Comparația între ferme arată cum se situează orele dvs. de lucru pe hectar față de alte podgorii. Pentru aceasta serverul dvs. trimite date din Schlagkartei fără nume către serviciul de comparație al $researcher. Alte ferme nu văd niciodată datele dvs., doar valori agregate. Fără acordul dvs. nu se trimite nimic.';
   }
 
   @override
@@ -2886,7 +2886,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String researchSecurity(String researcher) {
-    return '• Pseudonimizate: ferma, parcelele și înregistrările apar doar sub identificatori aleatori. Cheia rămâne pe serverul dumneavoastră; cercetarea nu poate asocia datele cu dumneavoastră.\n• Transmise criptat (HTTPS), doar către căsuța de cercetare a lui $researcher.\n• Folosite doar pentru cercetare, nu sunt vândute și nu sunt transmise terților. Se publică doar rezultate agregate, din care nu se poate recunoaște nicio fermă.\n• Puteți renunța oricând la Cercetare. Tot ce s-a trimis deja este atunci șters din căsuța de cercetare.';
+    return '• Fără nume (pseudonimizat): ferma, parcelele și înregistrările apar doar sub identificatori aleatori. Cheia rămâne pe serverul dvs.; la serviciul de comparație nimeni nu poate atribui datele fermei dvs.\n• Transmise criptat (HTTPS) și doar către serviciul de comparație al $researcher.\n• Folosite doar pentru comparația între ferme și cercetare, nu sunt vândute și nu sunt transmise terților.\n• Puteți renunța oricând la Comparație între ferme. Tot ce a fost trimis se șterge atunci la serviciul de comparație.';
   }
 
   @override
@@ -2913,10 +2913,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get researchDecline => 'Nu, mulțumesc';
 
   @override
-  String get researchStatusJoined => 'Ferma dumneavoastră participă.';
+  String get researchStatusJoined => 'Ferma dvs. participă la comparație.';
 
   @override
-  String get researchStatusDeclined => 'Ferma dumneavoastră nu participă.';
+  String get researchStatusDeclined => 'Ferma dvs. nu participă.';
 
   @override
   String get researchStatusWithdrawn => 'Ferma dumneavoastră a încetat participarea.';
@@ -2941,7 +2941,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get researchDeletePending =>
-      'Ștergerea din căsuța de cercetare este încă în așteptare și se va repeta.';
+      'Ștergerea la serviciul de comparație este încă în așteptare și va fi reîncercată.';
 
   @override
   String researchParticipant(String id) {
@@ -2950,14 +2950,14 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get researchParticipantHint =>
-      'Datele dumneavoastră sunt stocate la căsuța de cercetare sub acest identificator. Cu el, cercetarea le poate șterge și manual, la cerere.';
+      'Sub acest identificator se află datele dvs. la serviciul de comparație. Cu el pot fi șterse și manual, la cerere.';
 
   @override
   String get researchWithdraw => 'Încetați participarea';
 
   @override
   String get researchWithdrawBody =>
-      'Nu se mai trimite nimic, iar tot ce s-a trimis deja este șters din căsuța de cercetare.';
+      'Nu se mai trimite nimic, iar tot ce a fost trimis se șterge la serviciul de comparație. Comparația cu alte ferme nu va mai fi vizibilă.';
 
   @override
   String get researchSent => 'Trimis';
@@ -2968,7 +2968,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get researchDeleted => 'Șters din căsuța de cercetare';
+  String get researchDeleted => 'Șters la serviciul de comparație';
 
   @override
   String get researchNothingSent => 'Încă nu s-a trimis nimic.';
@@ -2991,11 +2991,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Așa arată setul de date al ultimului trimestru, primele rânduri din fiecare fișier.';
 
   @override
-  String get researchUnavailable => 'Pe acest server nu este configurată donarea de date.';
+  String get researchUnavailable => 'Pe acest server comparația între ferme nu este configurată.';
 
   @override
   String get researchUnreachable =>
-      'Căsuța de cercetare nu este accesibilă acum. Încercați mai târziu.';
+      'Serviciul de comparație nu este accesibil acum. Încercați din nou mai târziu.';
 
   @override
   String get researchConsentOutdated => 'Textul acordului s-a schimbat. Reîncărcați pagina.';
@@ -3005,7 +3005,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Ștergerea datelor anterioare este încă în curs. Reveniți mai târziu.';
 
   @override
-  String get benchmarkTitle => 'Comparație';
+  String get benchmarkTitle => 'Comparație între ferme';
 
   @override
   String get benchmarkHint =>
@@ -3050,7 +3050,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get benchmarkJoinHint =>
-      'Comparația cu alte ferme o văd doar fermele care donează ele însele date pentru cercetare (în versiunea web, la Cercetare).';
+      'Comparația cu alte ferme o văd doar fermele care participă (în versiunea web la Mai mult → Comparație între ferme).';
 
   @override
   String get benchmarkUnreachable => 'Valorile altor ferme nu sunt accesibile acum.';
@@ -3062,7 +3062,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get researchBenefit =>
-      'În schimb vedeți la Rapoarte → Comparație cum se situează orele de lucru pe hectar față de alte ferme. Se afișează doar valori agregate de la cel puțin cinci ferme.';
+      'La Rapoarte → Comparație între ferme valorile dvs. apar lângă mediana și jumătatea de mijloc a celorlalte ferme și valorile KTBL. Celelalte ferme apar doar ca valori agregate de la cinci ferme, astfel încât nicio fermă nu poate fi recunoscută.';
 
   @override
   String get loginLocked =>
@@ -3070,7 +3070,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get benchmarkAwaitingApproval =>
-      'Ferma dumneavoastră participă. Veți vedea valorile altor ferme după ce cercetarea vă aprobă ferma.';
+      'Ferma dvs. participă. Veți vedea valorile altor ferme după ce ferma dvs. va fi aprobată pentru comparație.';
 
   @override
   String get farmSetupTitle => 'Pentru ce folosiți Schlagkartei?';
@@ -4826,12 +4826,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Introduceți o destinație în alt loc și faceți o copie de probă';
 
   @override
-  String get setupStepModules => 'Priviți modulele suplimentare';
-
-  @override
-  String get setupStepModulesHint => 'Arendă și schimb, fertilizare; atingeți căsuța pentru a bifa';
-
-  @override
   String get serverTitle => 'Server și copie de siguranță';
 
   @override
@@ -4916,4 +4910,87 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get serverAutoUpdateHint => 'Versiuni noi lansate duminica la ora 4, cu copie înainte';
+
+  @override
+  String get navProductsStock => 'Produse și stoc';
+
+  @override
+  String get modulesTitle => 'Module';
+
+  @override
+  String get modulesHint => 'Ce folosește ferma. Oprirea doar ascunde, datele rămân.';
+
+  @override
+  String get farmSetupModules => 'Ce doriți să folosiți?';
+
+  @override
+  String get moduleSpray => 'Protecția plantelor';
+
+  @override
+  String get moduleSprayHint =>
+      'Produse cu autorizare BVL, planuri de stropire cu calculator de rezervor, aplicări și export pentru evidență';
+
+  @override
+  String get moduleStock => 'Stoc';
+
+  @override
+  String get moduleStockHint =>
+      'Stocul produselor cu intrări și inventar; oprit, consumul se înregistrează în continuare';
+
+  @override
+  String get moduleMachines => 'Utilaje și întreținere';
+
+  @override
+  String get moduleMachinesHint =>
+      'Utilaje și echipamente la lucru, ore de funcționare, întreținere și defecte';
+
+  @override
+  String get moduleAlerts => 'Sesizări';
+
+  @override
+  String get moduleAlertsHint =>
+      'Raportarea pagubelor, infestărilor și observațiilor cu fotografie și locație';
+
+  @override
+  String get moduleGps => 'GPS și linii de parcurs';
+
+  @override
+  String get moduleGpsHint =>
+      'Atribuirea parcelelor prin GPS în timpul lucrului, linii de parcurs și poziția colegilor; oprit, se înregistrează prin atingere';
+
+  @override
+  String get moduleCosts => 'Costuri';
+
+  @override
+  String get moduleCostsHint =>
+      'Tarife pentru persoane și utilaje, tariful utilajelor, costuri în rapoarte';
+
+  @override
+  String get moduleResearch => 'Comparație între ferme';
+
+  @override
+  String get moduleResearchHint =>
+      'Comparați orele de lucru pe hectar cu alte ferme, fără nume; datele sunt păstrate și pentru cercetare. Se trimite doar după acord (doar viticultură, în aplicația web)';
+
+  @override
+  String get moduleWeingut => 'Sincronizare cu Weingut.db';
+
+  @override
+  String get moduleWeingutHint =>
+      'Sincronizarea parcelelor, utilajelor și arendelor cu baza Weingut de pe iMac';
+
+  @override
+  String get researchAlsoTitle => 'În plus: cercetare';
+
+  @override
+  String researchAlso(String researcher) {
+    return '$researcher păstrează de asemenea datele trimise pentru a le evalua științific mai târziu, de exemplu privind necesarul de muncă în viticultură. Și atunci rămân fără nume; se publică doar rezultate agregate.';
+  }
+
+  @override
+  String get researchOpenComparison => 'Vedeți comparația';
+
+  @override
+  String get researchOpenComparisonHint =>
+      'Orele dvs. de lucru pe hectar lângă cele ale altor ferme și valorile KTBL';
 }

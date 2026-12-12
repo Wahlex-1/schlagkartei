@@ -28,7 +28,7 @@ class MoreScreen extends ConsumerWidget {
       user.role,
       withTabs: false,
       farm: ref.watch(farmTypeProvider).value ?? FarmType.all,
-      modules: ref.watch(farmModulesProvider).value ?? FarmModules.none,
+      modules: ref.watch(farmModulesProvider).value ?? FarmModules.defaults,
     );
     final headers = {
       Area.reports: l10n.navSectionReports,

@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.config import Settings
 from app.errors import ApiError
+from app.farm import load_modules
 from app.models import ResearchExport, ResearchParticipation, ResearchStatus, User, WorkSession
 from app.research.client import InboxClient, InboxError
 from app.research.dataset import CONSENT_VERSION, build_dataset
@@ -123,6 +124,10 @@ async def run_due(
     if row is None or row.participant_id is None or row.secret is None:
         return result
     participant_id, secret = row.participant_id, row.secret
+    # Switched off: nothing new is sent; a pending deletion still goes out (ADR-093).
+    modules, _ = await load_modules(session)
+    if not modules.research and not row.delete_pending:
+        return result
 
     if row.delete_pending:
         row.last_attempt_at = now
@@ -155,7 +160,10 @@ async def run_due(
             await inbox.register(participant_id, secret)
             row.registered = True
         for quarter in pending:
-            dataset = await build_dataset(session, participant_id, key, quarter, now=now)
+            dataset = await build_dataset(
+                session, participant_id, key, quarter, now=now,
+                consent_version=row.consent_version,
+            )  # fmt: skip
             await inbox.upload(participant_id, secret, dataset.quarter, dataset.zip())
             session.add(ResearchExport(
                 participant_id=participant_id, quarter=dataset.quarter, sent_at=now,

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../reports/machine_costs.dart';
 import '../../work/work_master.dart';
@@ -32,7 +33,11 @@ class MachinesScreen extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final theme = Theme.of(context);
     final machines = ref.watch(adminMachinesProvider);
-    final rates = ref.watch(machineRatesProvider).value ?? const {};
+    // The machine rate belongs to the costs module (ADR-093).
+    final costs = (ref.watch(farmModulesProvider).value ?? FarmModules.defaults).costs;
+    final rates = costs
+        ? ref.watch(machineRatesProvider).value ?? const <String, MachineRateInfo>{}
+        : const <String, MachineRateInfo>{};
 
     return AppPage(
       title: l10n.machinesTitle,
@@ -77,7 +82,9 @@ class MachinesScreen extends ConsumerWidget {
       context,
       builder: (_) => _MachineDialog(
         machine: machine,
-        rate: ref.read(machineRatesProvider).value?[machine?.id],
+        rate: (ref.read(farmModulesProvider).value ?? FarmModules.defaults).costs
+            ? (ref.read(machineRatesProvider).value?[machine?.id])
+            : null,
       ),
     );
     final services = ref.read(servicesProvider);

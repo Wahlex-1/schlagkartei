@@ -2833,14 +2833,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'A parcel has been added to a plot in the meantime. Please read the PDFs again.';
 
   @override
-  String get researchTitle => 'Research';
+  String get researchTitle => 'Farm comparison';
 
   @override
-  String get researchPromptTitle => 'Donate data to research?';
+  String get researchPromptTitle => 'Join the farm comparison?';
 
   @override
   String researchPromptIntro(String researcher) {
-    return '$researcher studies how much working time viticulture and arable farming take on different farms, so that farms can be compared. You can voluntarily provide data from your field records for this. Nothing is sent without your consent.';
+    return 'The farm comparison shows how your working hours per hectare compare with other vineyards. For this your server sends data of your Schlagkartei without names to the comparison service of $researcher. Other farms never see your data, only combined figures. Nothing is sent without your consent.';
   }
 
   @override
@@ -2862,7 +2862,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String researchSecurity(String researcher) {
-    return '• Pseudonymised: farm, plots and entries appear only under random identifiers. The key stays on your own server; the research cannot link the data to you.\n• Sent encrypted (HTTPS), only to the research inbox of $researcher.\n• Used only for research, never sold or passed on to third parties. Only aggregated results are published, in which no single farm can be recognised.\n• You can stop at any time under Research. Everything already sent is then deleted from the research inbox.';
+    return '• Without names (pseudonymised): farm, plots and entries appear only under random identifiers. Your own server keeps the key; at the comparison service nobody can link the data to your farm.\n• Sent encrypted (HTTPS) and only to the comparison service of $researcher.\n• Used only for the farm comparison and research, not sold and not passed on to third parties.\n• You can stop at any time under Farm comparison. Everything already sent is then deleted at the comparison service.';
   }
 
   @override
@@ -2889,7 +2889,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get researchDecline => 'No, thanks';
 
   @override
-  String get researchStatusJoined => 'Your farm takes part.';
+  String get researchStatusJoined => 'Your farm takes part in the farm comparison.';
 
   @override
   String get researchStatusDeclined => 'Your farm does not take part.';
@@ -2917,7 +2917,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get researchDeletePending =>
-      'Deletion at the research inbox is still pending and will be repeated.';
+      'The deletion at the comparison service is still pending and will be retried.';
 
   @override
   String researchParticipant(String id) {
@@ -2926,14 +2926,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get researchParticipantHint =>
-      'Your data is stored at the research inbox under this identifier. With it, the research can also delete it by hand on request.';
+      'Your data are stored under this identifier at the comparison service. With it they can also be deleted by hand on request.';
 
   @override
   String get researchWithdraw => 'Stop taking part';
 
   @override
   String get researchWithdrawBody =>
-      'Nothing more is sent, and everything already sent is deleted from the research inbox.';
+      'Nothing more is sent, and everything already sent is deleted at the comparison service. You will then no longer see the comparison with other farms.';
 
   @override
   String get researchSent => 'Sent';
@@ -2944,7 +2944,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get researchDeleted => 'Deleted from the research inbox';
+  String get researchDeleted => 'Deleted at the comparison service';
 
   @override
   String get researchNothingSent => 'Nothing sent yet.';
@@ -2967,11 +2967,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is how the dataset of the last quarter looks, the first rows of each file.';
 
   @override
-  String get researchUnavailable => 'No data donation is set up on this server.';
+  String get researchUnavailable => 'The farm comparison is not set up on this server.';
 
   @override
   String get researchUnreachable =>
-      'The research inbox cannot be reached right now. Please try again later.';
+      'The comparison service cannot be reached right now. Please try again later.';
 
   @override
   String get researchConsentOutdated => 'The consent text has changed. Please reload the page.';
@@ -2981,7 +2981,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Deletion of the earlier data is still running. Please join again later.';
 
   @override
-  String get benchmarkTitle => 'Comparison';
+  String get benchmarkTitle => 'Farm comparison';
 
   @override
   String get benchmarkHint =>
@@ -3026,7 +3026,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get benchmarkJoinHint =>
-      'Only farms that donate data to research themselves see the comparison with other farms (in the web version under Research).';
+      'Only farms that take part themselves see the comparison with other farms (in the web version under More → Farm comparison).';
 
   @override
   String get benchmarkUnreachable => 'The values of other farms cannot be reached right now.';
@@ -3038,7 +3038,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get researchBenefit =>
-      'In return you see under Reports → Comparison how your working hours per hectare compare with other farms. Only aggregated values of at least five farms are shown.';
+      'Under Reports → Farm comparison your figures stand next to the median and middle half of the other farms and the KTBL values. Other farms appear only as combined figures from five farms on, so no single farm can be recognised.';
 
   @override
   String get loginLocked =>
@@ -3046,7 +3046,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get benchmarkAwaitingApproval =>
-      'Your farm takes part. You will see other farms\' values once the research has approved your farm.';
+      'Your farm takes part. You will see the figures of other farms once your farm has been approved for the comparison.';
 
   @override
   String get farmSetupTitle => 'What do you use the Schlagkartei for?';
@@ -4792,13 +4792,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get setupStepBackupHint => 'Enter a target at another place and run a test backup';
 
   @override
-  String get setupStepModules => 'Look at add-on modules';
-
-  @override
-  String get setupStepModulesHint =>
-      'Leases and plough swaps, fertilising; tap the box to tick off';
-
-  @override
   String get serverTitle => 'Server and backup';
 
   @override
@@ -4884,4 +4877,86 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get serverAutoUpdateHint =>
       'New released versions on Sundays at 4 am, with a backup first';
+
+  @override
+  String get navProductsStock => 'Products and stock';
+
+  @override
+  String get modulesTitle => 'Modules';
+
+  @override
+  String get modulesHint => 'What the farm uses. Switching off only hides; the data stay.';
+
+  @override
+  String get farmSetupModules => 'What do you want to use?';
+
+  @override
+  String get moduleSpray => 'Plant protection';
+
+  @override
+  String get moduleSprayHint =>
+      'Products with BVL approval, spray plans with tank calculator, applications and export for the records';
+
+  @override
+  String get moduleStock => 'Stock';
+
+  @override
+  String get moduleStockHint =>
+      'Stock of products with deliveries and stocktaking; when off, use is still booked';
+
+  @override
+  String get moduleMachines => 'Machines and maintenance';
+
+  @override
+  String get moduleMachinesHint =>
+      'Machines and implements at work, operating hours, maintenance and defects';
+
+  @override
+  String get moduleAlerts => 'Reports';
+
+  @override
+  String get moduleAlertsHint => 'Report damage, infestation and scouting with photo and location';
+
+  @override
+  String get moduleGps => 'GPS and track lines';
+
+  @override
+  String get moduleGpsHint =>
+      'Assign plots by GPS while working, track lines and colleagues\' position; when off, work is booked by tapping';
+
+  @override
+  String get moduleCosts => 'Costs';
+
+  @override
+  String get moduleCostsHint =>
+      'Cost rates for people and machines, machine rate, costs in the reports';
+
+  @override
+  String get moduleResearch => 'Farm comparison';
+
+  @override
+  String get moduleResearchHint =>
+      'Compare working hours per hectare with other farms without names; the data are also kept for research. Nothing is sent before you agree (vineyards only, in the web app)';
+
+  @override
+  String get moduleWeingut => 'Reconciliation with Weingut.db';
+
+  @override
+  String get moduleWeingutHint =>
+      'Reconcile plots, machines and leases with the Weingut database from the iMac';
+
+  @override
+  String get researchAlsoTitle => 'Also: research';
+
+  @override
+  String researchAlso(String researcher) {
+    return '$researcher also keeps the data sent in order to evaluate them scientifically later, for example on the labour needed in viticulture. They stay without names for this too; only combined results are published.';
+  }
+
+  @override
+  String get researchOpenComparison => 'View the comparison';
+
+  @override
+  String get researchOpenComparisonHint =>
+      'Your working hours per hectare next to those of other farms and the KTBL values';
 }

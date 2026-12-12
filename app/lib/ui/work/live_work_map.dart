@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../core/units.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../map/position_layer.dart';
@@ -549,19 +550,22 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                       ),
                       const SizedBox(width: 10),
                       // Something seen on the way; the plot worked on is preselected (ADR-038).
-                      Expanded(
-                        child: GlassAction(
-                          icon: Icons.add_alert,
-                          label: l10n.liveAlert,
-                          onPressed: () => context.push(
-                            Uri(
-                              path: '/alerts/new',
-                              queryParameters: {'plot': ?current.firstOrNull},
-                            ).toString(),
+                      if ((ref.watch(farmModulesProvider).value ?? FarmModules.defaults)
+                          .alerts) ...[
+                        Expanded(
+                          child: GlassAction(
+                            icon: Icons.add_alert,
+                            label: l10n.liveAlert,
+                            onPressed: () => context.push(
+                              Uri(
+                                path: '/alerts/new',
+                                queryParameters: {'plot': ?current.firstOrNull},
+                              ).toString(),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 10),
+                        const SizedBox(width: 10),
+                      ],
                       Expanded(
                         child: work.check
                             ? GlassAction(

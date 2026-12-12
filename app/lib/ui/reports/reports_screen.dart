@@ -9,6 +9,7 @@ import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../export/file_saver.dart';
 import '../../farm/farm_type.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../reports/cost_rate.dart';
 import '../../reports/report.dart';
@@ -116,7 +117,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
   Future<void> _export(ReportData data, List<ReportRow> rows) async {
     final l10n = AppLocalizations.of(context);
-    final columns = reportColumns[_view]!;
+    final costs = (ref.read(farmModulesProvider).value ?? FarmModules.defaults).costs;
+    final columns = reportColumnsFor(_view, costs: costs);
     final withUnit = _view == ReportView.material;
     final box = context.findRenderObject() as RenderBox?;
     final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
@@ -162,26 +164,28 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             ),
           );
     final current = seasonOf(berlinToday());
+    final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.reportsTitle),
         actions: [
           // The comparison covers vineyards only (ADR-059, ADR-061).
-          if ((ref.watch(farmTypeProvider).value ?? FarmType.all).vineyard)
+          if ((ref.watch(farmTypeProvider).value ?? FarmType.all).vineyard && modules.research)
             IconButton(
               tooltip: l10n.benchmarkTitle,
               icon: const Icon(Icons.leaderboard_outlined),
               onPressed: () => context.push('/reports/benchmark'),
             ),
-          IconButton(
-            tooltip: l10n.costRatesTitle,
-            icon: const Icon(Icons.euro),
-            onPressed: () async {
-              await context.push('/admin/cost-rates');
-              ref.invalidate(reportProvider);
-            },
-          ),
+          if (modules.costs)
+            IconButton(
+              tooltip: l10n.costRatesTitle,
+              icon: const Icon(Icons.euro),
+              onPressed: () async {
+                await context.push('/admin/cost-rates');
+                ref.invalidate(reportProvider);
+              },
+            ),
           IconButton(
             tooltip: l10n.reportExportCsv,
             icon: const Icon(Icons.download),
@@ -239,7 +243,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           const SizedBox(height: 16),
           switch (report) {
             AsyncError(:final error) => Text(errorText(l10n, error)),
-            AsyncData() when data != null => _Summary(data: data),
+            AsyncData() when data != null => _Summary(data: data, costs: modules.costs),
             _ => const Center(child: CircularProgressIndicator()),
           },
           const SizedBox(height: 16),
@@ -248,7 +252,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             child: SegmentedButton<ReportView>(
               showSelectedIcon: false,
               segments: [
-                for (final v in ReportView.values)
+                for (final v in reportViewsFor(machines: modules.machines))
                   ButtonSegment(value: v, label: Text(reportViewText(l10n, v))),
               ],
               selected: {_view},
@@ -262,10 +266,14 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           const SizedBox(height: 16),
           if (data != null && rows.isEmpty && _view != ReportView.machines) Text(l10n.reportEmpty),
           if (data != null && rows.isNotEmpty) ...[
-            _BarChart(rows: rows, metric: reportChartMetric[_view]!),
+            _BarChart(
+              rows: rows,
+              metric: reportChartMetricFor(_view, costs: modules.costs),
+            ),
             const SizedBox(height: 16),
             _Table(
               view: _view,
+              costs: modules.costs,
               rows: rows,
               sortBy: _sortBy,
               ascending: _ascending,
@@ -280,7 +288,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               style: theme.textTheme.bodySmall,
             ),
           ],
-          if (data != null && _view == ReportView.machines && data.machineYears.isNotEmpty) ...[
+          if (data != null &&
+              modules.costs &&
+              _view == ReportView.machines &&
+              data.machineYears.isNotEmpty) ...[
             const SizedBox(height: 24),
             MachineUsageSection(data: data, onChanged: () => ref.invalidate(reportProvider)),
           ],
@@ -294,9 +305,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 bool _withEstimate(ReportMetric m) => isCost(m) && m != ReportMetric.materialCost;
 
 class _Summary extends StatelessWidget {
-  const _Summary({required this.data});
+  const _Summary({required this.data, required this.costs});
 
   final ReportData data;
+  final bool costs;
 
   @override
   Widget build(BuildContext context) {
@@ -308,19 +320,23 @@ class _Summary extends StatelessWidget {
       (l10n.reportHours, formatMetric(ReportMetric.hours, t.hours, locale)),
       (l10n.reportTransitHours, formatMetric(ReportMetric.hours, t.transitHours, locale)),
       (l10n.reportMachineHours, formatMetric(ReportMetric.hours, t.machineHours, locale)),
-      (l10n.reportLabourCost, _euro(t.labourCost, locale)),
-      (l10n.reportMachineCost, _euro(t.machineCost, locale)),
-      (l10n.reportMaterialCost, _euro(t.materialCost, locale)),
-      (l10n.reportTotalCost, _euro(t.totalCost, locale)),
+      if (costs) ...[
+        (l10n.reportLabourCost, _euro(t.labourCost, locale)),
+        (l10n.reportMachineCost, _euro(t.machineCost, locale)),
+        (l10n.reportMaterialCost, _euro(t.materialCost, locale)),
+        (l10n.reportTotalCost, _euro(t.totalCost, locale)),
+      ],
     ];
     final gaps = [
-      if (t.hoursWithoutRate > 0)
-        l10n.reportHoursWithoutRate(Units.decimal(t.hoursWithoutRate, locale, digits: 1)),
-      if (t.machineHoursWithoutRate > 0)
-        l10n.reportMachineHoursWithoutRate(
-          Units.decimal(t.machineHoursWithoutRate, locale, digits: 1),
-        ),
-      if (t.productsWithoutPrice > 0) l10n.reportProductsWithoutPrice(t.productsWithoutPrice),
+      if (costs) ...[
+        if (t.hoursWithoutRate > 0)
+          l10n.reportHoursWithoutRate(Units.decimal(t.hoursWithoutRate, locale, digits: 1)),
+        if (t.machineHoursWithoutRate > 0)
+          l10n.reportMachineHoursWithoutRate(
+            Units.decimal(t.machineHoursWithoutRate, locale, digits: 1),
+          ),
+        if (t.productsWithoutPrice > 0) l10n.reportProductsWithoutPrice(t.productsWithoutPrice),
+      ],
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -359,7 +375,7 @@ class _Summary extends StatelessWidget {
             ),
           ),
         // Only there for whoever looks: no icon, no colour.
-        if (t.estimatedCost > 0)
+        if (costs && t.estimatedCost > 0)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
@@ -454,6 +470,7 @@ class _BarChart extends StatelessWidget {
 class _Table extends StatelessWidget {
   const _Table({
     required this.view,
+    required this.costs,
     required this.rows,
     required this.sortBy,
     required this.ascending,
@@ -461,6 +478,7 @@ class _Table extends StatelessWidget {
   });
 
   final ReportView view;
+  final bool costs;
   final List<ReportRow> rows;
   final ReportMetric? sortBy;
   final bool ascending;
@@ -470,7 +488,7 @@ class _Table extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final columns = reportColumns[view]!;
+    final columns = reportColumnsFor(view, costs: costs);
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(

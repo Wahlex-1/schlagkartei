@@ -53,7 +53,11 @@ class AppShell extends ConsumerWidget {
     // A new installation: the farm manager first chooses what it is used for (ADR-061).
     if (role == Role.admin && !farm.chosen) return const FarmSetupScreen();
     // Asks the farm manager once about the data donation (ADR-058); vineyards only.
-    final child = role == Role.admin && farm.vineyard ? ResearchPrompt(child: readable) : readable;
+    // Asked only where the farm comparison is switched on (ADR-094).
+    final comparison = (ref.watch(farmModulesProvider).value ?? FarmModules.defaults).research;
+    final child = role == Role.admin && farm.vineyard && comparison
+        ? ResearchPrompt(child: readable)
+        : readable;
     final media = MediaQuery.of(context);
     if (media.size.width >= sidebarWidth) {
       return Row(
@@ -81,7 +85,11 @@ class AppShell extends ConsumerWidget {
           left: 0,
           right: 0,
           bottom: 0,
-          child: GlassTabBar(location: location, role: role),
+          child: GlassTabBar(
+            location: location,
+            role: role,
+            modules: ref.watch(farmModulesProvider).value ?? FarmModules.defaults,
+          ),
         ),
       ],
     );
@@ -90,7 +98,14 @@ class AppShell extends ConsumerWidget {
 
 /// Apple's floating tab bar: translucent and blurred over the content.
 class GlassTabBar extends StatelessWidget {
-  const GlassTabBar({required this.location, required this.role, super.key});
+  const GlassTabBar({
+    required this.location,
+    required this.role,
+    this.modules = FarmModules.defaults,
+    super.key,
+  });
+
+  final FarmModules modules;
 
   final String location;
   final Role role;
@@ -98,8 +113,8 @@ class GlassTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tabs = tabsFor(role);
-    final current = Area.of(location);
+    final tabs = tabsFor(role, modules: modules);
+    final current = Area.of(location, modules: modules);
     final selected = tabs.contains(current) ? current : Area.more;
     return SafeArea(
       top: false,
@@ -200,13 +215,14 @@ class Sidebar extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final user = ref.watch(currentUserProvider);
-    final current = Area.of(location);
+    final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
+    final current = Area.of(location, modules: modules);
     final headers = [null, l10n.navSectionReports, l10n.menuAdmin, l10n.navSectionOther];
     final groups = groupsFor(
       role,
       withTabs: true,
       farm: ref.watch(farmTypeProvider).value ?? FarmType.all,
-      modules: ref.watch(farmModulesProvider).value ?? FarmModules.none,
+      modules: modules,
     );
 
     Widget entry(IconData icon, String label, {bool selected = false, VoidCallback? onTap}) =>

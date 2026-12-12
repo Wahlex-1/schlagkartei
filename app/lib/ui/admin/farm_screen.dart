@@ -16,6 +16,7 @@ import '../overview/setup_checklist.dart';
 import '../widgets/readable.dart';
 import 'farm_details_form.dart';
 import 'farm_setup_screen.dart';
+import 'module_switches.dart';
 
 /// Name and address for the plant protection record; admin, online
 /// (ADR-041).
@@ -31,9 +32,8 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
   int? _version;
   var _type = FarmTypeChoice.both;
   FarmType _savedType = FarmType.all;
-  FarmModules _savedModules = FarmModules.none;
-  var _leases = false;
-  var _fertilising = false;
+  FarmModules _savedModules = FarmModules.defaults;
+  var _modules = FarmModules.defaults;
   var _loaded = false;
   var _busy = false;
   Object? _error;
@@ -60,8 +60,7 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
       final modules = await loadModules(api);
       setState(() {
         _savedModules = modules;
-        _leases = modules.leases;
-        _fertilising = modules.fertilising;
+        _modules = modules;
         _savedType = type;
         _type = FarmTypeChoice.of(type);
         _version = j['version'] as int?;
@@ -106,14 +105,12 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
         setState(() => _savedType = type);
         ref.invalidate(farmTypeProvider);
       }
-      if (_leases != _savedModules.leases || _fertilising != _savedModules.fertilising) {
-        final modules = await saveModules(
-          api,
-          leases: _leases,
-          fertilising: _fertilising,
-          version: _savedModules.version,
-        );
-        setState(() => _savedModules = modules);
+      if (!mapEquals(_modules.toJson(), _savedModules.toJson())) {
+        final modules = await saveModules(api, _modules);
+        setState(() {
+          _savedModules = modules;
+          _modules = modules;
+        });
         await ref
             .read(servicesProvider)
             ?.db
@@ -157,22 +154,15 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
                 const SizedBox(height: 4),
                 Text(l10n.farmTypeChangeHint, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 16),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.handshake_outlined),
-                  title: Text(l10n.landModule),
-                  subtitle: Text(l10n.landModuleHint),
-                  value: _leases,
-                  onChanged: (v) => setState(() => _leases = v),
+                Text(l10n.modulesTitle, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 4),
+                Text(l10n.modulesHint, style: theme.textTheme.bodySmall),
+                ModuleSwitches(
+                  modules: _modules,
+                  showWeingut: _savedModules.weingut,
+                  onChanged: (m) => setState(() => _modules = m),
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  secondary: const Icon(Icons.grass_outlined),
-                  title: Text(l10n.fertModule),
-                  subtitle: Text(l10n.fertModuleHint),
-                  value: _fertilising,
-                  onChanged: (v) => setState(() => _fertilising = v),
-                ),
+                const Divider(height: 24),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.agriculture_outlined),

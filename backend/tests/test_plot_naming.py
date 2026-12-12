@@ -18,7 +18,12 @@ from tests.test_spray_export import csv_rows, export, recorded
 from tests.test_spray_export import refs as refs  # fixture
 from tests.test_spray_export import staff as staff  # fixture
 from tests.test_sync import pull_all
-from tests.test_weingut_sync import Weingut, hints, upload
+from tests.test_weingut_sync import (
+    Weingut,
+    hints,
+    upload,
+    weingut_module_on,  # noqa: F401
+)
 from tests.test_weingut_sync import weingut as weingut  # fixture
 
 

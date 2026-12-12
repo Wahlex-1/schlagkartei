@@ -13,6 +13,8 @@ enum Area {
   plots,
   work,
   spray,
+  // Products and stock where plant protection is switched off (ADR-093).
+  products,
   alerts,
   machines,
   land,
@@ -33,6 +35,7 @@ enum Area {
     plots => l10n.navPlots,
     work => l10n.navWork,
     spray => l10n.navSpray,
+    products => l10n.navProductsStock,
     alerts => l10n.navAlerts,
     machines => l10n.machinesTitle,
     land => l10n.landTitle,
@@ -57,6 +60,7 @@ enum Area {
     plots => Icons.map_outlined,
     work => Icons.schedule_outlined,
     spray => Icons.water_drop_outlined,
+    products => Icons.inventory_2_outlined,
     alerts => Icons.report_outlined,
     machines => Icons.agriculture_outlined,
     land => Icons.handshake_outlined,
@@ -78,6 +82,7 @@ enum Area {
     plots => Icons.map,
     work => Icons.schedule,
     spray => Icons.water_drop,
+    products => Icons.inventory_2,
     alerts => Icons.report,
     machines => Icons.agriculture,
     land => Icons.handshake,
@@ -99,6 +104,7 @@ enum Area {
     plots => '/',
     work => '/tasks',
     spray => '/spray-plans',
+    products => '/products',
     alerts => '/alerts',
     machines => '/machines',
     land => '/admin/land',
@@ -117,7 +123,7 @@ enum Area {
 
   bool visibleTo(Role role) => switch (this) {
     // Admin and staff record fertilising; seasonal workers do not (ADR-091).
-    spray || fertilising => role != Role.seasonal,
+    spray || products || fertilising => role != Role.seasonal,
     land ||
     reports ||
     costRates ||
@@ -132,8 +138,9 @@ enum Area {
   };
 
   /// The area a location belongs to, for highlighting it.
-  static Area? of(String location) {
+  static Area? of(String location, {FarmModules modules = FarmModules.defaults}) {
     bool under(String prefix) => location == prefix || location.startsWith('$prefix/');
+    if (under('/products') && !modules.spray) return products;
     if (under('/overview')) return overview;
     if (location == '/' || under('/plots')) return plots;
     if (under('/tasks') || under('/work') || under('/live')) return work;
@@ -161,13 +168,27 @@ enum Area {
 /// At most five tabs on the phone, as Apple recommends. Where plant protection
 /// takes the fourth tab, alerts move to "More"; the overview lists the open
 /// ones and reports new ones (ADR-067).
-List<Area> tabsFor(Role role) => [
+List<Area> tabsFor(Role role, {FarmModules modules = FarmModules.defaults}) => [
   Area.overview,
   Area.plots,
   Area.work,
-  if (Area.spray.visibleTo(role)) Area.spray else Area.alerts,
+  if (modules.spray && Area.spray.visibleTo(role)) Area.spray else if (modules.alerts) Area.alerts,
   Area.more,
 ];
+
+/// Whether a switchable module hides an area (ADR-089, ADR-091, ADR-093).
+bool _switchedOn(Area a, FarmModules m) => switch (a) {
+  Area.land => m.leases,
+  Area.fertilising => m.fertilising,
+  Area.spray => m.spray,
+  Area.products => !m.spray && m.stock,
+  Area.alerts || Area.alertSubtypes => m.alerts,
+  Area.machines => m.machines,
+  Area.costRates => m.costs,
+  Area.gps => m.gps,
+  Area.research => m.research,
+  _ => true,
+};
 
 /// The places where a tab's own list starts; elsewhere the tab bar steps aside.
 const tabRoots = {
@@ -188,7 +209,7 @@ List<List<Area>> groupsFor(
   Role role, {
   required bool withTabs,
   FarmType farm = FarmType.all,
-  FarmModules modules = FarmModules.none,
+  FarmModules modules = FarmModules.defaults,
 }) => [
   for (final group in const [
     [
@@ -196,6 +217,7 @@ List<List<Area>> groupsFor(
       Area.plots,
       Area.work,
       Area.spray,
+      Area.products,
       Area.fertilising,
       Area.alerts,
       Area.machines,
@@ -208,12 +230,10 @@ List<List<Area>> groupsFor(
     [
       for (final a in group)
         if (a.visibleTo(role) &&
-            (withTabs || !tabsFor(role).contains(a)) &&
+            (withTabs || !tabsFor(role, modules: modules).contains(a)) &&
             // Data donation and comparison cover vineyards only (ADR-058, ADR-061).
             (a != Area.research || farm.vineyard) &&
-            // Leases only where the farm switched them on (ADR-089).
-            (a != Area.land || modules.leases) &&
-            (a != Area.fertilising || modules.fertilising))
+            _switchedOn(a, modules))
           a,
     ],
 ].where((g) => g.isNotEmpty).toList();

@@ -40,7 +40,12 @@ class ResearchConsentText extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
+        // The comparison first; keeping the data for research comes second (ADR-094).
         Text(l10n.researchPromptIntro(who)),
+        const SizedBox(height: 8),
+        Text(l10n.researchBenefit),
+        heading(l10n.researchAlsoTitle),
+        Text(l10n.researchAlso(who)),
         if (researcher.purpose.isNotEmpty) ...[
           const SizedBox(height: 8),
           Text(l10n.researchPurpose(researcher.purpose)),
@@ -53,8 +58,6 @@ class ResearchConsentText extends StatelessWidget {
         Text(l10n.researchSecurity(who)),
         heading(l10n.researchWhenTitle),
         Text(l10n.researchWhen),
-        const SizedBox(height: 8),
-        Text(l10n.researchBenefit),
         if (researcher.contact.isNotEmpty) ...[
           const SizedBox(height: 14),
           SelectableText(l10n.researchContact(researcher.contact)),

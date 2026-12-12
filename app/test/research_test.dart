@@ -74,8 +74,9 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('Dr. Test, Weincampus erforscht'), findsOneWidget);
-    expect(find.textContaining('Pseudonymisiert'), findsOneWidget);
+    expect(find.textContaining('ohne Namen an den Vergleichsdienst von Dr. Test, Weincampus'), findsOneWidget);
+    expect(find.textContaining('Dr. Test, Weincampus bewahrt'), findsOneWidget);
+    expect(find.textContaining('(pseudonymisiert)'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Ja, mitmachen'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Nein, danke'), findsOneWidget);
 

@@ -122,7 +122,7 @@ async def test_no_setup_code_while_a_farm_manager_exists(
         await _new_code(sessionmaker)
 
 
-async def test_checklist_follows_the_data_and_manual_ticks(
+async def test_checklist_follows_the_data_and_the_modules(
     client: AsyncClient, admin: AdminLogin, sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
     response = await client.get("/api/v1/admin/setup/checklist", headers=admin.headers)
@@ -136,25 +136,36 @@ async def test_checklist_follows_the_data_and_manual_ticks(
         "machines",
         "devices",
         "backup",
-        "modules",
     ]
-    assert items["modules"] == {"key": "modules", "done": False, "manual": True, "count": None}
     assert items["backup"]["done"] is False
 
     bad = await client.put(
         "/api/v1/admin/setup/checklist", json={"ticked": {"plots": True}}, headers=admin.headers
     )
     assert bad.status_code == 422
-    ticked = await client.put(
-        "/api/v1/admin/setup/checklist",
-        json={"ticked": {"modules": True}, "hidden": True},
+    hidden = await client.put(
+        "/api/v1/admin/setup/checklist", json={"hidden": True}, headers=admin.headers
+    )
+    assert hidden.json()["hidden"] is True
+
+    # Switched-off modules take their steps with them (ADR-093).
+    await client.put(
+        "/api/v1/admin/settings/modules",
+        json={"version": None, "spray": False, "stock": False, "machines": False},
         headers=admin.headers,
     )
-    assert ticked.status_code == 200, ticked.text
-    assert ticked.json()["hidden"] is True
-    assert {i["key"]: i["done"] for i in ticked.json()["items"]}["modules"] is True
+    keys = [
+        i["key"]
+        for i in (await client.get("/api/v1/admin/setup/checklist", headers=admin.headers)).json()[
+            "items"
+        ]
+    ]
+    assert "products" not in keys
+    assert "machines" not in keys
     async with sessionmaker() as session:
-        await session.execute(delete(FarmSetting).where(FarmSetting.key == "setup_checklist"))
+        await session.execute(
+            delete(FarmSetting).where(FarmSetting.key.in_(["setup_checklist", "modules"]))
+        )
         await session.commit()
 
 

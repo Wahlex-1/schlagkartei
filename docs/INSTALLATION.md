@@ -115,16 +115,15 @@ Danach erledigt es den Rest in etwa 5 Minuten: Docker installieren, Programm lad
 
 **Am Ende zeigt das Skript einen Einrichtungslink**, z. B. `https://schlagkartei.ihr-weingut.de/setup?code=…`. Er gilt einen Tag und nur, solange es noch keine Betriebsleitung gibt. Abgelaufen? Das Skript einfach noch einmal starten, es zeigt dann einen neuen Link.
 
-Den Link im Browser öffnen und die Betriebsleitung anlegen: Name, Benutzername und Passwort (mindestens 12 Zeichen). Danach fragt die Schlagkartei, wofür Sie sie nutzen (**Weinbau**, **Ackerbau** oder **beides**), und nach Name und Anschrift des Betriebs. Auf der Übersicht steht dann eine **Einrichtungs-Checkliste**, die durch alles Weitere führt:
+Den Link im Browser öffnen und die Betriebsleitung anlegen: Name, Benutzername und Passwort (mindestens 12 Zeichen). Danach fragt die Schlagkartei, wofür Sie sie nutzen (**Weinbau**, **Ackerbau** oder **beides**), nach Name und Anschrift des Betriebs und welche **Module** Sie nutzen wollen (siehe unten). Auf der Übersicht steht dann eine **Einrichtungs-Checkliste**, die durch alles Weitere führt:
 
 1. Betrieb und Anschrift eintragen
 2. Schläge aus dem Antrag übernehmen (Schritt 4)
 3. Umrisse prüfen
-4. Mittel anlegen
-5. Maschinen anlegen
+4. Mittel anlegen (nur mit Pflanzenschutz oder Lager)
+5. Maschinen anlegen (nur mit dem Modul Maschinen)
 6. Handys anmelden (Schritt 5)
 7. Sicherung einrichten (siehe unten)
-8. Zusatzmodule ansehen: Pacht und Pflugtausch, Düngung
 
 Erledigte Punkte hakt die Schlagkartei selbst ab. Die Checkliste lässt sich ausblenden und unter **Mehr → Betrieb** wieder anzeigen.
 
@@ -136,13 +135,23 @@ Viele Anbieter (z. B. Hetzner Cloud) haben bei der Bestellung ein Feld **„Clou
 
 Danach den DNS-Eintrag aus Schritt 2 auf die neue IP-Adresse setzen, nach etwa 10 Minuten `https://<Ihre Adresse>/setup` öffnen, den Einrichtungscode eingeben und die Betriebsleitung anlegen. Am Server anmelden muss man sich dafür nicht. Was beim ersten Start passiert ist, steht in `/var/log/schlagkartei-install.log`.
 
-### Zusatzmodule (optional)
+### Module
 
-**Pacht und Pflugtausch** (ADR-089): Karte nach Eigentum, Pacht und Tausch, Pachtverträge zum Hochladen, mündliche Absprachen, mehrstufige Pflugtausche und eine Übersicht, was jeder Verpächter am 11.11. bekommt.
+Zum Kern gehören immer: Schläge, Arbeit und Aufgaben (auch ohne GPS per Antippen), Arbeitsarten, Personen, Übersicht, Betrieb, Server und Sicherung sowie die Auswertungen ohne Kosten. Alles andere ist ein Modul (ADR-093). Die Betriebsleitung wählt die Module beim ersten Anmelden und schaltet sie später unter **Mehr → Betrieb** um. Ausschalten blendet nur aus, die Daten bleiben.
 
-**Düngung** (ADR-091): Düngebedarfsermittlung für Weinbau, Ackerbau, Grünland, Feldfutter und Zwischenfrüchte, rote und gelbe Gebiete, Düngepläne als Aufgaben, Düngeaufzeichnung auf dem Handy und Export als PDF und Excel.
+| Modul | Vorgabe | Inhalt |
+|---|---|---|
+| Pflanzenschutz | an | Mittel mit BVL-Zulassung, Spritzpläne mit Tankrechner, Anwendungen, Export für die Aufzeichnung |
+| Lager | an | Bestand der Mittel; ausgeschaltet wird der Verbrauch trotzdem mitgebucht |
+| Maschinen und Maschinenpflege | an | Maschinen bei der Arbeit, Betriebsstunden, Wartung, Mängel |
+| Meldungen | an | Schäden, Befall und Bonituren mit Foto |
+| GPS und Fahrlinien | an | Schläge per GPS zuordnen, Fahrlinien, Standort der Kollegen; ausgeschaltet wird per Antippen gebucht |
+| Düngung | aus | Düngebedarf, rote und gelbe Gebiete, Düngepläne, Aufzeichnung, Export als PDF und Excel (ADR-091) |
+| Pacht und Pflugtausch | aus | Karte nach Eigentum, Pacht und Tausch, Verträge, Übersicht zum 11.11. (ADR-089) |
+| Kosten | aus | Kostensätze, Maschinensatz nach Kurs, Kosten in den Auswertungen |
+| Betriebsvergleich | an | Arbeitszeiten je Hektar ohne Namen mit anderen Betrieben vergleichen; die Daten werden zusätzlich für die Forschung aufbewahrt. Gesendet wird erst nach Zustimmung (nur Weinbau, nur in der Web-App) |
 
-Beide schaltet die Betriebsleitung unter **Mehr → Betrieb** ein und aus. Beim cloud-init gehen auch `SK_PACHT="ja"` und `SK_DUENGUNG="ja"`.
+Beim cloud-init gehen auch `SK_PACHT="ja"` und `SK_DUENGUNG="ja"`.
 
 ### Sicherung
 
@@ -231,15 +240,15 @@ Das Skript holt den neuen Stand, lädt die neuen Programme, startet neu und pass
 
 **Automatisch:** Nach der Einrichtung sind automatische Updates an. Dann schaut der Server jeden Sonntag um 4 Uhr nach einer neuen Version. Gibt es eine, sichert er zuerst und spielt sie dann ein; scheitert die Sicherung, bleibt alles beim Alten. Es kommen nur freigegebene Versionen (Zweig `stable`), nicht jeder Zwischenstand der Entwicklung. Protokoll: `/var/log/schlagkartei-update.log`. Aus- oder einschalten im Browser unter **Mehr → Betrieb → Server und Sicherung**.
 
-## 7. Freiwillige Datenspende für die Forschung
+## 7. Betriebsvergleich
 
-Nach der ersten Anmeldung in der Web-Oberfläche fragt die Schlagkartei die Betriebsleitung einmal, ob der Betrieb Daten für die Forschung zu Arbeitszeiten im Weinbau spenden möchte. Ohne „Ja“ wird nichts gesendet.
+Nach der ersten Anmeldung in der Web-Oberfläche fragt die Schlagkartei die Betriebsleitung einmal, ob der Betrieb am **Betriebsvergleich** teilnehmen möchte. Dann sieht er unter Auswertungen → Betriebsvergleich seine Arbeitszeiten je Hektar neben denen anderer Weinbaubetriebe. Andere Betriebe sehen nur zusammengefasste Werte ab fünf Betrieben. Zusätzlich werden die Daten für die Forschung zu Arbeitszeiten im Weinbau aufbewahrt. Ohne „Ja“ wird nichts gesendet.
 
 - Gesendet werden nur pseudonymisierte Arbeitszeiten, Schlagdaten und die Art der Maschine. Personen erscheinen nur mit ihrer Rolle, Namen, Flurstücke, Karten und Notizen nie.
 - Das geschieht einmal im Quartal, nachts.
-- Die Entscheidung lässt sich jederzeit unter **Mehr → Forschung** ändern. Dort gibt es auch eine Vorschau des Datensatzes. Beim Beenden wird alles bereits Gesendete gelöscht.
+- Die Entscheidung lässt sich jederzeit unter **Mehr → Betriebsvergleich** ändern. Dort gibt es auch eine Vorschau des Datensatzes. Beim Beenden wird alles bereits Gesendete gelöscht.
 
-Wer die Frage gar nicht sehen will, schaltet sie in `infra/.env` ab:
+Wer die Frage gar nicht sehen will, schaltet das Modul Betriebsvergleich unter **Mehr → Betrieb** aus oder den Dienst in `infra/.env` ab:
 
 ```
 RESEARCH_URL=

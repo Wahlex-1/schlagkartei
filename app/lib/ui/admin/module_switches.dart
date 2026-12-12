@@ -1,0 +1,70 @@
+import 'package:flutter/material.dart';
+
+import '../../farm/modules.dart';
+import '../../l10n/gen/app_localizations.dart';
+
+/// The switchable modules with a sentence each (ADR-093); on the first sign-in and
+/// under More → Farm.
+class ModuleSwitches extends StatelessWidget {
+  const ModuleSwitches({
+    required this.modules,
+    required this.onChanged,
+    this.showWeingut = false,
+    super.key,
+  });
+
+  final FarmModules modules;
+  final ValueChanged<FarmModules> onChanged;
+
+  /// Only for the farm that reconciles a Weingut.db; others never see it.
+  final bool showWeingut;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final rows = <(String, IconData, String, String, bool)>[
+      ('spray', Icons.water_drop_outlined, l10n.moduleSpray, l10n.moduleSprayHint, modules.spray),
+      ('stock', Icons.inventory_2_outlined, l10n.moduleStock, l10n.moduleStockHint, modules.stock),
+      (
+        'machines',
+        Icons.agriculture_outlined,
+        l10n.moduleMachines,
+        l10n.moduleMachinesHint,
+        modules.machines,
+      ),
+      ('alerts', Icons.report_outlined, l10n.moduleAlerts, l10n.moduleAlertsHint, modules.alerts),
+      ('gps', Icons.satellite_alt_outlined, l10n.moduleGps, l10n.moduleGpsHint, modules.gps),
+      (
+        'fertilising',
+        Icons.grass_outlined,
+        l10n.fertModule,
+        l10n.fertModuleHint,
+        modules.fertilising,
+      ),
+      ('leases', Icons.handshake_outlined, l10n.landModule, l10n.landModuleHint, modules.leases),
+      ('costs', Icons.euro_outlined, l10n.moduleCosts, l10n.moduleCostsHint, modules.costs),
+      (
+        'research',
+        Icons.volunteer_activism_outlined,
+        l10n.moduleResearch,
+        l10n.moduleResearchHint,
+        modules.research,
+      ),
+      if (showWeingut)
+        ('weingut', Icons.sync_alt, l10n.moduleWeingut, l10n.moduleWeingutHint, modules.weingut),
+    ];
+    return Column(
+      children: [
+        for (final (key, icon, title, hint, value) in rows)
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: Icon(icon),
+            title: Text(title),
+            subtitle: Text(hint),
+            value: value,
+            onChanged: (v) => onChanged(modules.copyWith({key: v})),
+          ),
+      ],
+    );
+  }
+}

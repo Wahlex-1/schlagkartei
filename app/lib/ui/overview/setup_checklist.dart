@@ -61,7 +61,7 @@ final setupChecklistProvider = FutureProvider.autoDispose<SetupChecklist?>((ref)
 
 /// Where each step is done.
 String setupStepRoute(String key) => switch (key) {
-  'farm' || 'modules' => '/admin/farm',
+  'farm' => '/admin/farm',
   'plots' => '/plots/import',
   'outlines' => '/',
   'products' => '/products',
@@ -82,7 +82,6 @@ String setupStepTitle(AppLocalizations l10n, SetupStep step) => switch (step.key
   'machines' => l10n.setupStepMachines,
   'devices' => l10n.setupStepDevices,
   'backup' => l10n.setupStepBackup,
-  'modules' => l10n.setupStepModules,
   _ => step.key,
 };
 
@@ -94,7 +93,6 @@ String setupStepHint(AppLocalizations l10n, String key) => switch (key) {
   'machines' => l10n.setupStepMachinesHint,
   'devices' => l10n.setupStepDevicesHint,
   'backup' => l10n.setupStepBackupHint,
-  'modules' => l10n.setupStepModulesHint,
   _ => '',
 };
 

@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../farm/farm_type.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../machines/machine_upkeep.dart';
 import '../../plots/plot.dart';
@@ -149,7 +150,9 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     if (type == null || services == null || store == null) return;
     final task = _task;
     final l10n = AppLocalizations.of(context);
-    final gps = !_check && (_gpsChoice ?? type.countsArea);
+    // Without the GPS module work is booked by tapping the plots (ADR-093).
+    final gpsOn = (ref.read(farmModulesProvider).value ?? FarmModules.defaults).gps;
+    final gps = gpsOn && !_check && (_gpsChoice ?? type.countsArea);
     if (gps) {
       final access = await services.location?.ensureAccess() ?? LocationAccess.denied;
       if (!mounted) return;
@@ -204,6 +207,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     final running = ref.watch(liveWorkProvider).value;
     final types = ref.watch(workTypesProvider).value ?? const <WorkTypeInfo>[];
     final machines = ref.watch(machinesProvider).value ?? const <MachineInfo>[];
+    final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
     final validDefects = ref.watch(validMachineEventsProvider);
     final plots = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
     final candidates = ref.watch(crewCandidatesProvider).value ?? const <CrewMember>[];
@@ -272,8 +276,10 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
           ),
           const SizedBox(height: 12),
           for (final (label, value, set) in [
-            (l10n.workMachine, _machineId, (String? v) => _machineId = v),
-            (l10n.workImplement, _implementId, (String? v) => _implementId = v),
+            if (modules.machines) ...[
+              (l10n.workMachine, _machineId, (String? v) => _machineId = v),
+              (l10n.workImplement, _implementId, (String? v) => _implementId = v),
+            ],
           ])
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -316,7 +322,11 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
             value: _check,
             onChanged: (v) => setState(() => _check = v),
           ),
-          if (!_check) ...[
+          if (!_check && !modules.gps) ...[
+            const SizedBox(height: 8),
+            Text(l10n.liveHint, style: theme.textTheme.bodySmall),
+          ],
+          if (!_check && modules.gps) ...[
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.gpsUse),
