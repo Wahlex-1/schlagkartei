@@ -19,6 +19,7 @@ from app.config import Settings
 from app.db import create_engine, create_sessionmaker
 from app.main import create_app
 from app.models import (
+    CostRate,
     FarmSetting,
     FertiliserNeed,
     FertiliserPlan,
@@ -132,7 +133,8 @@ async def test_seed_records_plant_protection_and_upkeep(demo_settings: Settings)
                 StockMovement.product_id
             )
         )
-        assert all(1 <= left < 2 for _, left in stock.all())
+        # Bought what was used plus one, and one more as priced opening stock.
+        assert all(2 <= left < 3 for _, left in stock.all())
         assert await session.scalar(select(func.count()).select_from(SprayPlan)) == 1
         assert await session.scalar(select(func.count()).select_from(MaintenanceItem)) == 4
         with pytest.raises(demo.NotDemo):
@@ -175,6 +177,9 @@ async def test_seed_shows_fertilising_with_a_task(demo_settings: Settings) -> No
         setting = await session.scalar(select(FarmSetting).where(FarmSetting.key == "modules"))
         assert setting is not None
         assert setting.value == demo.DEMO_MODULES
+        assert await session.scalar(select(func.count()).select_from(CostRate)) == 4
+        priced = select(func.count()).select_from(StockMovement)
+        assert await session.scalar(priced.where(StockMovement.unit_price.is_not(None))) == 6
     await engine.dispose()
 
 
@@ -195,12 +200,13 @@ async def test_extras_bring_an_older_demo_up_to_date(
         with monkeypatch.context() as m:
             m.setattr(demo, "_land", nothing)
             m.setattr(demo, "_fertilising", nothing)
+            m.setattr(demo, "_costs", nothing)
             m.setattr(demo, "DEMO_MODULES", {})
             await demo.seed(session, demo_settings, "demo-passwort-123")
         assert not await session.scalar(select(func.count()).select_from(LandParcel))
 
         summary = await demo.extras(session, demo_settings, httpx.MockTransport(offline))
-        assert summary == "Module an, Pacht, Düngung angelegt."
+        assert summary == "Module an, Pacht, Düngung, Kosten angelegt."
         assert await session.scalar(select(func.count()).select_from(LandParcel)) == 7
         assert await session.scalar(select(func.count()).select_from(FertiliserNeed)) == 6
         setting = await session.scalar(select(FarmSetting).where(FarmSetting.key == "modules"))

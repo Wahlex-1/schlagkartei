@@ -33,6 +33,13 @@ Future<void> _shot(WidgetTester tester, String name, {int settle = 4}) async {
   await _wait(tester, const Duration(seconds: 4));
 }
 
+/// Opens a task of the list under Arbeit → Aufgaben, scrolling to it if needed.
+Future<void> _openTask(WidgetTester tester, String title) async {
+  final f = find.textContaining(title);
+  await tester.scrollUntilVisible(f.first, 200, scrollable: find.byType(Scrollable).first);
+  await _tap(tester, f);
+}
+
 Future<void> _tap(WidgetTester tester, Finder f) async {
   await _until(tester, f, seconds: 20);
   await tester.tap(f.last);
@@ -82,7 +89,7 @@ void main() {
     await _wait(tester, const Duration(seconds: 2));
     await tester.tap(find.text('Aufgaben'));
     await _wait(tester, const Duration(seconds: 2));
-    await _tap(tester, find.textContaining('Gassen mulchen'));
+    await _openTask(tester, 'Gassen mulchen');
     final list = find
         .descendant(of: find.byType(TaskScreen), matching: find.byType(Scrollable))
         .first;
@@ -92,7 +99,7 @@ void main() {
     // Open the task again at the top, where the start button is.
     Navigator.of(tester.element(find.byType(TaskScreen))).pop();
     await _wait(tester, const Duration(seconds: 1));
-    await _tap(tester, find.textContaining('Gassen mulchen'));
+    await _openTask(tester, 'Gassen mulchen');
     await _wait(tester, const Duration(seconds: 1));
     await _tap(tester, find.text('Starten'));
     // Without GPS in the simulator (no location prompt), on a plot from the list.
@@ -145,9 +152,7 @@ void main() {
     await _wait(tester, const Duration(seconds: 2));
     await tester.tap(find.text('Aufgaben'));
     await _wait(tester, const Duration(seconds: 2));
-    final fert = find.textContaining('Düngung');
-    await tester.scrollUntilVisible(fert.first, 200, scrollable: find.byType(Scrollable).first);
-    await _tap(tester, fert);
+    await _openTask(tester, 'Düngung');
     await _shot(tester, '20_duengung_aufgabe');
   });
 }

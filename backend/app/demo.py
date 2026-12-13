@@ -33,6 +33,8 @@ from app.models import (
     AlertCategory,
     BvlProduct,
     CompensationPayer,
+    CostRate,
+    CostSubject,
     EnrollmentToken,
     FarmSetting,
     FertiliserNeed,
@@ -380,6 +382,7 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
     sprayed = await _protection(session, today)
     await _land(session, [plot for _, plot in plots], today)
     await _fertilising(session, today)
+    await _costs(session)
     await session.commit()
     return (
         f"{len(plots)} Schläge, {len(people) + 1} Personen, {entries} Arbeitseinträge, "
@@ -575,8 +578,82 @@ async def extras(
         # outside until the fertilising page refreshes them.
         with contextlib.suppress(zones.ZonesUnavailable):
             await zones.refresh(session, transport)
+    if not await session.scalar(select(func.count()).select_from(CostRate)):
+        await _costs(session)
+        done.append("Kosten")
     await session.commit()
     return ", ".join(done) + " angelegt."
+
+
+# Machine values for the machine rate (ADR-077): price, years, hours a year, meter reading.
+DEMO_MACHINE_COSTS = {
+    MachineKind.tractor: (Decimal(68_000), 12, 450, Decimal("1640.0")),
+    MachineKind.sprayer: (Decimal(29_000), 10, 160, Decimal("412.0")),
+    MachineKind.implement: (Decimal(8_500), 10, 120, Decimal("230.0")),
+}
+
+
+async def _costs(session: AsyncSession) -> None:
+    """Hourly rates for the roles and purchase values of the machines, so the reports
+    show costs and not 0 € (module Kosten, ADR-077)."""
+    start = date(2020, 1, 1)
+    session.add_all([
+        CostRate(subject_type=CostSubject.role, role=UserRole.admin,
+                 rate_per_hour=Decimal("32.00"), valid_from=start),
+        CostRate(subject_type=CostSubject.role, role=UserRole.staff,
+                 rate_per_hour=Decimal("24.50"), valid_from=start),
+        CostRate(subject_type=CostSubject.role, role=UserRole.seasonal,
+                 rate_per_hour=Decimal("17.80"), valid_from=start),
+        CostRate(subject_type=CostSubject.helper, rate_per_hour=Decimal("16.50"),
+                 valid_from=start),
+    ])  # fmt: skip
+    await _prices(session)
+    for machine in await session.scalars(select(Machine)):
+        values = DEMO_MACHINE_COSTS.get(machine.kind) if machine.kind else None
+        if values is None or machine.purchase_price is not None:
+            continue
+        price, years, hours, meter = values
+        machine.purchase_price, machine.service_life_years = price, years
+        machine.annual_hours, machine.purchase_date = hours, date(2019, 3, 1)
+        if machine.hour_meter_start is None:
+            machine.hour_meter_start = meter
+    await session.flush()
+
+
+# Purchase prices of the plant protection products, EUR per l or kg.
+DEMO_PRICES = {
+    "024256-00": "14.50", "025628-00": "95.00", "026499-00": "28.00",
+    "025678-60": "120.00", "008219-00": "42.00", "006889-00": "31.00",
+}  # fmt: skip
+
+
+async def _prices(session: AsyncSession) -> None:
+    """A small priced opening stock before the first use, so the reports value the
+    products; the existing purchases stay as they are (rule 2)."""
+    if await session.scalar(
+        select(func.count()).select_from(StockMovement).where(StockMovement.unit_price.is_not(None))
+    ):
+        return
+    admin = await session.scalar(select(User).where(User.username == DEMO_ADMIN))
+    first = await session.scalar(select(func.min(StockMovement.ts)))
+    if admin is None or first is None:
+        return
+    for product in await session.scalars(select(Product).where(Product.kind == ProductKind.ppp)):
+        price = DEMO_PRICES.get(product.registration_number or "")
+        if price is None:
+            continue
+        session.add(
+            StockMovement(
+                product_id=product.id,
+                kind=StockMovementKind.purchase,
+                quantity=Decimal(1),
+                unit_price=Decimal(price),
+                ts=first - timedelta(days=30),
+                created_by=admin.id,
+                notes="Anfangsbestand",
+            )
+        )
+    await session.flush()
 
 
 # Fertilisers of the RLP list used in the demo: name -> (N, N effect %, P2O5, K2O) per dt.
@@ -646,6 +723,8 @@ async def _fertilising(session: AsyncSession, today: date) -> None:
             plot_id=plot.id, product_id=p.id, applied_on=day, season=last,
             amount_kg_per_ha=Decimal(kg), area_m2=plot.area_m2_calc,
             applicator_user_id=staff.id, created_by=staff.id,
+            # Recorded the evening after, as the DüV asks (within two days).
+            created_at=datetime.combine(day + timedelta(days=1), time(19), BERLIN),
             product_name=p.name, n_per_dt=p.n_per_dt, n_effect_pct=p.n_effect_pct,
             p2o5_per_dt=p.p2o5_per_dt, k2o_per_dt=p.k2o_per_dt,
         )  # fmt: skip
