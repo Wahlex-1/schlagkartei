@@ -6,6 +6,7 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from urllib.parse import parse_qs, urlparse
 
+import httpx
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -18,9 +19,15 @@ from app.config import Settings
 from app.db import create_engine, create_sessionmaker
 from app.main import create_app
 from app.models import (
+    FarmSetting,
+    FertiliserNeed,
+    FertiliserPlan,
+    FertiliserRecord,
+    LandParcel,
     MaintenanceItem,
     Plot,
     Product,
+    ProductKind,
     SprayApplication,
     SprayApplicationItem,
     SprayPlan,
@@ -108,7 +115,8 @@ async def test_seed_records_plant_protection_and_upkeep(demo_settings: Settings)
     async with create_sessionmaker(engine)() as session:
         summary = await demo.seed(session, demo_settings, "demo-passwort-123")
         assert "6 Mittel" in summary
-        assert await session.scalar(select(func.count()).select_from(Product)) == 6
+        ppp = select(func.count()).select_from(Product).where(Product.kind == ProductKind.ppp)
+        assert await session.scalar(ppp) == 6
         # Two treatments per vineyard (June, July), one per arable plot (April/May).
         assert await session.scalar(select(func.count()).select_from(SprayApplication)) == 14
         doses = {
@@ -149,3 +157,57 @@ async def test_demo_task_shows_saved_and_live_track_lines(demo_settings: Setting
     for line in lines:
         assert len(line.points) > 20
         assert all(49.22 < p["lat"] < 49.23 and 8.09 < p["lon"] < 8.11 for p in line.points)
+
+
+async def test_seed_shows_fertilising_with_a_task(demo_settings: Settings) -> None:
+    engine = create_engine(demo_settings.database_url)
+    async with create_sessionmaker(engine)() as session:
+        await demo.seed(session, demo_settings, "demo-passwort-123")
+        assert await session.scalar(select(func.count()).select_from(FertiliserNeed)) == 6
+        assert await session.scalar(select(func.count()).select_from(FertiliserRecord)) == 10
+        released = await session.scalar(
+            select(FertiliserPlan).where(FertiliserPlan.status == "released")
+        )
+        assert released is not None
+        task = await session.scalar(select(Task).where(Task.fertiliser_plan_id == released.id))
+        assert task is not None
+        assert task.due_date == released.planned_date
+        setting = await session.scalar(select(FarmSetting).where(FarmSetting.key == "modules"))
+        assert setting is not None
+        assert setting.value == demo.DEMO_MODULES
+    await engine.dispose()
+
+
+async def test_extras_bring_an_older_demo_up_to_date(
+    demo_settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-093: demo-extras adds modules, leases and fertilising, and only once."""
+
+    async def nothing(*_: object) -> None:
+        return None
+
+    def offline(request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("offline", request=request)
+
+    engine = create_engine(demo_settings.database_url)
+    async with create_sessionmaker(engine)() as session:
+        # An older demo: seeded without leases and fertilising, modules off.
+        with monkeypatch.context() as m:
+            m.setattr(demo, "_land", nothing)
+            m.setattr(demo, "_fertilising", nothing)
+            m.setattr(demo, "DEMO_MODULES", {})
+            await demo.seed(session, demo_settings, "demo-passwort-123")
+        assert not await session.scalar(select(func.count()).select_from(LandParcel))
+
+        summary = await demo.extras(session, demo_settings, httpx.MockTransport(offline))
+        assert summary == "Module an, Pacht, Düngung angelegt."
+        assert await session.scalar(select(func.count()).select_from(LandParcel)) == 7
+        assert await session.scalar(select(func.count()).select_from(FertiliserNeed)) == 6
+        setting = await session.scalar(select(FarmSetting).where(FarmSetting.key == "modules"))
+        assert setting is not None
+        await session.refresh(setting)
+        assert setting.value == demo.DEMO_MODULES
+        # Again: nothing doubled.
+        assert await demo.extras(session, demo_settings) == "Module an angelegt."
+        assert await session.scalar(select(func.count()).select_from(FertiliserNeed)) == 6
+    await engine.dispose()

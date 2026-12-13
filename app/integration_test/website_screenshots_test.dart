@@ -124,10 +124,30 @@ void main() {
     Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
     await _wait(tester, const Duration(seconds: 1));
 
-    // A sprayer with its maintenance items.
+    // The machines, and a sprayer with its maintenance items.
     await _tap(tester, find.text('Mehr'));
     await _tap(tester, find.text('Maschinen'));
+    await _shot(tester, '18_maschinen');
     await _tap(tester, find.text('Tunnelsprühgerät'));
     await _shot(tester, '15_wartung');
+    Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+    await _wait(tester, const Duration(seconds: 1));
+
+    // Fertilising (ADR-091): the records of the season, and the released plan as a
+    // task on the phone (demo-extras on the server).
+    await _tap(tester, find.text('Mehr'));
+    await _tap(tester, find.text('Düngung'));
+    await _until(tester, find.textContaining('Aufzeichnungen'));
+    await _shot(tester, '19_duengung');
+    await tester.tap(find.text('Arbeit').last);
+    await _wait(tester, const Duration(seconds: 1));
+    await tester.tap(find.text('Arbeitsgänge'));
+    await _wait(tester, const Duration(seconds: 2));
+    await tester.tap(find.text('Aufgaben'));
+    await _wait(tester, const Duration(seconds: 2));
+    final fert = find.textContaining('Düngung');
+    await tester.scrollUntilVisible(fert.first, 200, scrollable: find.byType(Scrollable).first);
+    await _tap(tester, fert);
+    await _shot(tester, '20_duengung_aufgabe');
   });
 }

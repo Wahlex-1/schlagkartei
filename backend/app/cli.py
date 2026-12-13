@@ -277,6 +277,20 @@ async def run_demo_protection() -> None:
         await engine.dispose()
 
 
+async def run_demo_extras() -> None:
+    from app import demo
+
+    settings = get_settings()
+    engine = create_engine(settings.database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            print(await demo.extras(session, settings))
+    except demo.NotDemo as error:
+        sys.exit(str(error))
+    finally:
+        await engine.dispose()
+
+
 async def run_demo_tracks(hold: int) -> None:
     from app import demo, demo_tracks
 
@@ -411,6 +425,10 @@ def main() -> None:
         "demo-protection",
         help="Pflanzenschutz, Lager und Wartung im bestehenden Musterbetrieb ergänzen",
     )
+    commands.add_parser(
+        "demo-extras",
+        help="Module, Pacht und Düngung im bestehenden Musterbetrieb ergänzen (wiederholbar)",
+    )
     demo_tracks = commands.add_parser(
         "demo-tracks", help="Aufgabe mit Fahrlinien im Musterbetrieb (ADR-087)"
     )
@@ -439,6 +457,8 @@ def main() -> None:
         asyncio.run(run_demo_seed(_read_password()))
     elif args.command == "demo-protection":
         asyncio.run(run_demo_protection())
+    elif args.command == "demo-extras":
+        asyncio.run(run_demo_extras())
     elif args.command == "demo-tracks":
         asyncio.run(run_demo_tracks(args.hold))
     elif args.command == "demo-codes":

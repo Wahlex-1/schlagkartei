@@ -6,6 +6,7 @@ Only on a server with `DEMO_MODE=true`, so it can never touch a real farm:
     python -m app.cli demo-codes --count 3 --days 30
 """
 
+import contextlib
 import math
 import random
 import uuid
@@ -15,6 +16,7 @@ from decimal import Decimal
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
+import httpx
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -22,6 +24,7 @@ from app.auth.security import hash_password, hash_token, new_secret
 from app.bvl import service as bvl_service
 from app.config import Settings
 from app.farm import FARM_SETTINGS_KEY, FARM_TYPE_KEY, MODULES_KEY
+from app.fertilising import zones
 from app.geo import from_geojson, measure
 from app.models import (
     Agreement,
@@ -32,6 +35,10 @@ from app.models import (
     CompensationPayer,
     EnrollmentToken,
     FarmSetting,
+    FertiliserNeed,
+    FertiliserPlan,
+    FertiliserPlanStatus,
+    FertiliserRecord,
     LandParcel,
     Lease,
     Lessor,
@@ -40,6 +47,7 @@ from app.models import (
     MachineEventKind,
     MachineKind,
     MaintenanceItem,
+    NeedKindColumn,
     Plot,
     PlotCrop,
     PlotKind,
@@ -72,6 +80,8 @@ from app.plots.naming import refresh_field_labels
 
 BERLIN = ZoneInfo("Europe/Berlin")
 DEMO_ADMIN = "demo"
+# The demo shows every module a farm might use (ADR-093), except the private Weingut one.
+DEMO_MODULES = {"leases": True, "fertilising": True, "costs": True}
 # The person the demo codes sign in; staff sees work, plant protection and alerts.
 DEMO_STAFF = "Max Muster"
 
@@ -232,7 +242,7 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
             "address": "Musterstraße 1, 55555 Musterdorf",
         }),
         FarmSetting(key=FARM_TYPE_KEY, value={"vineyard": True, "arable": True}),
-        FarmSetting(key=MODULES_KEY, value={"leases": True}),
+        FarmSetting(key=MODULES_KEY, value=DEMO_MODULES),
     ])  # fmt: skip
     admin = User(
         username=DEMO_ADMIN,
@@ -369,6 +379,7 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
     )
     sprayed = await _protection(session, today)
     await _land(session, [plot for _, plot in plots], today)
+    await _fertilising(session, today)
     await session.commit()
     return (
         f"{len(plots)} Schläge, {len(people) + 1} Personen, {entries} Arbeitseinträge, "
@@ -535,6 +546,135 @@ async def _protection(session: AsyncSession, today: date) -> str:
 
     await _upkeep(session, today, admin, staff)
     return f"{len(products)} Mittel, {applications} Pflanzenschutz-Anwendungen"
+
+
+async def extras(
+    session: AsyncSession, settings: Settings, transport: httpx.AsyncBaseTransport | None = None
+) -> str:
+    """Brings a demo farm seeded earlier up to date: modules on, leases and fertilising
+    added where missing. Safe to run again."""
+    _check(settings)
+    by_name = {p.name: p for p in await session.scalars(select(Plot).where(Plot.active))}
+    if not by_name:
+        raise NotDemo("Erst den Musterbetrieb anlegen (demo-seed).")
+    today = datetime.now(BERLIN).date()
+    done = []
+    setting = await session.scalar(select(FarmSetting).where(FarmSetting.key == MODULES_KEY))
+    if setting is None:
+        session.add(FarmSetting(key=MODULES_KEY, value=DEMO_MODULES))
+    else:
+        setting.value = {**setting.value, **DEMO_MODULES}
+    done.append("Module an")
+    if not await session.scalar(select(func.count()).select_from(LandParcel)):
+        await _land(session, [by_name[p.name] for p in PLOTS if p.name in by_name], today)
+        done.append("Pacht")
+    if not await session.scalar(select(func.count()).select_from(FertiliserNeed)):
+        await _fertilising(session, today)
+        done.append("Düngung")
+        # Red and yellow areas of the state; without its service the plots count as
+        # outside until the fertilising page refreshes them.
+        with contextlib.suppress(zones.ZonesUnavailable):
+            await zones.refresh(session, transport)
+    await session.commit()
+    return ", ".join(done) + " angelegt."
+
+
+# Fertilisers of the RLP list used in the demo: name -> (N, N effect %, P2O5, K2O) per dt.
+DEMO_FERTILISERS = {
+    "KAS": ("27", "100", "0", "0"),
+    "NPK 15+15+15": ("15", "100", "15", "15"),
+    "Rindergülle 7,5% TM": ("0.36", "60", "0.15", "0.47"),
+}
+DEMO_VINE_NEED = {
+    "yield_class": "bis 14 t/ha",
+    "soil": "mittel-schwer, 1,8 bis 3 % Humus",
+    "growth": "mittel",
+    "soil_care": "etablierte Dauerbegrünung (Gräser, Nichtlegum.)",
+    "alleys": "jede",
+}
+
+
+async def _fertilising(session: AsyncSession, today: date) -> None:
+    """Needs, records of the past season and a released plan for spring (ADR-091), so the
+    fertilising pages, the evaluation and a task "Düngen" have something to show."""
+    from app.fertilising.service import sync_plan_task
+
+    staff = await session.scalar(select(User).where(User.display_name == DEMO_STAFF))
+    if staff is None:
+        raise NotDemo("Erst den Musterbetrieb anlegen (demo-seed).")
+    plots = {p.name: p for p in await session.scalars(select(Plot).where(Plot.active))}
+    vines = [plots[p.name] for p in PLOTS if p.kind == PlotKind.vineyard and p.name in plots]
+    wheat, maize = plots.get("Oberer Rans"), plots.get("Oberer Rans Ost")
+    products = {}
+    for name, (n, effect, p2o5, k2o) in DEMO_FERTILISERS.items():
+        product = Product(
+            kind=ProductKind.fertilizer, unit=ProductUnit.kg, source=ProductSource.manual,
+            name=name, n_per_dt=Decimal(n), n_effect_pct=Decimal(effect),
+            p2o5_per_dt=Decimal(p2o5), k2o_per_dt=Decimal(k2o),
+            solid_organic=False,
+        )  # fmt: skip
+        session.add(product)
+        products[name] = product
+    await session.flush()
+
+    # The season just harvested and the coming one, with the same sheet each.
+    last = today.year if today.month >= 8 else today.year - 1
+    coming = last + 1
+    for season, determined in ((last, date(last, 2, 20)), (coming, today)):
+        session.add(FertiliserNeed(
+            season=season, name="Weinberge", kind=NeedKindColumn.vineyard,
+            plot_ids=[p.id for p in vines], inputs=DEMO_VINE_NEED, determined_on=determined,
+        ))  # fmt: skip
+        if wheat is not None:
+            session.add(FertiliserNeed(
+                season=season, name=wheat.name, kind=NeedKindColumn.arable, plot_ids=[wheat.id],
+                inputs={"crop": "Winterweizen A,B", "target_yield_dt": 80,
+                        "previous_crop": "Getreide, Mais", "nmin": 35},
+                determined_on=determined,
+            ))  # fmt: skip
+        if maize is not None:
+            session.add(FertiliserNeed(
+                season=season, name=maize.name, kind=NeedKindColumn.arable, plot_ids=[maize.id],
+                inputs={"crop": "Silomais, 28-30 % TM", "target_yield_dt": 450,
+                        "previous_crop": "Getreide, Mais", "nmin": 40},
+                determined_on=determined,
+            ))  # fmt: skip
+
+    def record(plot: Plot, product: str, day: date, kg: int) -> FertiliserRecord:
+        p = products[product]
+        return FertiliserRecord(
+            plot_id=plot.id, product_id=p.id, applied_on=day, season=last,
+            amount_kg_per_ha=Decimal(kg), area_m2=plot.area_m2_calc,
+            applicator_user_id=staff.id, created_by=staff.id,
+            product_name=p.name, n_per_dt=p.n_per_dt, n_effect_pct=p.n_effect_pct,
+            p2o5_per_dt=p.p2o5_per_dt, k2o_per_dt=p.k2o_per_dt,
+        )  # fmt: skip
+
+    rows = [record(p, "NPK 15+15+15", date(last, 4, 22), 200) for p in vines]
+    if wheat is not None:
+        rows += [record(wheat, "KAS", date(last, 3, 12), 220),
+                 record(wheat, "KAS", date(last, 4, 18), 180),
+                 record(wheat, "KAS", date(last, 5, 20), 110)]  # fmt: skip
+    if maize is not None:
+        rows.append(record(maize, "Rindergülle 7,5% TM", date(last, 4, 28), 25_000))
+    session.add_all(rows)
+
+    # Spring: the first dose on the wheat, released, so it is a task on the phones.
+    if wheat is not None:
+        plan = FertiliserPlan(
+            planned_date=date(coming, 3, 10), plot_ids=[wheat.id], product_id=products["KAS"].id,
+            amount_kg_per_ha=Decimal(200), status=FertiliserPlanStatus.released,
+            notes="Erste Gabe, vor der Bestockung",
+        )  # fmt: skip
+        session.add(plan)
+        await session.flush()
+        await sync_plan_task(session, plan)
+    session.add(FertiliserPlan(
+        planned_date=date(coming, 4, 20), plot_ids=[p.id for p in vines],
+        product_id=products["NPK 15+15+15"].id, amount_kg_per_ha=Decimal(200),
+        notes="Nach dem Austrieb",
+    ))  # fmt: skip
+    await session.flush()
 
 
 async def _land(session: AsyncSession, plots: list[Plot], today: date) -> None:
