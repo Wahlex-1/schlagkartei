@@ -74,6 +74,8 @@ class Modules(BaseModel):
     research: bool = True
     # Reconciliation with a Weingut.db from the iMac (ADR-045).
     weingut: bool = False
+    # KI-Assistent with the farm's own API key; sends data to the provider (ADR-095).
+    assistant: bool = False
 
 
 async def load_modules(session: AsyncSession) -> tuple[Modules, int | None]:

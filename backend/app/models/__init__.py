@@ -8,6 +8,7 @@ from app.models.alerts import (
     AlertPhoto,
     AlertSubtype,
 )
+from app.models.assistant import AssistantConfig, AssistantProvider, AssistantUsage
 from app.models.auth import (
     AuthEvent,
     AuthEventKind,
@@ -113,6 +114,9 @@ __all__ = [
     "AlertPhoto",
     "AlertSubtype",
     "ApprovalStatus",
+    "AssistantConfig",
+    "AssistantProvider",
+    "AssistantUsage",
     "AuthEvent",
     "AuthEventKind",
     "Base",

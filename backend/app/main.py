@@ -12,6 +12,7 @@ from starlette.responses import Response
 from starlette.types import Scope
 
 from app.api.v1 import router as v1_router
+from app.assistant.providers import make_provider
 from app.auth.rate_limit import RateLimiter
 from app.bvl.scheduler import run_nightly
 from app.config import Settings, get_settings
@@ -81,6 +82,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.research_transport = None
     # Tests put a fake WFS here (ADR-071); None is the real one.
     app.state.cadastre_transport = None
+    # Tests put a fake model provider here (ADR-095).
+    app.state.assistant_factory = make_provider
     app.state.auth_rate_limiter = RateLimiter(settings.auth_rate_limit_per_minute)
     app.add_middleware(SecurityHeaders)
     # The home upload is the bottleneck behind the tunnel; compress web build and sync JSON.

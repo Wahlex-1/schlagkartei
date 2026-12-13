@@ -3,6 +3,7 @@ from fastapi import APIRouter
 from app.api.v1 import (
     admin,
     alerts,
+    assistant,
     auth,
     backup,
     benchmark,
@@ -58,6 +59,8 @@ router.include_router(costs.router)
 router.include_router(reports.router)
 router.include_router(settings.router)
 router.include_router(settings.public_router)
+router.include_router(assistant.admin_router)
+router.include_router(assistant.router)
 router.include_router(setup.public_router)
 router.include_router(setup.router)
 router.include_router(sync.router)
