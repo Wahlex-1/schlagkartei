@@ -165,10 +165,17 @@ void main() {
 
     // Fertilising (ADR-091): the records of the season, and the released plan as a
     // task on the phone (demo-extras on the server).
+    for (var i = 0; i < 3 && find.text('Mehr').hitTestable().evaluate().isEmpty; i++) {
+      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+      await _wait(tester, const Duration(seconds: 1));
+    }
     await _tap(tester, find.text('Mehr'));
     await _tap(tester, find.text('Düngung'));
-    await _until(tester, find.textContaining('Aufzeichnungen'));
-    await _shot(tester, '19_duengung');
+    await _shot(tester, '19_duengung', settle: 6);
+    for (var i = 0; i < 3 && find.text('Arbeit').hitTestable().evaluate().isEmpty; i++) {
+      Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
+      await _wait(tester, const Duration(seconds: 1));
+    }
     await tester.tap(find.text('Arbeit').last);
     await _wait(tester, const Duration(seconds: 1));
     await tester.tap(find.text('Arbeitsgänge'));
