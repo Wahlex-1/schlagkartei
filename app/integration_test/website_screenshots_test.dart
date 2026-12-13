@@ -8,6 +8,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:schlagkartei/main.dart' as app;
 import 'package:schlagkartei/ui/tasks/task_screen.dart';
 import 'package:schlagkartei/ui/tasks/task_track_map.dart';
+import 'package:schlagkartei/ui/work/live_work_banner.dart';
 
 const _link = String.fromEnvironment('ENROLL_LINK');
 
@@ -35,9 +36,31 @@ Future<void> _shot(WidgetTester tester, String name, {int settle = 4}) async {
 
 /// Opens a task of the list under Arbeit → Aufgaben, scrolling to it if needed.
 Future<void> _openTask(WidgetTester tester, String title) async {
-  final f = find.textContaining(title);
-  await tester.scrollUntilVisible(f.first, 200, scrollable: find.byType(Scrollable).first);
-  await _tap(tester, f);
+  // Not the live work banner above the list, which names the task as well.
+  final f = find.byElementPredicate(
+    (e) =>
+        e.widget is Text &&
+        (e.widget as Text).data == title &&
+        e.findAncestorWidgetOfExactType<LiveWorkBanner>() == null,
+  );
+  await _wait(tester, const Duration(seconds: 2));
+  for (var i = 0; i < 12 && f.hitTestable().evaluate().isEmpty; i++) {
+    await tester.dragFrom(const Offset(200, 650), const Offset(0, -250));
+    await _wait(tester, const Duration(milliseconds: 800));
+  }
+  if (f.hitTestable().evaluate().isEmpty) {
+    // Done tasks are hidden behind the switch at the end of the list.
+    final done = find.textContaining('Erledigte zeigen').hitTestable();
+    if (done.evaluate().isNotEmpty) {
+      await tester.tap(done.first);
+      await _wait(tester, const Duration(seconds: 2));
+      for (var i = 0; i < 12 && f.hitTestable().evaluate().isEmpty; i++) {
+        await tester.dragFrom(const Offset(200, 650), const Offset(0, -250));
+        await _wait(tester, const Duration(milliseconds: 800));
+      }
+    }
+  }
+  await _tap(tester, f.hitTestable());
 }
 
 Future<void> _tap(WidgetTester tester, Finder f) async {

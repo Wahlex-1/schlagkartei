@@ -34,6 +34,9 @@ from app.models import (
     SprayPlan,
     StockMovement,
     Task,
+    TaskEvent,
+    TaskEventKind,
+    User,
     WorkRecord,
 )
 from app.work.task_tracks import task_lines
@@ -159,6 +162,36 @@ async def test_demo_task_shows_saved_and_live_track_lines(demo_settings: Setting
     for line in lines:
         assert len(line.points) > 20
         assert all(49.22 < p["lat"] < 49.23 and 8.09 < p["lon"] < 8.11 for p in line.points)
+
+
+async def test_demo_task_starts_anew_once_visitors_tick_it_off(demo_settings: Settings) -> None:
+    engine = create_engine(demo_settings.database_url)
+    async with create_sessionmaker(engine)() as session:
+        await demo.seed(session, demo_settings, "demo-passwort-123")
+        await demo_tracks.tracks(session, demo_settings)
+        first = await session.scalar(select(Task).where(Task.title == demo_tracks.TASK_TITLE))
+        assert first is not None
+        admin = await session.scalar(select(User).where(User.username == demo.DEMO_ADMIN))
+        assert admin is not None
+        session.add(
+            TaskEvent(
+                task_id=first.id,
+                kind=TaskEventKind.plot_done,
+                plot_id=first.plot_ids[0],
+                ts=datetime.now(UTC),
+                created_by=admin.id,
+            )
+        )
+        await session.flush()
+        assert "2 gespeicherte und 2 laufende" in await demo_tracks.tracks(session, demo_settings)
+        tasks = (
+            await session.scalars(select(Task).where(Task.title == demo_tracks.TASK_TITLE))
+        ).all()
+        fresh = next(t for t in tasks if t.id != first.id)
+        lines = await task_lines(session, fresh.id, datetime.now(UTC))
+    await engine.dispose()
+    assert len(tasks) == 2
+    assert sorted(line.live for line in lines) == [False, False, True, True]
 
 
 async def test_seed_shows_fertilising_with_a_task(demo_settings: Settings) -> None:

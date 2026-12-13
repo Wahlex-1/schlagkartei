@@ -28,6 +28,8 @@ from app.models import (
     Platform,
     Plot,
     Task,
+    TaskEvent,
+    TaskEventKind,
     TaskPriority,
     TrackChunk,
     User,
@@ -38,6 +40,7 @@ from app.models import (
 )
 
 TASK_TITLE = "Gassen mulchen"
+FINISHING = (TaskEventKind.plot_done, TaskEventKind.done, TaskEventKind.cancelled)
 # Plot, person, share of the plot driven; yesterday saved, today live.
 YESTERDAY = (
     ("Krebsgewanne Spätburgunder", DEMO_STAFF, 1.0),
@@ -157,7 +160,17 @@ async def tracks(session: AsyncSession, settings: Settings) -> str:
         raise NotDemo("Erst den Musterbetrieb anlegen (demo-seed).")
     now = datetime.now(UTC).replace(microsecond=0)
 
-    task = await session.scalar(select(Task).where(Task.title == TASK_TITLE))
+    task = await session.scalar(
+        select(Task).where(Task.title == TASK_TITLE).order_by(Task.created_at.desc()).limit(1)
+    )
+    if task is not None and await session.scalar(
+        select(func.count())
+        .select_from(TaskEvent)
+        .where(TaskEvent.task_id == task.id, TaskEvent.kind.in_(FINISHING))
+    ):
+        # Visitors tick plots off; a finished task shows no live lines, so start a
+        # fresh one and leave the old one as it is (rule 2).
+        task = None
     if task is None:
         task = Task(
             title=TASK_TITLE,
@@ -253,11 +266,9 @@ async def tracks(session: AsyncSession, settings: Settings) -> str:
 
 async def keep_live(session: AsyncSession, task_title: str = TASK_TITLE) -> None:
     """The live lines of the demo task count as running for two more minutes."""
-    task = await session.scalar(select(Task).where(Task.title == task_title))
-    if task is not None:
-        await session.execute(
-            update(LiveTrack)
-            .where(LiveTrack.task_id == task.id)
-            .values(updated_at=datetime.now(UTC))
-        )
-        await session.commit()
+    await session.execute(
+        update(LiveTrack)
+        .where(LiveTrack.task_id.in_(select(Task.id).where(Task.title == task_title)))
+        .values(updated_at=datetime.now(UTC))
+    )
+    await session.commit()

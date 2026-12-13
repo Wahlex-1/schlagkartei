@@ -57,7 +57,7 @@ void main() {
     await _wait(tester, const Duration(seconds: 1));
     await tester.dragFrom(const Offset(200, 700), const Offset(0, -120));
     // The aerial tiles come from a slow public WMS.
-    await _shot(tester, '01_karte', settle: 30);
+    await _shot(tester, '01_karte', settle: 75);
 
     await tester.tap(find.byIcon(Icons.list).first);
     await _shot(tester, '02_liste');
