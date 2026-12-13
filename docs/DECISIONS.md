@@ -1179,3 +1179,24 @@ Derzeit keine offenen Architekturentscheidungen.
 
 **Folgen:** Den Zweck beim Vergleichsdienst (`RESEARCH_PURPOSE`) sollte der Forschende passend formulieren, weil die App ihn im Text anzeigt. Die Webseite spricht noch von Datenspende.
 
+
+## ADR-095 · KI-Assistent mit eigenem API-Schlüssel (13.12.2026)
+
+**Kontext:** Betriebe wünschen sich, Fragen zu ihren Daten in eigenen Worten zu stellen („Was wurde letzte Woche in den Bannäckern gemacht?“) und Erledigtes per Satz zu erfassen. Ein lokales Modell ist auf den kleinen Servern zu schwach oder zu langsam. Ein Claude- oder ChatGPT-Abo dürfen fremde Programme nicht nutzen.
+
+**Entscheidung:**
+- Neues Modul **KI-Assistent** (`assistant`), bei neuen und bestehenden Installationen aus. Unter Mehr → Betrieb → KI-Assistent trägt die Betriebsleitung Anbieter (Anthropic oder OpenAI), Modell und den **eigenen API-Schlüssel** ein. Die Kosten rechnet der Anbieter direkt mit dem Betrieb ab. Ein lokaler Anbieter ist vorerst nicht vorgesehen.
+- Ein Schlüssel wird erst gespeichert, wenn die Betriebsleitung den **Hinweis zur Datenübertragung** bestätigt hat: Anbieter und Land, was gesendet wird, Ersetzen der Namen, Training nach Anbieterbedingungen, Auftragsverarbeitung, was auf dem Server bleibt. Die Bestätigung gilt für einen Anbieter und eine Fassung (`CONSENT_VERSION`). Wer den Anbieter wechselt, bestätigt neu.
+- Der Schlüssel liegt nur auf dem Server, mit Fernet verschlüsselt. Der Schlüssel dafür wird per HKDF aus `JWT_SECRET` abgeleitet, eine neue Variable in der `.env` ist also nicht nötig. Wer `JWT_SECRET` ändert, gibt den API-Schlüssel neu ein. Die API gibt ihn nie zurück, nur „…abcd“. Die Tabellen `assistant_config` und `assistant_usage` werden nicht auf die Geräte synchronisiert.
+- Fragen dürfen die Betriebsleitung, standardmäßig auch feste Mitarbeiter, Saisonkräfte nur nach Freigabe. Für den ganzen Betrieb gilt eine **Monatsgrenze**, Vorgabe 500 Anfragen, einstellbar von 1 bis 100 000. Der Verbrauch steht auf der Einstellungsseite. Gespeichert wird je Anfrage nur Zeit, Person, Modell, Token und gegebenenfalls ein Fehlercode, nie der Inhalt. Der Server führt auch keinen Verlauf: Die App schickt das Gespräch jedes Mal mit.
+- Alle Anfragen laufen über das Backend (`POST /api/v1/assistant/chat`). Das Modell bekommt **Werkzeuge**:
+  - Lesend: Schläge, Arbeitsarten, Maschinen, Personen, gebuchte Arbeit, offene Aufgaben, Pflanzenschutz-Anwendungen, Lagerbestand, Meldungen.
+  - Sie sehen nur, was die fragende Person in der App sieht, und nur eingeschaltete Module.
+  - Kosten, Pacht, Personaldaten und Zugangsdaten gibt es nicht als Werkzeug.
+  - Höchstens acht Modellaufrufe je Frage.
+- **Namen von Personen** gehen nie an den Anbieter. Personen heißen dort „Person N“, nummeriert in Reihenfolge ihrer Anlage. Namen in der Frage und im bisherigen Gespräch werden vor dem Senden ersetzt und in der Antwort wieder eingesetzt. Schlagnamen sind Betriebsdaten und bleiben stehen.
+- **Der Assistent speichert nie selbst.** Er kann Arbeitseinträge, Aufgaben (nur für die Betriebsleitung) und Meldungen *vorschlagen*. Die App zeigt den Vorschlag als Karte („Noch nicht gespeichert.“), und „Im Formular öffnen“ füllt das normale Formular vor. Gespeichert wird dort mit allen üblichen Prüfungen, mit Client-UUID und über den normalen Sync (Regeln 2, 3 und 8). Zu Pflanzenschutz und Düngung gibt der Assistent laut Systemanweisung keine Empfehlungen zu Mitteln, Aufwandmengen oder Auflagen.
+- Der Assistent ist nur online verfügbar (Regel 1 bleibt): Der Knopf erscheint in Übersicht, Schlag und Aufgabe nur, wenn der Server ihn als verfügbar meldet. Auf breiten Bildschirmen öffnet er sich als Leiste rechts, auf Handys als eigene Seite. Die Seite, auf der die Person gerade ist, geht als Zusammenhang mit.
+- Anbindung über die offiziellen SDKs `anthropic` und `openai`. Bei Claude gilt `effort: low` für die neueren Modelle, Opus und Sonnet bekommen den serverseitigen Ersatz bei Ablehnungen (`fallbacks: "default"`). Fehler der Anbieter kommen als eigene Codes zurück (Schlüssel abgelehnt, kein Guthaben, Modell unbekannt, ausgelastet …). Vorgabemodelle: `claude-haiku-5-5` (günstig, für Fragen und Einträge ausreichend) bzw. `gpt-5-mini`, in der App wählbar oder frei eintragbar.
+
+**Folgen:** Neben dem Betriebsvergleich ist der Assistent der einzige Bereich, der Betriebsdaten an Dritte gibt, und der einzige, der sie an einen Anbieter außerhalb der EU sendet. Deshalb ist er aus, bis die Betriebsleitung ihn einschaltet, einen Schlüssel einträgt und den Hinweis bestätigt. Pflanzenschutz-Entwürfe schlägt er bewusst noch nicht vor. Später kann ein MCP-Zugang für Claude- und ChatGPT-Abos dieselben Werkzeuge nutzen (`app/assistant/tools.py`).
