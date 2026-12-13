@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 from httpx import ASGITransport, AsyncClient
@@ -42,6 +43,10 @@ async def test_brotli_copies_go_to_browsers_that_accept_them(
     (tmp_path / "canvaskit").mkdir()
     (tmp_path / "canvaskit" / "canvaskit.wasm").write_bytes(body)
     (tmp_path / "canvaskit" / "canvaskit.wasm.br").write_bytes(packed)
+    (tmp_path / "main.dart.js").write_text("new")
+    (tmp_path / "main.dart.js.br").write_bytes(b"left over")
+    old = (tmp_path / "main.dart.js").stat().st_mtime - 60
+    os.utime(tmp_path / "main.dart.js.br", (old, old))
     app = create_app(settings.model_copy(update={"web_dir": str(tmp_path)}))
 
     async with (
@@ -53,6 +58,7 @@ async def test_brotli_copies_go_to_browsers_that_accept_them(
         ) as br:
             raw = b"".join([part async for part in br.aiter_raw()])
         plain = await client.get("/canvaskit/canvaskit.wasm", headers={"Accept-Encoding": "gzip"})
+        stale = await client.get("/main.dart.js", headers={"Accept-Encoding": "br"})
         again = await client.get(
             "/canvaskit/canvaskit.wasm",
             headers={"Accept-Encoding": "br", "If-None-Match": br.headers["etag"]},
@@ -66,3 +72,5 @@ async def test_brotli_copies_go_to_browsers_that_accept_them(
     assert plain.headers.get("content-encoding") == "gzip"
     assert plain.content == body
     assert again.status_code == 304
+    assert stale.text == "new"
+    assert "content-encoding" not in stale.headers

@@ -47,6 +47,10 @@ class WebFiles(StaticFiles):
         full_path, stat_result = await anyio.to_thread.run_sync(self.lookup_path, path + ".br")
         if stat_result is None or not stat.S_ISREG(stat_result.st_mode):
             return None
+        # A copy older than its file is left over from an earlier build: not that one.
+        _, original = await anyio.to_thread.run_sync(self.lookup_path, path)
+        if original is None or original.st_mtime > stat_result.st_mtime:
+            return None
         response = self.file_response(full_path, stat_result, scope)
         response.headers["Content-Type"] = (
             mimetypes.guess_type(path)[0] or "application/octet-stream"
