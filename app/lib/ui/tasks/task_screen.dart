@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../tasks/task.dart';
 import '../../work/work_master.dart';
+import '../assistant/assistant_chat.dart';
 import '../fertilising/fertilising_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
@@ -93,6 +94,7 @@ class TaskScreen extends ConsumerWidget {
       title: taskTitle(task, types, language, l10n),
       large: false,
       actions: [
+        AssistantButton(page: {'page': 'task', 'task_id': task.id}),
         if (mayWork)
           IconButton(
             tooltip: l10n.taskComment,

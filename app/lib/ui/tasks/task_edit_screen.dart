@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
 import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -21,9 +22,12 @@ import 'task_texts.dart';
 
 /// Plans or changes a task; `admin`, online (rule 4, ADR-032).
 class TaskEditScreen extends ConsumerWidget {
-  const TaskEditScreen({this.taskId, super.key});
+  const TaskEditScreen({this.taskId, this.prefill, super.key});
 
   final String? taskId;
+
+  /// A suggestion of the assistant for a new task (ADR-095).
+  final TaskPrefill? prefill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -47,7 +51,13 @@ class TaskEditScreen extends ConsumerWidget {
         ),
       );
     }
-    return _TaskForm(task: task, types: types.value!, plots: plots.value!, people: people.value!);
+    return _TaskForm(
+      task: task,
+      types: types.value!,
+      plots: plots.value!,
+      people: people.value!,
+      prefill: task == null ? prefill : null,
+    );
   }
 }
 
@@ -57,25 +67,43 @@ class _TaskForm extends ConsumerStatefulWidget {
     required this.types,
     required this.plots,
     required this.people,
+    this.prefill,
   });
 
   final TaskInfo? task;
   final List<WorkTypeInfo> types;
   final List<PlotInfo> plots;
   final List<CrewMember> people;
+  final TaskPrefill? prefill;
 
   @override
   ConsumerState<_TaskForm> createState() => _TaskFormState();
 }
 
 class _TaskFormState extends ConsumerState<_TaskForm> {
-  late final _title = TextEditingController(text: widget.task?.title ?? '');
-  late final _notes = TextEditingController(text: widget.task?.notes ?? '');
-  late String? _workTypeId = widget.task?.workTypeId;
-  late final _plotIds = <String>[...?widget.task?.plotIds];
-  late DateTime? _due = widget.task?.dueDate;
-  late var _priority = widget.task?.priority ?? TaskPriority.normal;
-  late final _assigned = <String>{...?widget.task?.assignedUserIds};
+  late final _title = TextEditingController(
+    text: widget.task?.title ?? widget.prefill?.title ?? '',
+  );
+  late final _notes = TextEditingController(
+    text: widget.task?.notes ?? widget.prefill?.notes ?? '',
+  );
+  late String? _workTypeId =
+      widget.task?.workTypeId ??
+      widget.types.where((t) => t.id == widget.prefill?.workTypeId).firstOrNull?.id;
+  late final _plotIds = <String>[
+    ...?widget.task?.plotIds,
+    if (widget.task == null)
+      for (final id in widget.prefill?.plotIds ?? const <String>[])
+        if (widget.plots.any((p) => p.id == id)) id,
+  ];
+  late DateTime? _due = widget.task?.dueDate ?? widget.prefill?.due;
+  late var _priority = widget.task?.priority ?? widget.prefill?.priority ?? TaskPriority.normal;
+  late final _assigned = <String>{
+    ...?widget.task?.assignedUserIds,
+    if (widget.task == null)
+      for (final id in widget.prefill?.assignedIds ?? const <String>[])
+        if (widget.people.any((p) => p.id == id)) id,
+  };
   var _submitted = false;
   var _busy = false;
 

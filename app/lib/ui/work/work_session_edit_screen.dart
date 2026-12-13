@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../core/units.dart';
@@ -29,13 +30,16 @@ import 'work_session_texts.dart';
 /// or only ticked off without them (ADR-047). Writes locally on mobile (rule 1).
 /// Changing an entry books its reversal plus the changed entry (rule 2, ADR-051).
 class WorkSessionEditScreen extends ConsumerWidget {
-  const WorkSessionEditScreen({this.taskId, this.correctsId, super.key});
+  const WorkSessionEditScreen({this.taskId, this.correctsId, this.prefill, super.key});
 
   /// Prefills the work type from this task; the plots are chosen one by one.
   final String? taskId;
 
   /// The entry to change; the form starts with all of it.
   final String? correctsId;
+
+  /// A suggestion of the assistant for a new entry (ADR-095).
+  final WorkPrefill? prefill;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -71,6 +75,7 @@ class WorkSessionEditScreen extends ConsumerWidget {
       machines: machines.value!,
       task: task,
       original: original,
+      prefill: original == null ? prefill : null,
     );
   }
 }
@@ -105,6 +110,7 @@ class _WorkForm extends ConsumerStatefulWidget {
     required this.machines,
     this.task,
     this.original,
+    this.prefill,
   });
 
   final List<WorkTypeInfo> types;
@@ -112,6 +118,7 @@ class _WorkForm extends ConsumerStatefulWidget {
   final List<MachineInfo> machines;
   final TaskInfo? task;
   final WorkSessionInfo? original;
+  final WorkPrefill? prefill;
 
   @override
   ConsumerState<_WorkForm> createState() => _WorkFormState();
@@ -119,22 +126,32 @@ class _WorkForm extends ConsumerStatefulWidget {
 
 class _WorkFormState extends ConsumerState<_WorkForm> {
   late WorkTypeInfo? _type = widget.types
-      .where((t) => t.id == (widget.original?.workTypeId ?? widget.task?.workTypeId))
+      .where(
+        (t) =>
+            t.id ==
+            (widget.original?.workTypeId ?? widget.task?.workTypeId ?? widget.prefill?.workTypeId),
+      )
       .firstOrNull;
-  late String? _machineId = widget.original?.machineId;
+  late String? _machineId =
+      widget.original?.machineId ??
+      widget.machines.where((m) => m.id == widget.prefill?.machineId).firstOrNull?.id;
   late String? _implementId = widget.original?.implementId;
   late DateTime _day = switch (widget.original) {
     final o? => _dayOf(o.startedAt),
-    null => _today(),
+    null => widget.prefill?.day ?? _today(),
   };
   late final _crew = <String>[
-    ...(widget.original?.crewUserIds ?? [ref.read(servicesProvider)!.session.user.id]),
+    ...(widget.original?.crewUserIds ??
+        switch (widget.prefill?.crewIds) {
+          final ids? when ids.isNotEmpty => ids,
+          _ => [ref.read(servicesProvider)!.session.user.id],
+        }),
   ];
 
   /// Helpers without a name (ADR-049).
   late var _helpers = widget.original?.helpers ?? 0;
   final _segments = <_Segment>[];
-  late final _note = TextEditingController(text: widget.original?.note);
+  late final _note = TextEditingController(text: widget.original?.note ?? widget.prefill?.note);
   var _busy = false;
   var _submitted = false;
 
@@ -171,6 +188,25 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
         s.area.amount.text = Units.decimal(pct, 'de', digits: 2);
       }
       _segments.add(s);
+    }
+    _addPrefilledPlots();
+  }
+
+  /// The suggested plots one after the other, the hours shared evenly among them.
+  void _addPrefilledPlots() {
+    final prefill = widget.prefill;
+    if (prefill == null) return;
+    final plots = [for (final id in prefill.plotIds) ?_plotById[id]];
+    if (plots.isEmpty) return;
+    final minutes = switch (prefill.hours) {
+      final h? => ((h * 60) / plots.length).round().clamp(1, 24 * 60),
+      null => 60,
+    };
+    var start = prefill.start ?? const TimeOfDay(hour: 7, minute: 0);
+    for (final plot in plots) {
+      final end = _plusMinutes(start, minutes);
+      _segments.add(_Segment(plot: plot, start: start, end: end));
+      start = end;
     }
   }
 

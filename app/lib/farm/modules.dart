@@ -22,6 +22,7 @@ class FarmModules {
     this.costs = false,
     this.research = true,
     this.weingut = false,
+    this.assistant = false,
     this.version,
   });
 
@@ -40,6 +41,7 @@ class FarmModules {
       costs: get('costs', !j.containsKey('spray')),
       research: get('research', d.research),
       weingut: get('weingut', d.weingut),
+      assistant: get('assistant', d.assistant),
       version: j['version'] as int?,
     );
   }
@@ -76,6 +78,9 @@ class FarmModules {
   /// Reconciliation with a Weingut.db from the iMac.
   final bool weingut;
 
+  /// KI-Assistent with the farm's own API key; sends data to the provider (ADR-095).
+  final bool assistant;
+
   /// Null while nothing is stored.
   final int? version;
 
@@ -91,6 +96,7 @@ class FarmModules {
     'costs': costs,
     'research': research,
     'weingut': weingut,
+    'assistant': assistant,
   };
 
   FarmModules copyWith(Map<String, bool> changes) =>

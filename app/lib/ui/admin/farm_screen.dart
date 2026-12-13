@@ -163,6 +163,15 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
                   onChanged: (m) => setState(() => _modules = m),
                 ),
                 const Divider(height: 24),
+                if (_savedModules.assistant)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.auto_awesome_outlined),
+                    title: Text(l10n.assistantTitle),
+                    subtitle: Text(l10n.assistantSettingsHint),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/admin/farm/assistant'),
+                  ),
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.agriculture_outlined),

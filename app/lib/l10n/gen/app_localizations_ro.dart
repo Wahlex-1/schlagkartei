@@ -4993,4 +4993,207 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get researchOpenComparisonHint =>
       'Orele dvs. de lucru pe hectar lângă cele ale altor ferme și valorile KTBL';
+
+  @override
+  String get moduleAssistant => 'Asistent AI';
+
+  @override
+  String get moduleAssistantHint =>
+      'Puneți întrebări despre datele dvs. și primiți propuneri de înregistrări, cu propria cheie API de la Anthropic (Claude) sau OpenAI (ChatGPT). Datele părăsesc astfel serverul; nimic nu este trimis înainte de confirmarea dvs.';
+
+  @override
+  String get assistantTitle => 'Asistent AI';
+
+  @override
+  String get assistantSettingsHint => 'Furnizor, cheie API, cine poate întreba, limită lunară';
+
+  @override
+  String get assistantSettingsIntro =>
+      'Asistentul AI răspunde la întrebări despre parcele, muncă, sarcini, protecția plantelor, stoc și sesizări și propune înregistrări noi. Nu salvează niciodată nimic singur: o propunere deschide formularul obișnuit. Aveți nevoie de propria cheie API; costurile le facturează furnizorul direct către dvs.';
+
+  @override
+  String get assistantProvider => 'Furnizor';
+
+  @override
+  String get assistantModel => 'Model';
+
+  @override
+  String get assistantModelHint =>
+      'Modelele mai mici sunt mai ieftine și mai rapide, cele mai mari răspund mai temeinic.';
+
+  @override
+  String get assistantKey => 'Cheie API';
+
+  @override
+  String get assistantKeyHint =>
+      'Din consola furnizorului (console.anthropic.com sau platform.openai.com). Este stocată criptat pe server și nu mai este afișată niciodată.';
+
+  @override
+  String assistantKeyStored(String hint) {
+    return 'Salvată ($hint). Lăsați gol pentru a o păstra.';
+  }
+
+  @override
+  String get assistantKeyUnreadable =>
+      'Cheia salvată nu mai poate fi citită (setare de server modificată). Introduceți-o din nou.';
+
+  @override
+  String get assistantKeyRemove => 'Ștergeți cheia';
+
+  @override
+  String get assistantTest => 'Testați conexiunea';
+
+  @override
+  String get assistantTestOk => 'Conexiunea funcționează.';
+
+  @override
+  String get assistantWho => 'Cine poate întreba?';
+
+  @override
+  String get assistantAllowStaff => 'Angajați permanenți';
+
+  @override
+  String get assistantAllowSeasonal => 'Lucrători sezonieri';
+
+  @override
+  String get assistantLimit => 'Cereri pe lună';
+
+  @override
+  String get assistantLimitHint =>
+      'Pentru întreaga fermă. Când limita este atinsă, asistentul nu mai răspunde până la sfârșitul lunii.';
+
+  @override
+  String get assistantLimitInvalid => 'Un număr de la 1 la 100000';
+
+  @override
+  String assistantUsage(int used, int limit, int input, int output) {
+    return 'Luna aceasta: $used din $limit cereri ($input tokeni trimiși, $output tokeni răspuns).';
+  }
+
+  @override
+  String get assistantCheckFields => 'Verificați modelul și limita lunară.';
+
+  @override
+  String get assistantNoticeTitle => 'Informare privind transferul datelor';
+
+  @override
+  String assistantNoticeTransfer(String provider) {
+    return 'Pentru fiecare întrebare, serverul trimite date ale fermei dvs. către $provider (SUA), ca modelul să poată răspunde.';
+  }
+
+  @override
+  String get assistantNoticeWhat =>
+      'Se trimit întrebarea și ce caută modelul pentru ea: parcele cu nume și suprafețe, munca înregistrată, sarcini, tratamente fitosanitare, stocul și sesizările. Costurile, arendele și datele de acces nu sunt trimise niciodată.';
+
+  @override
+  String get assistantNoticeNames =>
+      'Numele persoanelor sunt înlocuite înainte de trimitere cu prescurtări precum „Person 3” și repuse abia în răspuns. Ce scrieți dvs. în câmpurile de text poate totuși conține nume.';
+
+  @override
+  String assistantNoticeTraining(String provider) {
+    return 'Conform condițiilor $provider, datele trimise prin API nu sunt folosite pentru antrenare. Verificați condițiile actuale în contul dvs.';
+  }
+
+  @override
+  String assistantNoticeContract(String provider) {
+    return 'Dacă sunt prelucrate date ale angajaților, ferma are de regulă nevoie de un contract de prelucrare a datelor (DPA) cu $provider; furnizorii îl pun la dispoziție în cont.';
+  }
+
+  @override
+  String get assistantNoticeSaving =>
+      'Asistentul nu salvează nimic singur. Serverul dvs. reține pentru fiecare cerere doar cine a întrebat și câți tokeni au fost, nu conținutul.';
+
+  @override
+  String get assistantNoticeAccept => 'Am înțeles, permit trimiterea';
+
+  @override
+  String get assistantIntro =>
+      'Întrebați despre datele dvs. sau spuneți ce s-a lucrat. Propunerile deschid formularul obișnuit; salvarea se face abia acolo.';
+
+  @override
+  String get assistantExample1 => 'Ce s-a lucrat săptămâna trecută?';
+
+  @override
+  String get assistantExample2 => 'Ce sarcini sunt scadente săptămâna aceasta?';
+
+  @override
+  String get assistantExample3 => 'Azi am mulcit 3 ore';
+
+  @override
+  String get assistantInputHint => 'Întrebare sau ce s-a lucrat …';
+
+  @override
+  String get assistantSend => 'Trimite';
+
+  @override
+  String get assistantNewChat => 'Conversație nouă';
+
+  @override
+  String get assistantCloudNote =>
+      'Răspunsurile vin de la furnizor din cloud și pot conține greșeli.';
+
+  @override
+  String assistantRemaining(int count) {
+    return 'Cereri rămase luna aceasta: $count.';
+  }
+
+  @override
+  String get assistantProposalWork => 'Propunere: înregistrare de muncă';
+
+  @override
+  String get assistantProposalTask => 'Propunere: sarcină';
+
+  @override
+  String get assistantProposalAlert => 'Propunere: sesizare';
+
+  @override
+  String get assistantProposalHint => 'Încă nesalvat.';
+
+  @override
+  String get assistantProposalOpen => 'Deschide în formular';
+
+  @override
+  String assistantHours(double hours) {
+    final intl.NumberFormat hoursNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+
+    return '$hoursString h';
+  }
+
+  @override
+  String get assistantLimitReached => 'Limita lunară pentru asistentul AI a fost atinsă.';
+
+  @override
+  String get assistantNotAllowed =>
+      'Conducerea fermei nu a activat asistentul AI pentru rolul dvs.';
+
+  @override
+  String get assistantNotConfigured =>
+      'Asistentul AI nu este încă configurat (Mai mult → Fermă → Asistent AI).';
+
+  @override
+  String get assistantKeyInvalid => 'Cheia API a fost respinsă. Verificați setările.';
+
+  @override
+  String get assistantNoCredit => 'Nu mai există credit la furnizor.';
+
+  @override
+  String get assistantModelUnknown => 'Furnizorul nu cunoaște acest model. Alegeți altul.';
+
+  @override
+  String get assistantProviderBusy =>
+      'Furnizorul este momentan supraîncărcat. Încercați din nou în curând.';
+
+  @override
+  String get assistantProviderUnreachable => 'Furnizorul nu poate fi contactat.';
+
+  @override
+  String get assistantRefused => 'Modelul a refuzat această cerere.';
+
+  @override
+  String get assistantTooManySteps =>
+      'Întrebarea a fost prea amplă. Restrângeți-o, de ex. la o perioadă sau o parcelă.';
+
+  @override
+  String get assistantProviderError => 'A apărut o eroare la furnizor.';
 }

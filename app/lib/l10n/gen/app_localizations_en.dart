@@ -4960,4 +4960,207 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get researchOpenComparisonHint =>
       'Your working hours per hectare next to those of other farms and the KTBL values';
+
+  @override
+  String get moduleAssistant => 'AI assistant';
+
+  @override
+  String get moduleAssistantHint =>
+      'Ask about your data and get suggested entries, with your own API key from Anthropic (Claude) or OpenAI (ChatGPT). Data leave the server for this; nothing is sent before you confirm';
+
+  @override
+  String get assistantTitle => 'AI assistant';
+
+  @override
+  String get assistantSettingsHint => 'Provider, API key, who may ask, monthly limit';
+
+  @override
+  String get assistantSettingsIntro =>
+      'The AI assistant answers questions about plots, work, tasks, plant protection, stock and alerts and suggests new entries. It never saves anything by itself: a suggestion opens the normal form. You need your own API key; the provider bills you directly.';
+
+  @override
+  String get assistantProvider => 'Provider';
+
+  @override
+  String get assistantModel => 'Model';
+
+  @override
+  String get assistantModelHint =>
+      'Smaller models are cheaper and faster, larger ones answer more thoroughly.';
+
+  @override
+  String get assistantKey => 'API key';
+
+  @override
+  String get assistantKeyHint =>
+      'From the provider\'s console (console.anthropic.com or platform.openai.com). It is stored encrypted on the server and never shown again.';
+
+  @override
+  String assistantKeyStored(String hint) {
+    return 'Stored ($hint). Leave empty to keep it.';
+  }
+
+  @override
+  String get assistantKeyUnreadable =>
+      'The stored key can no longer be read (server setting changed). Please enter it again.';
+
+  @override
+  String get assistantKeyRemove => 'Delete key';
+
+  @override
+  String get assistantTest => 'Test connection';
+
+  @override
+  String get assistantTestOk => 'Connection works.';
+
+  @override
+  String get assistantWho => 'Who may ask?';
+
+  @override
+  String get assistantAllowStaff => 'Permanent staff';
+
+  @override
+  String get assistantAllowSeasonal => 'Seasonal workers';
+
+  @override
+  String get assistantLimit => 'Requests per month';
+
+  @override
+  String get assistantLimitHint =>
+      'For the whole farm. Once reached, the assistant stops answering until the end of the month.';
+
+  @override
+  String get assistantLimitInvalid => 'A number from 1 to 100000';
+
+  @override
+  String assistantUsage(int used, int limit, int input, int output) {
+    return 'This month: $used of $limit requests ($input tokens sent, $output tokens answered).';
+  }
+
+  @override
+  String get assistantCheckFields => 'Please check model and monthly limit.';
+
+  @override
+  String get assistantNoticeTitle => 'Notice on data transfer';
+
+  @override
+  String assistantNoticeTransfer(String provider) {
+    return 'For every question the server sends data of your farm to $provider (USA) so the model can answer.';
+  }
+
+  @override
+  String get assistantNoticeWhat =>
+      'Sent are the question and what the model looks up for it: plots with names and areas, recorded work, tasks, plant protection applications, stock and alerts. Costs, leases and credentials are never sent.';
+
+  @override
+  String get assistantNoticeNames =>
+      'Names of people are replaced by refs like \"Person 3\" before sending and put back only in the answer. What you type into free text may still contain names.';
+
+  @override
+  String assistantNoticeTraining(String provider) {
+    return 'Under $provider\'s terms, data sent through the API are not used for training. Check the current terms in your account.';
+  }
+
+  @override
+  String assistantNoticeContract(String provider) {
+    return 'If staff data are processed, your farm usually needs a data processing agreement (DPA) with $provider; providers offer it in the account.';
+  }
+
+  @override
+  String get assistantNoticeSaving =>
+      'The assistant saves nothing itself. Your server only records per request who asked and how many tokens it took, not the content.';
+
+  @override
+  String get assistantNoticeAccept => 'Understood, allow sending';
+
+  @override
+  String get assistantIntro =>
+      'Ask about your data or tell what was done. Suggestions open the normal form; saving happens there.';
+
+  @override
+  String get assistantExample1 => 'What was done last week?';
+
+  @override
+  String get assistantExample2 => 'Which tasks are due this week?';
+
+  @override
+  String get assistantExample3 => 'I mulched for 3 hours today';
+
+  @override
+  String get assistantInputHint => 'Question or what was done …';
+
+  @override
+  String get assistantSend => 'Send';
+
+  @override
+  String get assistantNewChat => 'New conversation';
+
+  @override
+  String get assistantCloudNote =>
+      'Answers come from the provider in the cloud and may contain mistakes.';
+
+  @override
+  String assistantRemaining(int count) {
+    return '$count requests left this month.';
+  }
+
+  @override
+  String get assistantProposalWork => 'Suggestion: work entry';
+
+  @override
+  String get assistantProposalTask => 'Suggestion: task';
+
+  @override
+  String get assistantProposalAlert => 'Suggestion: alert';
+
+  @override
+  String get assistantProposalHint => 'Not saved yet.';
+
+  @override
+  String get assistantProposalOpen => 'Open in form';
+
+  @override
+  String assistantHours(double hours) {
+    final intl.NumberFormat hoursNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+
+    return '$hoursString h';
+  }
+
+  @override
+  String get assistantLimitReached => 'The monthly limit for the AI assistant has been reached.';
+
+  @override
+  String get assistantNotAllowed =>
+      'The farm manager has not enabled the AI assistant for your role.';
+
+  @override
+  String get assistantNotConfigured =>
+      'The AI assistant is not set up yet (More → Farm → AI assistant).';
+
+  @override
+  String get assistantKeyInvalid => 'The API key was rejected. Please check the settings.';
+
+  @override
+  String get assistantNoCredit => 'There is no credit left with the provider.';
+
+  @override
+  String get assistantModelUnknown =>
+      'The provider does not know this model. Please choose another.';
+
+  @override
+  String get assistantProviderBusy => 'The provider is busy right now. Please try again shortly.';
+
+  @override
+  String get assistantProviderUnreachable => 'The provider cannot be reached.';
+
+  @override
+  String get assistantRefused => 'The model declined this request.';
+
+  @override
+  String get assistantTooManySteps =>
+      'The question was too broad. Please narrow it, e.g. by period or plot.';
+
+  @override
+  String get assistantProviderError => 'An error occurred at the provider.';
 }

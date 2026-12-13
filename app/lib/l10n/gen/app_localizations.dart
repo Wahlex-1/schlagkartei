@@ -8541,6 +8541,348 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Ihre Arbeitszeiten je Hektar neben denen anderer Betriebe und den KTBL-Werten'**
   String get researchOpenComparisonHint;
+
+  /// No description provided for @moduleAssistant.
+  ///
+  /// In de, this message translates to:
+  /// **'KI-Assistent'**
+  String get moduleAssistant;
+
+  /// No description provided for @moduleAssistantHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Fragen zu Ihren Daten stellen und Einträge vorschlagen lassen, mit eigenem API-Schlüssel bei Anthropic (Claude) oder OpenAI (ChatGPT). Die Daten verlassen dabei den Server; gesendet wird erst nach Ihrer Bestätigung'**
+  String get moduleAssistantHint;
+
+  /// No description provided for @assistantTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'KI-Assistent'**
+  String get assistantTitle;
+
+  /// No description provided for @assistantSettingsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Anbieter, API-Schlüssel, wer fragen darf, Monatsgrenze'**
+  String get assistantSettingsHint;
+
+  /// No description provided for @assistantSettingsIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Der KI-Assistent beantwortet Fragen zu Schlägen, Arbeit, Aufgaben, Pflanzenschutz, Lager und Meldungen und schlägt neue Einträge vor. Gespeichert wird nie von selbst: ein Vorschlag öffnet das normale Formular. Dafür brauchen Sie einen eigenen API-Schlüssel; die Kosten rechnet der Anbieter direkt mit Ihnen ab.'**
+  String get assistantSettingsIntro;
+
+  /// No description provided for @assistantProvider.
+  ///
+  /// In de, this message translates to:
+  /// **'Anbieter'**
+  String get assistantProvider;
+
+  /// No description provided for @assistantModel.
+  ///
+  /// In de, this message translates to:
+  /// **'Modell'**
+  String get assistantModel;
+
+  /// No description provided for @assistantModelHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Kleinere Modelle sind günstiger und schneller, größere antworten gründlicher.'**
+  String get assistantModelHint;
+
+  /// No description provided for @assistantKey.
+  ///
+  /// In de, this message translates to:
+  /// **'API-Schlüssel'**
+  String get assistantKey;
+
+  /// No description provided for @assistantKeyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Konsole des Anbieters (console.anthropic.com bzw. platform.openai.com). Er wird verschlüsselt auf dem Server gespeichert und nie wieder angezeigt.'**
+  String get assistantKeyHint;
+
+  /// No description provided for @assistantKeyStored.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert ({hint}). Leer lassen, um ihn zu behalten.'**
+  String assistantKeyStored(String hint);
+
+  /// No description provided for @assistantKeyUnreadable.
+  ///
+  /// In de, this message translates to:
+  /// **'Der gespeicherte Schlüssel lässt sich nicht mehr lesen (geänderte Server-Einstellung). Bitte neu eingeben.'**
+  String get assistantKeyUnreadable;
+
+  /// No description provided for @assistantKeyRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlüssel löschen'**
+  String get assistantKeyRemove;
+
+  /// No description provided for @assistantTest.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindung testen'**
+  String get assistantTest;
+
+  /// No description provided for @assistantTestOk.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindung klappt.'**
+  String get assistantTestOk;
+
+  /// No description provided for @assistantWho.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer darf fragen?'**
+  String get assistantWho;
+
+  /// No description provided for @assistantAllowStaff.
+  ///
+  /// In de, this message translates to:
+  /// **'Feste Mitarbeiter'**
+  String get assistantAllowStaff;
+
+  /// No description provided for @assistantAllowSeasonal.
+  ///
+  /// In de, this message translates to:
+  /// **'Saisonkräfte'**
+  String get assistantAllowSeasonal;
+
+  /// No description provided for @assistantLimit.
+  ///
+  /// In de, this message translates to:
+  /// **'Anfragen je Monat'**
+  String get assistantLimit;
+
+  /// No description provided for @assistantLimitHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Für den ganzen Betrieb. Ist die Grenze erreicht, antwortet der Assistent bis zum Monatsende nicht mehr.'**
+  String get assistantLimitHint;
+
+  /// No description provided for @assistantLimitInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Eine Zahl von 1 bis 100000'**
+  String get assistantLimitInvalid;
+
+  /// No description provided for @assistantUsage.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Monat: {used} von {limit} Anfragen ({input} Token gesendet, {output} Token Antwort).'**
+  String assistantUsage(int used, int limit, int input, int output);
+
+  /// No description provided for @assistantCheckFields.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte Modell und Monatsgrenze prüfen.'**
+  String get assistantCheckFields;
+
+  /// No description provided for @assistantNoticeTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweis zur Datenübertragung'**
+  String get assistantNoticeTitle;
+
+  /// No description provided for @assistantNoticeTransfer.
+  ///
+  /// In de, this message translates to:
+  /// **'Für jede Frage sendet der Server Daten Ihres Betriebs an {provider} (USA), damit das Modell antworten kann.'**
+  String assistantNoticeTransfer(String provider);
+
+  /// No description provided for @assistantNoticeWhat.
+  ///
+  /// In de, this message translates to:
+  /// **'Gesendet wird die Frage und, was das Modell dafür nachschlägt: Schläge mit Namen und Flächen, gebuchte Arbeit, Aufgaben, Pflanzenschutz-Anwendungen, Lagerbestand und Meldungen. Kosten, Pacht und Zugangsdaten werden nie gesendet.'**
+  String get assistantNoticeWhat;
+
+  /// No description provided for @assistantNoticeNames.
+  ///
+  /// In de, this message translates to:
+  /// **'Namen von Personen werden vor dem Senden durch Kürzel wie „Person 3“ ersetzt und erst in der Antwort wieder eingesetzt. Was Sie selbst in Freitexte schreiben, kann trotzdem Namen enthalten.'**
+  String get assistantNoticeNames;
+
+  /// No description provided for @assistantNoticeTraining.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach den Bedingungen von {provider} werden Daten, die über die API kommen, nicht zum Training genutzt. Prüfen Sie die aktuellen Bedingungen in Ihrem Konto.'**
+  String assistantNoticeTraining(String provider);
+
+  /// No description provided for @assistantNoticeContract.
+  ///
+  /// In de, this message translates to:
+  /// **'Werden Daten von Mitarbeitern verarbeitet, braucht Ihr Betrieb in der Regel einen Vertrag zur Auftragsverarbeitung (AVV) mit {provider}; die Anbieter stellen ihn im Konto bereit.'**
+  String assistantNoticeContract(String provider);
+
+  /// No description provided for @assistantNoticeSaving.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Assistent speichert nichts selbst. Auf Ihrem Server wird je Anfrage nur festgehalten, wer gefragt hat und wie viele Token es waren, nicht der Inhalt.'**
+  String get assistantNoticeSaving;
+
+  /// No description provided for @assistantNoticeAccept.
+  ///
+  /// In de, this message translates to:
+  /// **'Verstanden, senden erlauben'**
+  String get assistantNoticeAccept;
+
+  /// No description provided for @assistantIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Fragen Sie nach Ihren Daten oder erzählen Sie, was erledigt wurde. Vorschläge öffnen das normale Formular; gespeichert wird erst dort.'**
+  String get assistantIntro;
+
+  /// No description provided for @assistantExample1.
+  ///
+  /// In de, this message translates to:
+  /// **'Was wurde letzte Woche gemacht?'**
+  String get assistantExample1;
+
+  /// No description provided for @assistantExample2.
+  ///
+  /// In de, this message translates to:
+  /// **'Welche Aufgaben sind diese Woche fällig?'**
+  String get assistantExample2;
+
+  /// No description provided for @assistantExample3.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich habe heute 3 Stunden gemulcht'**
+  String get assistantExample3;
+
+  /// No description provided for @assistantInputHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Frage oder was erledigt wurde …'**
+  String get assistantInputHint;
+
+  /// No description provided for @assistantSend.
+  ///
+  /// In de, this message translates to:
+  /// **'Senden'**
+  String get assistantSend;
+
+  /// No description provided for @assistantNewChat.
+  ///
+  /// In de, this message translates to:
+  /// **'Neues Gespräch'**
+  String get assistantNewChat;
+
+  /// No description provided for @assistantCloudNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Antworten kommen vom Anbieter in der Cloud und können Fehler enthalten.'**
+  String get assistantCloudNote;
+
+  /// No description provided for @assistantRemaining.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch {count} Anfragen diesen Monat.'**
+  String assistantRemaining(int count);
+
+  /// No description provided for @assistantProposalWork.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschlag: Arbeitseintrag'**
+  String get assistantProposalWork;
+
+  /// No description provided for @assistantProposalTask.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschlag: Aufgabe'**
+  String get assistantProposalTask;
+
+  /// No description provided for @assistantProposalAlert.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschlag: Meldung'**
+  String get assistantProposalAlert;
+
+  /// No description provided for @assistantProposalHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht gespeichert.'**
+  String get assistantProposalHint;
+
+  /// No description provided for @assistantProposalOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Formular öffnen'**
+  String get assistantProposalOpen;
+
+  /// No description provided for @assistantHours.
+  ///
+  /// In de, this message translates to:
+  /// **'{hours} h'**
+  String assistantHours(double hours);
+
+  /// No description provided for @assistantLimitReached.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Monatsgrenze für den KI-Assistenten ist erreicht.'**
+  String get assistantLimitReached;
+
+  /// No description provided for @assistantNotAllowed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Betriebsleitung hat den KI-Assistenten für Ihre Rolle nicht freigegeben.'**
+  String get assistantNotAllowed;
+
+  /// No description provided for @assistantNotConfigured.
+  ///
+  /// In de, this message translates to:
+  /// **'Der KI-Assistent ist noch nicht eingerichtet (Mehr → Betrieb → KI-Assistent).'**
+  String get assistantNotConfigured;
+
+  /// No description provided for @assistantKeyInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Der API-Schlüssel wurde abgelehnt. Bitte in den Einstellungen prüfen.'**
+  String get assistantKeyInvalid;
+
+  /// No description provided for @assistantNoCredit.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim Anbieter ist kein Guthaben mehr vorhanden.'**
+  String get assistantNoCredit;
+
+  /// No description provided for @assistantModelUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Modell kennt der Anbieter nicht. Bitte ein anderes wählen.'**
+  String get assistantModelUnknown;
+
+  /// No description provided for @assistantProviderBusy.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Anbieter ist gerade ausgelastet. Bitte gleich noch einmal versuchen.'**
+  String get assistantProviderBusy;
+
+  /// No description provided for @assistantProviderUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Anbieter ist nicht erreichbar.'**
+  String get assistantProviderUnreachable;
+
+  /// No description provided for @assistantRefused.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Anfrage hat das Modell abgelehnt.'**
+  String get assistantRefused;
+
+  /// No description provided for @assistantTooManySteps.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Frage war zu umfangreich. Bitte enger fassen, etwa mit Zeitraum oder Schlag.'**
+  String get assistantTooManySteps;
+
+  /// No description provided for @assistantProviderError.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim Anbieter ist ein Fehler aufgetreten.'**
+  String get assistantProviderError;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

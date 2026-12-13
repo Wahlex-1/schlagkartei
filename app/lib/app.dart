@@ -7,6 +7,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'assistant/prefill.dart';
 import 'auth/auth_controller.dart';
 import 'auth/enroll_link.dart';
 import 'l10n/gen/app_localizations.dart';
@@ -20,6 +21,7 @@ import 'ui/alerts/alert_edit_screen.dart';
 import 'ui/alerts/alert_screen.dart';
 import 'ui/alerts/alert_subtypes_screen.dart';
 import 'ui/alerts/alerts_screen.dart';
+import 'ui/assistant/assistant_settings_screen.dart';
 import 'ui/enroll_screen.dart';
 import 'ui/fertilising/fert_need_screen.dart';
 import 'ui/fertilising/fert_plan_screen.dart';
@@ -246,8 +248,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'new',
-                builder: (_, state) =>
-                    WorkSessionEditScreen(taskId: state.uri.queryParameters['task']),
+                builder: (_, state) => WorkSessionEditScreen(
+                  taskId: state.uri.queryParameters['task'],
+                  prefill: state.extra is WorkPrefill ? state.extra! as WorkPrefill : null,
+                ),
               ),
               GoRoute(path: 'deleted', builder: (_, _) => const DeletedWorkScreen()),
               GoRoute(
@@ -267,7 +271,12 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: '/tasks',
             builder: (_, _) => const TasksScreen(),
             routes: [
-              GoRoute(path: 'new', builder: (_, _) => const TaskEditScreen()),
+              GoRoute(
+                path: 'new',
+                builder: (_, state) => TaskEditScreen(
+                  prefill: state.extra is TaskPrefill ? state.extra! as TaskPrefill : null,
+                ),
+              ),
               GoRoute(
                 path: ':id',
                 builder: (_, state) => TaskScreen(taskId: state.pathParameters['id']!),
@@ -297,7 +306,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'new',
-                builder: (_, state) => AlertEditScreen(plotId: state.uri.queryParameters['plot']),
+                builder: (_, state) => AlertEditScreen(
+                  plotId: state.uri.queryParameters['plot'],
+                  prefill: state.extra is AlertPrefill ? state.extra! as AlertPrefill : null,
+                ),
               ),
               GoRoute(
                 path: ':id',
@@ -339,6 +351,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(path: 'guidance', builder: (_, _) => const GuidanceExportScreen()),
                   // Backup target, updates and backup password (ADR-092).
                   GoRoute(path: 'server', builder: (_, _) => const ServerScreen()),
+                  // KI-Assistent with the farm's own API key (ADR-095).
+                  GoRoute(path: 'assistant', builder: (_, _) => const AssistantSettingsScreen()),
                 ],
               ),
               GoRoute(path: 'research', builder: (_, _) => const ResearchScreen()),

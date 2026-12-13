@@ -11,6 +11,7 @@ import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/plot.dart';
+import '../assistant/assistant_chat.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
@@ -36,7 +37,11 @@ class PlotDetailScreen extends ConsumerWidget {
     return AppPage(
       title: plot?.name ?? l10n.plotsTitle,
       large: false,
-      actions: [if (plot != null && isAdmin) _AdminActions(plot: plot)],
+      actions: [
+        if (plot != null)
+          AssistantButton(page: {'page': 'plot', 'plot_id': plot.id, 'plot': plot.name}),
+        if (plot != null && isAdmin) _AdminActions(plot: plot),
+      ],
       body: switch (plots) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
         _ when plot == null => const Center(child: CircularProgressIndicator()),

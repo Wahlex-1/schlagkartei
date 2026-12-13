@@ -50,6 +50,13 @@ class ModuleSwitches extends StatelessWidget {
         l10n.moduleResearchHint,
         modules.research,
       ),
+      (
+        'assistant',
+        Icons.auto_awesome_outlined,
+        l10n.moduleAssistant,
+        l10n.moduleAssistantHint,
+        modules.assistant,
+      ),
       if (showWeingut)
         ('weingut', Icons.sync_alt, l10n.moduleWeingut, l10n.moduleWeingutHint, modules.weingut),
     ];

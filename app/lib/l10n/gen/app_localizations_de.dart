@@ -4976,4 +4976,209 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get researchOpenComparisonHint =>
       'Ihre Arbeitszeiten je Hektar neben denen anderer Betriebe und den KTBL-Werten';
+
+  @override
+  String get moduleAssistant => 'KI-Assistent';
+
+  @override
+  String get moduleAssistantHint =>
+      'Fragen zu Ihren Daten stellen und Einträge vorschlagen lassen, mit eigenem API-Schlüssel bei Anthropic (Claude) oder OpenAI (ChatGPT). Die Daten verlassen dabei den Server; gesendet wird erst nach Ihrer Bestätigung';
+
+  @override
+  String get assistantTitle => 'KI-Assistent';
+
+  @override
+  String get assistantSettingsHint => 'Anbieter, API-Schlüssel, wer fragen darf, Monatsgrenze';
+
+  @override
+  String get assistantSettingsIntro =>
+      'Der KI-Assistent beantwortet Fragen zu Schlägen, Arbeit, Aufgaben, Pflanzenschutz, Lager und Meldungen und schlägt neue Einträge vor. Gespeichert wird nie von selbst: ein Vorschlag öffnet das normale Formular. Dafür brauchen Sie einen eigenen API-Schlüssel; die Kosten rechnet der Anbieter direkt mit Ihnen ab.';
+
+  @override
+  String get assistantProvider => 'Anbieter';
+
+  @override
+  String get assistantModel => 'Modell';
+
+  @override
+  String get assistantModelHint =>
+      'Kleinere Modelle sind günstiger und schneller, größere antworten gründlicher.';
+
+  @override
+  String get assistantKey => 'API-Schlüssel';
+
+  @override
+  String get assistantKeyHint =>
+      'Aus der Konsole des Anbieters (console.anthropic.com bzw. platform.openai.com). Er wird verschlüsselt auf dem Server gespeichert und nie wieder angezeigt.';
+
+  @override
+  String assistantKeyStored(String hint) {
+    return 'Gespeichert ($hint). Leer lassen, um ihn zu behalten.';
+  }
+
+  @override
+  String get assistantKeyUnreadable =>
+      'Der gespeicherte Schlüssel lässt sich nicht mehr lesen (geänderte Server-Einstellung). Bitte neu eingeben.';
+
+  @override
+  String get assistantKeyRemove => 'Schlüssel löschen';
+
+  @override
+  String get assistantTest => 'Verbindung testen';
+
+  @override
+  String get assistantTestOk => 'Verbindung klappt.';
+
+  @override
+  String get assistantWho => 'Wer darf fragen?';
+
+  @override
+  String get assistantAllowStaff => 'Feste Mitarbeiter';
+
+  @override
+  String get assistantAllowSeasonal => 'Saisonkräfte';
+
+  @override
+  String get assistantLimit => 'Anfragen je Monat';
+
+  @override
+  String get assistantLimitHint =>
+      'Für den ganzen Betrieb. Ist die Grenze erreicht, antwortet der Assistent bis zum Monatsende nicht mehr.';
+
+  @override
+  String get assistantLimitInvalid => 'Eine Zahl von 1 bis 100000';
+
+  @override
+  String assistantUsage(int used, int limit, int input, int output) {
+    return 'Diesen Monat: $used von $limit Anfragen ($input Token gesendet, $output Token Antwort).';
+  }
+
+  @override
+  String get assistantCheckFields => 'Bitte Modell und Monatsgrenze prüfen.';
+
+  @override
+  String get assistantNoticeTitle => 'Hinweis zur Datenübertragung';
+
+  @override
+  String assistantNoticeTransfer(String provider) {
+    return 'Für jede Frage sendet der Server Daten Ihres Betriebs an $provider (USA), damit das Modell antworten kann.';
+  }
+
+  @override
+  String get assistantNoticeWhat =>
+      'Gesendet wird die Frage und, was das Modell dafür nachschlägt: Schläge mit Namen und Flächen, gebuchte Arbeit, Aufgaben, Pflanzenschutz-Anwendungen, Lagerbestand und Meldungen. Kosten, Pacht und Zugangsdaten werden nie gesendet.';
+
+  @override
+  String get assistantNoticeNames =>
+      'Namen von Personen werden vor dem Senden durch Kürzel wie „Person 3“ ersetzt und erst in der Antwort wieder eingesetzt. Was Sie selbst in Freitexte schreiben, kann trotzdem Namen enthalten.';
+
+  @override
+  String assistantNoticeTraining(String provider) {
+    return 'Nach den Bedingungen von $provider werden Daten, die über die API kommen, nicht zum Training genutzt. Prüfen Sie die aktuellen Bedingungen in Ihrem Konto.';
+  }
+
+  @override
+  String assistantNoticeContract(String provider) {
+    return 'Werden Daten von Mitarbeitern verarbeitet, braucht Ihr Betrieb in der Regel einen Vertrag zur Auftragsverarbeitung (AVV) mit $provider; die Anbieter stellen ihn im Konto bereit.';
+  }
+
+  @override
+  String get assistantNoticeSaving =>
+      'Der Assistent speichert nichts selbst. Auf Ihrem Server wird je Anfrage nur festgehalten, wer gefragt hat und wie viele Token es waren, nicht der Inhalt.';
+
+  @override
+  String get assistantNoticeAccept => 'Verstanden, senden erlauben';
+
+  @override
+  String get assistantIntro =>
+      'Fragen Sie nach Ihren Daten oder erzählen Sie, was erledigt wurde. Vorschläge öffnen das normale Formular; gespeichert wird erst dort.';
+
+  @override
+  String get assistantExample1 => 'Was wurde letzte Woche gemacht?';
+
+  @override
+  String get assistantExample2 => 'Welche Aufgaben sind diese Woche fällig?';
+
+  @override
+  String get assistantExample3 => 'Ich habe heute 3 Stunden gemulcht';
+
+  @override
+  String get assistantInputHint => 'Frage oder was erledigt wurde …';
+
+  @override
+  String get assistantSend => 'Senden';
+
+  @override
+  String get assistantNewChat => 'Neues Gespräch';
+
+  @override
+  String get assistantCloudNote =>
+      'Antworten kommen vom Anbieter in der Cloud und können Fehler enthalten.';
+
+  @override
+  String assistantRemaining(int count) {
+    return 'Noch $count Anfragen diesen Monat.';
+  }
+
+  @override
+  String get assistantProposalWork => 'Vorschlag: Arbeitseintrag';
+
+  @override
+  String get assistantProposalTask => 'Vorschlag: Aufgabe';
+
+  @override
+  String get assistantProposalAlert => 'Vorschlag: Meldung';
+
+  @override
+  String get assistantProposalHint => 'Noch nicht gespeichert.';
+
+  @override
+  String get assistantProposalOpen => 'Im Formular öffnen';
+
+  @override
+  String assistantHours(double hours) {
+    final intl.NumberFormat hoursNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+
+    return '$hoursString h';
+  }
+
+  @override
+  String get assistantLimitReached => 'Die Monatsgrenze für den KI-Assistenten ist erreicht.';
+
+  @override
+  String get assistantNotAllowed =>
+      'Die Betriebsleitung hat den KI-Assistenten für Ihre Rolle nicht freigegeben.';
+
+  @override
+  String get assistantNotConfigured =>
+      'Der KI-Assistent ist noch nicht eingerichtet (Mehr → Betrieb → KI-Assistent).';
+
+  @override
+  String get assistantKeyInvalid =>
+      'Der API-Schlüssel wurde abgelehnt. Bitte in den Einstellungen prüfen.';
+
+  @override
+  String get assistantNoCredit => 'Beim Anbieter ist kein Guthaben mehr vorhanden.';
+
+  @override
+  String get assistantModelUnknown =>
+      'Dieses Modell kennt der Anbieter nicht. Bitte ein anderes wählen.';
+
+  @override
+  String get assistantProviderBusy =>
+      'Der Anbieter ist gerade ausgelastet. Bitte gleich noch einmal versuchen.';
+
+  @override
+  String get assistantProviderUnreachable => 'Der Anbieter ist nicht erreichbar.';
+
+  @override
+  String get assistantRefused => 'Diese Anfrage hat das Modell abgelehnt.';
+
+  @override
+  String get assistantTooManySteps =>
+      'Die Frage war zu umfangreich. Bitte enger fassen, etwa mit Zeitraum oder Schlag.';
+
+  @override
+  String get assistantProviderError => 'Beim Anbieter ist ein Fehler aufgetreten.';
 }

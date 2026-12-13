@@ -5009,4 +5009,207 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get researchOpenComparisonHint =>
       'Państwa czas pracy na hektar obok innych gospodarstw i wartości KTBL';
+
+  @override
+  String get moduleAssistant => 'Asystent AI';
+
+  @override
+  String get moduleAssistantHint =>
+      'Zadawaj pytania o swoje dane i otrzymuj propozycje wpisów, z własnym kluczem API od Anthropic (Claude) lub OpenAI (ChatGPT). Dane opuszczają przy tym serwer; nic nie jest wysyłane przed Twoim potwierdzeniem';
+
+  @override
+  String get assistantTitle => 'Asystent AI';
+
+  @override
+  String get assistantSettingsHint => 'Dostawca, klucz API, kto może pytać, limit miesięczny';
+
+  @override
+  String get assistantSettingsIntro =>
+      'Asystent AI odpowiada na pytania o działki, pracę, zadania, ochronę roślin, magazyn i zgłoszenia oraz proponuje nowe wpisy. Nigdy nie zapisuje niczego sam: propozycja otwiera zwykły formularz. Potrzebny jest własny klucz API; koszty rozlicza dostawca bezpośrednio z Tobą.';
+
+  @override
+  String get assistantProvider => 'Dostawca';
+
+  @override
+  String get assistantModel => 'Model';
+
+  @override
+  String get assistantModelHint =>
+      'Mniejsze modele są tańsze i szybsze, większe odpowiadają dokładniej.';
+
+  @override
+  String get assistantKey => 'Klucz API';
+
+  @override
+  String get assistantKeyHint =>
+      'Z konsoli dostawcy (console.anthropic.com lub platform.openai.com). Jest przechowywany na serwerze w postaci zaszyfrowanej i nigdy więcej nie jest wyświetlany.';
+
+  @override
+  String assistantKeyStored(String hint) {
+    return 'Zapisany ($hint). Zostaw puste, aby go zachować.';
+  }
+
+  @override
+  String get assistantKeyUnreadable =>
+      'Zapisanego klucza nie da się już odczytać (zmieniono ustawienia serwera). Wprowadź go ponownie.';
+
+  @override
+  String get assistantKeyRemove => 'Usuń klucz';
+
+  @override
+  String get assistantTest => 'Sprawdź połączenie';
+
+  @override
+  String get assistantTestOk => 'Połączenie działa.';
+
+  @override
+  String get assistantWho => 'Kto może pytać?';
+
+  @override
+  String get assistantAllowStaff => 'Stali pracownicy';
+
+  @override
+  String get assistantAllowSeasonal => 'Pracownicy sezonowi';
+
+  @override
+  String get assistantLimit => 'Zapytania na miesiąc';
+
+  @override
+  String get assistantLimitHint =>
+      'Dla całego gospodarstwa. Po osiągnięciu limitu asystent nie odpowiada do końca miesiąca.';
+
+  @override
+  String get assistantLimitInvalid => 'Liczba od 1 do 100000';
+
+  @override
+  String assistantUsage(int used, int limit, int input, int output) {
+    return 'W tym miesiącu: $used z $limit zapytań ($input tokenów wysłanych, $output tokenów odpowiedzi).';
+  }
+
+  @override
+  String get assistantCheckFields => 'Sprawdź model i limit miesięczny.';
+
+  @override
+  String get assistantNoticeTitle => 'Informacja o przekazywaniu danych';
+
+  @override
+  String assistantNoticeTransfer(String provider) {
+    return 'Przy każdym pytaniu serwer wysyła dane Twojego gospodarstwa do $provider (USA), aby model mógł odpowiedzieć.';
+  }
+
+  @override
+  String get assistantNoticeWhat =>
+      'Wysyłane jest pytanie oraz to, co model w tym celu sprawdza: działki z nazwami i powierzchniami, zapisana praca, zadania, zabiegi ochrony roślin, stan magazynu i zgłoszenia. Koszty, dzierżawy i dane dostępowe nigdy nie są wysyłane.';
+
+  @override
+  String get assistantNoticeNames =>
+      'Imiona i nazwiska osób są przed wysłaniem zastępowane skrótami jak „Person 3” i wstawiane z powrotem dopiero w odpowiedzi. To, co sam wpiszesz w polach tekstowych, może jednak zawierać nazwiska.';
+
+  @override
+  String assistantNoticeTraining(String provider) {
+    return 'Według warunków $provider dane przesyłane przez API nie są używane do trenowania. Sprawdź aktualne warunki na swoim koncie.';
+  }
+
+  @override
+  String assistantNoticeContract(String provider) {
+    return 'Jeśli przetwarzane są dane pracowników, gospodarstwo zwykle potrzebuje umowy powierzenia przetwarzania danych (DPA) z $provider; dostawcy udostępniają ją na koncie.';
+  }
+
+  @override
+  String get assistantNoticeSaving =>
+      'Asystent sam niczego nie zapisuje. Twój serwer zapisuje przy każdym zapytaniu tylko, kto pytał i ile było tokenów, nie treść.';
+
+  @override
+  String get assistantNoticeAccept => 'Rozumiem, zezwól na wysyłanie';
+
+  @override
+  String get assistantIntro =>
+      'Zapytaj o swoje dane lub opowiedz, co zostało zrobione. Propozycje otwierają zwykły formularz; zapis następuje dopiero tam.';
+
+  @override
+  String get assistantExample1 => 'Co zostało zrobione w zeszłym tygodniu?';
+
+  @override
+  String get assistantExample2 => 'Które zadania są w tym tygodniu do zrobienia?';
+
+  @override
+  String get assistantExample3 => 'Dzisiaj przez 3 godziny mulczowałem';
+
+  @override
+  String get assistantInputHint => 'Pytanie lub co zostało zrobione …';
+
+  @override
+  String get assistantSend => 'Wyślij';
+
+  @override
+  String get assistantNewChat => 'Nowa rozmowa';
+
+  @override
+  String get assistantCloudNote =>
+      'Odpowiedzi pochodzą od dostawcy w chmurze i mogą zawierać błędy.';
+
+  @override
+  String assistantRemaining(int count) {
+    return 'W tym miesiącu pozostało zapytań: $count.';
+  }
+
+  @override
+  String get assistantProposalWork => 'Propozycja: wpis pracy';
+
+  @override
+  String get assistantProposalTask => 'Propozycja: zadanie';
+
+  @override
+  String get assistantProposalAlert => 'Propozycja: zgłoszenie';
+
+  @override
+  String get assistantProposalHint => 'Jeszcze nie zapisano.';
+
+  @override
+  String get assistantProposalOpen => 'Otwórz w formularzu';
+
+  @override
+  String assistantHours(double hours) {
+    final intl.NumberFormat hoursNumberFormat = intl.NumberFormat.decimalPattern(localeName);
+    final String hoursString = hoursNumberFormat.format(hours);
+
+    return '$hoursString h';
+  }
+
+  @override
+  String get assistantLimitReached => 'Osiągnięto miesięczny limit asystenta AI.';
+
+  @override
+  String get assistantNotAllowed =>
+      'Kierownictwo gospodarstwa nie udostępniło asystenta AI dla Twojej roli.';
+
+  @override
+  String get assistantNotConfigured =>
+      'Asystent AI nie jest jeszcze skonfigurowany (Więcej → Gospodarstwo → Asystent AI).';
+
+  @override
+  String get assistantKeyInvalid => 'Klucz API został odrzucony. Sprawdź ustawienia.';
+
+  @override
+  String get assistantNoCredit => 'U dostawcy nie ma już środków.';
+
+  @override
+  String get assistantModelUnknown => 'Dostawca nie zna tego modelu. Wybierz inny.';
+
+  @override
+  String get assistantProviderBusy =>
+      'Dostawca jest teraz przeciążony. Spróbuj ponownie za chwilę.';
+
+  @override
+  String get assistantProviderUnreachable => 'Dostawca jest nieosiągalny.';
+
+  @override
+  String get assistantRefused => 'Model odrzucił to zapytanie.';
+
+  @override
+  String get assistantTooManySteps =>
+      'Pytanie było zbyt obszerne. Zawęź je, np. do okresu lub działki.';
+
+  @override
+  String get assistantProviderError => 'U dostawcy wystąpił błąd.';
 }

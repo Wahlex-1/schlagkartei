@@ -15,6 +15,7 @@ import '../../reports/report.dart';
 import '../../spray/spray_plan.dart';
 import '../../tasks/task.dart';
 import '../alerts/alert_texts.dart';
+import '../assistant/assistant_chat.dart';
 import '../machines/machine_texts.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
@@ -46,6 +47,9 @@ class OverviewScreen extends ConsumerWidget {
     final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
     return AppPage(
       title: l10n.navOverview,
+      actions: const [
+        AssistantButton(page: {'page': 'overview'}),
+      ],
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [

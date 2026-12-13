@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../../alerts/alert.dart';
 import '../../alerts/photo_store.dart';
+import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../core/utm.dart';
@@ -23,10 +24,13 @@ import 'photo_picker.dart';
 /// A new alert: tap the spot on the map, say what it is, add photos (ADR-038).
 /// Works offline; the position never comes from GPS (rule 6).
 class AlertEditScreen extends ConsumerStatefulWidget {
-  const AlertEditScreen({this.plotId, super.key});
+  const AlertEditScreen({this.plotId, this.prefill, super.key});
 
   /// Preselected, e.g. the plot of the running work.
   final String? plotId;
+
+  /// A suggestion of the assistant (ADR-095); the spot and photos come from the person.
+  final AlertPrefill? prefill;
 
   @override
   ConsumerState<AlertEditScreen> createState() => _AlertEditScreenState();
@@ -53,7 +57,11 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
   @override
   void initState() {
     super.initState();
-    _plotId = widget.plotId;
+    final prefill = widget.prefill;
+    _plotId = widget.plotId ?? prefill?.plotId;
+    _category = prefill?.category;
+    _severity = prefill?.severity;
+    _description.text = prefill?.description ?? '';
   }
 
   @override
