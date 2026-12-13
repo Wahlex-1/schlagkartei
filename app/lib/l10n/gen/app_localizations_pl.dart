@@ -5212,4 +5212,43 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get assistantProviderError => 'U dostawcy wystąpił błąd.';
+
+  @override
+  String get workGroupPruning => 'Cięcie i drewno';
+
+  @override
+  String get workGroupCanopy => 'Prace na zielono';
+
+  @override
+  String get workGroupVintage => 'Plon i zbiór';
+
+  @override
+  String get workGroupSoil => 'Uprawa gleby';
+
+  @override
+  String get workGroupSowing => 'Siew i pielęgnacja';
+
+  @override
+  String get workGroupProtection => 'Ochrona roślin';
+
+  @override
+  String get workGroupFertilising => 'Nawożenie';
+
+  @override
+  String get workGroupEstablishment => 'Zakładanie';
+
+  @override
+  String get workGroupHarvest => 'Zbiór';
+
+  @override
+  String get workGroupGeneral => 'Ogólne';
+
+  @override
+  String get workGroupOwn => 'Własne';
+
+  @override
+  String get workTypeGroup => 'Grupa';
+
+  @override
+  String get workTypeBranch => 'Dział';
 }

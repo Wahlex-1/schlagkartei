@@ -14,7 +14,7 @@ from sqlalchemy import select
 
 from app.auth.deps import AdminDep, SessionDep
 from app.errors import ApiError
-from app.models import Machine, MachineKind, WorkCategory, WorkType
+from app.models import Machine, MachineKind, WorkBranch, WorkCategory, WorkGroup, WorkType
 
 router = APIRouter(prefix="/admin", tags=["work"])
 
@@ -36,6 +36,9 @@ class WorkTypeCreate(BaseModel):
     name_l10n: Names
     category: WorkCategory
     counts_area: bool = True
+    # Null: own group "Eigene" and both branches (ADR-097).
+    work_group: WorkGroup | None = None
+    branch: WorkBranch | None = None
 
 
 class WorkTypeUpdate(BaseModel):
@@ -44,6 +47,9 @@ class WorkTypeUpdate(BaseModel):
     category: WorkCategory | None = None
     counts_area: bool | None = None
     active: bool | None = None
+    # Sent as null, these go back to "own group" and "both branches".
+    work_group: WorkGroup | None = None
+    branch: WorkBranch | None = None
 
 
 class WorkTypeOut(BaseModel):
@@ -52,6 +58,8 @@ class WorkTypeOut(BaseModel):
     name_l10n: dict[str, str]
     category: WorkCategory
     counts_area: bool
+    work_group: WorkGroup | None
+    branch: WorkBranch | None
     active: bool
     version: int
     updated_at: datetime
@@ -133,7 +141,10 @@ async def update_work_type(
     row_id: uuid.UUID, body: WorkTypeUpdate, _: AdminDep, session: SessionDep
 ) -> WorkTypeOut:
     row = await _get(session, WorkType, row_id, body.version)
-    for name, value in body.model_dump(exclude={"version"}, exclude_none=True).items():
+    nullable = {"work_group", "branch"} & body.model_fields_set
+    changes = body.model_dump(exclude={"version", *nullable}, exclude_none=True)
+    changes |= body.model_dump(include=nullable)
+    for name, value in changes.items():
         setattr(row, name, value)
     await session.commit()
     await session.refresh(row)

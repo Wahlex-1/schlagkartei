@@ -18,6 +18,7 @@ import '../products/product_texts.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
+import '../work/work_type_menu.dart';
 import 'task_texts.dart';
 
 /// Plans or changes a task; `admin`, online (rule 4, ADR-032).
@@ -112,14 +113,14 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   late FarmType _branch = taskBranch([
     for (final p in widget.plots)
       if (_plotIds.contains(p.id)) p.kind,
-  ], widget.types.where((t) => t.id == _workTypeId).firstOrNull?.key);
+  ], widget.types.where((t) => t.id == _workTypeId).firstOrNull);
 
   void _setBranch(FarmType branch) => setState(() {
     _branch = branch;
     final kinds = {for (final p in widget.plots) p.id: p.kind};
     _plotIds.removeWhere((id) => kinds[id] != null && !branch.allows(kinds[id]!));
     final type = widget.types.where((t) => t.id == _workTypeId).firstOrNull;
-    if (type != null && !branch.showsWorkType(type.key)) _workTypeId = null;
+    if (type != null && !branch.showsWorkType(type)) _workTypeId = null;
   });
 
   bool get _fromPlan => widget.task?.sprayPlanId != null || widget.task?.fertiliserPlanId != null;
@@ -207,19 +208,15 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final language = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
     final error = theme.colorScheme.error;
     final plotNames = {for (final p in widget.plots) p.id: p.name};
     final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
-    final types =
-        [
-          for (final t in farm.pickable(widget.types, keep: _workTypeId))
-            if (t.id == _workTypeId || _branch.showsWorkType(t.key)) t,
-        ]..sort((a, b) {
-          final c = a.category.index.compareTo(b.category.index);
-          return c != 0 ? c : a.nameIn(language).compareTo(b.nameIn(language));
-        });
+    final types = [
+      for (final t in farm.pickable(widget.types, keep: _workTypeId))
+        if (t.id == _workTypeId || _branch.showsWorkType(t)) t,
+    ];
+    final typeMenu = WorkTypeMenu(context, types, (t) => t.id);
 
     return Scaffold(
       appBar: AppBar(
@@ -265,9 +262,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
               labelText: l10n.workType,
               errorText: _submitted && _workTypeId == null ? l10n.workTypeRequired : null,
             ),
-            items: [
-              for (final t in types) DropdownMenuItem(value: t.id, child: Text(t.nameIn(language))),
-            ],
+            items: typeMenu.items,
+            selectedItemBuilder: (_) => typeMenu.selected,
             onChanged: _fromPlan ? null : (v) => setState(() => _workTypeId = v),
           ),
           const SizedBox(height: 12),

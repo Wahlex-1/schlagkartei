@@ -6,6 +6,27 @@ enum WorkCategory { manual, machine, spray, harvest, other }
 /// `machines.kind`; null on a machine means "not set yet".
 enum MachineKind { tractor, implement, sprayer, harvester, vehicle, other }
 
+/// `work_types.work_group` (ADR-097): topic in the pickers, e.g. soil for mulching,
+/// rotary tillage and rotary harrowing; null for own types not sorted in yet.
+enum WorkGroup {
+  pruning,
+  canopy,
+  vintage,
+  soil,
+  sowing,
+  protection,
+  fertilising,
+  establishment,
+  harvest,
+  general,
+}
+
+/// `work_types.branch` (ADR-097); null on a work type means both branches.
+enum WorkBranch { vineyard, arable }
+
+T? _enumOrNull<T extends Enum>(List<T> values, Object? name) =>
+    values.where((v) => v.name == name).firstOrNull;
+
 /// A work type with its names per language (ADR-030).
 class WorkTypeInfo {
   const WorkTypeInfo({
@@ -16,6 +37,8 @@ class WorkTypeInfo {
     required this.active,
     required this.version,
     this.key,
+    this.group,
+    this.branch,
   });
 
   factory WorkTypeInfo.fromJson(Map<String, dynamic> j) => WorkTypeInfo(
@@ -26,6 +49,8 @@ class WorkTypeInfo {
     countsArea: j['counts_area'] as bool,
     active: j['active'] as bool,
     version: j['version'] as int,
+    group: _enumOrNull(WorkGroup.values, j['work_group']),
+    branch: _enumOrNull(WorkBranch.values, j['branch']),
   );
 
   final String id;
@@ -37,6 +62,12 @@ class WorkTypeInfo {
   final bool countsArea;
   final bool active;
   final int version;
+
+  /// Group in the pickers; null for own types ("Eigene").
+  final WorkGroup? group;
+
+  /// Null for both branches, and for every type from a server before ADR-097.
+  final WorkBranch? branch;
 
   /// Fertilising: its maps offer the red and yellow areas (ADR-073).
   bool get fertilising => key == 'fertilising';

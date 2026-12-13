@@ -447,6 +447,8 @@ class SyncService {
                 nameL10n: jsonEncode(d['name_l10n']),
                 category: d['category'] as String,
                 countsArea: d['counts_area'] as bool,
+                workGroup: Value(d['work_group'] as String?),
+                branch: Value(d['branch'] as String?),
                 active: d['active'] as bool,
                 version: d['version'] as int,
                 serverSeq: change.serverSeq,

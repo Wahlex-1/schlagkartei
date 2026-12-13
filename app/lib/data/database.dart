@@ -272,6 +272,9 @@ class LocalWorkTypes extends Table {
   TextColumn get nameL10n => text()();
   TextColumn get category => text()();
   BoolColumn get countsArea => boolean()();
+  // Group and branch in the pickers (ADR-097); null for own types and both branches.
+  TextColumn get workGroup => text().nullable()();
+  TextColumn get branch => text().nullable()();
   BoolColumn get active => boolean()();
   IntColumn get version => integer()();
   IntColumn get serverSeq => integer()();
@@ -653,7 +656,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -731,6 +734,10 @@ class AppDatabase extends _$AppDatabase {
       if (from < 17) {
         await m.createTable(localFertiliserPlans);
         await m.createTable(localFertiliserRecords);
+      }
+      if (from < 18 && !await _hasColumn('local_work_types', 'work_group')) {
+        await m.addColumn(localWorkTypes, localWorkTypes.workGroup);
+        await m.addColumn(localWorkTypes, localWorkTypes.branch);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

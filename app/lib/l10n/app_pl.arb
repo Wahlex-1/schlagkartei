@@ -1463,5 +1463,18 @@
   "assistantProviderUnreachable": "Dostawca jest nieosiągalny.",
   "assistantRefused": "Model odrzucił to zapytanie.",
   "assistantTooManySteps": "Pytanie było zbyt obszerne. Zawęź je, np. do okresu lub działki.",
-  "assistantProviderError": "U dostawcy wystąpił błąd."
+  "assistantProviderError": "U dostawcy wystąpił błąd.",
+  "workGroupPruning": "Cięcie i drewno",
+  "workGroupCanopy": "Prace na zielono",
+  "workGroupVintage": "Plon i zbiór",
+  "workGroupSoil": "Uprawa gleby",
+  "workGroupSowing": "Siew i pielęgnacja",
+  "workGroupProtection": "Ochrona roślin",
+  "workGroupFertilising": "Nawożenie",
+  "workGroupEstablishment": "Zakładanie",
+  "workGroupHarvest": "Zbiór",
+  "workGroupGeneral": "Ogólne",
+  "workGroupOwn": "Własne",
+  "workTypeGroup": "Grupa",
+  "workTypeBranch": "Dział"
 }

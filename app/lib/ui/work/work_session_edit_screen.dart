@@ -25,6 +25,7 @@ import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'crew_field.dart';
 import 'work_session_texts.dart';
+import 'work_type_menu.dart';
 
 /// Enters work afterwards for oneself or a crew, with from-to times (ADR-031)
 /// or only ticked off without them (ADR-047). Writes locally on mobile (rule 1).
@@ -398,11 +399,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
       for (final x in segments) (plotId: x.plotId, m2: x.workedAreaM2, plotM2: x.plotAreaM2),
     ]);
     final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
-    final types = [...farm.pickable(widget.types, keep: _type?.id)]
-      ..sort((a, b) {
-        final c = a.category.index.compareTo(b.category.index);
-        return c != 0 ? c : a.nameIn(language).compareTo(b.nameIn(language));
-      });
+    final typeMenu = WorkTypeMenu(context, farm.pickable(widget.types, keep: _type?.id), (t) => t);
 
     return Scaffold(
       appBar: AppBar(
@@ -431,9 +428,8 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
               labelText: l10n.workType,
               errorText: _submitted && type == null ? l10n.workTypeRequired : null,
             ),
-            items: [
-              for (final t in types) DropdownMenuItem(value: t, child: Text(t.nameIn(language))),
-            ],
+            items: typeMenu.items,
+            selectedItemBuilder: (_) => typeMenu.selected,
             onChanged: (v) => setState(() => _type = v),
           ),
           const SizedBox(height: 12),

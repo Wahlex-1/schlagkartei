@@ -1465,5 +1465,18 @@
   "assistantProviderUnreachable": "The provider cannot be reached.",
   "assistantRefused": "The model declined this request.",
   "assistantTooManySteps": "The question was too broad. Please narrow it, e.g. by period or plot.",
-  "assistantProviderError": "An error occurred at the provider."
+  "assistantProviderError": "An error occurred at the provider.",
+  "workGroupPruning": "Pruning & wood",
+  "workGroupCanopy": "Canopy work",
+  "workGroupVintage": "Crop load & harvest",
+  "workGroupSoil": "Tillage",
+  "workGroupSowing": "Sowing & crop care",
+  "workGroupProtection": "Plant protection",
+  "workGroupFertilising": "Fertilising",
+  "workGroupEstablishment": "Establishment",
+  "workGroupHarvest": "Harvest",
+  "workGroupGeneral": "General",
+  "workGroupOwn": "Own",
+  "workTypeGroup": "Group",
+  "workTypeBranch": "Branch"
 }

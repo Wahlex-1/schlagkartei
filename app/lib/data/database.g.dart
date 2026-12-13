@@ -8987,6 +8987,24 @@ class $LocalWorkTypesTable extends LocalWorkTypes
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("counts_area" IN (0, 1))'),
   );
+  static const VerificationMeta _workGroupMeta = const VerificationMeta('workGroup');
+  @override
+  late final GeneratedColumn<String> workGroup = GeneratedColumn<String>(
+    'work_group',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _branchMeta = const VerificationMeta('branch');
+  @override
+  late final GeneratedColumn<String> branch = GeneratedColumn<String>(
+    'branch',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _activeMeta = const VerificationMeta('active');
   @override
   late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
@@ -9022,6 +9040,8 @@ class $LocalWorkTypesTable extends LocalWorkTypes
     nameL10n,
     category,
     countsArea,
+    workGroup,
+    branch,
     active,
     version,
     serverSeq,
@@ -9070,6 +9090,15 @@ class $LocalWorkTypesTable extends LocalWorkTypes
     } else if (isInserting) {
       context.missing(_countsAreaMeta);
     }
+    if (data.containsKey('work_group')) {
+      context.handle(
+        _workGroupMeta,
+        workGroup.isAcceptableOrUnknown(data['work_group']!, _workGroupMeta),
+      );
+    }
+    if (data.containsKey('branch')) {
+      context.handle(_branchMeta, branch.isAcceptableOrUnknown(data['branch']!, _branchMeta));
+    }
     if (data.containsKey('active')) {
       context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
     } else if (isInserting) {
@@ -9111,6 +9140,14 @@ class $LocalWorkTypesTable extends LocalWorkTypes
         DriftSqlType.bool,
         data['${effectivePrefix}counts_area'],
       )!,
+      workGroup: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}work_group'],
+      ),
+      branch: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch'],
+      ),
       active: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}active'],
@@ -9138,6 +9175,8 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
   final String nameL10n;
   final String category;
   final bool countsArea;
+  final String? workGroup;
+  final String? branch;
   final bool active;
   final int version;
   final int serverSeq;
@@ -9147,6 +9186,8 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
     required this.nameL10n,
     required this.category,
     required this.countsArea,
+    this.workGroup,
+    this.branch,
     required this.active,
     required this.version,
     required this.serverSeq,
@@ -9161,6 +9202,12 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
     map['name_l10n'] = Variable<String>(nameL10n);
     map['category'] = Variable<String>(category);
     map['counts_area'] = Variable<bool>(countsArea);
+    if (!nullToAbsent || workGroup != null) {
+      map['work_group'] = Variable<String>(workGroup);
+    }
+    if (!nullToAbsent || branch != null) {
+      map['branch'] = Variable<String>(branch);
+    }
     map['active'] = Variable<bool>(active);
     map['version'] = Variable<int>(version);
     map['server_seq'] = Variable<int>(serverSeq);
@@ -9174,6 +9221,8 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
       nameL10n: Value(nameL10n),
       category: Value(category),
       countsArea: Value(countsArea),
+      workGroup: workGroup == null && nullToAbsent ? const Value.absent() : Value(workGroup),
+      branch: branch == null && nullToAbsent ? const Value.absent() : Value(branch),
       active: Value(active),
       version: Value(version),
       serverSeq: Value(serverSeq),
@@ -9188,6 +9237,8 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
       nameL10n: serializer.fromJson<String>(json['nameL10n']),
       category: serializer.fromJson<String>(json['category']),
       countsArea: serializer.fromJson<bool>(json['countsArea']),
+      workGroup: serializer.fromJson<String?>(json['workGroup']),
+      branch: serializer.fromJson<String?>(json['branch']),
       active: serializer.fromJson<bool>(json['active']),
       version: serializer.fromJson<int>(json['version']),
       serverSeq: serializer.fromJson<int>(json['serverSeq']),
@@ -9202,6 +9253,8 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
       'nameL10n': serializer.toJson<String>(nameL10n),
       'category': serializer.toJson<String>(category),
       'countsArea': serializer.toJson<bool>(countsArea),
+      'workGroup': serializer.toJson<String?>(workGroup),
+      'branch': serializer.toJson<String?>(branch),
       'active': serializer.toJson<bool>(active),
       'version': serializer.toJson<int>(version),
       'serverSeq': serializer.toJson<int>(serverSeq),
@@ -9214,6 +9267,8 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
     String? nameL10n,
     String? category,
     bool? countsArea,
+    Value<String?> workGroup = const Value.absent(),
+    Value<String?> branch = const Value.absent(),
     bool? active,
     int? version,
     int? serverSeq,
@@ -9223,6 +9278,8 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
     nameL10n: nameL10n ?? this.nameL10n,
     category: category ?? this.category,
     countsArea: countsArea ?? this.countsArea,
+    workGroup: workGroup.present ? workGroup.value : this.workGroup,
+    branch: branch.present ? branch.value : this.branch,
     active: active ?? this.active,
     version: version ?? this.version,
     serverSeq: serverSeq ?? this.serverSeq,
@@ -9234,6 +9291,8 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
       nameL10n: data.nameL10n.present ? data.nameL10n.value : this.nameL10n,
       category: data.category.present ? data.category.value : this.category,
       countsArea: data.countsArea.present ? data.countsArea.value : this.countsArea,
+      workGroup: data.workGroup.present ? data.workGroup.value : this.workGroup,
+      branch: data.branch.present ? data.branch.value : this.branch,
       active: data.active.present ? data.active.value : this.active,
       version: data.version.present ? data.version.value : this.version,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
@@ -9248,6 +9307,8 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
           ..write('nameL10n: $nameL10n, ')
           ..write('category: $category, ')
           ..write('countsArea: $countsArea, ')
+          ..write('workGroup: $workGroup, ')
+          ..write('branch: $branch, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
           ..write('serverSeq: $serverSeq')
@@ -9256,8 +9317,18 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, key, nameL10n, category, countsArea, active, version, serverSeq);
+  int get hashCode => Object.hash(
+    id,
+    key,
+    nameL10n,
+    category,
+    countsArea,
+    workGroup,
+    branch,
+    active,
+    version,
+    serverSeq,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -9267,6 +9338,8 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
           other.nameL10n == this.nameL10n &&
           other.category == this.category &&
           other.countsArea == this.countsArea &&
+          other.workGroup == this.workGroup &&
+          other.branch == this.branch &&
           other.active == this.active &&
           other.version == this.version &&
           other.serverSeq == this.serverSeq);
@@ -9278,6 +9351,8 @@ class LocalWorkTypesCompanion extends UpdateCompanion<LocalWorkType> {
   final Value<String> nameL10n;
   final Value<String> category;
   final Value<bool> countsArea;
+  final Value<String?> workGroup;
+  final Value<String?> branch;
   final Value<bool> active;
   final Value<int> version;
   final Value<int> serverSeq;
@@ -9288,6 +9363,8 @@ class LocalWorkTypesCompanion extends UpdateCompanion<LocalWorkType> {
     this.nameL10n = const Value.absent(),
     this.category = const Value.absent(),
     this.countsArea = const Value.absent(),
+    this.workGroup = const Value.absent(),
+    this.branch = const Value.absent(),
     this.active = const Value.absent(),
     this.version = const Value.absent(),
     this.serverSeq = const Value.absent(),
@@ -9299,6 +9376,8 @@ class LocalWorkTypesCompanion extends UpdateCompanion<LocalWorkType> {
     required String nameL10n,
     required String category,
     required bool countsArea,
+    this.workGroup = const Value.absent(),
+    this.branch = const Value.absent(),
     required bool active,
     required int version,
     required int serverSeq,
@@ -9316,6 +9395,8 @@ class LocalWorkTypesCompanion extends UpdateCompanion<LocalWorkType> {
     Expression<String>? nameL10n,
     Expression<String>? category,
     Expression<bool>? countsArea,
+    Expression<String>? workGroup,
+    Expression<String>? branch,
     Expression<bool>? active,
     Expression<int>? version,
     Expression<int>? serverSeq,
@@ -9327,6 +9408,8 @@ class LocalWorkTypesCompanion extends UpdateCompanion<LocalWorkType> {
       if (nameL10n != null) 'name_l10n': nameL10n,
       if (category != null) 'category': category,
       if (countsArea != null) 'counts_area': countsArea,
+      if (workGroup != null) 'work_group': workGroup,
+      if (branch != null) 'branch': branch,
       if (active != null) 'active': active,
       if (version != null) 'version': version,
       if (serverSeq != null) 'server_seq': serverSeq,
@@ -9340,6 +9423,8 @@ class LocalWorkTypesCompanion extends UpdateCompanion<LocalWorkType> {
     Value<String>? nameL10n,
     Value<String>? category,
     Value<bool>? countsArea,
+    Value<String?>? workGroup,
+    Value<String?>? branch,
     Value<bool>? active,
     Value<int>? version,
     Value<int>? serverSeq,
@@ -9351,6 +9436,8 @@ class LocalWorkTypesCompanion extends UpdateCompanion<LocalWorkType> {
       nameL10n: nameL10n ?? this.nameL10n,
       category: category ?? this.category,
       countsArea: countsArea ?? this.countsArea,
+      workGroup: workGroup ?? this.workGroup,
+      branch: branch ?? this.branch,
       active: active ?? this.active,
       version: version ?? this.version,
       serverSeq: serverSeq ?? this.serverSeq,
@@ -9376,6 +9463,12 @@ class LocalWorkTypesCompanion extends UpdateCompanion<LocalWorkType> {
     if (countsArea.present) {
       map['counts_area'] = Variable<bool>(countsArea.value);
     }
+    if (workGroup.present) {
+      map['work_group'] = Variable<String>(workGroup.value);
+    }
+    if (branch.present) {
+      map['branch'] = Variable<String>(branch.value);
+    }
     if (active.present) {
       map['active'] = Variable<bool>(active.value);
     }
@@ -9399,6 +9492,8 @@ class LocalWorkTypesCompanion extends UpdateCompanion<LocalWorkType> {
           ..write('nameL10n: $nameL10n, ')
           ..write('category: $category, ')
           ..write('countsArea: $countsArea, ')
+          ..write('workGroup: $workGroup, ')
+          ..write('branch: $branch, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
           ..write('serverSeq: $serverSeq, ')
@@ -24772,6 +24867,8 @@ typedef $$LocalWorkTypesTableCreateCompanionBuilder = LocalWorkTypesCompanion Fu
   required String nameL10n,
   required String category,
   required bool countsArea,
+  Value<String?> workGroup,
+  Value<String?> branch,
   required bool active,
   required int version,
   required int serverSeq,
@@ -24783,6 +24880,8 @@ typedef $$LocalWorkTypesTableUpdateCompanionBuilder = LocalWorkTypesCompanion Fu
   Value<String> nameL10n,
   Value<String> category,
   Value<bool> countsArea,
+  Value<String?> workGroup,
+  Value<String?> branch,
   Value<bool> active,
   Value<int> version,
   Value<int> serverSeq,
@@ -24811,6 +24910,12 @@ class $$LocalWorkTypesTableFilterComposer extends Composer<_$AppDatabase, $Local
 
   ColumnFilters<bool> get countsArea =>
       $composableBuilder(column: $table.countsArea, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get workGroup =>
+      $composableBuilder(column: $table.workGroup, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get branch =>
+      $composableBuilder(column: $table.branch, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
@@ -24845,6 +24950,12 @@ class $$LocalWorkTypesTableOrderingComposer extends Composer<_$AppDatabase, $Loc
   ColumnOrderings<bool> get countsArea =>
       $composableBuilder(column: $table.countsArea, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get workGroup =>
+      $composableBuilder(column: $table.workGroup, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get branch =>
+      $composableBuilder(column: $table.branch, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
 
@@ -24878,6 +24989,12 @@ class $$LocalWorkTypesTableAnnotationComposer
 
   GeneratedColumn<bool> get countsArea =>
       $composableBuilder(column: $table.countsArea, builder: (column) => column);
+
+  GeneratedColumn<String> get workGroup =>
+      $composableBuilder(column: $table.workGroup, builder: (column) => column);
+
+  GeneratedColumn<String> get branch =>
+      $composableBuilder(column: $table.branch, builder: (column) => column);
 
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
@@ -24922,6 +25039,8 @@ class $$LocalWorkTypesTableTableManager
                 Value<String> nameL10n = const Value.absent(),
                 Value<String> category = const Value.absent(),
                 Value<bool> countsArea = const Value.absent(),
+                Value<String?> workGroup = const Value.absent(),
+                Value<String?> branch = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<int> serverSeq = const Value.absent(),
@@ -24932,6 +25051,8 @@ class $$LocalWorkTypesTableTableManager
                 nameL10n: nameL10n,
                 category: category,
                 countsArea: countsArea,
+                workGroup: workGroup,
+                branch: branch,
                 active: active,
                 version: version,
                 serverSeq: serverSeq,
@@ -24944,6 +25065,8 @@ class $$LocalWorkTypesTableTableManager
                 required String nameL10n,
                 required String category,
                 required bool countsArea,
+                Value<String?> workGroup = const Value.absent(),
+                Value<String?> branch = const Value.absent(),
                 required bool active,
                 required int version,
                 required int serverSeq,
@@ -24954,6 +25077,8 @@ class $$LocalWorkTypesTableTableManager
                 nameL10n: nameL10n,
                 category: category,
                 countsArea: countsArea,
+                workGroup: workGroup,
+                branch: branch,
                 active: active,
                 version: version,
                 serverSeq: serverSeq,

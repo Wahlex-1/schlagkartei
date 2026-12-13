@@ -32,6 +32,8 @@ class LocalWorkRepository implements WorkRepository {
               'name_l10n': r.nameL10n,
               'category': r.category,
               'counts_area': r.countsArea,
+              'work_group': r.workGroup,
+              'branch': r.branch,
               'active': r.active,
               'version': r.version,
             }),

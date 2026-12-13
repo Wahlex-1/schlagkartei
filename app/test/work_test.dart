@@ -131,4 +131,17 @@ void main() {
     expect(columns.map((c) => c.read<String>('name')), contains('helpers'));
     expect(await db.pullCursor(), 0);
   });
+
+  test('an update from schema 17 adds group and branch to the work types (ADR-097)', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.setPullCursor(42);
+    await db.customStatement('ALTER TABLE local_work_types DROP COLUMN work_group');
+    await db.customStatement('ALTER TABLE local_work_types DROP COLUMN branch');
+    await db.migration.onUpgrade(db.createMigrator(), 17, 18);
+
+    final columns = await db.customSelect('PRAGMA table_info(local_work_types)').get();
+    expect(columns.map((c) => c.read<String>('name')), containsAll(['work_group', 'branch']));
+    expect(await db.pullCursor(), 0);
+  });
 }

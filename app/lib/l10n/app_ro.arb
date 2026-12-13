@@ -1463,5 +1463,18 @@
   "assistantProviderUnreachable": "Furnizorul nu poate fi contactat.",
   "assistantRefused": "Modelul a refuzat această cerere.",
   "assistantTooManySteps": "Întrebarea a fost prea amplă. Restrângeți-o, de ex. la o perioadă sau o parcelă.",
-  "assistantProviderError": "A apărut o eroare la furnizor."
+  "assistantProviderError": "A apărut o eroare la furnizor.",
+  "workGroupPruning": "Tăiere și lemn",
+  "workGroupCanopy": "Lucrări în verde",
+  "workGroupVintage": "Producție și cules",
+  "workGroupSoil": "Lucrarea solului",
+  "workGroupSowing": "Semănat și întreținere",
+  "workGroupProtection": "Protecția plantelor",
+  "workGroupFertilising": "Fertilizare",
+  "workGroupEstablishment": "Înființare",
+  "workGroupHarvest": "Recoltare",
+  "workGroupGeneral": "General",
+  "workGroupOwn": "Proprii",
+  "workTypeGroup": "Grupă",
+  "workTypeBranch": "Ramură"
 }

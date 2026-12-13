@@ -1212,3 +1212,19 @@ Derzeit keine offenen Architekturentscheidungen.
 - Das Image (`infra/Dockerfile.prod`) legt Brotli-Kopien (`.br`) der großen Startdateien ab. `WebFiles` in `app/main.py` liefert sie an Browser, die `br` annehmen, sonst wie bisher gzip.
 
 **Folgen:** Beim Start kommen etwa 3,2 statt 4,1 MB, ohne Google-Anfrage für die Engine. Flutters Ersatzschrift Roboto kommt weiter von `fonts.gstatic.com` (64 kB), weil sonst Zeichen außerhalb von Inter (z. B. Emojis in Notizen) fehlen würden. Der Image-Bau dauert gut eine Minute länger.
+
+## ADR-097 · Arbeitsarten in Gruppen, getrennt nach Weinbau und Ackerbau (13.12.2026)
+
+**Kontext:** Die Startliste hatte 26 Arbeitsarten, fast nur aus dem Weinbau, ohne Ordnung nach Themen. Welche Art zu welcher Sparte gehört, stand fest im App-Code (ADR-061); für Ackerbau war dort nur „Ernte (Acker)“ hinterlegt.
+
+**Entscheidung:**
+- `work_types` bekommt `work_group` (Rebschnitt & Holz, Laubarbeit, Ertrag & Lese, Bodenbearbeitung, Aussaat & Pflege, Pflanzenschutz, Düngung, Anlage, Ernte, Allgemein; leer = „Eigene“) und `branch` (Weinbau, Ackerbau; leer = beide). Beides geht per Pull an die Geräte (Drift-Schema 18).
+- Migration 0035 ordnet die festen Arten ein und ergänzt 29 übliche Arbeiten beider Sparten, z. B. Kreiseln, Grubbern, Pflügen, Striegeln, Gülle ausbringen, Häckseln, Pressen, Ausgeizen, Pheromon-Dispenser. Mulchen, Fräsen, Kreiseln, Grubbern, Kalken usw. gibt es nur einmal, sie stehen in beiden Listen.
+  - Eine eigene Art mit demselben deutschen Namen bekommt den festen Schlüssel statt einer Dublette (wie 0024).
+  - „Bodenbearbeitung“ heißt jetzt „Bodenbearbeitung (sonstige)“, „Ernte (Acker)“ heißt „Mähdrusch“, beides nur, wenn der Name nicht geändert wurde.
+  - „Aussaat“ gehört zum Ackerbau, im Weinbau gibt es dafür „Begrünung einsäen“.
+- In Aufgabe, Arbeit nachtragen und Arbeitsmodus steht die Auswahl unter Gruppenüberschriften. Sie zeigt nur die Arten der gewählten Sparte, bei „Beides“ alle. Die Arbeitsart eines bestehenden Eintrags bleibt immer wählbar.
+- Unter Mehr → Arbeitsarten stellt die Betriebsleitung Gruppe und Sparte auch für eigene Arten ein.
+- Ein Server vor 0035 schickt keine Sparte: Dann gilt in der App weiter die feste Liste aus ADR-061, ohne Gruppen.
+
+**Folgen:** Bestehende Betriebe bekommen die neuen Arten ebenfalls; nicht gebrauchte lassen sich ausschalten. Auswertung und Betriebsvergleich hängen weiter an den festen Schlüsseln; die neuen Arten haben noch keine Vergleichswerte. Wer bisher Begrünung im Weinberg als „Aussaat“ erfasst hat, sieht „Aussaat“ dort nur noch bei bestehenden Einträgen.

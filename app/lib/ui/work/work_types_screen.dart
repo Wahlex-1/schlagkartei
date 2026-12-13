@@ -36,27 +36,29 @@ class WorkTypesScreen extends ConsumerWidget {
         AsyncData(:final value) => ListView(
           padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
           children: [
-            for (final category in WorkCategory.values)
-              InsetGroup(
-                header: workCategoryText(l10n, category),
-                children: [
-                  for (final t
-                      in value.where((t) => t.category == category).toList()
-                        ..sort((a, b) => a.nameIn(language).compareTo(b.nameIn(language))))
-                    ListTile(
-                      enabled: t.active,
-                      title: Text(t.nameIn(language)),
-                      subtitle: Text(
-                        [
-                          if (language != 'en' && t.names['en'] != null) t.names['en']!,
-                          if (!t.countsArea) l10n.workTypeNoArea,
-                          if (!t.active) l10n.workInactive,
-                        ].join(' · '),
+            // By group as in the pickers (ADR-097), own types last.
+            for (final group in [...WorkGroup.values, null])
+              if (value.any((t) => t.group == group))
+                InsetGroup(
+                  header: workGroupText(l10n, group),
+                  children: [
+                    for (final t
+                        in value.where((t) => t.group == group).toList()
+                          ..sort((a, b) => a.nameIn(language).compareTo(b.nameIn(language))))
+                      ListTile(
+                        enabled: t.active,
+                        title: Text(t.nameIn(language)),
+                        subtitle: Text(
+                          [
+                            workBranchText(l10n, t.branch),
+                            if (!t.countsArea) l10n.workTypeNoArea,
+                            if (!t.active) l10n.workInactive,
+                          ].join(' · '),
+                        ),
+                        onTap: () => _edit(context, ref, t),
                       ),
-                      onTap: () => _edit(context, ref, t),
-                    ),
-                ],
-              ),
+                  ],
+                ),
           ],
         ),
         _ => const Center(child: CircularProgressIndicator()),
@@ -104,6 +106,8 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
   };
   late var _category = widget.type?.category ?? WorkCategory.manual;
   late var _countsArea = widget.type?.countsArea ?? true;
+  late var _group = widget.type?.group;
+  late var _branch = widget.type?.branch;
   late var _active = widget.type?.active ?? true;
 
   @override
@@ -150,6 +154,24 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
                   ],
                   onChanged: (v) => setState(() => _category = v ?? _category),
                 ),
+                DropdownButtonFormField<WorkGroup?>(
+                  initialValue: _group,
+                  decoration: InputDecoration(labelText: l10n.workTypeGroup),
+                  items: [
+                    for (final g in [...WorkGroup.values, null])
+                      DropdownMenuItem(value: g, child: Text(workGroupText(l10n, g))),
+                  ],
+                  onChanged: (v) => setState(() => _group = v),
+                ),
+                DropdownButtonFormField<WorkBranch?>(
+                  initialValue: _branch,
+                  decoration: InputDecoration(labelText: l10n.workTypeBranch),
+                  items: [
+                    for (final b in [null, ...WorkBranch.values])
+                      DropdownMenuItem(value: b, child: Text(workBranchText(l10n, b))),
+                  ],
+                  onChanged: (v) => setState(() => _branch = v),
+                ),
                 SwitchListTile.adaptive(
                   contentPadding: EdgeInsets.zero,
                   title: Text(l10n.workTypeCountsArea),
@@ -181,6 +203,8 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
               },
               'category': _category.name,
               'counts_area': _countsArea,
+              'work_group': _group?.name,
+              'branch': _branch?.name,
               if (widget.type != null) 'active': _active,
             });
           },

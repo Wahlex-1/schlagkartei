@@ -33,7 +33,11 @@ async def test_start_list_reaches_every_role(
     }
     assert by_key["plant_protection"]["category"] == "spray"
     assert by_key["workshop"]["counts_area"] is False
-    assert len([k for k in by_key if k]) == 26  # start list and ADR-059
+    assert len([k for k in by_key if k]) == 55  # start list, ADR-059 and ADR-097
+    assert by_key["rotary_harrowing"]["work_group"] == "soil"
+    assert by_key["rotary_harrowing"]["branch"] is None
+    assert by_key["ploughing"]["branch"] == "arable"
+    assert by_key["hedging"]["branch"] == "vineyard"
 
 
 async def test_admin_edits_work_types(client: AsyncClient, admin: AdminLogin) -> None:
@@ -46,6 +50,8 @@ async def test_admin_edits_work_types(client: AsyncClient, admin: AdminLogin) ->
     assert created["name_l10n"] == {"de": "Vogelnetze"}
     assert created["key"] is None
     assert created["counts_area"] is True
+    assert created["work_group"] is None
+    assert created["branch"] is None
 
     url = f"{WORK_TYPES}/{created['id']}"
     stale = await client.patch(url, json={"version": 0, "active": False}, headers=admin.headers)
@@ -57,6 +63,28 @@ async def test_admin_edits_work_types(client: AsyncClient, admin: AdminLogin) ->
     )
     assert changed.json()["active"] is False
     assert changed.json()["counts_area"] is False
+    sorted_in = await client.patch(
+        url,
+        json={
+            "version": changed.json()["version"],
+            "work_group": "protection",
+            "branch": "vineyard",
+        },
+        headers=admin.headers,
+    )
+    assert sorted_in.json()["work_group"] == "protection"
+    assert sorted_in.json()["branch"] == "vineyard"
+    renamed = await client.patch(
+        url,
+        json={"version": sorted_in.json()["version"], "name_l10n": {"de": "Netze"}},
+        headers=admin.headers,
+    )
+    assert renamed.json()["branch"] == "vineyard"  # untouched when not sent
+    both = await client.patch(
+        url, json={"version": renamed.json()["version"], "branch": None}, headers=admin.headers
+    )
+    assert both.json()["branch"] is None
+    assert both.json()["work_group"] == "protection"
     listed = (await client.get(WORK_TYPES, headers=admin.headers)).json()
     assert any(t["id"] == created["id"] and not t["active"] for t in listed)
 

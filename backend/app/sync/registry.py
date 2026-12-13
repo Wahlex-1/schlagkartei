@@ -635,7 +635,15 @@ SYNC_TABLES: dict[str, SyncTable] = {
         SyncTable(
             name="work_types",
             model=WorkType,
-            pull_fields=(*MASTER_FIELDS, "key", "name_l10n", "category", "counts_area"),
+            pull_fields=(
+                *MASTER_FIELDS,
+                "key",
+                "name_l10n",
+                "category",
+                "counts_area",
+                "work_group",
+                "branch",
+            ),
         ),
         SyncTable(
             name="machines",

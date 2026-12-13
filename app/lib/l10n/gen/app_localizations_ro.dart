@@ -5196,4 +5196,43 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get assistantProviderError => 'A apărut o eroare la furnizor.';
+
+  @override
+  String get workGroupPruning => 'Tăiere și lemn';
+
+  @override
+  String get workGroupCanopy => 'Lucrări în verde';
+
+  @override
+  String get workGroupVintage => 'Producție și cules';
+
+  @override
+  String get workGroupSoil => 'Lucrarea solului';
+
+  @override
+  String get workGroupSowing => 'Semănat și întreținere';
+
+  @override
+  String get workGroupProtection => 'Protecția plantelor';
+
+  @override
+  String get workGroupFertilising => 'Fertilizare';
+
+  @override
+  String get workGroupEstablishment => 'Înființare';
+
+  @override
+  String get workGroupHarvest => 'Recoltare';
+
+  @override
+  String get workGroupGeneral => 'General';
+
+  @override
+  String get workGroupOwn => 'Proprii';
+
+  @override
+  String get workTypeGroup => 'Grupă';
+
+  @override
+  String get workTypeBranch => 'Ramură';
 }

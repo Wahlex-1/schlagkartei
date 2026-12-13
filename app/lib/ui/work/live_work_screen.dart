@@ -33,6 +33,7 @@ import 'crew_field.dart';
 import 'helper_counter.dart';
 import 'live_work_map.dart';
 import 'work_session_texts.dart';
+import 'work_type_menu.dart';
 
 /// Chooses a plot for live work: the open plots of the task first, any other
 /// plot on request, or none for work without area. Returns `(plotId,)`, so
@@ -216,11 +217,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
       _type = types.where((t) => t.id == task.workTypeId).firstOrNull;
     }
     final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
-    final sorted = [...farm.pickable(types, keep: _type?.id)]
-      ..sort((a, b) {
-        final c = a.category.index.compareTo(b.category.index);
-        return c != 0 ? c : a.nameIn(language).compareTo(b.nameIn(language));
-      });
+    final typeMenu = WorkTypeMenu(context, farm.pickable(types, keep: _type?.id), (t) => t);
 
     if (running != null) {
       return Scaffold(
@@ -257,9 +254,8 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
               labelText: l10n.workType,
               errorText: _submitted && _type == null ? l10n.workTypeRequired : null,
             ),
-            items: [
-              for (final t in sorted) DropdownMenuItem(value: t, child: Text(t.nameIn(language))),
-            ],
+            items: typeMenu.items,
+            selectedItemBuilder: (_) => typeMenu.selected,
             onChanged: task == null ? (v) => setState(() => _type = v) : null,
           ),
           const SizedBox(height: 16),

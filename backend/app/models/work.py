@@ -38,6 +38,29 @@ class WorkCategory(StrEnum):
     other = "other"
 
 
+class WorkGroup(StrEnum):
+    """Topic of a work type in the pickers, e.g. soil for mulching, rotary tillage and
+    rotary harrowing (ADR-097). Null for own types the farm manager has not sorted."""
+
+    pruning = "pruning"
+    canopy = "canopy"
+    vintage = "vintage"
+    soil = "soil"
+    sowing = "sowing"
+    protection = "protection"
+    fertilising = "fertilising"
+    establishment = "establishment"
+    harvest = "harvest"
+    general = "general"
+
+
+class WorkBranch(StrEnum):
+    """Branch a work type belongs to; null for both (ADR-061, ADR-097)."""
+
+    vineyard = "vineyard"
+    arable = "arable"
+
+
 class WorkType(MasterDataMixin, Base):
     __tablename__ = "work_types"
     __table_args__ = (
@@ -51,6 +74,8 @@ class WorkType(MasterDataMixin, Base):
     category: Mapped[WorkCategory] = mapped_column(str_enum(WorkCategory, "category"))
     # False for work without area, e.g. workshop or transport.
     counts_area: Mapped[bool] = mapped_column(server_default=text("true"))
+    work_group: Mapped[WorkGroup | None] = mapped_column(str_enum(WorkGroup, "work_group"))
+    branch: Mapped[WorkBranch | None] = mapped_column(str_enum(WorkBranch, "work_branch"))
 
 
 class MachineKind(StrEnum):

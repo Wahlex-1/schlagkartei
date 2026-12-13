@@ -5163,4 +5163,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantProviderError => 'An error occurred at the provider.';
+
+  @override
+  String get workGroupPruning => 'Pruning & wood';
+
+  @override
+  String get workGroupCanopy => 'Canopy work';
+
+  @override
+  String get workGroupVintage => 'Crop load & harvest';
+
+  @override
+  String get workGroupSoil => 'Tillage';
+
+  @override
+  String get workGroupSowing => 'Sowing & crop care';
+
+  @override
+  String get workGroupProtection => 'Plant protection';
+
+  @override
+  String get workGroupFertilising => 'Fertilising';
+
+  @override
+  String get workGroupEstablishment => 'Establishment';
+
+  @override
+  String get workGroupHarvest => 'Harvest';
+
+  @override
+  String get workGroupGeneral => 'General';
+
+  @override
+  String get workGroupOwn => 'Own';
+
+  @override
+  String get workTypeGroup => 'Group';
+
+  @override
+  String get workTypeBranch => 'Branch';
 }

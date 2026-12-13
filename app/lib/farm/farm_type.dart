@@ -37,8 +37,8 @@ class FarmType {
   /// The only plot kind of the farm; null for both.
   PlotKind? get onlyKind => both ? null : (vineyard ? PlotKind.vineyard : PlotKind.arable);
 
-  /// Work types with a fixed key that only make sense in one branch; general
-  /// ones (plant protection, mulching, transport, …) and own types always show.
+  /// Work types with a fixed key that only make sense in one branch, for servers
+  /// before ADR-097 that send no branch; general ones and own types always show.
   static const vineyardWork = {
     'pruning',
     'wood_removal',
@@ -59,14 +59,26 @@ class FarmType {
   };
   static const arableWork = {'arable_harvest'};
 
-  bool showsWorkType(String? key) =>
-      !((!vineyard && vineyardWork.contains(key)) || (!arable && arableWork.contains(key)));
+  /// Branch of [type]: as the server says (ADR-097), else from the fixed key.
+  static WorkBranch? branchOf(WorkTypeInfo type) =>
+      type.branch ??
+      (vineyardWork.contains(type.key)
+          ? WorkBranch.vineyard
+          : arableWork.contains(type.key)
+          ? WorkBranch.arable
+          : null);
+
+  bool showsWorkType(WorkTypeInfo type) => switch (branchOf(type)) {
+    WorkBranch.vineyard => vineyard,
+    WorkBranch.arable => arable,
+    null => true,
+  };
 
   /// The types to choose from; [keep] stays although hidden, e.g. the type of
   /// an entry recorded before the choice.
   List<WorkTypeInfo> pickable(List<WorkTypeInfo> types, {String? keep}) => [
     for (final t in types)
-      if (t.id == keep || showsWorkType(t.key)) t,
+      if (t.id == keep || showsWorkType(t)) t,
   ];
 }
 
@@ -110,17 +122,18 @@ Future<FarmType> saveFarmType(
 
 /// The branch of a task (ADR-086): from its plots, else from its work type;
 /// both when nothing tells.
-FarmType taskBranch(List<PlotKind> plotKinds, String? workTypeKey) {
+FarmType taskBranch(List<PlotKind> plotKinds, WorkTypeInfo? workType) {
   final kinds = plotKinds.toSet();
   if (kinds.length == 1) {
     return kinds.single == PlotKind.vineyard
         ? const FarmType(vineyard: true, arable: false)
         : const FarmType(vineyard: false, arable: true);
   }
-  if (kinds.isEmpty && FarmType.vineyardWork.contains(workTypeKey)) {
+  final branch = workType == null ? null : FarmType.branchOf(workType);
+  if (kinds.isEmpty && branch == WorkBranch.vineyard) {
     return const FarmType(vineyard: true, arable: false);
   }
-  if (kinds.isEmpty && FarmType.arableWork.contains(workTypeKey)) {
+  if (kinds.isEmpty && branch == WorkBranch.arable) {
     return const FarmType(vineyard: false, arable: true);
   }
   return FarmType.all;

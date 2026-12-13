@@ -1814,5 +1814,18 @@
   "assistantProviderUnreachable": "Der Anbieter ist nicht erreichbar.",
   "assistantRefused": "Diese Anfrage hat das Modell abgelehnt.",
   "assistantTooManySteps": "Die Frage war zu umfangreich. Bitte enger fassen, etwa mit Zeitraum oder Schlag.",
-  "assistantProviderError": "Beim Anbieter ist ein Fehler aufgetreten."
+  "assistantProviderError": "Beim Anbieter ist ein Fehler aufgetreten.",
+  "workGroupPruning": "Rebschnitt & Holz",
+  "workGroupCanopy": "Laubarbeit",
+  "workGroupVintage": "Ertrag & Lese",
+  "workGroupSoil": "Bodenbearbeitung",
+  "workGroupSowing": "Aussaat & Pflege",
+  "workGroupProtection": "Pflanzenschutz",
+  "workGroupFertilising": "Düngung",
+  "workGroupEstablishment": "Anlage",
+  "workGroupHarvest": "Ernte",
+  "workGroupGeneral": "Allgemein",
+  "workGroupOwn": "Eigene",
+  "workTypeGroup": "Gruppe",
+  "workTypeBranch": "Sparte"
 }

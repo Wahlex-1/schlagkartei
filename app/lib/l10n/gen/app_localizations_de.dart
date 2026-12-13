@@ -5181,4 +5181,43 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assistantProviderError => 'Beim Anbieter ist ein Fehler aufgetreten.';
+
+  @override
+  String get workGroupPruning => 'Rebschnitt & Holz';
+
+  @override
+  String get workGroupCanopy => 'Laubarbeit';
+
+  @override
+  String get workGroupVintage => 'Ertrag & Lese';
+
+  @override
+  String get workGroupSoil => 'Bodenbearbeitung';
+
+  @override
+  String get workGroupSowing => 'Aussaat & Pflege';
+
+  @override
+  String get workGroupProtection => 'Pflanzenschutz';
+
+  @override
+  String get workGroupFertilising => 'Düngung';
+
+  @override
+  String get workGroupEstablishment => 'Anlage';
+
+  @override
+  String get workGroupHarvest => 'Ernte';
+
+  @override
+  String get workGroupGeneral => 'Allgemein';
+
+  @override
+  String get workGroupOwn => 'Eigene';
+
+  @override
+  String get workTypeGroup => 'Gruppe';
+
+  @override
+  String get workTypeBranch => 'Sparte';
 }

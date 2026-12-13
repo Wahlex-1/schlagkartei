@@ -8883,6 +8883,84 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Beim Anbieter ist ein Fehler aufgetreten.'**
   String get assistantProviderError;
+
+  /// No description provided for @workGroupPruning.
+  ///
+  /// In de, this message translates to:
+  /// **'Rebschnitt & Holz'**
+  String get workGroupPruning;
+
+  /// No description provided for @workGroupCanopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Laubarbeit'**
+  String get workGroupCanopy;
+
+  /// No description provided for @workGroupVintage.
+  ///
+  /// In de, this message translates to:
+  /// **'Ertrag & Lese'**
+  String get workGroupVintage;
+
+  /// No description provided for @workGroupSoil.
+  ///
+  /// In de, this message translates to:
+  /// **'Bodenbearbeitung'**
+  String get workGroupSoil;
+
+  /// No description provided for @workGroupSowing.
+  ///
+  /// In de, this message translates to:
+  /// **'Aussaat & Pflege'**
+  String get workGroupSowing;
+
+  /// No description provided for @workGroupProtection.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenschutz'**
+  String get workGroupProtection;
+
+  /// No description provided for @workGroupFertilising.
+  ///
+  /// In de, this message translates to:
+  /// **'Düngung'**
+  String get workGroupFertilising;
+
+  /// No description provided for @workGroupEstablishment.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlage'**
+  String get workGroupEstablishment;
+
+  /// No description provided for @workGroupHarvest.
+  ///
+  /// In de, this message translates to:
+  /// **'Ernte'**
+  String get workGroupHarvest;
+
+  /// No description provided for @workGroupGeneral.
+  ///
+  /// In de, this message translates to:
+  /// **'Allgemein'**
+  String get workGroupGeneral;
+
+  /// No description provided for @workGroupOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigene'**
+  String get workGroupOwn;
+
+  /// No description provided for @workTypeGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe'**
+  String get workTypeGroup;
+
+  /// No description provided for @workTypeBranch.
+  ///
+  /// In de, this message translates to:
+  /// **'Sparte'**
+  String get workTypeBranch;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
