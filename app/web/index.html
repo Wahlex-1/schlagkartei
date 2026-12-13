@@ -31,8 +31,25 @@
 
   <title>Open-Schlagkartei</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="preload" href="main.dart.js" as="script">
+  <style>
+    html, body { margin: 0; height: 100%; background: #fff; }
+    #laden { position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 24px; }
+    #laden img { width: 72px; height: 72px; border-radius: 16px; }
+    #laden div { width: 28px; height: 28px; border-radius: 50%;
+      border: 3px solid #dcd8cc; border-top-color: #4f7a22;
+      animation: drehen 0.9s linear infinite; }
+    @keyframes drehen { to { transform: rotate(360deg); } }
+    @media (prefers-color-scheme: dark) {
+      html, body { background: #000; } #laden div { border-color: #333; border-top-color: #8fbf5a; }
+    }
+    @media (prefers-reduced-motion: reduce) { #laden div { animation-duration: 3s; } }
+  </style>
 </head>
 <body>
+  <!-- Shown until the first frame; removed in flutter_bootstrap.js. -->
+  <div id="laden" aria-hidden="true"><img src="icons/Icon-192.png" alt=""><div></div></div>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

@@ -1200,3 +1200,15 @@ Derzeit keine offenen Architekturentscheidungen.
 - Anbindung über die offiziellen SDKs `anthropic` und `openai`. Bei Claude gilt `effort: low` für die neueren Modelle, Opus und Sonnet bekommen den serverseitigen Ersatz bei Ablehnungen (`fallbacks: "default"`). Fehler der Anbieter kommen als eigene Codes zurück (Schlüssel abgelehnt, kein Guthaben, Modell unbekannt, ausgelastet …). Vorgabemodelle: `claude-haiku-5-5` (günstig, für Fragen und Einträge ausreichend) bzw. `gpt-5-mini`, in der App wählbar oder frei eintragbar.
 
 **Folgen:** Neben dem Betriebsvergleich ist der Assistent der einzige Bereich, der Betriebsdaten an Dritte gibt, und der einzige, der sie an einen Anbieter außerhalb der EU sendet. Deshalb ist er aus, bis die Betriebsleitung ihn einschaltet, einen Schlüssel einträgt und den Hinweis bestätigt. Pflanzenschutz-Entwürfe schlägt er bewusst noch nicht vor. Später kann ein MCP-Zugang für Claude- und ChatGPT-Abos dieselben Werkzeuge nutzen (`app/assistant/tools.py`).
+
+## ADR-096 · Web-App lädt alles vom eigenen Server, vorkomprimiert (13.12.2026)
+
+**Kontext:** Die Web-App blieb beim Start mehrere Sekunden weiß, auf langsamen Anschlüssen auch über eine Minute. Flutter lädt die Grafik-Engine CanvasKit standardmäßig von `www.gstatic.com`. Das ist eine Verbindung mehr, hängt an Googles Erreichbarkeit und schickt bei jedem Start eine Anfrage an Google. Dazu kamen vier Schnitte Inter mit vollem Zeichensatz (je gut 400 kB), und die API komprimierte nur mit gzip.
+
+**Entscheidung:**
+- `app/web/flutter_bootstrap.js` setzt `canvasKitBaseUrl: "canvaskit/"`: CanvasKit kommt aus dem eigenen Build.
+- `index.html` zeigt sofort einen Ladebildschirm (Logo, Kreis, ohne Text), bis das erste Bild der App steht.
+- Inter ist auf lateinische Schrift mit Akzenten, griechisch, kyrillisch und gängige Zeichen gekürzt (`pyftsubset`, ohne Hinting). Das gilt auch für Android und iOS: Andere Zeichen fallen auf die Systemschrift bzw. im Browser auf Flutters Ersatzschriften zurück.
+- Das Image (`infra/Dockerfile.prod`) legt Brotli-Kopien (`.br`) der großen Startdateien ab. `WebFiles` in `app/main.py` liefert sie an Browser, die `br` annehmen, sonst wie bisher gzip.
+
+**Folgen:** Beim Start kommen etwa 3,2 statt 4,1 MB, ohne Google-Anfrage für die Engine. Flutters Ersatzschrift Roboto kommt weiter von `fonts.gstatic.com` (64 kB), weil sonst Zeichen außerhalb von Inter (z. B. Emojis in Notizen) fehlen würden. Der Image-Bau dauert gut eine Minute länger.

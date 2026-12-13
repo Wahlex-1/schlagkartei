@@ -31,3 +31,38 @@ async def test_web_build_is_served_next_to_api(settings: Settings, tmp_path: Pat
     assert script.headers["content-encoding"] == "gzip"
     assert page.headers["cache-control"] == "no-cache"
     assert script.headers["cache-control"] == "no-cache"
+
+
+async def test_brotli_copies_go_to_browsers_that_accept_them(
+    settings: Settings, tmp_path: Path
+) -> None:
+    body = b"\x00asm" + bytes(range(256)) * 40
+    packed = b"stands in for the brotli copy"
+    (tmp_path / "index.html").write_text("<title>Schlagkartei</title>")
+    (tmp_path / "canvaskit").mkdir()
+    (tmp_path / "canvaskit" / "canvaskit.wasm").write_bytes(body)
+    (tmp_path / "canvaskit" / "canvaskit.wasm.br").write_bytes(packed)
+    app = create_app(settings.model_copy(update={"web_dir": str(tmp_path)}))
+
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
+    ):
+        async with client.stream(
+            "GET", "/canvaskit/canvaskit.wasm", headers={"Accept-Encoding": "gzip, br"}
+        ) as br:
+            raw = b"".join([part async for part in br.aiter_raw()])
+        plain = await client.get("/canvaskit/canvaskit.wasm", headers={"Accept-Encoding": "gzip"})
+        again = await client.get(
+            "/canvaskit/canvaskit.wasm",
+            headers={"Accept-Encoding": "br", "If-None-Match": br.headers["etag"]},
+        )
+
+    assert br.headers["content-encoding"] == "br"
+    assert br.headers["content-type"] == "application/wasm"
+    assert raw == packed
+    assert "Accept-Encoding" in br.headers["vary"]
+    assert br.headers["cache-control"] == "no-cache"
+    assert plain.headers.get("content-encoding") == "gzip"
+    assert plain.content == body
+    assert again.status_code == 304

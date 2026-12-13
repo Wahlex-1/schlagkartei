@@ -1,13 +1,17 @@
 import asyncio
 import contextlib
 import logging
+import mimetypes
+import stat
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
+import anyio
 from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import Headers
 from starlette.responses import Response
 from starlette.types import Scope
 
@@ -25,11 +29,29 @@ from app.work.gps import run_retention_nightly
 
 class WebFiles(StaticFiles):
     """Flutter web build. File names carry no hash, so caches must revalidate every time;
-    otherwise Cloudflare keeps serving an old app for hours after an update."""
+    otherwise Cloudflare keeps serving an old app for hours after an update.
+
+    Where the image build left a Brotli copy (`<file>.br`, infra/Dockerfile.prod) and the
+    browser accepts br, that copy goes out instead; the gzip middleware leaves it alone."""
 
     async def get_response(self, path: str, scope: Scope) -> Response:
-        response = await super().get_response(path, scope)
+        response = await self._brotli(path, scope) or await super().get_response(path, scope)
         response.headers["Cache-Control"] = "no-cache"
+        response.headers.add_vary_header("Accept-Encoding")
+        return response
+
+    async def _brotli(self, path: str, scope: Scope) -> Response | None:
+        accepted = Headers(scope=scope).get("accept-encoding", "")
+        if "br" not in accepted or scope["method"] not in ("GET", "HEAD") or not path:
+            return None
+        full_path, stat_result = await anyio.to_thread.run_sync(self.lookup_path, path + ".br")
+        if stat_result is None or not stat.S_ISREG(stat_result.st_mode):
+            return None
+        response = self.file_response(full_path, stat_result, scope)
+        response.headers["Content-Type"] = (
+            mimetypes.guess_type(path)[0] or "application/octet-stream"
+        )
+        response.headers["Content-Encoding"] = "br"
         return response
 
 
