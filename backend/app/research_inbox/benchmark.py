@@ -32,9 +32,19 @@ def _number(value: str) -> float:
     return float(value) if value else 0.0
 
 
-def farm_values(archives: list[Path]) -> dict[tuple[int, str], float]:
-    """AKh/ha per (season, work type key) of one farm, from all its datasets."""
+def training_group(training: str) -> str | None:
+    """Both bows together; own wording does not count (as app.models.plots)."""
+    if training in ("flat_bow", "half_bow"):
+        return "bow"
+    return training if training in ("cordon", "minimal", "reverse") else None
+
+
+def farm_values(archives: list[Path]) -> dict[tuple[int, str, str], float]:
+    """AKh/ha per (season, work type key, training group) of one farm, from all its
+    datasets. The group "" holds all plots; the others only plots with that training
+    in the wine year (ADR-099)."""
     plot_area: dict[str, float] = {}
+    training: dict[tuple[str, int], str] = {}
     rows: list[dict[str, str]] = []
     for path in sorted(archives):
         with zipfile.ZipFile(path) as archive:
@@ -42,10 +52,19 @@ def farm_values(archives: list[Path]) -> dict[tuple[int, str], float]:
             if "plots.csv" in names:
                 for p in csv.DictReader(io.StringIO(archive.read("plots.csv").decode())):
                     plot_area[p["plot"]] = _number(p["area_m2"])
+            if "plot_seasons.csv" in names:
+                text = archive.read("plot_seasons.csv").decode()
+                for s in csv.DictReader(io.StringIO(text)):
+                    if (group := training_group(s["training"])) and s["season"].isdigit():
+                        training[(s["plot"], int(s["season"]))] = group
             if "work.csv" in names:
                 rows += csv.DictReader(io.StringIO(archive.read("work.csv").decode()))
 
-    hours: dict[tuple[int, str], float] = defaultdict(float)
+    def groups(plot: str, season: int) -> tuple[str, ...]:
+        group = training.get((plot, season))
+        return ("", group) if group else ("",)
+
+    hours: dict[tuple[int, str, str], float] = defaultdict(float)
     # Area of one pass: each entry once, a plot at most once per work type and day.
     pass_area: dict[tuple[str, str, str], float] = defaultdict(float)
     counted: set[tuple[str, str]] = set()
@@ -59,7 +78,8 @@ def farm_values(archives: list[Path]) -> dict[tuple[int, str], float]:
         first = entry not in counted
         counted.add(entry)
         helpers = int(_number(r["helpers"])) if first else 0
-        hours[(season, key)] += field_s * (1 + helpers) / 3600
+        for group in groups(r["plot"], season):
+            hours[(season, key, group)] += field_s * (1 + helpers) / 3600
         if first and r["plot"]:
             pass_key = (r["date"], key, r["plot"])
             limit = plot_area.get(r["plot"])
@@ -68,9 +88,11 @@ def farm_values(archives: list[Path]) -> dict[tuple[int, str], float]:
                 m2 = max(0.0, min(m2, limit - pass_area[pass_key]))
             pass_area[pass_key] += m2
 
-    area: dict[tuple[int, str], float] = defaultdict(float)
-    for (day, key, _), m2 in pass_area.items():
-        area[(season_of(date.fromisoformat(day)), key)] += m2
+    area: dict[tuple[int, str, str], float] = defaultdict(float)
+    for (day, key, plot), m2 in pass_area.items():
+        season = season_of(date.fromisoformat(day))
+        for group in groups(plot, season):
+            area[(season, key, group)] += m2
     return {
         k: hours[k] / (m2 / 10_000) for k, m2 in area.items() if m2 >= MIN_AREA_M2 and hours.get(k)
     }
@@ -81,9 +103,15 @@ def coarse(value: float) -> float:
     return round(value, 2 if value < 1 else 1)
 
 
+def _spread(farms: list[float]) -> dict[str, Any]:
+    q1, median, q3 = statistics.quantiles(farms, n=4, method="inclusive")
+    return {"farms": len(farms), "median": coarse(median), "p25": coarse(q1), "p75": coarse(q3)}
+
+
 def benchmarks(participants: Path) -> dict[str, dict[str, dict[str, Any]]]:
-    """{season: {work type key: {farms, median, p25, p75}}} with enough farms."""
-    values: dict[tuple[int, str], list[float]] = defaultdict(list)
+    """{season: {work type key: {farms, median, p25, p75, by_training}}} with enough
+    farms; by_training holds the same per training group, again only with enough farms."""
+    values: dict[tuple[int, str, str], list[float]] = defaultdict(list)
     if participants.is_dir():
         for folder in participants.iterdir():
             if not (folder / APPROVED).is_file():
@@ -93,14 +121,13 @@ def benchmarks(participants: Path) -> dict[str, dict[str, dict[str, Any]]]:
                 for k, v in farm_values(archives).items():
                     values[k].append(v)
     out: dict[str, dict[str, dict[str, Any]]] = defaultdict(dict)
-    for (season, key), farms in sorted(values.items()):
-        if len(farms) < MIN_FARMS:
+    for (season, key, group), farms in sorted(values.items()):
+        if group or len(farms) < MIN_FARMS:
             continue
-        q1, median, q3 = statistics.quantiles(farms, n=4, method="inclusive")
-        out[str(season)][key] = {
-            "farms": len(farms),
-            "median": coarse(median),
-            "p25": coarse(q1),
-            "p75": coarse(q3),
+        by_training = {
+            g: _spread(f)
+            for (s, k, g), f in sorted(values.items())
+            if g and s == season and k == key and len(f) >= MIN_FARMS
         }
+        out[str(season)][key] = _spread(farms) | {"by_training": by_training}
     return dict(out)

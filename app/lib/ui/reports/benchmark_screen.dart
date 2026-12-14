@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../reports/report.dart';
 import '../../research/benchmark.dart';
 import '../messages.dart';
+import '../plots/description_texts.dart';
 import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
@@ -54,6 +55,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
     final current = seasonOf(berlinToday());
     final data = _data;
     String n(double v) => Units.decimal(v, locale);
+    final showOthers = data != null && data.joined && data.othersReachable && data.approved;
 
     Widget row(BenchmarkRow r) {
       final others = r.others;
@@ -96,7 +98,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                         '${verdict == null ? '' : ' · $verdict'}',
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
-            if (data != null && data.joined && data.othersReachable && data.approved)
+            if (showOthers)
               line(
                 l10n.benchmarkOthers,
                 others == null
@@ -107,6 +109,20 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                         n(others.p75),
                         others.farms,
                       ),
+              ),
+            for (final t in r.byTraining)
+              line(
+                l10n.benchmarkOnlyTraining(groupText(l10n, t.training)),
+                [
+                  if (t.own == null)
+                    l10n.benchmarkOwnNone
+                  else
+                    '${n(t.own!)} AKh/ha · ${n(t.ownAreaHa)} ha',
+                  if (showOthers)
+                    t.others == null
+                        ? l10n.benchmarkOthersTooFew
+                        : l10n.benchmarkOthersShort(n(t.others!.median), t.others!.farms),
+                ].join(' · '),
               ),
             if (r.thesis.isNotEmpty) line(l10n.benchmarkThesis, thesis),
             if (ktbl != null)
@@ -171,6 +187,14 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                   child: Text(l10n.benchmarkAwaitingApproval),
                 ),
               InsetGroup(dividerIndent: 16, children: [for (final r in data.rows) row(r)]),
+              if (data.rows.any((r) => r.byTraining.isNotEmpty))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  child: Text(
+                    l10n.benchmarkTrainingHint,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
               if (data.joined && data.minFarms != null)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),

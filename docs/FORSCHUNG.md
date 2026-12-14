@@ -41,13 +41,14 @@ docker compose -f infra/docker-compose.prod.yml exec research \
 docker compose -f infra/docker-compose.prod.yml cp research:/srv/research/auswertung ./auswertung
 ```
 
-Das ergibt vier Tabellen, z. B. für pandas im Jupyter-Notebook:
+Das ergibt fünf Tabellen, z. B. für pandas im Jupyter-Notebook:
 
 | Datei | Inhalt |
 |---|---|
 | `farms.csv` | ein Betrieb je Zeile: Landkreis, ha Weinbau und Acker (gerundet), Größenklasse |
 | `plots.csv` | Schläge aus dem jeweils neuesten Datensatz eines Betriebs |
 | `plot_crops.csv` | Ackerkulturen je Erntejahr |
+| `plot_seasons.csv` | Erziehung, Bodenpflege bzw. Bodenbearbeitung und Zwischenfrucht je Weinjahr (ab Schema 2, ADR-099) |
 | `work.csv` | alle Arbeitsgänge aller Quartale, mit `participant` und `quarter` |
 
 Jede Spalte ist in der `README.md` in jedem ZIP beschrieben. Schlag-Pseudonyme bleiben je Betrieb über alle Quartale gleich. `session` fasst die Personen eines Trupps zusammen. Für die Datenprüfung wie in der Masterarbeit sind `source` (gps, live, manual, check) und `correction` dabei.
@@ -74,7 +75,7 @@ Der Text steht in den Sprachdateien der App (`research…`-Einträge in `app/lib
 > **Daten für die Forschung spenden?**
 > [Name, Einrichtung] erforscht, wie viel Arbeitszeit Weinbau und Ackerbau in verschiedenen Betrieben brauchen, um Betriebe miteinander vergleichen zu können. Dafür können Sie freiwillig Daten Ihrer Schlagkartei zur Verfügung stellen. Ohne Ihre Zustimmung wird nichts gesendet.
 >
-> **Was gesendet wird:** Arbeitszeiten (Arbeitsart, Datum, Feld- und Wegzeit, Fläche, Art der Maschine, Rolle der Person), Schläge (Fläche gerundet, Sorte, Unterlage, Pflanzjahr, Abstände, Erziehung, Kultur), Betrieb (Landkreis, Größenklasse).
+> **Was gesendet wird:** Arbeitszeiten (Arbeitsart, Datum, Feld- und Wegzeit, Fläche, Art der Maschine, Rolle der Person), Schläge (Fläche gerundet, Sorte, Unterlage, Pflanzjahr, Abstände, Kultur; je Weinjahr Erziehung, Bodenpflege bzw. Bodenbearbeitung und Zwischenfrucht), Betrieb (Landkreis, Größenklasse).
 > **Was nie gesendet wird:** Namen von Personen, Betrieb und Schlägen, Anschrift, Flurstücke, Karten und GPS-Spuren, Notizen, Pflanzenschutz.
 > **Schutz:** pseudonymisiert mit einem Schlüssel, der auf Ihrem Server bleibt; verschlüsselt übertragen; nur für die Forschung, kein Verkauf, keine Weitergabe; veröffentlicht werden nur zusammengefasste Ergebnisse; jederzeit widerrufbar, dann wird alles Gesendete gelöscht.
 > **Wann:** einmal im Quartal automatisch, nachts; beim ersten Mal auch die bisher erfassten Arbeitszeiten.

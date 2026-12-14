@@ -14,6 +14,25 @@ class BenchmarkOthers {
   final double p75;
 }
 
+/// The same values for the plots with one training group in the wine year (ADR-099).
+class BenchmarkTraining {
+  BenchmarkTraining.fromJson(Map<String, dynamic> j)
+    : training = j['training'] as String,
+      own = (j['own_akh_ha'] as num?)?.toDouble(),
+      ownHours = (j['own_hours'] as num).toDouble(),
+      ownAreaHa = (j['own_area_ha'] as num).toDouble(),
+      others = j['others'] == null
+          ? null
+          : BenchmarkOthers.fromJson(j['others'] as Map<String, dynamic>);
+
+  /// bow (flat and half bow), cordon, minimal or reverse.
+  final String training;
+  final double? own;
+  final double ownHours;
+  final double ownAreaHa;
+  final BenchmarkOthers? others;
+}
+
 class BenchmarkRow {
   BenchmarkRow.fromJson(Map<String, dynamic> j)
     : key = j['key'] as String,
@@ -27,7 +46,11 @@ class BenchmarkRow {
       thesis = [for (final v in j['thesis'] as List<dynamic>) (v as num?)?.toDouble()],
       ktblMin = (j['ktbl_min'] as num?)?.toDouble(),
       ktblMax = (j['ktbl_max'] as num?)?.toDouble(),
-      ktblNote = j['ktbl_note'] as String?;
+      ktblNote = j['ktbl_note'] as String?,
+      byTraining = [
+        for (final t in j['by_training'] as List<dynamic>? ?? const [])
+          BenchmarkTraining.fromJson(t as Map<String, dynamic>),
+      ];
 
   final String key;
   final Map<String, String> name;
@@ -43,6 +66,9 @@ class BenchmarkRow {
   final double? ktblMin;
   final double? ktblMax;
   final String? ktblNote;
+
+  /// Only training groups the farm has plots of in the wine year.
+  final List<BenchmarkTraining> byTraining;
 
   String label(String language) => name[language] ?? name['de'] ?? key;
 

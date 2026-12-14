@@ -18,7 +18,7 @@ from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.farm import Modules, store_modules
-from app.models import FarmSetting, ResearchExport, ResearchParticipation
+from app.models import FarmSetting, PlotSeason, ResearchExport, ResearchParticipation
 from app.research import schedule
 from app.research.client import InboxClient
 from app.research.dataset import CONSENT_VERSION, build_dataset
@@ -240,7 +240,9 @@ async def test_join_send_pseudonymised_and_withdraw(
 
     preview = await client.get(f"{RESEARCH}/preview", headers=admin.headers)
     assert preview.status_code == 200
-    assert set(preview.json()["samples"]) == {"plots.csv", "plot_crops.csv", "work.csv"}
+    assert set(preview.json()["samples"]) == {
+        "plots.csv", "plot_crops.csv", "plot_seasons.csv", "work.csv",
+    }  # fmt: skip
 
     status = (await client.get(RESEARCH, headers=admin.headers)).json()
     assert "2033-Q2" in [e["quarter"] for e in status["exports"]]
@@ -289,3 +291,39 @@ async def test_research_is_for_admin_only(
     token = people["staff"]["access_token"]
     response = await client.get(RESEARCH, headers={"Authorization": f"Bearer {token}"})
     assert response.status_code == 403
+
+
+async def test_plot_values_per_wine_year_as_keys_and_soil_only_with_the_new_consent(
+    refs: dict[str, Any], sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    """ADR-099: own wording leaves only as "own", notes never; farms that agreed to
+    the text before 2026-12-14 send the training only."""
+    plots = [uuid.UUID(p["id"]) for p in refs["plots"]]
+    async with sessionmaker() as session:
+        session.add_all([
+            PlotSeason(plot_id=plots[0], season=2047, training="half_bow", training_canes=2,
+                       soil="alternate_green", notes="Nachbar Huber mäht mit"),
+            PlotSeason(plot_id=plots[0], season=2048, training="Pendelbogen bei Huber",
+                       soil="Gasse 3 bei Huber offen"),
+        ])  # fmt: skip
+        await session.commit()
+
+        def rows(dataset: Any) -> list[dict[str, str]]:
+            text = dataset.files["plot_seasons.csv"].decode()
+            assert "Huber" not in text
+            assert "Huber" not in dataset.files["plots.csv"].decode()
+            return [r for r in csv.DictReader(io.StringIO(text)) if r["season"] in ("2047", "2048")]
+
+        key = "k" * 32
+        now = await build_dataset(session, uuid.uuid4(), key, (2032, 2))
+        assert [(r["training"], r["training_canes"], r["soil"]) for r in rows(now)] == [
+            ("half_bow", "2", "alternate_green"), ("own", "", "own"),
+        ]  # fmt: skip
+        plots_csv = list(csv.DictReader(io.StringIO(now.files["plots.csv"].decode())))
+        assert "own" in {p["training_system"] for p in plots_csv}
+
+        before = await build_dataset(session, uuid.uuid4(), key, (2032, 2),
+                                     consent_version="2026-12-12")  # fmt: skip
+        assert [(r["training"], r["soil"]) for r in rows(before)] == [
+            ("half_bow", ""), ("own", ""),
+        ]  # fmt: skip

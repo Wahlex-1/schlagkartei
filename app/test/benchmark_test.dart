@@ -49,4 +49,22 @@ void main() {
     expect(b.rows.map((r) => r.key), ['pruning', 'mulching']);
     expect(b.rows.last.ktblMin, isNull);
   });
+  test('reads the values per training group, also from an older server', () {
+    final row = BenchmarkRow.fromJson({
+      ..._row(own: 20),
+      'by_training': [
+        {
+          'training': 'minimal',
+          'own_akh_ha': 6.5,
+          'own_hours': 6.5,
+          'own_area_ha': 1.0,
+          'others': {'farms': 5, 'median': 7, 'p25': 6, 'p75': 8},
+        },
+      ],
+    });
+    expect(row.byTraining.single.training, 'minimal');
+    expect(row.byTraining.single.own, 6.5);
+    expect(row.byTraining.single.others!.median, 7);
+    expect(BenchmarkRow.fromJson(_row()).byTraining, isEmpty);
+  });
 }

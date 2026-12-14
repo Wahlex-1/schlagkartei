@@ -39,7 +39,9 @@ MAX_UNPACKED_BYTES = 200 * 1024 * 1024
 MAX_PARTICIPANT_BYTES = 300 * 1024 * 1024
 MIN_FREE_BYTES = 2 * 1024 * 1024 * 1024
 FIRST_YEAR = 2000
-ALLOWED_FILES = {"meta.json", "README.md", "plots.csv", "plot_crops.csv", "work.csv"}
+ALLOWED_FILES = {
+    "meta.json", "README.md", "plots.csv", "plot_crops.csv", "plot_seasons.csv", "work.csv",
+}  # fmt: skip
 
 
 class InboxSettings(BaseSettings):

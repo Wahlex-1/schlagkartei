@@ -28,16 +28,21 @@ from app.models import (
     PlotCrop,
     PlotKind,
     PlotParcel,
+    PlotSeason,
     User,
     Variety,
     WorkSession,
     WorkType,
 )
+from app.models.plots import SOIL_KEYS, TILLAGE_KEYS, TRAINING_KEYS
 from app.research.schedule import BERLIN, Quarter, first_day, label, next_quarter
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 # 2026-12-12: farm comparison first, keeping for research second (ADR-094).
-CONSENT_VERSION = "2026-12-12"
+# 2026-12-14: soil care, tillage and catch crop per wine year (ADR-099).
+CONSENT_VERSION = "2026-12-14"
+# Farms that agreed to an earlier text send only what that text named.
+SOIL_CONSENT = "2026-12-14"
 
 PLOT_COLUMNS = [
     "plot", "kind", "valid_from", "valid_to", "status", "area_m2", "variety", "variety_color",
@@ -45,6 +50,8 @@ PLOT_COLUMNS = [
     "training_system", "crop_eppo_code",
 ]  # fmt: skip
 CROP_COLUMNS = ["plot", "season", "crop_eppo_code", "crop_name"]
+SEASON_COLUMNS = ["plot", "season", "training", "training_canes", "soil", "catch_crop"]
+OWN = "own"
 WORK_COLUMNS = [
     "session", "plot", "date", "start", "end", "work_type_key", "work_type", "category",
     "counts_area", "machine_kind", "implement_kind", "role", "crew_size", "helpers",
@@ -52,7 +59,7 @@ WORK_COLUMNS = [
     "source", "correction",
 ]  # fmt: skip
 
-README = """# Forschungsdatensatz der Schlagkartei (Schema 1)
+README = """# Forschungsdatensatz der Schlagkartei (Schema 2)
 
 Freiwillig gespendet, pseudonymisiert. Ein Datensatz je Betrieb und Quartal.
 
@@ -66,10 +73,19 @@ gerundet · farm.size_class: Größenklasse der Rebfläche.
 plot: Pseudonym, bleibt über Neuanlagen und Quartale gleich · kind: vineyard/arable ·
 valid_from/valid_to: Gültigkeit dieses Zeitraums · status: active/cleared · area_m2: auf
 100 m² gerundet · variety, variety_color, rootstock, planting_year · row_spacing_m,
-vine_spacing_m, row_count, training_system · crop_eppo_code: feste Kultur (Rebe = VITVI).
+vine_spacing_m, row_count · training_system: Erziehung des letzten Weinjahrs aus
+plot_seasons.csv, sonst die frühere feste Angabe · crop_eppo_code: feste Kultur (Rebe = VITVI).
 
 ## plot_crops.csv - Ackerkulturen je Erntejahr
 plot · season · crop_eppo_code · crop_name.
+
+## plot_seasons.csv - Schlagbeschreibung je Weinjahr (ab Schema 2)
+plot · season: Weinjahr = Erntejahr · training: flat_bow (Flachbogen), half_bow
+(Halbbogen), cordon, minimal (Minimalschnitt), reverse (Umkehrerziehung), own (eigene
+Angabe des Betriebs) · training_canes: Ruten bei Flach- und Halbbogen (1 oder 2) ·
+soil: Weinberg all_green, alternate_green (jede 2. Gasse), all_open; Acker plough,
+mulch_till, direct_drill; own · catch_crop: Zwischenfrucht (Acker). soil und
+catch_crop nur mit Einwilligung ab Fassung 2026-12-14.
 
 ## work.csv - ein Arbeitsgang je Person und Schlag im Quartal
 session: Pseudonym des Eintrags, gemeinsam für alle Personen eines Trupps · plot ·
@@ -192,6 +208,18 @@ async def build_dataset(
     def plot_name(plot_id: uuid.UUID | None) -> str | None:
         return None if plot_id is None else pseudonym(key, "plot", roots.get(plot_id, plot_id))
 
+    seasons = list(
+        await session.scalars(
+            select(PlotSeason).where(PlotSeason.active).order_by(PlotSeason.season)
+        )
+    )
+    latest_training = {s.plot_id: s.training for s in seasons if s.training}
+    with_soil = consent_version >= SOIL_CONSENT
+
+    def key_or_own(value: str | None, keys: tuple[str, ...]) -> str | None:
+        # Own wording stays on the farm: it may name people or places.
+        return None if value is None else value if value in keys else OWN
+
     plot_rows = []
     for p in plots:
         if not p.active:
@@ -213,7 +241,11 @@ async def build_dataset(
             "row_spacing_m": p.row_spacing_m,
             "vine_spacing_m": p.vine_spacing_m,
             "row_count": p.row_count,
-            "training_system": p.training_system,
+            "training_system": (
+                key_or_own(latest_training[p.id], TRAINING_KEYS)
+                if p.id in latest_training
+                else p.training_system
+            ),
             "crop_eppo_code": p.crop_eppo_code,
         })  # fmt: skip
 
@@ -223,6 +255,14 @@ async def build_dataset(
         for c in await session.scalars(
             select(PlotCrop).where(PlotCrop.active).order_by(PlotCrop.season)
         )
+    ]  # fmt: skip
+
+    season_rows = [
+        {"plot": plot_name(s.plot_id), "season": s.season,
+         "training": key_or_own(s.training, TRAINING_KEYS), "training_canes": s.training_canes,
+         "soil": key_or_own(s.soil, SOIL_KEYS + TILLAGE_KEYS) if with_soil else None,
+         "catch_crop": s.catch_crop if with_soil else None}
+        for s in seasons
     ]  # fmt: skip
 
     roles = {u.id: u.role.value for u in await session.scalars(select(User))}
@@ -287,11 +327,13 @@ async def build_dataset(
         "README.md": README.encode(),
         "plots.csv": _csv(PLOT_COLUMNS, plot_rows),
         "plot_crops.csv": _csv(CROP_COLUMNS, crop_rows),
+        "plot_seasons.csv": _csv(SEASON_COLUMNS, season_rows),
         "work.csv": _csv(WORK_COLUMNS, work_rows),
     }
     rows = {
         "plots.csv": len(plot_rows),
         "plot_crops.csv": len(crop_rows),
+        "plot_seasons.csv": len(season_rows),
         "work.csv": len(work_rows),
     }
     return Dataset(label(quarter), files, rows)

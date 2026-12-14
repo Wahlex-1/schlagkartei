@@ -2,8 +2,9 @@
 
     python -m app.research_inbox.collect --out /srv/research/auswertung
 
-work.csv and plot_crops.csv get the columns `participant` and `quarter`;
-plots.csv and farms.csv come from each farm's latest dataset only.
+Every row gets the columns `participant` and `quarter`. work.csv comes from all
+datasets; plots.csv, plot_crops.csv, plot_seasons.csv and farms.csv from each farm's
+latest dataset only.
 """
 
 import argparse
@@ -16,11 +17,12 @@ from typing import Any
 
 from app.research_inbox.main import get_inbox_settings
 
+LATEST = ("plots.csv", "plot_crops.csv", "plot_seasons.csv", "farms.csv")
+
 
 def collect(inbox_dir: Path, out: Path) -> dict[str, int]:
     out.mkdir(parents=True, exist_ok=True)
-    tables: dict[str, list[dict[str, Any]]] = {"work.csv": [], "plot_crops.csv": [],
-                                               "plots.csv": [], "farms.csv": []}  # fmt: skip
+    tables: dict[str, list[dict[str, Any]]] = {name: [] for name in (*LATEST, "work.csv")}
     for folder in sorted((inbox_dir / "participants").iterdir()):
         datasets = sorted(folder.glob("*.zip"))
         for i, path in enumerate(datasets):
@@ -28,7 +30,7 @@ def collect(inbox_dir: Path, out: Path) -> dict[str, int]:
             with zipfile.ZipFile(path) as archive:
                 meta = json.loads(archive.read("meta.json"))
                 extra = {"participant": meta["participant"], "quarter": meta["quarter"]}
-                names = ["work.csv"] + (["plots.csv", "plot_crops.csv"] if latest else [])
+                names = ["work.csv"] + ([n for n in LATEST if n != "farms.csv"] if latest else [])
                 for name in names:
                     if name not in archive.namelist():
                         continue
