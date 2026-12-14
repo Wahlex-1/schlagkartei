@@ -22,6 +22,8 @@
 #   SK_DUENGUNG=ja|nein (Düngung nach DüV, Vorgabe nein)
 #   SK_EINRICHTUNGSCODE (selbst gewählt, mindestens 12 Zeichen): damit unter
 #   https://<Adresse>/setup die Betriebsleitung anlegen, ohne sich am Server anzumelden
+#   SK_NAME (+ SK_NAME_CODE von der Reservierung auf der Webseite): kostenlose Adresse
+#   <name>.open-schlagkartei.de statt SK_ADRESSE, nur bei direktem Zugang (ADR-101)
 set -euo pipefail
 
 # Bei "curl … | bash" liest bash das Skript stückweise aus stdin. Befehle wie
@@ -36,6 +38,9 @@ BRANCH=${SK_BRANCH:-stable}
 DIR=${SK_DIR:-/opt/schlagkartei}
 IMAGE=${SK_IMAGE:-ghcr.io/wahlex-1/schlagkartei-api:stable}
 ENV_FILE=$DIR/infra/.env
+# Kostenlose Adressen für Betriebe ohne eigene Domain (ADR-101)
+ADRESSDIENST=${SK_ADRESSDIENST:-https://adressen.open-schlagkartei.de}
+ADRESS_ZONE=${SK_ADRESS_ZONE:-open-schlagkartei.de}
 COMPOSE=(docker compose -f "$DIR/infra/docker-compose.prod.yml")
 
 # --- Ausgabe und Fragen ------------------------------------------------------------
@@ -80,6 +85,39 @@ setze() {
   rm -f "$tmp"
 }
 wert() { sed -n "s/^$1=//p" "$ENV_FILE" | tail -n 1; }
+
+# adresse_holen NAME [CODE]: holt NAME.$ADRESS_ZONE beim Adressdienst für die IPv4-Adresse
+# dieses Servers (und, wenn vorhanden, IPv6). Setzt ADRESSE_TOKEN.
+# Rückgabe 1 = vergeben oder nicht erlaubt, 2 = Dienst nicht erreichbar (ADRESSE_FEHLER).
+adresse_holen() {
+  local body antwort code
+  body=$(printf '{"name":"%s"%s}' "$1" "${2:+,\"claim\":\"$2\"}")
+  if ! antwort=$(curl -4 -sS --max-time 30 -w '\n%{http_code}' -X POST \
+    -H 'Content-Type: application/json' --data "$body" "$ADRESSDIENST/v1/names" 2>&1); then
+    ADRESSE_FEHLER="$ADRESSDIENST ist nicht erreichbar"
+    return 2
+  fi
+  code=${antwort##*$'\n'}
+  antwort=${antwort%$'\n'*}
+  case $code in
+    201) ADRESSE_TOKEN=$(printf '%s' "$antwort" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p') ;;
+    409) return 1 ;;
+    *)
+      ADRESSE_FEHLER="Der Adressdienst meldet $code: $antwort"
+      return 2
+      ;;
+  esac
+  [[ -n $ADRESSE_TOKEN ]] || fehler "Der Adressdienst hat keinen Schlüssel geschickt: $antwort"
+  adresse_melden "$1" "$ADRESSE_TOKEN"
+}
+
+# adresse_melden NAME TOKEN: zeigt die Adresse auf die heutigen IP-Adressen dieses Servers
+adresse_melden() {
+  curl -4 -fsS --max-time 30 -o /dev/null -X PUT -H "Authorization: Bearer $2" \
+    "$ADRESSDIENST/v1/names/$1" 2>/dev/null || true
+  curl -6 -fsS --max-time 30 -o /dev/null -X PUT -H "Authorization: Bearer $2" \
+    "$ADRESSDIENST/v1/names/$1" 2>/dev/null || true
+}
 zufall() { openssl rand -hex 32; }
 # sql "SELECT …": eine Zahl aus der Datenbank der Schlagkartei
 sql() {
@@ -149,6 +187,55 @@ if $erstinstallation; then
     *) SK_ZUGANG=tunnel ;;
   esac
 
+  # Kostenlose Adresse <name>.open-schlagkartei.de (ADR-101): braucht eine öffentliche IP
+  kostenlos=false
+  ADRESSE_NAME= ADRESSE_TOKEN=
+  if [[ $SK_ZUGANG == direkt && -z ${SK_ADRESSE-} ]]; then
+    if [[ -z ${SK_NAME-} && -n $TTY ]]; then
+      echo
+      info "Ohne eigene Domain gibt es eine kostenlose Adresse wie weingut-mueller.$ADRESS_ZONE."
+      frage SK_KOSTENLOS "Kostenlose Adresse nehmen? (ja/nein)" ja
+      ja "$SK_KOSTENLOS" || SK_NAME=
+      while ja "$SK_KOSTENLOS"; do
+        frage SK_NAME "Wunschname, z. B. weingut-mueller"
+        SK_NAME=$(printf '%s' "$SK_NAME" | tr 'A-Z_ ' 'a-z--')
+        if [[ ! $SK_NAME =~ ^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$ ]]; then
+          info "Nur Kleinbuchstaben, Ziffern und Bindestriche, 3 bis 40 Zeichen, bitte nochmal."
+        else
+          rc=0
+          adresse_holen "$SK_NAME" || rc=$?
+          case $rc in
+            0) break ;;
+            1) info "$SK_NAME.$ADRESS_ZONE ist schon vergeben oder nicht erlaubt, bitte einen anderen." ;;
+            *)
+              info "$ADRESSE_FEHLER."
+              info "Dann bitte eine eigene Adresse angeben (DNS-Eintrag nötig)."
+              SK_NAME=
+              break
+              ;;
+          esac
+        fi
+        SK_NAME=
+      done
+    elif [[ -n ${SK_NAME-} ]]; then
+      [[ $SK_NAME =~ ^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$ ]] || fehler "SK_NAME ist kein gültiger Name: $SK_NAME"
+      [[ ${SK_NAME_CODE-} =~ ^[A-Za-z0-9_-]*$ ]] || fehler "SK_NAME_CODE enthält ungültige Zeichen"
+      rc=0
+      adresse_holen "$SK_NAME" "${SK_NAME_CODE-}" || rc=$?
+      case $rc in
+        0) ;;
+        1) fehler "$SK_NAME.$ADRESS_ZONE ist vergeben oder die Reservierung abgelaufen. Auf der Webseite einen neuen Namen reservieren." ;;
+        *) fehler "$ADRESSE_FEHLER. Später erneut versuchen: sudo $DIR/infra/install.sh" ;;
+      esac
+    fi
+    if [[ -n ${SK_NAME-} ]]; then
+      kostenlos=true
+      ADRESSE_NAME=$SK_NAME
+      SK_ADRESSE=https://$SK_NAME.$ADRESS_ZONE
+      ok "Adresse $SK_ADRESSE zeigt auf diesen Server"
+    fi
+  fi
+
   while :; do
     frage SK_ADRESSE "Adresse der Schlagkartei, z. B. schlagkartei.ihr-weingut.de"
     SK_ADRESSE=${SK_ADRESSE%/}
@@ -160,7 +247,7 @@ if $erstinstallation; then
     SK_ADRESSE=
   done
 
-  if [[ $SK_ZUGANG == direkt ]]; then
+  if [[ $SK_ZUGANG == direkt ]] && ! $kostenlos; then
     host=${SK_ADRESSE#https://}
     info "Beim Anbieter der Domain einen DNS-Eintrag anlegen:"
     info "  ${bold}$host  A  $oeffentlich${off}"
@@ -290,6 +377,10 @@ if $erstinstallation; then
     setze COMPOSE_PROFILES caddy
     setze TUNNEL_SCALE 0
     setze CADDY_DOMAIN "${SK_ADRESSE#https://}"
+    if [[ -n $ADRESSE_TOKEN ]]; then
+      setze ADRESSE_NAME "$ADRESSE_NAME"
+      setze ADRESSE_TOKEN "$ADRESSE_TOKEN"
+    fi
   else
     setze TUNNEL_TOKEN "$SK_TUNNEL_TOKEN"
   fi
@@ -298,6 +389,10 @@ if $erstinstallation; then
 fi
 # Fertiges Image von GitHub statt 10 bis 20 Minuten Bauen (infra/deploy.sh)
 [[ -n $(wert SCHLAGKARTEI_IMAGE) ]] || setze SCHLAGKARTEI_IMAGE "$IMAGE"
+# Kostenlose Adresse: nach einem Umzug zeigt sie wieder auf diesen Server (ADR-101)
+if [[ -n $(wert ADRESSE_TOKEN) ]]; then
+  adresse_melden "$(wert ADRESSE_NAME)" "$(wert ADRESSE_TOKEN)"
+fi
 chown "$BESITZER": "$ENV_FILE"
 chmod 600 "$ENV_FILE"
 

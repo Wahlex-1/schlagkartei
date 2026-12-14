@@ -17,7 +17,9 @@ runcmd:
     - |
       export SK_MIETSERVER=ja
       export SK_ZUGANG=direkt
-      # Adresse der Schlagkartei
+      # Adresse der Schlagkartei. Ohne eigene Domain stattdessen den auf
+      # open-schlagkartei.de/einrichten reservierten Namen (ADR-101):
+      #   export SK_NAME="weingut-mueller"  und  export SK_NAME_CODE="<Reservierungscode>"
       export SK_ADRESSE="schlagkartei.ihr-weingut.de"
       # Selbst gewählter Einrichtungscode, mindestens 12 Zeichen, nur für den ersten Zugang
       export SK_EINRICHTUNGSCODE="bitte-hier-etwas-eigenes"
