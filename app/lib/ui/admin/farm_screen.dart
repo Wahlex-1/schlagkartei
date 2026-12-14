@@ -180,6 +180,15 @@ class _FarmScreenState extends ConsumerState<FarmScreen> {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/admin/farm/guidance'),
                 ),
+                // Load or reload districts from the surveying office (ADR-100).
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.grid_on_outlined),
+                  title: Text(l10n.cadastreTitle),
+                  subtitle: Text(l10n.cadastreHint),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => context.push('/admin/farm/cadastre'),
+                ),
                 if (kIsWeb) ...[
                   // Backup, automatic updates and the backup password (ADR-092).
                   ListTile(

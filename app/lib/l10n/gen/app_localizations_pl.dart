@@ -5701,4 +5701,65 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get benchmarkTrainingHint =>
       'Wiersze „tylko …” liczą działki z tym systemem prowadzenia w danym roczniku (opis działki).';
+
+  @override
+  String get cadastreTitle => 'Działki ewidencyjne';
+
+  @override
+  String get cadastreHint => 'Wczytaj obręby lub wczytaj je ponownie po podziale działek';
+
+  @override
+  String get cadastreIntro =>
+      'Działki z granicami pochodzą z urzędu geodezyjnego Nadrenii-Palatynatu. Obręby z wniosku o dopłaty są wczytywane automatycznie. Tutaj wczytasz kolejne lub pobierzesz aktualny stan po podziale działek.';
+
+  @override
+  String get cadastreSearch => 'Szukaj obrębu';
+
+  @override
+  String get cadastreLoad => 'Wczytaj';
+
+  @override
+  String get cadastreReload => 'Wczytaj ponownie';
+
+  @override
+  String get cadastreNone => 'Nie wczytano jeszcze żadnego obrębu.';
+
+  @override
+  String cadastreStored(int count, String date) {
+    return '$count działek · stan na $date';
+  }
+
+  @override
+  String cadastreResult(String name, int parcels, int removed) {
+    return '$name: wczytano $parcels działek, $removed już nie istnieje';
+  }
+
+  @override
+  String get cadastreNotFound => 'Urząd geodezyjny nie zna tego obrębu.';
+
+  @override
+  String get cadastreUnreachable =>
+      'Urząd geodezyjny jest teraz niedostępny. Spróbuj ponownie później.';
+
+  @override
+  String get serverStorageBox => 'Hetzner Storage Box';
+
+  @override
+  String get serverOtherTarget => 'Inny cel';
+
+  @override
+  String get serverBoxUser => 'Nazwa użytkownika Storage Box';
+
+  @override
+  String get serverBoxUserHint => 'np. u12345, widoczna przy Storage Box w koncie Hetzner';
+
+  @override
+  String get serverBoxPassword => 'Hasło Storage Box';
+
+  @override
+  String get serverBoxHint =>
+      'Najpierw włącz w koncie Hetzner przy Storage Box „SSH support” i „External reachability”. Serwer potrzebuje hasła tylko raz, aby zapisać tam swój klucz. Hasło nie jest przechowywane.';
+
+  @override
+  String get serverBoxConnect => 'Połącz i wykonaj kopię próbną';
 }

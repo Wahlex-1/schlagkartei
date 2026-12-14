@@ -5666,4 +5666,65 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get benchmarkTrainingHint =>
       'Die Zeilen „nur …“ zählen die Schläge mit dieser Erziehung im Weinjahr (Schlagbeschreibung).';
+
+  @override
+  String get cadastreTitle => 'Flurstücke';
+
+  @override
+  String get cadastreHint => 'Gemarkungen laden oder nach Teilungen neu laden';
+
+  @override
+  String get cadastreIntro =>
+      'Flurstücke mit Umriss kommen vom Vermessungsamt Rheinland-Pfalz. Gemarkungen aus dem Agrarantrag lädt die Schlagkartei von selbst. Hier laden Sie weitere oder holen nach Teilungen den neuen Stand.';
+
+  @override
+  String get cadastreSearch => 'Gemarkung suchen';
+
+  @override
+  String get cadastreLoad => 'Laden';
+
+  @override
+  String get cadastreReload => 'Neu laden';
+
+  @override
+  String get cadastreNone => 'Noch keine Gemarkung geladen.';
+
+  @override
+  String cadastreStored(int count, String date) {
+    return '$count Flurstücke · Stand $date';
+  }
+
+  @override
+  String cadastreResult(String name, int parcels, int removed) {
+    return '$name: $parcels Flurstücke geladen, $removed weggefallen';
+  }
+
+  @override
+  String get cadastreNotFound => 'Diese Gemarkung kennt das Vermessungsamt nicht.';
+
+  @override
+  String get cadastreUnreachable =>
+      'Das Vermessungsamt ist gerade nicht erreichbar. Bitte später noch einmal versuchen.';
+
+  @override
+  String get serverStorageBox => 'Hetzner Storage Box';
+
+  @override
+  String get serverOtherTarget => 'Anderes Ziel';
+
+  @override
+  String get serverBoxUser => 'Benutzerkennung der Storage Box';
+
+  @override
+  String get serverBoxUserHint => 'z. B. u12345, steht im Hetzner-Kundenkonto bei der Storage Box';
+
+  @override
+  String get serverBoxPassword => 'Passwort der Storage Box';
+
+  @override
+  String get serverBoxHint =>
+      'Vorher im Hetzner-Kundenkonto bei der Storage Box „SSH-Unterstützung“ und „Externe Erreichbarkeit“ einschalten. Das Passwort der Box braucht der Server nur einmal, um seinen Schlüssel dort zu hinterlegen. Gespeichert wird es nicht.';
+
+  @override
+  String get serverBoxConnect => 'Verbinden und Probesicherung';
 }

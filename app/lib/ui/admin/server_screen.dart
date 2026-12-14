@@ -49,6 +49,13 @@ class ServerState {
   final Map<String, dynamic>? emergency;
 }
 
+/// The Storage Box user of a backup target such as
+/// `sftp://u12345-sub1@u12345.your-storagebox.de:23//schlagkartei`, else null.
+String? storageBoxUser(String repository) =>
+    RegExp(r'^sftp:(?://)?(u\d+(?:-sub\d+)?)@u\d+\.your-storagebox\.de')
+        .firstMatch(repository)
+        ?.group(1);
+
 /// Backup target, test backup, automatic updates and the backup password in the
 /// browser; carried out on the server by infra/helfer.py (ADR-092). Web only.
 class ServerScreen extends ConsumerStatefulWidget {
@@ -72,6 +79,10 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
   final _keyId = TextEditingController();
   final _secret = TextEditingController();
   final _region = TextEditingController();
+  final _boxUser = TextEditingController();
+  final _boxPassword = TextEditingController();
+  // Hetzner Storage Box by user and password (ADR-100) or any other target.
+  bool? _box;
 
   ApiClient? get _api => ref.read(servicesProvider)?.api;
 
@@ -84,7 +95,7 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
   @override
   void dispose() {
     _poll?.cancel();
-    for (final c in [_repository, _password, _keyId, _secret, _region]) {
+    for (final c in [_repository, _password, _keyId, _secret, _region, _boxUser, _boxPassword]) {
       c.dispose();
     }
     super.dispose();
@@ -101,6 +112,10 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
         _state = state;
         _error = null;
         if (_repository.text.isEmpty) _repository.text = state.repository;
+        _box ??= state.repository.isEmpty || state.repository.contains('.your-storagebox.de');
+        if (_boxUser.text.isEmpty) {
+          _boxUser.text = storageBoxUser(state.repository) ?? '';
+        }
       });
       final pending = _pending;
       if (pending != null) {
@@ -172,6 +187,23 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
     _password.clear();
   }
 
+  Future<void> _connectBox() async {
+    final l10n = AppLocalizations.of(context);
+    await _send(
+      l10n.serverBoxConnect,
+      (api) => api.post(
+        '/api/v1/admin/server/storage-box',
+        body: {
+          'user': _boxUser.text.trim(),
+          'box_password': _boxPassword.text,
+          'password': _password.text,
+        },
+      ),
+    );
+    _password.clear();
+    _boxPassword.clear();
+  }
+
   Future<void> _passwordNoted() async {
     final l10n = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
@@ -215,6 +247,7 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final state = _state;
     final mono = theme.textTheme.bodyMedium?.copyWith(fontFamily: 'monospace');
+    final box = _box ?? true;
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.serverTitle),
@@ -301,16 +334,45 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
                   _ => l10n.backupNeverSucceeded,
                 }),
                 const SizedBox(height: 12),
-                TextField(
-                  controller: _repository,
-                  decoration: InputDecoration(
-                    labelText: l10n.serverTarget,
-                    helperText: l10n.serverTargetHint,
-                    helperMaxLines: 4,
-                  ),
-                  onChanged: (_) => setState(() {}),
+                SegmentedButton<bool>(
+                  segments: [
+                    ButtonSegment(value: true, label: Text(l10n.serverStorageBox)),
+                    ButtonSegment(value: false, label: Text(l10n.serverOtherTarget)),
+                  ],
+                  selected: {box},
+                  onSelectionChanged: (v) => setState(() => _box = v.first),
                 ),
-                if (_usesKeys) ...[
+                const SizedBox(height: 12),
+                if (box) ...[
+                  Text(l10n.serverBoxHint, style: theme.textTheme.bodySmall),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _boxUser,
+                    autocorrect: false,
+                    decoration: InputDecoration(
+                      labelText: l10n.serverBoxUser,
+                      helperText: l10n.serverBoxUserHint,
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _boxPassword,
+                    obscureText: true,
+                    decoration: InputDecoration(labelText: l10n.serverBoxPassword),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ] else
+                  TextField(
+                    controller: _repository,
+                    decoration: InputDecoration(
+                      labelText: l10n.serverTarget,
+                      helperText: l10n.serverTargetHint,
+                      helperMaxLines: 4,
+                    ),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                if (!box && _usesKeys) ...[
                   const SizedBox(height: 8),
                   TextField(
                     controller: _keyId,
@@ -345,10 +407,22 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    FilledButton(
-                      onPressed: state.available && _pending == null ? _saveTarget : null,
-                      child: Text(l10n.serverTargetSave),
-                    ),
+                    if (box)
+                      FilledButton(
+                        onPressed:
+                            state.available &&
+                                _pending == null &&
+                                _boxUser.text.trim().isNotEmpty &&
+                                _boxPassword.text.isNotEmpty
+                            ? _connectBox
+                            : null,
+                        child: Text(l10n.serverBoxConnect),
+                      )
+                    else
+                      FilledButton(
+                        onPressed: state.available && _pending == null ? _saveTarget : null,
+                        child: Text(l10n.serverTargetSave),
+                      ),
                     OutlinedButton.icon(
                       onPressed: state.available && _pending == null && state.repository.isNotEmpty
                           ? () => _send(
@@ -361,7 +435,7 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
                     ),
                   ],
                 ),
-                if (state.publicKey.isNotEmpty && state.repository.startsWith('sftp:')) ...[
+                if (!box && state.publicKey.isNotEmpty && state.repository.startsWith('sftp:')) ...[
                   const SizedBox(height: 16),
                   Text(l10n.serverPublicKey, style: theme.textTheme.titleSmall),
                   const SizedBox(height: 4),

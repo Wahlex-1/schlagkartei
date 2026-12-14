@@ -5649,4 +5649,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get benchmarkTrainingHint =>
       'The “only …” lines count the plots with this training system in the vintage (plot description).';
+
+  @override
+  String get cadastreTitle => 'Cadastral parcels';
+
+  @override
+  String get cadastreHint => 'Load districts, or reload them after parcels were split';
+
+  @override
+  String get cadastreIntro =>
+      'Parcels with their outlines come from the surveying office of Rhineland-Palatinate. Districts named in the subsidy application are loaded automatically. Here you load more, or fetch the current state after parcels were split.';
+
+  @override
+  String get cadastreSearch => 'Search district';
+
+  @override
+  String get cadastreLoad => 'Load';
+
+  @override
+  String get cadastreReload => 'Reload';
+
+  @override
+  String get cadastreNone => 'No district loaded yet.';
+
+  @override
+  String cadastreStored(int count, String date) {
+    return '$count parcels · as of $date';
+  }
+
+  @override
+  String cadastreResult(String name, int parcels, int removed) {
+    return '$name: $parcels parcels loaded, $removed no longer exist';
+  }
+
+  @override
+  String get cadastreNotFound => 'The surveying office does not know this district.';
+
+  @override
+  String get cadastreUnreachable =>
+      'The surveying office cannot be reached right now. Please try again later.';
+
+  @override
+  String get serverStorageBox => 'Hetzner Storage Box';
+
+  @override
+  String get serverOtherTarget => 'Other target';
+
+  @override
+  String get serverBoxUser => 'Storage Box username';
+
+  @override
+  String get serverBoxUserHint => 'e.g. u12345, shown with the Storage Box in your Hetzner account';
+
+  @override
+  String get serverBoxPassword => 'Storage Box password';
+
+  @override
+  String get serverBoxHint =>
+      'First switch on “SSH support” and “External reachability” for the Storage Box in your Hetzner account. The server needs the box password only once, to put its key there. It is not stored.';
+
+  @override
+  String get serverBoxConnect => 'Connect and test backup';
 }

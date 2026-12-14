@@ -9669,6 +9669,114 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Zeilen „nur …“ zählen die Schläge mit dieser Erziehung im Weinjahr (Schlagbeschreibung).'**
   String get benchmarkTrainingHint;
+
+  /// No description provided for @cadastreTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücke'**
+  String get cadastreTitle;
+
+  /// No description provided for @cadastreHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemarkungen laden oder nach Teilungen neu laden'**
+  String get cadastreHint;
+
+  /// No description provided for @cadastreIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücke mit Umriss kommen vom Vermessungsamt Rheinland-Pfalz. Gemarkungen aus dem Agrarantrag lädt die Schlagkartei von selbst. Hier laden Sie weitere oder holen nach Teilungen den neuen Stand.'**
+  String get cadastreIntro;
+
+  /// No description provided for @cadastreSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Gemarkung suchen'**
+  String get cadastreSearch;
+
+  /// No description provided for @cadastreLoad.
+  ///
+  /// In de, this message translates to:
+  /// **'Laden'**
+  String get cadastreLoad;
+
+  /// No description provided for @cadastreReload.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu laden'**
+  String get cadastreReload;
+
+  /// No description provided for @cadastreNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Gemarkung geladen.'**
+  String get cadastreNone;
+
+  /// No description provided for @cadastreStored.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Flurstücke · Stand {date}'**
+  String cadastreStored(int count, String date);
+
+  /// No description provided for @cadastreResult.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: {parcels} Flurstücke geladen, {removed} weggefallen'**
+  String cadastreResult(String name, int parcels, int removed);
+
+  /// No description provided for @cadastreNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Gemarkung kennt das Vermessungsamt nicht.'**
+  String get cadastreNotFound;
+
+  /// No description provided for @cadastreUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Vermessungsamt ist gerade nicht erreichbar. Bitte später noch einmal versuchen.'**
+  String get cadastreUnreachable;
+
+  /// No description provided for @serverStorageBox.
+  ///
+  /// In de, this message translates to:
+  /// **'Hetzner Storage Box'**
+  String get serverStorageBox;
+
+  /// No description provided for @serverOtherTarget.
+  ///
+  /// In de, this message translates to:
+  /// **'Anderes Ziel'**
+  String get serverOtherTarget;
+
+  /// No description provided for @serverBoxUser.
+  ///
+  /// In de, this message translates to:
+  /// **'Benutzerkennung der Storage Box'**
+  String get serverBoxUser;
+
+  /// No description provided for @serverBoxUserHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. u12345, steht im Hetzner-Kundenkonto bei der Storage Box'**
+  String get serverBoxUserHint;
+
+  /// No description provided for @serverBoxPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort der Storage Box'**
+  String get serverBoxPassword;
+
+  /// No description provided for @serverBoxHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorher im Hetzner-Kundenkonto bei der Storage Box „SSH-Unterstützung“ und „Externe Erreichbarkeit“ einschalten. Das Passwort der Box braucht der Server nur einmal, um seinen Schlüssel dort zu hinterlegen. Gespeichert wird es nicht.'**
+  String get serverBoxHint;
+
+  /// No description provided for @serverBoxConnect.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbinden und Probesicherung'**
+  String get serverBoxConnect;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

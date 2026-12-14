@@ -3712,5 +3712,25 @@
       }
     }
   },
-  "benchmarkTrainingHint": "Die Zeilen „nur …“ zählen die Schläge mit dieser Erziehung im Weinjahr (Schlagbeschreibung)."
+  "benchmarkTrainingHint": "Die Zeilen „nur …“ zählen die Schläge mit dieser Erziehung im Weinjahr (Schlagbeschreibung).",
+  "cadastreTitle": "Flurstücke",
+  "cadastreHint": "Gemarkungen laden oder nach Teilungen neu laden",
+  "cadastreIntro": "Flurstücke mit Umriss kommen vom Vermessungsamt Rheinland-Pfalz. Gemarkungen aus dem Agrarantrag lädt die Schlagkartei von selbst. Hier laden Sie weitere oder holen nach Teilungen den neuen Stand.",
+  "cadastreSearch": "Gemarkung suchen",
+  "cadastreLoad": "Laden",
+  "cadastreReload": "Neu laden",
+  "cadastreNone": "Noch keine Gemarkung geladen.",
+  "cadastreStored": "{count} Flurstücke · Stand {date}",
+  "@cadastreStored": {"placeholders": {"count": {"type": "int"}, "date": {"type": "String"}}},
+  "cadastreResult": "{name}: {parcels} Flurstücke geladen, {removed} weggefallen",
+  "@cadastreResult": {"placeholders": {"name": {"type": "String"}, "parcels": {"type": "int"}, "removed": {"type": "int"}}},
+  "cadastreNotFound": "Diese Gemarkung kennt das Vermessungsamt nicht.",
+  "cadastreUnreachable": "Das Vermessungsamt ist gerade nicht erreichbar. Bitte später noch einmal versuchen.",
+  "serverStorageBox": "Hetzner Storage Box",
+  "serverOtherTarget": "Anderes Ziel",
+  "serverBoxUser": "Benutzerkennung der Storage Box",
+  "serverBoxUserHint": "z. B. u12345, steht im Hetzner-Kundenkonto bei der Storage Box",
+  "serverBoxPassword": "Passwort der Storage Box",
+  "serverBoxHint": "Vorher im Hetzner-Kundenkonto bei der Storage Box „SSH-Unterstützung“ und „Externe Erreichbarkeit“ einschalten. Das Passwort der Box braucht der Server nur einmal, um seinen Schlüssel dort zu hinterlegen. Gespeichert wird es nicht.",
+  "serverBoxConnect": "Verbinden und Probesicherung"
 }

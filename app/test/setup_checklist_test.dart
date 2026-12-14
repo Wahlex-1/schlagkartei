@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
+import 'package:schlagkartei/ui/admin/cadastre_screen.dart';
 import 'package:schlagkartei/ui/admin/server_screen.dart';
 import 'package:schlagkartei/ui/overview/setup_checklist.dart';
 
@@ -42,6 +43,27 @@ void main() {
     expect(state.failingSince, isNull);
     expect(state.requests['r1']?.message, 'nope');
     expect(state.emergency, isNull);
+  });
+
+  test('a storage box target gives back its user', () {
+    expect(
+      storageBoxUser('sftp://u12345-sub1@u12345.your-storagebox.de:23//schlagkartei'),
+      'u12345-sub1',
+    );
+    expect(storageBoxUser('sftp:u9@u9.your-storagebox.de:23//sk'), 'u9');
+    expect(storageBoxUser('sftp:benutzer@nas.example.de:/sk'), isNull);
+  });
+
+  test('stored districts read the server list', () {
+    final d = StoredDistrict.fromJson({
+      'number': '5355',
+      'name': 'Kapsweyer',
+      'county': 'Südliche Weinstraße',
+      'parcels': 1234,
+      'imported_at': '2026-12-14T10:00:00Z',
+    });
+    expect((d.name, d.parcels), ('Kapsweyer', 1234));
+    expect(d.importedAt, DateTime.utc(2026, 12, 14, 10));
   });
 
   Widget app(Map<String, dynamic> json, {required bool web}) => ProviderScope(

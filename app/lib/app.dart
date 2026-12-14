@@ -12,6 +12,7 @@ import 'auth/auth_controller.dart';
 import 'auth/enroll_link.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'land/land.dart';
+import 'ui/admin/cadastre_screen.dart';
 import 'ui/admin/farm_screen.dart';
 import 'ui/admin/guidance_export_screen.dart';
 import 'ui/admin/server_screen.dart';
@@ -369,6 +370,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                   GoRoute(path: 'guidance', builder: (_, _) => const GuidanceExportScreen()),
                   // Backup target, updates and backup password (ADR-092).
                   GoRoute(path: 'server', builder: (_, _) => const ServerScreen()),
+                  // Districts from the surveying office (ADR-100).
+                  GoRoute(path: 'cadastre', builder: (_, _) => const CadastreScreen()),
                   // KI-Assistent with the farm's own API key (ADR-095).
                   GoRoute(path: 'assistant', builder: (_, _) => const AssistantSettingsScreen()),
                 ],

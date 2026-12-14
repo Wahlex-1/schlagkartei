@@ -5681,4 +5681,66 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get benchmarkTrainingHint =>
       'Rândurile „doar …” numără parcelele cu acest sistem de conducere în anul viticol (descrierea parcelei).';
+
+  @override
+  String get cadastreTitle => 'Parcele cadastrale';
+
+  @override
+  String get cadastreHint =>
+      'Încărcați zone cadastrale sau reîncărcați-le după divizarea parcelelor';
+
+  @override
+  String get cadastreIntro =>
+      'Parcelele cu contur provin de la oficiul de cadastru din Renania-Palatinat. Zonele din cererea de subvenții se încarcă automat. Aici încărcați altele sau aduceți starea actuală după divizarea parcelelor.';
+
+  @override
+  String get cadastreSearch => 'Căutați zona cadastrală';
+
+  @override
+  String get cadastreLoad => 'Încărcați';
+
+  @override
+  String get cadastreReload => 'Reîncărcați';
+
+  @override
+  String get cadastreNone => 'Nicio zonă cadastrală încărcată încă.';
+
+  @override
+  String cadastreStored(int count, String date) {
+    return '$count parcele · la $date';
+  }
+
+  @override
+  String cadastreResult(String name, int parcels, int removed) {
+    return '$name: $parcels parcele încărcate, $removed nu mai există';
+  }
+
+  @override
+  String get cadastreNotFound => 'Oficiul de cadastru nu cunoaște această zonă.';
+
+  @override
+  String get cadastreUnreachable =>
+      'Oficiul de cadastru nu poate fi accesat acum. Încercați din nou mai târziu.';
+
+  @override
+  String get serverStorageBox => 'Hetzner Storage Box';
+
+  @override
+  String get serverOtherTarget => 'Altă destinație';
+
+  @override
+  String get serverBoxUser => 'Utilizatorul Storage Box';
+
+  @override
+  String get serverBoxUserHint => 'de ex. u12345, afișat la Storage Box în contul Hetzner';
+
+  @override
+  String get serverBoxPassword => 'Parola Storage Box';
+
+  @override
+  String get serverBoxHint =>
+      'Mai întâi activați în contul Hetzner la Storage Box „SSH support” și „External reachability”. Serverul are nevoie de parolă o singură dată, pentru a-și depune cheia acolo. Parola nu este salvată.';
+
+  @override
+  String get serverBoxConnect => 'Conectați și faceți o copie de probă';
 }
