@@ -1311,3 +1311,18 @@ Derzeit keine offenen Architekturentscheidungen.
   - Es gelten dieselben Grenzen wie für den Gesamtwert, jetzt je Gruppe: mindestens fünf freigegebene Betriebe und mindestens 0,5 ha.
   - Der Betrieb sieht nur die Gruppen, die er selbst hat, als Zeile „nur Minimalschnitt“ unter der Arbeitsart.
 - Die Schätzung braucht den Server. Auf dem Handy ohne Netz fehlt sie, die Jahreswerte sind dagegen da.
+
+## ADR-100 · Einrichtung ohne Terminal: Cloud-Init-Text, Storage Box mit Passwort, Flurstücke im Browser (14.12.2026)
+
+**Kontext:** Ab dem Einrichtungslink läuft die Einrichtung im Browser (ADR-092). Davor brauchte der übliche Weg ein Terminal: SSH-Schlüssel erzeugen, am Server anmelden, Befehl einfügen. Der Weg über Cloud-Init ohne Terminal war nur ein Nebenweg, und der Einrichtungscode musste selbst ausgedacht und in eine YAML-Vorlage geschrieben werden. Für die Sicherung mussten Laien eine sftp-Adresse mit Port 23 und doppeltem Schrägstrich abtippen und einen Schlüssel ins Kundenkonto der Storage Box kopieren. Flurstücke nach Teilungen nachzuladen ging nur per `app.cli fetch-cadastre` auf dem Server. Der Einrichtungslink galt nur einen Tag.
+
+**Entscheidung:**
+- **Cloud-Init ist der Hauptweg.** Die Webseite `/einrichten` erzeugt aus der Adresse den fertigen Text für das Feld „Cloud-Init“ / „User Data“, mit einem zufälligen Einrichtungscode (16 Zeichen ohne verwechselbare, `crypto.getRandomValues`) und dem fertigen Einrichtungslink zum Aufschreiben. Das läuft nur im Browser (`static/vorlage.js`), nichts wird verschickt. Die Webseite erlaubt dafür eigene Skripte (`script-src 'self'`). Ein SSH-Schlüssel ist auf diesem Weg nicht nötig. Der Terminal-Weg bleibt als aufklappbarer Abschnitt für Anbieter ohne Cloud-Init-Feld und für den eigenen Rechner mit Tunnel.
+- **Der Einrichtungscode gilt 7 Tage** statt einem Tag. Beim Cloud-Init-Weg zählt das ab dem ersten Start des Servers, Bestellung und DNS-Eintrag dürfen sich also hinziehen. Er gilt weiterhin nur, bis es eine Betriebsleitung gibt.
+- **Hetzner Storage Box mit Benutzerkennung und Passwort:** Unter Mehr → Betrieb → Server und Sicherung gibt es dafür einen eigenen Weg neben „Anderes Ziel“. `POST /api/v1/admin/server/storage-box` (eigenes Passwort zur Bestätigung, wie beim Ziel) legt einen Auftrag `storage_box` für den Server-Helfer ab. Der Helfer baut das Ziel `sftp://<kennung>@<hauptkonto>.your-storagebox.de:23//schlagkartei`, legt Schlüssel und known_hosts an wie bisher und hinterlegt den Schlüssel einmal mit dem Passwort der Box über deren Befehl `install-ssh-key`. Das Passwort geht nur über die Umgebung an ein kurzlebiges `SSH_ASKPASS`-Skript (OpenSSH ≥ 8.4, `SSH_ASKPASS_REQUIRE=force`). Danach folgt gleich die Probesicherung. Ist der Schlüssel schon hinterlegt, wird das Passwort nicht benutzt.
+- **Flurstücke im Browser:** Mehr → Betrieb → Flurstücke listet die geladenen Gemarkungen mit Anzahl und Stand. Eine Gemarkung lässt sich suchen und laden, eine geladene neu laden (`GET/POST /api/v1/admin/cadastre/districts[/{nummer}]`, nur Betriebsleitung). Der Ablauf ist derselbe wie bei `fetch-cadastre`.
+
+**Folgen:**
+- Das Passwort der Storage Box liegt kurz als Auftragsdatei (0600) im Auftragsordner, bis der Helfer sie liest und löscht. Es landet nicht in `.env`, im Zustand oder im Protokoll. Ohne „SSH-Unterstützung“ und „Externe Erreichbarkeit“ bei der Box scheitert die Anmeldung; die Meldung nennt beide Schalter.
+- Mit echten Bestellungen bei Hetzner (Cloud-Init-Feld, Storage Box) ist der Ablauf noch nicht durchgespielt; die Tests spielen den Helfer mit nachgebildetem `ssh` durch.
+- Domain und DNS-Eintrag bleiben die größte Hürde. Eigene Adressen unter open-schlagkartei.de sind als nächster Schritt in Diskussion.

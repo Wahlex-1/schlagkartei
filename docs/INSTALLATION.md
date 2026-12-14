@@ -113,7 +113,7 @@ Das Skript fragt nur nach
 
 Danach erledigt es den Rest in etwa 5 Minuten: Docker installieren, Programm laden, Passwörter erzeugen, starten, Zulassungsdaten des BVL laden, den Server-Helfer einrichten, automatische Sicherheitsupdates und auf dem gemieteten Server die Absicherung. Die Programme kommen fertig gebaut von GitHub.
 
-**Am Ende zeigt das Skript einen Einrichtungslink**, z. B. `https://schlagkartei.ihr-weingut.de/setup?code=…`. Er gilt einen Tag und nur, solange es noch keine Betriebsleitung gibt. Abgelaufen? Das Skript einfach noch einmal starten, es zeigt dann einen neuen Link.
+**Am Ende zeigt das Skript einen Einrichtungslink**, z. B. `https://schlagkartei.ihr-weingut.de/setup?code=…`. Er gilt 7 Tage und nur, solange es noch keine Betriebsleitung gibt. Abgelaufen? Das Skript einfach noch einmal starten, es zeigt dann einen neuen Link.
 
 Den Link im Browser öffnen und die Betriebsleitung anlegen: Name, Benutzername und Passwort (mindestens 12 Zeichen). Danach fragt die Schlagkartei, wofür Sie sie nutzen (**Weinbau**, **Ackerbau** oder **beides**), nach Name und Anschrift des Betriebs und welche **Module** Sie nutzen wollen (siehe unten). Auf der Übersicht steht dann eine **Einrichtungs-Checkliste**, die durch alles Weitere führt:
 
@@ -131,7 +131,7 @@ Erledigte Punkte hakt die Schlagkartei selbst ab. Die Checkliste lässt sich aus
 
 ### Gemieteter Server: ganz ohne Anmelden (cloud-init)
 
-Viele Anbieter (z. B. Hetzner Cloud) haben bei der Bestellung ein Feld **„Cloud-Init“** oder **„User Data“**. Dort die Vorlage [`infra/cloud-init.yml`](../infra/cloud-init.yml) einfügen, die Adresse eintragen und einen **eigenen Einrichtungscode** wählen (mindestens 12 Zeichen). Der Server richtet sich dann beim ersten Start selbst ein (direkter Zugang, Absicherung).
+Viele Anbieter (z. B. Hetzner Cloud) haben bei der Bestellung ein Feld **„Cloud-Init“** oder **„User Data“**. Den fertigen Text dafür erzeugt die Seite [open-schlagkartei.de/einrichten](https://open-schlagkartei.de/einrichten#vorlage) aus der Adresse, mit einem zufälligen Einrichtungscode und dem fertigen Einrichtungslink (ADR-100; im Browser, nichts wird verschickt). Von Hand geht es mit der Vorlage [`infra/cloud-init.yml`](../infra/cloud-init.yml): Adresse eintragen und einen **eigenen Einrichtungscode** wählen (mindestens 12 Zeichen). Der Server richtet sich dann beim ersten Start selbst ein (direkter Zugang, Absicherung).
 
 Danach den DNS-Eintrag aus Schritt 2 auf die neue IP-Adresse setzen, nach etwa 10 Minuten `https://<Ihre Adresse>/setup` öffnen, den Einrichtungscode eingeben und die Betriebsleitung anlegen. Am Server anmelden muss man sich dafür nicht. Was beim ersten Start passiert ist, steht in `/var/log/schlagkartei-install.log`.
 
@@ -155,7 +155,11 @@ Beim cloud-init gehen auch `SK_PACHT="ja"` und `SK_DUENGUNG="ja"`.
 
 ### Sicherung
 
-Die Sicherung verschlüsselt die Datenbank, die Fotos und die hochgeladenen Verträge mit restic und legt sie jede Nacht um 2:30 Uhr an einem zweiten Ort ab. Eingerichtet wird sie im Browser unter **Mehr → Betrieb → Server und Sicherung**: Ziel eintragen, zur Bestätigung das eigene Passwort eingeben, „Ziel speichern“, dann „Probesicherung starten“. Mögliche Ziele:
+Die Sicherung verschlüsselt die Datenbank, die Fotos und die hochgeladenen Verträge mit restic und legt sie jede Nacht um 2:30 Uhr an einem zweiten Ort ab. Eingerichtet wird sie im Browser unter **Mehr → Betrieb → Server und Sicherung**.
+
+**Hetzner Storage Box (am einfachsten, ADR-100):** Bei der Box im Hetzner-Kundenkonto „SSH-Unterstützung“ und „Externe Erreichbarkeit“ einschalten. Dann auf der Seite „Hetzner Storage Box“ wählen, Benutzerkennung (`u12345` oder `u12345-sub1`), Passwort der Box und das eigene Passwort eingeben, „Verbinden und Probesicherung“. Der Server-Helfer hinterlegt den Sicherungsschlüssel mit dem Passwort der Box einmal selbst (`install-ssh-key`) und macht gleich eine Probesicherung. Das Passwort der Box wird nicht gespeichert.
+
+**Andere Ziele:** Ziel eintragen, zur Bestätigung das eigene Passwort eingeben, „Ziel speichern“, dann „Probesicherung starten“. Mögliche Ziele:
 
 | Ziel | Eingabe |
 |---|---|
@@ -176,7 +180,8 @@ Damit sich Schläge über Gemarkung und Flurstücksnummer anlegen lassen, brauch
 
 - **Beim Hochladen des Flächennachweises** (siehe unten) lädt der Server die darin genannten Gemarkungen selbst nach, wenn sie noch fehlen.
 - **Beim Anlegen eines Schlags von Hand** findet die Gemarkungssuche alle Gemarkungen in Rheinland-Pfalz. Fehlt eine noch, wird sie beim Suchen der Flurstücke nachgeladen. Das dauert beim ersten Mal ein paar Sekunden.
-- **Von Hand**, z. B. für einen neueren Stand nach Teilungen:
+- **Im Browser** unter **Mehr → Betrieb → Flurstücke** (ADR-100): Gemarkung suchen und laden, eine schon geladene nach Teilungen neu laden.
+- **Auf dem Server**, z. B. für mehrere auf einmal:
 
   ```bash
   cd /opt/schlagkartei
