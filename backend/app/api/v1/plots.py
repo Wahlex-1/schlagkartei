@@ -28,6 +28,7 @@ from app.models import (
     PlotCrop,
     PlotKind,
     PlotParcel,
+    PlotSeason,
     PlotStatus,
     Variety,
     VarietyColor,
@@ -355,6 +356,36 @@ class CropOut(BaseModel):
     version: int
 
 
+class SeasonOut(BaseModel):
+    """Yearly values of a plot (ADR-099)."""
+
+    id: uuid.UUID
+    plot_id: uuid.UUID
+    season: int
+    training: str | None
+    training_canes: int | None
+    soil: str | None
+    catch_crop: str | None
+    notes: str | None
+    active: bool
+    version: int
+
+    @classmethod
+    def of(cls, s: PlotSeason) -> "SeasonOut":
+        return cls(
+            id=s.id,
+            plot_id=s.plot_id,
+            season=s.season,
+            training=s.training,
+            training_canes=s.training_canes,
+            soil=s.soil,
+            catch_crop=s.catch_crop,
+            notes=s.notes,
+            active=s.active,
+            version=s.version,
+        )
+
+
 class PlotOut(PlotFields):
     # Numbers go out as JSON numbers; Decimal would be serialised as a string.
     row_spacing_m: float | None = None  # type: ignore[assignment]
@@ -374,6 +405,7 @@ class PlotOut(PlotFields):
     updated_at: datetime
     parcels: list[ParcelOut]
     crops: list[CropOut]
+    seasons: list[SeasonOut] = Field(default_factory=list)
 
 
 def _parcel_out(p: PlotParcel) -> ParcelOut:
@@ -406,7 +438,12 @@ def _crop_out(c: PlotCrop) -> CropOut:
     )
 
 
-def _plot_out(plot: Plot, parcels: list[PlotParcel], crops: list[PlotCrop]) -> PlotOut:
+def _plot_out(
+    plot: Plot,
+    parcels: list[PlotParcel],
+    crops: list[PlotCrop],
+    seasons: list[PlotSeason] | None = None,
+) -> PlotOut:
     geometry = geo.geojson_of(plot.geometry)
     assert geometry is not None  # noqa: S101  # column is NOT NULL
     return PlotOut(
@@ -438,6 +475,7 @@ def _plot_out(plot: Plot, parcels: list[PlotParcel], crops: list[PlotCrop]) -> P
         updated_at=plot.updated_at,
         parcels=[_parcel_out(p) for p in parcels],
         crops=[_crop_out(c) for c in crops],
+        seasons=[SeasonOut.of(s) for s in seasons or [] if s.active],
     )
 
 
@@ -448,7 +486,14 @@ async def _load_out(session: SessionDep, plot_id: uuid.UUID) -> PlotOut:
     crops = await session.scalars(
         select(PlotCrop).where(PlotCrop.plot_id == plot_id).order_by(PlotCrop.season.desc())
     )
-    return _plot_out(plot, await service.active_parcels(session, plot_id), list(crops))
+    seasons = await session.scalars(
+        select(PlotSeason)
+        .where(PlotSeason.plot_id == plot_id, PlotSeason.active)
+        .order_by(PlotSeason.season.desc())
+    )
+    return _plot_out(
+        plot, await service.active_parcels(session, plot_id), list(crops), list(seasons)
+    )
 
 
 async def _get_plot(session: SessionDep, plot_id: uuid.UUID, version: int) -> Plot:
@@ -490,7 +535,14 @@ async def list_plots(
         select(PlotCrop).where(PlotCrop.plot_id.in_(ids)).order_by(PlotCrop.season.desc())
     ):
         crops[crop.plot_id].append(crop)
-    return [_plot_out(p, parcels[p.id], crops[p.id]) for p in plots]
+    seasons: dict[uuid.UUID, list[PlotSeason]] = {i: [] for i in ids}
+    for row in await session.scalars(
+        select(PlotSeason)
+        .where(PlotSeason.plot_id.in_(ids), PlotSeason.active)
+        .order_by(PlotSeason.season.desc())
+    ):
+        seasons[row.plot_id].append(row)
+    return [_plot_out(p, parcels[p.id], crops[p.id], seasons[p.id]) for p in plots]
 
 
 @router.get("/plots/{plot_id}")

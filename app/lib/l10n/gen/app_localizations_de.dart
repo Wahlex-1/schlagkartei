@@ -2856,7 +2856,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get researchWhat =>
-      '• Arbeitszeiten: Arbeitsart, Datum, Feld- und Wegzeit, Fläche, Art der Maschine und Rolle der Person (Betriebsleitung, fest, Saison)\n• Schläge: Fläche gerundet, Sorte, Unterlage, Pflanzjahr, Abstände, Erziehung, Kultur\n• Betrieb: Landkreis und Größenklasse';
+      '• Arbeitszeiten: Arbeitsart, Datum, Feld- und Wegzeit, Fläche, Art der Maschine und Rolle der Person (Betriebsleitung, fest, Saison)\n• Schläge: Fläche gerundet, Sorte, Unterlage, Pflanzjahr, Abstände, Kultur; je Weinjahr Erziehung, Bodenpflege bzw. Bodenbearbeitung und Zwischenfrucht\n• Betrieb: Landkreis und Größenklasse';
 
   @override
   String get researchNotTitle => 'Was nie gesendet wird';
@@ -5373,4 +5373,297 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get connectorNoticeSaving =>
       'Gespeichert wird nichts: Vorschläge kommen als Link, der das normale Formular öffnet. Jede Verbindung lässt sich in der App jederzeit trennen.';
+
+  @override
+  String get moduleDescription => 'Schlagbeschreibung';
+
+  @override
+  String get moduleDescriptionHint =>
+      'Unterlage, Zeilen, geschätzte Zeilenlängen und je Weinjahr Erziehung und Bodenpflege';
+
+  @override
+  String get descSection => 'Beschreibung';
+
+  @override
+  String descWineYear(int year) {
+    return 'Weinjahr $year';
+  }
+
+  @override
+  String descCropYear(int year) {
+    return 'Erntejahr $year';
+  }
+
+  @override
+  String get descTraining => 'Erziehung';
+
+  @override
+  String get descCanes => 'Ruten';
+
+  @override
+  String get descSoil => 'Bodenpflege';
+
+  @override
+  String get descTillage => 'Bodenbearbeitung';
+
+  @override
+  String get descCatchCrop => 'Zwischenfrucht / Untersaat';
+
+  @override
+  String get descNotEntered => 'Noch nicht eingetragen';
+
+  @override
+  String get descEnter => 'Eintragen';
+
+  @override
+  String get descChange => 'Ändern';
+
+  @override
+  String get descEarlier => 'Frühere Jahre';
+
+  @override
+  String get descOwn => 'Eigene Angabe …';
+
+  @override
+  String get descOwnLabel => 'Eigene Angabe';
+
+  @override
+  String get descNone => 'keine Angabe';
+
+  @override
+  String get trainingFlatBow => 'Flachbogen';
+
+  @override
+  String get trainingHalfBow => 'Halbbogen';
+
+  @override
+  String trainingFlatBowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Flachbögen',
+      one: '1 Flachbogen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trainingHalfBowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Halbbögen',
+      one: '1 Halbbogen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingCordon => 'Kordon';
+
+  @override
+  String get trainingMinimal => 'Minimalschnitt';
+
+  @override
+  String get trainingReverse => 'Umkehrerziehung';
+
+  @override
+  String get soilAllGreen => 'Alle Gassen begrünt';
+
+  @override
+  String get soilAlternateGreen => 'Jede 2. Gasse begrünt';
+
+  @override
+  String get soilAllOpen => 'Alle Gassen offen';
+
+  @override
+  String get tillagePlough => 'Pflug';
+
+  @override
+  String get tillageMulch => 'Mulchsaat';
+
+  @override
+  String get tillageDirect => 'Direktsaat';
+
+  @override
+  String get shapeTitle => 'Geschätzt aus der Karte';
+
+  @override
+  String shapeHint(String metres) {
+    return 'Schätzwerte aus Umriss, Zeilenrichtung und Zeilenzahl; je Zeilenende sind $metres m Vorgewende abgezogen.';
+  }
+
+  @override
+  String get shapeWidth => 'Schlagbreite';
+
+  @override
+  String get shapeLength => 'Schlaglänge';
+
+  @override
+  String get shapeRowLength => 'Zeilenlänge';
+
+  @override
+  String shapeRowRange(String min, String max, String mean) {
+    return '$min bis $max m, im Schnitt $mean m';
+  }
+
+  @override
+  String get shapeRowMetres => 'Zeilenmeter';
+
+  @override
+  String get shapeVines => 'Stöcke';
+
+  @override
+  String get shapeDirection => 'Zeilenrichtung';
+
+  @override
+  String get shapeFromEntered => 'eingetragen';
+
+  @override
+  String get shapeFromTracks => 'aus GPS-Fahrten';
+
+  @override
+  String get shapeFromOutline => 'aus dem Umriss';
+
+  @override
+  String get shapeRowCount => 'Zeilen';
+
+  @override
+  String get shapeFromSpacing => 'aus dem Zeilenabstand';
+
+  @override
+  String get shapeNoRows => 'Zeilenzahl eintragen, dann schätzt die App Zeilenlängen und Spitze.';
+
+  @override
+  String get shapeTaper => 'Läuft spitz zu';
+
+  @override
+  String shapeTaperValue(String side, int rows, String metres) {
+    return 'nach $side: $rows kürzere Zeilen, die kürzeste $metres m';
+  }
+
+  @override
+  String get shapeNoTaper => 'nein';
+
+  @override
+  String get shapeUnavailable => 'Die Schätzung braucht eine Verbindung zum Server.';
+
+  @override
+  String get compassN => 'Norden';
+
+  @override
+  String get compassNE => 'Nordosten';
+
+  @override
+  String get compassE => 'Osten';
+
+  @override
+  String get compassSE => 'Südosten';
+
+  @override
+  String get compassS => 'Süden';
+
+  @override
+  String get compassSW => 'Südwesten';
+
+  @override
+  String get compassW => 'Westen';
+
+  @override
+  String get compassNW => 'Nordwesten';
+
+  @override
+  String surveyTitle(int year) {
+    return 'Schlagbeschreibung $year';
+  }
+
+  @override
+  String get surveyMenu => 'Jahresabfrage';
+
+  @override
+  String surveyIntro(int year) {
+    return 'Erziehung und Bodenpflege gelten für das Weinjahr $year. Vorgeschlagen ist jeweils der letzte Eintrag.';
+  }
+
+  @override
+  String surveyOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schläge offen',
+      one: '1 Schlag offen',
+      zero: 'Alle Schläge eingetragen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyCopyAll => 'Alle offenen wie im Vorjahr';
+
+  @override
+  String surveyCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schläge übernommen',
+      one: '1 Schlag übernommen',
+      zero: 'Nichts zu übernehmen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surveySelected(int count) {
+    return '$count ausgewählt';
+  }
+
+  @override
+  String get surveySetTraining => 'Erziehung setzen';
+
+  @override
+  String get surveySetSoil => 'Bodenpflege setzen';
+
+  @override
+  String surveyLastYear(int year, String value) {
+    return 'zuletzt $year: $value';
+  }
+
+  @override
+  String get surveyNoPrevious => 'noch nie eingetragen';
+
+  @override
+  String get surveyCropMissing => 'Kultur fehlt';
+
+  @override
+  String surveyCardTitle(int year) {
+    return 'Weinjahr $year: Schläge beschreiben';
+  }
+
+  @override
+  String surveyCardBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Erziehung und Bodenpflege für $count Schläge eintragen',
+      one: 'Erziehung und Bodenpflege für 1 Schlag eintragen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingBow => 'Bogen (Flach- und Halbbogen)';
+
+  @override
+  String benchmarkOnlyTraining(String training) {
+    return 'nur $training';
+  }
+
+  @override
+  String benchmarkOthersShort(String median, int farms) {
+    return 'andere Median $median ($farms Betriebe)';
+  }
+
+  @override
+  String get benchmarkTrainingHint =>
+      'Die Zeilen „nur …“ zählen die Schläge mit dieser Erziehung im Weinjahr (Schlagbeschreibung).';
 }

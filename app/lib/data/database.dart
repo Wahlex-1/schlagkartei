@@ -125,6 +125,24 @@ class LocalPlotCrops extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Yearly values of a plot per wine year (plot description, ADR-099).
+class LocalPlotSeasons extends Table {
+  TextColumn get id => text()();
+  TextColumn get plotId => text()();
+  IntColumn get season => integer()();
+  TextColumn get training => text().nullable()();
+  IntColumn get trainingCanes => integer().nullable()();
+  TextColumn get soil => text().nullable()();
+  TextColumn get catchCrop => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  BoolColumn get active => boolean()();
+  IntColumn get version => integer()();
+  IntColumn get serverSeq => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Plot group (master data, ADR-027); [plotIds] as a JSON list.
 class LocalPlotGroups extends Table {
   TextColumn get id => text()();
@@ -623,6 +641,7 @@ class SyncKeyValues extends Table {
     LocalPlots,
     LocalPlotParcels,
     LocalPlotCrops,
+    LocalPlotSeasons,
     LocalPlotGroups,
     LocalProducts,
     LocalStockMovements,
@@ -656,7 +675,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -739,6 +758,7 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(localWorkTypes, localWorkTypes.workGroup);
         await m.addColumn(localWorkTypes, localWorkTypes.branch);
       }
+      if (from < 19) await m.createTable(localPlotSeasons);
       if (from < 7) {
         await m.createTable(localSprayApplications);
         await m.createTable(localSprayApplicationPlots);

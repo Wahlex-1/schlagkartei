@@ -10,6 +10,7 @@ import 'package:latlong2/latlong.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../farm/farm_type.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../map/position_layer.dart';
@@ -145,8 +146,11 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
         if (isAdmin) AddAction(tooltip: l10n.plotAdd, onPressed: () => context.push('/plots/new')),
         if (isAdmin)
           PopupMenuButton<String>(
-            onSelected: (_) => _fillFieldNames(),
+            onSelected: (action) =>
+                action == 'seasons' ? unawaited(context.push('/plots/seasons')) : _fillFieldNames(),
             itemBuilder: (_) => [
+              if (ref.read(farmModulesProvider).value?.plotDescription ?? false)
+                PopupMenuItem(value: 'seasons', child: Text(l10n.surveyMenu)),
               PopupMenuItem(value: 'fill', child: Text(l10n.plotFillFieldNames)),
             ],
           ),

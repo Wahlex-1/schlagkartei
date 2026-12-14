@@ -13,6 +13,7 @@ from app.api.v1 import (
     health,
     land,
     machines,
+    plot_description,
     plot_groups,
     plot_import,
     plots,
@@ -38,6 +39,7 @@ router.include_router(auth.router)
 router.include_router(admin.router)
 router.include_router(backup.router)
 router.include_router(plots.router)
+router.include_router(plot_description.router)
 router.include_router(plot_import.router)
 router.include_router(research.router)
 router.include_router(benchmark.router)

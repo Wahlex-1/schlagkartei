@@ -1264,3 +1264,50 @@ Derzeit keine offenen Architekturentscheidungen.
   - Ein Link, der vor der Anmeldung aufgerufen wird, bleibt bis nach der Anmeldung erhalten.
 
 **Folgen:** Mit dem Connector kann jede Person ihr eigenes Abo nutzen, für den Betrieb entstehen keine Kosten. Dafür liegen die Gespräche bei Claude bzw. ChatGPT, nach deren Bedingungen, und die Betriebsleitung sieht keinen Verbrauch, nur die Verbindungen. Der Server muss für die Rechenzentren der Anbieter erreichbar sein (Tunnel oder Caddy). Den ersten Test mit echtem Claude und ChatGPT gibt es erst nach der Auslieferung. Die genaue Benennung der Menüs dort kann sich ändern; die App beschreibt die Schritte deshalb nur grob.
+
+## ADR-099 · Schlagbeschreibung als Modul, mit Jahreswerten je Weinjahr (14.12.2026)
+
+**Kontext:** Unterlage, Pflanzjahr, Zeilen und Erziehung standen bisher für alle Betriebe im Schlag-Formular. Die Erziehung war dort ein festes Textfeld, obwohl sie sich mit den Jahren ändert, etwa beim Wechsel auf Minimalschnitt. Dasselbe gilt für die Bodenpflege. Schlaglänge, Schlagbreite und spitz zulaufende Schläge ließen sich nirgends festhalten.
+
+**Entscheidung:**
+- **Modul:** Neues Modul **Schlagbeschreibung** (`plot_description`), für neue Betriebe aus.
+  - Ohne Modul zeigt der Schlag nur Name, Rebsorte bzw. Kultur, Größe und Flurstücke.
+  - Mit Modul kommen Unterlage, Pflanzjahr, Zeilenzahl, Zeilen- und Stockabstand und Zeilenrichtung dazu, außerdem der Bereich „Beschreibung“.
+  - Ausschalten blendet nur aus; das Formular schickt verborgene Werte unverändert zurück.
+- **Jahreswerte** stehen in `plot_seasons`, je Schlag und Weinjahr (= Erntejahr):
+  - **Weinberge:** Erziehung `training` mit Flachbogen, Halbbogen, Kordon, Minimalschnitt und Umkehrerziehung. Bei Flach- und Halbbogen kommt die Zahl der Ruten dazu (`training_canes`, 1 oder 2), angezeigt etwa als „2 Halbbögen“.
+  - **Weinberge:** Bodenpflege `soil` mit „alle Gassen begrünt“, „jede 2. Gasse begrünt“ und „alle Gassen offen“.
+  - **Äcker:** Bodenbearbeitung mit Pflug, Mulchsaat und Direktsaat, dazu Zwischenfrucht bzw. Untersaat. Die Kultur bleibt in `plot_crops`.
+  - **Eigene Angaben:** Zu jeder Auswahl kann der Betrieb eigene Angaben hinzufügen. Sie werden als Text gespeichert und danach wie die festen Einträge angeboten.
+  - **Pflege und Abgleich:** Gepflegt werden die Werte online durch die Betriebsleitung (Regel 4). Per Pull kommen sie auf die Handys (Drift-Schema 19), damit alle die Erziehung auch offline sehen.
+- **Jahresabfrage:**
+  - **Wann:** Vom 1. März an zeigt die Übersicht der Betriebsleitung die Karte „Weinjahr N: Schläge beschreiben“, bis jeder aktuelle Schlag einen Eintrag hat. Gezählt wird aus den Schlägen auf dem Gerät, die Karte erscheint also auch ohne Netz.
+  - **Die Abfrage selbst:** Sie schlägt je Schlag den letzten Eintrag vor, bei einem Nachfolgezeitraum auch den des Vorgängers.
+  - **Was man dort tun kann:**
+    - alle offenen Schläge in einem Schritt „wie im Vorjahr“ übernehmen;
+    - für eine Auswahl Erziehung oder Bodenpflege setzen;
+    - einzelne Schläge ändern.
+  - **Weitere Jahre:** Frühere Jahre lassen sich dort ebenfalls aufrufen.
+- **Geschätzte Zeilen:** Der Server schätzt die Zeilen aus dem Umriss in EPSG:25832 (`GET /admin/plots/{id}/shape`). Das sind nur Schätzwerte; gespeichert wird davon nichts.
+  - **Zeilenrichtung:** eingetragen, sonst die überwiegende Fahrtrichtung der GPS-Spuren auf dem Schlag (mindestens 100 m, 40 % in einer Richtung), sonst die lange Seite des kleinsten umschließenden Rechtecks.
+  - **Zeilenzahl:** wird eingetragen, ohne Eintrag aus Breite ÷ Zeilenabstand.
+  - **Zeilen:** Sie liegen gleichmäßig über die Breite verteilt, jede wird mit dem Umriss geschnitten. Je Zeilenende werden 2 m Vorgewende abgezogen.
+  - **Ergebnis:** Breite, Länge, kürzeste, längste und mittlere Zeile, Zeilenmeter und Stöcke (Zeilenmeter ÷ Stockabstand).
+  - **Spitze:** Werden die Zeilen zu einem Rand hin kürzer als 80 % einer vollen Zeile und ist die äußerste höchstens 60 % lang, läuft der Schlag spitz zu. Angegeben werden die Himmelsrichtung, die Zahl der kürzeren Zeilen und die kürzeste Zeile.
+- **Migration 0037:**
+  - Ein vorhandenes Erziehungsfeld wird zum Eintrag des letzten Weinjahrs, ab März ist das das laufende Jahr. Passt der Text zu keiner festen Auswahl, bleibt er als eigene Angabe stehen.
+  - Betriebe, die eines der Zusatzfelder genutzt haben, bekommen das Modul eingeschaltet.
+
+**Folgen:**
+- Das alte Feld `plots.training_system` bleibt in der Datenbank, wird aber nicht mehr bearbeitet.
+- **Datenspende** (Schema 2): Die neue Datei `plot_seasons.csv` enthält je Schlag und Weinjahr die Erziehung mit Ruten, die Bodenpflege bzw. Bodenbearbeitung und die Zwischenfrucht.
+  - Gesendet werden nur die festen Schlüssel. Eigene Angaben gehen nur als `own` hinaus, weil darin Namen oder Orte stehen können. Notizen gehen nie hinaus.
+  - `plots.csv/training_system` trägt die Erziehung des letzten Weinjahrs, sonst wie bisher die alte feste Angabe.
+  - Bodenpflege und Zwischenfrucht nennt erst die Einwilligungsfassung `2026-12-14`. Betriebe mit einer älteren Fassung senden davon nichts, nur die Erziehung, die ihr Text schon nannte.
+  - Der Forschungs-Eingang nimmt die neue Datei an. Er muss deshalb **vor** den Betrieben aktualisiert werden, sonst lehnt er deren Datensätze ab, und sie senden am nächsten Tag erneut.
+- **Betriebsvergleich nach Erziehung:**
+  - Je Arbeitsart gibt es zusätzlich Werte je Erziehungsgruppe: Bogen (Flach- und Halbbogen zusammen), Kordon, Minimalschnitt und Umkehrerziehung.
+  - Ein Arbeitsgang zählt zu der Gruppe, die sein Schlag im Weinjahr hatte.
+  - Es gelten dieselben Grenzen wie für den Gesamtwert, jetzt je Gruppe: mindestens fünf freigegebene Betriebe und mindestens 0,5 ha.
+  - Der Betrieb sieht nur die Gruppen, die er selbst hat, als Zeile „nur Minimalschnitt“ unter der Arbeitsart.
+- Die Schätzung braucht den Server. Auf dem Handy ohne Netz fehlt sie, die Jahreswerte sind dagegen da.

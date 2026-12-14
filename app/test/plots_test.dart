@@ -120,6 +120,38 @@ void main() {
     data: {..._master(1), 'name': 'Weißer Riesling', 'color': 'white'},
   );
 
+  test('pulled yearly values belong to their plot, newest first (ADR-099)', () async {
+    PulledChange season(int seq, String id, int year, String training, {bool active = true}) =>
+        PulledChange(
+          table: 'plot_seasons',
+          id: id,
+          serverSeq: seq,
+          data: {
+            ..._master(seq, active: active),
+            'plot_id': 'plot-1',
+            'season': year,
+            'training': training,
+            'training_canes': training == 'half_bow' ? 2 : null,
+            'soil': 'alternate_green',
+            'catch_crop': null,
+            'notes': null,
+          },
+        );
+    final plots = await pullAndLoad([
+      variety,
+      _plot(2),
+      season(3, 's-2026', 2026, 'flat_bow'),
+      season(4, 's-2027', 2027, 'half_bow'),
+      season(5, 's-old', 2025, 'cordon', active: false),
+    ]);
+
+    final plot = plots.single;
+    expect([for (final s in plot.seasons) s.season], [2027, 2026]);
+    expect(plot.seasonIn(2027)?.trainingCanes, 2);
+    expect(plot.latestSeason(2026)?.training, 'flat_bow');
+    expect(plot.seasonIn(2025), isNull);
+  });
+
   test('pulled plots come with variety, parcels and geometry', () async {
     final plots = await pullAndLoad([variety, _plot(2), _parcel(3, 'parcel-1', '1230')]);
 

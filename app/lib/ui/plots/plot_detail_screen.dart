@@ -8,6 +8,7 @@ import '../../api/api_exception.dart';
 import '../../api/plot_admin_api.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/plot.dart';
@@ -16,6 +17,7 @@ import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import 'plot_admin_dialogs.dart';
+import 'plot_description_section.dart';
 import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
 import 'plot_texts.dart';
@@ -99,17 +101,17 @@ class _AdminActions extends ConsumerWidget {
   };
 }
 
-class _PlotBody extends StatefulWidget {
+class _PlotBody extends ConsumerStatefulWidget {
   const _PlotBody({required this.plot, required this.isAdmin});
 
   final PlotInfo plot;
   final bool isAdmin;
 
   @override
-  State<_PlotBody> createState() => _PlotBodyState();
+  ConsumerState<_PlotBody> createState() => _PlotBodyState();
 }
 
-class _PlotBodyState extends State<_PlotBody> {
+class _PlotBodyState extends ConsumerState<_PlotBody> {
   final _controller = MapController();
 
   @override
@@ -140,6 +142,8 @@ class _PlotBodyState extends State<_PlotBody> {
         map,
         if (plot.needsReview) _ReviewBanner(isAdmin: widget.isAdmin, plotId: plot.id),
         _Facts(plot: plot),
+        if (ref.watch(farmModulesProvider).value?.plotDescription ?? false)
+          PlotDescriptionSection(plot: plot, isAdmin: widget.isAdmin),
         _Parcels(plot: plot),
         if (plot.kind == PlotKind.arable) _Crops(plot: plot, isAdmin: widget.isAdmin),
         SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),
@@ -188,19 +192,21 @@ class _Facts extends ConsumerWidget {
     ];
     String? number(double? v) => v == null ? null : Units.decimal(v, locale);
     final season = DateTime.now().year;
+    final described = ref.watch(farmModulesProvider).value?.plotDescription ?? false;
     final facts = <(String, String?)>[
       if (plot.unitName != plot.name) (l10n.plotUnitName, plot.unitName),
       (l10n.plotFieldName, plot.fieldName),
       (l10n.plotKind, plotKindText(l10n, plot.kind)),
       if (plot.kind == PlotKind.vineyard) ...[
         (l10n.plotVariety, plot.varietyName),
-        (l10n.plotRootstock, plot.rootstock),
-        (l10n.plotPlantingYear, plot.plantingYear?.toString()),
-        (l10n.plotRowCount, plot.rowCount?.toString()),
-        (l10n.plotRowSpacing, number(plot.rowSpacingM)),
-        (l10n.plotVineSpacing, number(plot.vineSpacingM)),
-        (l10n.plotRowAzimuth, number(plot.rowAzimuthDeg)),
-        (l10n.plotTrainingSystem, plot.trainingSystem),
+        if (described) ...[
+          (l10n.plotRootstock, plot.rootstock),
+          (l10n.plotPlantingYear, plot.plantingYear?.toString()),
+          (l10n.plotRowCount, plot.rowCount?.toString()),
+          (l10n.plotRowSpacing, number(plot.rowSpacingM)),
+          (l10n.plotVineSpacing, number(plot.vineSpacingM)),
+          (l10n.plotRowAzimuth, number(plot.rowAzimuthDeg)),
+        ],
       ] else
         (l10n.plotCropIn(season), plot.cropIn(season)?.cropName ?? l10n.plotCropNone),
       (l10n.plotAreaCalc, Units.area(plot.areaM2Calc, locale)),

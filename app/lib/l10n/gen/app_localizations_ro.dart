@@ -2872,7 +2872,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get researchWhat =>
-      '• Timp de lucru: tipul lucrării, data, timpul pe câmp și pe drum, suprafața, tipul mașinii și rolul persoanei (conducere, permanent, sezonier)\n• Parcele: suprafață rotunjită, soi, portaltoi, anul plantării, distanțe, sistem de conducere, cultură\n• Ferma: districtul și clasa de mărime';
+      '• Timp de lucru: tipul lucrării, data, timpul pe câmp și pe drum, suprafața, tipul mașinii și rolul persoanei (conducere, permanent, sezonier)\n• Parcele: suprafață rotunjită, soi, portaltoi, anul plantării, distanțe, cultură; pentru fiecare an viticol sistem de conducere, întreținerea solului sau lucrarea solului și cultură intermediară\n• Ferma: districtul și clasa de mărime';
 
   @override
   String get researchNotTitle => 'Ce nu se trimite niciodată';
@@ -5387,4 +5387,298 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get connectorNoticeSaving =>
       'Nu se salvează nimic: propunerile vin ca link care deschide formularul obișnuit. Orice conexiune poate fi încheiată oricând în aplicație.';
+
+  @override
+  String get moduleDescription => 'Descrierea parcelei';
+
+  @override
+  String get moduleDescriptionHint =>
+      'Portaltoi, rânduri, lungimi estimate ale rândurilor și, pe an viticol, forma de conducere și întreținerea solului';
+
+  @override
+  String get descSection => 'Descriere';
+
+  @override
+  String descWineYear(int year) {
+    return 'Anul viticol $year';
+  }
+
+  @override
+  String descCropYear(int year) {
+    return 'Anul recoltei $year';
+  }
+
+  @override
+  String get descTraining => 'Formă de conducere';
+
+  @override
+  String get descCanes => 'Coarde';
+
+  @override
+  String get descSoil => 'Întreținerea solului';
+
+  @override
+  String get descTillage => 'Lucrarea solului';
+
+  @override
+  String get descCatchCrop => 'Cultură intermediară / subînsămânțare';
+
+  @override
+  String get descNotEntered => 'Încă nu a fost introdus';
+
+  @override
+  String get descEnter => 'Introduceți';
+
+  @override
+  String get descChange => 'Modificați';
+
+  @override
+  String get descEarlier => 'Ani anteriori';
+
+  @override
+  String get descOwn => 'Mențiune proprie …';
+
+  @override
+  String get descOwnLabel => 'Mențiune proprie';
+
+  @override
+  String get descNone => 'nespecificat';
+
+  @override
+  String get trainingFlatBow => 'Arc plat';
+
+  @override
+  String get trainingHalfBow => 'Semiarc';
+
+  @override
+  String trainingFlatBowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count arce plate',
+      one: '1 arc plat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trainingHalfBowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count semiarce',
+      one: '1 semiarc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingCordon => 'Cordon';
+
+  @override
+  String get trainingMinimal => 'Tăiere minimă';
+
+  @override
+  String get trainingReverse => 'Conducere inversată';
+
+  @override
+  String get soilAllGreen => 'Toate intervalele înierbate';
+
+  @override
+  String get soilAlternateGreen => 'Fiecare al 2-lea interval înierbat';
+
+  @override
+  String get soilAllOpen => 'Toate intervalele lucrate';
+
+  @override
+  String get tillagePlough => 'Arat';
+
+  @override
+  String get tillageMulch => 'Semănat în mulci';
+
+  @override
+  String get tillageDirect => 'Semănat direct';
+
+  @override
+  String get shapeTitle => 'Estimat din hartă';
+
+  @override
+  String shapeHint(String metres) {
+    return 'Valori estimate din contur, direcția și numărul rândurilor; la fiecare capăt de rând s-au scăzut $metres m de zonă de întoarcere.';
+  }
+
+  @override
+  String get shapeWidth => 'Lățimea parcelei';
+
+  @override
+  String get shapeLength => 'Lungimea parcelei';
+
+  @override
+  String get shapeRowLength => 'Lungimea rândului';
+
+  @override
+  String shapeRowRange(String min, String max, String mean) {
+    return 'între $min și $max m, în medie $mean m';
+  }
+
+  @override
+  String get shapeRowMetres => 'Metri de rând';
+
+  @override
+  String get shapeVines => 'Butuci';
+
+  @override
+  String get shapeDirection => 'Direcția rândurilor';
+
+  @override
+  String get shapeFromEntered => 'introdusă';
+
+  @override
+  String get shapeFromTracks => 'din trasee GPS';
+
+  @override
+  String get shapeFromOutline => 'din contur';
+
+  @override
+  String get shapeRowCount => 'Rânduri';
+
+  @override
+  String get shapeFromSpacing => 'din distanța dintre rânduri';
+
+  @override
+  String get shapeNoRows =>
+      'Introduceți numărul de rânduri și aplicația estimează lungimile rândurilor și ascuțirea.';
+
+  @override
+  String get shapeTaper => 'Se îngustează';
+
+  @override
+  String shapeTaperValue(String side, int rows, String metres) {
+    return 'spre $side: $rows rânduri mai scurte, cel mai scurt $metres m';
+  }
+
+  @override
+  String get shapeNoTaper => 'nu';
+
+  @override
+  String get shapeUnavailable => 'Estimarea are nevoie de conexiune la server.';
+
+  @override
+  String get compassN => 'nord';
+
+  @override
+  String get compassNE => 'nord-est';
+
+  @override
+  String get compassE => 'est';
+
+  @override
+  String get compassSE => 'sud-est';
+
+  @override
+  String get compassS => 'sud';
+
+  @override
+  String get compassSW => 'sud-vest';
+
+  @override
+  String get compassW => 'vest';
+
+  @override
+  String get compassNW => 'nord-vest';
+
+  @override
+  String surveyTitle(int year) {
+    return 'Descrierea parcelelor $year';
+  }
+
+  @override
+  String get surveyMenu => 'Verificare anuală';
+
+  @override
+  String surveyIntro(int year) {
+    return 'Forma de conducere și întreținerea solului se aplică anului viticol $year. Se propune de fiecare dată ultima înregistrare.';
+  }
+
+  @override
+  String surveyOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcele deschise',
+      one: '1 parcelă deschisă',
+      zero: 'Toate parcelele introduse',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyCopyAll => 'Toate cele deschise ca anul trecut';
+
+  @override
+  String surveyCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count parcele preluate',
+      one: '1 parcelă preluată',
+      zero: 'Nimic de preluat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surveySelected(int count) {
+    return '$count selectate';
+  }
+
+  @override
+  String get surveySetTraining => 'Setați forma de conducere';
+
+  @override
+  String get surveySetSoil => 'Setați întreținerea solului';
+
+  @override
+  String surveyLastYear(int year, String value) {
+    return 'ultima dată $year: $value';
+  }
+
+  @override
+  String get surveyNoPrevious => 'niciodată introdus';
+
+  @override
+  String get surveyCropMissing => 'Lipsește cultura';
+
+  @override
+  String surveyCardTitle(int year) {
+    return 'Anul viticol $year: descrieți parcelele';
+  }
+
+  @override
+  String surveyCardBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Introduceți forma de conducere și întreținerea solului pentru $count parcele',
+      one: 'Introduceți forma de conducere și întreținerea solului pentru 1 parcelă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingBow => 'Arc (plat și semiarc)';
+
+  @override
+  String benchmarkOnlyTraining(String training) {
+    return 'doar $training';
+  }
+
+  @override
+  String benchmarkOthersShort(String median, int farms) {
+    return 'alții mediana $median ($farms ferme)';
+  }
+
+  @override
+  String get benchmarkTrainingHint =>
+      'Rândurile „doar …” numără parcelele cu acest sistem de conducere în anul viticol (descrierea parcelei).';
 }

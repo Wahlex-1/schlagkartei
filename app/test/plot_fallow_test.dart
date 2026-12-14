@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/plots/plot.dart';
@@ -26,18 +27,20 @@ Future<GlobalKey<PlotFieldsFormState>> _form(
 }) async {
   final key = GlobalKey<PlotFieldsFormState>();
   await tester.pumpWidget(
-    MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      locale: const Locale('de'),
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: PlotFieldsForm(
-            key: key,
-            varieties: const [],
-            initial: plot,
-            kindEditable: false,
-            statusEditable: statusEditable,
+    ProviderScope(
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: const Locale('de'),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: PlotFieldsForm(
+              key: key,
+              varieties: const [],
+              initial: plot,
+              kindEditable: false,
+              statusEditable: statusEditable,
+            ),
           ),
         ),
       ),

@@ -45,6 +45,7 @@ import 'ui/plots/plot_detail_screen.dart';
 import 'ui/plots/plot_edit_screens.dart';
 import 'ui/plots/plot_groups_screen.dart';
 import 'ui/plots/plot_import_screen.dart';
+import 'ui/plots/plot_season_survey_screen.dart';
 import 'ui/plots/plots_screen.dart';
 import 'ui/products/bvl_search_screen.dart';
 import 'ui/products/product_detail_screen.dart';
@@ -162,6 +163,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/probes', builder: (_, _) => const HomeScreen()),
           GoRoute(path: '/plots/new', builder: (_, _) => const PlotCreateScreen()),
           GoRoute(path: '/plots/groups', builder: (_, _) => const PlotGroupsScreen()),
+          GoRoute(path: '/plots/seasons', builder: (_, _) => const PlotSeasonSurveyScreen()),
           GoRoute(path: '/plots/import', builder: (_, _) => const PlotImportScreen()),
           GoRoute(
             path: '/plots/:id',

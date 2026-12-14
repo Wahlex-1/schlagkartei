@@ -11,13 +11,37 @@ from decimal import Decimal
 from enum import StrEnum
 
 from geoalchemy2 import Geometry, WKBElement
-from sqlalchemy import Date, ForeignKey, Index, Integer, Numeric, String, Text, Uuid, text
+from sqlalchemy import (
+    Date,
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    SmallInteger,
+    String,
+    Text,
+    Uuid,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, MasterDataMixin, str_enum
 
 VINE_EPPO_CODE = "VITVI"
+
+# Built-in choices of the plot description (ADR-099); anything else is the farm's own.
+TRAINING_KEYS = ("flat_bow", "half_bow", "cordon", "minimal", "reverse")
+CANE_TRAININGS = ("flat_bow", "half_bow")
+SOIL_KEYS = ("all_green", "alternate_green", "all_open")
+TILLAGE_KEYS = ("plough", "mulch_till", "direct_drill")
+
+
+def training_group(training: str | None) -> str | None:
+    """Coarse group for comparing farms: both bows together, own wording apart (ADR-099)."""
+    if training in CANE_TRAININGS:
+        return "bow"
+    return training if training in TRAINING_KEYS else None
 
 
 class VarietyColor(StrEnum):
@@ -118,6 +142,39 @@ class PlotCrop(MasterDataMixin, Base):
     season: Mapped[int] = mapped_column(Integer)
     crop_eppo_code: Mapped[str] = mapped_column(String(6))
     crop_name: Mapped[str] = mapped_column(String(200))
+    notes: Mapped[str | None] = mapped_column(Text)
+
+
+class PlotSeason(MasterDataMixin, Base):
+    """What changes yearly on a plot, per wine year (harvest year) (ADR-099).
+
+    Training and soil hold a built-in key (`TRAINING_KEYS`, `SOIL_KEYS`) or the
+    farm's own wording. A successor period starts without rows; the yearly question
+    in March offers the predecessor's last values.
+    """
+
+    __tablename__ = "plot_seasons"
+    __table_args__ = (
+        Index(
+            "uq_plot_seasons_plot_season",
+            "plot_id",
+            "season",
+            unique=True,
+            postgresql_where=text("active"),
+        ),
+    )
+
+    plot_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("plots.id"), index=True)
+    season: Mapped[int] = mapped_column(Integer)
+    # Vineyards: flat_bow, half_bow, cordon, minimal, reverse or the farm's own text.
+    training: Mapped[str | None] = mapped_column(String(100))
+    # Canes for flat_bow and half_bow: 1 or 2.
+    training_canes: Mapped[int | None] = mapped_column(SmallInteger)
+    # Vineyards: all_green, alternate_green, all_open; arable: plough, mulch_till,
+    # direct_drill; or the farm's own text.
+    soil: Mapped[str | None] = mapped_column(String(100))
+    # Arable: catch crop or undersown crop of this season.
+    catch_crop: Mapped[str | None] = mapped_column(String(200))
     notes: Mapped[str | None] = mapped_column(Text)
 
 

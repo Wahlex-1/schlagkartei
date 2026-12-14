@@ -7,7 +7,13 @@
   "close": "Schließen",
   "errorNetwork": "Keine Verbindung zum Server.",
   "errorGeneric": "Etwas ist schiefgelaufen: {message}",
-  "@errorGeneric": {"placeholders": {"message": {"type": "String"}}},
+  "@errorGeneric": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
   "enrollTitle": "Gerät anmelden",
   "enrollHint": "Scannen Sie den Anmeldecode, den Ihnen die Betriebsleitung zeigt.",
   "enrollPasteLink": "Link einfügen",
@@ -30,23 +36,56 @@
   "probeStatusPending": "Noch nicht gesendet",
   "probeStatusSynced": "Synchronisiert",
   "probeStatusRejected": "Vom Server abgelehnt: {reason}",
-  "@probeStatusRejected": {"placeholders": {"reason": {"type": "String"}}},
+  "@probeStatusRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "probeCreatedBy": "{time} · {name}",
-  "@probeCreatedBy": {"placeholders": {"time": {"type": "String"}, "name": {"type": "String"}}},
+  "@probeCreatedBy": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "syncNow": "Jetzt synchronisieren",
   "syncPending": "{count, plural, =1{1 Eintrag nicht gesendet} other{{count} Einträge nicht gesendet}}",
-  "@syncPending": {"placeholders": {"count": {"type": "int"}}},
+  "@syncPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "syncAllDone": "Alles synchronisiert",
   "syncOffline": "Offline – wird später gesendet",
   "syncFailed": "Synchronisierung fehlgeschlagen",
   "syncLastRun": "Zuletzt synchronisiert: {time}",
-  "@syncLastRun": {"placeholders": {"time": {"type": "String"}}},
+  "@syncLastRun": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "menuAdmin": "Verwaltung",
   "menuLogout": "Abmelden",
   "logoutConfirmTitle": "Abmelden?",
   "logoutConfirmBody": "Alle Daten auf diesem Gerät werden gelöscht.",
   "logoutPendingBody": "{count, plural, =1{1 Eintrag wurde noch nicht gesendet und geht verloren.} other{{count} Einträge wurden noch nicht gesendet und gehen verloren.}} Trotzdem abmelden?",
-  "@logoutPendingBody": {"placeholders": {"count": {"type": "int"}}},
+  "@logoutPendingBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "adminUsersTitle": "Personen",
   "adminAddUser": "Person anlegen",
   "adminDisplayName": "Name",
@@ -59,19 +98,49 @@
   "adminCreateCode": "Anmeldecode erzeugen",
   "adminCodeHint": "Mit der Schlagkartei-App auf dem Gerät der Person scannen.",
   "adminCodeValidUntil": "Gültig bis {time} Uhr, nur einmal verwendbar",
-  "@adminCodeValidUntil": {"placeholders": {"time": {"type": "String"}}},
+  "@adminCodeValidUntil": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "adminCodeExpired": "Code abgelaufen",
   "adminDeviceTokenReused": "Am {time} wurde eine alte Anmeldung dieses Geräts benutzt. Wenn das Gerät verloren oder kopiert sein könnte: sperren und neu anmelden.",
-  "@adminDeviceTokenReused": {"placeholders": {"time": {"type": "String"}}},
+  "@adminDeviceTokenReused": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "adminDevices": "Geräte",
   "adminNoDevices": "Keine Geräte angemeldet.",
   "adminRevoke": "Sperren",
   "adminRevokeConfirm": "Gerät „{name}“ sperren? Die Daten auf dem Gerät werden beim nächsten Kontakt gelöscht.",
-  "@adminRevokeConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "@adminRevokeConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminRevokedAt": "Gesperrt am {time}",
-  "@adminRevokedAt": {"placeholders": {"time": {"type": "String"}}},
+  "@adminRevokedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "adminLastSeen": "Zuletzt aktiv: {time}",
-  "@adminLastSeen": {"placeholders": {"time": {"type": "String"}}},
+  "@adminLastSeen": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "adminNeverSeen": "Noch nicht aktiv",
   "mapStyleMap": "Karte",
   "mapStyleAerial": "Luftbild",
@@ -79,7 +148,16 @@
   "plotsTitle": "Schläge",
   "plotsEmpty": "Noch keine Schläge.",
   "plotsSummary": "{count, plural, =1{1 Schlag} other{{count} Schläge}} · {area}",
-  "@plotsSummary": {"placeholders": {"count": {"type": "int"}, "area": {"type": "String"}}},
+  "@plotsSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
   "plotsFilterAll": "Alle",
   "plotKindVineyard": "Weinbau",
   "plotKindArable": "Ackerbau",
@@ -104,8 +182,20 @@
   "plotVarietyMore": "Weitere Sorten",
   "plotVarietyNewWhite": "„{name}“ als weiße Sorte anlegen",
   "plotVarietyNewRed": "„{name}“ als rote Sorte anlegen",
-  "@plotVarietyNewWhite": {"placeholders": {"name": {"type": "String"}}},
-  "@plotVarietyNewRed": {"placeholders": {"name": {"type": "String"}}},
+  "@plotVarietyNewWhite": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@plotVarietyNewRed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "plotRootstock": "Unterlage",
   "plotPlantingYear": "Pflanzjahr",
   "plotRowCount": "Zeilen",
@@ -114,7 +204,13 @@
   "plotRowAzimuth": "Zeilenrichtung (°)",
   "plotTrainingSystem": "Erziehung",
   "plotCropIn": "Kultur {season}",
-  "@plotCropIn": {"placeholders": {"season": {"type": "int"}}},
+  "@plotCropIn": {
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
   "plotCropNone": "nicht eingetragen",
   "plotNotes": "Notizen",
   "plotStatus": "Status",
@@ -141,7 +237,13 @@
   "parcelNumbersHint": "z. B. 447, 448, 1230/2",
   "parcelLookup": "Flurstücke suchen",
   "parcelNotFound": "Nicht im Kataster gefunden: {numbers}",
-  "@parcelNotFound": {"placeholders": {"numbers": {"type": "String"}}},
+  "@parcelNotFound": {
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
   "parcelShare": "Anteil (m²)",
   "parcelArea": "Flurstück (m²)",
   "parcelSite": "Lage",
@@ -184,11 +286,29 @@
   "productEdit": "Bearbeiten",
   "productDeactivate": "Aus der Liste entfernen",
   "productDeactivateConfirm": "„{name}“ aus der Liste entfernen? Bisherige Buchungen bleiben erhalten.",
-  "@productDeactivateConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "@productDeactivateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "productAuthorizedUntil": "Zugelassen bis {date}",
-  "@productAuthorizedUntil": {"placeholders": {"date": {"type": "String"}}},
+  "@productAuthorizedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "productUseBy": "Zulassung beendet, Aufbrauchfrist bis {date}",
-  "@productUseBy": {"placeholders": {"date": {"type": "String"}}},
+  "@productUseBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "productNotUsable": "Darf nicht mehr angewendet werden",
   "productUnknown": "Nicht mehr in der BVL-Datenbank",
   "productOwn": "Eigenes Mittel",
@@ -200,30 +320,87 @@
   "productNameRequired": "Bitte einen Namen eingeben.",
   "productVersionConflict": "Jemand hat das Mittel inzwischen geändert. Bitte neu laden.",
   "useStage": "BBCH {from} bis {to}",
-  "@useStage": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@useStage": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "useDose": "Aufwand",
   "useWater": "Wasser {range}",
-  "@useWater": {"placeholders": {"range": {"type": "String"}}},
+  "@useWater": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
   "useApplications": "{count, plural, =1{höchstens 1 Anwendung je Jahr} other{höchstens {count} Anwendungen je Jahr}}",
-  "@useApplications": {"placeholders": {"count": {"type": "int"}}},
+  "@useApplications": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "useInterval": "Abstand {range}",
-  "@useInterval": {"placeholders": {"range": {"type": "String"}}},
+  "@useInterval": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
   "useWaitingPeriod": "Wartezeit",
   "useWaitingDays": "{days, plural, =1{1 Tag} other{{days} Tage}}",
-  "@useWaitingDays": {"placeholders": {"days": {"type": "int"}}},
+  "@useWaitingDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "useExcluded": "ohne {name}",
-  "@useExcluded": {"placeholders": {"name": {"type": "String"}}},
+  "@useExcluded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "usePests": "Schaderreger",
   "useRestrictions": "Auflagen",
   "useDistance": "{distance} m",
-  "@useDistance": {"placeholders": {"distance": {"type": "String"}}},
+  "@useDistance": {
+    "placeholders": {
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
   "bvlSearchTitle": "BVL-Datenbank",
   "bvlSearchHint": "Name oder Zulassungsnummer",
   "bvlStatus": "BVL-Stand vom {date}",
-  "@bvlStatus": {"placeholders": {"date": {"type": "String"}}},
+  "@bvlStatus": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "bvlNotLoaded": "Die BVL-Daten sind noch nicht geladen. Der Server holt sie in den nächsten Minuten.",
   "bvlFarmUses": "{count, plural, =0{keine Anwendung für Ihre Kulturen} =1{1 Anwendung für Ihre Kulturen} other{{count} Anwendungen für Ihre Kulturen}}",
-  "@bvlFarmUses": {"placeholders": {"count": {"type": "int"}}},
+  "@bvlFarmUses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "bvlInList": "In der Liste",
   "bvlAdd": "Zur Liste hinzufügen",
   "bvlNoResults": "Nichts gefunden.",
@@ -231,11 +408,23 @@
   "navPlots": "Schläge",
   "navProducts": "Mittel",
   "productPackageSize": "Gebindegröße ({unit}, optional)",
-  "@productPackageSize": {"placeholders": {"unit": {"type": "String"}}},
+  "@productPackageSize": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "productPackageSizeHint": "z. B. 5 für einen 5-l-Kanister",
   "stockTitle": "Lager",
   "stockQuantity": "Bestand: {quantity}",
-  "@stockQuantity": {"placeholders": {"quantity": {"type": "String"}}},
+  "@stockQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
   "stockNegative": "Bestand ist negativ – bitte Zugänge und Inventur prüfen.",
   "stockPurchase": "Zugang",
   "stockConsumption": "Verbrauch",
@@ -247,20 +436,62 @@
   "stockDate": "Datum",
   "stockPackageCount": "Anzahl Gebinde",
   "stockPackageSize": "Gebindegröße ({unit})",
-  "@stockPackageSize": {"placeholders": {"unit": {"type": "String"}}},
+  "@stockPackageSize": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "stockAmount": "Menge ({unit})",
-  "@stockAmount": {"placeholders": {"unit": {"type": "String"}}},
+  "@stockAmount": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "stockTotal": "Menge: {quantity}",
-  "@stockTotal": {"placeholders": {"quantity": {"type": "String"}}},
+  "@stockTotal": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
   "stockUnitPrice": "Preis je {unit} in € (optional)",
-  "@stockUnitPrice": {"placeholders": {"unit": {"type": "String"}}},
+  "@stockUnitPrice": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "stockNotes": "Notiz (optional)",
   "stockCounted": "Gezählter Bestand ({unit})",
-  "@stockCounted": {"placeholders": {"unit": {"type": "String"}}},
+  "@stockCounted": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "stockBooked": "Laut Buchungen: {quantity}",
-  "@stockBooked": {"placeholders": {"quantity": {"type": "String"}}},
+  "@stockBooked": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
   "stockDifference": "Korrektur: {quantity}",
-  "@stockDifference": {"placeholders": {"quantity": {"type": "String"}}},
+  "@stockDifference": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
   "stockNoDifference": "Bestand stimmt, es wird nichts gebucht.",
   "stockInvalidNumber": "Bitte eine Zahl größer 0 eingeben.",
   "stockInvalidCount": "Bitte eine ganze Zahl ab 1 eingeben.",
@@ -269,24 +500,66 @@
   "stockBookedSnack": "Gebucht.",
   "stockReverse": "Stornieren",
   "stockReverseConfirm": "Buchung „{text}“ stornieren? Sie bleibt durchgestrichen sichtbar.",
-  "@stockReverseConfirm": {"placeholders": {"text": {"type": "String"}}},
+  "@stockReverseConfirm": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "stockReversal": "Storno",
   "stockReversed": "storniert",
   "stockPending": "Noch nicht übertragen",
   "stockRejected": "Vom Server abgelehnt: {reason}",
-  "@stockRejected": {"placeholders": {"reason": {"type": "String"}}},
+  "@stockRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "stockCountedText": "gezählt {quantity}",
-  "@stockCountedText": {"placeholders": {"quantity": {"type": "String"}}},
+  "@stockCountedText": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
   "stockPackagesText": "{count} × {size}",
-  "@stockPackagesText": {"placeholders": {"count": {"type": "int"}, "size": {"type": "String"}}},
+  "@stockPackagesText": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "stockPriceText": "{price} €/{unit}",
-  "@stockPriceText": {"placeholders": {"price": {"type": "String"}, "unit": {"type": "String"}}},
+  "@stockPriceText": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "navSprayPlans": "Spritzpläne",
   "sprayPlansTitle": "Spritzpläne",
   "sprayPlansEmpty": "Noch keine Spritzpläne.",
   "sprayPlanAdd": "Spritzplan anlegen",
   "sprayPlanTitle": "Spritzplan {date}",
-  "@sprayPlanTitle": {"placeholders": {"date": {"type": "String"}}},
+  "@sprayPlanTitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "sprayStatusDraft": "Entwurf",
   "sprayStatusReleased": "Freigegeben",
   "sprayStatusDone": "Erledigt",
@@ -296,13 +569,25 @@
   "sprayReopen": "Wieder öffnen",
   "sprayDelete": "Spritzplan löschen",
   "sprayDeleteConfirm": "Spritzplan vom {date} löschen?",
-  "@sprayDeleteConfirm": {"placeholders": {"date": {"type": "String"}}},
+  "@sprayDeleteConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "sprayEdit": "Bearbeiten",
   "sprayDate": "Geplant am",
   "sprayPlots": "Schläge",
   "sprayPlotsChoose": "Schläge wählen",
   "sprayPlotsCount": "{count, plural, =1{1 Schlag} other{{count} Schläge}}",
-  "@sprayPlotsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@sprayPlotsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sprayPlotsRequired": "Bitte mindestens einen Schlag wählen.",
   "sprayShare": "Behandelter Anteil (%)",
   "sprayShareHint": "z. B. 33 für den Unterstockstreifen",
@@ -313,33 +598,126 @@
   "sprayProductAdd": "Mittel hinzufügen",
   "sprayProductsRequired": "Bitte mindestens ein Mittel hinzufügen.",
   "sprayDose": "Aufwand ({unit}/ha)",
-  "@sprayDose": {"placeholders": {"unit": {"type": "String"}}},
+  "@sprayDose": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "sprayAuthorisedDoses": "Zugelassen:",
   "sprayNotes": "Notiz (optional)",
   "sprayTankTitle": "Tankrechner",
   "sprayTotalArea": "Behandelte Fläche: {area}",
-  "@sprayTotalArea": {"placeholders": {"area": {"type": "String"}}},
+  "@sprayTotalArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
   "sprayShareText": "Anteil {pct} %",
-  "@sprayShareText": {"placeholders": {"pct": {"type": "String"}}},
+  "@sprayShareText": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "sprayWaterTotal": "Wasser gesamt: {quantity}",
-  "@sprayWaterTotal": {"placeholders": {"quantity": {"type": "String"}}},
+  "@sprayWaterTotal": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
   "sprayProductTotal": "{dose}/ha · gesamt {total}",
-  "@sprayProductTotal": {"placeholders": {"dose": {"type": "String"}, "total": {"type": "String"}}},
+  "@sprayProductTotal": {
+    "placeholders": {
+      "dose": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "sprayFills": "{count, plural, =0{Keine Füllung} =1{1 Füllung} other{{count} Füllungen}}",
-  "@sprayFills": {"placeholders": {"count": {"type": "int"}}},
+  "@sprayFills": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sprayFill": "Füllung {n}: {water} Wasser",
-  "@sprayFill": {"placeholders": {"n": {"type": "int"}, "water": {"type": "String"}}},
+  "@sprayFill": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "water": {
+        "type": "String"
+      }
+    }
+  },
   "sprayFillRest": "Restfüllung: {water} Wasser",
-  "@sprayFillRest": {"placeholders": {"water": {"type": "String"}}},
+  "@sprayFillRest": {
+    "placeholders": {
+      "water": {
+        "type": "String"
+      }
+    }
+  },
   "sprayWarnings": "Hinweise",
   "sprayWarnNotUsable": "{product}: am geplanten Tag nicht zugelassen.",
-  "@sprayWarnNotUsable": {"placeholders": {"product": {"type": "String"}}},
+  "@sprayWarnNotUsable": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
   "sprayWarnDose": "{product}: Aufwand {dose} liegt über der zugelassenen Höchstmenge {max}.",
-  "@sprayWarnDose": {"placeholders": {"product": {"type": "String"}, "dose": {"type": "String"}, "max": {"type": "String"}}},
+  "@sprayWarnDose": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "dose": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
   "sprayWarnCrop": "{product}: keine Zulassung für die Kultur von {plots}.",
-  "@sprayWarnCrop": {"placeholders": {"product": {"type": "String"}, "plots": {"type": "String"}}},
+  "@sprayWarnCrop": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
   "sprayWarnStock": "{product}: gebraucht {needed}, im Lager {available}.",
-  "@sprayWarnStock": {"placeholders": {"product": {"type": "String"}, "needed": {"type": "String"}, "available": {"type": "String"}}},
+  "@sprayWarnStock": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "needed": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      }
+    }
+  },
   "sprayPickProduct": "Mittel wählen",
   "sprayUnknown": "Unbekannt",
   "sprayVersionConflict": "Jemand hat den Plan inzwischen geändert. Bitte neu laden.",
@@ -352,7 +730,16 @@
   "plotPickTapHint": "Schläge auf der Karte antippen",
   "plotPickNone": "Noch kein Schlag gewählt",
   "plotPickSummary": "{count, plural, =1{1 Schlag · {area}} other{{count} Schläge · {area}}}",
-  "@plotPickSummary": {"placeholders": {"count": {"type": "int"}, "area": {"type": "String"}}},
+  "@plotPickSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
   "plotGroups": "Gruppen",
   "plotGroupsTitle": "Schlaggruppen",
   "plotGroupsEmpty": "Noch keine Gruppen.",
@@ -364,14 +751,32 @@
   "plotGroupPlots": "Schläge der Gruppe",
   "plotGroupDelete": "Gruppe löschen",
   "plotGroupDeleteConfirm": "Gruppe „{name}“ löschen? Die Schläge bleiben erhalten.",
-  "@plotGroupDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "@plotGroupDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "plotGroupExists": "Es gibt schon eine Gruppe mit diesem Namen.",
   "plotGroupFilterAll": "Alle Gruppen",
   "plotGroupsHint": "Gruppe antippen wählt alle ihre Schläge, nochmal antippen nimmt sie heraus.",
   "plotGroupNewPlanting": "Pflanzung dieses Jahr ({year})",
-  "@plotGroupNewPlanting": {"placeholders": {"year": {"type": "String"}}},
+  "@plotGroupNewPlanting": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
   "plotGroupLastPlanting": "Pflanzung letztes Jahr ({year})",
-  "@plotGroupLastPlanting": {"placeholders": {"year": {"type": "String"}}},
+  "@plotGroupLastPlanting": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
   "plotGroupsOwn": "Eigene Gruppen",
   "plotGroupsAuto": "Automatische Gruppen",
   "plotGroupsAutoHint": "Ergeben sich aus Sorte und Pflanzjahr der Weinberge und halten sich selbst aktuell.",
@@ -380,9 +785,21 @@
   "applEmpty": "Noch keine Anwendungen erfasst.",
   "applAdd": "Anwendung erfassen",
   "applTitleOne": "Anwendung vom {date}",
-  "@applTitleOne": {"placeholders": {"date": {"type": "String"}}},
+  "@applTitleOne": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "applFromPlan": "Aus dem Spritzplan vom {date}",
-  "@applFromPlan": {"placeholders": {"date": {"type": "String"}}},
+  "@applFromPlan": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "applApplicator": "Anwender",
   "applStart": "Beginn",
   "applEnd": "Ende",
@@ -397,27 +814,78 @@
   "applCrop": "Kultur",
   "applPlotRecorded": "bereits erfasst",
   "applTotal": "Verbrauch gesamt ({unit})",
-  "@applTotal": {"placeholders": {"unit": {"type": "String"}}},
+  "@applTotal": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
   "applTotalHint": "berechnet, änderbar",
   "applTotalReset": "Wieder berechnen",
   "applNoCrop": "{plot}: Für diese Saison ist keine Kultur eingetragen. Bitte zuerst am Schlag die Kultur erfassen.",
-  "@applNoCrop": {"placeholders": {"plot": {"type": "String"}}},
+  "@applNoCrop": {
+    "placeholders": {
+      "plot": {
+        "type": "String"
+      }
+    }
+  },
   "applNoRegistration": "{product}: Die Zulassungsnummer fehlt. Bitte am Mittel ergänzen.",
-  "@applNoRegistration": {"placeholders": {"product": {"type": "String"}}},
+  "@applNoRegistration": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
   "applSaved": "Anwendung gespeichert",
   "applRejected": "Vom Server abgelehnt: {reason}",
-  "@applRejected": {"placeholders": {"reason": {"type": "String"}}},
+  "@applRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "applReverse": "Stornieren",
   "applReverseConfirm": "Anwendung vom {date} stornieren? Der Verbrauch wird dem Lager wieder gutgeschrieben.",
-  "@applReverseConfirm": {"placeholders": {"date": {"type": "String"}}},
+  "@applReverseConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "applReversedSnack": "Anwendung storniert",
   "applReversal": "Storno",
   "applReversed": "storniert",
   "applOpenPlan": "Spritzplan öffnen",
   "applProgress": "{done} von {total} Schlägen erfasst",
-  "@applProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@applProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "applWarnBbch": "{product}: BBCH {stage} liegt außerhalb des zugelassenen Bereichs ({ranges}).",
-  "@applWarnBbch": {"placeholders": {"product": {"type": "String"}, "stage": {"type": "String"}, "ranges": {"type": "String"}}},
+  "@applWarnBbch": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      },
+      "ranges": {
+        "type": "String"
+      }
+    }
+  },
   "exportTitle": "Pflanzenschutz exportieren",
   "exportPeriod": "Zeitraum",
   "exportAllPlots": "Alle Schläge",
@@ -469,9 +937,21 @@
   "workChange": "Arbeit ändern",
   "workChangeHint": "Beim Speichern wird der bisherige Eintrag storniert und der geänderte neu gebucht.",
   "workCrewCount": "{count} Personen",
-  "@workCrewCount": {"placeholders": {"count": {"type": "int"}}},
+  "@workCrewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workRejected": "Vom Server abgelehnt: {reason}",
-  "@workRejected": {"placeholders": {"reason": {"type": "String"}}},
+  "@workRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "workType": "Arbeitsart",
   "workTypeRequired": "Bitte eine Arbeitsart wählen.",
   "workDay": "Tag",
@@ -481,11 +961,23 @@
   "workHelpers": "Helfer ohne Namen",
   "workHelpersHint": "Zählen in der Auswertung mit dem Satz „Aushilfe“.",
   "workHelpersCount": "{count, plural, =1{1 Helfer} other{{count} Helfer}}",
-  "@workHelpersCount": {"placeholders": {"count": {"type": "int"}}},
+  "@workHelpersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workHelpersLess": "Einer weniger",
   "workHelpersMore": "Einer mehr",
   "workCrewApply": "{count} übernehmen",
-  "@workCrewApply": {"placeholders": {"count": {"type": "int"}}},
+  "@workCrewApply": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workMachine": "Maschine (optional)",
   "workImplement": "Anbaugerät (optional)",
   "workMachineNone": "keine",
@@ -500,19 +992,49 @@
   "workAreaRows": "Zeilen",
   "workAreaShare": "Prozent",
   "workRowsOf": "Zeilen (von {total})",
-  "@workRowsOf": {"placeholders": {"total": {"type": "int"}}},
+  "@workRowsOf": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "workSharePct": "Anteil in %",
   "workRowsInvalid": "Bitte eine Zeilenzahl zwischen 1 und {total} eingeben.",
-  "@workRowsInvalid": {"placeholders": {"total": {"type": "int"}}},
+  "@workRowsInvalid": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "workRowsCount": "{count} Zeilen",
-  "@workRowsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@workRowsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workEndNotAfterStart": "Das Ende muss nach dem Beginn liegen.",
   "workOverlap": "Die Zeit überschneidet sich mit einem anderen Schlag.",
   "workPlotMissing": "Für diese Arbeitsart bitte einen Schlag wählen.",
   "workFieldTime": "Je Person {time}",
-  "@workFieldTime": {"placeholders": {"time": {"type": "String"}}},
+  "@workFieldTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "workCrewTime": "zusammen {time}",
-  "@workCrewTime": {"placeholders": {"time": {"type": "String"}}},
+  "@workCrewTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "workSaved": "Arbeit gespeichert",
   "workTimes": "Uhrzeit",
   "workFieldTimeLabel": "Zeit je Person",
@@ -520,7 +1042,13 @@
   "workArea": "Bearbeitete Fläche",
   "workRecordedBy": "Erfasst von",
   "workReverseConfirm": "Arbeit vom {date} stornieren? Sie gilt dann für alle Personen als nicht erfasst.",
-  "@workReverseConfirm": {"placeholders": {"date": {"type": "String"}}},
+  "@workReverseConfirm": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "workReversedSnack": "Arbeit storniert – wiederherstellbar unter ⋮ › Gelöschte Arbeiten",
   "workDeleted": "Gelöschte Arbeiten",
   "workDeletedEmpty": "Keine gelöschten Arbeiten.",
@@ -536,7 +1064,13 @@
   "tasksEmpty": "Keine Aufgaben.",
   "tasksAllDone": "Alle Aufgaben erledigt.",
   "tasksShowFinished": "Erledigte zeigen ({count})",
-  "@tasksShowFinished": {"placeholders": {"count": {"type": "int"}}},
+  "@tasksShowFinished": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "taskAdd": "Aufgabe anlegen",
   "taskEdit": "Aufgabe bearbeiten",
   "taskSaved": "Aufgabe gespeichert",
@@ -544,7 +1078,13 @@
   "taskTitleHint": "Leer: Name der Arbeitsart",
   "taskFromPlanHint": "Aufgabe aus einem Spritzplan: Arbeitsart, Schläge und Datum folgen dem Plan.",
   "taskDue": "fällig {date}",
-  "@taskDue": {"placeholders": {"date": {"type": "String"}}},
+  "@taskDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "taskDueLabel": "Fällig",
   "taskDueNone": "Kein Fälligkeitsdatum",
   "taskPriority": "Priorität",
@@ -560,14 +1100,29 @@
   "taskAssignedNobody": "niemand bestimmtes",
   "taskAssignedHint": "Saisonkräfte sehen nur Aufgaben, denen sie zugewiesen sind. Betriebsleitung und feste Mitarbeiter sehen alle.",
   "taskAreaDone": "{done} von {total} ha",
-  "@taskAreaDone": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "@taskAreaDone": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "taskTickHint": "Ein Schlag ist fertig, sobald die ganze Fläche erfasst ist. Sie können ihn auch von Hand abhaken.",
   "taskPlotOpen": "offen",
   "taskPlotStarted": "begonnen (Teilfläche)",
   "taskPlotDoneByWork": "fertig (Arbeit erfasst)",
   "taskPlotDoneByApplication": "fertig (Anwendung erfasst)",
   "taskPlotDoneByHand": "von Hand abgehakt: {name}",
-  "@taskPlotDoneByHand": {"placeholders": {"name": {"type": "String"}}},
+  "@taskPlotDoneByHand": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "taskRecordApplication": "Anwendung erfassen",
   "taskComment": "Kommentar",
   "taskCommentLabel": "Text",
@@ -578,7 +1133,13 @@
   "taskDelete": "Aufgabe löschen",
   "taskDeleteConfirm": "Aufgabe löschen? Bereits erfasste Arbeit bleibt erhalten.",
   "workForTask": "Zur Aufgabe: {task}",
-  "@workForTask": {"placeholders": {"task": {"type": "String"}}},
+  "@workForTask": {
+    "placeholders": {
+      "task": {
+        "type": "String"
+      }
+    }
+  },
   "liveTitle": "Arbeit läuft",
   "liveStart": "Arbeit starten",
   "liveStartButton": "Starten",
@@ -604,8 +1165,20 @@
   "taskTracksNone": "Noch keine Fahrlinien. Sie entstehen, wenn jemand mit GPS für diese Aufgabe arbeitet.",
   "taskTracksCount": "{count, plural, =1{1 Fahrlinie} other{{count} Fahrlinien}}",
   "taskTracksNow": "Gerade unterwegs: {names}",
-  "@taskTracksCount": {"placeholders": {"count": {"type": "int"}}},
-  "@taskTracksNow": {"placeholders": {"names": {"type": "String"}}},
+  "@taskTracksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@taskTracksNow": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "liveCrewChangeHint": "Neue Personen zählen ab jetzt, herausgenommene bis jetzt. Beim Speichern wird die Arbeit dafür in mehrere Einträge geteilt.",
   "liveDiscardConfirm": "Laufende Arbeit verwerfen? Die Zeiten gehen verloren.",
   "machineAnnualHours": "Stunden pro Jahr (optional)",
@@ -619,7 +1192,16 @@
   "costRatesMachinesHint": "Ohne Satz wird aus Kaufpreis ÷ Nutzungsdauer ÷ Stunden pro Jahr gerechnet.",
   "costRatesNone": "Noch kein Satz",
   "costRateFrom": "{rate} €/h ab {date}",
-  "@costRateFrom": {"placeholders": {"rate": {"type": "String"}, "date": {"type": "String"}}},
+  "@costRateFrom": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "costRateAdd": "Satz anlegen",
   "costRateEdit": "Satz bearbeiten",
   "costRateDelete": "Löschen",
@@ -633,13 +1215,34 @@
   "costRateSubjectRequired": "Bitte auswählen",
   "costRatePerHour": "Euro je Stunde",
   "costRateValidFrom": "Gültig ab {date}",
-  "@costRateValidFrom": {"placeholders": {"date": {"type": "String"}}},
+  "@costRateValidFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "costRateExists": "Für diesen Tag gibt es schon einen Satz.",
   "reportsTitle": "Auswertungen",
   "reportSeason": "Saison {season}",
-  "@reportSeason": {"placeholders": {"season": {"type": "int"}}},
+  "@reportSeason": {
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
   "reportSeasonHint": "{from} bis {to}",
-  "@reportSeasonHint": {"placeholders": {"from": {"type": "String"}, "to": {"type": "String"}}},
+  "@reportSeasonHint": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "reportPeriod": "Zeitraum wählen",
   "reportIncludeTransit": "Wegzeit in Kosten",
   "reportExportCsv": "Als CSV speichern",
@@ -665,13 +1268,40 @@
   "reportTotalCost": "Kosten gesamt",
   "reportCostPerHa": "Kosten/ha",
   "reportHoursWithoutRate": "{hours} Arbeitsstunden ohne Stundensatz – Kosten unvollständig",
-  "@reportHoursWithoutRate": {"placeholders": {"hours": {"type": "String"}}},
+  "@reportHoursWithoutRate": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "reportMachineHoursWithoutRate": "{hours} Maschinenstunden ohne Satz – Kosten unvollständig",
-  "@reportMachineHoursWithoutRate": {"placeholders": {"hours": {"type": "String"}}},
+  "@reportMachineHoursWithoutRate": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "reportProductsWithoutPrice": "{count} Mittel ohne Einkaufspreis – Kosten unvollständig",
-  "@reportProductsWithoutPrice": {"placeholders": {"count": {"type": "int"}}},
+  "@reportProductsWithoutPrice": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "reportChartTop": "Die {shown} größten von {total}",
-  "@reportChartTop": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "@reportChartTop": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "reportPerPlotHint": "AKh/ha und Kosten/ha je Hektar Schlagfläche im Zeitraum. Arbeiten ohne Schlag (z. B. Werkstatt) zählen nur bei Arbeitsarten und Maschinen.",
   "reportPerPassHint": "AKh/ha je bearbeitetem Hektar, also je Durchgang.",
   "gpsNotificationTitle": "Schlagkartei: Arbeit läuft",
@@ -683,11 +1313,32 @@
   "gpsLiveHint": "Der Standort wird nur erfasst, solange diese Arbeit läuft, nicht in Pausen und nicht danach. Ein Schlag zählt ab einer kurzen Zeit darin; die Zeit an mehreren Schlägen zugleich wird geteilt.",
   "gpsNoPlots": "GPS hat Sie in keinem Schlag erkannt, deshalb gibt es nichts zu speichern. Sie können weiterarbeiten oder die Arbeit verwerfen.",
   "gpsVisitTimes": "Feldzeit {field}, Weg {transit}",
-  "@gpsVisitTimes": {"placeholders": {"field": {"type": "String"}, "transit": {"type": "String"}}},
+  "@gpsVisitTimes": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      },
+      "transit": {
+        "type": "String"
+      }
+    }
+  },
   "gpsNoPlotNow": "Kein Schlag",
   "gpsWaiting": "Warte auf GPS …",
   "gpsStatus": "{count} Punkte · ± {accuracy} m · {time}",
-  "@gpsStatus": {"placeholders": {"count": {"type": "int"}, "accuracy": {"type": "int"}, "time": {"type": "String"}}},
+  "@gpsStatus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "accuracy": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "gpsSettingsTitle": "GPS-Einstellungen",
   "gpsSettingsHint": "Gelten für alle Geräte nach dem nächsten Abgleich. Zum Kalibrieren gegen Stoppuhr-Messungen anpassen.",
   "gpsMaxAccuracy": "Punkte verwerfen ab Ungenauigkeit (m)",
@@ -698,9 +1349,24 @@
   "gpsInterval": "Aufnahme: alle Sekunden",
   "gpsDistance": "Aufnahme: alle Meter",
   "gpsRange": "Zwischen {min} und {max}",
-  "@gpsRange": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}},
+  "@gpsRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
   "liveNowOn": "Jetzt: {plot}",
-  "@liveNowOn": {"placeholders": {"plot": {"type": "String"}}},
+  "@liveNowOn": {
+    "placeholders": {
+      "plot": {
+        "type": "String"
+      }
+    }
+  },
   "liveTapPlot": "Auf den Wingert tippen, den Sie bearbeiten",
   "liveCenterMe": "Zu meinem Standort",
   "liveList": "Liste",
@@ -708,10 +1374,25 @@
   "workTrack": "GPS-Spur",
   "workTrackGone": "Die GPS-Spur ist nicht mehr gespeichert (Löschfrist) oder wurde nie hochgeladen.",
   "workTrackPoints": "{count} Punkte, Genauigkeit im Mittel {meters} m",
-  "@workTrackPoints": {"placeholders": {"count": {"type": "int"}, "meters": {"type": "int"}}},
+  "@workTrackPoints": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "meters": {
+        "type": "int"
+      }
+    }
+  },
   "workAlreadyBookedTitle": "Schon erfasst?",
   "workAlreadyBooked": "Für {names} ist in dieser Zeit schon andere Arbeit erfasst. Möglicherweise wurde dieselbe Arbeit doppelt eingetragen. Trotzdem speichern?",
-  "@workAlreadyBooked": {"placeholders": {"names": {"type": "String"}}},
+  "@workAlreadyBooked": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "workSaveAnyway": "Trotzdem speichern",
   "enrollOtherServer": "Dieser Code gehört zu einem anderen Server. Bitte scannen Sie einen Code aus Ihrer Schlagkartei.",
   "enrollConfirmTitle": "Mit diesem Server verbinden?",
@@ -719,7 +1400,9 @@
   "enrollConfirmAction": "Verbinden",
   "@enrollConfirmBody": {
     "placeholders": {
-      "server": {"type": "String"}
+      "server": {
+        "type": "String"
+      }
     }
   },
   "navAlerts": "Hinweise",
@@ -739,10 +1422,22 @@
   "alertStatusSeen": "Gesehen",
   "alertStatusResolved": "Erledigt",
   "alertRejected": "Vom Server abgelehnt: {reason}",
-  "@alertRejected": {"placeholders": {"reason": {"type": "String"}}},
+  "@alertRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "alertPhotoNotJpeg": "Das Foto ist kein JPEG-Bild.",
   "alertSeverityShort": "Stufe {severity}",
-  "@alertSeverityShort": {"placeholders": {"severity": {"type": "int"}}},
+  "@alertSeverityShort": {
+    "placeholders": {
+      "severity": {
+        "type": "int"
+      }
+    }
+  },
   "alertTapMap": "Tippen Sie auf die Karte, wo Ihnen etwas aufgefallen ist. Ohne Punkt zählt der ganze Wingert.",
   "alertPlot": "Wingert",
   "alertPlaceMissing": "Bitte einen Punkt auf der Karte oder einen Wingert wählen.",
@@ -774,7 +1469,13 @@
   "alertMarkSeen": "Gesehen",
   "alertMarkResolved": "Erledigt",
   "alertUndoStatus": "„{status}“ zurücknehmen",
-  "@alertUndoStatus": {"placeholders": {"status": {"type": "String"}}},
+  "@alertUndoStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
   "alertHistory": "Verlauf",
   "alertSubtypesTitle": "Hinweis-Auswahl",
   "alertSubtypesHint": "Diese Auswahl sehen alle beim Eintragen eines Hinweises. Deaktivierte Einträge bleiben bei alten Hinweisen sichtbar.",
@@ -794,16 +1495,40 @@
   "machineDefectTextHint": "z. B. Hydraulik verliert Öl",
   "machineDefectTextMissing": "Bitte kurz beschreiben, was kaputt ist.",
   "machineDefectWarning": "{machine} hat einen offenen Defekt: {text}",
-  "@machineDefectWarning": {"placeholders": {"machine": {"type": "String"}, "text": {"type": "String"}}},
+  "@machineDefectWarning": {
+    "placeholders": {
+      "machine": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
   "machineEventReverseConfirm": "Diesen Eintrag stornieren? Er bleibt im Verlauf erhalten.",
   "machineHourMeter": "Zählerstand",
   "machineHourMeterOptional": "Zählerstand (freiwillig)",
   "machineHoursEstimateHint": "Vorgeschlagen ist der Stand laut Arbeitseinträgen.",
   "machineHoursInvalid": "Bitte eine Zahl größer als 0 eingeben.",
   "machineHoursNow": "Betriebsstunden ca. {hours}",
-  "@machineHoursNow": {"placeholders": {"hours": {"type": "String"}}},
+  "@machineHoursNow": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "machineLastReading": "Zuletzt abgelesen: {hours} am {date}",
-  "@machineLastReading": {"placeholders": {"hours": {"type": "String"}, "date": {"type": "String"}}},
+  "@machineLastReading": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "machineNoReading": "Noch kein Zählerstand eingetragen; geschätzt aus Anfangsstand und Arbeitseinträgen.",
   "machineNote": "Bemerkung (freiwillig)",
   "machineOpenDefects": "Offene Defekte",
@@ -820,30 +1545,78 @@
   "maintenanceIntervalHint": "Stunden, Tage oder beides; fällig ist, was zuerst erreicht ist.",
   "maintenanceIntervalMissing": "Bitte Stunden oder Tage angeben.",
   "maintenanceEvery": "alle {interval}",
-  "@maintenanceEvery": {"placeholders": {"interval": {"type": "String"}}},
+  "@maintenanceEvery": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
   "maintenanceDays": "{count, plural, =1{1 Tag} other{{count} Tage}}",
-  "@maintenanceDays": {"placeholders": {"count": {"type": "int"}}},
+  "@maintenanceDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "maintenanceDue": "fällig",
   "maintenanceSoon": "bald fällig",
   "maintenanceOk": "in Ordnung",
   "maintenanceNotRecorded": "noch nie eingetragen",
   "maintenanceHoursLeft": "noch {hours} h",
-  "@maintenanceHoursLeft": {"placeholders": {"hours": {"type": "String"}}},
+  "@maintenanceHoursLeft": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "maintenanceHoursOver": "{hours} h drüber",
-  "@maintenanceHoursOver": {"placeholders": {"hours": {"type": "String"}}},
+  "@maintenanceHoursOver": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "maintenanceDaysLeft": "{count, plural, =1{noch 1 Tag} other{noch {count} Tage}}",
-  "@maintenanceDaysLeft": {"placeholders": {"count": {"type": "int"}}},
+  "@maintenanceDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "maintenanceDaysOver": "{count, plural, =1{1 Tag drüber} other{{count} Tage drüber}}",
-  "@maintenanceDaysOver": {"placeholders": {"count": {"type": "int"}}},
+  "@maintenanceDaysOver": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "maintenanceLast": "zuletzt {date}",
-  "@maintenanceLast": {"placeholders": {"date": {"type": "String"}}},
+  "@maintenanceLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "menuLanguage": "Sprache",
   "languageNeedsNetwork": "Die Sprache lässt sich nur mit Netz umstellen.",
   "menuPlotNaming": "Schläge nach Gewanne benennen",
   "menuPlotNamingHint": "Statt des Einheitsnamens, z. B. „Bierkeller Riesling“",
   "plotNamingNeedsNetwork": "Die Schlagnamen lassen sich nur mit Netz umstellen.",
   "nameInLanguage": "Name ({language}, optional)",
-  "@nameInLanguage": {"placeholders": {"language": {"type": "String"}}},
+  "@nameInLanguage": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
   "farmTitle": "Betrieb",
   "farmHint": "Erscheint im Pflanzenschutz-Export.",
   "farmName": "Name des Betriebs",
@@ -866,31 +1639,76 @@
   "adminActive": "Aktiv",
   "adminActiveHint": "Nur aktive Personen können sich anmelden.",
   "adminDeactivateConfirm": "{name} deaktivieren? Alle Geräte der Person werden abgemeldet.",
-  "@adminDeactivateConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "@adminDeactivateConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminDeactivate": "Deaktivieren",
   "adminDelete": "Person löschen",
   "adminDeleteConfirm": "{name} löschen? Die Person kann sich nicht mehr anmelden und verschwindet aus der Liste. Bisherige Einträge behalten ihren Namen.",
-  "@adminDeleteConfirm": {"placeholders": {"name": {"type": "String"}}},
+  "@adminDeleteConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "adminDeleteButton": "Löschen",
   "adminDeleted": "Person gelöscht",
   "plotsWhereAmI": "Wo bin ich?",
   "plotsHideMe": "Standort ausblenden",
   "liveCannotSave": "Noch nicht speicherbar – bitte die rot markierten Angaben prüfen.",
   "liveProgress": "{done} von {total}",
-  "@liveProgress": {"placeholders": {"done": {"type": "String"}, "total": {"type": "String"}}},
+  "@liveProgress": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "checkMode": "Nur abhaken",
   "checkModeHint": "Ohne Zeiten: Sie tippen die erledigten Schläge an. Zählt bei Aufgaben, aber nicht in der Auswertung.",
   "checkTapPlot": "Erledigte Schläge antippen",
   "checkCount": "{count, plural, =1{1 Schlag abgehakt} other{{count} Schläge abgehakt}}",
-  "@checkCount": {"placeholders": {"count": {"type": "int"}}},
+  "@checkCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "checkOn": "{name} abgehakt",
-  "@checkOn": {"placeholders": {"name": {"type": "String"}}},
+  "@checkOn": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "checkOff": "{name} nicht mehr abgehakt",
-  "@checkOff": {"placeholders": {"name": {"type": "String"}}},
+  "@checkOff": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "checkFinish": "Fertig",
   "checkNone": "Noch kein Schlag abgehakt.",
   "checkTickedAt": "abgehakt {time}",
-  "@checkTickedAt": {"placeholders": {"time": {"type": "String"}}},
+  "@checkTickedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "checkTicked": "Abgehakt – ohne Zeiten",
   "checkNotInReports": "Nur abgehakt: ohne Zeiten, nicht in der Auswertung.",
   "workCheckOnly": "Ohne Zeiten – nur abhaken",
@@ -899,7 +1717,13 @@
   "plotFillFieldNames": "Gewannen ergänzen",
   "plotFillFieldNamesRunning": "Gewannen werden beim Kataster abgefragt …",
   "plotFillFieldNamesDone": "Bei {count, plural, =1{1 Schlag} other{{count} Schlägen}} die Gewanne ergänzt",
-  "@plotFillFieldNamesDone": {"placeholders": {"count": {"type": "int"}}},
+  "@plotFillFieldNamesDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plotFillFieldNamesNone": "Keine Gewannen zu ergänzen: alle Schläge haben eine, oder ihre Flurstücke sind nicht im Kataster von Rheinland-Pfalz.",
   "plotFillFieldNamesFailed": "Der Kataster-Dienst ist gerade nicht erreichbar. Bitte später erneut versuchen.",
   "plotImportTitle": "Aus Antrag übernehmen",
@@ -913,22 +1737,73 @@
   "plotImportVineyards": "Weinberge",
   "plotImportArable": "Acker",
   "plotImportExisting": "Schon vorhanden: {count}",
-  "@plotImportExisting": {"placeholders": {"count": {"type": "int"}}},
+  "@plotImportExisting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plotImportNothing": "Keine neuen Schläge gefunden.",
   "plotImportSkipped": "Nicht übernommen: {uses}",
-  "@plotImportSkipped": {"placeholders": {"uses": {"type": "String"}}},
+  "@plotImportSkipped": {
+    "placeholders": {
+      "uses": {
+        "type": "String"
+      }
+    }
+  },
   "plotImportDistrictsLoaded": "Flurstücke beim Vermessungsamt geladen: {names}",
-  "@plotImportDistrictsLoaded": {"placeholders": {"names": {"type": "String"}}},
+  "@plotImportDistrictsLoaded": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "plotImportDistrictsFailed": "Flurstücke nicht geladen für Gemarkung {numbers}. Später erneut auslesen.",
-  "@plotImportDistrictsFailed": {"placeholders": {"numbers": {"type": "String"}}},
+  "@plotImportDistrictsFailed": {
+    "placeholders": {
+      "numbers": {
+        "type": "String"
+      }
+    }
+  },
   "plotImportSelected": "Ausgewählt: {count} Schläge, {area}",
-  "@plotImportSelected": {"placeholders": {"count": {"type": "int"}, "area": {"type": "String"}}},
+  "@plotImportSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
   "plotImportCreate": "Schläge anlegen: {count}",
-  "@plotImportCreate": {"placeholders": {"count": {"type": "int"}}},
+  "@plotImportCreate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plotImportCreated": "Angelegte Schläge: {count}",
-  "@plotImportCreated": {"placeholders": {"count": {"type": "int"}}},
+  "@plotImportCreated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "plotImportParcels": "Flurstücke {parcels}",
-  "@plotImportParcels": {"placeholders": {"parcels": {"type": "String"}}},
+  "@plotImportParcels": {
+    "placeholders": {
+      "parcels": {
+        "type": "String"
+      }
+    }
+  },
   "plotImportNewVariety": "neue Sorte",
   "plotImportWarnParcelNotInCadastre": "Flurstück nicht im Kataster",
   "plotImportWarnPartialParcel": "nur Teil eines Flurstücks, Umriss prüfen",
@@ -946,20 +1821,44 @@
   "researchTitle": "Betriebsvergleich",
   "researchPromptTitle": "Am Betriebsvergleich teilnehmen?",
   "researchPromptIntro": "Beim Betriebsvergleich sehen Sie, wie Ihre Arbeitszeiten je Hektar im Vergleich zu anderen Weinbaubetrieben liegen. Dafür sendet Ihr Server Daten Ihrer Schlagkartei ohne Namen an den Vergleichsdienst von {researcher}. Andere Betriebe sehen nie Ihre Daten, nur zusammengefasste Werte. Ohne Ihre Zustimmung wird nichts gesendet.",
-  "@researchPromptIntro": {"placeholders": {"researcher": {"type": "String"}}},
+  "@researchPromptIntro": {
+    "placeholders": {
+      "researcher": {
+        "type": "String"
+      }
+    }
+  },
   "researchWhatTitle": "Was gesendet wird",
-  "researchWhat": "• Arbeitszeiten: Arbeitsart, Datum, Feld- und Wegzeit, Fläche, Art der Maschine und Rolle der Person (Betriebsleitung, fest, Saison)\n• Schläge: Fläche gerundet, Sorte, Unterlage, Pflanzjahr, Abstände, Erziehung, Kultur\n• Betrieb: Landkreis und Größenklasse",
+  "researchWhat": "• Arbeitszeiten: Arbeitsart, Datum, Feld- und Wegzeit, Fläche, Art der Maschine und Rolle der Person (Betriebsleitung, fest, Saison)\n• Schläge: Fläche gerundet, Sorte, Unterlage, Pflanzjahr, Abstände, Kultur; je Weinjahr Erziehung, Bodenpflege bzw. Bodenbearbeitung und Zwischenfrucht\n• Betrieb: Landkreis und Größenklasse",
   "researchNotTitle": "Was nie gesendet wird",
   "researchNot": "Namen von Personen, Betrieb und Schlägen, Anschrift, Flurstücke, Karten und GPS-Spuren, Notizen und der Pflanzenschutz.",
   "researchSecurityTitle": "So sind Ihre Daten geschützt",
   "researchSecurity": "• Ohne Namen (pseudonymisiert): Betrieb, Schläge und Einträge erscheinen nur unter Zufallskennungen. Den Schlüssel dazu behält Ihr eigener Server, beim Vergleichsdienst kann niemand die Daten Ihrem Betrieb zuordnen.\n• Verschlüsselt übertragen (HTTPS) und nur an den Vergleichsdienst von {researcher}.\n• Nur für den Betriebsvergleich und die Forschung genutzt, nicht verkauft und nicht an Dritte weitergegeben.\n• Sie können jederzeit unter Betriebsvergleich aufhören. Dann wird alles bereits Gesendete beim Vergleichsdienst gelöscht.",
-  "@researchSecurity": {"placeholders": {"researcher": {"type": "String"}}},
+  "@researchSecurity": {
+    "placeholders": {
+      "researcher": {
+        "type": "String"
+      }
+    }
+  },
   "researchWhenTitle": "Wann gesendet wird",
   "researchWhen": "Einmal im Quartal automatisch, nachts an einem festen Tag Ihres Betriebs. Beim ersten Mal auch die bisher erfassten Arbeitszeiten.",
   "researchPurpose": "Zweck: {purpose}",
-  "@researchPurpose": {"placeholders": {"purpose": {"type": "String"}}},
+  "@researchPurpose": {
+    "placeholders": {
+      "purpose": {
+        "type": "String"
+      }
+    }
+  },
   "researchContact": "Kontakt: {contact}",
-  "@researchContact": {"placeholders": {"contact": {"type": "String"}}},
+  "@researchContact": {
+    "placeholders": {
+      "contact": {
+        "type": "String"
+      }
+    }
+  },
   "researchJoin": "Ja, mitmachen",
   "researchDecline": "Nein, danke",
   "researchStatusJoined": "Ihr Betrieb nimmt am Betriebsvergleich teil.",
@@ -967,27 +1866,75 @@
   "researchStatusWithdrawn": "Ihr Betrieb hat die Teilnahme beendet.",
   "researchStatusUndecided": "Noch nicht entschieden.",
   "researchDecided": "Entschieden am {date} von {name}",
-  "@researchDecided": {"placeholders": {"date": {"type": "String"}, "name": {"type": "String"}}},
+  "@researchDecided": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "researchNextSend": "Nächste Sendung: {date}",
-  "@researchNextSend": {"placeholders": {"date": {"type": "String"}}},
+  "@researchNextSend": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "researchLastError": "Letzter Versuch am {date} fehlgeschlagen, wird wiederholt: {error}",
-  "@researchLastError": {"placeholders": {"date": {"type": "String"}, "error": {"type": "String"}}},
+  "@researchLastError": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
   "researchDeletePending": "Die Löschung beim Vergleichsdienst steht noch aus und wird wiederholt.",
   "researchParticipant": "Kennung Ihres Betriebs: {id}",
-  "@researchParticipant": {"placeholders": {"id": {"type": "String"}}},
+  "@researchParticipant": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
   "researchParticipantHint": "Unter dieser Kennung liegen Ihre Daten beim Vergleichsdienst. Mit ihr lassen sie sich auf Wunsch auch von Hand löschen.",
   "researchWithdraw": "Teilnahme beenden",
   "researchWithdrawBody": "Es wird nichts mehr gesendet, und alles bereits Gesendete wird beim Vergleichsdienst gelöscht. Den Vergleich mit anderen Betrieben sehen Sie dann nicht mehr.",
   "researchSent": "Gesendet",
   "researchSentRow": "Arbeitsgänge: {count}",
-  "@researchSentRow": {"placeholders": {"count": {"type": "int"}}},
+  "@researchSentRow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "researchDeleted": "Beim Vergleichsdienst gelöscht",
   "researchNothingSent": "Noch nichts gesendet.",
   "researchPreview": "Vorschau des Datensatzes",
   "researchPreviewTitle": "Datensatz {quarter}",
-  "@researchPreviewTitle": {"placeholders": {"quarter": {"type": "String"}}},
+  "@researchPreviewTitle": {
+    "placeholders": {
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
   "researchPreviewRows": "Zeilen: {count}",
-  "@researchPreviewRows": {"placeholders": {"count": {"type": "int"}}},
+  "@researchPreviewRows": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "researchPreviewHint": "So sieht der Datensatz des letzten Quartals aus, die ersten Zeilen je Datei.",
   "researchUnavailable": "Auf diesem Server ist der Betriebsvergleich nicht eingerichtet.",
   "researchUnreachable": "Der Vergleichsdienst ist gerade nicht erreichbar. Bitte später noch einmal versuchen.",
@@ -998,10 +1945,34 @@
   "benchmarkOwn": "Ihr Betrieb",
   "benchmarkOwnNone": "keine Einträge",
   "benchmarkOwnDetail": "{hours} h auf {area} ha",
-  "@benchmarkOwnDetail": {"placeholders": {"hours": {"type": "String"}, "area": {"type": "String"}}},
+  "@benchmarkOwnDetail": {
+    "placeholders": {
+      "hours": {
+        "type": "String"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
   "benchmarkOthers": "Andere Betriebe",
   "benchmarkOthersValue": "Median {median}, mittlere Hälfte {p25}–{p75} · Betriebe: {farms}",
-  "@benchmarkOthersValue": {"placeholders": {"median": {"type": "String"}, "p25": {"type": "String"}, "p75": {"type": "String"}, "farms": {"type": "int"}}},
+  "@benchmarkOthersValue": {
+    "placeholders": {
+      "median": {
+        "type": "String"
+      },
+      "p25": {
+        "type": "String"
+      },
+      "p75": {
+        "type": "String"
+      },
+      "farms": {
+        "type": "int"
+      }
+    }
+  },
   "benchmarkOthersTooFew": "noch zu wenige Betriebe",
   "benchmarkThesis": "Masterarbeit (2 Betriebe Südpfalz)",
   "benchmarkKtbl": "KTBL",
@@ -1011,7 +1982,13 @@
   "benchmarkJoinHint": "Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst mitmachen (in der Web-Version unter Mehr → Betriebsvergleich).",
   "benchmarkUnreachable": "Die Werte anderer Betriebe sind gerade nicht erreichbar.",
   "benchmarkPrivacy": "Von anderen Betrieben gibt es nur Median und mittlere Hälfte, erst ab {count} Betrieben, sodass kein einzelner Betrieb erkennbar ist.",
-  "@benchmarkPrivacy": {"placeholders": {"count": {"type": "int"}}},
+  "@benchmarkPrivacy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "researchBenefit": "Unter Auswertungen → Betriebsvergleich stehen Ihre Werte neben Median und mittlerer Hälfte der anderen Betriebe und den KTBL-Werten. Von anderen Betrieben gibt es nur zusammengefasste Werte ab fünf Betrieben, sodass kein einzelner Betrieb erkennbar ist.",
   "loginLocked": "Zu viele Fehlversuche. Die Anmeldung ist für diesen Namen 15 Minuten gesperrt.",
   "benchmarkAwaitingApproval": "Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald Ihr Betrieb für den Vergleich freigegeben ist.",
@@ -1029,39 +2006,126 @@
   "farmTypeChangeHint": "Bestehende Schläge und Einträge bleiben erhalten, sie werden nur ein- oder ausgeblendet.",
   "navOverview": "Übersicht",
   "overviewNewAlerts": "Neu seit gestern: {count}",
-  "@overviewNewAlerts": {"placeholders": {"count": {"type": "int"}}},
+  "@overviewNewAlerts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "overviewSeenAlerts": "Gesehen, nicht erledigt: {count}",
-  "@overviewSeenAlerts": {"placeholders": {"count": {"type": "int"}}},
+  "@overviewSeenAlerts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "overviewNoAlerts": "Keine offenen Hinweise",
   "overviewAllAlerts": "Alle offenen Hinweise ({count})",
-  "@overviewAllAlerts": {"placeholders": {"count": {"type": "int"}}},
+  "@overviewAllAlerts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "overviewReportAlert": "Hinweis melden",
   "overviewOverdue": "Überfällig: {count}",
-  "@overviewOverdue": {"placeholders": {"count": {"type": "int"}}},
+  "@overviewOverdue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "overviewDueToday": "Heute: {count}",
-  "@overviewDueToday": {"placeholders": {"count": {"type": "int"}}},
+  "@overviewDueToday": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "overviewDueThisWeek": "Diese Woche: {count}",
-  "@overviewDueThisWeek": {"placeholders": {"count": {"type": "int"}}},
+  "@overviewDueThisWeek": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "overviewNoTasks": "Keine offenen Aufgaben",
   "overviewAllTasks": "Alle offenen Aufgaben ({count})",
-  "@overviewAllTasks": {"placeholders": {"count": {"type": "int"}}},
+  "@overviewAllTasks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "overviewNoSprayPlans": "Keine offenen Spritzpläne",
   "overviewAllSprayPlans": "Alle offenen Spritzpläne ({count})",
-  "@overviewAllSprayPlans": {"placeholders": {"count": {"type": "int"}}},
+  "@overviewAllSprayPlans": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "overviewStockNegative": "Bestand {available}: bitte Buchungen prüfen",
-  "@overviewStockNegative": {"placeholders": {"available": {"type": "String"}}},
+  "@overviewStockNegative": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      }
+    }
+  },
   "overviewStockShort": "Bestand {available}, für offene Pläne nötig {needed}",
-  "@overviewStockShort": {"placeholders": {"available": {"type": "String"}, "needed": {"type": "String"}}},
+  "@overviewStockShort": {
+    "placeholders": {
+      "available": {
+        "type": "String"
+      },
+      "needed": {
+        "type": "String"
+      }
+    }
+  },
   "overviewStockOk": "Bestand reicht für alle offenen Spritzpläne",
   "overviewMaintenanceDue": "Wartung fällig: {count}",
-  "@overviewMaintenanceDue": {"placeholders": {"count": {"type": "int"}}},
+  "@overviewMaintenanceDue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "overviewMaintenanceSoon": "Wartung bald fällig: {count}",
-  "@overviewMaintenanceSoon": {"placeholders": {"count": {"type": "int"}}},
+  "@overviewMaintenanceSoon": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "overviewOpenDefects": "Offene Mängel: {count}",
-  "@overviewOpenDefects": {"placeholders": {"count": {"type": "int"}}},
+  "@overviewOpenDefects": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "overviewMachinesOk": "Keine Wartung fällig, keine offenen Mängel",
   "overviewSeasonSoFar": "Saison {season} bis heute",
-  "@overviewSeasonSoFar": {"placeholders": {"season": {"type": "int"}}},
+  "@overviewSeasonSoFar": {
+    "placeholders": {
+      "season": {
+        "type": "int"
+      }
+    }
+  },
   "overviewIncomplete": "Kosten unvollständig: Stundensätze oder Preise fehlen",
   "overviewOnlineOnly": "Die Zahlen der Saison gibt es nur mit Verbindung zum Server.",
   "overviewToReports": "Zu den Auswertungen",
@@ -1076,12 +2140,33 @@
   "mapDownloadStart": "Herunterladen",
   "mapDownloadCancel": "Anhalten",
   "mapDownloadProgress": "{done} von {total}",
-  "@mapDownloadProgress": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@mapDownloadProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "mapDownloadDone": "Die Karten rund um alle Schläge sind gespeichert.",
   "mapDownloadFailed": "Nicht geladen: {count}. Später noch einmal herunterladen, dann werden nur diese geholt.",
-  "@mapDownloadFailed": {"placeholders": {"count": {"type": "int"}}},
+  "@mapDownloadFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "mapDownloadNoWifi": "Sie sind nicht im WLAN. Trotzdem etwa {size} über mobile Daten laden?",
-  "@mapDownloadNoWifi": {"placeholders": {"size": {"type": "String"}}},
+  "@mapDownloadNoWifi": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mapDownloadHint": "Die gespeicherten Karten werden beim Abmelden mit gelöscht. Quellen: LVermGeo RLP (Luftbild), BKG (Karte).",
   "fertiliserAreas": "Rote und gelbe Gebiete (DüV)",
   "@fertiliserAreas": {
@@ -1256,20 +2341,50 @@
   },
   "exportApplications": "Anwendungen",
   "exportAllApplications": "Alle im Zeitraum ({count})",
-  "@exportAllApplications": {"placeholders": {"count": {"type": "int"}}},
+  "@exportAllApplications": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportApplicationsCount": "{count} ausgewählt",
-  "@exportApplicationsCount": {"placeholders": {"count": {"type": "int"}}},
+  "@exportApplicationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exportChooseApplications": "Anwendungen auswählen",
   "exportSelectAll": "Alle",
   "exportSelectNone": "Keine",
   "exportApply": "Übernehmen",
   "backupFailingSince": "Datensicherung schlägt fehl seit {date}",
-  "@backupFailingSince": {"placeholders": {"date": {"type": "String"}}},
+  "@backupFailingSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "backupLastSuccess": "Letzte erfolgreiche Sicherung: {date}",
-  "@backupLastSuccess": {"placeholders": {"date": {"type": "String"}}},
+  "@backupLastSuccess": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "backupNeverSucceeded": "Noch keine erfolgreiche Sicherung",
   "workPlotsMore": "+{count} weitere",
-  "@workPlotsMore": {"placeholders": {"count": {"type": "int"}}},
+  "@workPlotsMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "reportEstimatedHint": "* Enthält geschätzte Kosten für nur abgehakte Arbeit, nach der erfassten Zeit der Aufgabe.",
   "landTitle": "Pacht",
   "landModule": "Pacht und Pflugtausch",
@@ -1387,37 +2502,133 @@
   "landErrorFileTooLarge": "Die Datei ist größer als 40 MB.",
   "landErrorModuleOff": "Pacht ist ausgeschaltet (Mehr → Betrieb).",
   "landDeleteAsk": "„{name}“ löschen?",
-  "@landDeleteAsk": {"placeholders": {"name": {"type": "String"}}},
+  "@landDeleteAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "landDeleteParcelAsk": "Flurstück {name} entfernen? Es verschwindet nur aus der Pacht-Übersicht.",
-  "@landDeleteParcelAsk": {"placeholders": {"name": {"type": "String"}}},
+  "@landDeleteParcelAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "landUntil": "bis {date}",
-  "@landUntil": {"placeholders": {"date": {"type": "String"}}},
+  "@landUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "landSince": "seit {date}",
-  "@landSince": {"placeholders": {"date": {"type": "String"}}},
+  "@landSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "landWith": "mit {name}",
-  "@landWith": {"placeholders": {"name": {"type": "String"}}},
+  "@landWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "landNoticeBy": "kündigen bis {date}",
-  "@landNoticeBy": {"placeholders": {"date": {"type": "String"}}},
+  "@landNoticeBy": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "landPartArea": "Teilfläche {area}",
-  "@landPartArea": {"placeholders": {"area": {"type": "String"}}},
+  "@landPartArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
   "landPerYear": "{amount}/Jahr",
-  "@landPerYear": {"placeholders": {"amount": {"type": "String"}}},
+  "@landPerYear": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "landCompensationOut": "wir zahlen {amount}/Jahr",
-  "@landCompensationOut": {"placeholders": {"amount": {"type": "String"}}},
+  "@landCompensationOut": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "landCompensationIn": "wir bekommen {amount}/Jahr",
-  "@landCompensationIn": {"placeholders": {"amount": {"type": "String"}}},
+  "@landCompensationIn": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "landChain": "{count, plural, =1{1 Schritt} other{Kette mit {count} Schritten}}",
-  "@landChain": {"placeholders": {"count": {"type": "int"}}},
+  "@landChain": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "landFiles": "{count, plural, =0{keine Datei} =1{1 Datei} other{{count} Dateien}}",
-  "@landFiles": {"placeholders": {"count": {"type": "int"}}},
+  "@landFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "landLessorLeases": "{count, plural, =0{keine Pacht} =1{1 Pacht} other{{count} Pachten}}",
-  "@landLessorLeases": {"placeholders": {"count": {"type": "int"}}},
+  "@landLessorLeases": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "landParcelsAdded": "{count, plural, =1{1 Flurstück hinzugefügt} other{{count} Flurstücke hinzugefügt}}",
-  "@landParcelsAdded": {"placeholders": {"count": {"type": "int"}}},
+  "@landParcelsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "landWithoutRent": "{count, plural, =1{1 ohne Pachtzins} other{{count} ohne Pachtzins}}",
-  "@landWithoutRent": {"placeholders": {"count": {"type": "int"}}},
+  "@landWithoutRent": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "landRenewsYears": "{count, plural, =1{verlängert sich um 1 Jahr} other{verlängert sich um {count} Jahre}}",
-  "@landRenewsYears": {"placeholders": {"count": {"type": "int"}}},
+  "@landRenewsYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "guidanceTitle": "Fläche für Lenksysteme exportieren",
   "guidanceHint": "Flurstücksgrenzen als Datei für das RTK-Lenksystem auf dem Traktor",
   "guidanceFormat": "Dateiformat",
@@ -1433,19 +2644,52 @@
   "guidanceExport": "Exportieren",
   "guidanceNothingChosen": "Noch kein Schlag ausgewählt",
   "guidanceNoParcels": "{name}: Kein Flurstück hinterlegt. Ohne Flurstück kann die Grenze nicht exportiert werden.",
-  "@guidanceNoParcels": {"placeholders": {"name": {"type": "String"}}},
+  "@guidanceNoParcels": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "guidanceNotInCadastre": "{name}: Ein Flurstück fehlt im Kataster. Ohne amtliche Grenze kann der Schlag nicht exportiert werden.",
-  "@guidanceNotInCadastre": {"placeholders": {"name": {"type": "String"}}},
+  "@guidanceNotInCadastre": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "guidancePartial": "{name} hat nur einen Teil von Flurstück {parcels}. Exportiert wird das ganze Flurstück.",
-  "@guidancePartial": {"placeholders": {"name": {"type": "String"}, "parcels": {"type": "String"}}},
+  "@guidancePartial": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "parcels": {
+        "type": "String"
+      }
+    }
+  },
   "guidancePartOnly": "Nur den Teil des Schlags exportieren",
   "guidanceBlocked": "Ohne Flurstück, nicht exportiert: {names}",
-  "@guidanceBlocked": {"placeholders": {"names": {"type": "String"}}},
+  "@guidanceBlocked": {
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
   "fertTitle": "Düngung",
   "fertModule": "Düngung",
   "fertModuleHint": "Düngebedarf, Düngeplan, Aufzeichnung und Export nach DüV, mit roten und gelben Gebieten",
   "fertSeasonShort": "Erntejahr {year}",
-  "@fertSeasonShort": {"placeholders": {"year": {"type": "int"}}},
+  "@fertSeasonShort": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
   "fertRecords": "Aufzeichnung",
   "fertNeeds": "Bedarf",
   "fertPlans": "Pläne",
@@ -1464,9 +2708,24 @@
   "fertRecordDeleteHint": "Die Aufzeichnung wird storniert und zählt nicht mehr.",
   "fertRecordsEmpty": "Noch keine Düngung in diesem Erntejahr aufgezeichnet.",
   "fertRecordsHeader": "{count} Aufzeichnungen · {total}",
-  "@fertRecordsHeader": {"placeholders": {"count": {"type": "int"}, "total": {"type": "String"}}},
+  "@fertRecordsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "fertRejected": "Vom Server abgelehnt: {reason}",
-  "@fertRejected": {"placeholders": {"reason": {"type": "String"}}},
+  "@fertRejected": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
   "fertDate": "Datum",
   "fertFertiliser": "Dünger",
   "fertFertiliserRequired": "Dünger wählen",
@@ -1480,15 +2739,42 @@
   "fertNeedAdd": "Bedarf ermitteln",
   "fertNeedDelete": "Bedarfsermittlung löschen",
   "fertNeedDeleteHint": "„{name}“ wird gelöscht.",
-  "@fertNeedDeleteHint": {"placeholders": {"name": {"type": "String"}}},
+  "@fertNeedDeleteHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "fertNeedsEmpty": "Für dieses Erntejahr ist noch kein Düngebedarf ermittelt.",
   "fertNeedsCopy": "Aus Erntejahr {year} übernehmen",
-  "@fertNeedsCopy": {"placeholders": {"year": {"type": "int"}}},
+  "@fertNeedsCopy": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
   "fertNeedsHeader": "{count} Einheiten · {area}",
-  "@fertNeedsHeader": {"placeholders": {"count": {"type": "int"}, "area": {"type": "String"}}},
+  "@fertNeedsHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "area": {
+        "type": "String"
+      }
+    }
+  },
   "fertNeedsHint": "Mehrere Schläge mit gleicher Kultur und Bewirtschaftung dürfen eine Bewirtschaftungseinheit bilden. Aufgezeichnet wird je Schlag.",
   "fertDeterminedOn": "Ermittelt am {date}",
-  "@fertDeterminedOn": {"placeholders": {"date": {"type": "String"}}},
+  "@fertDeterminedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "fertDeterminedOnSet": "Datum der Ermittlung setzen",
   "fertUnitName": "Bewirtschaftungseinheit / Schlag",
   "fertKind": "Nutzung",
@@ -1523,13 +2809,31 @@
   "fertNLimit": "N-Obergrenze",
   "fertP2o5Removal": "P2O5-Abfuhr",
   "fertNminDepth": "Nmin bis {depth} cm Tiefe",
-  "@fertNminDepth": {"placeholders": {"depth": {"type": "int"}}},
+  "@fertNminDepth": {
+    "placeholders": {
+      "depth": {
+        "type": "int"
+      }
+    }
+  },
   "fertForArea": "Auf der Fläche höchstens {amount} N",
-  "@fertForArea": {"placeholders": {"amount": {"type": "String"}}},
+  "@fertForArea": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "fertOverrides": "Von Hand festlegen",
   "fertOverridesHint": "Leer lassen, um den berechneten Wert zu nehmen.",
   "fertPlotsInOtherUnit": "Schon in einer anderen Einheit: {plots}",
-  "@fertPlotsInOtherUnit": {"placeholders": {"plots": {"type": "String"}}},
+  "@fertPlotsInOtherUnit": {
+    "placeholders": {
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
   "fertRequired": "Pflichtfeld",
   "fertNumber": "Keine gültige Zahl",
   "fertPlanAdd": "Düngeplan anlegen",
@@ -1544,28 +2848,73 @@
   "fertPlanDelete": "Düngeplan löschen",
   "fertPlanDeleteHint": "Der Plan und seine Aufgabe verschwinden; Aufzeichnungen bleiben.",
   "fertPlanNLine": "N verfügbar: {before} + {planned} von {limit}",
-  "@fertPlanNLine": {"placeholders": {"before": {"type": "String"}, "planned": {"type": "String"}, "limit": {"type": "String"}}},
+  "@fertPlanNLine": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "planned": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "fertRemaining": "Danach noch {amount}",
-  "@fertRemaining": {"placeholders": {"amount": {"type": "String"}}},
+  "@fertRemaining": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "fertPlanPlotRecorded": "Schon aufgezeichnet",
   "fertNoContent": "Nährstoffgehalt fehlt – bitte unter Dünger eintragen",
   "fertPlotCount": "{count, plural, =1{1 Schlag} other{{count} Schläge}}",
-  "@fertPlotCount": {"placeholders": {"count": {"type": "int"}}},
+  "@fertPlotCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fertWarnings": "Hinweise",
   "fertFarm": "Betrieb",
   "fertAreaWithNeed": "Fläche mit Bedarfsermittlung",
   "fertOrganicAverage": "N aus organischen Düngern im Schnitt",
   "fertAtMost": "höchstens {value}",
-  "@fertAtMost": {"placeholders": {"value": {"type": "String"}}},
+  "@fertAtMost": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "fertSummaryDeadline": "Jahressumme aufzeichnen bis",
   "fertRedAreas": "Rote Gebiete (Nitrat)",
   "fertArea": "Fläche",
   "fertLimitSum": "Summe der N-Obergrenzen",
   "fertAllowed": "Erlaubt (minus {pct} %)",
-  "@fertAllowed": {"placeholders": {"pct": {"type": "String"}}},
+  "@fertAllowed": {
+    "placeholders": {
+      "pct": {
+        "type": "String"
+      }
+    }
+  },
   "fertAppliedAvailable": "Gedüngt (verfügbarer N)",
   "fertAlternative": "Oder im Schnitt höchstens {mineral} Mineral-N / {total} Gesamt-N je ha",
-  "@fertAlternative": {"placeholders": {"mineral": {"type": "String"}, "total": {"type": "String"}}},
+  "@fertAlternative": {
+    "placeholders": {
+      "mineral": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "fertResult": "Ergebnis",
   "fertResultOk": "eingehalten",
   "fertResultExceeded": "nicht eingehalten",
@@ -1580,25 +2929,64 @@
   "fertFertilisersEmpty": "Noch keine Dünger. Eigene anlegen oder aus der RLP-Liste übernehmen.",
   "fertFromCatalog": "Aus RLP-Liste übernehmen",
   "fertAddCount": "{count} übernehmen",
-  "@fertAddCount": {"placeholders": {"count": {"type": "int"}}},
+  "@fertAddCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fertContentLine": "N {n} % · Wirkung {effect} % · P2O5 {p} % · K2O {k} %",
-  "@fertContentLine": {"placeholders": {"n": {"type": "String"}, "effect": {"type": "String"}, "p": {"type": "String"}, "k": {"type": "String"}}},
+  "@fertContentLine": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "effect": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      },
+      "k": {
+        "type": "String"
+      }
+    }
+  },
   "fertContentHint": "Gehalte in kg je dt (= %). Wirksamkeit 100 % = mineralisch, weniger = organisch.",
   "fertSolid": "Festmist oder Kompost",
   "fertSolidHint": "Hat eine eigene, kürzere Sperrfrist.",
   "fertActive": "Aktiv",
   "fertApplyToSeason": "Aufzeichnungen im Erntejahr {year} anpassen",
-  "@fertApplyToSeason": {"placeholders": {"year": {"type": "int"}}},
+  "@fertApplyToSeason": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
   "fertApplyToSeasonHint": "Jede betroffene Aufzeichnung wird storniert und mit dem neuen Gehalt neu angelegt.",
   "fertCorrected": "{count} Aufzeichnungen angepasst",
-  "@fertCorrected": {"placeholders": {"count": {"type": "int"}}},
+  "@fertCorrected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "fertRed": "Rot",
   "fertYellow": "Gelb",
   "fertByHand": "von Hand",
   "fertZonesRefresh": "Mit Landeskarte abgleichen",
   "fertZonesNever": "Noch nicht abgeglichen",
   "fertZonesChecked": "Abgeglichen am {date}",
-  "@fertZonesChecked": {"placeholders": {"date": {"type": "String"}}},
+  "@fertZonesChecked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "fertZonesHint": "Ab der Hälfte der Fläche gilt ein Schlag als im Gebiet. Antippen, um es von Hand festzulegen.",
   "fertZoneAuto": "Nach Landeskarte",
   "fertZoneInside": "Im Gebiet",
@@ -1606,9 +2994,21 @@
   "fertRulesHint": "Vorgaben nach DüV und Landesdüngeverordnung RLP. Jeder Wert lässt sich je Erntejahr ändern; die Auswertung rechnet immer mit den aktuellen Werten, auch rückwirkend.",
   "fertRulesReset": "Auf Vorgaben zurücksetzen",
   "fertRuleDefault": "Vorgabe: {value}",
-  "@fertRuleDefault": {"placeholders": {"value": {"type": "String"}}},
+  "@fertRuleDefault": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "fertRuleChanged": "Geändert, Vorgabe: {value}",
-  "@fertRuleChanged": {"placeholders": {"value": {"type": "String"}}},
+  "@fertRuleChanged": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "fertRuleVineCap": "Höchste N-Obergrenze im Weinbau",
   "fertRuleRedReduction": "Rote Gebiete: Abschlag",
   "fertRuleRedMineral": "Rote Gebiete: oder Mineral-N im Schnitt höchstens",
@@ -1629,38 +3029,155 @@
   "fertMonthDay": "Tage als TT.MM. eingeben, z. B. 31.03.",
   "fertWarnNoNeed": "Keine Bedarfsermittlung",
   "fertWarnNLimit": "N-Obergrenze überschritten: {applied} von {limit} kg N/ha",
-  "@fertWarnNLimit": {"placeholders": {"applied": {"type": "String"}, "limit": {"type": "String"}}},
+  "@fertWarnNLimit": {
+    "placeholders": {
+      "applied": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnP2o5": "P2O5-Abfuhr im gelben Gebiet überschritten: {applied} von {limit} kg/ha",
-  "@fertWarnP2o5": {"placeholders": {"applied": {"type": "String"}, "limit": {"type": "String"}}},
+  "@fertWarnP2o5": {
+    "placeholders": {
+      "applied": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnClosed": "In der Sperrfrist ({start} bis {end})",
-  "@fertWarnClosed": {"placeholders": {"start": {"type": "String"}, "end": {"type": "String"}}},
+  "@fertWarnClosed": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnInputs": "Angaben unvollständig",
   "fertWarnPartlyRed": "Nur teilweise im roten Gebiet",
   "fertWarnUndated": "Datum der Bedarfsermittlung fehlt",
   "fertWarnAfterDeadline": "Bedarf erst nach dem {deadline} ermittelt",
-  "@fertWarnAfterDeadline": {"placeholders": {"deadline": {"type": "String"}}},
+  "@fertWarnAfterDeadline": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnAfterFirstDose": "Bedarf erst nach der ersten Düngung am {first} ermittelt",
-  "@fertWarnAfterFirstDose": {"placeholders": {"first": {"type": "String"}}},
+  "@fertWarnAfterFirstDose": {
+    "placeholders": {
+      "first": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnMissingDeadline": "Bedarfsermittlung fehlt, Frist war der {deadline}",
-  "@fertWarnMissingDeadline": {"placeholders": {"deadline": {"type": "String"}}},
+  "@fertWarnMissingDeadline": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnOrganicPlot": "{plot}: {applied} kg N/ha aus organischen Düngern, erlaubt {limit}",
-  "@fertWarnOrganicPlot": {"placeholders": {"plot": {"type": "String"}, "applied": {"type": "String"}, "limit": {"type": "String"}}},
+  "@fertWarnOrganicPlot": {
+    "placeholders": {
+      "plot": {
+        "type": "String"
+      },
+      "applied": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnLate": "Erst {days} Tage nach der Düngung aufgezeichnet",
-  "@fertWarnLate": {"placeholders": {"days": {"type": "String"}}},
+  "@fertWarnLate": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnRecordsWithoutNeed": "Gedüngt ohne Bedarfsermittlung: {plots}",
-  "@fertWarnRecordsWithoutNeed": {"placeholders": {"plots": {"type": "String"}}},
+  "@fertWarnRecordsWithoutNeed": {
+    "placeholders": {
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnPlotsWithoutNeed": "Schläge ohne Bedarfsermittlung: {plots}",
-  "@fertWarnPlotsWithoutNeed": {"placeholders": {"plots": {"type": "String"}}},
+  "@fertWarnPlotsWithoutNeed": {
+    "placeholders": {
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnZonesUnchecked": "{count} Schläge nicht mit roten/gelben Gebieten abgeglichen",
-  "@fertWarnZonesUnchecked": {"placeholders": {"count": {"type": "String"}}},
+  "@fertWarnZonesUnchecked": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnTwoUnits": "{plot} steht in zwei Einheiten: {units}",
-  "@fertWarnTwoUnits": {"placeholders": {"plot": {"type": "String"}, "units": {"type": "String"}}},
+  "@fertWarnTwoUnits": {
+    "placeholders": {
+      "plot": {
+        "type": "String"
+      },
+      "units": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnRed": "Rote Gebiete: {applied} kg verfügbarer N gedüngt, erlaubt {allowed} kg",
-  "@fertWarnRed": {"placeholders": {"applied": {"type": "String"}, "allowed": {"type": "String"}}},
+  "@fertWarnRed": {
+    "placeholders": {
+      "applied": {
+        "type": "String"
+      },
+      "allowed": {
+        "type": "String"
+      }
+    }
+  },
   "fertWarnOrganicFarm": "{applied} kg N/ha aus organischen Düngern im Betrieb, erlaubt {limit}",
-  "@fertWarnOrganicFarm": {"placeholders": {"applied": {"type": "String"}, "limit": {"type": "String"}}},
+  "@fertWarnOrganicFarm": {
+    "placeholders": {
+      "applied": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
   "fertLiveLine": "{perHa} · hier {total}",
-  "@fertLiveLine": {"placeholders": {"perHa": {"type": "String"}, "total": {"type": "String"}}},
+  "@fertLiveLine": {
+    "placeholders": {
+      "perHa": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "setupTitle": "Schlagkartei einrichten",
   "setupIntro": "Legen Sie die Betriebsleitung an. Damit melden Sie sich künftig im Browser an und richten alles Weitere ein.",
   "setupCode": "Einrichtungscode",
@@ -1669,7 +3186,13 @@
   "setupDisplayName": "Vollständiger Name",
   "setupUsernameHint": "Nur Buchstaben, Ziffern, Punkt, Minus und Unterstrich",
   "setupPasswordShort": "Mindestens {count} Zeichen",
-  "@setupPasswordShort": {"placeholders": {"count": {"type": "int"}}},
+  "@setupPasswordShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "setupPasswordRepeat": "Passwort wiederholen",
   "setupPasswordMismatch": "Die Passwörter stimmen nicht überein",
   "setupButton": "Betriebsleitung anlegen",
@@ -1680,7 +3203,16 @@
   "setupUsernameTaken": "Dieser Benutzername ist schon vergeben.",
   "setupLoginHint": "Neue Schlagkartei: zuerst die Betriebsleitung mit dem Einrichtungscode anlegen",
   "setupChecklistTitle": "Einrichtung: {done} von {total} erledigt",
-  "@setupChecklistTitle": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "@setupChecklistTitle": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "setupChecklistHide": "Ausblenden",
   "setupChecklistShow": "Einrichtungs-Checkliste anzeigen",
   "setupStepFarm": "Betrieb und Anschrift eintragen",
@@ -1689,7 +3221,13 @@
   "setupStepPlotsHint": "Flächen- und Nutzungsnachweis oder Rebflächenverzeichnis als PDF hochladen",
   "setupStepOutlines": "Umrisse prüfen",
   "setupStepOutlinesOpen": "Umrisse prüfen: noch {count} Schläge",
-  "@setupStepOutlinesOpen": {"placeholders": {"count": {"type": "int"}}},
+  "@setupStepOutlinesOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "setupStepOutlinesHint": "Schläge mit nur einem Teil eines Flurstücks auf der Karte nachzeichnen",
   "setupStepProducts": "Mittel anlegen",
   "setupStepProductsHint": "Pflanzenschutzmittel aus der BVL-Liste wählen, Dünger und Sonstiges anlegen",
@@ -1748,7 +3286,13 @@
   "moduleWeingutHint": "Schläge, Maschinen und Pacht mit der Weingut-Datenbank vom iMac abgleichen",
   "researchAlsoTitle": "Zusätzlich: Forschung",
   "researchAlso": "{researcher} bewahrt die gesendeten Daten außerdem auf, um sie später wissenschaftlich auszuwerten, etwa zum Arbeitszeitbedarf im Weinbau. Auch dafür bleiben sie ohne Namen, veröffentlicht werden nur zusammengefasste Ergebnisse.",
-  "@researchAlso": {"placeholders": {"researcher": {"type": "String"}}},
+  "@researchAlso": {
+    "placeholders": {
+      "researcher": {
+        "type": "String"
+      }
+    }
+  },
   "researchOpenComparison": "Vergleich ansehen",
   "researchOpenComparisonHint": "Ihre Arbeitszeiten je Hektar neben denen anderer Betriebe und den KTBL-Werten",
   "moduleAssistant": "KI-Assistent",
@@ -1762,7 +3306,13 @@
   "assistantKey": "API-Schlüssel",
   "assistantKeyHint": "Aus der Konsole des Anbieters (console.anthropic.com bzw. platform.openai.com). Er wird verschlüsselt auf dem Server gespeichert und nie wieder angezeigt.",
   "assistantKeyStored": "Gespeichert ({hint}). Leer lassen, um ihn zu behalten.",
-  "@assistantKeyStored": {"placeholders": {"hint": {"type": "String"}}},
+  "@assistantKeyStored": {
+    "placeholders": {
+      "hint": {
+        "type": "String"
+      }
+    }
+  },
   "assistantKeyUnreadable": "Der gespeicherte Schlüssel lässt sich nicht mehr lesen (geänderte Server-Einstellung). Bitte neu eingeben.",
   "assistantKeyRemove": "Schlüssel löschen",
   "assistantTest": "Verbindung testen",
@@ -1774,17 +3324,50 @@
   "assistantLimitHint": "Für den ganzen Betrieb. Ist die Grenze erreicht, antwortet der Assistent bis zum Monatsende nicht mehr.",
   "assistantLimitInvalid": "Eine Zahl von 1 bis 100000",
   "assistantUsage": "Diesen Monat: {used} von {limit} Anfragen ({input} Token gesendet, {output} Token Antwort).",
-  "@assistantUsage": {"placeholders": {"used": {"type": "int"}, "limit": {"type": "int"}, "input": {"type": "int"}, "output": {"type": "int"}}},
+  "@assistantUsage": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      },
+      "input": {
+        "type": "int"
+      },
+      "output": {
+        "type": "int"
+      }
+    }
+  },
   "assistantCheckFields": "Bitte Modell und Monatsgrenze prüfen.",
   "assistantNoticeTitle": "Hinweis zur Datenübertragung",
   "assistantNoticeTransfer": "Für jede Frage sendet der Server Daten Ihres Betriebs an {provider} (USA), damit das Modell antworten kann.",
-  "@assistantNoticeTransfer": {"placeholders": {"provider": {"type": "String"}}},
+  "@assistantNoticeTransfer": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "assistantNoticeWhat": "Gesendet wird die Frage und, was das Modell dafür nachschlägt: Schläge mit Namen und Flächen, gebuchte Arbeit, Aufgaben, Pflanzenschutz-Anwendungen, Lagerbestand und Meldungen. Kosten, Pacht und Zugangsdaten werden nie gesendet.",
   "assistantNoticeNames": "Namen von Personen werden vor dem Senden durch Kürzel wie „Person 3“ ersetzt und erst in der Antwort wieder eingesetzt. Was Sie selbst in Freitexte schreiben, kann trotzdem Namen enthalten.",
   "assistantNoticeTraining": "Nach den Bedingungen von {provider} werden Daten, die über die API kommen, nicht zum Training genutzt. Prüfen Sie die aktuellen Bedingungen in Ihrem Konto.",
-  "@assistantNoticeTraining": {"placeholders": {"provider": {"type": "String"}}},
+  "@assistantNoticeTraining": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "assistantNoticeContract": "Werden Daten von Mitarbeitern verarbeitet, braucht Ihr Betrieb in der Regel einen Vertrag zur Auftragsverarbeitung (AVV) mit {provider}; die Anbieter stellen ihn im Konto bereit.",
-  "@assistantNoticeContract": {"placeholders": {"provider": {"type": "String"}}},
+  "@assistantNoticeContract": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
   "assistantNoticeSaving": "Der Assistent speichert nichts selbst. Auf Ihrem Server wird je Anfrage nur festgehalten, wer gefragt hat und wie viele Token es waren, nicht der Inhalt.",
   "assistantNoticeAccept": "Verstanden, senden erlauben",
   "assistantIntro": "Fragen Sie nach Ihren Daten oder erzählen Sie, was erledigt wurde. Vorschläge öffnen das normale Formular; gespeichert wird erst dort.",
@@ -1796,14 +3379,27 @@
   "assistantNewChat": "Neues Gespräch",
   "assistantCloudNote": "Antworten kommen vom Anbieter in der Cloud und können Fehler enthalten.",
   "assistantRemaining": "Noch {count} Anfragen diesen Monat.",
-  "@assistantRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "@assistantRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "assistantProposalWork": "Vorschlag: Arbeitseintrag",
   "assistantProposalTask": "Vorschlag: Aufgabe",
   "assistantProposalAlert": "Vorschlag: Meldung",
   "assistantProposalHint": "Noch nicht gespeichert.",
   "assistantProposalOpen": "Im Formular öffnen",
   "assistantHours": "{hours} h",
-  "@assistantHours": {"placeholders": {"hours": {"type": "double", "format": "decimalPattern"}}},
+  "@assistantHours": {
+    "placeholders": {
+      "hours": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
   "assistantLimitReached": "Die Monatsgrenze für den KI-Assistenten ist erreicht.",
   "assistantNotAllowed": "Die Betriebsleitung hat den KI-Assistenten für Ihre Rolle nicht freigegeben.",
   "assistantNotConfigured": "Der KI-Assistent ist noch nicht eingerichtet (Mehr → Betrieb → KI-Assistent).",
@@ -1839,19 +3435,49 @@
   "connectorCodeHint": "Den Code zeigt die Anmeldeseite, die Claude oder ChatGPT beim Verbinden öffnet.",
   "connectorCheck": "Weiter",
   "connectorConfirmTitle": "{name} verbinden?",
-  "@connectorConfirmTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@connectorConfirmTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "connectorConfirmText": "{name} bekommt mit Ihren Rechten Lesezugriff auf die Schlagkartei. Die Antwort geht an {host}. Nur zulassen, wenn Sie die Verbindung gerade selbst gestartet haben.",
-  "@connectorConfirmText": {"placeholders": {"name": {"type": "String"}, "host": {"type": "String"}}},
+  "@connectorConfirmText": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
   "connectorDeny": "Ablehnen",
   "connectorAllow": "Zulassen",
   "connectorAllowed": "Verbunden. Die Anmeldeseite geht von selbst weiter.",
   "connectorDenied": "Abgelehnt.",
   "connectorRevokeTitle": "Verbindung zu {name} trennen?",
-  "@connectorRevokeTitle": {"placeholders": {"name": {"type": "String"}}},
+  "@connectorRevokeTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "connectorRevokeText": "Danach hat diese Verbindung keinen Zugriff mehr. Zum erneuten Verbinden in Claude oder ChatGPT neu anmelden.",
   "connectorRevoke": "Trennen",
   "connectorSince": "verbunden am {since} · zuletzt genutzt {last}",
-  "@connectorSince": {"placeholders": {"since": {"type": "String"}, "last": {"type": "String"}}},
+  "@connectorSince": {
+    "placeholders": {
+      "since": {
+        "type": "String"
+      },
+      "last": {
+        "type": "String"
+      }
+    }
+  },
   "connectorMine": "Meine Verbindungen",
   "connectorNone": "Keine Verbindungen.",
   "connectorEveryone": "Alle Verbindungen im Betrieb",
@@ -1874,5 +3500,217 @@
   "connectorNoticeNames": "Namen gehen nie hinaus: Personen heißen dort „Person 3“. Wer wer ist, steht in der App unter KI-Verbindungen.",
   "connectorNoticeTraining": "Achtung: Bei privaten Abos können die Anbieter Gespräche zum Training ihrer Modelle verwenden, wenn man das in deren Einstellungen nicht abschaltet. Beim API-Schlüssel oben ist das nicht so.",
   "connectorNoticeContract": "Über ein privates Abo gibt es in der Regel keinen Vertrag zur Auftragsverarbeitung zwischen Betrieb und Anbieter. Erlauben Sie den Connector nur, wenn das für Ihren Betrieb in Ordnung ist.",
-  "connectorNoticeSaving": "Gespeichert wird nichts: Vorschläge kommen als Link, der das normale Formular öffnet. Jede Verbindung lässt sich in der App jederzeit trennen."
+  "connectorNoticeSaving": "Gespeichert wird nichts: Vorschläge kommen als Link, der das normale Formular öffnet. Jede Verbindung lässt sich in der App jederzeit trennen.",
+  "moduleDescription": "Schlagbeschreibung",
+  "moduleDescriptionHint": "Unterlage, Zeilen, geschätzte Zeilenlängen und je Weinjahr Erziehung und Bodenpflege",
+  "descSection": "Beschreibung",
+  "descWineYear": "Weinjahr {year}",
+  "@descWineYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "descCropYear": "Erntejahr {year}",
+  "@descCropYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "descTraining": "Erziehung",
+  "descCanes": "Ruten",
+  "descSoil": "Bodenpflege",
+  "descTillage": "Bodenbearbeitung",
+  "descCatchCrop": "Zwischenfrucht / Untersaat",
+  "descNotEntered": "Noch nicht eingetragen",
+  "descEnter": "Eintragen",
+  "descChange": "Ändern",
+  "descEarlier": "Frühere Jahre",
+  "descOwn": "Eigene Angabe …",
+  "descOwnLabel": "Eigene Angabe",
+  "descNone": "keine Angabe",
+  "trainingFlatBow": "Flachbogen",
+  "trainingHalfBow": "Halbbogen",
+  "trainingFlatBowCount": "{count, plural, =1{1 Flachbogen} other{{count} Flachbögen}}",
+  "@trainingFlatBowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingHalfBowCount": "{count, plural, =1{1 Halbbogen} other{{count} Halbbögen}}",
+  "@trainingHalfBowCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingCordon": "Kordon",
+  "trainingMinimal": "Minimalschnitt",
+  "trainingReverse": "Umkehrerziehung",
+  "soilAllGreen": "Alle Gassen begrünt",
+  "soilAlternateGreen": "Jede 2. Gasse begrünt",
+  "soilAllOpen": "Alle Gassen offen",
+  "tillagePlough": "Pflug",
+  "tillageMulch": "Mulchsaat",
+  "tillageDirect": "Direktsaat",
+  "shapeTitle": "Geschätzt aus der Karte",
+  "shapeHint": "Schätzwerte aus Umriss, Zeilenrichtung und Zeilenzahl; je Zeilenende sind {metres} m Vorgewende abgezogen.",
+  "@shapeHint": {
+    "placeholders": {
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "shapeWidth": "Schlagbreite",
+  "shapeLength": "Schlaglänge",
+  "shapeRowLength": "Zeilenlänge",
+  "shapeRowRange": "{min} bis {max} m, im Schnitt {mean} m",
+  "@shapeRowRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      },
+      "mean": {
+        "type": "String"
+      }
+    }
+  },
+  "shapeRowMetres": "Zeilenmeter",
+  "shapeVines": "Stöcke",
+  "shapeDirection": "Zeilenrichtung",
+  "shapeFromEntered": "eingetragen",
+  "shapeFromTracks": "aus GPS-Fahrten",
+  "shapeFromOutline": "aus dem Umriss",
+  "shapeRowCount": "Zeilen",
+  "shapeFromSpacing": "aus dem Zeilenabstand",
+  "shapeNoRows": "Zeilenzahl eintragen, dann schätzt die App Zeilenlängen und Spitze.",
+  "shapeTaper": "Läuft spitz zu",
+  "shapeTaperValue": "nach {side}: {rows} kürzere Zeilen, die kürzeste {metres} m",
+  "@shapeTaperValue": {
+    "placeholders": {
+      "side": {
+        "type": "String"
+      },
+      "rows": {
+        "type": "int"
+      },
+      "metres": {
+        "type": "String"
+      }
+    }
+  },
+  "shapeNoTaper": "nein",
+  "shapeUnavailable": "Die Schätzung braucht eine Verbindung zum Server.",
+  "compassN": "Norden",
+  "compassNE": "Nordosten",
+  "compassE": "Osten",
+  "compassSE": "Südosten",
+  "compassS": "Süden",
+  "compassSW": "Südwesten",
+  "compassW": "Westen",
+  "compassNW": "Nordwesten",
+  "surveyTitle": "Schlagbeschreibung {year}",
+  "@surveyTitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyMenu": "Jahresabfrage",
+  "surveyIntro": "Erziehung und Bodenpflege gelten für das Weinjahr {year}. Vorgeschlagen ist jeweils der letzte Eintrag.",
+  "@surveyIntro": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyOpen": "{count, plural, =0{Alle Schläge eingetragen} =1{1 Schlag offen} other{{count} Schläge offen}}",
+  "@surveyOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyCopyAll": "Alle offenen wie im Vorjahr",
+  "surveyCopied": "{count, plural, =0{Nichts zu übernehmen} =1{1 Schlag übernommen} other{{count} Schläge übernommen}}",
+  "@surveyCopied": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surveySelected": "{count} ausgewählt",
+  "@surveySelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surveySetTraining": "Erziehung setzen",
+  "surveySetSoil": "Bodenpflege setzen",
+  "surveyLastYear": "zuletzt {year}: {value}",
+  "@surveyLastYear": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "surveyNoPrevious": "noch nie eingetragen",
+  "surveyCropMissing": "Kultur fehlt",
+  "surveyCardTitle": "Weinjahr {year}: Schläge beschreiben",
+  "@surveyCardTitle": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyCardBody": "{count, plural, =1{Erziehung und Bodenpflege für 1 Schlag eintragen} other{Erziehung und Bodenpflege für {count} Schläge eintragen}}",
+  "@surveyCardBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trainingBow": "Bogen (Flach- und Halbbogen)",
+  "benchmarkOnlyTraining": "nur {training}",
+  "@benchmarkOnlyTraining": {
+    "placeholders": {
+      "training": {
+        "type": "String"
+      }
+    }
+  },
+  "benchmarkOthersShort": "andere Median {median} ({farms} Betriebe)",
+  "@benchmarkOthersShort": {
+    "placeholders": {
+      "median": {
+        "type": "String"
+      },
+      "farms": {
+        "type": "int"
+      }
+    }
+  },
+  "benchmarkTrainingHint": "Die Zeilen „nur …“ zählen die Schläge mit dieser Erziehung im Weinjahr (Schlagbeschreibung)."
 }

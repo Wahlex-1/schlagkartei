@@ -41,6 +41,13 @@ class ModuleSwitches extends StatelessWidget {
         l10n.fertModuleHint,
         modules.fertilising,
       ),
+      (
+        'plot_description',
+        Icons.straighten_outlined,
+        l10n.moduleDescription,
+        l10n.moduleDescriptionHint,
+        modules.plotDescription,
+      ),
       ('leases', Icons.handshake_outlined, l10n.landModule, l10n.landModuleHint, modules.leases),
       ('costs', Icons.euro_outlined, l10n.moduleCosts, l10n.moduleCostsHint, modules.costs),
       (

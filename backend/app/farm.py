@@ -76,6 +76,9 @@ class Modules(BaseModel):
     weingut: bool = False
     # KI-Assistent with the farm's own API key; sends data to the provider (ADR-095).
     assistant: bool = False
+    # Plot description: rootstock, rows, estimated row lengths and the yearly
+    # training and soil management per wine year (ADR-099).
+    plot_description: bool = False
 
 
 async def load_modules(session: AsyncSession) -> tuple[Modules, int | None]:

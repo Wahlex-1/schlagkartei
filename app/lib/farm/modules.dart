@@ -23,6 +23,7 @@ class FarmModules {
     this.research = true,
     this.weingut = false,
     this.assistant = false,
+    this.plotDescription = false,
     this.version,
   });
 
@@ -42,6 +43,7 @@ class FarmModules {
       research: get('research', d.research),
       weingut: get('weingut', d.weingut),
       assistant: get('assistant', d.assistant),
+      plotDescription: get('plot_description', d.plotDescription),
       version: j['version'] as int?,
     );
   }
@@ -81,6 +83,10 @@ class FarmModules {
   /// KI-Assistent with the farm's own API key; sends data to the provider (ADR-095).
   final bool assistant;
 
+  /// Plot description: rootstock, rows, estimated row lengths, yearly training and
+  /// soil management per wine year (ADR-099).
+  final bool plotDescription;
+
   /// Null while nothing is stored.
   final int? version;
 
@@ -97,6 +103,7 @@ class FarmModules {
     'research': research,
     'weingut': weingut,
     'assistant': assistant,
+    'plot_description': plotDescription,
   };
 
   FarmModules copyWith(Map<String, bool> changes) =>

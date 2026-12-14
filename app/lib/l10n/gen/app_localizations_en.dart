@@ -2848,7 +2848,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get researchWhat =>
-      '• Working times: type of work, date, field and travel time, area, kind of machine and the person\'s role (management, permanent, seasonal)\n• Plots: rounded area, variety, rootstock, planting year, spacing, training system, crop\n• Farm: district and size class';
+      '• Working times: type of work, date, field and travel time, area, kind of machine and the person\'s role (management, permanent, seasonal)\n• Plots: rounded area, variety, rootstock, planting year, spacing, crop; per vintage training system, soil management or tillage and catch crop\n• Farm: district and size class';
 
   @override
   String get researchNotTitle => 'What is never sent';
@@ -5355,4 +5355,298 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get connectorNoticeSaving =>
       'Nothing is saved: suggestions come as a link that opens the normal form. Every connection can be ended in the app at any time.';
+
+  @override
+  String get moduleDescription => 'Plot description';
+
+  @override
+  String get moduleDescriptionHint =>
+      'Rootstock, rows, estimated row lengths and, per wine year, training and soil management';
+
+  @override
+  String get descSection => 'Description';
+
+  @override
+  String descWineYear(int year) {
+    return 'Wine year $year';
+  }
+
+  @override
+  String descCropYear(int year) {
+    return 'Harvest year $year';
+  }
+
+  @override
+  String get descTraining => 'Training system';
+
+  @override
+  String get descCanes => 'Canes';
+
+  @override
+  String get descSoil => 'Soil management';
+
+  @override
+  String get descTillage => 'Tillage';
+
+  @override
+  String get descCatchCrop => 'Catch crop / undersown crop';
+
+  @override
+  String get descNotEntered => 'Not entered yet';
+
+  @override
+  String get descEnter => 'Enter';
+
+  @override
+  String get descChange => 'Change';
+
+  @override
+  String get descEarlier => 'Earlier years';
+
+  @override
+  String get descOwn => 'Own entry …';
+
+  @override
+  String get descOwnLabel => 'Own entry';
+
+  @override
+  String get descNone => 'not given';
+
+  @override
+  String get trainingFlatBow => 'Flat bow';
+
+  @override
+  String get trainingHalfBow => 'Half bow';
+
+  @override
+  String trainingFlatBowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count flat bows',
+      one: '1 flat bow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trainingHalfBowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count half bows',
+      one: '1 half bow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingCordon => 'Cordon';
+
+  @override
+  String get trainingMinimal => 'Minimal pruning';
+
+  @override
+  String get trainingReverse => 'Reverse training';
+
+  @override
+  String get soilAllGreen => 'All alleys green';
+
+  @override
+  String get soilAlternateGreen => 'Every 2nd alley green';
+
+  @override
+  String get soilAllOpen => 'All alleys open';
+
+  @override
+  String get tillagePlough => 'Plough';
+
+  @override
+  String get tillageMulch => 'Mulch tillage';
+
+  @override
+  String get tillageDirect => 'Direct drilling';
+
+  @override
+  String get shapeTitle => 'Estimated from the map';
+
+  @override
+  String shapeHint(String metres) {
+    return 'Estimates from the outline, row direction and number of rows; $metres m of headland are taken off each row end.';
+  }
+
+  @override
+  String get shapeWidth => 'Plot width';
+
+  @override
+  String get shapeLength => 'Plot length';
+
+  @override
+  String get shapeRowLength => 'Row length';
+
+  @override
+  String shapeRowRange(String min, String max, String mean) {
+    return '$min to $max m, $mean m on average';
+  }
+
+  @override
+  String get shapeRowMetres => 'Row metres';
+
+  @override
+  String get shapeVines => 'Vines';
+
+  @override
+  String get shapeDirection => 'Row direction';
+
+  @override
+  String get shapeFromEntered => 'entered';
+
+  @override
+  String get shapeFromTracks => 'from GPS tracks';
+
+  @override
+  String get shapeFromOutline => 'from the outline';
+
+  @override
+  String get shapeRowCount => 'Rows';
+
+  @override
+  String get shapeFromSpacing => 'from the row spacing';
+
+  @override
+  String get shapeNoRows =>
+      'Enter the number of rows and the app estimates row lengths and a pointed end.';
+
+  @override
+  String get shapeTaper => 'Runs to a point';
+
+  @override
+  String shapeTaperValue(String side, int rows, String metres) {
+    return 'towards the $side: $rows shorter rows, the shortest $metres m';
+  }
+
+  @override
+  String get shapeNoTaper => 'no';
+
+  @override
+  String get shapeUnavailable => 'The estimate needs a connection to the server.';
+
+  @override
+  String get compassN => 'north';
+
+  @override
+  String get compassNE => 'north-east';
+
+  @override
+  String get compassE => 'east';
+
+  @override
+  String get compassSE => 'south-east';
+
+  @override
+  String get compassS => 'south';
+
+  @override
+  String get compassSW => 'south-west';
+
+  @override
+  String get compassW => 'west';
+
+  @override
+  String get compassNW => 'north-west';
+
+  @override
+  String surveyTitle(int year) {
+    return 'Plot description $year';
+  }
+
+  @override
+  String get surveyMenu => 'Yearly check';
+
+  @override
+  String surveyIntro(int year) {
+    return 'Training and soil management apply to the wine year $year. The last entry is suggested each time.';
+  }
+
+  @override
+  String surveyOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plots open',
+      one: '1 plot open',
+      zero: 'All plots entered',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyCopyAll => 'All open ones as last year';
+
+  @override
+  String surveyCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plots taken over',
+      one: '1 plot taken over',
+      zero: 'Nothing to take over',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surveySelected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get surveySetTraining => 'Set training';
+
+  @override
+  String get surveySetSoil => 'Set soil management';
+
+  @override
+  String surveyLastYear(int year, String value) {
+    return 'last $year: $value';
+  }
+
+  @override
+  String get surveyNoPrevious => 'never entered';
+
+  @override
+  String get surveyCropMissing => 'Crop missing';
+
+  @override
+  String surveyCardTitle(int year) {
+    return 'Wine year $year: describe the plots';
+  }
+
+  @override
+  String surveyCardBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enter training and soil management for $count plots',
+      one: 'Enter training and soil management for 1 plot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingBow => 'Cane (flat and half bow)';
+
+  @override
+  String benchmarkOnlyTraining(String training) {
+    return 'only $training';
+  }
+
+  @override
+  String benchmarkOthersShort(String median, int farms) {
+    return 'others median $median ($farms farms)';
+  }
+
+  @override
+  String get benchmarkTrainingHint =>
+      'The “only …” lines count the plots with this training system in the vintage (plot description).';
 }

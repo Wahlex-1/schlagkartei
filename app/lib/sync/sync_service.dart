@@ -295,6 +295,24 @@ class SyncService {
                 serverSeq: change.serverSeq,
               ),
             );
+      case 'plot_seasons':
+        await db
+            .into(db.localPlotSeasons)
+            .insertOnConflictUpdate(
+              LocalPlotSeasonsCompanion.insert(
+                id: change.id,
+                plotId: d['plot_id'] as String,
+                season: d['season'] as int,
+                training: Value(d['training'] as String?),
+                trainingCanes: Value(d['training_canes'] as int?),
+                soil: Value(d['soil'] as String?),
+                catchCrop: Value(d['catch_crop'] as String?),
+                notes: Value(d['notes'] as String?),
+                active: d['active'] as bool,
+                version: d['version'] as int,
+                serverSeq: change.serverSeq,
+              ),
+            );
       case 'plot_groups':
         await db
             .into(db.localPlotGroups)

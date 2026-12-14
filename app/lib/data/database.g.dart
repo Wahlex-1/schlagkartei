@@ -4189,6 +4189,613 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
   }
 }
 
+class $LocalPlotSeasonsTable extends LocalPlotSeasons
+    with TableInfo<$LocalPlotSeasonsTable, LocalPlotSeason> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalPlotSeasonsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plotIdMeta = const VerificationMeta('plotId');
+  @override
+  late final GeneratedColumn<String> plotId = GeneratedColumn<String>(
+    'plot_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seasonMeta = const VerificationMeta('season');
+  @override
+  late final GeneratedColumn<int> season = GeneratedColumn<int>(
+    'season',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _trainingMeta = const VerificationMeta('training');
+  @override
+  late final GeneratedColumn<String> training = GeneratedColumn<String>(
+    'training',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _trainingCanesMeta = const VerificationMeta('trainingCanes');
+  @override
+  late final GeneratedColumn<int> trainingCanes = GeneratedColumn<int>(
+    'training_canes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _soilMeta = const VerificationMeta('soil');
+  @override
+  late final GeneratedColumn<String> soil = GeneratedColumn<String>(
+    'soil',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _catchCropMeta = const VerificationMeta('catchCrop');
+  @override
+  late final GeneratedColumn<String> catchCrop = GeneratedColumn<String>(
+    'catch_crop',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _activeMeta = const VerificationMeta('active');
+  @override
+  late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
+    'active',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+  );
+  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+    'version',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    plotId,
+    season,
+    training,
+    trainingCanes,
+    soil,
+    catchCrop,
+    notes,
+    active,
+    version,
+    serverSeq,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_plot_seasons';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalPlotSeason> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('plot_id')) {
+      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+    } else if (isInserting) {
+      context.missing(_plotIdMeta);
+    }
+    if (data.containsKey('season')) {
+      context.handle(_seasonMeta, season.isAcceptableOrUnknown(data['season']!, _seasonMeta));
+    } else if (isInserting) {
+      context.missing(_seasonMeta);
+    }
+    if (data.containsKey('training')) {
+      context.handle(
+        _trainingMeta,
+        training.isAcceptableOrUnknown(data['training']!, _trainingMeta),
+      );
+    }
+    if (data.containsKey('training_canes')) {
+      context.handle(
+        _trainingCanesMeta,
+        trainingCanes.isAcceptableOrUnknown(data['training_canes']!, _trainingCanesMeta),
+      );
+    }
+    if (data.containsKey('soil')) {
+      context.handle(_soilMeta, soil.isAcceptableOrUnknown(data['soil']!, _soilMeta));
+    }
+    if (data.containsKey('catch_crop')) {
+      context.handle(
+        _catchCropMeta,
+        catchCrop.isAcceptableOrUnknown(data['catch_crop']!, _catchCropMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('active')) {
+      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+    } else if (isInserting) {
+      context.missing(_activeMeta);
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    } else if (isInserting) {
+      context.missing(_versionMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_serverSeqMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalPlotSeason map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalPlotSeason(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      plotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot_id'],
+      )!,
+      season: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season'],
+      )!,
+      training: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}training'],
+      ),
+      trainingCanes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}training_canes'],
+      ),
+      soil: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}soil']),
+      catchCrop: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}catch_crop'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      active: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}active'],
+      )!,
+      version: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}version'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalPlotSeasonsTable createAlias(String alias) {
+    return $LocalPlotSeasonsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalPlotSeason extends DataClass implements Insertable<LocalPlotSeason> {
+  final String id;
+  final String plotId;
+  final int season;
+  final String? training;
+  final int? trainingCanes;
+  final String? soil;
+  final String? catchCrop;
+  final String? notes;
+  final bool active;
+  final int version;
+  final int serverSeq;
+  const LocalPlotSeason({
+    required this.id,
+    required this.plotId,
+    required this.season,
+    this.training,
+    this.trainingCanes,
+    this.soil,
+    this.catchCrop,
+    this.notes,
+    required this.active,
+    required this.version,
+    required this.serverSeq,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['plot_id'] = Variable<String>(plotId);
+    map['season'] = Variable<int>(season);
+    if (!nullToAbsent || training != null) {
+      map['training'] = Variable<String>(training);
+    }
+    if (!nullToAbsent || trainingCanes != null) {
+      map['training_canes'] = Variable<int>(trainingCanes);
+    }
+    if (!nullToAbsent || soil != null) {
+      map['soil'] = Variable<String>(soil);
+    }
+    if (!nullToAbsent || catchCrop != null) {
+      map['catch_crop'] = Variable<String>(catchCrop);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['active'] = Variable<bool>(active);
+    map['version'] = Variable<int>(version);
+    map['server_seq'] = Variable<int>(serverSeq);
+    return map;
+  }
+
+  LocalPlotSeasonsCompanion toCompanion(bool nullToAbsent) {
+    return LocalPlotSeasonsCompanion(
+      id: Value(id),
+      plotId: Value(plotId),
+      season: Value(season),
+      training: training == null && nullToAbsent ? const Value.absent() : Value(training),
+      trainingCanes: trainingCanes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(trainingCanes),
+      soil: soil == null && nullToAbsent ? const Value.absent() : Value(soil),
+      catchCrop: catchCrop == null && nullToAbsent ? const Value.absent() : Value(catchCrop),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      active: Value(active),
+      version: Value(version),
+      serverSeq: Value(serverSeq),
+    );
+  }
+
+  factory LocalPlotSeason.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalPlotSeason(
+      id: serializer.fromJson<String>(json['id']),
+      plotId: serializer.fromJson<String>(json['plotId']),
+      season: serializer.fromJson<int>(json['season']),
+      training: serializer.fromJson<String?>(json['training']),
+      trainingCanes: serializer.fromJson<int?>(json['trainingCanes']),
+      soil: serializer.fromJson<String?>(json['soil']),
+      catchCrop: serializer.fromJson<String?>(json['catchCrop']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      active: serializer.fromJson<bool>(json['active']),
+      version: serializer.fromJson<int>(json['version']),
+      serverSeq: serializer.fromJson<int>(json['serverSeq']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'plotId': serializer.toJson<String>(plotId),
+      'season': serializer.toJson<int>(season),
+      'training': serializer.toJson<String?>(training),
+      'trainingCanes': serializer.toJson<int?>(trainingCanes),
+      'soil': serializer.toJson<String?>(soil),
+      'catchCrop': serializer.toJson<String?>(catchCrop),
+      'notes': serializer.toJson<String?>(notes),
+      'active': serializer.toJson<bool>(active),
+      'version': serializer.toJson<int>(version),
+      'serverSeq': serializer.toJson<int>(serverSeq),
+    };
+  }
+
+  LocalPlotSeason copyWith({
+    String? id,
+    String? plotId,
+    int? season,
+    Value<String?> training = const Value.absent(),
+    Value<int?> trainingCanes = const Value.absent(),
+    Value<String?> soil = const Value.absent(),
+    Value<String?> catchCrop = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    bool? active,
+    int? version,
+    int? serverSeq,
+  }) => LocalPlotSeason(
+    id: id ?? this.id,
+    plotId: plotId ?? this.plotId,
+    season: season ?? this.season,
+    training: training.present ? training.value : this.training,
+    trainingCanes: trainingCanes.present ? trainingCanes.value : this.trainingCanes,
+    soil: soil.present ? soil.value : this.soil,
+    catchCrop: catchCrop.present ? catchCrop.value : this.catchCrop,
+    notes: notes.present ? notes.value : this.notes,
+    active: active ?? this.active,
+    version: version ?? this.version,
+    serverSeq: serverSeq ?? this.serverSeq,
+  );
+  LocalPlotSeason copyWithCompanion(LocalPlotSeasonsCompanion data) {
+    return LocalPlotSeason(
+      id: data.id.present ? data.id.value : this.id,
+      plotId: data.plotId.present ? data.plotId.value : this.plotId,
+      season: data.season.present ? data.season.value : this.season,
+      training: data.training.present ? data.training.value : this.training,
+      trainingCanes: data.trainingCanes.present ? data.trainingCanes.value : this.trainingCanes,
+      soil: data.soil.present ? data.soil.value : this.soil,
+      catchCrop: data.catchCrop.present ? data.catchCrop.value : this.catchCrop,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      active: data.active.present ? data.active.value : this.active,
+      version: data.version.present ? data.version.value : this.version,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPlotSeason(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('season: $season, ')
+          ..write('training: $training, ')
+          ..write('trainingCanes: $trainingCanes, ')
+          ..write('soil: $soil, ')
+          ..write('catchCrop: $catchCrop, ')
+          ..write('notes: $notes, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    plotId,
+    season,
+    training,
+    trainingCanes,
+    soil,
+    catchCrop,
+    notes,
+    active,
+    version,
+    serverSeq,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalPlotSeason &&
+          other.id == this.id &&
+          other.plotId == this.plotId &&
+          other.season == this.season &&
+          other.training == this.training &&
+          other.trainingCanes == this.trainingCanes &&
+          other.soil == this.soil &&
+          other.catchCrop == this.catchCrop &&
+          other.notes == this.notes &&
+          other.active == this.active &&
+          other.version == this.version &&
+          other.serverSeq == this.serverSeq);
+}
+
+class LocalPlotSeasonsCompanion extends UpdateCompanion<LocalPlotSeason> {
+  final Value<String> id;
+  final Value<String> plotId;
+  final Value<int> season;
+  final Value<String?> training;
+  final Value<int?> trainingCanes;
+  final Value<String?> soil;
+  final Value<String?> catchCrop;
+  final Value<String?> notes;
+  final Value<bool> active;
+  final Value<int> version;
+  final Value<int> serverSeq;
+  final Value<int> rowid;
+  const LocalPlotSeasonsCompanion({
+    this.id = const Value.absent(),
+    this.plotId = const Value.absent(),
+    this.season = const Value.absent(),
+    this.training = const Value.absent(),
+    this.trainingCanes = const Value.absent(),
+    this.soil = const Value.absent(),
+    this.catchCrop = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.active = const Value.absent(),
+    this.version = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalPlotSeasonsCompanion.insert({
+    required String id,
+    required String plotId,
+    required int season,
+    this.training = const Value.absent(),
+    this.trainingCanes = const Value.absent(),
+    this.soil = const Value.absent(),
+    this.catchCrop = const Value.absent(),
+    this.notes = const Value.absent(),
+    required bool active,
+    required int version,
+    required int serverSeq,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       plotId = Value(plotId),
+       season = Value(season),
+       active = Value(active),
+       version = Value(version),
+       serverSeq = Value(serverSeq);
+  static Insertable<LocalPlotSeason> custom({
+    Expression<String>? id,
+    Expression<String>? plotId,
+    Expression<int>? season,
+    Expression<String>? training,
+    Expression<int>? trainingCanes,
+    Expression<String>? soil,
+    Expression<String>? catchCrop,
+    Expression<String>? notes,
+    Expression<bool>? active,
+    Expression<int>? version,
+    Expression<int>? serverSeq,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (plotId != null) 'plot_id': plotId,
+      if (season != null) 'season': season,
+      if (training != null) 'training': training,
+      if (trainingCanes != null) 'training_canes': trainingCanes,
+      if (soil != null) 'soil': soil,
+      if (catchCrop != null) 'catch_crop': catchCrop,
+      if (notes != null) 'notes': notes,
+      if (active != null) 'active': active,
+      if (version != null) 'version': version,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalPlotSeasonsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? plotId,
+    Value<int>? season,
+    Value<String?>? training,
+    Value<int?>? trainingCanes,
+    Value<String?>? soil,
+    Value<String?>? catchCrop,
+    Value<String?>? notes,
+    Value<bool>? active,
+    Value<int>? version,
+    Value<int>? serverSeq,
+    Value<int>? rowid,
+  }) {
+    return LocalPlotSeasonsCompanion(
+      id: id ?? this.id,
+      plotId: plotId ?? this.plotId,
+      season: season ?? this.season,
+      training: training ?? this.training,
+      trainingCanes: trainingCanes ?? this.trainingCanes,
+      soil: soil ?? this.soil,
+      catchCrop: catchCrop ?? this.catchCrop,
+      notes: notes ?? this.notes,
+      active: active ?? this.active,
+      version: version ?? this.version,
+      serverSeq: serverSeq ?? this.serverSeq,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (plotId.present) {
+      map['plot_id'] = Variable<String>(plotId.value);
+    }
+    if (season.present) {
+      map['season'] = Variable<int>(season.value);
+    }
+    if (training.present) {
+      map['training'] = Variable<String>(training.value);
+    }
+    if (trainingCanes.present) {
+      map['training_canes'] = Variable<int>(trainingCanes.value);
+    }
+    if (soil.present) {
+      map['soil'] = Variable<String>(soil.value);
+    }
+    if (catchCrop.present) {
+      map['catch_crop'] = Variable<String>(catchCrop.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (active.present) {
+      map['active'] = Variable<bool>(active.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalPlotSeasonsCompanion(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('season: $season, ')
+          ..write('training: $training, ')
+          ..write('trainingCanes: $trainingCanes, ')
+          ..write('soil: $soil, ')
+          ..write('catchCrop: $catchCrop, ')
+          ..write('notes: $notes, ')
+          ..write('active: $active, ')
+          ..write('version: $version, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $LocalPlotGroupsTable extends LocalPlotGroups
     with TableInfo<$LocalPlotGroupsTable, LocalPlotGroup> {
   @override
@@ -20820,6 +21427,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalPlotsTable localPlots = $LocalPlotsTable(this);
   late final $LocalPlotParcelsTable localPlotParcels = $LocalPlotParcelsTable(this);
   late final $LocalPlotCropsTable localPlotCrops = $LocalPlotCropsTable(this);
+  late final $LocalPlotSeasonsTable localPlotSeasons = $LocalPlotSeasonsTable(this);
   late final $LocalPlotGroupsTable localPlotGroups = $LocalPlotGroupsTable(this);
   late final $LocalProductsTable localProducts = $LocalProductsTable(this);
   late final $LocalStockMovementsTable localStockMovements = $LocalStockMovementsTable(this);
@@ -20865,6 +21473,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localPlots,
     localPlotParcels,
     localPlotCrops,
+    localPlotSeasons,
     localPlotGroups,
     localProducts,
     localStockMovements,
@@ -22671,6 +23280,279 @@ typedef $$LocalPlotCropsTableProcessedTableManager =
       $$LocalPlotCropsTableUpdateCompanionBuilder,
       (LocalPlotCrop, BaseReferences<_$AppDatabase, $LocalPlotCropsTable, LocalPlotCrop>),
       LocalPlotCrop,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalPlotSeasonsTableCreateCompanionBuilder = LocalPlotSeasonsCompanion Function({
+  required String id,
+  required String plotId,
+  required int season,
+  Value<String?> training,
+  Value<int?> trainingCanes,
+  Value<String?> soil,
+  Value<String?> catchCrop,
+  Value<String?> notes,
+  required bool active,
+  required int version,
+  required int serverSeq,
+  Value<int> rowid,
+});
+typedef $$LocalPlotSeasonsTableUpdateCompanionBuilder = LocalPlotSeasonsCompanion Function({
+  Value<String> id,
+  Value<String> plotId,
+  Value<int> season,
+  Value<String?> training,
+  Value<int?> trainingCanes,
+  Value<String?> soil,
+  Value<String?> catchCrop,
+  Value<String?> notes,
+  Value<bool> active,
+  Value<int> version,
+  Value<int> serverSeq,
+  Value<int> rowid,
+});
+
+class $$LocalPlotSeasonsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalPlotSeasonsTable> {
+  $$LocalPlotSeasonsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get training =>
+      $composableBuilder(column: $table.training, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get trainingCanes =>
+      $composableBuilder(column: $table.trainingCanes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get soil =>
+      $composableBuilder(column: $table.soil, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get catchCrop =>
+      $composableBuilder(column: $table.catchCrop, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalPlotSeasonsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalPlotSeasonsTable> {
+  $$LocalPlotSeasonsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get training =>
+      $composableBuilder(column: $table.training, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get trainingCanes => $composableBuilder(
+    column: $table.trainingCanes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get soil =>
+      $composableBuilder(column: $table.soil, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get catchCrop =>
+      $composableBuilder(column: $table.catchCrop, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalPlotSeasonsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalPlotSeasonsTable> {
+  $$LocalPlotSeasonsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => column);
+
+  GeneratedColumn<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => column);
+
+  GeneratedColumn<String> get training =>
+      $composableBuilder(column: $table.training, builder: (column) => column);
+
+  GeneratedColumn<int> get trainingCanes =>
+      $composableBuilder(column: $table.trainingCanes, builder: (column) => column);
+
+  GeneratedColumn<String> get soil =>
+      $composableBuilder(column: $table.soil, builder: (column) => column);
+
+  GeneratedColumn<String> get catchCrop =>
+      $composableBuilder(column: $table.catchCrop, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<bool> get active =>
+      $composableBuilder(column: $table.active, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+}
+
+class $$LocalPlotSeasonsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalPlotSeasonsTable,
+          LocalPlotSeason,
+          $$LocalPlotSeasonsTableFilterComposer,
+          $$LocalPlotSeasonsTableOrderingComposer,
+          $$LocalPlotSeasonsTableAnnotationComposer,
+          $$LocalPlotSeasonsTableCreateCompanionBuilder,
+          $$LocalPlotSeasonsTableUpdateCompanionBuilder,
+          (LocalPlotSeason, BaseReferences<_$AppDatabase, $LocalPlotSeasonsTable, LocalPlotSeason>),
+          LocalPlotSeason,
+          PrefetchHooks Function()
+        > {
+  $$LocalPlotSeasonsTableTableManager(_$AppDatabase db, $LocalPlotSeasonsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalPlotSeasonsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalPlotSeasonsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalPlotSeasonsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> plotId = const Value.absent(),
+                Value<int> season = const Value.absent(),
+                Value<String?> training = const Value.absent(),
+                Value<int?> trainingCanes = const Value.absent(),
+                Value<String?> soil = const Value.absent(),
+                Value<String?> catchCrop = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<bool> active = const Value.absent(),
+                Value<int> version = const Value.absent(),
+                Value<int> serverSeq = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPlotSeasonsCompanion(
+                id: id,
+                plotId: plotId,
+                season: season,
+                training: training,
+                trainingCanes: trainingCanes,
+                soil: soil,
+                catchCrop: catchCrop,
+                notes: notes,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String plotId,
+                required int season,
+                Value<String?> training = const Value.absent(),
+                Value<int?> trainingCanes = const Value.absent(),
+                Value<String?> soil = const Value.absent(),
+                Value<String?> catchCrop = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required bool active,
+                required int version,
+                required int serverSeq,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalPlotSeasonsCompanion.insert(
+                id: id,
+                plotId: plotId,
+                season: season,
+                training: training,
+                trainingCanes: trainingCanes,
+                soil: soil,
+                catchCrop: catchCrop,
+                notes: notes,
+                active: active,
+                version: version,
+                serverSeq: serverSeq,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalPlotSeasonsTable, LocalPlotSeason>(table),
+                  BaseReferences<_$AppDatabase, $LocalPlotSeasonsTable, LocalPlotSeason>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalPlotSeasonsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalPlotSeasonsTable,
+      LocalPlotSeason,
+      $$LocalPlotSeasonsTableFilterComposer,
+      $$LocalPlotSeasonsTableOrderingComposer,
+      $$LocalPlotSeasonsTableAnnotationComposer,
+      $$LocalPlotSeasonsTableCreateCompanionBuilder,
+      $$LocalPlotSeasonsTableUpdateCompanionBuilder,
+      (LocalPlotSeason, BaseReferences<_$AppDatabase, $LocalPlotSeasonsTable, LocalPlotSeason>),
+      LocalPlotSeason,
       PrefetchHooks Function()
     >;
 typedef $$LocalPlotGroupsTableCreateCompanionBuilder = LocalPlotGroupsCompanion Function({
@@ -30066,6 +30948,8 @@ class $AppDatabaseManager {
       $$LocalPlotParcelsTableTableManager(_db, _db.localPlotParcels);
   $$LocalPlotCropsTableTableManager get localPlotCrops =>
       $$LocalPlotCropsTableTableManager(_db, _db.localPlotCrops);
+  $$LocalPlotSeasonsTableTableManager get localPlotSeasons =>
+      $$LocalPlotSeasonsTableTableManager(_db, _db.localPlotSeasons);
   $$LocalPlotGroupsTableTableManager get localPlotGroups =>
       $$LocalPlotGroupsTableTableManager(_db, _db.localPlotGroups);
   $$LocalProductsTableTableManager get localProducts =>

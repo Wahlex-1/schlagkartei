@@ -2886,7 +2886,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get researchWhat =>
-      '• Czas pracy: rodzaj pracy, data, czas w polu i dojazdu, powierzchnia, rodzaj maszyny i rola osoby (kierownictwo, stały, sezonowy)\n• Działki: zaokrąglona powierzchnia, odmiana, podkładka, rok sadzenia, rozstawa, system prowadzenia, uprawa\n• Gospodarstwo: powiat i klasa wielkości';
+      '• Czas pracy: rodzaj pracy, data, czas w polu i dojazdu, powierzchnia, rodzaj maszyny i rola osoby (kierownictwo, stały, sezonowy)\n• Działki: zaokrąglona powierzchnia, odmiana, podkładka, rok sadzenia, rozstawa, uprawa; dla każdego rocznika system prowadzenia, pielęgnacja gleby lub uprawa roli i międzyplon\n• Gospodarstwo: powiat i klasa wielkości';
 
   @override
   String get researchNotTitle => 'Czego nigdy się nie wysyła';
@@ -5404,4 +5404,301 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get connectorNoticeSaving =>
       'Nic nie jest zapisywane: propozycje przychodzą jako link otwierający zwykły formularz. Każde połączenie można w aplikacji w każdej chwili zakończyć.';
+
+  @override
+  String get moduleDescription => 'Opis działki';
+
+  @override
+  String get moduleDescriptionHint =>
+      'Podkładka, rzędy, szacowane długości rzędów oraz co roku system prowadzenia i pielęgnacja gleby';
+
+  @override
+  String get descSection => 'Opis';
+
+  @override
+  String descWineYear(int year) {
+    return 'Rok winiarski $year';
+  }
+
+  @override
+  String descCropYear(int year) {
+    return 'Rok zbiorów $year';
+  }
+
+  @override
+  String get descTraining => 'System prowadzenia';
+
+  @override
+  String get descCanes => 'Łozy';
+
+  @override
+  String get descSoil => 'Pielęgnacja gleby';
+
+  @override
+  String get descTillage => 'Uprawa gleby';
+
+  @override
+  String get descCatchCrop => 'Międzyplon / wsiewka';
+
+  @override
+  String get descNotEntered => 'Jeszcze nie wpisano';
+
+  @override
+  String get descEnter => 'Wpisz';
+
+  @override
+  String get descChange => 'Zmień';
+
+  @override
+  String get descEarlier => 'Wcześniejsze lata';
+
+  @override
+  String get descOwn => 'Własny wpis …';
+
+  @override
+  String get descOwnLabel => 'Własny wpis';
+
+  @override
+  String get descNone => 'brak danych';
+
+  @override
+  String get trainingFlatBow => 'Łuk płaski';
+
+  @override
+  String get trainingHalfBow => 'Półłuk';
+
+  @override
+  String trainingFlatBowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count łuków płaskich',
+      few: '$count łuki płaskie',
+      one: '1 łuk płaski',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trainingHalfBowCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count półłuków',
+      few: '$count półłuki',
+      one: '1 półłuk',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingCordon => 'Kordon';
+
+  @override
+  String get trainingMinimal => 'Cięcie minimalne';
+
+  @override
+  String get trainingReverse => 'Prowadzenie odwrócone';
+
+  @override
+  String get soilAllGreen => 'Wszystkie międzyrzędzia zadarnione';
+
+  @override
+  String get soilAlternateGreen => 'Co drugie międzyrzędzie zadarnione';
+
+  @override
+  String get soilAllOpen => 'Wszystkie międzyrzędzia otwarte';
+
+  @override
+  String get tillagePlough => 'Pług';
+
+  @override
+  String get tillageMulch => 'Siew w mulcz';
+
+  @override
+  String get tillageDirect => 'Siew bezpośredni';
+
+  @override
+  String get shapeTitle => 'Szacunek z mapy';
+
+  @override
+  String shapeHint(String metres) {
+    return 'Wartości szacunkowe z obrysu, kierunku i liczby rzędów; na każdym końcu rzędu odjęto $metres m uwrocia.';
+  }
+
+  @override
+  String get shapeWidth => 'Szerokość działki';
+
+  @override
+  String get shapeLength => 'Długość działki';
+
+  @override
+  String get shapeRowLength => 'Długość rzędu';
+
+  @override
+  String shapeRowRange(String min, String max, String mean) {
+    return 'od $min do $max m, średnio $mean m';
+  }
+
+  @override
+  String get shapeRowMetres => 'Metry rzędów';
+
+  @override
+  String get shapeVines => 'Krzewy';
+
+  @override
+  String get shapeDirection => 'Kierunek rzędów';
+
+  @override
+  String get shapeFromEntered => 'wpisany';
+
+  @override
+  String get shapeFromTracks => 'z przejazdów GPS';
+
+  @override
+  String get shapeFromOutline => 'z obrysu';
+
+  @override
+  String get shapeRowCount => 'Rzędy';
+
+  @override
+  String get shapeFromSpacing => 'z rozstawy rzędów';
+
+  @override
+  String get shapeNoRows => 'Wpisz liczbę rzędów, a aplikacja oszacuje długości rzędów i zwężenie.';
+
+  @override
+  String get shapeTaper => 'Zwęża się';
+
+  @override
+  String shapeTaperValue(String side, int rows, String metres) {
+    return 'w kierunku $side: $rows krótszych rzędów, najkrótszy $metres m';
+  }
+
+  @override
+  String get shapeNoTaper => 'nie';
+
+  @override
+  String get shapeUnavailable => 'Szacunek wymaga połączenia z serwerem.';
+
+  @override
+  String get compassN => 'północ';
+
+  @override
+  String get compassNE => 'północny wschód';
+
+  @override
+  String get compassE => 'wschód';
+
+  @override
+  String get compassSE => 'południowy wschód';
+
+  @override
+  String get compassS => 'południe';
+
+  @override
+  String get compassSW => 'południowy zachód';
+
+  @override
+  String get compassW => 'zachód';
+
+  @override
+  String get compassNW => 'północny zachód';
+
+  @override
+  String surveyTitle(int year) {
+    return 'Opis działek $year';
+  }
+
+  @override
+  String get surveyMenu => 'Przegląd roczny';
+
+  @override
+  String surveyIntro(int year) {
+    return 'System prowadzenia i pielęgnacja gleby dotyczą roku winiarskiego $year. Proponowany jest ostatni wpis.';
+  }
+
+  @override
+  String surveyOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count działek otwartych',
+      few: '$count działki otwarte',
+      one: '1 działka otwarta',
+      zero: 'Wszystkie działki wpisane',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyCopyAll => 'Wszystkie otwarte jak w zeszłym roku';
+
+  @override
+  String surveyCopied(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Przejęto $count działek',
+      few: 'Przejęto $count działki',
+      one: 'Przejęto 1 działkę',
+      zero: 'Nic do przejęcia',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surveySelected(int count) {
+    return 'Wybrano: $count';
+  }
+
+  @override
+  String get surveySetTraining => 'Ustaw system prowadzenia';
+
+  @override
+  String get surveySetSoil => 'Ustaw pielęgnację gleby';
+
+  @override
+  String surveyLastYear(int year, String value) {
+    return 'ostatnio $year: $value';
+  }
+
+  @override
+  String get surveyNoPrevious => 'nigdy nie wpisano';
+
+  @override
+  String get surveyCropMissing => 'Brak uprawy';
+
+  @override
+  String surveyCardTitle(int year) {
+    return 'Rok winiarski $year: opisz działki';
+  }
+
+  @override
+  String surveyCardBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wpisz system prowadzenia i pielęgnację gleby dla $count działek',
+      one: 'Wpisz system prowadzenia i pielęgnację gleby dla 1 działki',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get trainingBow => 'Łuk (płaski i półłuk)';
+
+  @override
+  String benchmarkOnlyTraining(String training) {
+    return 'tylko $training';
+  }
+
+  @override
+  String benchmarkOthersShort(String median, int farms) {
+    return 'inni mediana $median ($farms gosp.)';
+  }
+
+  @override
+  String get benchmarkTrainingHint =>
+      'Wiersze „tylko …” liczą działki z tym systemem prowadzenia w danym roczniku (opis działki).';
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../api/api_exception.dart';
 import '../../api/plot_admin_api.dart';
 import '../../farm/farm_type.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import 'plot_texts.dart';
@@ -162,6 +163,9 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
       ),
     );
     final vineyard = _kind == PlotKind.vineyard;
+    // Beyond variety and size only with the plot description (ADR-099); hidden
+    // values are kept and sent back unchanged. The training is yearly there.
+    final described = ref.watch(farmModulesProvider).value?.plotDescription ?? false;
     final varietyChoices = varietyOptions(
       widget.varieties,
       widget.catalogue,
@@ -209,13 +213,14 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
                 ),
               ),
             ),
-            field(_rootstock, l10n.plotRootstock),
-            field(_plantingYear, l10n.plotPlantingYear, number: true),
-            field(_rowCount, l10n.plotRowCount, number: true),
-            field(_rowSpacing, l10n.plotRowSpacing, number: true),
-            field(_vineSpacing, l10n.plotVineSpacing, number: true),
-            field(_azimuth, l10n.plotRowAzimuth, number: true),
-            field(_training, l10n.plotTrainingSystem),
+            if (described) ...[
+              field(_rootstock, l10n.plotRootstock),
+              field(_plantingYear, l10n.plotPlantingYear, number: true),
+              field(_rowCount, l10n.plotRowCount, number: true),
+              field(_rowSpacing, l10n.plotRowSpacing, number: true),
+              field(_vineSpacing, l10n.plotVineSpacing, number: true),
+              field(_azimuth, l10n.plotRowAzimuth, number: true),
+            ],
           ],
           if (widget.statusEditable)
             SizedBox(

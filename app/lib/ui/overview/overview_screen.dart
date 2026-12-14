@@ -29,6 +29,7 @@ import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../work/work_session_texts.dart';
 import 'backup_notice.dart';
+import 'plot_season_notice.dart';
 import 'setup_checklist.dart';
 import 'update_notice.dart';
 
@@ -56,6 +57,7 @@ class OverviewScreen extends ConsumerWidget {
           const SetupChecklistCard(),
           const BackupNotice(),
           const UpdateNotice(),
+          if (role == Role.admin && modules.plotDescription) const PlotSeasonNotice(),
           if (modules.alerts) const _AlertsBlock(),
           const _TasksBlock(),
           if (role != Role.seasonal) ...[

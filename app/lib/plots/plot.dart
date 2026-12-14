@@ -96,6 +96,44 @@ class PlotCropInfo {
   final int version;
 }
 
+/// What changes yearly on a plot, per wine year (plot description, ADR-099).
+/// [training] and [soil] hold a built-in key or the farm's own wording.
+class PlotSeasonInfo {
+  const PlotSeasonInfo({
+    required this.id,
+    required this.plotId,
+    required this.season,
+    required this.version,
+    this.training,
+    this.trainingCanes,
+    this.soil,
+    this.catchCrop,
+    this.notes,
+  });
+
+  factory PlotSeasonInfo.fromJson(Map<String, dynamic> j) => PlotSeasonInfo(
+    id: j['id'] as String,
+    plotId: j['plot_id'] as String,
+    season: j['season'] as int,
+    training: j['training'] as String?,
+    trainingCanes: j['training_canes'] as int?,
+    soil: j['soil'] as String?,
+    catchCrop: j['catch_crop'] as String?,
+    notes: j['notes'] as String?,
+    version: j['version'] as int,
+  );
+
+  final String id;
+  final String plotId;
+  final int season;
+  final String? training;
+  final int? trainingCanes;
+  final String? soil;
+  final String? catchCrop;
+  final String? notes;
+  final int version;
+}
+
 /// One validity period of a plot, with its parcels and crops (docs/SPEC.md §4).
 class PlotInfo {
   const PlotInfo({
@@ -125,6 +163,7 @@ class PlotInfo {
     this.notes,
     this.parcels = const [],
     this.crops = const [],
+    this.seasons = const [],
     this.fieldName,
     this.fieldLabel,
     String? unitName,
@@ -169,6 +208,10 @@ class PlotInfo {
         for (final c in j['crops'] as List<dynamic>)
           if ((c as Map<String, dynamic>)['active'] as bool) PlotCropInfo.fromJson(c),
       ],
+      seasons: [
+        for (final s in j['seasons'] as List<dynamic>? ?? const [])
+          if ((s as Map<String, dynamic>)['active'] as bool) PlotSeasonInfo.fromJson(s),
+      ],
     );
   }
 
@@ -212,6 +255,9 @@ class PlotInfo {
   final List<PlotParcelInfo> parcels;
   final List<PlotCropInfo> crops;
 
+  /// Yearly values, newest first (ADR-099).
+  final List<PlotSeasonInfo> seasons;
+
   /// This plot as the person sees it; [byField] shows [fieldLabel] where there is one.
   PlotInfo named({required bool byField}) {
     final shown = byField ? fieldLabel ?? unitName : unitName;
@@ -246,11 +292,18 @@ class PlotInfo {
       version: version,
       parcels: parcels,
       crops: crops,
+      seasons: seasons,
     );
   }
 
   /// Crop of an arable plot in [season] (harvest year).
   PlotCropInfo? cropIn(int season) => crops.where((c) => c.season == season).firstOrNull;
+
+  /// Yearly values of [season] (wine year), if entered.
+  PlotSeasonInfo? seasonIn(int season) => seasons.where((s) => s.season == season).firstOrNull;
+
+  /// The newest yearly values up to [season].
+  PlotSeasonInfo? latestSeason(int season) => seasons.where((s) => s.season <= season).firstOrNull;
 }
 
 /// Accepts numbers and numeric strings (decimals may arrive as "1.20").

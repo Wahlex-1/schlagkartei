@@ -53,6 +53,7 @@ from app.models import (
     Plot,
     PlotCrop,
     PlotKind,
+    PlotSeason,
     PloughSwap,
     Product,
     ProductKind,
@@ -83,7 +84,7 @@ from app.plots.naming import refresh_field_labels
 BERLIN = ZoneInfo("Europe/Berlin")
 DEMO_ADMIN = "demo"
 # The demo shows every module a farm might use (ADR-093), except the private Weingut one.
-DEMO_MODULES = {"leases": True, "fertilising": True, "costs": True}
+DEMO_MODULES = {"leases": True, "fertilising": True, "costs": True, "plot_description": True}
 # The person the demo codes sign in; staff sees work, plant protection and alerts.
 DEMO_STAFF = "Max Muster"
 
@@ -382,6 +383,7 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
     sprayed = await _protection(session, today)
     await _land(session, [plot for _, plot in plots], today)
     await _fertilising(session, today)
+    await _descriptions(session, [plot for _, plot in plots], today)
     await _costs(session)
     await session.commit()
     return (
@@ -581,8 +583,37 @@ async def extras(
     if not await session.scalar(select(func.count()).select_from(CostRate)):
         await _costs(session)
         done.append("Kosten")
+    if not await session.scalar(select(func.count()).select_from(PlotSeason)):
+        await _descriptions(session, list(by_name.values()), today)
+        done.append("Schlagbeschreibung")
     await session.commit()
     return ", ".join(done) + " angelegt."
+
+
+# Yearly plot description (ADR-099): training with canes and soil, in turn.
+DEMO_TRAININGS = [("flat_bow", 1), ("half_bow", 2), ("minimal", None), ("cordon", None)]
+DEMO_SOILS = ["alternate_green", "all_green", "alternate_green", "all_open"]
+
+
+async def _descriptions(session: AsyncSession, plots: list[Plot], today: date) -> None:
+    """Last wine year for every plot, the running one for all but the last vineyard,
+    so the yearly question on the overview has something to ask."""
+    running = today.year if today.month >= 3 else today.year - 1
+    last = next((p for p in reversed(plots) if p.kind == PlotKind.vineyard), None)
+    for i, plot in enumerate(plots):
+        training, canes = DEMO_TRAININGS[i % len(DEMO_TRAININGS)]
+        arable = plot.kind == PlotKind.arable
+        years = [running - 1] if plot is last else [running - 1, running]
+        for year in years:
+            session.add(
+                PlotSeason(
+                    plot_id=plot.id,
+                    season=year,
+                    training=None if arable else training,
+                    training_canes=None if arable else canes,
+                    soil="mulch_till" if arable else DEMO_SOILS[i % len(DEMO_SOILS)],
+                )
+            )
 
 
 # Machine values for the machine rate (ADR-077): price, years, hours a year, meter reading.

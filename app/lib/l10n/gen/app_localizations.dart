@@ -4969,7 +4969,7 @@ abstract class AppLocalizations {
   /// No description provided for @researchWhat.
   ///
   /// In de, this message translates to:
-  /// **'• Arbeitszeiten: Arbeitsart, Datum, Feld- und Wegzeit, Fläche, Art der Maschine und Rolle der Person (Betriebsleitung, fest, Saison)\n• Schläge: Fläche gerundet, Sorte, Unterlage, Pflanzjahr, Abstände, Erziehung, Kultur\n• Betrieb: Landkreis und Größenklasse'**
+  /// **'• Arbeitszeiten: Arbeitsart, Datum, Feld- und Wegzeit, Fläche, Art der Maschine und Rolle der Person (Betriebsleitung, fest, Saison)\n• Schläge: Fläche gerundet, Sorte, Unterlage, Pflanzjahr, Abstände, Kultur; je Weinjahr Erziehung, Bodenpflege bzw. Bodenbearbeitung und Zwischenfrucht\n• Betrieb: Landkreis und Größenklasse'**
   String get researchWhat;
 
   /// No description provided for @researchNotTitle.
@@ -9219,6 +9219,456 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Gespeichert wird nichts: Vorschläge kommen als Link, der das normale Formular öffnet. Jede Verbindung lässt sich in der App jederzeit trennen.'**
   String get connectorNoticeSaving;
+
+  /// No description provided for @moduleDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlagbeschreibung'**
+  String get moduleDescription;
+
+  /// No description provided for @moduleDescriptionHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterlage, Zeilen, geschätzte Zeilenlängen und je Weinjahr Erziehung und Bodenpflege'**
+  String get moduleDescriptionHint;
+
+  /// No description provided for @descSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreibung'**
+  String get descSection;
+
+  /// No description provided for @descWineYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinjahr {year}'**
+  String descWineYear(int year);
+
+  /// No description provided for @descCropYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Erntejahr {year}'**
+  String descCropYear(int year);
+
+  /// No description provided for @descTraining.
+  ///
+  /// In de, this message translates to:
+  /// **'Erziehung'**
+  String get descTraining;
+
+  /// No description provided for @descCanes.
+  ///
+  /// In de, this message translates to:
+  /// **'Ruten'**
+  String get descCanes;
+
+  /// No description provided for @descSoil.
+  ///
+  /// In de, this message translates to:
+  /// **'Bodenpflege'**
+  String get descSoil;
+
+  /// No description provided for @descTillage.
+  ///
+  /// In de, this message translates to:
+  /// **'Bodenbearbeitung'**
+  String get descTillage;
+
+  /// No description provided for @descCatchCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenfrucht / Untersaat'**
+  String get descCatchCrop;
+
+  /// No description provided for @descNotEntered.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht eingetragen'**
+  String get descNotEntered;
+
+  /// No description provided for @descEnter.
+  ///
+  /// In de, this message translates to:
+  /// **'Eintragen'**
+  String get descEnter;
+
+  /// No description provided for @descChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Ändern'**
+  String get descChange;
+
+  /// No description provided for @descEarlier.
+  ///
+  /// In de, this message translates to:
+  /// **'Frühere Jahre'**
+  String get descEarlier;
+
+  /// No description provided for @descOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigene Angabe …'**
+  String get descOwn;
+
+  /// No description provided for @descOwnLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigene Angabe'**
+  String get descOwnLabel;
+
+  /// No description provided for @descNone.
+  ///
+  /// In de, this message translates to:
+  /// **'keine Angabe'**
+  String get descNone;
+
+  /// No description provided for @trainingFlatBow.
+  ///
+  /// In de, this message translates to:
+  /// **'Flachbogen'**
+  String get trainingFlatBow;
+
+  /// No description provided for @trainingHalfBow.
+  ///
+  /// In de, this message translates to:
+  /// **'Halbbogen'**
+  String get trainingHalfBow;
+
+  /// No description provided for @trainingFlatBowCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Flachbogen} other{{count} Flachbögen}}'**
+  String trainingFlatBowCount(int count);
+
+  /// No description provided for @trainingHalfBowCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Halbbogen} other{{count} Halbbögen}}'**
+  String trainingHalfBowCount(int count);
+
+  /// No description provided for @trainingCordon.
+  ///
+  /// In de, this message translates to:
+  /// **'Kordon'**
+  String get trainingCordon;
+
+  /// No description provided for @trainingMinimal.
+  ///
+  /// In de, this message translates to:
+  /// **'Minimalschnitt'**
+  String get trainingMinimal;
+
+  /// No description provided for @trainingReverse.
+  ///
+  /// In de, this message translates to:
+  /// **'Umkehrerziehung'**
+  String get trainingReverse;
+
+  /// No description provided for @soilAllGreen.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Gassen begrünt'**
+  String get soilAllGreen;
+
+  /// No description provided for @soilAlternateGreen.
+  ///
+  /// In de, this message translates to:
+  /// **'Jede 2. Gasse begrünt'**
+  String get soilAlternateGreen;
+
+  /// No description provided for @soilAllOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Gassen offen'**
+  String get soilAllOpen;
+
+  /// No description provided for @tillagePlough.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflug'**
+  String get tillagePlough;
+
+  /// No description provided for @tillageMulch.
+  ///
+  /// In de, this message translates to:
+  /// **'Mulchsaat'**
+  String get tillageMulch;
+
+  /// No description provided for @tillageDirect.
+  ///
+  /// In de, this message translates to:
+  /// **'Direktsaat'**
+  String get tillageDirect;
+
+  /// No description provided for @shapeTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschätzt aus der Karte'**
+  String get shapeTitle;
+
+  /// No description provided for @shapeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Schätzwerte aus Umriss, Zeilenrichtung und Zeilenzahl; je Zeilenende sind {metres} m Vorgewende abgezogen.'**
+  String shapeHint(String metres);
+
+  /// No description provided for @shapeWidth.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlagbreite'**
+  String get shapeWidth;
+
+  /// No description provided for @shapeLength.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlaglänge'**
+  String get shapeLength;
+
+  /// No description provided for @shapeRowLength.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilenlänge'**
+  String get shapeRowLength;
+
+  /// No description provided for @shapeRowRange.
+  ///
+  /// In de, this message translates to:
+  /// **'{min} bis {max} m, im Schnitt {mean} m'**
+  String shapeRowRange(String min, String max, String mean);
+
+  /// No description provided for @shapeRowMetres.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilenmeter'**
+  String get shapeRowMetres;
+
+  /// No description provided for @shapeVines.
+  ///
+  /// In de, this message translates to:
+  /// **'Stöcke'**
+  String get shapeVines;
+
+  /// No description provided for @shapeDirection.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilenrichtung'**
+  String get shapeDirection;
+
+  /// No description provided for @shapeFromEntered.
+  ///
+  /// In de, this message translates to:
+  /// **'eingetragen'**
+  String get shapeFromEntered;
+
+  /// No description provided for @shapeFromTracks.
+  ///
+  /// In de, this message translates to:
+  /// **'aus GPS-Fahrten'**
+  String get shapeFromTracks;
+
+  /// No description provided for @shapeFromOutline.
+  ///
+  /// In de, this message translates to:
+  /// **'aus dem Umriss'**
+  String get shapeFromOutline;
+
+  /// No description provided for @shapeRowCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilen'**
+  String get shapeRowCount;
+
+  /// No description provided for @shapeFromSpacing.
+  ///
+  /// In de, this message translates to:
+  /// **'aus dem Zeilenabstand'**
+  String get shapeFromSpacing;
+
+  /// No description provided for @shapeNoRows.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilenzahl eintragen, dann schätzt die App Zeilenlängen und Spitze.'**
+  String get shapeNoRows;
+
+  /// No description provided for @shapeTaper.
+  ///
+  /// In de, this message translates to:
+  /// **'Läuft spitz zu'**
+  String get shapeTaper;
+
+  /// No description provided for @shapeTaperValue.
+  ///
+  /// In de, this message translates to:
+  /// **'nach {side}: {rows} kürzere Zeilen, die kürzeste {metres} m'**
+  String shapeTaperValue(String side, int rows, String metres);
+
+  /// No description provided for @shapeNoTaper.
+  ///
+  /// In de, this message translates to:
+  /// **'nein'**
+  String get shapeNoTaper;
+
+  /// No description provided for @shapeUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Schätzung braucht eine Verbindung zum Server.'**
+  String get shapeUnavailable;
+
+  /// No description provided for @compassN.
+  ///
+  /// In de, this message translates to:
+  /// **'Norden'**
+  String get compassN;
+
+  /// No description provided for @compassNE.
+  ///
+  /// In de, this message translates to:
+  /// **'Nordosten'**
+  String get compassNE;
+
+  /// No description provided for @compassE.
+  ///
+  /// In de, this message translates to:
+  /// **'Osten'**
+  String get compassE;
+
+  /// No description provided for @compassSE.
+  ///
+  /// In de, this message translates to:
+  /// **'Südosten'**
+  String get compassSE;
+
+  /// No description provided for @compassS.
+  ///
+  /// In de, this message translates to:
+  /// **'Süden'**
+  String get compassS;
+
+  /// No description provided for @compassSW.
+  ///
+  /// In de, this message translates to:
+  /// **'Südwesten'**
+  String get compassSW;
+
+  /// No description provided for @compassW.
+  ///
+  /// In de, this message translates to:
+  /// **'Westen'**
+  String get compassW;
+
+  /// No description provided for @compassNW.
+  ///
+  /// In de, this message translates to:
+  /// **'Nordwesten'**
+  String get compassNW;
+
+  /// No description provided for @surveyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Schlagbeschreibung {year}'**
+  String surveyTitle(int year);
+
+  /// No description provided for @surveyMenu.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahresabfrage'**
+  String get surveyMenu;
+
+  /// No description provided for @surveyIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Erziehung und Bodenpflege gelten für das Weinjahr {year}. Vorgeschlagen ist jeweils der letzte Eintrag.'**
+  String surveyIntro(int year);
+
+  /// No description provided for @surveyOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Alle Schläge eingetragen} =1{1 Schlag offen} other{{count} Schläge offen}}'**
+  String surveyOpen(int count);
+
+  /// No description provided for @surveyCopyAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle offenen wie im Vorjahr'**
+  String get surveyCopyAll;
+
+  /// No description provided for @surveyCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Nichts zu übernehmen} =1{1 Schlag übernommen} other{{count} Schläge übernommen}}'**
+  String surveyCopied(int count);
+
+  /// No description provided for @surveySelected.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} ausgewählt'**
+  String surveySelected(int count);
+
+  /// No description provided for @surveySetTraining.
+  ///
+  /// In de, this message translates to:
+  /// **'Erziehung setzen'**
+  String get surveySetTraining;
+
+  /// No description provided for @surveySetSoil.
+  ///
+  /// In de, this message translates to:
+  /// **'Bodenpflege setzen'**
+  String get surveySetSoil;
+
+  /// No description provided for @surveyLastYear.
+  ///
+  /// In de, this message translates to:
+  /// **'zuletzt {year}: {value}'**
+  String surveyLastYear(int year, String value);
+
+  /// No description provided for @surveyNoPrevious.
+  ///
+  /// In de, this message translates to:
+  /// **'noch nie eingetragen'**
+  String get surveyNoPrevious;
+
+  /// No description provided for @surveyCropMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Kultur fehlt'**
+  String get surveyCropMissing;
+
+  /// No description provided for @surveyCardTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinjahr {year}: Schläge beschreiben'**
+  String surveyCardTitle(int year);
+
+  /// No description provided for @surveyCardBody.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Erziehung und Bodenpflege für 1 Schlag eintragen} other{Erziehung und Bodenpflege für {count} Schläge eintragen}}'**
+  String surveyCardBody(int count);
+
+  /// No description provided for @trainingBow.
+  ///
+  /// In de, this message translates to:
+  /// **'Bogen (Flach- und Halbbogen)'**
+  String get trainingBow;
+
+  /// No description provided for @benchmarkOnlyTraining.
+  ///
+  /// In de, this message translates to:
+  /// **'nur {training}'**
+  String benchmarkOnlyTraining(String training);
+
+  /// No description provided for @benchmarkOthersShort.
+  ///
+  /// In de, this message translates to:
+  /// **'andere Median {median} ({farms} Betriebe)'**
+  String benchmarkOthersShort(String median, int farms);
+
+  /// No description provided for @benchmarkTrainingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Zeilen „nur …“ zählen die Schläge mit dieser Erziehung im Weinjahr (Schlagbeschreibung).'**
+  String get benchmarkTrainingHint;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

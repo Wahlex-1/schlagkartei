@@ -28,7 +28,13 @@ class LocalPlotRepository implements PlotRepository {
   Stream<List<PlotInfo>> watchCurrent() => db
       .customSelect(
         'SELECT 1',
-        readsFrom: {db.localPlots, db.localPlotParcels, db.localPlotCrops, db.localVarieties},
+        readsFrom: {
+          db.localPlots,
+          db.localPlotParcels,
+          db.localPlotCrops,
+          db.localPlotSeasons,
+          db.localVarieties,
+        },
       )
       .watch()
       .asyncMap((_) => load());
@@ -88,6 +94,28 @@ class LocalPlotRepository implements PlotRepository {
             ),
           );
     }
+    final seasons = <String, List<PlotSeasonInfo>>{};
+    for (final s
+        in await (db.select(db.localPlotSeasons)
+              ..where((s) => s.active.equals(true))
+              ..orderBy([(s) => OrderingTerm.desc(s.season)]))
+            .get()) {
+      seasons
+          .putIfAbsent(s.plotId, () => [])
+          .add(
+            PlotSeasonInfo(
+              id: s.id,
+              plotId: s.plotId,
+              season: s.season,
+              training: s.training,
+              trainingCanes: s.trainingCanes,
+              soil: s.soil,
+              catchCrop: s.catchCrop,
+              notes: s.notes,
+              version: s.version,
+            ),
+          );
+    }
     return [
       for (final p in plots)
         PlotInfo(
@@ -119,6 +147,7 @@ class LocalPlotRepository implements PlotRepository {
           version: p.version,
           parcels: parcels[p.id] ?? const [],
           crops: crops[p.id] ?? const [],
+          seasons: seasons[p.id] ?? const [],
         ),
     ];
   }

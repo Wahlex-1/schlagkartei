@@ -234,12 +234,13 @@ async def test_extras_bring_an_older_demo_up_to_date(
             m.setattr(demo, "_land", nothing)
             m.setattr(demo, "_fertilising", nothing)
             m.setattr(demo, "_costs", nothing)
+            m.setattr(demo, "_descriptions", nothing)
             m.setattr(demo, "DEMO_MODULES", {})
             await demo.seed(session, demo_settings, "demo-passwort-123")
         assert not await session.scalar(select(func.count()).select_from(LandParcel))
 
         summary = await demo.extras(session, demo_settings, httpx.MockTransport(offline))
-        assert summary == "Module an, Pacht, Düngung, Kosten angelegt."
+        assert summary == "Module an, Pacht, Düngung, Kosten, Schlagbeschreibung angelegt."
         assert await session.scalar(select(func.count()).select_from(LandParcel)) == 7
         assert await session.scalar(select(func.count()).select_from(FertiliserNeed)) == 6
         setting = await session.scalar(select(FarmSetting).where(FarmSetting.key == "modules"))
