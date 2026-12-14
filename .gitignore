@@ -51,6 +51,8 @@ backups/
 infra/.backup-tmp.*/
 infra/.update.lock
 infra/state/*
+# Vorlagen für einen vorhandenen Webserver (install.sh, SK_ZUGANG=neben)
+infra/webserver/
 !infra/state/.gitkeep
 restore/
 infra/vps/web/out/

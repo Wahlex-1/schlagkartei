@@ -16,7 +16,9 @@
 # neuen Einrichtungslink.
 #
 # Ohne Rückfragen (z. B. cloud-init, infra/cloud-init.yml) über Umgebungsvariablen:
-#   SK_ADRESSE  SK_BETRIEB  SK_MIETSERVER=ja|nein  SK_ZUGANG=direkt|tunnel
+#   SK_ADRESSE  SK_BETRIEB  SK_MIETSERVER=ja|nein  SK_ZUGANG=direkt|tunnel|neben
+#   (neben: auf einem Server, auf dem schon ein Webserver läuft, z. B. für einen Shop; der
+#   vorhandene nginx/Apache reicht die Anfragen weiter, Firewall und SSH bleiben unverändert)
 #   SK_TUNNEL_TOKEN (nur beim Tunnel)  SK_GEMARKUNGEN="Kapsweyer, 5356"  SK_SICHERUNG
 #   SK_UPDATES=ja|nein (Vorgabe ja)  SK_PACHT=ja|nein (Pacht und Pflugtausch, Vorgabe nein)
 #   SK_DUENGUNG=ja|nein (Düngung nach DüV, Vorgabe nein)
@@ -161,6 +163,16 @@ if $erstinstallation && command -v docker >/dev/null &&
        (z. B. aus der Kopie im Büro) und das Skript erneut starten."
 fi
 
+# Läuft schon ein Webserver (z. B. für einen Shop)? Dann nicht an 80/443, Firewall und SSH
+# rühren, sondern hinter ihm laufen (SK_ZUGANG=neben).
+belegt() { ss -ltnH 2>/dev/null | awk '{ print $4 }' | grep -Eq "[:.]$1\$"; }
+webserver=
+if belegt 80 || belegt 443; then
+  webserver=$(ss -ltnpH 2>/dev/null | grep -Eo '"(nginx|apache2|httpd|caddy|lighttpd|traefik|haproxy)"' |
+    tr -d '"' | head -n 1 || true)
+  webserver=${webserver:-ein Webserver}
+fi
+
 # Öffentliche IPv4-Adresse an einer Netzwerkkarte = gemieteter Server
 oeffentlich=$(ip -4 -o addr show scope global 2>/dev/null | awk '{ split($4, a, "/"); print a[1] }' |
   grep -Ev '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.)' | head -n 1 || true)
@@ -173,7 +185,16 @@ if $erstinstallation; then
   frage SK_MIETSERVER "Ist das ein gemieteter Server im Rechenzentrum? (ja/nein)" "$vorgabe"
 
   # Direkt geht nur mit öffentlicher IP; zu Hause bleibt der Tunnel (keine Ports im Router).
-  if ja "$SK_MIETSERVER" && [[ -n $oeffentlich ]]; then
+  if [[ -n $webserver ]]; then
+    [[ ${SK_ZUGANG-} == d* ]] && fehler "Port 80/443 belegt ($webserver). Mit SK_ZUGANG=neben hinter
+       dem vorhandenen Webserver einrichten oder SK_ZUGANG=tunnel nehmen."
+    echo
+    info "Auf diesem Server läuft schon $webserver (Port 80/443 belegt), z. B. für einen Shop."
+    info "Der bleibt unangetastet. Zugang zur Schlagkartei:"
+    info "  neben   – $webserver reicht die Anfragen weiter (Abschnitt zum Einfügen kommt am Ende)"
+    info "  tunnel  – über einen Cloudflare-Tunnel (Konto bei Cloudflare nötig)"
+    frage SK_ZUGANG "neben oder tunnel?" neben
+  elif ja "$SK_MIETSERVER" && [[ -n $oeffentlich ]]; then
     echo
     info "Zugang von außen:"
     info "  direkt  – dieser Server holt sein Zertifikat selbst, nur ein DNS-Eintrag nötig"
@@ -184,6 +205,7 @@ if $erstinstallation; then
   fi
   case "${SK_ZUGANG,,}" in
     d*) SK_ZUGANG=direkt ;;
+    n*) SK_ZUGANG=neben ;;
     *) SK_ZUGANG=tunnel ;;
   esac
 
@@ -247,7 +269,7 @@ if $erstinstallation; then
     SK_ADRESSE=
   done
 
-  if [[ $SK_ZUGANG == direkt ]] && ! $kostenlos; then
+  if [[ $SK_ZUGANG == direkt || $SK_ZUGANG == neben ]] && ! $kostenlos && [[ -n $oeffentlich ]]; then
     host=${SK_ADRESSE#https://}
     info "Beim Anbieter der Domain einen DNS-Eintrag anlegen:"
     info "  ${bold}$host  A  $oeffentlich${off}"
@@ -310,7 +332,10 @@ if [[ $BESITZER != root ]] && ! id -nG "$BESITZER" | grep -qw docker; then
   ok "$BESITZER darf Docker nutzen (gilt ab der nächsten Anmeldung)"
 fi
 
-if ja "${SK_MIETSERVER:-nein}"; then
+if [[ ${SK_ZUGANG-} == neben ]]; then
+  schritt "Vorhandener Server"
+  ok "Firewall, SSH und $webserver bleiben, wie sie sind"
+elif ja "${SK_MIETSERVER:-nein}"; then
   schritt "Gemieteten Server absichern"
   apt-get install -y -qq ufw fail2ban >/dev/null
   ufw allow OpenSSH >/dev/null
@@ -381,9 +406,17 @@ if $erstinstallation; then
       setze ADRESSE_NAME "$ADRESSE_NAME"
       setze ADRESSE_TOKEN "$ADRESSE_TOKEN"
     fi
+  elif [[ $SK_ZUGANG == neben ]]; then
+    # Kein caddy, kein Tunnel: der vorhandene Webserver reicht an 127.0.0.1:API_PORT weiter
+    setze TUNNEL_SCALE 0
+    setze ZUGANG neben
   else
     setze TUNNEL_TOKEN "$SK_TUNNEL_TOKEN"
   fi
+  # Die API lauscht nur auf 127.0.0.1; ist 8000 schon vergeben, den nächsten freien Port
+  port=8000
+  while belegt "$port" && ((port < 8100)); do port=$((port + 1)); done
+  setze API_PORT "$port"
   umask 022
   ok "Einstellungen in infra/.env, Passwörter zufällig erzeugt"
 fi
@@ -528,8 +561,72 @@ fi
 
 # --- Abschluss -----------------------------------------------------------------------------
 
-schritt "Von außen erreichbar?"
 adresse=$(wert PUBLIC_BASE_URL)
+if [[ $(wert ZUGANG) == neben ]] && $erstinstallation; then
+  host=${adresse#https://}
+  port=$(wert API_PORT)
+  schritt "Vorhandenen Webserver einrichten"
+  info "Den Abschnitt für Ihren Webserver einfügen, neu laden und das Zertifikat holen."
+  info "Die Vorlagen liegen auch in $DIR/infra/webserver/."
+  install -d -m 755 "$DIR/infra/webserver"
+  cat >"$DIR/infra/webserver/nginx.conf" <<EOF
+# Open-Schlagkartei hinter nginx (infra/install.sh, SK_ZUGANG=neben)
+# Nach /etc/nginx/sites-available/schlagkartei kopieren, verlinken nach sites-enabled,
+# dann: nginx -t && systemctl reload nginx && certbot --nginx -d $host
+server {
+    listen 80;
+    listen [::]:80;
+    server_name $host;
+    # Fotos, Anträge und Verträge bis 50 MB
+    client_max_body_size 64m;
+    location / {
+        proxy_pass http://127.0.0.1:$port;
+        proxy_set_header Host \$host;
+        # Absenderadresse für die Anmelde-Bremse; immer überschreiben, nie durchreichen
+        proxy_set_header CF-Connecting-IP \$remote_addr;
+        proxy_set_header X-Forwarded-Proto \$scheme;
+        proxy_read_timeout 300s;
+    }
+}
+EOF
+  cat >"$DIR/infra/webserver/apache.conf" <<EOF
+# Open-Schlagkartei hinter Apache (infra/install.sh, SK_ZUGANG=neben)
+# Nach /etc/apache2/sites-available/schlagkartei.conf kopieren, dann:
+# a2enmod proxy proxy_http headers && a2ensite schlagkartei && apachectl configtest &&
+# systemctl reload apache2 && certbot --apache -d $host
+<VirtualHost *:80>
+    ServerName $host
+    ProxyPreserveHost On
+    ProxyPass / http://127.0.0.1:$port/
+    ProxyPassReverse / http://127.0.0.1:$port/
+    # Absenderadresse für die Anmelde-Bremse; immer überschreiben, nie durchreichen
+    RequestHeader set CF-Connecting-IP "expr=%{REMOTE_ADDR}"
+    RequestHeader set X-Forwarded-Proto "expr=%{REQUEST_SCHEME}"
+    # Fotos, Anträge und Verträge bis 50 MB
+    LimitRequestBody 67108864
+</VirtualHost>
+EOF
+  case $webserver in
+    apache2 | httpd) vorlage=apache.conf ;;
+    nginx) vorlage=nginx.conf ;;
+    *) vorlage= ;;
+  esac
+  if [[ -n $vorlage ]]; then
+    echo
+    sed 's/^/     /' "$DIR/infra/webserver/$vorlage"
+    echo
+  else
+    info "Ihr Webserver soll https://$host an http://127.0.0.1:$port weiterreichen und dabei"
+    info "den Kopf CF-Connecting-IP auf die Adresse des Aufrufers setzen (Uploads bis 64 MB)."
+  fi
+  info "Verwaltet ein Panel (Plesk, ISPConfig …) den Webserver, dort eine Weiterleitung"
+  info "(Reverse Proxy) mit diesen Werten anlegen statt die Datei zu kopieren."
+  if [[ -n $TTY ]]; then
+    read -r -p "   Weiter mit Enter, wenn der Webserver eingerichtet ist. " _ <"$TTY"
+  fi
+fi
+
+schritt "Von außen erreichbar?"
 erreichbar=false
 for _ in $(seq 1 12); do
   if curl -fsS --max-time 10 "$adresse/api/v1/health" >/dev/null 2>&1; then
@@ -540,6 +637,10 @@ for _ in $(seq 1 12); do
 done
 if $erreichbar; then
   ok "$adresse antwortet"
+elif [[ $(wert ZUGANG) == neben ]]; then
+  info "$adresse antwortet noch nicht. Prüfen: DNS-Eintrag, Abschnitt im Webserver"
+  info "($DIR/infra/webserver/), Zertifikat. Die Schlagkartei selbst läuft:"
+  info "curl http://127.0.0.1:$(wert API_PORT)/api/v1/health"
 elif [[ $(wert COMPOSE_PROFILES) == *caddy* ]]; then
   info "$adresse antwortet noch nicht. Prüfen, ob der DNS-Eintrag auf diesen Server zeigt;"
   info "das Zertifikat kommt von selbst, sobald er gilt. Protokoll:"
