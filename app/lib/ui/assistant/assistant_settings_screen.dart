@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../assistant/assistant.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -30,6 +31,7 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
   var _allowStaff = true;
   var _allowSeasonal = false;
   var _removeKey = false;
+  var _mcpEnabled = false;
 
   @override
   void initState() {
@@ -66,6 +68,7 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
       _allowSeasonal = s.allowSeasonal;
       _key.clear();
       _removeKey = false;
+      _mcpEnabled = s.mcpEnabled;
     });
   }
 
@@ -93,6 +96,13 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
       if (ok != true) return;
       accepted = saved.consentVersion;
     }
+    String? acceptedMcp;
+    if (_mcpEnabled && !saved.mcpConsented) {
+      if (!mounted) return;
+      final ok = await showConnectorNotice(context);
+      if (ok != true) return;
+      acceptedMcp = saved.mcpConsentVersion;
+    }
     setState(() => _busy = true);
     try {
       final result = await api.save(
@@ -103,6 +113,8 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
         monthlyLimit: limit,
         apiKey: _removeKey ? '' : (newKey.isEmpty ? null : newKey),
         acceptedNotice: accepted,
+        mcpEnabled: _mcpEnabled,
+        acceptedMcpNotice: acceptedMcp,
       );
       _apply(result);
       ref.invalidate(assistantStatusProvider);
@@ -258,6 +270,40 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
                 Text(l10n.assistantNoticeTitle, style: theme.textTheme.titleSmall),
                 const SizedBox(height: 4),
                 AssistantNoticeText(provider: _provider),
+                const Divider(height: 32),
+                Text(l10n.connectorSettingsTitle, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 4),
+                Text(l10n.connectorSettingsIntro, style: theme.textTheme.bodyMedium),
+                if (saved.mcpUrl == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      l10n.connectorNoHttps,
+                      style: TextStyle(color: theme.colorScheme.error),
+                    ),
+                  )
+                else ...[
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: _mcpEnabled,
+                    onChanged: (v) => setState(() => _mcpEnabled = v),
+                    title: Text(l10n.connectorSwitch),
+                    subtitle: Text(l10n.connectorSwitchHint),
+                  ),
+                  if (saved.mcpEnabled)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        onPressed: () => context.push('/assistant/connections'),
+                        icon: const Icon(Icons.hub_outlined),
+                        label: Text(l10n.connectorTitle),
+                      ),
+                    ),
+                ],
+                const SizedBox(height: 16),
+                Text(l10n.connectorNoticeTitle, style: theme.textTheme.titleSmall),
+                const SizedBox(height: 4),
+                const ConnectorNoticeText(),
               ],
             ),
     );
@@ -301,6 +347,52 @@ Future<bool?> showAssistantNotice(BuildContext context, String provider) {
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: SingleChildScrollView(child: AssistantNoticeText(provider: provider)),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: Text(l10n.assistantNoticeAccept),
+        ),
+      ],
+    ),
+  );
+}
+
+/// Notice for the connector: the person's own subscription, possibly with training.
+class ConnectorNoticeText extends StatelessWidget {
+  const ConnectorNoticeText({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final text in [
+          l10n.connectorNoticeTransfer,
+          l10n.connectorNoticeWhat,
+          l10n.connectorNoticeNames,
+          l10n.connectorNoticeTraining,
+          l10n.connectorNoticeContract,
+          l10n.connectorNoticeSaving,
+        ])
+          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(text)),
+      ],
+    );
+  }
+}
+
+Future<bool?> showConnectorNotice(BuildContext context) {
+  final l10n = AppLocalizations.of(context);
+  return showDialog<bool>(
+    context: context,
+    builder: (context) => AppAlert(
+      title: Text(l10n.connectorNoticeTitle),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: const SingleChildScrollView(child: ConnectorNoticeText()),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),

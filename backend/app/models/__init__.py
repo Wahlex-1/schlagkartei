@@ -8,7 +8,15 @@ from app.models.alerts import (
     AlertPhoto,
     AlertSubtype,
 )
-from app.models.assistant import AssistantConfig, AssistantProvider, AssistantUsage
+from app.models.assistant import (
+    AssistantConfig,
+    AssistantProvider,
+    AssistantUsage,
+    McpAuthRequest,
+    McpClient,
+    McpGrant,
+    McpToken,
+)
 from app.models.auth import (
     AuthEvent,
     AuthEventKind,
@@ -154,6 +162,10 @@ __all__ = [
     "MachineKind",
     "MaintenanceItem",
     "MasterDataMixin",
+    "McpAuthRequest",
+    "McpClient",
+    "McpGrant",
+    "McpToken",
     "MovementMixin",
     "NeedKindColumn",
     "OpStatus",

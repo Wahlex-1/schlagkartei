@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../assistant/assistant.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/languages.dart';
 import '../../farm/farm_type.dart';
@@ -30,6 +31,7 @@ class MoreScreen extends ConsumerWidget {
       farm: ref.watch(farmTypeProvider).value ?? FarmType.all,
       modules: ref.watch(farmModulesProvider).value ?? FarmModules.defaults,
     );
+    final connector = ref.watch(assistantStatusProvider).value?.connector ?? false;
     final headers = {
       Area.reports: l10n.navSectionReports,
       Area.users: l10n.menuAdmin,
@@ -71,6 +73,14 @@ class MoreScreen extends ConsumerWidget {
             ),
           InsetGroup(
             children: [
+              // Claude or ChatGPT with the own subscription (ADR-098).
+              if (connector)
+                InsetRow(
+                  icon: Icons.hub_outlined,
+                  iconColor: Colors.deepPurple,
+                  title: l10n.connectorTitle,
+                  onTap: () => context.push('/assistant/connections'),
+                ),
               InsetRow(
                 icon: Icons.translate,
                 iconColor: Colors.indigo,

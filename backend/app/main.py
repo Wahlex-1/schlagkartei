@@ -16,6 +16,7 @@ from starlette.responses import Response
 from starlette.types import Scope
 
 from app.api.v1 import router as v1_router
+from app.assistant import connect_page, mcp_server
 from app.assistant.providers import make_provider
 from app.auth.rate_limit import RateLimiter
 from app.bvl.scheduler import run_nightly
@@ -77,6 +78,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 app.state.sessionmaker, settings.track_retention_days, settings.bvl_sync_hour
             )
         )
+        connector_task = (
+            asyncio.create_task(app.state.connector.serve())
+            if app.state.connector is not None
+            else None
+        )
+        if app.state.connector is not None:
+            await app.state.connector.ready.wait()
         inbox = inbox_for(settings, None)
         research_task = (
             asyncio.create_task(run_loop(app.state.sessionmaker, inbox)) if inbox else None
@@ -93,6 +101,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             bvl_task.cancel()
             with contextlib.suppress(asyncio.CancelledError):
                 await bvl_task
+        if connector_task is not None:
+            app.state.connector.stop.set()
+            await connector_task
         await engine.dispose()
 
     app = FastAPI(
@@ -116,6 +127,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(GZipMiddleware, minimum_size=1024)
     register_error_handlers(app)
     app.include_router(v1_router)
+    # Connector for Claude and ChatGPT (ADR-098); off until switched on in the module.
+    app.include_router(connect_page.router)
+    app.state.connector = mcp_server.mount(app, settings.public_base_url)
     if settings.web_dir and Path(settings.web_dir).is_dir():
         # Mounted last, so /api/* keeps precedence.
         app.mount("/", WebFiles(directory=settings.web_dir, html=True), name="web")

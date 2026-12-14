@@ -8961,6 +8961,264 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Sparte'**
   String get workTypeBranch;
+
+  /// No description provided for @connectorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'KI-Verbindungen'**
+  String get connectorTitle;
+
+  /// No description provided for @connectorIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit einem eigenen Abo bei Claude oder ChatGPT können Sie dort Fragen zur Schlagkartei stellen. Die Schlagkartei antwortet mit Ihren Rechten; Personen erscheinen nur als Kürzel, und gespeichert wird nichts.'**
+  String get connectorIntro;
+
+  /// No description provided for @connectorAddress.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse für den Connector'**
+  String get connectorAddress;
+
+  /// No description provided for @connectorCopy.
+  ///
+  /// In de, this message translates to:
+  /// **'Kopieren'**
+  String get connectorCopy;
+
+  /// No description provided for @connectorCopied.
+  ///
+  /// In de, this message translates to:
+  /// **'Adresse kopiert'**
+  String get connectorCopied;
+
+  /// No description provided for @connectorStepsClaude.
+  ///
+  /// In de, this message translates to:
+  /// **'Claude: Einstellungen → Connectors → eigenen Connector hinzufügen, Adresse einfügen, dann „Verbinden“.'**
+  String get connectorStepsClaude;
+
+  /// No description provided for @connectorStepsChatgpt.
+  ///
+  /// In de, this message translates to:
+  /// **'ChatGPT: Einstellungen → Apps und Connectors → eigenen Connector anlegen (je nach Abo im Entwicklermodus), Adresse einfügen.'**
+  String get connectorStepsChatgpt;
+
+  /// No description provided for @connectorEnterCode.
+  ///
+  /// In de, this message translates to:
+  /// **'Code eingeben'**
+  String get connectorEnterCode;
+
+  /// No description provided for @connectorCodeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Den Code zeigt die Anmeldeseite, die Claude oder ChatGPT beim Verbinden öffnet.'**
+  String get connectorCodeHint;
+
+  /// No description provided for @connectorCheck.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get connectorCheck;
+
+  /// No description provided for @connectorConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} verbinden?'**
+  String connectorConfirmTitle(String name);
+
+  /// No description provided for @connectorConfirmText.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} bekommt mit Ihren Rechten Lesezugriff auf die Schlagkartei. Die Antwort geht an {host}. Nur zulassen, wenn Sie die Verbindung gerade selbst gestartet haben.'**
+  String connectorConfirmText(String name, String host);
+
+  /// No description provided for @connectorDeny.
+  ///
+  /// In de, this message translates to:
+  /// **'Ablehnen'**
+  String get connectorDeny;
+
+  /// No description provided for @connectorAllow.
+  ///
+  /// In de, this message translates to:
+  /// **'Zulassen'**
+  String get connectorAllow;
+
+  /// No description provided for @connectorAllowed.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbunden. Die Anmeldeseite geht von selbst weiter.'**
+  String get connectorAllowed;
+
+  /// No description provided for @connectorDenied.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgelehnt.'**
+  String get connectorDenied;
+
+  /// No description provided for @connectorRevokeTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindung zu {name} trennen?'**
+  String connectorRevokeTitle(String name);
+
+  /// No description provided for @connectorRevokeText.
+  ///
+  /// In de, this message translates to:
+  /// **'Danach hat diese Verbindung keinen Zugriff mehr. Zum erneuten Verbinden in Claude oder ChatGPT neu anmelden.'**
+  String get connectorRevokeText;
+
+  /// No description provided for @connectorRevoke.
+  ///
+  /// In de, this message translates to:
+  /// **'Trennen'**
+  String get connectorRevoke;
+
+  /// No description provided for @connectorSince.
+  ///
+  /// In de, this message translates to:
+  /// **'verbunden am {since} · zuletzt genutzt {last}'**
+  String connectorSince(String since, String last);
+
+  /// No description provided for @connectorMine.
+  ///
+  /// In de, this message translates to:
+  /// **'Meine Verbindungen'**
+  String get connectorMine;
+
+  /// No description provided for @connectorNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindungen.'**
+  String get connectorNone;
+
+  /// No description provided for @connectorEveryone.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Verbindungen im Betrieb'**
+  String get connectorEveryone;
+
+  /// No description provided for @connectorPeople.
+  ///
+  /// In de, this message translates to:
+  /// **'Personenkürzel'**
+  String get connectorPeople;
+
+  /// No description provided for @connectorPeopleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Claude und ChatGPT sehen keine Namen. So lesen Sie deren Antworten:'**
+  String get connectorPeopleHint;
+
+  /// No description provided for @connectorInactive.
+  ///
+  /// In de, this message translates to:
+  /// **'nicht mehr aktiv'**
+  String get connectorInactive;
+
+  /// No description provided for @connectorCodeUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Diesen Code gibt es nicht oder er ist abgelaufen.'**
+  String get connectorCodeUnknown;
+
+  /// No description provided for @connectorTooManyAttempts.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu viele Versuche. Bitte eine Minute warten.'**
+  String get connectorTooManyAttempts;
+
+  /// No description provided for @connectorOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Die KI-Verbindung ist ausgeschaltet.'**
+  String get connectorOff;
+
+  /// No description provided for @connectorDraftBroken.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Link ist unvollständig. Bitte in Claude oder ChatGPT einen neuen Vorschlag anfordern.'**
+  String get connectorDraftBroken;
+
+  /// No description provided for @connectorDraftHome.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Übersicht'**
+  String get connectorDraftHome;
+
+  /// No description provided for @connectorSettingsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Connector für Claude und ChatGPT'**
+  String get connectorSettingsTitle;
+
+  /// No description provided for @connectorSettingsIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Damit nutzt jede Person ihr eigenes Abo bei Claude oder ChatGPT, ganz ohne API-Schlüssel. Wer fragen darf, gilt wie oben.'**
+  String get connectorSettingsIntro;
+
+  /// No description provided for @connectorNoHttps.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server ist nicht über HTTPS erreichbar; der Connector geht nur mit einer öffentlichen HTTPS-Adresse.'**
+  String get connectorNoHttps;
+
+  /// No description provided for @connectorSwitch.
+  ///
+  /// In de, this message translates to:
+  /// **'Connector erlauben'**
+  String get connectorSwitch;
+
+  /// No description provided for @connectorSwitchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ausschalten sperrt alle Verbindungen sofort; sie bleiben gelistet.'**
+  String get connectorSwitchHint;
+
+  /// No description provided for @connectorNoticeTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweis zum Connector'**
+  String get connectorNoticeTitle;
+
+  /// No description provided for @connectorNoticeTransfer.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer verbindet, nutzt sein eigenes Abo bei Anthropic (Claude) oder OpenAI (ChatGPT). Was die Schlagkartei für eine Frage liefert, geht an diesen Anbieter, meist in die USA.'**
+  String get connectorNoticeTransfer;
+
+  /// No description provided for @connectorNoticeWhat.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgerufen wird nur, was für eine Frage nötig ist: Schläge, Arbeiten, Aufgaben, Lager, Hinweise, mit den Rechten der Person, die verbunden hat. Kosten, Pacht und Zugangsdaten nie.'**
+  String get connectorNoticeWhat;
+
+  /// No description provided for @connectorNoticeNames.
+  ///
+  /// In de, this message translates to:
+  /// **'Namen gehen nie hinaus: Personen heißen dort „Person 3“. Wer wer ist, steht in der App unter KI-Verbindungen.'**
+  String get connectorNoticeNames;
+
+  /// No description provided for @connectorNoticeTraining.
+  ///
+  /// In de, this message translates to:
+  /// **'Achtung: Bei privaten Abos können die Anbieter Gespräche zum Training ihrer Modelle verwenden, wenn man das in deren Einstellungen nicht abschaltet. Beim API-Schlüssel oben ist das nicht so.'**
+  String get connectorNoticeTraining;
+
+  /// No description provided for @connectorNoticeContract.
+  ///
+  /// In de, this message translates to:
+  /// **'Über ein privates Abo gibt es in der Regel keinen Vertrag zur Auftragsverarbeitung zwischen Betrieb und Anbieter. Erlauben Sie den Connector nur, wenn das für Ihren Betrieb in Ordnung ist.'**
+  String get connectorNoticeContract;
+
+  /// No description provided for @connectorNoticeSaving.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert wird nichts: Vorschläge kommen als Link, der das normale Formular öffnet. Jede Verbindung lässt sich in der App jederzeit trennen.'**
+  String get connectorNoticeSaving;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

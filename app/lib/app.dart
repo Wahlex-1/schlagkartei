@@ -22,6 +22,8 @@ import 'ui/alerts/alert_screen.dart';
 import 'ui/alerts/alert_subtypes_screen.dart';
 import 'ui/alerts/alerts_screen.dart';
 import 'ui/assistant/assistant_settings_screen.dart';
+import 'ui/assistant/connections_screen.dart';
+import 'ui/assistant/draft_screen.dart';
 import 'ui/enroll_screen.dart';
 import 'ui/fertilising/fert_need_screen.dart';
 import 'ui/fertilising/fert_plan_screen.dart';
@@ -109,11 +111,15 @@ final routerProvider = Provider<GoRouter>((ref) {
     ..listen(authControllerProvider, (_, _) => refresh.value++)
     ..onDispose(refresh.dispose);
 
+  // A link from Claude or ChatGPT (ADR-098) survives the sign-in on the web.
+  String? afterSignIn;
+
   return GoRouter(
     refreshListenable: refresh,
     redirect: (context, state) {
       final auth = ref.read(authControllerProvider);
       final path = state.matchedLocation;
+      if (path == '/assistant/draft' && auth is! SignedIn) afterSignIn = state.uri.toString();
       final signInPath = kIsWeb ? '/login' : '/enroll';
       // The setup link of a new server (ADR-092) works before anyone is signed in.
       final setup = kIsWeb && path == '/setup';
@@ -122,7 +128,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         SignedOut() => path == signInPath || setup ? null : signInPath,
         SignedIn() when setup => '/overview',
         SignedIn(:final session) when _adminOnly(path) && !session.isAdmin => '/',
-        SignedIn() when path == '/splash' || path == signInPath => '/overview',
+        SignedIn() when path == '/splash' || path == signInPath => () {
+          final target = afterSignIn ?? '/overview';
+          afterSignIn = null;
+          return target;
+        }(),
         SignedIn() => null,
       };
     },
@@ -143,6 +153,12 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
           GoRoute(path: '/more/maps', builder: (_, _) => const MapDownloadScreen()),
           GoRoute(path: '/more/sources', builder: (_, _) => const DataSourcesScreen()),
+          // Claude or ChatGPT with the own subscription (ADR-098).
+          GoRoute(path: '/assistant/connections', builder: (_, _) => const ConnectionsScreen()),
+          GoRoute(
+            path: '/assistant/draft',
+            builder: (_, state) => AssistantDraftScreen(data: state.uri.queryParameters['d']),
+          ),
           GoRoute(path: '/probes', builder: (_, _) => const HomeScreen()),
           GoRoute(path: '/plots/new', builder: (_, _) => const PlotCreateScreen()),
           GoRoute(path: '/plots/groups', builder: (_, _) => const PlotGroupsScreen()),

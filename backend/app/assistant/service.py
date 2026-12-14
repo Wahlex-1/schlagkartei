@@ -41,6 +41,7 @@ def new_config() -> AssistantConfig:
         allow_staff=True,
         allow_seasonal=False,
         monthly_limit=DEFAULT_LIMIT,
+        mcp_enabled=False,
     )
 
 

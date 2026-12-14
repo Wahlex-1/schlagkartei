@@ -457,7 +457,7 @@ def _plot_refs(plots: list[Plot]) -> list[dict[str, str]]:
 
 
 def _people_refs(ctx: ToolContext, ids: list[uuid.UUID]) -> list[dict[str, str]]:
-    return [{"id": str(u), "name": ctx.people.names[u]} for u in ids]
+    return [{"id": str(u), "name": ctx.people.shown(u)} for u in ids]
 
 
 async def propose_work_entry(ctx: ToolContext, args: dict[str, Any]) -> Any:

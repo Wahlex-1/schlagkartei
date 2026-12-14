@@ -5202,4 +5202,157 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workTypeBranch => 'Branch';
+
+  @override
+  String get connectorTitle => 'AI connections';
+
+  @override
+  String get connectorIntro =>
+      'With your own Claude or ChatGPT subscription you can ask questions about the farm records there. The app answers with your rights; people only appear as references, and nothing is saved.';
+
+  @override
+  String get connectorAddress => 'Address for the connector';
+
+  @override
+  String get connectorCopy => 'Copy';
+
+  @override
+  String get connectorCopied => 'Address copied';
+
+  @override
+  String get connectorStepsClaude =>
+      'Claude: Settings → Connectors → add custom connector, paste the address, then “Connect”.';
+
+  @override
+  String get connectorStepsChatgpt =>
+      'ChatGPT: Settings → Apps and connectors → create a custom connector (developer mode, depending on the plan), paste the address.';
+
+  @override
+  String get connectorEnterCode => 'Enter code';
+
+  @override
+  String get connectorCodeHint =>
+      'The code is shown on the sign-in page that Claude or ChatGPT opens when connecting.';
+
+  @override
+  String get connectorCheck => 'Continue';
+
+  @override
+  String connectorConfirmTitle(String name) {
+    return 'Connect $name?';
+  }
+
+  @override
+  String connectorConfirmText(String name, String host) {
+    return '$name gets read access to the farm records with your rights. The answer goes to $host. Only allow if you started this connection yourself just now.';
+  }
+
+  @override
+  String get connectorDeny => 'Deny';
+
+  @override
+  String get connectorAllow => 'Allow';
+
+  @override
+  String get connectorAllowed => 'Connected. The sign-in page continues by itself.';
+
+  @override
+  String get connectorDenied => 'Denied.';
+
+  @override
+  String connectorRevokeTitle(String name) {
+    return 'Disconnect $name?';
+  }
+
+  @override
+  String get connectorRevokeText =>
+      'This connection then has no access any more. To connect again, sign in again in Claude or ChatGPT.';
+
+  @override
+  String get connectorRevoke => 'Disconnect';
+
+  @override
+  String connectorSince(String since, String last) {
+    return 'connected $since · last used $last';
+  }
+
+  @override
+  String get connectorMine => 'My connections';
+
+  @override
+  String get connectorNone => 'No connections.';
+
+  @override
+  String get connectorEveryone => 'All connections of the farm';
+
+  @override
+  String get connectorPeople => 'Person references';
+
+  @override
+  String get connectorPeopleHint =>
+      'Claude and ChatGPT never see names. How to read their answers:';
+
+  @override
+  String get connectorInactive => 'no longer active';
+
+  @override
+  String get connectorCodeUnknown => 'This code does not exist or has expired.';
+
+  @override
+  String get connectorTooManyAttempts => 'Too many attempts. Please wait a minute.';
+
+  @override
+  String get connectorOff => 'The AI connection is switched off.';
+
+  @override
+  String get connectorDraftBroken =>
+      'This link is incomplete. Please ask Claude or ChatGPT for a new suggestion.';
+
+  @override
+  String get connectorDraftHome => 'To the overview';
+
+  @override
+  String get connectorSettingsTitle => 'Connector for Claude and ChatGPT';
+
+  @override
+  String get connectorSettingsIntro =>
+      'Everyone uses their own Claude or ChatGPT subscription, without an API key. Who may ask is set above.';
+
+  @override
+  String get connectorNoHttps =>
+      'The server is not reachable over HTTPS; the connector needs a public HTTPS address.';
+
+  @override
+  String get connectorSwitch => 'Allow connector';
+
+  @override
+  String get connectorSwitchHint =>
+      'Switching off blocks all connections at once; they stay listed.';
+
+  @override
+  String get connectorNoticeTitle => 'Notice on the connector';
+
+  @override
+  String get connectorNoticeTransfer =>
+      'Whoever connects uses their own subscription with Anthropic (Claude) or OpenAI (ChatGPT). What the app returns for a question goes to that provider, usually in the USA.';
+
+  @override
+  String get connectorNoticeWhat =>
+      'Only what a question needs is fetched: plots, work, tasks, stock, alerts, with the rights of the person who connected. Never costs, leases or credentials.';
+
+  @override
+  String get connectorNoticeNames =>
+      'Names never leave: people are called “Person 3” there. Who is who is listed in the app under AI connections.';
+
+  @override
+  String get connectorNoticeTraining =>
+      'Note: with personal plans the providers may use conversations to train their models unless this is switched off in their settings. With the API key above this is not the case.';
+
+  @override
+  String get connectorNoticeContract =>
+      'A personal plan usually comes without a data processing agreement between the farm and the provider. Only allow the connector if that is acceptable for your farm.';
+
+  @override
+  String get connectorNoticeSaving =>
+      'Nothing is saved: suggestions come as a link that opens the normal form. Every connection can be ended in the app at any time.';
 }

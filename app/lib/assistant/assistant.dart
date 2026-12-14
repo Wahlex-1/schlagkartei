@@ -8,12 +8,20 @@ import '../farm/modules.dart';
 /// and suggests entries; a suggestion opens the normal form, nothing is saved here.
 
 class AssistantStatus {
-  const AssistantStatus({required this.available, this.reason, this.remaining});
+  const AssistantStatus({
+    required this.available,
+    this.reason,
+    this.remaining,
+    this.connector = false,
+    this.connectorUrl,
+  });
 
   factory AssistantStatus.fromJson(Map<String, dynamic> j) => AssistantStatus(
     available: j['available'] as bool,
     reason: j['reason'] as String?,
     remaining: j['remaining'] as int?,
+    connector: j['connector'] as bool? ?? false,
+    connectorUrl: j['connector_url'] as String?,
   );
 
   static const unavailable = AssistantStatus(available: false);
@@ -23,6 +31,62 @@ class AssistantStatus {
   /// module_off, not_configured, not_allowed, limit_reached or key_unreadable.
   final String? reason;
   final int? remaining;
+
+  /// This person may connect Claude or ChatGPT to the server (ADR-098).
+  final bool connector;
+  final String? connectorUrl;
+}
+
+/// Who is behind "Person N" in answers from Claude or ChatGPT (ADR-098).
+class PersonRef {
+  const PersonRef({required this.ref, required this.name, required this.active});
+
+  factory PersonRef.fromJson(Map<String, dynamic> j) =>
+      PersonRef(ref: j['ref'] as String, name: j['name'] as String, active: j['active'] as bool);
+
+  final String ref;
+  final String name;
+  final bool active;
+}
+
+/// A connection waiting for the code typed in the app.
+class PendingConnection {
+  const PendingConnection({required this.clientName, required this.redirectHost});
+
+  factory PendingConnection.fromJson(Map<String, dynamic> j) => PendingConnection(
+    clientName: j['client_name'] as String,
+    redirectHost: j['redirect_host'] as String,
+  );
+
+  final String clientName;
+  final String redirectHost;
+}
+
+class Connection {
+  const Connection({
+    required this.id,
+    required this.clientName,
+    required this.userName,
+    required this.createdAt,
+    this.lastUsedAt,
+  });
+
+  factory Connection.fromJson(Map<String, dynamic> j) => Connection(
+    id: j['id'] as String,
+    clientName: j['client_name'] as String,
+    userName: j['user_name'] as String,
+    createdAt: DateTime.parse(j['created_at'] as String),
+    lastUsedAt: switch (j['last_used_at']) {
+      final String at => DateTime.parse(at),
+      _ => null,
+    },
+  );
+
+  final String id;
+  final String clientName;
+  final String userName;
+  final DateTime createdAt;
+  final DateTime? lastUsedAt;
 }
 
 class ChatTurn {
@@ -92,6 +156,10 @@ class AssistantSettings {
     required this.usedThisMonth,
     required this.inputTokensThisMonth,
     required this.outputTokensThisMonth,
+    this.mcpEnabled = false,
+    this.mcpConsentVersion = '1',
+    this.mcpConsented = false,
+    this.mcpUrl,
   });
 
   factory AssistantSettings.fromJson(Map<String, dynamic> j) => AssistantSettings(
@@ -113,6 +181,10 @@ class AssistantSettings {
     usedThisMonth: j['used_this_month'] as int,
     inputTokensThisMonth: j['input_tokens_this_month'] as int,
     outputTokensThisMonth: j['output_tokens_this_month'] as int,
+    mcpEnabled: j['mcp_enabled'] as bool? ?? false,
+    mcpConsentVersion: j['mcp_consent_version'] as String? ?? '1',
+    mcpConsented: j['mcp_consented'] as bool? ?? false,
+    mcpUrl: j['mcp_url'] as String?,
   );
 
   final bool configured;
@@ -132,6 +204,12 @@ class AssistantSettings {
   final int usedThisMonth;
   final int inputTokensThisMonth;
   final int outputTokensThisMonth;
+
+  /// Connector for Claude and ChatGPT (ADR-098); null url = server not on HTTPS.
+  final bool mcpEnabled;
+  final String mcpConsentVersion;
+  final bool mcpConsented;
+  final String? mcpUrl;
 }
 
 class AssistantApi {
@@ -166,6 +244,8 @@ class AssistantApi {
     required int monthlyLimit,
     String? apiKey,
     String? acceptedNotice,
+    bool? mcpEnabled,
+    String? acceptedMcpNotice,
   }) async => AssistantSettings.fromJson(
     await _api.put(
       '/api/v1/admin/assistant',
@@ -177,9 +257,38 @@ class AssistantApi {
         'allow_seasonal': allowSeasonal,
         'monthly_limit': monthlyLimit,
         'accepted_notice': acceptedNotice,
+        'mcp_enabled': mcpEnabled,
+        'accepted_mcp_notice': acceptedMcpNotice,
       },
     ) as Map<String, dynamic>,
   );
+
+  Future<List<PersonRef>> people() async => [
+    for (final p in await _api.get('/api/v1/assistant/people') as List)
+      PersonRef.fromJson(p as Map<String, dynamic>),
+  ];
+
+  Future<PendingConnection> checkCode(String code) async => PendingConnection.fromJson(
+    await _api.post('/api/v1/assistant/connect/check', body: {'code': code})
+        as Map<String, dynamic>,
+  );
+
+  Future<void> decide(String code, {required bool allow}) async {
+    await _api.post('/api/v1/assistant/connect/decide', body: {'code': code, 'allow': allow});
+  }
+
+  /// Own connections; [everyone] lists all of the farm (farm manager only).
+  Future<List<Connection>> connections({bool everyone = false}) async => [
+    for (final c in await _api.get(
+      '/api/v1/assistant/connections',
+      query: {'everyone': '$everyone'},
+    ) as List)
+      Connection.fromJson(c as Map<String, dynamic>),
+  ];
+
+  Future<void> revoke(String id) async {
+    await _api.delete('/api/v1/assistant/connections/$id');
+  }
 
   /// Null on success, otherwise the error code.
   Future<String?> test() async {

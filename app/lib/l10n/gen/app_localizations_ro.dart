@@ -5235,4 +5235,156 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get workTypeBranch => 'Ramură';
+
+  @override
+  String get connectorTitle => 'Conexiuni AI';
+
+  @override
+  String get connectorIntro =>
+      'Cu propriul abonament Claude sau ChatGPT puteți pune acolo întrebări despre registrul fermei. Aplicația răspunde cu drepturile dvs.; persoanele apar doar ca prescurtări și nu se salvează nimic.';
+
+  @override
+  String get connectorAddress => 'Adresa pentru conector';
+
+  @override
+  String get connectorCopy => 'Copiere';
+
+  @override
+  String get connectorCopied => 'Adresă copiată';
+
+  @override
+  String get connectorStepsClaude =>
+      'Claude: Setări → Connectors → adăugați un conector propriu, lipiți adresa, apoi „Conectare”.';
+
+  @override
+  String get connectorStepsChatgpt =>
+      'ChatGPT: Setări → Aplicații și conectori → creați un conector propriu (în funcție de abonament, în modul dezvoltator), lipiți adresa.';
+
+  @override
+  String get connectorEnterCode => 'Introduceți codul';
+
+  @override
+  String get connectorCodeHint =>
+      'Codul apare pe pagina de conectare pe care o deschide Claude sau ChatGPT.';
+
+  @override
+  String get connectorCheck => 'Continuare';
+
+  @override
+  String connectorConfirmTitle(String name) {
+    return 'Conectați $name?';
+  }
+
+  @override
+  String connectorConfirmText(String name, String host) {
+    return '$name primește acces de citire la registru cu drepturile dvs. Răspunsul merge la $host. Permiteți doar dacă tocmai ați pornit dvs. această conexiune.';
+  }
+
+  @override
+  String get connectorDeny => 'Refuzare';
+
+  @override
+  String get connectorAllow => 'Permitere';
+
+  @override
+  String get connectorAllowed => 'Conectat. Pagina de conectare continuă singură.';
+
+  @override
+  String get connectorDenied => 'Refuzat.';
+
+  @override
+  String connectorRevokeTitle(String name) {
+    return 'Deconectați $name?';
+  }
+
+  @override
+  String get connectorRevokeText =>
+      'Conexiunea nu va mai avea acces. Pentru a vă reconecta, autentificați-vă din nou în Claude sau ChatGPT.';
+
+  @override
+  String get connectorRevoke => 'Deconectare';
+
+  @override
+  String connectorSince(String since, String last) {
+    return 'conectat la $since · folosit ultima dată $last';
+  }
+
+  @override
+  String get connectorMine => 'Conexiunile mele';
+
+  @override
+  String get connectorNone => 'Nicio conexiune.';
+
+  @override
+  String get connectorEveryone => 'Toate conexiunile fermei';
+
+  @override
+  String get connectorPeople => 'Prescurtări persoane';
+
+  @override
+  String get connectorPeopleHint => 'Claude și ChatGPT nu văd nume. Așa le citiți răspunsurile:';
+
+  @override
+  String get connectorInactive => 'nu mai este activ';
+
+  @override
+  String get connectorCodeUnknown => 'Acest cod nu există sau a expirat.';
+
+  @override
+  String get connectorTooManyAttempts => 'Prea multe încercări. Așteptați un minut.';
+
+  @override
+  String get connectorOff => 'Conexiunea AI este oprită.';
+
+  @override
+  String get connectorDraftBroken =>
+      'Acest link este incomplet. Cereți o propunere nouă în Claude sau ChatGPT.';
+
+  @override
+  String get connectorDraftHome => 'La prezentare';
+
+  @override
+  String get connectorSettingsTitle => 'Conector pentru Claude și ChatGPT';
+
+  @override
+  String get connectorSettingsIntro =>
+      'Fiecare folosește propriul abonament Claude sau ChatGPT, fără cheie API. Cine poate întreba se setează mai sus.';
+
+  @override
+  String get connectorNoHttps =>
+      'Serverul nu este accesibil prin HTTPS; conectorul are nevoie de o adresă HTTPS publică.';
+
+  @override
+  String get connectorSwitch => 'Permiteți conectorul';
+
+  @override
+  String get connectorSwitchHint =>
+      'Oprirea blochează imediat toate conexiunile; ele rămân în listă.';
+
+  @override
+  String get connectorNoticeTitle => 'Notă despre conector';
+
+  @override
+  String get connectorNoticeTransfer =>
+      'Cine se conectează folosește propriul abonament la Anthropic (Claude) sau OpenAI (ChatGPT). Ce returnează aplicația la o întrebare ajunge la acest furnizor, de obicei în SUA.';
+
+  @override
+  String get connectorNoticeWhat =>
+      'Se preia doar ce e necesar pentru o întrebare: parcele, lucrări, sarcini, stoc, semnalări, cu drepturile persoanei conectate. Niciodată costuri, arende sau date de acces.';
+
+  @override
+  String get connectorNoticeNames =>
+      'Numele nu ies niciodată: persoanele se numesc acolo „Person 3”. Cine este cine apare în aplicație la Conexiuni AI.';
+
+  @override
+  String get connectorNoticeTraining =>
+      'Atenție: la abonamentele personale furnizorii pot folosi conversațiile pentru antrenarea modelelor dacă nu dezactivați acest lucru în setările lor. Cu cheia API de mai sus nu este cazul.';
+
+  @override
+  String get connectorNoticeContract =>
+      'Un abonament personal nu include de regulă un contract de prelucrare a datelor între fermă și furnizor. Permiteți conectorul doar dacă acest lucru este în regulă pentru ferma dvs.';
+
+  @override
+  String get connectorNoticeSaving =>
+      'Nu se salvează nimic: propunerile vin ca link care deschide formularul obișnuit. Orice conexiune poate fi încheiată oricând în aplicație.';
 }

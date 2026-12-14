@@ -150,7 +150,13 @@ async def test_module_off_hides_everything(
     assert modules.assistant is False  # off for new installations
     assert (await client.get(ADMIN, headers=admin.headers)).json()["code"] == "module_off"
     status = (await client.get(STATUS, headers=admin.headers)).json()
-    assert status == {"available": False, "reason": "module_off", "remaining": None}
+    assert status == {
+        "available": False,
+        "reason": "module_off",
+        "remaining": None,
+        "connector": False,
+        "connector_url": None,
+    }
     chat = await client.post(
         CHAT, json={"turns": [{"role": "user", "text": "Hallo"}]}, headers=admin.headers
     )
@@ -225,6 +231,8 @@ async def test_who_may_ask(
         "available": True,
         "reason": None,
         "remaining": 500,
+        "connector": False,
+        "connector_url": None,
     }
     assert (await client.get(STATUS, headers=seasonal["headers"])).json()["reason"] == "not_allowed"
     denied = await client.post(
@@ -351,6 +359,8 @@ async def test_monthly_limit(client: AsyncClient, admin: AdminLogin, fakes: Fake
         "available": False,
         "reason": "limit_reached",
         "remaining": 0,
+        "connector": False,
+        "connector_url": None,
     }
     again = await client.post(
         CHAT, json={"turns": [{"role": "user", "text": "Hi"}]}, headers=admin.headers

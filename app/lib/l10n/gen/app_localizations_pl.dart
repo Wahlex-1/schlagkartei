@@ -5251,4 +5251,157 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get workTypeBranch => 'Dział';
+
+  @override
+  String get connectorTitle => 'Połączenia AI';
+
+  @override
+  String get connectorIntro =>
+      'Mając własną subskrypcję Claude lub ChatGPT, możesz tam zadawać pytania o kartotekę. Aplikacja odpowiada z Twoimi uprawnieniami; osoby pojawiają się tylko jako skróty i nic nie jest zapisywane.';
+
+  @override
+  String get connectorAddress => 'Adres konektora';
+
+  @override
+  String get connectorCopy => 'Kopiuj';
+
+  @override
+  String get connectorCopied => 'Adres skopiowany';
+
+  @override
+  String get connectorStepsClaude =>
+      'Claude: Ustawienia → Connectors → dodaj własny konektor, wklej adres, potem „Połącz”.';
+
+  @override
+  String get connectorStepsChatgpt =>
+      'ChatGPT: Ustawienia → Aplikacje i konektory → utwórz własny konektor (zależnie od planu w trybie dewelopera), wklej adres.';
+
+  @override
+  String get connectorEnterCode => 'Wpisz kod';
+
+  @override
+  String get connectorCodeHint =>
+      'Kod jest widoczny na stronie logowania, którą Claude lub ChatGPT otwiera podczas łączenia.';
+
+  @override
+  String get connectorCheck => 'Dalej';
+
+  @override
+  String connectorConfirmTitle(String name) {
+    return 'Połączyć $name?';
+  }
+
+  @override
+  String connectorConfirmText(String name, String host) {
+    return '$name otrzyma dostęp do odczytu kartoteki z Twoimi uprawnieniami. Odpowiedź trafi do $host. Zezwól tylko, jeśli właśnie sam(a) rozpocząłeś(-ęłaś) to połączenie.';
+  }
+
+  @override
+  String get connectorDeny => 'Odrzuć';
+
+  @override
+  String get connectorAllow => 'Zezwól';
+
+  @override
+  String get connectorAllowed => 'Połączono. Strona logowania przejdzie dalej sama.';
+
+  @override
+  String get connectorDenied => 'Odrzucono.';
+
+  @override
+  String connectorRevokeTitle(String name) {
+    return 'Rozłączyć $name?';
+  }
+
+  @override
+  String get connectorRevokeText =>
+      'To połączenie straci dostęp. Aby połączyć ponownie, zaloguj się jeszcze raz w Claude lub ChatGPT.';
+
+  @override
+  String get connectorRevoke => 'Rozłącz';
+
+  @override
+  String connectorSince(String since, String last) {
+    return 'połączono $since · ostatnio użyto $last';
+  }
+
+  @override
+  String get connectorMine => 'Moje połączenia';
+
+  @override
+  String get connectorNone => 'Brak połączeń.';
+
+  @override
+  String get connectorEveryone => 'Wszystkie połączenia w gospodarstwie';
+
+  @override
+  String get connectorPeople => 'Skróty osób';
+
+  @override
+  String get connectorPeopleHint =>
+      'Claude i ChatGPT nie widzą nazwisk. Tak odczytasz ich odpowiedzi:';
+
+  @override
+  String get connectorInactive => 'już nieaktywny';
+
+  @override
+  String get connectorCodeUnknown => 'Ten kod nie istnieje lub wygasł.';
+
+  @override
+  String get connectorTooManyAttempts => 'Zbyt wiele prób. Poczekaj minutę.';
+
+  @override
+  String get connectorOff => 'Połączenie AI jest wyłączone.';
+
+  @override
+  String get connectorDraftBroken =>
+      'Ten link jest niekompletny. Poproś Claude lub ChatGPT o nową propozycję.';
+
+  @override
+  String get connectorDraftHome => 'Do przeglądu';
+
+  @override
+  String get connectorSettingsTitle => 'Konektor dla Claude i ChatGPT';
+
+  @override
+  String get connectorSettingsIntro =>
+      'Każdy korzysta z własnej subskrypcji Claude lub ChatGPT, bez klucza API. Kto może pytać, ustawiasz powyżej.';
+
+  @override
+  String get connectorNoHttps =>
+      'Serwer nie jest dostępny przez HTTPS; konektor wymaga publicznego adresu HTTPS.';
+
+  @override
+  String get connectorSwitch => 'Zezwól na konektor';
+
+  @override
+  String get connectorSwitchHint =>
+      'Wyłączenie natychmiast blokuje wszystkie połączenia; pozostają na liście.';
+
+  @override
+  String get connectorNoticeTitle => 'Informacja o konektorze';
+
+  @override
+  String get connectorNoticeTransfer =>
+      'Kto się łączy, korzysta z własnej subskrypcji Anthropic (Claude) lub OpenAI (ChatGPT). To, co aplikacja zwraca na pytanie, trafia do tego dostawcy, zwykle w USA.';
+
+  @override
+  String get connectorNoticeWhat =>
+      'Pobierane jest tylko to, czego wymaga pytanie: działki, prace, zadania, magazyn, zgłoszenia, z uprawnieniami osoby, która się połączyła. Nigdy koszty, dzierżawy ani dane logowania.';
+
+  @override
+  String get connectorNoticeNames =>
+      'Nazwiska nigdy nie wychodzą: osoby nazywają się tam „Person 3”. Kto jest kim, widać w aplikacji w Połączeniach AI.';
+
+  @override
+  String get connectorNoticeTraining =>
+      'Uwaga: przy prywatnych planach dostawcy mogą używać rozmów do trenowania modeli, jeśli nie wyłączysz tego w ich ustawieniach. Przy kluczu API powyżej tak nie jest.';
+
+  @override
+  String get connectorNoticeContract =>
+      'Prywatny plan zwykle nie obejmuje umowy powierzenia przetwarzania danych między gospodarstwem a dostawcą. Zezwól na konektor tylko, jeśli jest to dla gospodarstwa w porządku.';
+
+  @override
+  String get connectorNoticeSaving =>
+      'Nic nie jest zapisywane: propozycje przychodzą jako link otwierający zwykły formularz. Każde połączenie można w aplikacji w każdej chwili zakończyć.';
 }

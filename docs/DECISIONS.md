@@ -1228,3 +1228,39 @@ Derzeit keine offenen Architekturentscheidungen.
 - Ein Server vor 0035 schickt keine Sparte: Dann gilt in der App weiter die feste Liste aus ADR-061, ohne Gruppen.
 
 **Folgen:** Bestehende Betriebe bekommen die neuen Arten ebenfalls; nicht gebrauchte lassen sich ausschalten. Auswertung und Betriebsvergleich hängen weiter an den festen Schlüsseln; die neuen Arten haben noch keine Vergleichswerte. Wer bisher Begrünung im Weinberg als „Aussaat“ erfasst hat, sieht „Aussaat“ dort nur noch bei bestehenden Einträgen.
+
+## ADR-098 · Connector für Claude und ChatGPT mit eigenem Abo (13.12.2026)
+
+**Kontext:** Viele haben schon ein Abo bei Claude oder ChatGPT und möchten dort, wie bei Word mit Copilot, Fragen zur Schlagkartei stellen, ohne zusätzlich einen API-Schlüssel zu bezahlen. Fremde Programme dürfen das Abo nicht direkt nutzen. Erlaubt ist der umgekehrte Weg: Claude oder ChatGPT verbinden sich als „Connector“ über das Model Context Protocol (MCP) mit dem Server des Betriebs. Ausdrücklich gewünscht: keine echten Namen nach außen, in der App nachsehen können, wer hinter einem Kürzel steckt, und nichts automatisch speichern.
+
+**Entscheidung:**
+- Der Connector ist Teil des Moduls **KI-Assistent** (ADR-095) und hat dort einen eigenen Schalter „Connector erlauben“, Vorgabe aus. Ein API-Schlüssel ist dafür nicht nötig. Wer ihn nutzen darf, folgt denselben Einstellungen: Betriebsleitung, feste Mitarbeiter nach Einstellung, Saisonkräfte nur nach Freigabe.
+- Einschalten geht erst nach Bestätigung eines **eigenen Hinweises** (`connector.CONSENT_VERSION`). Er nennt die Übertragung an Anthropic bzw. OpenAI (meist USA) über das Abo der jeweiligen Person. Er sagt auch, dass die Anbieter Gespräche bei privaten Abos ohne Widerspruch zum Training nutzen können und dass es dafür in der Regel keine Auftragsverarbeitung gibt.
+- Der Server bietet unter `/mcp` einen MCP-Endpunkt an, gebaut mit dem offiziellen Paket `mcp` 2.3.0 (Low-Level-Server, Streamable HTTP ohne Sitzungen, JSON-Antworten). Dazu kommen die OAuth-Endpunkte `/authorize`, `/token`, `/register` und `/revoke` mit den Metadaten unter `/.well-known/…`. Die Clients registrieren sich selbst (Dynamic Client Registration); PKCE ist Pflicht.
+  - **Ohne HTTPS:** Läuft der Server nicht unter einer HTTPS-Adresse (`PUBLIC_BASE_URL`), wird nichts davon eingebunden.
+  - **Registrierung:** nur bei eingeschaltetem Connector, höchstens 200 Clients. Ungenutzte werden nach einem Tag aufgeräumt.
+  - **Anmeldegrenze:** `/authorize`, `/token`, `/register` und `/revoke` haben dieselbe Grenze wie die Anmeldung.
+- **Anmeldung ohne Passwortformular:**
+  - `/authorize` leitet auf eine Warteseite (`/connect`). Sie zeigt einen achtstelligen Code (10 Minuten gültig) und lädt sich alle drei Sekunden neu, ohne Skript.
+  - Die Person gibt den Code in der App unter Mehr → KI-Verbindungen ein. Die App zeigt, wer zugreifen will und wohin die Antwort geht (z. B. claude.ai), und fragt „Zulassen“ oder „Ablehnen“.
+  - Danach schickt die Warteseite den Browser mit dem Autorisierungscode zurück.
+  - So geht es auch für Mitarbeiter ohne Passwort, und bestätigt wird dort, wo die Person schon angemeldet ist. Falsche Codes zählen gegen die Anmeldegrenze.
+- **Zugangsschlüssel:** Gespeichert werden nur SHA-256-Werte von Codes und Schlüsseln (`mcp_tokens`).
+  - Zugangsschlüssel gelten eine Stunde, Erneuerungsschlüssel 30 Tage. Bei jeder Erneuerung wird auch der Erneuerungsschlüssel ersetzt.
+  - Jede Verbindung ist ein Eintrag in `mcp_grants`. Die Person sieht ihre eigenen, die Betriebsleitung alle, und beide können trennen. Trennen löscht die Schlüssel sofort.
+  - Ist eine Person deaktiviert, das Modul aus oder der Connector aus, liefern die Werkzeuge nichts mehr.
+  - Neue Tabellen (nur auf dem Server, Migration 0035): `mcp_clients`, `mcp_auth_requests`, `mcp_grants`, `mcp_tokens`.
+- **Werkzeuge:** dieselben wie beim Assistenten (`app/assistant/tools.py`), mit den Rechten der verbundenen Person und nur für eingeschaltete Module.
+  - Dazu `about_farm`: Datum, Betriebsart, eigenes Kürzel und die Regeln, die beim Assistenten in der Systemanweisung stehen.
+  - Alle Werkzeuge sind als nur lesend gekennzeichnet.
+  - Höchstens 60 Aufrufe je Verbindung und Minute, zum Schutz des Heimservers.
+- **Namen bleiben im Betrieb:**
+  - Personen heißen „Person N“. N folgt der Reihenfolge der Anlage, deaktivierte Personen eingeschlossen, und bleibt deshalb dauerhaft gleich.
+  - Anders als beim Assistenten werden Namen nicht wieder eingesetzt, weil Claude bzw. ChatGPT die Antwort selbst anzeigen. Auch Namen in Texten, die von dort kommen (etwa einer Notiz), werden vor der Rückgabe ersetzt.
+  - Die App zeigt unter Mehr → KI-Verbindungen die Liste „Personenkürzel“ (`GET /api/v1/assistant/people`).
+- **Nichts wird gespeichert:**
+  - Die `propose_`-Werkzeuge liefern einen Link `…/#/assistant/draft?d=…`. Der Vorschlag steckt als Base64-JSON im Link selbst, auf dem Server bleibt nichts.
+  - Der Link öffnet in der Web-App das normale Formular, vorausgefüllt. Kürzel werden dabei wieder zu Namen. Gespeichert wird dort mit allen Prüfungen (Regeln 2, 3 und 8).
+  - Ein Link, der vor der Anmeldung aufgerufen wird, bleibt bis nach der Anmeldung erhalten.
+
+**Folgen:** Mit dem Connector kann jede Person ihr eigenes Abo nutzen, für den Betrieb entstehen keine Kosten. Dafür liegen die Gespräche bei Claude bzw. ChatGPT, nach deren Bedingungen, und die Betriebsleitung sieht keinen Verbrauch, nur die Verbindungen. Der Server muss für die Rechenzentren der Anbieter erreichbar sein (Tunnel oder Caddy). Den ersten Test mit echtem Claude und ChatGPT gibt es erst nach der Auslieferung. Die genaue Benennung der Menüs dort kann sich ändern; die App beschreibt die Schritte deshalb nur grob.

@@ -5220,4 +5220,157 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get workTypeBranch => 'Sparte';
+
+  @override
+  String get connectorTitle => 'KI-Verbindungen';
+
+  @override
+  String get connectorIntro =>
+      'Mit einem eigenen Abo bei Claude oder ChatGPT können Sie dort Fragen zur Schlagkartei stellen. Die Schlagkartei antwortet mit Ihren Rechten; Personen erscheinen nur als Kürzel, und gespeichert wird nichts.';
+
+  @override
+  String get connectorAddress => 'Adresse für den Connector';
+
+  @override
+  String get connectorCopy => 'Kopieren';
+
+  @override
+  String get connectorCopied => 'Adresse kopiert';
+
+  @override
+  String get connectorStepsClaude =>
+      'Claude: Einstellungen → Connectors → eigenen Connector hinzufügen, Adresse einfügen, dann „Verbinden“.';
+
+  @override
+  String get connectorStepsChatgpt =>
+      'ChatGPT: Einstellungen → Apps und Connectors → eigenen Connector anlegen (je nach Abo im Entwicklermodus), Adresse einfügen.';
+
+  @override
+  String get connectorEnterCode => 'Code eingeben';
+
+  @override
+  String get connectorCodeHint =>
+      'Den Code zeigt die Anmeldeseite, die Claude oder ChatGPT beim Verbinden öffnet.';
+
+  @override
+  String get connectorCheck => 'Weiter';
+
+  @override
+  String connectorConfirmTitle(String name) {
+    return '$name verbinden?';
+  }
+
+  @override
+  String connectorConfirmText(String name, String host) {
+    return '$name bekommt mit Ihren Rechten Lesezugriff auf die Schlagkartei. Die Antwort geht an $host. Nur zulassen, wenn Sie die Verbindung gerade selbst gestartet haben.';
+  }
+
+  @override
+  String get connectorDeny => 'Ablehnen';
+
+  @override
+  String get connectorAllow => 'Zulassen';
+
+  @override
+  String get connectorAllowed => 'Verbunden. Die Anmeldeseite geht von selbst weiter.';
+
+  @override
+  String get connectorDenied => 'Abgelehnt.';
+
+  @override
+  String connectorRevokeTitle(String name) {
+    return 'Verbindung zu $name trennen?';
+  }
+
+  @override
+  String get connectorRevokeText =>
+      'Danach hat diese Verbindung keinen Zugriff mehr. Zum erneuten Verbinden in Claude oder ChatGPT neu anmelden.';
+
+  @override
+  String get connectorRevoke => 'Trennen';
+
+  @override
+  String connectorSince(String since, String last) {
+    return 'verbunden am $since · zuletzt genutzt $last';
+  }
+
+  @override
+  String get connectorMine => 'Meine Verbindungen';
+
+  @override
+  String get connectorNone => 'Keine Verbindungen.';
+
+  @override
+  String get connectorEveryone => 'Alle Verbindungen im Betrieb';
+
+  @override
+  String get connectorPeople => 'Personenkürzel';
+
+  @override
+  String get connectorPeopleHint =>
+      'Claude und ChatGPT sehen keine Namen. So lesen Sie deren Antworten:';
+
+  @override
+  String get connectorInactive => 'nicht mehr aktiv';
+
+  @override
+  String get connectorCodeUnknown => 'Diesen Code gibt es nicht oder er ist abgelaufen.';
+
+  @override
+  String get connectorTooManyAttempts => 'Zu viele Versuche. Bitte eine Minute warten.';
+
+  @override
+  String get connectorOff => 'Die KI-Verbindung ist ausgeschaltet.';
+
+  @override
+  String get connectorDraftBroken =>
+      'Dieser Link ist unvollständig. Bitte in Claude oder ChatGPT einen neuen Vorschlag anfordern.';
+
+  @override
+  String get connectorDraftHome => 'Zur Übersicht';
+
+  @override
+  String get connectorSettingsTitle => 'Connector für Claude und ChatGPT';
+
+  @override
+  String get connectorSettingsIntro =>
+      'Damit nutzt jede Person ihr eigenes Abo bei Claude oder ChatGPT, ganz ohne API-Schlüssel. Wer fragen darf, gilt wie oben.';
+
+  @override
+  String get connectorNoHttps =>
+      'Der Server ist nicht über HTTPS erreichbar; der Connector geht nur mit einer öffentlichen HTTPS-Adresse.';
+
+  @override
+  String get connectorSwitch => 'Connector erlauben';
+
+  @override
+  String get connectorSwitchHint =>
+      'Ausschalten sperrt alle Verbindungen sofort; sie bleiben gelistet.';
+
+  @override
+  String get connectorNoticeTitle => 'Hinweis zum Connector';
+
+  @override
+  String get connectorNoticeTransfer =>
+      'Wer verbindet, nutzt sein eigenes Abo bei Anthropic (Claude) oder OpenAI (ChatGPT). Was die Schlagkartei für eine Frage liefert, geht an diesen Anbieter, meist in die USA.';
+
+  @override
+  String get connectorNoticeWhat =>
+      'Abgerufen wird nur, was für eine Frage nötig ist: Schläge, Arbeiten, Aufgaben, Lager, Hinweise, mit den Rechten der Person, die verbunden hat. Kosten, Pacht und Zugangsdaten nie.';
+
+  @override
+  String get connectorNoticeNames =>
+      'Namen gehen nie hinaus: Personen heißen dort „Person 3“. Wer wer ist, steht in der App unter KI-Verbindungen.';
+
+  @override
+  String get connectorNoticeTraining =>
+      'Achtung: Bei privaten Abos können die Anbieter Gespräche zum Training ihrer Modelle verwenden, wenn man das in deren Einstellungen nicht abschaltet. Beim API-Schlüssel oben ist das nicht so.';
+
+  @override
+  String get connectorNoticeContract =>
+      'Über ein privates Abo gibt es in der Regel keinen Vertrag zur Auftragsverarbeitung zwischen Betrieb und Anbieter. Erlauben Sie den Connector nur, wenn das für Ihren Betrieb in Ordnung ist.';
+
+  @override
+  String get connectorNoticeSaving =>
+      'Gespeichert wird nichts: Vorschläge kommen als Link, der das normale Formular öffnet. Jede Verbindung lässt sich in der App jederzeit trennen.';
 }
