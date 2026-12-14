@@ -1355,3 +1355,20 @@ Derzeit keine offenen Architekturentscheidungen.
 - Ein fremder Server unter `*.open-schlagkartei.de` könnte Cookies für die ganze Domain setzen. Die Webseite setzt keine Cookies. Betroffen wäre höchstens der Demo-Server mit seinen Beispieldaten; echte Betriebe haben eigene Adressen. Soll das ausgeschlossen sein, braucht der Dienst eine eigene Domain (Zone per Einstellung `ADDRESSES_ZONE`).
 - Let's Encrypt stellt je Domain höchstens 50 neue Zertifikate pro Woche aus. Bei vielen neuen Betrieben in einer Woche könnte das knapp werden; dann hilft eine eigene Domain nur für die Betriebe.
 - Die Webseite darf dafür den Adressdienst anfragen (`connect-src`). Die Datenschutzerklärung nennt den Dienst.
+
+## ADR-102 · Neben einem vorhandenen Webserver einrichten (14.12.2026)
+
+**Kontext:** Betriebe haben teils schon einen eigenen Server, auf dem eine Webseite oder ein Shop läuft. Das Einrichtungsskript ging bisher von einem leeren Server aus: Auf einem gemieteten Server belegte caddy die Ports 80/443 (Konflikt mit nginx/Apache), `ufw` ließ nur noch SSH und HTTPS durch (Mail, FTP oder ein Panel wären von außen zu) und mit hinterlegtem Schlüssel wurde die Passwort-Anmeldung abgeschaltet.
+
+**Entscheidung:**
+- `infra/install.sh` erkennt einen belegten Port 80/443 und den Webserver (`ss -ltnp`). Dann fragt es „neben oder tunnel?“ (Vorgabe neben); `SK_ZUGANG=direkt` bricht in diesem Fall mit Erklärung ab.
+- **neben** (`SK_ZUGANG=neben`, `ZUGANG=neben` in `infra/.env`): kein caddy, kein Tunnel (`TUNNEL_SCALE=0`). Die API lauscht wie immer nur auf `127.0.0.1`; ist Port 8000 belegt, nimmt das Skript den nächsten freien bis 8099 (`API_PORT`, gilt bei jeder Erstinstallation).
+- Firewall, fail2ban und SSH-Härtung entfallen bei neben. Der vorhandene Server gehört dem Betrieb, das Skript ändert dort nichts außer Docker und dem eigenen Ordner.
+- Das Skript schreibt Vorlagen für nginx und Apache nach `infra/webserver/` (nicht im Git), zeigt die passende an und wartet, bis der Webserver eingerichtet ist. Beide setzen `CF-Connecting-IP` immer selbst auf die Adresse des Aufrufers (die API liest die Absenderadresse daraus, `client_ip`), erlauben Uploads bis 64 MB (größte Datei 50 MB) und reichen `X-Forwarded-Proto` weiter. Zertifikat per certbot; bei Panels (Plesk, ISPConfig) eine Weiterleitung mit denselben Werten.
+- Kostenlose Adressen (ADR-101) gibt es dabei nicht, nur die eigene Domain: Der vorhandene Webserver müsste sonst ein Zertifikat für einen Namen unter fremder Domain pflegen.
+- Die Webseite `/einrichten` hat dafür eine dritte Auswahl „Vorhandener Server, z. B. mit Shop“ mit Vor- und Nachteilen und einem Prüfschritt.
+
+**Folgen:**
+- Die Verantwortung für TLS, Firewall und Weiterleitung liegt beim Betrieb bzw. seinem Webserver. Fehlt `CF-Connecting-IP`, sieht die API alle Anfragen als 127.0.0.1 und die Anmelde-Bremse trifft alle gemeinsam.
+- Ein Update oder eine Panne am Shop kann die Schlagkartei treffen und umgekehrt. Die Seite empfiehlt deshalb weiterhin einen eigenen kleinen Server.
+- Nicht automatisch getestet: die Vorlagen sind in Containern mit nginx und Apache geprüft (Kopfzeilen, 30-MB-Upload), der ganze Lauf auf einem echten Server mit Shop noch nicht.

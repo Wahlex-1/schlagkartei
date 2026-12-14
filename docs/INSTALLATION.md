@@ -74,6 +74,17 @@ Die Absicherung (Firewall, Schutz vor Passwort-Raten, Anmeldung nur mit Schlüss
 
 Die Sicherung muss an einem **anderen Ort** liegen als der Server, z. B. auf Speicherplatz eines zweiten Anbieters oder einer NAS im Betrieb. Eine Sicherung auf demselben Server hilft nicht, wenn er ausfällt.
 
+### C. Vorhandener Server, auf dem schon eine Webseite läuft
+
+Läuft auf Ihrem Server schon ein Webserver (nginx, Apache), z. B. für einen Shop, kann die Schlagkartei daneben laufen (ADR-102). Das Einrichtungsskript erkennt den belegten Port 80/443 und fragt „neben oder tunnel?“:
+
+- **neben**: Die Schlagkartei lauscht nur auf `127.0.0.1` (Port 8000 oder der nächste freie, `API_PORT` in `infra/.env`). Ihr Webserver reicht die Anfragen weiter. Das Skript schreibt die Abschnitte für nginx und Apache fertig nach `infra/webserver/` und zeigt den passenden an; danach das Zertifikat holen, z. B. `certbot --nginx -d schlagkartei.ihr-shop.de`. Mit einem Panel (Plesk, ISPConfig …) dort eine Weiterleitung (Reverse Proxy) mit denselben Werten anlegen.
+- **tunnel**: wie beim eigenen Rechner im Betrieb über einen Cloudflare-Tunnel, ohne Änderung am Webserver.
+
+In beiden Fällen schaltet das Skript **keine Firewall** ein, ändert nichts an SSH und lässt den vorhandenen Webserver unangetastet. Wichtig beim Weiterreichen: Der Webserver muss den Kopf `CF-Connecting-IP` immer selbst auf die Adresse des Aufrufers setzen (sonst wirkt die Anmelde-Bremse nicht richtig) und Uploads bis 64 MB erlauben. Ohne Rückfragen: `SK_ZUGANG=neben`.
+
+Ein eigener kleiner Server ist trotzdem oft die bessere Wahl: Eine Panne oder ein Update am Shop trifft dann nicht die Schlagkartei und umgekehrt.
+
 ## 2. Adresse
 
 Die Geräte erreichen Ihren Server über eine eigene Internetadresse, z. B. `schlagkartei.ihr-weingut.de`. Dafür eine Domain registrieren oder eine vorhandene nutzen.
