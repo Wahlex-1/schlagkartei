@@ -3721,9 +3721,30 @@
   "cadastreReload": "Neu laden",
   "cadastreNone": "Noch keine Gemarkung geladen.",
   "cadastreStored": "{count} Flurstücke · Stand {date}",
-  "@cadastreStored": {"placeholders": {"count": {"type": "int"}, "date": {"type": "String"}}},
+  "@cadastreStored": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "cadastreResult": "{name}: {parcels} Flurstücke geladen, {removed} weggefallen",
-  "@cadastreResult": {"placeholders": {"name": {"type": "String"}, "parcels": {"type": "int"}, "removed": {"type": "int"}}},
+  "@cadastreResult": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "parcels": {
+        "type": "int"
+      },
+      "removed": {
+        "type": "int"
+      }
+    }
+  },
   "cadastreNotFound": "Diese Gemarkung kennt das Vermessungsamt nicht.",
   "cadastreUnreachable": "Das Vermessungsamt ist gerade nicht erreichbar. Bitte später noch einmal versuchen.",
   "serverStorageBox": "Hetzner Storage Box",
@@ -3732,5 +3753,50 @@
   "serverBoxUserHint": "z. B. u12345, steht im Hetzner-Kundenkonto bei der Storage Box",
   "serverBoxPassword": "Passwort der Storage Box",
   "serverBoxHint": "Vorher im Hetzner-Kundenkonto bei der Storage Box „SSH-Unterstützung“ und „Externe Erreichbarkeit“ einschalten. Das Passwort der Box braucht der Server nur einmal, um seinen Schlüssel dort zu hinterlegen. Gespeichert wird es nicht.",
-  "serverBoxConnect": "Verbinden und Probesicherung"
+  "serverBoxConnect": "Verbinden und Probesicherung",
+  "farmSwitchTitle": "Betrieb",
+  "farmAdd": "Weiteren Betrieb hinzufügen",
+  "farmAddHint": "Scannen Sie den Anmeldecode des anderen Betriebs. Der bisherige Betrieb bleibt auf diesem Gerät angemeldet.",
+  "farmPending": "{count, plural, =1{1 Eintrag nicht gesendet} other{{count} Einträge nicht gesendet}}",
+  "@farmPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "farmSwitching": "Betrieb wird gewechselt …",
+  "farmSwitchBlocked": "Bitte zuerst die laufende Arbeit beenden, dann den Betrieb wechseln.",
+  "farmAlreadyAdded": "{farm} ist auf diesem Gerät schon angemeldet. Wechseln Sie unter Mehr → Betrieb.",
+  "@farmAlreadyAdded": {
+    "placeholders": {
+      "farm": {
+        "type": "String"
+      }
+    }
+  },
+  "farmRemovedRevoked": "{farm} hat dieses Gerät abgemeldet. Die Daten dieses Betriebs wurden vom Gerät gelöscht.",
+  "@farmRemovedRevoked": {
+    "placeholders": {
+      "farm": {
+        "type": "String"
+      }
+    }
+  },
+  "farmRemovedLoggedOut": "Von {farm} abgemeldet.",
+  "@farmRemovedLoggedOut": {
+    "placeholders": {
+      "farm": {
+        "type": "String"
+      }
+    }
+  },
+  "logoutFarmBody": "Die Daten von {farm} auf diesem Gerät werden gelöscht. Die anderen Betriebe bleiben angemeldet.",
+  "@logoutFarmBody": {
+    "placeholders": {
+      "farm": {
+        "type": "String"
+      }
+    }
+  }
 }

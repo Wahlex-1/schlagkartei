@@ -11,6 +11,7 @@ from app.auth.deps import PrincipalDep, SessionDep, SettingsDep
 from app.auth.rate_limit import client_ip, limit_auth_requests
 from app.config import Settings
 from app.errors import ApiError
+from app.farm import load_farm
 from app.models import Language, Platform, PlotNaming, User, UserRole
 
 router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(limit_auth_requests)])
@@ -138,9 +139,15 @@ async def logout(
     response.delete_cookie(REFRESH_COOKIE, path=REFRESH_COOKIE_PATH)
 
 
+class MeInfo(UserInfo):
+    # Shown in the app's farm switcher (ADR-103); null while not entered.
+    farm_name: str | None = None
+
+
 @router.get("/me")
-async def me(principal: PrincipalDep) -> UserInfo:
-    return UserInfo.of(principal.user)
+async def me(principal: PrincipalDep, session: SessionDep) -> MeInfo:
+    farm, _ = await load_farm(session)
+    return MeInfo(**UserInfo.of(principal.user).model_dump(), farm_name=farm.name or None)
 
 
 class LanguageSet(BaseModel):

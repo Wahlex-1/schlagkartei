@@ -21,6 +21,7 @@ import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../reports/reports_screen.dart';
+import '../shell/farm_switcher.dart';
 import '../spray/spray_texts.dart';
 import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
@@ -47,7 +48,8 @@ class OverviewScreen extends ConsumerWidget {
     final role = ref.watch(servicesProvider)?.session.user.role ?? Role.seasonal;
     final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
     return AppPage(
-      title: l10n.navOverview,
+      // With several farms on the device the open one is named (ADR-103).
+      title: ref.watch(openFarmLabelProvider) ?? l10n.navOverview,
       actions: const [
         AssistantButton(page: {'page': 'overview'}),
       ],

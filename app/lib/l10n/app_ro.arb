@@ -1612,5 +1612,15 @@
   "serverBoxUserHint": "de ex. u12345, afișat la Storage Box în contul Hetzner",
   "serverBoxPassword": "Parola Storage Box",
   "serverBoxHint": "Mai întâi activați în contul Hetzner la Storage Box „SSH support” și „External reachability”. Serverul are nevoie de parolă o singură dată, pentru a-și depune cheia acolo. Parola nu este salvată.",
-  "serverBoxConnect": "Conectați și faceți o copie de probă"
+  "serverBoxConnect": "Conectați și faceți o copie de probă",
+  "farmSwitchTitle": "Fermă",
+  "farmAdd": "Adaugă încă o fermă",
+  "farmAddHint": "Scanați codul de conectare al celeilalte ferme. Ferma actuală rămâne conectată pe acest dispozitiv.",
+  "farmPending": "{count, plural, =1{1 înregistrare netrimisă} few{{count} înregistrări netrimise} other{{count} de înregistrări netrimise}}",
+  "farmSwitching": "Se schimbă ferma …",
+  "farmSwitchBlocked": "Terminați mai întâi lucrarea în curs, apoi schimbați ferma.",
+  "farmAlreadyAdded": "{farm} este deja conectată pe acest dispozitiv. Schimbați la Mai mult → Fermă.",
+  "farmRemovedRevoked": "{farm} a deconectat acest dispozitiv. Datele acestei ferme au fost șterse de pe dispozitiv.",
+  "farmRemovedLoggedOut": "Deconectat de la {farm}.",
+  "logoutFarmBody": "Datele {farm} de pe acest dispozitiv vor fi șterse. Celelalte ferme rămân conectate."
 }

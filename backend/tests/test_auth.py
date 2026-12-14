@@ -48,6 +48,8 @@ async def test_enroll_issues_tokens_for_device(
     me = await client.get("/api/v1/auth/me", headers=bearer(body["access_token"]))
     assert me.status_code == 200
     assert me.json()["id"] == body["user"]["id"]
+    # For the farm switcher of the app (ADR-103); null until the farm has a name.
+    assert "farm_name" in me.json()
 
 
 async def test_enrollment_token_is_single_use(

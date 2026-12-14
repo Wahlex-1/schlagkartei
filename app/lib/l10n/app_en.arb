@@ -1629,5 +1629,15 @@
   "serverBoxUserHint": "e.g. u12345, shown with the Storage Box in your Hetzner account",
   "serverBoxPassword": "Storage Box password",
   "serverBoxHint": "First switch on “SSH support” and “External reachability” for the Storage Box in your Hetzner account. The server needs the box password only once, to put its key there. It is not stored.",
-  "serverBoxConnect": "Connect and test backup"
+  "serverBoxConnect": "Connect and test backup",
+  "farmSwitchTitle": "Farm",
+  "farmAdd": "Add another farm",
+  "farmAddHint": "Scan the sign-in code of the other farm. The current farm stays signed in on this device.",
+  "farmPending": "{count, plural, =1{1 entry not sent} other{{count} entries not sent}}",
+  "farmSwitching": "Switching farm …",
+  "farmSwitchBlocked": "Please finish the running work first, then switch the farm.",
+  "farmAlreadyAdded": "{farm} is already signed in on this device. Switch under More → Farm.",
+  "farmRemovedRevoked": "{farm} signed this device out. This farm's data was deleted from the device.",
+  "farmRemovedLoggedOut": "Signed out of {farm}.",
+  "logoutFarmBody": "The data of {farm} on this device will be deleted. The other farms stay signed in."
 }

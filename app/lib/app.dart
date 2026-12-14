@@ -141,6 +141,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashScreen()),
       GoRoute(path: '/enroll', builder: (_, _) => const EnrollScreen()),
+      // Another farm next to the open one (ADR-103).
+      GoRoute(path: '/farms/add', builder: (_, _) => const EnrollScreen(adding: true)),
       GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
       GoRoute(
         path: '/setup',
@@ -461,7 +463,14 @@ class _SchlagkarteiAppState extends ConsumerState<SchlagkarteiApp> {
       // Also delivers the link the app was started with.
       _links = AppLinks().uriLinkStream.listen((uri) {
         final link = EnrollLink.tryParse(uri.toString(), allowHttp: kDebugMode);
-        if (link != null) ref.read(pendingEnrollLinkProvider.notifier).set(link);
+        if (link == null) return;
+        ref.read(pendingEnrollLinkProvider.notifier).set(link);
+        // Signed in already: the code of another farm adds it (ADR-103).
+        final router = ref.read(routerProvider);
+        if (ref.read(authControllerProvider) is SignedIn &&
+            router.state.matchedLocation != '/farms/add') {
+          unawaited(router.push('/farms/add'));
+        }
       });
     }
   }

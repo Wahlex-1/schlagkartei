@@ -5743,4 +5743,52 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get serverBoxConnect => 'Conectați și faceți o copie de probă';
+
+  @override
+  String get farmSwitchTitle => 'Fermă';
+
+  @override
+  String get farmAdd => 'Adaugă încă o fermă';
+
+  @override
+  String get farmAddHint =>
+      'Scanați codul de conectare al celeilalte ferme. Ferma actuală rămâne conectată pe acest dispozitiv.';
+
+  @override
+  String farmPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de înregistrări netrimise',
+      few: '$count înregistrări netrimise',
+      one: '1 înregistrare netrimisă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get farmSwitching => 'Se schimbă ferma …';
+
+  @override
+  String get farmSwitchBlocked => 'Terminați mai întâi lucrarea în curs, apoi schimbați ferma.';
+
+  @override
+  String farmAlreadyAdded(String farm) {
+    return '$farm este deja conectată pe acest dispozitiv. Schimbați la Mai mult → Fermă.';
+  }
+
+  @override
+  String farmRemovedRevoked(String farm) {
+    return '$farm a deconectat acest dispozitiv. Datele acestei ferme au fost șterse de pe dispozitiv.';
+  }
+
+  @override
+  String farmRemovedLoggedOut(String farm) {
+    return 'Deconectat de la $farm.';
+  }
+
+  @override
+  String logoutFarmBody(String farm) {
+    return 'Datele $farm de pe acest dispozitiv vor fi șterse. Celelalte ferme rămân conectate.';
+  }
 }

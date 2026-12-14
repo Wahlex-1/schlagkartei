@@ -4,9 +4,9 @@ import 'dart:typed_data';
 import '../data/database_files_io.dart';
 import 'photo_store.dart';
 
-/// Below the app data folder, so a wipe removes the photos too (docs/SPEC.md §6).
-Future<PhotoStore> openPhotoStore() async {
-  final dir = Directory('${(await appDataDirectory()).path}/photos');
+/// Below the farm's data folder, so a wipe removes the photos too (docs/SPEC.md §6).
+Future<PhotoStore> openPhotoStore(String profileId) async {
+  final dir = Directory('${(await farmDataDirectory(profileId)).path}/photos');
   await dir.create(recursive: true);
   return FilePhotoStore(dir);
 }

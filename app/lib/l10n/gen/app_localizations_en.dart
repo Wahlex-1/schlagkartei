@@ -5710,4 +5710,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverBoxConnect => 'Connect and test backup';
+
+  @override
+  String get farmSwitchTitle => 'Farm';
+
+  @override
+  String get farmAdd => 'Add another farm';
+
+  @override
+  String get farmAddHint =>
+      'Scan the sign-in code of the other farm. The current farm stays signed in on this device.';
+
+  @override
+  String farmPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries not sent',
+      one: '1 entry not sent',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get farmSwitching => 'Switching farm …';
+
+  @override
+  String get farmSwitchBlocked => 'Please finish the running work first, then switch the farm.';
+
+  @override
+  String farmAlreadyAdded(String farm) {
+    return '$farm is already signed in on this device. Switch under More → Farm.';
+  }
+
+  @override
+  String farmRemovedRevoked(String farm) {
+    return '$farm signed this device out. This farm\'s data was deleted from the device.';
+  }
+
+  @override
+  String farmRemovedLoggedOut(String farm) {
+    return 'Signed out of $farm.';
+  }
+
+  @override
+  String logoutFarmBody(String farm) {
+    return 'The data of $farm on this device will be deleted. The other farms stay signed in.';
+  }
 }

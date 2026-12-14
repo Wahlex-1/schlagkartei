@@ -9777,6 +9777,66 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Verbinden und Probesicherung'**
   String get serverBoxConnect;
+
+  /// No description provided for @farmSwitchTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Betrieb'**
+  String get farmSwitchTitle;
+
+  /// No description provided for @farmAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiteren Betrieb hinzufügen'**
+  String get farmAdd;
+
+  /// No description provided for @farmAddHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Scannen Sie den Anmeldecode des anderen Betriebs. Der bisherige Betrieb bleibt auf diesem Gerät angemeldet.'**
+  String get farmAddHint;
+
+  /// No description provided for @farmPending.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Eintrag nicht gesendet} other{{count} Einträge nicht gesendet}}'**
+  String farmPending(int count);
+
+  /// No description provided for @farmSwitching.
+  ///
+  /// In de, this message translates to:
+  /// **'Betrieb wird gewechselt …'**
+  String get farmSwitching;
+
+  /// No description provided for @farmSwitchBlocked.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte zuerst die laufende Arbeit beenden, dann den Betrieb wechseln.'**
+  String get farmSwitchBlocked;
+
+  /// No description provided for @farmAlreadyAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'{farm} ist auf diesem Gerät schon angemeldet. Wechseln Sie unter Mehr → Betrieb.'**
+  String farmAlreadyAdded(String farm);
+
+  /// No description provided for @farmRemovedRevoked.
+  ///
+  /// In de, this message translates to:
+  /// **'{farm} hat dieses Gerät abgemeldet. Die Daten dieses Betriebs wurden vom Gerät gelöscht.'**
+  String farmRemovedRevoked(String farm);
+
+  /// No description provided for @farmRemovedLoggedOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Von {farm} abgemeldet.'**
+  String farmRemovedLoggedOut(String farm);
+
+  /// No description provided for @logoutFarmBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Daten von {farm} auf diesem Gerät werden gelöscht. Die anderen Betriebe bleiben angemeldet.'**
+  String logoutFarmBody(String farm);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

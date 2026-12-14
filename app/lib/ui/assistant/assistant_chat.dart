@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../api/api_exception.dart';
 import '../../assistant/assistant.dart';
 import '../../assistant/prefill.dart';
+import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 
@@ -29,8 +30,12 @@ String assistantCodeText(AppLocalizations l10n, String code) =>
 
 /// The chat of this app session; the server keeps none.
 class AssistantChat extends Notifier<List<ChatTurn>> {
+  /// Starts empty for each sign-in, also when switching farms (ADR-103).
   @override
-  List<ChatTurn> build() => const [];
+  List<ChatTurn> build() {
+    ref.watch(servicesProvider);
+    return const [];
+  }
 
   void add(ChatTurn turn) => state = [...state, turn];
 

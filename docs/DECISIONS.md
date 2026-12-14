@@ -1372,3 +1372,32 @@ Derzeit keine offenen Architekturentscheidungen.
 - Die Verantwortung für TLS, Firewall und Weiterleitung liegt beim Betrieb bzw. seinem Webserver. Fehlt `CF-Connecting-IP`, sieht die API alle Anfragen als 127.0.0.1 und die Anmelde-Bremse trifft alle gemeinsam.
 - Ein Update oder eine Panne am Shop kann die Schlagkartei treffen und umgekehrt. Die Seite empfiehlt deshalb weiterhin einen eigenen kleinen Server.
 - Nicht automatisch getestet: die Vorlagen sind in Containern mit nginx und Apache geprüft (Kopfzeilen, 30-MB-Upload), der ganze Lauf auf einem echten Server mit Shop noch nicht.
+
+## ADR-103 · Mehrere Betriebe in einer App (14.12.2026)
+
+**Kontext:** Jeder Betrieb hat seinen eigenen Server (ADR-056), die App war aber nur bei einem angemeldet. Wer in zwei Betrieben arbeitet, etwa im eigenen und beim Nachbarn oder in zwei Betrieben der Familie, musste sich abmelden und verlor dabei alle Daten auf dem Gerät. Die Web-Version ging nur mit Netz und ohne GPS.
+
+**Entscheidung:**
+- Die App für alle Betriebe (ohne `SERVER_URL`) kann bei **mehreren Betrieben** angemeldet sein. Geöffnet ist immer genau einer. Eine Mandantentrennung auf dem Server gibt es weiterhin nicht, jeder Betrieb bleibt eine eigene Instanz.
+- **Getrennt je Betrieb:**
+  - Tokens im Schlüsselbund unter eigenen Schlüsseln;
+  - Datenbank und Fotos in einem eigenen Ordner `farms/<id>`.
+- **Ältere Installationen:** Der Betrieb einer Installation von vor dieser Entscheidung behält seine Schlüssel (`session`, `refresh_token`) und seinen Ordner `data`. Beim Update wird nichts verschoben. Kartenstil und Kachel-Speicher bleiben in `data` und gelten für alle Betriebe.
+- **Liste der Betriebe:** Sie steht im Schlüsselbund (`farm_profiles`) mit Server, Name der Person, Betriebsname (neu in `GET /auth/me` als `farm_name`) und der Zahl der beim Verlassen nicht gesendeten Einträge.
+- **Wechseln** unter Mehr → Betrieb, auf dem Tablet im Seitenmenü:
+  - Nur ohne laufende Arbeit, sonst lehnt die App ab. GPS-Aufzeichnung und Live-Standort gehören zur offenen Arbeit.
+  - Vor dem Wechsel wird abgeglichen, soweit das Netz reicht. Was übrig bleibt, wird gesendet, wenn der Betrieb wieder geöffnet ist. Die Auswahl zeigt die Zahl der nicht gesendeten Einträge.
+  - Abgeglichen wird nur der offene Betrieb, im Hintergrund nicht die anderen.
+- **Hinzufügen:** Der Anmeldecode eines weiteren Betriebs wird über „Weiteren Betrieb hinzufügen“ gescannt. Ein Anmelde-Link, der bei geöffneter App ankommt, führt auf dieselbe Seite. Die Rückfrage mit der Server-Adresse bleibt (ADR-056). Ein Server, der schon angemeldet ist, wird abgelehnt.
+- **Name des Betriebs:** Bei mehr als einem Betrieb steht der Name des offenen Betriebs als Titel der Übersicht, damit niemand im falschen Betrieb bucht.
+- **Abmelden und Sperren** betreffen nur den offenen Betrieb. Danach öffnet sich der zuletzt genutzte andere Betrieb, und ein Hinweis nennt den entfernten. Erst beim letzten Betrieb wird wie bisher alles gelöscht.
+- Builds für einen Betrieb (`SERVER_URL`) und die Web-Version bleiben bei genau einem Betrieb.
+- **Schließen der Datenbank:** `db.close()` wartet, bis jeder Abfrage-Stream sein Ende bestätigt hat. Riverpod pausiert aber die Streams nicht sichtbarer Seiten, und ein pausierter Stream bestätigt nie. Deshalb wird nur die Verbindung zur Datei geschlossen (`executor.close()`), die Streams verschwinden mit ihren Providern.
+  - Das betraf schon das bisherige Abmelden: Datenbank, Fotos und Anmeldung blieben dann auf dem Gerät, und nach einem Neustart war das Gerät wieder angemeldet.
+  - Gefunden beim Test mit zwei Servern im Simulator (`integration_test/farm_switch_test.dart`, wird von Hand gestartet).
+- Nach dem Hinzufügen und nach dem Wechsel öffnet die App die Übersicht des neuen Betriebs.
+
+**Folgen:**
+- Der Chatverlauf des KI-Assistenten und der Gruppenfilter der Schläge beginnen je Anmeldung neu.
+- Nicht gesendete Einträge eines nicht geöffneten Betriebs warten, bis er geöffnet wird.
+- Eine Person mit vielen Betrieben muss für jeden Betrieb einen eigenen Anmeldecode haben.

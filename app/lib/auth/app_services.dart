@@ -43,6 +43,7 @@ import 'token_store.dart';
 /// disposed on logout or revocation.
 class AppServices {
   AppServices._({
+    required this.profileId,
     required this.session,
     required this.api,
     required this.admin,
@@ -74,6 +75,9 @@ class AppServices {
     this.sync,
     this.scheduler,
   });
+
+  /// The farm on this device (ADR-103); [legacyId] on the web.
+  final String profileId;
 
   /// Replaced when the person switches their language (ADR-040).
   Session session;
@@ -123,11 +127,13 @@ class AppServices {
   final SyncScheduler? scheduler;
 
   static Future<AppServices> create({
+    required String profileId,
     required Session session,
     required TokenStore tokens,
     required RevokedHandler onRevoked,
     String? accessToken,
     int? expiresIn,
+    @visibleForTesting bool remoteOnly = kIsWeb,
   }) async {
     final api = ApiClient(
       server: session.server,
@@ -143,8 +149,9 @@ class AppServices {
     final workAdmin = WorkAdminApi(api);
     final taskAdmin = TaskAdminApi(api);
 
-    if (kIsWeb) {
+    if (remoteOnly) {
       return AppServices._(
+        profileId: profileId,
         session: session,
         api: api,
         admin: admin,
@@ -174,8 +181,8 @@ class AppServices {
       );
     }
 
-    final db = await openAppDatabase();
-    final photos = await openPhotoStore();
+    final db = await openAppDatabase(profileId);
+    final photos = await openPhotoStore(profileId);
     final uploader = PhotoUploader(
       db: db,
       api: HttpPhotoUploadApi(api),
@@ -215,6 +222,7 @@ class AppServices {
       api: HttpTaskTracksApi(api),
     )..start();
     return AppServices._(
+      profileId: profileId,
       session: session,
       api: api,
       admin: admin,
@@ -286,6 +294,14 @@ class AppServices {
         network.contains(ConnectivityResult.ethernet);
   }
 
+  /// `db.close()` first waits until every query stream has delivered its end,
+  /// but Riverpod pauses the streams of screens out of sight, and a paused stream
+  /// never does. So only the connection to the file is closed; the streams go
+  /// with their providers. Logout and a farm switch can then delete or leave the
+  /// files (ADR-103).
+  @visibleForTesting
+  static Future<void> closeDatabase(AppDatabase db) => db.executor.close();
+
   Future<void> dispose() async {
     await gpsRecorder?.dispose();
     await liveTrackSharer?.dispose();
@@ -303,7 +319,7 @@ class AppServices {
     machineUpkeep.dispose();
     fertilising.dispose();
     await sync?.dispose();
-    await db?.close();
+    if (db case final db?) await closeDatabase(db);
     api.close();
   }
 }

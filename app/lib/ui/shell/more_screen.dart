@@ -14,6 +14,7 @@ import '../theme.dart';
 import '../widgets/inset_group.dart';
 import 'account_actions.dart';
 import 'destinations.dart';
+import 'farm_switcher.dart';
 
 /// Everything that is not a tab, grouped like iOS settings (ADR-042).
 class MoreScreen extends ConsumerWidget {
@@ -56,6 +57,15 @@ class MoreScreen extends ConsumerWidget {
                 title: Text(user.displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text(roleLabel(l10n, user.role.name)),
               ),
+              // Several farms in one app (ADR-103).
+              if (farmsSwitchable)
+                InsetRow(
+                  icon: Icons.agriculture_outlined,
+                  iconColor: Colors.green.shade800,
+                  title: l10n.farmSwitchTitle,
+                  value: ref.watch(farmProfilesProvider).active?.label,
+                  onTap: () => showFarmSwitcher(context, ref),
+                ),
             ],
           ),
           for (final group in groups)

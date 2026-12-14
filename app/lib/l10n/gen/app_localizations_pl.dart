@@ -5762,4 +5762,52 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get serverBoxConnect => 'Połącz i wykonaj kopię próbną';
+
+  @override
+  String get farmSwitchTitle => 'Gospodarstwo';
+
+  @override
+  String get farmAdd => 'Dodaj kolejne gospodarstwo';
+
+  @override
+  String get farmAddHint =>
+      'Zeskanuj kod logowania drugiego gospodarstwa. Dotychczasowe gospodarstwo pozostanie zalogowane na tym urządzeniu.';
+
+  @override
+  String farmPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count wpisów niewysłanych',
+      few: '$count wpisy niewysłane',
+      one: '1 wpis niewysłany',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get farmSwitching => 'Zmiana gospodarstwa …';
+
+  @override
+  String get farmSwitchBlocked => 'Najpierw zakończ trwającą pracę, potem zmień gospodarstwo.';
+
+  @override
+  String farmAlreadyAdded(String farm) {
+    return '$farm jest już zalogowane na tym urządzeniu. Zmień w Więcej → Gospodarstwo.';
+  }
+
+  @override
+  String farmRemovedRevoked(String farm) {
+    return '$farm wylogowało to urządzenie. Dane tego gospodarstwa zostały usunięte z urządzenia.';
+  }
+
+  @override
+  String farmRemovedLoggedOut(String farm) {
+    return 'Wylogowano z $farm.';
+  }
+
+  @override
+  String logoutFarmBody(String farm) {
+    return 'Dane $farm na tym urządzeniu zostaną usunięte. Pozostałe gospodarstwa pozostaną zalogowane.';
+  }
 }

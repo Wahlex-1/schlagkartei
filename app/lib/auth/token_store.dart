@@ -1,7 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
+import 'farm_profiles.dart';
 import 'session.dart';
 
 /// Persists the session of a mobile device. The web client keeps nothing here:
@@ -23,44 +22,43 @@ class StoredSession {
   final String? refreshToken;
 }
 
+/// The session of one farm in the keychain (ADR-103).
 class SecureTokenStore implements TokenStore {
-  SecureTokenStore([FlutterSecureStorage? storage])
-    : _storage = storage ?? const FlutterSecureStorage();
+  SecureTokenStore(this._storage, this.profileId);
 
-  final FlutterSecureStorage _storage;
+  final SecretStorage _storage;
+  final String profileId;
 
-  static const _sessionKey = 'session';
-  static const _refreshKey = 'refresh_token';
+  String get _sessionKey => FarmProfileStore.sessionKey(profileId);
+  String get _refreshKey => FarmProfileStore.refreshKey(profileId);
 
   @override
   Future<StoredSession?> read() async {
-    final raw = await _storage.read(key: _sessionKey);
+    final raw = await _storage.read(_sessionKey);
     if (raw == null) return null;
     final session = Session.fromJson(jsonDecode(raw) as Map<String, dynamic>);
-    return StoredSession(
-      session: session,
-      refreshToken: await _storage.read(key: _refreshKey),
-    );
+    return StoredSession(session: session, refreshToken: await _storage.read(_refreshKey));
   }
 
   @override
   Future<void> write(StoredSession stored) async {
-    await _storage.write(key: _sessionKey, value: jsonEncode(stored.session.toJson()));
-    if (stored.refreshToken != null) {
-      await _storage.write(key: _refreshKey, value: stored.refreshToken);
-    }
+    await _storage.write(_sessionKey, jsonEncode(stored.session.toJson()));
+    if (stored.refreshToken != null) await _storage.write(_refreshKey, stored.refreshToken!);
   }
 
   @override
-  Future<void> updateRefreshToken(String refreshToken) =>
-      _storage.write(key: _refreshKey, value: refreshToken);
+  Future<void> updateRefreshToken(String refreshToken) => _storage.write(_refreshKey, refreshToken);
 
   @override
   Future<void> updateSession(Session session) =>
-      _storage.write(key: _sessionKey, value: jsonEncode(session.toJson()));
+      _storage.write(_sessionKey, jsonEncode(session.toJson()));
 
+  /// Only this farm's keys; the other farms stay signed in.
   @override
-  Future<void> clear() => _storage.deleteAll();
+  Future<void> clear() async {
+    await _storage.delete(_sessionKey);
+    await _storage.delete(_refreshKey);
+  }
 }
 
 /// Web and tests: nothing survives a reload.

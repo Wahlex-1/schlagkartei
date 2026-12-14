@@ -6,6 +6,7 @@ import '../../core/languages.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/sheet.dart';
+import 'farm_switcher.dart';
 
 /// Lets the person pick their own UI language; needs the network (ADR-040).
 Future<void> chooseLanguage(BuildContext context, WidgetRef ref) async {
@@ -51,13 +52,21 @@ Future<void> choosePlotNaming(BuildContext context, WidgetRef ref, {required boo
 Future<void> confirmLogout(BuildContext context, WidgetRef ref) async {
   final l10n = AppLocalizations.of(context);
   final pending = await ref.read(servicesProvider)?.db?.pendingCount() ?? 0;
+  // With several farms only the open one goes (ADR-103).
+  final open = ref.read(openFarmLabelProvider);
   if (!context.mounted) return;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AppAlert(
       destructive: true,
       title: Text(l10n.logoutConfirmTitle),
-      content: Text(pending > 0 ? l10n.logoutPendingBody(pending) : l10n.logoutConfirmBody),
+      content: Text(
+        pending > 0
+            ? l10n.logoutPendingBody(pending)
+            : open != null
+            ? l10n.logoutFarmBody(open)
+            : l10n.logoutConfirmBody,
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
         FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.menuLogout)),

@@ -49,8 +49,12 @@ final plotsProvider = Provider<AsyncValue<List<PlotInfo>>>((ref) {
 final plotGroupFilterProvider = NotifierProvider<PlotGroupFilter, String?>(PlotGroupFilter.new);
 
 class PlotGroupFilter extends Notifier<String?> {
+  /// The groups belong to one farm; another farm starts without a filter (ADR-103).
   @override
-  String? build() => null;
+  String? build() {
+    ref.watch(servicesProvider);
+    return null;
+  }
 
   void set(String? groupId) => state = groupId;
 }

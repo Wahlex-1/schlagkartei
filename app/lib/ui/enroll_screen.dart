@@ -15,9 +15,12 @@ import 'messages.dart';
 import 'text_input_dialog.dart';
 import 'widgets/sheet.dart';
 
-/// QR enrollment for all roles on mobile devices (docs/SPEC.md §6).
+/// QR enrollment for all roles on mobile devices (docs/SPEC.md §6). With
+/// [adding], another farm joins the device next to the open one (ADR-103).
 class EnrollScreen extends ConsumerStatefulWidget {
-  const EnrollScreen({super.key});
+  const EnrollScreen({this.adding = false, super.key});
+
+  final bool adding;
 
   @override
   ConsumerState<EnrollScreen> createState() => _EnrollScreenState();
@@ -61,6 +64,12 @@ class _EnrollScreenState extends ConsumerState<EnrollScreen> {
     final l10n = AppLocalizations.of(context);
     try {
       await ref.read(authControllerProvider.notifier).enroll(link);
+      // The new farm is open; the router may not have seen the change (ADR-103).
+      if (widget.adding) ref.read(routerProvider).go('/overview');
+    } on FarmAlreadyAdded catch (e) {
+      setState(() => _error = l10n.farmAlreadyAdded(e.profile.label));
+    } on FarmSwitchBlocked {
+      setState(() => _error = l10n.farmSwitchBlocked);
     } on ApiException catch (e) {
       setState(
         () =>
@@ -121,14 +130,17 @@ class _EnrollScreenState extends ConsumerState<EnrollScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.enrollTitle)),
+      appBar: AppBar(title: Text(widget.adding ? l10n.farmAdd : l10n.enrollTitle)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (auth is SignedOut) SignOutBanner(reason: auth.reason),
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Text(l10n.enrollHint, style: Theme.of(context).textTheme.titleMedium),
+            child: Text(
+              widget.adding ? l10n.farmAddHint : l10n.enrollHint,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
           ),
           Expanded(
             child: _busy

@@ -180,6 +180,8 @@ Grundprinzip: Der Client hält eine vollständige lokale Datenbank für seinen B
 
 **Abmelden:** löscht ebenfalls alle lokalen Daten, sofern keine ungesendeten Einträge in der Outbox sind. Andernfalls erst synchronisieren oder ausdrücklich bestätigen.
 
+**Mehrere Betriebe auf einem Gerät (ADR-103):** Die App für alle Betriebe kann bei mehreren Betrieben angemeldet sein, jeder mit eigenen Tokens, eigener Datenbank und eigenen Fotos. Geöffnet ist immer genau einer. Sperren und Abmelden löschen nur die Daten dieses Betriebs, die anderen bleiben angemeldet.
+
 **Schutz:** Rate-Limiting auf allen `/auth`-Endpunkten, Protokollierung von Enrollments und Sperrungen.
 
 ## 7. GPS-Arbeitsmodus

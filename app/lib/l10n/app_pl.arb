@@ -1612,5 +1612,15 @@
   "serverBoxUserHint": "np. u12345, widoczna przy Storage Box w koncie Hetzner",
   "serverBoxPassword": "Hasło Storage Box",
   "serverBoxHint": "Najpierw włącz w koncie Hetzner przy Storage Box „SSH support” i „External reachability”. Serwer potrzebuje hasła tylko raz, aby zapisać tam swój klucz. Hasło nie jest przechowywane.",
-  "serverBoxConnect": "Połącz i wykonaj kopię próbną"
+  "serverBoxConnect": "Połącz i wykonaj kopię próbną",
+  "farmSwitchTitle": "Gospodarstwo",
+  "farmAdd": "Dodaj kolejne gospodarstwo",
+  "farmAddHint": "Zeskanuj kod logowania drugiego gospodarstwa. Dotychczasowe gospodarstwo pozostanie zalogowane na tym urządzeniu.",
+  "farmPending": "{count, plural, =1{1 wpis niewysłany} few{{count} wpisy niewysłane} other{{count} wpisów niewysłanych}}",
+  "farmSwitching": "Zmiana gospodarstwa …",
+  "farmSwitchBlocked": "Najpierw zakończ trwającą pracę, potem zmień gospodarstwo.",
+  "farmAlreadyAdded": "{farm} jest już zalogowane na tym urządzeniu. Zmień w Więcej → Gospodarstwo.",
+  "farmRemovedRevoked": "{farm} wylogowało to urządzenie. Dane tego gospodarstwa zostały usunięte z urządzenia.",
+  "farmRemovedLoggedOut": "Wylogowano z {farm}.",
+  "logoutFarmBody": "Dane {farm} na tym urządzeniu zostaną usunięte. Pozostałe gospodarstwa pozostaną zalogowane."
 }

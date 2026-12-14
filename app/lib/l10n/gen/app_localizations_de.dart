@@ -5727,4 +5727,52 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get serverBoxConnect => 'Verbinden und Probesicherung';
+
+  @override
+  String get farmSwitchTitle => 'Betrieb';
+
+  @override
+  String get farmAdd => 'Weiteren Betrieb hinzufügen';
+
+  @override
+  String get farmAddHint =>
+      'Scannen Sie den Anmeldecode des anderen Betriebs. Der bisherige Betrieb bleibt auf diesem Gerät angemeldet.';
+
+  @override
+  String farmPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einträge nicht gesendet',
+      one: '1 Eintrag nicht gesendet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get farmSwitching => 'Betrieb wird gewechselt …';
+
+  @override
+  String get farmSwitchBlocked =>
+      'Bitte zuerst die laufende Arbeit beenden, dann den Betrieb wechseln.';
+
+  @override
+  String farmAlreadyAdded(String farm) {
+    return '$farm ist auf diesem Gerät schon angemeldet. Wechseln Sie unter Mehr → Betrieb.';
+  }
+
+  @override
+  String farmRemovedRevoked(String farm) {
+    return '$farm hat dieses Gerät abgemeldet. Die Daten dieses Betriebs wurden vom Gerät gelöscht.';
+  }
+
+  @override
+  String farmRemovedLoggedOut(String farm) {
+    return 'Von $farm abgemeldet.';
+  }
+
+  @override
+  String logoutFarmBody(String farm) {
+    return 'Die Daten von $farm auf diesem Gerät werden gelöscht. Die anderen Betriebe bleiben angemeldet.';
+  }
 }

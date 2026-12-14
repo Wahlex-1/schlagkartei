@@ -9,11 +9,13 @@ import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../admin/farm_setup_screen.dart';
 import '../admin/users_screen.dart';
+import '../messages.dart';
 import '../research/research_consent.dart';
 import '../widgets/glass.dart';
 import '../widgets/readable.dart';
 import 'account_actions.dart';
 import 'destinations.dart';
+import 'farm_switcher.dart';
 
 /// Frame around every signed-in page (ADR-042): a floating glass tab bar on
 /// phones, a sidebar from tablet width on.
@@ -41,6 +43,15 @@ class AppShell extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // A farm left the device while another opened (ADR-103): say so once. Set
+    // while this shell was rebuilt for the other farm, so read, not listened to.
+    if (ref.watch(removedFarmProvider) case final farm?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!context.mounted || ref.read(removedFarmProvider) != farm) return;
+        showSnack(context, removedFarmText(AppLocalizations.of(context), farm));
+        ref.read(removedFarmProvider.notifier).set(null);
+      });
+    }
     final role = ref.watch(currentUserProvider)?.role;
     final readable = Readable(child: this.child);
     if (role == null) return readable;
@@ -288,6 +299,12 @@ class Sidebar extends ConsumerWidget {
                   ),
               ],
               const SizedBox(height: 14),
+              if (farmsSwitchable)
+                entry(
+                  Icons.agriculture_outlined,
+                  ref.watch(openFarmLabelProvider) ?? l10n.farmSwitchTitle,
+                  onTap: () => showFarmSwitcher(context, ref),
+                ),
               entry(Icons.translate, l10n.menuLanguage, onTap: () => chooseLanguage(context, ref)),
               entry(Icons.logout, l10n.menuLogout, onTap: () => confirmLogout(context, ref)),
             ],
