@@ -131,6 +131,8 @@ Erledigte Punkte hakt die Schlagkartei selbst ab. Die Checkliste lässt sich aus
 
 ### Gemieteter Server: ganz ohne Anmelden (cloud-init)
 
+**Ohne eigene Domain** gibt es eine kostenlose Adresse wie `weingut-mueller.open-schlagkartei.de` (ADR-101). Den Namen prüft und reserviert die Seite [open-schlagkartei.de/einrichten](https://open-schlagkartei.de/einrichten#vorlage); der Server holt ihn beim ersten Start selbst ab, ein DNS-Eintrag ist dann nicht nötig. Auf dem Terminal-Weg fragt `install.sh` danach.
+
 Viele Anbieter (z. B. Hetzner Cloud) haben bei der Bestellung ein Feld **„Cloud-Init“** oder **„User Data“**. Den fertigen Text dafür erzeugt die Seite [open-schlagkartei.de/einrichten](https://open-schlagkartei.de/einrichten#vorlage) aus der Adresse, mit einem zufälligen Einrichtungscode und dem fertigen Einrichtungslink (ADR-100; im Browser, nichts wird verschickt). Von Hand geht es mit der Vorlage [`infra/cloud-init.yml`](../infra/cloud-init.yml): Adresse eintragen und einen **eigenen Einrichtungscode** wählen (mindestens 12 Zeichen). Der Server richtet sich dann beim ersten Start selbst ein (direkter Zugang, Absicherung).
 
 Danach den DNS-Eintrag aus Schritt 2 auf die neue IP-Adresse setzen, nach etwa 10 Minuten `https://<Ihre Adresse>/setup` öffnen, den Einrichtungscode eingeben und die Betriebsleitung anlegen. Am Server anmelden muss man sich dafür nicht. Was beim ersten Start passiert ist, steht in `/var/log/schlagkartei-install.log`.

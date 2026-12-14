@@ -1326,3 +1326,32 @@ Derzeit keine offenen Architekturentscheidungen.
 - Das Passwort der Storage Box liegt kurz als Auftragsdatei (0600) im Auftragsordner, bis der Helfer sie liest und löscht. Es landet nicht in `.env`, im Zustand oder im Protokoll. Ohne „SSH-Unterstützung“ und „Externe Erreichbarkeit“ bei der Box scheitert die Anmeldung; die Meldung nennt beide Schalter.
 - Mit echten Bestellungen bei Hetzner (Cloud-Init-Feld, Storage Box) ist der Ablauf noch nicht durchgespielt; die Tests spielen den Helfer mit nachgebildetem `ssh` durch.
 - Domain und DNS-Eintrag bleiben die größte Hürde. Eigene Adressen unter open-schlagkartei.de sind als nächster Schritt in Diskussion.
+
+## ADR-101 · Kostenlose Adressen unter open-schlagkartei.de (14.12.2026)
+
+**Kontext:** Nach ADR-100 waren Domain und DNS-Eintrag die größte Hürde für Betriebe ohne Technikkenntnisse. Wer keine Domain hat, musste eine bestellen und dort einen A-Eintrag auf die IP-Adresse des Servers anlegen, die man erst nach der Bestellung kennt.
+
+**Entscheidung:**
+- Ein kleiner **Adressdienst** (`app.addresses`, eigener Container auf dem Server des Projekts unter `adressen.open-schlagkartei.de`) vergibt Namen wie `weingut-mueller.open-schlagkartei.de`. Er setzt nur DNS-Einträge bei Cloudflare (A/AAAA, „DNS only“, Kommentar `schlagkartei-adressen`). Betriebsdaten laufen nie über ihn, der Betrieb spricht direkt mit seinem Server, der sein Zertifikat wie bisher selbst holt (ADR-072).
+- **Freie Anmeldung, frei wählbare Namen, keine Dopplungen** (Entscheidung des Nutzers):
+  - 3 bis 40 Zeichen aus Kleinbuchstaben, Ziffern und Bindestrichen. Umlaute werden ausgeschrieben, Leerzeichen werden zu Bindestrichen.
+  - Namen, die sich nur durch Bindestriche unterscheiden, gelten als derselbe Name (`weingut-mueller` = `weingutmueller`).
+  - Gesperrt sind Namen des Projekts (www, demo, forschung, mail, …) und Bestandteile, die nach fremden Anmeldeseiten aussehen (bank, paypal, sparkasse, `xn--` …).
+  - Ein Name, für den es in der Zone schon fremde Einträge gibt, gilt als vergeben.
+- **Ablauf:**
+  1. Auf `/einrichten` prüft die Webseite den Wunschnamen beim Tippen (`GET /v1/names/{name}`) und reserviert ihn auf Knopfdruck für 7 Tage (`POST /v1/reservations`). Die Antwort enthält einen Reservierungscode, der mit `SK_NAME` und `SK_NAME_CODE` in den Cloud-Init-Text geht.
+  2. Beim ersten Start holt `install.sh` den Namen mit dem Code ab (`POST /v1/names`, über IPv4). Der Dienst legt den Eintrag auf die Absenderadresse und gibt einen Schlüssel zurück, der als `ADRESSE_TOKEN` in `infra/.env` steht.
+  3. Mit dem Schlüssel meldet der Server über IPv6 zusätzlich einen AAAA-Eintrag und bei jedem erneuten Lauf von `install.sh` seine aktuellen Adressen (`PUT`). Er kann den Namen damit auch aufgeben (`DELETE`).
+  - Auf dem Terminal-Weg fragt `install.sh` bei direktem Zugang zuerst nach einer kostenlosen Adresse; dort geht es ohne Reservierung, wenn der Name frei ist.
+- Gespeichert werden nur Name, Prüfwerte von Code und Schlüssel sowie die IP-Adressen der Server, in einer SQLite-Datei, die mit dem Forschungs-Eingang gesichert wird. Die IP-Adressen der Besucher zählt der Dienst nur im Arbeitsspeicher für die Mengenbegrenzung: 10 Reservierungen und 10 Übernahmen je Stunde und Adresse, 60 Prüfungen je Minute.
+- Nur private oder interne Adressen werden abgelehnt; der Eintrag zeigt immer auf den anfragenden Rechner selbst.
+- Ohne Cloudflare-Token reserviert der Dienst nichts und antwortet mit `dns_unavailable`. Die Webseite sagt dann, dass der Dienst gerade nicht erreichbar ist.
+- Pflege auf dem Server: `python -m app.addresses.admin list | delete <name> | block <name>`.
+
+**Folgen:**
+- Das Projekt steht dafür gerade, dass die Domain bestehen bleibt. Ein späterer Umzug eines Betriebs auf eine eigene Domain heißt: Handys neu anmelden.
+- Namen sind öffentlich, im DNS und in den Zertifikats-Logs. Man kann also sehen, welche Betriebe einen Namen haben.
+- Wer einen Server neu aufsetzt, ohne die alte `infra/.env` zu behalten, verliert den Schlüssel. Den Namen gibt dann die Projektleitung von Hand frei (`admin delete`).
+- Ein fremder Server unter `*.open-schlagkartei.de` könnte Cookies für die ganze Domain setzen. Die Webseite setzt keine Cookies. Betroffen wäre höchstens der Demo-Server mit seinen Beispieldaten; echte Betriebe haben eigene Adressen. Soll das ausgeschlossen sein, braucht der Dienst eine eigene Domain (Zone per Einstellung `ADDRESSES_ZONE`).
+- Let's Encrypt stellt je Domain höchstens 50 neue Zertifikate pro Woche aus. Bei vielen neuen Betrieben in einer Woche könnte das knapp werden; dann hilft eine eigene Domain nur für die Betriebe.
+- Die Webseite darf dafür den Adressdienst anfragen (`connect-src`). Die Datenschutzerklärung nennt den Dienst.
