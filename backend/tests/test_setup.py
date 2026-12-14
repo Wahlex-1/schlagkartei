@@ -2,10 +2,12 @@
 
 import importlib.util
 import json
+import subprocess
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import pytest
 from fastapi import FastAPI
@@ -86,10 +88,10 @@ async def test_setup_link_creates_the_first_farm_manager(
 
 
 @pytest.mark.usefixtures("no_admin")
-async def test_setup_code_expires_after_a_day(
+async def test_setup_code_expires_after_a_week(
     client: AsyncClient, sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
-    old = await _new_code(sessionmaker, now=datetime.now(UTC) - timedelta(days=1, minutes=1))
+    old = await _new_code(sessionmaker, now=datetime.now(UTC) - timedelta(days=7, minutes=1))
     response = await client.post("/api/v1/setup/admin", json=_body(old, "spaet"))
     assert response.status_code == 403
 
@@ -361,3 +363,106 @@ def test_helper_hands_out_the_password_until_noted(
     _request(helfer, ID1, "password_noted")
     helfer.process()
     assert not helfer.EMERGENCY.exists()
+
+
+async def test_storage_box_lands_with_its_password_for_the_helper_only(
+    client: AsyncClient, admin: AdminLogin, helper_dirs: Path
+) -> None:
+    url = "/api/v1/admin/server/storage-box"
+    box = {"user": "u12345-sub1", "box_password": "Box Pass;'\"$x"}
+    wrong = await client.post(url, json={**box, "password": "nicht-meins"}, headers=admin.headers)
+    bad = await client.post(
+        url,
+        json={"user": "root", "box_password": "x", "password": admin.password},
+        headers=admin.headers,
+    )
+    response = await client.post(
+        url, json={**box, "password": admin.password}, headers=admin.headers
+    )
+
+    assert wrong.status_code == 403
+    assert bad.status_code == 422
+    assert response.status_code == 200, response.text
+    request_id = response.json()["request_id"]
+    path = helper_dirs / "auftraege" / f"{request_id}.json"
+    written = json.loads(path.read_text())
+    assert written["action"] == "storage_box"
+    assert written["params"] == box  # never the farm manager's own password
+    assert path.stat().st_mode & 0o077 == 0
+
+
+def test_helper_installs_the_key_on_a_storage_box(
+    helfer: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    ssh_dir = tmp_path / "ssh"
+    monkeypatch.setattr(helfer, "SSH_DIR", ssh_dir)
+    calls: list[list[str]] = []
+    key_installed = False
+    real_run = subprocess.run
+
+    def run(cmd: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        nonlocal key_installed
+        calls.append(cmd)
+        out, code = "", 0
+        if cmd[0] == "ssh-keygen" and "-f" in cmd and "-t" in cmd:
+            Path(cmd[-1]).write_text("private")
+            Path(cmd[-1] + ".pub").write_text("ssh-ed25519 AAAA schlagkartei-sicherung\n")
+        elif cmd[0] == "ssh-keygen":
+            code = 1  # host not known yet
+        elif cmd[0] == "ssh-keyscan":
+            out = "[u12345.your-storagebox.de]:23 ssh-ed25519 AAAAhost\n"
+        elif cmd[0] == "ssh" and cmd[-1] == "ls":
+            code = 0 if key_installed else 255
+        elif cmd[0] == "ssh" and cmd[-1] == "install-ssh-key":
+            # The askpass script hands over exactly the password from the request.
+            asked = real_run(
+                [kwargs["env"]["SSH_ASKPASS"]],
+                env=kwargs["env"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            assert asked.stdout == "Box Pass;'\"$x\n"
+            assert kwargs["input"].startswith("ssh-ed25519 AAAA")
+            key_installed = True
+        elif cmd[0].endswith("backup.sh"):
+            out = "fertig\n"
+        return subprocess.CompletedProcess(cmd, code, out, "")
+
+    monkeypatch.setattr(helfer.subprocess, "run", run)
+    _request(helfer, ID1, "storage_box", user="u12345-sub1", box_password="Box Pass;'\"$x")
+    _request(helfer, ID2, "storage_box", user="u1; rm -rf /", box_password="x")
+    helfer.process()
+
+    state = json.loads(helfer.STATE_FILE.read_text())
+    assert state["requests"][ID1]["state"] == "done", state["requests"][ID1]
+    assert state["requests"][ID2]["state"] == "failed"
+    assert (
+        "RESTIC_REPOSITORY=sftp://u12345-sub1@u12345.your-storagebox.de:23//schlagkartei\n"
+        in helfer.ENV_FILE.read_text()
+    )
+    assert "Box Pass" not in helfer.ENV_FILE.read_text() + helfer.STATE_FILE.read_text()
+    assert any(c[-1] == "install-ssh-key" for c in calls)
+
+
+def test_helper_explains_a_refused_storage_box_login(
+    helfer: ModuleType, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    ssh_dir = tmp_path / "ssh"
+    ssh_dir.mkdir()
+    (ssh_dir / "id_ed25519").write_text("private")
+    (ssh_dir / "id_ed25519.pub").write_text("ssh-ed25519 AAAA\n")
+    monkeypatch.setattr(helfer, "SSH_DIR", ssh_dir)
+
+    def run(cmd: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
+        if cmd[0] == "ssh-keyscan":
+            return subprocess.CompletedProcess(cmd, 0, "[h]:23 ssh-ed25519 AAAAhost\n", "")
+        refused = cmd[0] == "ssh"
+        return subprocess.CompletedProcess(cmd, 255 if refused else 1, "", "Permission denied")
+
+    monkeypatch.setattr(helfer.subprocess, "run", run)
+    _request(helfer, ID1, "storage_box", user="u12345", box_password="falsch")
+    helfer.process()
+
+    message = json.loads(helfer.STATE_FILE.read_text())["requests"][ID1]["message"]
+    assert "SSH-Unterstützung" in message

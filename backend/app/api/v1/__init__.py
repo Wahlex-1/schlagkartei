@@ -7,6 +7,7 @@ from app.api.v1 import (
     auth,
     backup,
     benchmark,
+    cadastre,
     costs,
     fertilising,
     guidance,
@@ -40,6 +41,7 @@ router.include_router(admin.router)
 router.include_router(backup.router)
 router.include_router(plots.router)
 router.include_router(plot_description.router)
+router.include_router(cadastre.router)
 router.include_router(plot_import.router)
 router.include_router(research.router)
 router.include_router(benchmark.router)

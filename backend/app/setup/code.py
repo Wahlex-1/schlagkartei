@@ -1,7 +1,7 @@
 """One-time setup code for the first farm manager (ADR-092).
 
 infra/install.sh creates it at the end and shows a link with it; cloud-init can bring
-its own. Only its hash is stored, it expires after a day and is deleted as soon as a
+its own. Only its hash is stored, it expires after a week (ADR-100) and is deleted as soon as a
 farm manager exists.
 """
 
@@ -17,7 +17,7 @@ from app.auth.security import hash_token
 from app.models import FarmSetting, User, UserRole
 
 SETUP_CODE_KEY = "setup_code"
-VALID_FOR = timedelta(days=1)
+VALID_FOR = timedelta(days=7)
 # A code chosen by hand (cloud-init) must be at least this long.
 MIN_LENGTH = 12
 

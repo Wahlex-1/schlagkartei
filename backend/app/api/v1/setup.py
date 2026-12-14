@@ -257,6 +257,45 @@ async def set_backup_target(
     return out
 
 
+class StorageBox(BaseModel):
+    """A Hetzner Storage Box by its user and password (ADR-100).
+
+    The helper installs the backup key with the box password once and forgets it; the
+    farm manager no longer copies a key into the provider's account.
+    """
+
+    user: str = Field(pattern=helper.STORAGE_BOX_USER.pattern)
+    box_password: str = Field(min_length=1, max_length=200, pattern=r"^[^\r\n\x00]+$")
+    password: str = Field(min_length=1, max_length=1024)
+
+
+@router.post("/server/storage-box")
+async def connect_storage_box(
+    body: StorageBox,
+    principal: AdminDep,
+    request: Request,
+    session: SessionDep,
+    settings: SettingsDep,
+) -> RequestOut:
+    if not verify_password(principal.user.password_hash, body.password):
+        raise ApiError(status.HTTP_403_FORBIDDEN, "password_wrong")
+    out = _submit(
+        settings,
+        helper.Action.storage_box,
+        {"user": body.user, "box_password": body.box_password},
+    )
+    service.log_event(
+        session,
+        AuthEventKind.backup_target_changed,
+        user_id=principal.user.id,
+        device_id=principal.device.id,
+        ip=client_ip(request),
+        detail={"repository": helper.storage_box_repository(body.user)},
+    )
+    await session.commit()
+    return out
+
+
 @router.post("/server/backup-test")
 async def start_test_backup(_admin: AdminDep, settings: SettingsDep) -> RequestOut:
     return _submit(settings, helper.Action.backup_test)

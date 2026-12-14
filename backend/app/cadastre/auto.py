@@ -67,3 +67,33 @@ async def fetch_missing_districts(
         await import_districts(conn, features, lambda d: parcels[d["properties"]["gemarkung_nr"]])
         await session.commit()
     return report
+
+
+@dataclass
+class RefreshReport:
+    number: str
+    name: str
+    parcels: int
+    removed: int
+
+
+async def refresh_district(
+    session: AsyncSession, number: str, transport: httpx.AsyncBaseTransport | None = None
+) -> RefreshReport:
+    """Load one district afresh from the WFS, e.g. after parcels were split; commits.
+
+    Raises LookupError for a number the WFS does not know, httpx.HTTPError when the
+    WFS cannot be reached.
+    """
+    async with wfs.client(transport) as http:
+        try:
+            district = await wfs.find_district(http, number)
+        except ValueError as exc:
+            raise LookupError(number) from exc
+        found = await wfs.fetch_parcels(http, district)
+    if not found:
+        raise LookupError(number)
+    conn = await session.connection()
+    result = await import_districts(conn, [wfs.district_feature(district, found)], lambda _: found)
+    await session.commit()
+    return RefreshReport(district.number, district.name, result.parcels, result.removed)

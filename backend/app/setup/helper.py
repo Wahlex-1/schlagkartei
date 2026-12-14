@@ -28,13 +28,20 @@ REPOSITORY = re.compile(
     r"^(sftp:[A-Za-z0-9._@:/~+-]+|s3:https://[A-Za-z0-9._:/~+-]+|b2:[A-Za-z0-9._:/~+-]+)$"
 )
 CREDENTIAL = re.compile(r"^[A-Za-z0-9/+=._-]{1,200}$")
+STORAGE_BOX_USER = re.compile(r"^u[0-9]{3,10}(-sub[0-9]{1,4})?$")
 
 
 class Action(StrEnum):
     backup_target = "backup_target"
     backup_test = "backup_test"
+    storage_box = "storage_box"
     auto_update = "auto_update"
     password_noted = "password_noted"  # noqa: S105
+
+
+def storage_box_repository(user: str) -> str:
+    """The backup target of a Hetzner Storage Box, as infra/helfer.py builds it."""
+    return f"sftp://{user}@{user.split('-sub', 1)[0]}.your-storagebox.de:23//schlagkartei"
 
 
 class RequestState(BaseModel):

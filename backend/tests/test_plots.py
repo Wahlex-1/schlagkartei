@@ -393,3 +393,38 @@ async def test_cadastre_bbox_returns_parcels(
     assert {"100", "101"} <= labels
     async with sessionmaker() as session:
         assert await session.scalar(select(func.count()).select_from(CadastralParcel)) >= 4
+
+
+async def test_farm_manager_reloads_a_district_in_the_browser(
+    app: FastAPI, client: AsyncClient, admin: AdminLogin
+) -> None:
+    first = [wfs_parcel("079034", "Neudorf", str(n), "", col) for col, n in enumerate((5, 6))]
+    app.state.cadastre_transport = fake_wfs(first)
+    url = "/api/v1/admin/cadastre/districts"
+
+    loaded = await client.post(f"{url}/9034", headers=admin.headers)
+    # Parcel 6 was split into 6/1 and 6/2 since.
+    app.state.cadastre_transport = fake_wfs(
+        [
+            first[0],
+            wfs_parcel("079034", "Neudorf", "6", "1", 1),
+            wfs_parcel("079034", "Neudorf", "6", "2", 2),
+        ]
+    )
+    reloaded = await client.post(f"{url}/9034", headers=admin.headers)
+    stored = await client.get(url, headers=admin.headers)
+    unknown = await client.post(f"{url}/9099", headers=admin.headers)
+
+    assert loaded.json() == {"number": "9034", "name": "Neudorf", "parcels": 2, "removed": 0}
+    assert reloaded.json()["parcels"] == 3
+    assert reloaded.json()["removed"] == 1
+    assert [(d["name"], d["parcels"]) for d in stored.json() if d["number"] == "9034"] == [
+        ("Neudorf", 3)
+    ]
+    assert unknown.status_code == 404
+    assert unknown.json()["code"] == "district_not_found"
+
+
+async def test_only_the_farm_manager_reloads_districts(client: AsyncClient) -> None:
+    response = await client.post("/api/v1/admin/cadastre/districts/9034")
+    assert response.status_code == 401

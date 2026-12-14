@@ -8,7 +8,7 @@
 # eigenem Zertifikat) und Adresse und erledigt den Rest: Docker, Programm, Passwörter,
 # Start, BVL-Daten, Server-Helfer, automatische Updates, auf einem Mietserver zusätzlich
 # Firewall, fail2ban und Anmeldung nur mit Schlüssel. Am Ende zeigt es einen
-# Einrichtungslink (1 Tag gültig): Betriebsleitung, Betrieb, Sicherung und alles Weitere
+# Einrichtungslink (7 Tage gültig): Betriebsleitung, Betrieb, Sicherung und alles Weitere
 # richtet man im Browser ein (ADR-092).
 #
 # Erneut aufrufen ist gefahrlos: Eine vorhandene infra/.env bleibt stehen, das Skript
@@ -474,7 +474,7 @@ fi
 
 schritt "Fertig"
 if [[ -n $link ]]; then
-  info "Jetzt im Browser öffnen und die Betriebsleitung anlegen (1 Tag gültig):"
+  info "Jetzt im Browser öffnen und die Betriebsleitung anlegen (7 Tage gültig):"
   echo
   info "  ${bold}$link${off}"
   echo

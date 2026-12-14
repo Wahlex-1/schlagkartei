@@ -8,7 +8,7 @@
 # geholt, sobald der Eintrag gilt.
 #
 # Nach etwa 10 Minuten https://<Adresse>/setup öffnen, den Einrichtungscode von unten
-# eingeben und die Betriebsleitung anlegen; der Code gilt einen Tag. Alles Weitere
+# eingeben und die Betriebsleitung anlegen; der Code gilt 7 Tage. Alles Weitere
 # (Betrieb, Schläge, Sicherung, Sicherungspasswort) führt die Web-Oberfläche durch.
 # Anmelden am Server ist nicht nötig. Protokoll: /var/log/schlagkartei-install.log
 runcmd:

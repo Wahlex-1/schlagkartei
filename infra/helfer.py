@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Server-Helfer (ADR-092): führt Aufträge der Web-Oberfläche aus, die Root brauchen.
 
-Die API läuft ohne Root im Container. Für Sicherungsziel, Probesicherung, automatische
+Die API läuft ohne Root im Container. Für Sicherungsziel (auch Storage Box), Probesicherung, automatische
 Updates und das Sicherungspasswort legt sie einen Auftrag als JSON-Datei in
 infra/state/auftraege; nur diesen Ordner darf sie beschreiben. Eine systemd-Path-Unit
 (von infra/helfer-einrichten.sh angelegt) startet dieses Skript, sobald dort etwas
@@ -49,6 +49,8 @@ REPOSITORY = re.compile(
     r"^(sftp:[A-Za-z0-9._@:/~+-]+|s3:https://[A-Za-z0-9._:/~+-]+|b2:[A-Za-z0-9._:/~+-]+)$"
 )
 CREDENTIAL = re.compile(r"^[A-Za-z0-9/+=._-]{1,200}$")
+# Hetzner Storage Box: Hauptkonto u12345 oder Unterkonto u12345-sub1 (ADR-100)
+STORAGE_BOX_USER = re.compile(r"^u[0-9]{3,10}(-sub[0-9]{1,4})?$")
 REQUEST_NAME = re.compile(r"^[0-9a-f-]{36}\.json$")
 CREDENTIAL_KEYS = {
     "aws_access_key_id": "AWS_ACCESS_KEY_ID",
@@ -269,6 +271,74 @@ def auto_update(params: dict[str, object]) -> str:
     return "Automatische Updates sind aus."
 
 
+def storage_box_repository(user: str) -> tuple[str, str]:
+    """Ziel und Rechnername einer Hetzner Storage Box; Unterkonten liegen beim Hauptkonto."""
+    host = f"{user.split('-sub', 1)[0]}.your-storagebox.de"
+    return f"sftp://{user}@{host}:23//schlagkartei", host
+
+
+def install_storage_box_key(user: str, host: str, password: str) -> None:
+    """Hinterlegt den Sicherungsschlüssel mit dem Passwort der Box (einmalig).
+
+    Die Box kennt dafür den Befehl install-ssh-key. Das Passwort geht nur über die
+    Umgebung an ein kurzlebiges SSH_ASKPASS-Skript und wird nirgends gespeichert.
+    """
+    key = SSH_DIR / "id_ed25519"
+    base = [
+        "ssh", "-p", "23", "-i", str(key),
+        "-o", f"UserKnownHostsFile={SSH_DIR / 'known_hosts'}",
+        "-o", "StrictHostKeyChecking=yes", "-o", "ConnectTimeout=20",
+    ]
+    target = f"{user}@{host}"
+
+    def key_works() -> bool:
+        check = subprocess.run(
+            [*base, "-o", "BatchMode=yes", target, "ls"],
+            capture_output=True, timeout=60, check=False,
+        )
+        return check.returncode == 0
+
+    if key_works():
+        return
+    with tempfile.TemporaryDirectory(prefix="sk-askpass-") as tmp:
+        askpass = Path(tmp) / "askpass"
+        askpass.write_text('#!/bin/sh\nprintf \'%s\\n\' "$SK_BOX_PASSWORD"\n', encoding="utf-8")
+        askpass.chmod(0o700)
+        run = subprocess.run(
+            [*base, "-o", "PubkeyAuthentication=no",
+             "-o", "PreferredAuthentications=password,keyboard-interactive",
+             "-o", "NumberOfPasswordPrompts=1", target, "install-ssh-key"],
+            input=(SSH_DIR / "id_ed25519.pub").read_text(encoding="utf-8"),
+            env={"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "SSH_ASKPASS": str(askpass),
+                 "SSH_ASKPASS_REQUIRE": "force", "DISPLAY": ":0",
+                 "SK_BOX_PASSWORD": password},
+            capture_output=True, text=True, timeout=90, check=False,
+        )
+    if run.returncode != 0 or not key_works():
+        raise Failed(
+            "Anmeldung an der Storage Box hat nicht geklappt. Benutzerkennung und Passwort "
+            "prüfen und im Hetzner-Kundenkonto bei der Storage Box „SSH-Unterstützung“ und "
+            "„Externe Erreichbarkeit“ einschalten."
+        )
+
+
+def storage_box(params: dict[str, object]) -> str:
+    user = params.get("user")
+    password = params.get("box_password")
+    if not isinstance(user, str) or not STORAGE_BOX_USER.match(user):
+        raise Failed("Benutzerkennung nicht erkannt; sie sieht aus wie u12345.")
+    if (
+        not isinstance(password, str)
+        or not 0 < len(password) <= 200
+        or any(c in password for c in "\r\n\0")
+    ):
+        raise Failed("Passwort der Storage Box fehlt.")
+    repository, host = storage_box_repository(user)
+    backup_target({"repository": repository})
+    install_storage_box_key(user, host, password)
+    return "Storage Box verbunden. " + backup_test({})
+
+
 def password_noted(_params: dict[str, object]) -> str:
     EMERGENCY.unlink(missing_ok=True)
     return "Das Sicherungspasswort wird nicht mehr angezeigt."
@@ -277,6 +347,7 @@ def password_noted(_params: dict[str, object]) -> str:
 ACTIONS = {
     "backup_target": backup_target,
     "backup_test": backup_test,
+    "storage_box": storage_box,
     "auto_update": auto_update,
     "password_noted": password_noted,
 }
