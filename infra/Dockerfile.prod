@@ -59,8 +59,8 @@ COPY backend/app ./app
 COPY --from=web /src/app/build/web ./web
 
 # Mount point of the photo volume; a new named volume takes over the owner.
-RUN mkdir -p /srv/photos /srv/weingut /srv/research \
-    && chown app:app /srv/photos /srv/weingut /srv/research
+RUN mkdir -p /srv/photos /srv/weingut /srv/research /srv/addresses \
+    && chown app:app /srv/photos /srv/weingut /srv/research /srv/addresses
 
 USER app
 ENV PATH="/srv/.venv/bin:$PATH" \
