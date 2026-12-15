@@ -681,7 +681,7 @@ Die Sicherung nimmt den Eingang als eigene Snapshots (Tag `research`) ohne Lösc
 **Kontext:** Bevor die Schlagkartei an andere Betriebe weitergegeben wird und der Forschungs-Eingang Daten fremder Betriebe annimmt, wurden Server und Anwendung geprüft.
 **Entscheidung:**
 - **API:** `/docs`, `/redoc` und `/openapi.json` sind aus (`API_DOCS=true` schaltet sie für die Entwicklung ein). Jede Antwort von API und Eingang trägt Sicherheits-Header: HSTS, `X-Frame-Options: DENY` und `frame-ancestors 'none'` gegen Einbetten, `nosniff`, Referrer- und Permissions-Policy.
-- **Anmeldung:** Nach 10 Fehlversuchen für einen Benutzernamen innerhalb von 15 Minuten wird dieser Name für den Rest des Fensters gesperrt (`login_locked`), unabhängig von der IP. Das kommt zur Begrenzung je IP hinzu. Gezählt werden die Fehlversuche seit der letzten erfolgreichen Anmeldung aus `auth_events`.
+- **Anmeldung:** Nach 10 Fehlversuchen für einen Benutzernamen innerhalb von 15 Minuten wird dieser Name für den Rest des Fensters gesperrt (`login_locked`), unabhängig von der IP (seit ADR-104: je Name und Adresse, je Name allein erst nach 100). Das kommt zur Begrenzung je IP hinzu. Gezählt werden die Fehlversuche seit der letzten erfolgreichen Anmeldung aus `auth_events`.
 - **Vergleichswerte (ADR-059):** Nur Betriebe, die der Forschende nach Sichtung freigegeben hat (`python -m app.research_inbox.participants approve <id>`), zählen mit und erhalten Werte. Mindestens 5 Betriebe, Werte gerundet. So kann niemand mit ausgedachten Betrieben über den Median den Wert eines echten Betriebs herauslesen.
 - **Forschungs-Eingang:** nur Quartale ab 2000 bis zum laufenden Jahr, höchstens 300 MB je Betrieb, und es müssen 2 GB auf der Platte frei bleiben.
 - **Container:** API, Eingang und Tunnel laufen mit `no-new-privileges`, ohne Linux-Capabilities und mit schreibgeschütztem Dateisystem (außer Volumes und `/tmp`). Die Datenbank bleibt unverändert.
@@ -1401,3 +1401,50 @@ Derzeit keine offenen Architekturentscheidungen.
 - Der Chatverlauf des KI-Assistenten und der Gruppenfilter der Schläge beginnen je Anmeldung neu.
 - Nicht gesendete Einträge eines nicht geöffneten Betriebs warten, bis er geöffnet wird.
 - Eine Person mit vielen Betrieben muss für jeden Betrieb einen eigenen Anmeldecode haben.
+
+
+## ADR-104 · Robustheit nach dem Bug-Test: Abgleich, Anmeldesperre, Eingaben (15.12.2026)
+
+**Kontext:** Ein Bug-Test von Server und Web-App am 15.12.2026 fand drei Schwachstellen:
+- Ein einzelner Wert, den PostgreSQL ablehnt, ließ `POST /sync/push` für die ganze Sendung mit 500 scheitern. Beispiele sind ein Nullzeichen in einer aus einem PDF kopierten Notiz oder eine Zahl über der Spaltengrenze. Die App brach danach auch das Holen ab und schickte beim nächsten Mal dieselbe Sendung. Das Gerät bekam keine neuen Daten mehr.
+- Zehn falsche Passwörter von irgendwoher sperrten einen Benutzernamen für 15 Minuten (ADR aus der Prüfung vom 29.11.). Wer den Namen der Betriebsleitung kannte, konnte sie so dauerhaft aus der Web-Oberfläche aussperren.
+- Admin-Formulare mit Nullzeichen und Auswertungen mit unmöglichem Zeitraum antworteten mit 500.
+
+**Entscheidung:**
+- **Abgleich:** Jede Änderung einer Sendung läuft in einem eigenen Sicherungspunkt (Savepoint).
+  - Ein Nullzeichen irgendwo im Inhalt wird vorab abgelehnt (`invalid_payload:nul_character`).
+  - Lehnt die Datenbank einen Wert selbst ab (Datenfehler, SQLSTATE-Klasse 22 oder Umwandlungsfehler von asyncpg), wird nur diese Änderung abgelehnt (`invalid_value`). Der Rest der Sendung geht durch.
+  - Andere Datenbankfehler (Verbindung, Sperren) bleiben ein 500, damit die App die Sendung später erneut schickt und nichts verliert.
+- **App:** Antwortet der Server beim Senden mit einem Fehler, holt die App trotzdem die neuen Daten ab. Die Ausgangsliste bleibt erhalten, und der Lauf wird als fehlgeschlagen gemeldet.
+- **Anmeldesperre:**
+  - Nach 10 Fehlversuchen je Benutzername und Absenderadresse in 15 Minuten wird nur diese Adresse gesperrt.
+  - Über alle Adressen zusammen wird der Name erst nach 100 Fehlversuchen gesperrt. Das bremst weiter verteilte Angriffe, Aussperren kostet aber viele Anfragen von vielen Adressen.
+  - Eine erfolgreiche Anmeldung setzt die Zählung wie bisher zurück.
+- **Eingaben:** Lehnt die Datenbank einen Wert ab, antwortet jede Schnittstelle mit 422 `{"code": "invalid_value"}` statt 500. Die Auswertung nimmt Saisons nur von 2000 bis 2100 und Zeiträume von 1900 bis 2200 an.
+- **Musterbetrieb:** Lange Arbeiten werden auf Arbeitstage von höchstens 8 Stunden Feldzeit verteilt, die mit dem gezogenen Tag enden. Die Fläche wird anteilig aufgeteilt, damit sie je Durchgang einmal zählt. Bisher gab es Einträge wie Rebschnitt 7:30 bis 0:47.
+
+**Folgen:** Ein abgelehnter Eintrag erscheint auf dem Gerät mit Grund, wie andere abgelehnte Einträge. Ältere App-Stände profitieren schon vom Server-Teil, denn dort scheitert die Sendung nicht mehr. Die Sperre je Name greift später als bisher. Ausgeglichen wird das durch die Sperre je Adresse, die Begrenzung je IP und die Mindestlänge von 12 Zeichen für Passwörter.
+
+
+## ADR-105 · Ein Jahr für alles: November bis Oktober, benannt nach dem Oktober (15.12.2026)
+
+**Kontext:** Die Übersicht zeigte im Dezember 2026 „Weinjahr 2026“ neben „Saison 2027“, die Düngung „Erntejahr 2026“. Drei Zählungen liefen nebeneinander:
+- Auswertung und Betriebsvergleich: November bis Oktober (ADR-034).
+- Schlagbeschreibung: März bis Februar (ADR-099).
+- Düngung und Ackerkultur: das Kalenderjahr.
+
+Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 0001.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- **Ein Jahr für alle Bereiche:** November bis Oktober, benannt nach dem Jahr des Oktobers, also der Ernte. Das gilt für Auswertung, Betriebsvergleich, Weinjahr der Schlagbeschreibung, Düngejahr, Ackerkultur und Pflanzjahr der Gruppen. Server und App haben dafür je eine einzige Funktion: `season_of` in `app/reports/service.py` und `seasonOf` in `app/lib/core/season.dart`.
+- **Abfrage im März:** Was man erst im Frühjahr weiß, wird bewusst erst ab März abgefragt. Die Karte „Weinjahr N: Schläge beschreiben“ erscheint von März bis Oktober, solange ein Schlag ohne Eintrag ist. Von November bis Februar erscheint sie nicht.
+- **Düngung:** Das Düngejahr ist der gleiche 12-Monats-Zeitraum. Die DüV lässt einen vom Kalenderjahr abweichenden Zeitraum zu.
+  - Tagesangaben der Regeln (`rules.day`) für November und Dezember liegen im Vorjahr des Düngejahrs.
+  - Fristen im Frühjahr, etwa der 31.03. für Bedarf im roten Gebiet und für den Nährstoffvergleich des Vorjahres, bleiben im Jahr des Oktobers bzw. im Folgejahr.
+  - Neue Aufzeichnungen bekommen das Düngejahr ihres Tages vorbelegt.
+- **Arbeit nur von 2000 bis 2100:** Arbeitseinträge und Arbeitsgänge mit Zeiten außerhalb von 2000–2100 lehnt der Server beim Abgleich ab (`invalid_payload:…`). Die Zeilenzahl eines Arbeitsgangs ist auf 100 000 begrenzt.
+
+**Folgen:**
+- Gespeicherte Einträge behalten ihr Jahr. Bewegungsdaten werden nicht umgeschrieben (Regel 2).
+- Eine Düngung, die im November oder Dezember 2026 schon mit dem Jahr 2026 aufgezeichnet wurde, bleibt bei 2026. Sie lässt sich bei Bedarf per Storno und Neuaufzeichnung umbuchen.
+- Ältere App-Stände zeigen Düngung und Kultur bis zum Update noch nach Kalenderjahr.
