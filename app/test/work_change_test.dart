@@ -102,4 +102,95 @@ void main() {
     // Anna and two helpers: 4:22 h each, 13:06 h together.
     expect(find.textContaining('13:06 h'), findsOneWidget);
   });
+
+  testWidgets('leaving asks only after something was changed', (tester) async {
+    tester.view.physicalSize = const Size(700 * 3, 1400 * 3);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    // 11.11., 07:30–10:30 and 14:32–15:54 in Berlin.
+    final original = const WorkBookings(userId: 'anna').create(
+      crewUserIds: ['anna'],
+      helpers: 2,
+      workTypeId: 'pruning',
+      note: 'Nachgeschnitten',
+      segments: [
+        WorkSegment(
+          plotId: 'p1',
+          plotAreaM2: 5000,
+          startedAt: DateTime.utc(2026, 11, 11, 6, 30),
+          endedAt: DateTime.utc(2026, 11, 11, 9, 30),
+        ),
+        WorkSegment(
+          plotId: 'p2',
+          plotAreaM2: 5000,
+          startedAt: DateTime.utc(2026, 11, 11, 13, 32),
+          endedAt: DateTime.utc(2026, 11, 11, 14, 54),
+        ),
+      ],
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          servicesProvider.overrideWithValue(null),
+          workTypesProvider.overrideWith(
+            (_) => Stream.value(const [
+              WorkTypeInfo(
+                id: 'pruning',
+                names: {'de': 'Rebschnitt'},
+                category: WorkCategory.manual,
+                countsArea: true,
+                active: true,
+                version: 1,
+              ),
+            ]),
+          ),
+          plotsProvider.overrideWith(
+            (_) => AsyncData([_plot('p1', 'Lotte'), _plot('p2', 'Viele Sorten')]),
+          ),
+          machinesProvider.overrideWith((_) => Stream.value(const <MachineInfo>[])),
+          tasksProvider.overrideWith((_) => Stream.value(const <TaskInfo>[])),
+          workSessionsProvider.overrideWith((_) => Stream.value([original])),
+          crewCandidatesProvider.overrideWith((_) async => [(id: 'anna', name: 'Anna')]),
+        ],
+        child: MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => WorkSessionEditScreen(correctsId: original.id),
+                  ),
+                ),
+                child: const Text('Öffnen'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Opened and left unchanged: no question.
+    await tester.tap(find.text('Öffnen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Eingaben verwerfen?'), findsNothing);
+    expect(find.text('Arbeit ändern'), findsNothing);
+
+    // The note changed: asks, and stays on "Weiter bearbeiten".
+    await tester.tap(find.text('Öffnen'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Nachgeschnitten'), 'Doch anders');
+    await tester.pump();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.text('Eingaben verwerfen?'), findsOneWidget);
+    await tester.tap(find.text('Weiter bearbeiten'));
+    await tester.pumpAndSettle();
+    expect(find.text('Arbeit ändern'), findsOneWidget);
+  });
 }

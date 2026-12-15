@@ -17,6 +17,7 @@ import '../../work/gps_assignment.dart';
 import '../messages.dart';
 import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
+import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
 import 'alert_texts.dart';
 import 'photo_picker.dart';
@@ -51,6 +52,7 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
   int? _severity;
   var _busy = false;
   var _submitted = false;
+  var _done = false;
 
   static const _other = '';
 
@@ -62,7 +64,23 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
     _category = prefill?.category;
     _severity = prefill?.severity;
     _description.text = prefill?.description ?? '';
+    for (final c in [_text, _incidence, _description]) {
+      c.addListener(_changed);
+    }
   }
+
+  void _changed() => setState(() {});
+
+  /// Anything the person entered that leaving the page would throw away.
+  bool get _dirty =>
+      !_done &&
+      (_category != null ||
+          _point != null ||
+          _severity != null ||
+          _photos.isNotEmpty ||
+          _text.text.trim().isNotEmpty ||
+          _incidence.text.trim().isNotEmpty ||
+          _description.text.trim().isNotEmpty);
 
   @override
   void dispose() {
@@ -118,6 +136,7 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
       await services.alerts.record(alert, photos: _photos);
       if (!mounted) return;
       showSnack(context, l10n.alertSaved);
+      setState(() => _done = true);
       context.pop();
     } on Object catch (e) {
       if (mounted) showSnack(context, alertErrorText(l10n, e));
@@ -141,156 +160,165 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
     final preselected = byId[widget.plotId];
     final missingPlace = _submitted && _point == null && _plotId == null;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.alertNew),
-        actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
-      ),
-      body: ListView(
-        padding: Readable.padding(context, const EdgeInsets.all(16)),
-        children: [
-          Text(l10n.alertTapMap, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 280,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(12),
-              child: BaseMap(
-                controller: _controller,
-                initialFit: fitPlots(preselected != null ? [preselected] : plots),
-                onTap: (_, point) => _tapped(point, plots),
-                layers: [
-                  ...plotLayers(plots, selectedId: _plotId),
-                  if (_point case final point?)
-                    MarkerLayer(
-                      markers: [
-                        Marker(
-                          point: point,
-                          width: 40,
-                          height: 40,
-                          alignment: Alignment.topCenter,
-                          child: Icon(Icons.location_on, size: 40, color: error),
-                        ),
-                      ],
-                    ),
-                ],
+    return DiscardGuard(
+      dirty: _dirty,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(l10n.alertNew),
+          actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
+        ),
+        body: ListView(
+          padding: Readable.padding(context, const EdgeInsets.all(16)),
+          children: [
+            Text(l10n.alertTapMap, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 280,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: BaseMap(
+                  controller: _controller,
+                  initialFit: fitPlots(preselected != null ? [preselected] : plots),
+                  onTap: (_, point) => _tapped(point, plots),
+                  layers: [
+                    ...plotLayers(plots, selectedId: _plotId),
+                    if (_point case final point?)
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: point,
+                            width: 40,
+                            height: 40,
+                            alignment: Alignment.topCenter,
+                            child: Icon(Icons.location_on, size: 40, color: error),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 8),
-          DropdownButtonFormField<String?>(
-            // Follows a tap on the map.
-            key: ValueKey(('plot', _plotId)),
-            initialValue: _plotId,
-            decoration: InputDecoration(
-              labelText: l10n.alertPlot,
-              errorText: missingPlace ? l10n.alertPlaceMissing : null,
-            ),
-            items: [
-              DropdownMenuItem(value: null, child: Text(l10n.alertNoPlot)),
-              for (final p in [...plots]..sort((a, b) => a.name.compareTo(b.name)))
-                DropdownMenuItem(value: p.id, child: Text(p.name)),
-            ],
-            onChanged: (v) => setState(() => _plotId = v),
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.alertCategory, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final c in AlertCategory.values)
-                ChoiceChip(
-                  avatar: Icon(categoryIcon(c), size: 18),
-                  label: Text(categoryLabel(l10n, c)),
-                  selected: _category == c,
-                  onSelected: (_) => setState(() {
-                    _category = c;
-                    _subtype = c == AlertCategory.other ? _other : null;
-                  }),
-                ),
-            ],
-          ),
-          if (_submitted && _category == null)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(l10n.alertCategoryMissing, style: TextStyle(color: error)),
-            ),
-          if (_category != null && _category != AlertCategory.other) ...[
             const SizedBox(height: 8),
             DropdownButtonFormField<String?>(
-              key: ValueKey(_category),
-              initialValue: _subtype,
-              decoration: InputDecoration(labelText: l10n.alertSubtype),
-              items: [
-                DropdownMenuItem(value: null, child: Text(l10n.alertSubtypeNone)),
-                for (final s in subtypes)
-                  DropdownMenuItem(value: s.id, child: Text(s.nameIn(language))),
-                DropdownMenuItem(value: _other, child: Text(l10n.alertSubtypeOther)),
-              ],
-              onChanged: (v) => setState(() => _subtype = v),
-            ),
-          ],
-          if (_subtype == _other)
-            TextField(
-              controller: _text,
-              maxLength: 200,
+              isExpanded: true,
+              // Follows a tap on the map.
+              key: ValueKey(('plot', _plotId)),
+              initialValue: _plotId,
               decoration: InputDecoration(
-                labelText: l10n.alertSubtypeText,
-                errorText: _submitted && _text.text.trim().isEmpty
-                    ? l10n.alertSubtypeTextMissing
-                    : null,
+                labelText: l10n.alertPlot,
+                errorText: missingPlace ? l10n.alertPlaceMissing : null,
               ),
+              items: [
+                DropdownMenuItem(value: null, child: Text(l10n.alertNoPlot)),
+                for (final p in [...plots]..sort((a, b) => a.name.compareTo(b.name)))
+                  DropdownMenuItem(
+                    value: p.id,
+                    child: Text(p.name, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: (v) => setState(() => _plotId = v),
             ),
-          const SizedBox(height: 16),
-          Text(l10n.alertSeverity, style: theme.textTheme.titleSmall),
-          Text(l10n.alertSeverityHint, style: theme.textTheme.bodySmall),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 6,
-            children: [
-              for (var i = 0; i <= 5; i++)
-                ChoiceChip(
-                  label: Text('$i'),
-                  selected: _severity == i,
-                  onSelected: (selected) => setState(() => _severity = selected ? i : null),
-                ),
+            const SizedBox(height: 16),
+            Text(l10n.alertCategory, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final c in AlertCategory.values)
+                  ChoiceChip(
+                    avatar: Icon(categoryIcon(c), size: 18),
+                    label: Text(categoryLabel(l10n, c)),
+                    selected: _category == c,
+                    onSelected: (_) => setState(() {
+                      _category = c;
+                      _subtype = c == AlertCategory.other ? _other : null;
+                    }),
+                  ),
+              ],
+            ),
+            if (_submitted && _category == null)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(l10n.alertCategoryMissing, style: TextStyle(color: error)),
+              ),
+            if (_category != null && _category != AlertCategory.other) ...[
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String?>(
+                isExpanded: true,
+                key: ValueKey(_category),
+                initialValue: _subtype,
+                decoration: InputDecoration(labelText: l10n.alertSubtype),
+                items: [
+                  DropdownMenuItem(value: null, child: Text(l10n.alertSubtypeNone)),
+                  for (final s in subtypes)
+                    DropdownMenuItem(value: s.id, child: Text(s.nameIn(language))),
+                  DropdownMenuItem(value: _other, child: Text(l10n.alertSubtypeOther)),
+                ],
+                onChanged: (v) => setState(() => _subtype = v),
+              ),
             ],
-          ),
-          TextField(
-            controller: _incidence,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: l10n.alertIncidence,
-              helperText: l10n.alertIncidenceHint,
-              suffixText: '%',
-              errorText: _incidenceValid ? null : l10n.alertIncidenceInvalid,
+            if (_subtype == _other)
+              TextField(
+                controller: _text,
+                maxLength: 200,
+                decoration: InputDecoration(
+                  labelText: l10n.alertSubtypeText,
+                  errorText: _submitted && _text.text.trim().isEmpty
+                      ? l10n.alertSubtypeTextMissing
+                      : null,
+                ),
+              ),
+            const SizedBox(height: 16),
+            Text(l10n.alertSeverity, style: theme.textTheme.titleSmall),
+            Text(l10n.alertSeverityHint, style: theme.textTheme.bodySmall),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 6,
+              children: [
+                for (var i = 0; i <= 5; i++)
+                  ChoiceChip(
+                    label: Text('$i'),
+                    selected: _severity == i,
+                    onSelected: (selected) => setState(() => _severity = selected ? i : null),
+                  ),
+              ],
             ),
-            onChanged: (_) => setState(() {}),
-          ),
-          TextField(
-            controller: _description,
-            minLines: 2,
-            maxLines: 6,
-            decoration: InputDecoration(labelText: l10n.alertDescription),
-          ),
-          const SizedBox(height: 16),
-          Text(l10n.alertPhotos, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          PhotoPicker(
-            photos: _photos,
-            enabled: !_busy,
-            onChanged: (photos) => setState(() => _photos = photos),
-          ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            icon: const Icon(Icons.save),
-            label: Text(l10n.save),
-            onPressed: _busy ? null : _save,
-          ),
-          const SizedBox(height: 24),
-        ],
+            TextField(
+              controller: _incidence,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.alertIncidence,
+                helperText: l10n.alertIncidenceHint,
+                suffixText: '%',
+                errorText: _incidenceValid ? null : l10n.alertIncidenceInvalid,
+              ),
+              onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _description,
+              minLines: 2,
+              maxLines: 6,
+              decoration: InputDecoration(labelText: l10n.alertDescription),
+            ),
+            const SizedBox(height: 16),
+            Text(l10n.alertPhotos, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 8),
+            PhotoPicker(
+              photos: _photos,
+              enabled: !_busy,
+              onChanged: (photos) => setState(() => _photos = photos),
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              icon: const Icon(Icons.save),
+              label: Text(l10n.save),
+              onPressed: _busy ? null : _save,
+            ),
+            const SizedBox(height: 24),
+          ],
+        ),
       ),
     );
   }

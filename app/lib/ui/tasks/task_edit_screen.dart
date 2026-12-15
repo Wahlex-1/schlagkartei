@@ -15,6 +15,7 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
@@ -123,6 +124,30 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     if (type != null && !branch.showsWorkType(type)) _workTypeId = null;
   });
 
+  /// What the form holds when opened, prefill included; leaving asks only
+  /// once the person has changed something of it.
+  late final String _initial = _fingerprint();
+
+  String _fingerprint() => [
+    _title.text.trim(),
+    _notes.text.trim(),
+    _workTypeId,
+    _plotIds.join(','),
+    _due,
+    _priority,
+    ([..._assigned]..sort()).join(','),
+  ].join(';');
+
+  @override
+  void initState() {
+    super.initState();
+    _initial;
+    _title.addListener(_changed);
+    _notes.addListener(_changed);
+  }
+
+  void _changed() => setState(() {});
+
   bool get _fromPlan => widget.task?.sprayPlanId != null || widget.task?.fertiliserPlanId != null;
 
   @override
@@ -218,131 +243,136 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     ];
     final typeMenu = WorkTypeMenu(context, types, (t) => t.id);
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.task == null ? l10n.taskAdd : l10n.taskEdit),
-        actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
-      ),
-      body: ListView(
-        padding: Readable.padding(context, const EdgeInsets.all(16)),
-        children: [
-          if (_fromPlan)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(l10n.taskFromPlanHint, style: theme.textTheme.bodySmall),
+    return DiscardGuard(
+      dirty: !_busy && _fingerprint() != _initial,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.task == null ? l10n.taskAdd : l10n.taskEdit),
+          actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
+        ),
+        body: ListView(
+          padding: Readable.padding(context, const EdgeInsets.all(16)),
+          children: [
+            if (_fromPlan)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(l10n.taskFromPlanHint, style: theme.textTheme.bodySmall),
+              ),
+            // Only a farm with both branches chooses (ADR-061, ADR-086).
+            if (farm.both && !_fromPlan) ...[
+              Text(l10n.taskBranch, style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
+              SegmentedButton<(bool, bool)>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: (true, false), label: Text(l10n.farmTypeVineyard)),
+                  ButtonSegment(value: (false, true), label: Text(l10n.farmTypeArable)),
+                  ButtonSegment(value: (true, true), label: Text(l10n.farmTypeBoth)),
+                ],
+                selected: {(_branch.vineyard, _branch.arable)},
+                onSelectionChanged: (v) =>
+                    _setBranch(FarmType(vineyard: v.single.$1, arable: v.single.$2)),
+              ),
+              const SizedBox(height: 8),
+            ],
+            TextField(
+              controller: _title,
+              decoration: InputDecoration(
+                labelText: l10n.taskTitleLabel,
+                helperText: l10n.taskTitleHint,
+              ),
+              maxLength: 200,
             ),
-          // Only a farm with both branches chooses (ADR-061, ADR-086).
-          if (farm.both && !_fromPlan) ...[
-            Text(l10n.taskBranch, style: theme.textTheme.titleSmall),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              isExpanded: true,
+              initialValue: types.any((t) => t.id == _workTypeId) ? _workTypeId : null,
+              decoration: InputDecoration(
+                labelText: l10n.workType,
+                errorText: _submitted && _workTypeId == null ? l10n.workTypeRequired : null,
+              ),
+              items: typeMenu.items,
+              selectedItemBuilder: (_) => typeMenu.selected,
+              onChanged: _fromPlan ? null : (v) => setState(() => _workTypeId = v),
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.event),
+                  label: Text(
+                    _due == null ? l10n.taskDueNone : l10n.taskDue(formatDate(_due!, locale)),
+                  ),
+                  onPressed: _fromPlan ? null : _pickDue,
+                ),
+                if (_due != null && !_fromPlan)
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => setState(() => _due = null),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(l10n.taskPriority, style: theme.textTheme.titleSmall),
             const SizedBox(height: 4),
-            SegmentedButton<(bool, bool)>(
+            SegmentedButton<TaskPriority>(
               showSelectedIcon: false,
               segments: [
-                ButtonSegment(value: (true, false), label: Text(l10n.farmTypeVineyard)),
-                ButtonSegment(value: (false, true), label: Text(l10n.farmTypeArable)),
-                ButtonSegment(value: (true, true), label: Text(l10n.farmTypeBoth)),
+                for (final p in TaskPriority.values)
+                  ButtonSegment(value: p, label: Text(taskPriorityText(l10n, p))),
               ],
-              selected: {(_branch.vineyard, _branch.arable)},
-              onSelectionChanged: (v) =>
-                  _setBranch(FarmType(vineyard: v.single.$1, arable: v.single.$2)),
+              selected: {_priority},
+              onSelectionChanged: (v) => setState(() => _priority = v.single),
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Text('${l10n.sprayPlots} (${_plotIds.length})', style: theme.textTheme.titleMedium),
+                const Spacer(),
+                if (!_fromPlan)
+                  TextButton.icon(
+                    icon: const Icon(Icons.checklist),
+                    label: Text(l10n.sprayPlotsChoose),
+                    onPressed: _pickPlots,
+                  ),
+              ],
+            ),
+            if (_plotIds.isEmpty)
+              Text(
+                l10n.sprayPlotsRequired,
+                style: _submitted ? TextStyle(color: error) : theme.textTheme.bodySmall,
+              )
+            else
+              Text([for (final id in _plotIds) plotNames[id] ?? l10n.sprayUnknown].join(', ')),
+            const SizedBox(height: 16),
+            Text(l10n.taskAssigned, style: theme.textTheme.titleMedium),
+            Text(l10n.taskAssignedHint, style: theme.textTheme.bodySmall),
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final p in widget.people)
+                  FilterChip(
+                    label: Text(p.name),
+                    selected: _assigned.contains(p.id),
+                    onSelected: (v) =>
+                        setState(() => v ? _assigned.add(p.id) : _assigned.remove(p.id)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _notes,
+              decoration: InputDecoration(labelText: l10n.sprayNotes),
+              minLines: 1,
+              maxLines: 4,
+            ),
+            const SizedBox(height: 24),
           ],
-          TextField(
-            controller: _title,
-            decoration: InputDecoration(
-              labelText: l10n.taskTitleLabel,
-              helperText: l10n.taskTitleHint,
-            ),
-            maxLength: 200,
-          ),
-          DropdownButtonFormField<String>(
-            initialValue: types.any((t) => t.id == _workTypeId) ? _workTypeId : null,
-            decoration: InputDecoration(
-              labelText: l10n.workType,
-              errorText: _submitted && _workTypeId == null ? l10n.workTypeRequired : null,
-            ),
-            items: typeMenu.items,
-            selectedItemBuilder: (_) => typeMenu.selected,
-            onChanged: _fromPlan ? null : (v) => setState(() => _workTypeId = v),
-          ),
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              OutlinedButton.icon(
-                icon: const Icon(Icons.event),
-                label: Text(
-                  _due == null ? l10n.taskDueNone : l10n.taskDue(formatDate(_due!, locale)),
-                ),
-                onPressed: _fromPlan ? null : _pickDue,
-              ),
-              if (_due != null && !_fromPlan)
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => setState(() => _due = null),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(l10n.taskPriority, style: theme.textTheme.titleSmall),
-          const SizedBox(height: 4),
-          SegmentedButton<TaskPriority>(
-            showSelectedIcon: false,
-            segments: [
-              for (final p in TaskPriority.values)
-                ButtonSegment(value: p, label: Text(taskPriorityText(l10n, p))),
-            ],
-            selected: {_priority},
-            onSelectionChanged: (v) => setState(() => _priority = v.single),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text('${l10n.sprayPlots} (${_plotIds.length})', style: theme.textTheme.titleMedium),
-              const Spacer(),
-              if (!_fromPlan)
-                TextButton.icon(
-                  icon: const Icon(Icons.checklist),
-                  label: Text(l10n.sprayPlotsChoose),
-                  onPressed: _pickPlots,
-                ),
-            ],
-          ),
-          if (_plotIds.isEmpty)
-            Text(
-              l10n.sprayPlotsRequired,
-              style: _submitted ? TextStyle(color: error) : theme.textTheme.bodySmall,
-            )
-          else
-            Text([for (final id in _plotIds) plotNames[id] ?? l10n.sprayUnknown].join(', ')),
-          const SizedBox(height: 16),
-          Text(l10n.taskAssigned, style: theme.textTheme.titleMedium),
-          Text(l10n.taskAssignedHint, style: theme.textTheme.bodySmall),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              for (final p in widget.people)
-                FilterChip(
-                  label: Text(p.name),
-                  selected: _assigned.contains(p.id),
-                  onSelected: (v) =>
-                      setState(() => v ? _assigned.add(p.id) : _assigned.remove(p.id)),
-                ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _notes,
-            decoration: InputDecoration(labelText: l10n.sprayNotes),
-            minLines: 1,
-            maxLines: 4,
-          ),
-          const SizedBox(height: 24),
-        ],
+        ),
       ),
     );
   }
