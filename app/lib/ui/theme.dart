@@ -146,6 +146,9 @@ abstract final class AppTheme {
         shape: const StadiumBorder(),
       ),
       inputDecorationTheme: InputDecorationTheme(
+        // Hints and errors wrap instead of ending in "…" in narrow fields.
+        errorMaxLines: 4,
+        helperMaxLines: 4,
         filled: true,
         fillColor: grouped,
         border: OutlineInputBorder(

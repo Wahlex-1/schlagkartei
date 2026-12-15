@@ -104,7 +104,19 @@ class InsetRow extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (value != null) Text(value!, style: TextStyle(color: scheme.onSurfaceVariant)),
+          // Capped so a long value (a farm name, large text) can never take
+          // the whole tile: ListTile asserts and the page fails to lay out.
+          if (value != null)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.4),
+              child: Text(
+                value!,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
+                style: TextStyle(color: scheme.onSurfaceVariant),
+              ),
+            ),
           if (chevron && onTap != null) ...[
             const SizedBox(width: 4),
             Icon(Icons.chevron_right, color: scheme.onSurfaceVariant.withValues(alpha: 0.6)),

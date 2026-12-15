@@ -68,42 +68,52 @@ class _BvlSearchScreenState extends ConsumerState<BvlSearchScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.bvlSearchTitle)),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            child: TextField(
-              autofocus: true,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
-                hintText: l10n.bvlSearchHint,
-                helperText: statusText,
-              ),
-              onChanged: _search,
-            ),
-          ),
-          Expanded(
-            child: _results == null
-                ? const SizedBox.shrink()
-                : FutureBuilder<List<BvlProduct>>(
-                    future: _results,
-                    builder: (context, snapshot) {
-                      if (snapshot.hasError) {
-                        return Center(child: Text(errorText(l10n, snapshot.error!)));
-                      }
-                      final items = snapshot.data;
-                      if (items == null) return const Center(child: CircularProgressIndicator());
-                      if (items.isEmpty) return Center(child: Text(l10n.bvlNoResults));
-                      return ListView.separated(
-                        itemCount: items.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (context, i) =>
-                            _ResultTile(product: items[i], onAdded: _reload),
-                      );
-                    },
+      // With the keyboard open on a small phone little height is left: the
+      // field with its status line scrolls within half of it, so the page
+      // never overflows and the results keep the rest.
+      body: LayoutBuilder(
+        builder: (context, constraints) => Column(
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: constraints.maxHeight / 2),
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: TextField(
+                    autofocus: true,
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: l10n.bvlSearchHint,
+                      helperText: statusText,
+                    ),
+                    onChanged: _search,
                   ),
-          ),
-        ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: _results == null
+                  ? const SizedBox.shrink()
+                  : FutureBuilder<List<BvlProduct>>(
+                      future: _results,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasError) {
+                          return Center(child: Text(errorText(l10n, snapshot.error!)));
+                        }
+                        final items = snapshot.data;
+                        if (items == null) return const Center(child: CircularProgressIndicator());
+                        if (items.isEmpty) return Center(child: Text(l10n.bvlNoResults));
+                        return ListView.separated(
+                          itemCount: items.length,
+                          separatorBuilder: (_, _) => const Divider(height: 1),
+                          itemBuilder: (context, i) =>
+                              _ResultTile(product: items[i], onAdded: _reload),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }

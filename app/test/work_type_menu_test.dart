@@ -62,4 +62,41 @@ void main() {
     final menu = await _menu(tester, [_type('Mulchen', null), _type('Heften', null)]);
     expect(menu.items.map(_label), ['Heften', 'Mulchen']);
   });
+
+  testWidgets('a long work type fits a small phone with large text', (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final long = _type('Pielęgnacja międzyrzędzi mechaniczna z obsypywaniem', WorkGroup.soil);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.6)),
+          child: child!,
+        ),
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Builder(
+              builder: (context) {
+                final menu = WorkTypeMenu(context, [long], (t) => t.id);
+                return DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  initialValue: long.id,
+                  decoration: const InputDecoration(labelText: 'Arbeitsart'),
+                  items: menu.items,
+                  selectedItemBuilder: (_) => menu.selected,
+                  onChanged: (_) {},
+                );
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

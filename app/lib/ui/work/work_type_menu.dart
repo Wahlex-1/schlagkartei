@@ -25,7 +25,11 @@ class WorkTypeMenu<T> {
         items.add(
           DropdownMenuItem<T>(
             enabled: false,
-            child: Text(workGroupText(l10n, group), style: heading),
+            child: Text(
+              workGroupText(l10n, group),
+              style: heading,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         );
         selected.add(const SizedBox.shrink());
@@ -36,11 +40,13 @@ class WorkTypeMenu<T> {
             value: value(t),
             child: Padding(
               padding: EdgeInsets.only(left: headed ? 12 : 0),
-              child: Text(t.nameIn(language)),
+              child: Text(t.nameIn(language), overflow: TextOverflow.ellipsis),
             ),
           ),
         );
-        selected.add(Text(t.nameIn(language)));
+        // Long names (Polish, large text) end in "…" instead of overflowing;
+        // the field needs `isExpanded: true` for that.
+        selected.add(Text(t.nameIn(language), maxLines: 1, overflow: TextOverflow.ellipsis));
       }
     }
   }

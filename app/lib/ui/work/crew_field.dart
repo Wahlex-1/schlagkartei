@@ -47,13 +47,14 @@ class CrewField extends StatelessWidget {
       children: [
         Row(
           children: [
-            Text(l10n.workCrew, style: theme.textTheme.titleMedium),
-            const Spacer(),
+            Expanded(child: Text(l10n.workCrew, style: theme.textTheme.titleMedium)),
             if (canLead)
-              TextButton.icon(
-                icon: const Icon(Icons.group_add_outlined),
-                label: Text(l10n.workCrewChoose),
-                onPressed: () => _choose(context),
+              Flexible(
+                child: TextButton.icon(
+                  icon: const Icon(Icons.group_add_outlined),
+                  label: Text(l10n.workCrewChoose, overflow: TextOverflow.ellipsis),
+                  onPressed: () => _choose(context),
+                ),
               ),
           ],
         ),

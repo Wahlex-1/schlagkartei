@@ -249,6 +249,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
               ),
             ),
           DropdownButtonFormField<WorkTypeInfo>(
+            isExpanded: true,
             initialValue: _type,
             decoration: InputDecoration(
               labelText: l10n.workType,
