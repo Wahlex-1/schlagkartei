@@ -17,6 +17,7 @@ import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/not_found_view.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import '../work/work_texts.dart';
@@ -178,7 +179,9 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
     if (machine == null) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.machinesTitle)),
-        body: Center(child: Text(l10n.machinesEmpty)),
+        body: ref.watch(machinesProvider).hasValue
+            ? const NotFoundView(fallback: '/machines')
+            : const Center(child: CircularProgressIndicator()),
       );
     }
 

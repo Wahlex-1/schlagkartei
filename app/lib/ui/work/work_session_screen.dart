@@ -15,6 +15,7 @@ import '../plots/plots_screen.dart';
 import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/not_found_view.dart';
 import '../widgets/sheet.dart';
 import 'helper_counter.dart';
 import 'session_track_map.dart';
@@ -48,7 +49,7 @@ class WorkSessionScreen extends ConsumerWidget {
         body: Center(
           child: switch (all) {
             AsyncError(:final error) => Text(errorText(l10n, error)),
-            AsyncData() => Text(l10n.workEmpty),
+            AsyncData() => const NotFoundView(fallback: '/work'),
             _ => const CircularProgressIndicator(),
           },
         ),

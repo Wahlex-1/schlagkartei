@@ -15,6 +15,10 @@ import '../products/product_texts.dart';
 import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
 
+/// Upper bound for tank volume, water and dose in the forms: far above any
+/// real value, low enough to catch extra digits.
+const sprayValueMax = 100000;
+
 final sprayPlansProvider = StreamProvider<List<SprayPlanInfo>>((ref) {
   final plans = ref.watch(servicesProvider)?.sprayPlans;
   return plans?.watchAll() ?? Stream.value(const []);

@@ -5757,4 +5757,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String logoutFarmBody(String farm) {
     return 'The data of $farm on this device will be deleted. The other farms stay signed in.';
   }
+
+  @override
+  String get entryNotFound =>
+      'Not found. The entry may have been deleted or the link is out of date.';
+
+  @override
+  String get entryNotFoundBack => 'Back';
+
+  @override
+  String get errorInvalidInput =>
+      'The server did not accept the input. Please check whether a field is too long or a number does not fit.';
+
+  @override
+  String get errorModuleOff => 'This feature is switched off (More → Farm).';
+
+  @override
+  String get discardTitle => 'Discard input?';
+
+  @override
+  String get discardBody => 'What you entered has not been saved yet.';
+
+  @override
+  String get discardKeep => 'Keep editing';
+
+  @override
+  String get discardConfirm => 'Discard';
+
+  @override
+  String get plotYearInvalid => 'Please enter a year between 1900 and 2100.';
+
+  @override
+  String get plotRowCountInvalid => 'Please enter a whole number from 1.';
+
+  @override
+  String get plotSpacingInvalid => 'Please enter a number in metres, e.g. 2.0.';
+
+  @override
+  String get plotAzimuthInvalid => 'Please enter degrees from 0 to below 360.';
+
+  @override
+  String get plotParcelsMissing => 'Please choose at least one parcel.';
+
+  @override
+  String get sprayValueTooLarge => 'This value is very large. Please check it.';
 }

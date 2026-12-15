@@ -9837,6 +9837,90 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Die Daten von {farm} auf diesem Gerät werden gelöscht. Die anderen Betriebe bleiben angemeldet.'**
   String logoutFarmBody(String farm);
+
+  /// No description provided for @entryNotFound.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht gefunden. Vielleicht wurde der Eintrag gelöscht oder der Link ist veraltet.'**
+  String get entryNotFound;
+
+  /// No description provided for @entryNotFoundBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get entryNotFoundBack;
+
+  /// No description provided for @errorInvalidInput.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server hat die Eingabe nicht angenommen. Bitte prüfen, ob ein Feld zu lang ist oder eine Zahl nicht passt.'**
+  String get errorInvalidInput;
+
+  /// No description provided for @errorModuleOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Bereich ist ausgeschaltet (Mehr → Betrieb).'**
+  String get errorModuleOff;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingaben verwerfen?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Was du eingegeben hast, ist noch nicht gespeichert.'**
+  String get discardBody;
+
+  /// No description provided for @discardKeep.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter bearbeiten'**
+  String get discardKeep;
+
+  /// No description provided for @discardConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwerfen'**
+  String get discardConfirm;
+
+  /// No description provided for @plotYearInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte ein Jahr zwischen 1900 und 2100 eingeben.'**
+  String get plotYearInvalid;
+
+  /// No description provided for @plotRowCountInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine ganze Zahl ab 1 eingeben.'**
+  String get plotRowCountInvalid;
+
+  /// No description provided for @plotSpacingInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zahl in Metern eingeben, z. B. 2,0.'**
+  String get plotSpacingInvalid;
+
+  /// No description provided for @plotAzimuthInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Gradzahl von 0 bis unter 360 eingeben.'**
+  String get plotAzimuthInvalid;
+
+  /// No description provided for @plotParcelsMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte mindestens ein Flurstück wählen.'**
+  String get plotParcelsMissing;
+
+  /// No description provided for @sprayValueTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Wert ist sehr groß. Bitte prüfen.'**
+  String get sprayValueTooLarge;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -5791,4 +5791,48 @@ class AppLocalizationsRo extends AppLocalizations {
   String logoutFarmBody(String farm) {
     return 'Datele $farm de pe acest dispozitiv vor fi șterse. Celelalte ferme rămân conectate.';
   }
+
+  @override
+  String get entryNotFound =>
+      'Nu a fost găsit. Poate intrarea a fost ștearsă sau linkul este vechi.';
+
+  @override
+  String get entryNotFoundBack => 'Înapoi';
+
+  @override
+  String get errorInvalidInput =>
+      'Serverul nu a acceptat datele. Verificați dacă un câmp este prea lung sau dacă un număr nu se potrivește.';
+
+  @override
+  String get errorModuleOff => 'Această funcție este dezactivată (Mai mult → Fermă).';
+
+  @override
+  String get discardTitle => 'Renunțați la date?';
+
+  @override
+  String get discardBody => 'Ce ați introdus nu a fost încă salvat.';
+
+  @override
+  String get discardKeep => 'Continuați editarea';
+
+  @override
+  String get discardConfirm => 'Renunțați';
+
+  @override
+  String get plotYearInvalid => 'Introduceți un an între 1900 și 2100.';
+
+  @override
+  String get plotRowCountInvalid => 'Introduceți un număr întreg de la 1.';
+
+  @override
+  String get plotSpacingInvalid => 'Introduceți un număr în metri, de ex. 2,0.';
+
+  @override
+  String get plotAzimuthInvalid => 'Introduceți grade de la 0 până sub 360.';
+
+  @override
+  String get plotParcelsMissing => 'Alegeți cel puțin o parcelă cadastrală.';
+
+  @override
+  String get sprayValueTooLarge => 'Valoarea este foarte mare. Verificați-o.';
 }

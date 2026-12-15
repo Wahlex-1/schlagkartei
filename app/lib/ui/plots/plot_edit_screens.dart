@@ -121,7 +121,9 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
     final l10n = AppLocalizations.of(context);
     final state = _form.currentState;
     final api = ref.read(servicesProvider)?.plotAdmin;
-    if (state == null || api == null || !state.validate() || _parcels.isEmpty) return;
+    if (state == null || api == null || !state.validate()) return;
+    // The button stays active so the person learns what is missing.
+    if (_parcels.isEmpty) return showSnack(context, l10n.plotParcelsMissing);
     setState(() => _saving = true);
     try {
       await state.saveNewVariety(api);
@@ -146,10 +148,7 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
         actions: [
           Padding(
             padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(
-              onPressed: _saving || _parcels.isEmpty ? null : _save,
-              child: Text(l10n.save),
-            ),
+            child: FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
           ),
         ],
       ),

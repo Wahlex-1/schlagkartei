@@ -1639,5 +1639,19 @@
   "farmAlreadyAdded": "{farm} is already signed in on this device. Switch under More → Farm.",
   "farmRemovedRevoked": "{farm} signed this device out. This farm's data was deleted from the device.",
   "farmRemovedLoggedOut": "Signed out of {farm}.",
-  "logoutFarmBody": "The data of {farm} on this device will be deleted. The other farms stay signed in."
+  "logoutFarmBody": "The data of {farm} on this device will be deleted. The other farms stay signed in.",
+  "entryNotFound": "Not found. The entry may have been deleted or the link is out of date.",
+  "entryNotFoundBack": "Back",
+  "errorInvalidInput": "The server did not accept the input. Please check whether a field is too long or a number does not fit.",
+  "errorModuleOff": "This feature is switched off (More → Farm).",
+  "discardTitle": "Discard input?",
+  "discardBody": "What you entered has not been saved yet.",
+  "discardKeep": "Keep editing",
+  "discardConfirm": "Discard",
+  "plotYearInvalid": "Please enter a year between 1900 and 2100.",
+  "plotRowCountInvalid": "Please enter a whole number from 1.",
+  "plotSpacingInvalid": "Please enter a number in metres, e.g. 2.0.",
+  "plotAzimuthInvalid": "Please enter degrees from 0 to below 360.",
+  "plotParcelsMissing": "Please choose at least one parcel.",
+  "sprayValueTooLarge": "This value is very large. Please check it."
 }

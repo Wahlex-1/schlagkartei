@@ -6,6 +6,10 @@ import '../l10n/gen/app_localizations.dart';
 
 String errorText(AppLocalizations l10n, Object error) => switch (error) {
   NetworkException() => l10n.errorNetwork,
+  // The server checked the input (too long, wrong format) before any code of
+  // ours ran; its raw code helps nobody on the phone.
+  ApiException(code: 'http_422') => l10n.errorInvalidInput,
+  ApiException(code: 'module_off') => l10n.errorModuleOff,
   ApiException(:final code) => l10n.errorGeneric(code),
   _ => l10n.errorGeneric('$error'),
 };

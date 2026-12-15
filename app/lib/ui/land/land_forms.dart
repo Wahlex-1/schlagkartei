@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -320,21 +321,25 @@ class _LessorFormScreenState extends ConsumerState<_LessorFormBody> with _Saving
         TextField(
           controller: _name,
           decoration: InputDecoration(labelText: l10n.landName),
+          inputFormatters: [LengthLimitingTextInputFormatter(200)],
         ),
         TextField(
           controller: _address,
           decoration: InputDecoration(labelText: l10n.landAddress),
+          inputFormatters: [LengthLimitingTextInputFormatter(500)],
           maxLines: 3,
           minLines: 1,
         ),
         TextField(
           controller: _phone,
           decoration: InputDecoration(labelText: l10n.landPhone),
+          inputFormatters: [LengthLimitingTextInputFormatter(100)],
           keyboardType: TextInputType.phone,
         ),
         TextField(
           controller: _email,
           decoration: InputDecoration(labelText: l10n.landEmail),
+          inputFormatters: [LengthLimitingTextInputFormatter(200)],
           keyboardType: TextInputType.emailAddress,
         ),
         TextField(
@@ -652,6 +657,7 @@ class _SwapFormScreenState extends ConsumerState<_SwapFormBody> with _Saving<_Sw
         ),
         TextField(
           controller: _partner,
+          inputFormatters: [LengthLimitingTextInputFormatter(300)],
           decoration: InputDecoration(
             labelText: l10n.landPartner,
             helperText: l10n.landPartnerHint,
@@ -911,9 +917,11 @@ class _AgreementScreenState extends ConsumerState<_AgreementBody> with _Saving<_
         TextField(
           controller: _title,
           decoration: InputDecoration(labelText: l10n.landTitleField),
+          inputFormatters: [LengthLimitingTextInputFormatter(200)],
         ),
         TextField(
           controller: _partner,
+          inputFormatters: [LengthLimitingTextInputFormatter(300)],
           decoration: InputDecoration(
             labelText: l10n.landPartner,
             helperText: l10n.landPartnerHint,

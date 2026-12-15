@@ -1622,5 +1622,19 @@
   "farmAlreadyAdded": "{farm} este deja conectată pe acest dispozitiv. Schimbați la Mai mult → Fermă.",
   "farmRemovedRevoked": "{farm} a deconectat acest dispozitiv. Datele acestei ferme au fost șterse de pe dispozitiv.",
   "farmRemovedLoggedOut": "Deconectat de la {farm}.",
-  "logoutFarmBody": "Datele {farm} de pe acest dispozitiv vor fi șterse. Celelalte ferme rămân conectate."
+  "logoutFarmBody": "Datele {farm} de pe acest dispozitiv vor fi șterse. Celelalte ferme rămân conectate.",
+  "entryNotFound": "Nu a fost găsit. Poate intrarea a fost ștearsă sau linkul este vechi.",
+  "entryNotFoundBack": "Înapoi",
+  "errorInvalidInput": "Serverul nu a acceptat datele. Verificați dacă un câmp este prea lung sau dacă un număr nu se potrivește.",
+  "errorModuleOff": "Această funcție este dezactivată (Mai mult → Fermă).",
+  "discardTitle": "Renunțați la date?",
+  "discardBody": "Ce ați introdus nu a fost încă salvat.",
+  "discardKeep": "Continuați editarea",
+  "discardConfirm": "Renunțați",
+  "plotYearInvalid": "Introduceți un an între 1900 și 2100.",
+  "plotRowCountInvalid": "Introduceți un număr întreg de la 1.",
+  "plotSpacingInvalid": "Introduceți un număr în metri, de ex. 2,0.",
+  "plotAzimuthInvalid": "Introduceți grade de la 0 până sub 360.",
+  "plotParcelsMissing": "Alegeți cel puțin o parcelă cadastrală.",
+  "sprayValueTooLarge": "Valoarea este foarte mare. Verificați-o."
 }

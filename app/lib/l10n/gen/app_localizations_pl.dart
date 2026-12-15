@@ -5810,4 +5810,48 @@ class AppLocalizationsPl extends AppLocalizations {
   String logoutFarmBody(String farm) {
     return 'Dane $farm na tym urządzeniu zostaną usunięte. Pozostałe gospodarstwa pozostaną zalogowane.';
   }
+
+  @override
+  String get entryNotFound =>
+      'Nie znaleziono. Wpis mógł zostać usunięty lub link jest nieaktualny.';
+
+  @override
+  String get entryNotFoundBack => 'Wróć';
+
+  @override
+  String get errorInvalidInput =>
+      'Serwer nie przyjął danych. Sprawdź, czy któreś pole nie jest za długie lub czy liczba jest poprawna.';
+
+  @override
+  String get errorModuleOff => 'Ta funkcja jest wyłączona (Więcej → Gospodarstwo).';
+
+  @override
+  String get discardTitle => 'Odrzucić wprowadzone dane?';
+
+  @override
+  String get discardBody => 'Wprowadzone dane nie zostały jeszcze zapisane.';
+
+  @override
+  String get discardKeep => 'Edytuj dalej';
+
+  @override
+  String get discardConfirm => 'Odrzuć';
+
+  @override
+  String get plotYearInvalid => 'Podaj rok od 1900 do 2100.';
+
+  @override
+  String get plotRowCountInvalid => 'Podaj liczbę całkowitą od 1.';
+
+  @override
+  String get plotSpacingInvalid => 'Podaj liczbę w metrach, np. 2,0.';
+
+  @override
+  String get plotAzimuthInvalid => 'Podaj stopnie od 0 do poniżej 360.';
+
+  @override
+  String get plotParcelsMissing => 'Wybierz co najmniej jedną działkę.';
+
+  @override
+  String get sprayValueTooLarge => 'Ta wartość jest bardzo duża. Sprawdź ją.';
 }

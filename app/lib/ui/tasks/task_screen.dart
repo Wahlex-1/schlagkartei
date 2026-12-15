@@ -18,6 +18,7 @@ import '../products/product_texts.dart';
 import '../text_input_dialog.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/not_found_view.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import 'task_texts.dart';
@@ -51,7 +52,7 @@ class TaskScreen extends ConsumerWidget {
         body: Center(
           child: switch (tasks) {
             AsyncError(:final error) => Text(errorText(l10n, error)),
-            AsyncData() => Text(l10n.tasksEmpty),
+            AsyncData() when task == null => const NotFoundView(fallback: '/tasks'),
             _ => const CircularProgressIndicator(),
           },
         ),

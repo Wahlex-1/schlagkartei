@@ -126,8 +126,11 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
   };
 
   String? _positive(String? v) {
+    final l10n = AppLocalizations.of(context);
     final value = Units.parse(v ?? '');
-    return value == null || value <= 0 ? AppLocalizations.of(context).stockInvalidNumber : null;
+    if (value == null || value <= 0) return l10n.stockInvalidNumber;
+    // Catches a slipped finger (99999999999 l); no tank, water or dose gets there.
+    return value > sprayValueMax ? l10n.sprayValueTooLarge : null;
   }
 
   Future<void> _save() async {
@@ -257,7 +260,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
             const SizedBox(height: 16),
             Wrap(
               spacing: 16,
-              runSpacing: 8,
+              runSpacing: 16,
               children: [
                 SizedBox(
                   width: 200,

@@ -146,22 +146,23 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    String? decimalCheck(String? v) =>
-        v == null || v.trim().isEmpty || _decimal(v) != null ? null : l10n.plotRowSpacing;
-    Widget field(
-      TextEditingController c,
-      String label, {
-      bool number = false,
-      double width = 200,
-    }) => SizedBox(
-      width: width,
-      child: TextFormField(
-        controller: c,
-        decoration: InputDecoration(labelText: label),
-        keyboardType: number ? const TextInputType.numberWithOptions(decimal: true) : null,
-        validator: number ? decimalCheck : null,
-      ),
-    );
+    Widget field(TextEditingController c, String label, {PlotNumber? number, double width = 200}) =>
+        SizedBox(
+          width: width,
+          child: TextFormField(
+            controller: c,
+            decoration: InputDecoration(labelText: label),
+            keyboardType: switch (number) {
+              null => null,
+              PlotNumber.year || PlotNumber.rows => TextInputType.number,
+              _ => const TextInputType.numberWithOptions(decimal: true),
+            },
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            validator: number == null
+                ? null
+                : (v) => plotNumberValid(number, v ?? '') ? null : plotNumberHint(l10n, number),
+          ),
+        );
     final vineyard = _kind == PlotKind.vineyard;
     // Beyond variety and size only with the plot description (ADR-099); hidden
     // values are kept and sent back unchanged. The training is yearly there.
@@ -215,11 +216,11 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
             ),
             if (described) ...[
               field(_rootstock, l10n.plotRootstock),
-              field(_plantingYear, l10n.plotPlantingYear, number: true),
-              field(_rowCount, l10n.plotRowCount, number: true),
-              field(_rowSpacing, l10n.plotRowSpacing, number: true),
-              field(_vineSpacing, l10n.plotVineSpacing, number: true),
-              field(_azimuth, l10n.plotRowAzimuth, number: true),
+              field(_plantingYear, l10n.plotPlantingYear, number: PlotNumber.year),
+              field(_rowCount, l10n.plotRowCount, number: PlotNumber.rows),
+              field(_rowSpacing, l10n.plotRowSpacing, number: PlotNumber.spacing),
+              field(_vineSpacing, l10n.plotVineSpacing, number: PlotNumber.spacing),
+              field(_azimuth, l10n.plotRowAzimuth, number: PlotNumber.azimuth),
             ],
           ],
           if (widget.statusEditable)
@@ -247,3 +248,36 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
     );
   }
 }
+
+/// The number fields of a plot, with the limits the server checks.
+enum PlotNumber { year, rows, spacing, azimuth }
+
+final _wholeNumber = RegExp(r'^\d+$');
+final _decimalNumber = RegExp(r'^\d+([.,]\d+)?$');
+
+/// Empty is valid (the fields are optional); "1e9", "1.5 Jahre" are not.
+bool plotNumberValid(PlotNumber kind, String text) {
+  final t = text.trim();
+  if (t.isEmpty) return true;
+  switch (kind) {
+    case PlotNumber.year:
+      final v = _wholeNumber.hasMatch(t) ? int.tryParse(t) : null;
+      return v != null && v >= 1900 && v <= 2100;
+    case PlotNumber.rows:
+      final v = _wholeNumber.hasMatch(t) ? int.tryParse(t) : null;
+      return v != null && v >= 1 && v <= 100000;
+    case PlotNumber.spacing:
+      final v = _decimalNumber.hasMatch(t) ? double.tryParse(t.replaceAll(',', '.')) : null;
+      return v != null && v > 0 && v < 1000;
+    case PlotNumber.azimuth:
+      final v = _decimalNumber.hasMatch(t) ? double.tryParse(t.replaceAll(',', '.')) : null;
+      return v != null && v < 360;
+  }
+}
+
+String plotNumberHint(AppLocalizations l10n, PlotNumber kind) => switch (kind) {
+  PlotNumber.year => l10n.plotYearInvalid,
+  PlotNumber.rows => l10n.plotRowCountInvalid,
+  PlotNumber.spacing => l10n.plotSpacingInvalid,
+  PlotNumber.azimuth => l10n.plotAzimuthInvalid,
+};

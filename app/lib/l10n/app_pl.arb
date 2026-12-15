@@ -1622,5 +1622,19 @@
   "farmAlreadyAdded": "{farm} jest już zalogowane na tym urządzeniu. Zmień w Więcej → Gospodarstwo.",
   "farmRemovedRevoked": "{farm} wylogowało to urządzenie. Dane tego gospodarstwa zostały usunięte z urządzenia.",
   "farmRemovedLoggedOut": "Wylogowano z {farm}.",
-  "logoutFarmBody": "Dane {farm} na tym urządzeniu zostaną usunięte. Pozostałe gospodarstwa pozostaną zalogowane."
+  "logoutFarmBody": "Dane {farm} na tym urządzeniu zostaną usunięte. Pozostałe gospodarstwa pozostaną zalogowane.",
+  "entryNotFound": "Nie znaleziono. Wpis mógł zostać usunięty lub link jest nieaktualny.",
+  "entryNotFoundBack": "Wróć",
+  "errorInvalidInput": "Serwer nie przyjął danych. Sprawdź, czy któreś pole nie jest za długie lub czy liczba jest poprawna.",
+  "errorModuleOff": "Ta funkcja jest wyłączona (Więcej → Gospodarstwo).",
+  "discardTitle": "Odrzucić wprowadzone dane?",
+  "discardBody": "Wprowadzone dane nie zostały jeszcze zapisane.",
+  "discardKeep": "Edytuj dalej",
+  "discardConfirm": "Odrzuć",
+  "plotYearInvalid": "Podaj rok od 1900 do 2100.",
+  "plotRowCountInvalid": "Podaj liczbę całkowitą od 1.",
+  "plotSpacingInvalid": "Podaj liczbę w metrach, np. 2,0.",
+  "plotAzimuthInvalid": "Podaj stopnie od 0 do poniżej 360.",
+  "plotParcelsMissing": "Wybierz co najmniej jedną działkę.",
+  "sprayValueTooLarge": "Ta wartość jest bardzo duża. Sprawdź ją."
 }

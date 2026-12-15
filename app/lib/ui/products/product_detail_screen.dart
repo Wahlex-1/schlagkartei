@@ -13,6 +13,7 @@ import '../stock/stock_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/not_found_view.dart';
 import '../widgets/sheet.dart';
 import 'product_dialogs.dart';
 import 'product_texts.dart';
@@ -37,7 +38,7 @@ class ProductDetailScreen extends ConsumerWidget {
       actions: [if (product != null && isAdmin) _AdminActions(product: product)],
       body: switch (products) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
-        AsyncData() when product == null => Center(child: Text(l10n.productsEmpty)),
+        AsyncData() when product == null => const NotFoundView(fallback: '/products'),
         _ when product == null => const Center(child: CircularProgressIndicator()),
         _ => ProductBody(
           product: product,

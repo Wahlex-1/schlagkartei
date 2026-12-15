@@ -17,6 +17,7 @@ import '../assistant/assistant_chat.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/not_found_view.dart';
 import 'plot_admin_dialogs.dart';
 import 'plot_description_section.dart';
 import 'plot_groups_screen.dart';
@@ -47,6 +48,7 @@ class PlotDetailScreen extends ConsumerWidget {
       ],
       body: switch (plots) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
+        AsyncData() when plot == null => const NotFoundView(fallback: '/'),
         _ when plot == null => const Center(child: CircularProgressIndicator()),
         _ => _PlotBody(plot: plot, isAdmin: isAdmin),
       },
