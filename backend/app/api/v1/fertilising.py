@@ -59,6 +59,7 @@ from app.models import (
     ProductUnit,
     User,
 )
+from app.reports.service import season_of
 from app.sync.registry import FertiliserRecordPayload
 
 BERLIN = ZoneInfo("Europe/Berlin")
@@ -645,7 +646,7 @@ async def _plan_plots(
     amount: Decimal,
     plan_id: uuid.UUID | None = None,
 ) -> list[PlanPlot]:
-    season = planned_date.year
+    season = season_of(planned_date)
     rules, _, _ = await r.load(session, season)
     plots = await _plots(session, plot_ids)
     needs = await needs_for(session, season, plot_ids)

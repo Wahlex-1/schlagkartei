@@ -80,6 +80,7 @@ from app.models import (
     WorkType,
 )
 from app.plots.naming import refresh_field_labels
+from app.reports.service import season_of
 
 BERLIN = ZoneInfo("Europe/Berlin")
 DEMO_ADMIN = "demo"
@@ -148,6 +149,9 @@ VARIETIES = {
     "Silvaner": VarietyColor.white,
     "Cabernet Blanc": VarietyColor.white,
 }
+
+# A demo working day: 8 hours in the field plus the way there.
+DEMO_DAY_S = 8 * 3600
 
 # (work type key, month, day, hours per ha per person, crew size, machine)
 VINEYARD_WORK = [
@@ -298,7 +302,7 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
             session.add(
                 PlotCrop(
                     plot_id=plot.id,
-                    season=today.year,
+                    season=season_of(today),
                     crop_eppo_code=p.crop[0],
                     crop_name=p.crop[1],
                 )
@@ -321,40 +325,54 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
             size = float(plot.area_m2_calc)
             per_person = hours_per_ha * size / 10_000 / crew_size * rng.uniform(0.85, 1.2)
             seconds = max(600, int(per_person * 3600))
-            start = datetime.combine(day_of, time(7, 30), BERLIN).astimezone(UTC)
-            end = start + timedelta(seconds=seconds + 900)
+            # A long job is spread over days of at most a working day each, ending on
+            # the drawn day; the plot's area is shared so each pass counts it once.
+            days = math.ceil(seconds / DEMO_DAY_S)
             used = machines[machine] if machine else None
-            work_session = WorkSession(
-                crew_user_ids=[u.id for u in crew],
-                helpers=helpers,
-                work_type_id=types[key].id,
-                machine_id=used.id if used and used.kind == MachineKind.tractor else None,
-                implement_id=machines["mulcher"].id if key == "mulching" else None,
-                started_at=start,
-                ended_at=end,
-                source=WorkSource.manual,
-                created_by=staff.id,
-            )
-            session.add(work_session)
-            await session.flush()
-            for person in crew:
-                session.add(
-                    WorkRecord(
-                        session_id=work_session.id,
-                        user_id=person.id,
-                        plot_id=plot.id,
-                        work_type_id=types[key].id,
-                        machine_id=work_session.machine_id,
-                        implement_id=work_session.implement_id,
-                        started_at=start,
-                        ended_at=end,
-                        field_time_s=seconds,
-                        transit_time_s=900,
-                        worked_area_m2=plot.area_m2_calc,
-                        source=WorkSource.manual,
-                    )
+            area_left = plot.area_m2_calc
+            for part in range(days):
+                part_s = seconds // days + (seconds % days if part == days - 1 else 0)
+                area = (
+                    area_left
+                    if part == days - 1
+                    else (plot.area_m2_calc * part_s / seconds).quantize(Decimal("0.1"))
                 )
-            entries += 1
+                area_left -= area
+                start = datetime.combine(
+                    day_of - timedelta(days=days - 1 - part), time(7, 30), BERLIN
+                ).astimezone(UTC)
+                end = start + timedelta(seconds=part_s + 900)
+                work_session = WorkSession(
+                    crew_user_ids=[u.id for u in crew],
+                    helpers=helpers,
+                    work_type_id=types[key].id,
+                    machine_id=used.id if used and used.kind == MachineKind.tractor else None,
+                    implement_id=machines["mulcher"].id if key == "mulching" else None,
+                    started_at=start,
+                    ended_at=end,
+                    source=WorkSource.manual,
+                    created_by=staff.id,
+                )
+                session.add(work_session)
+                await session.flush()
+                for person in crew:
+                    session.add(
+                        WorkRecord(
+                            session_id=work_session.id,
+                            user_id=person.id,
+                            plot_id=plot.id,
+                            work_type_id=types[key].id,
+                            machine_id=work_session.machine_id,
+                            implement_id=work_session.implement_id,
+                            started_at=start,
+                            ended_at=end,
+                            field_time_s=part_s,
+                            transit_time_s=900,
+                            worked_area_m2=area,
+                            source=WorkSource.manual,
+                        )
+                    )
+                entries += 1
 
     vineyards = [plot for p, plot in plots if p.kind == PlotKind.vineyard]
     session.add(
@@ -598,7 +616,7 @@ DEMO_SOILS = ["alternate_green", "all_green", "alternate_green", "all_open"]
 async def _descriptions(session: AsyncSession, plots: list[Plot], today: date) -> None:
     """Last wine year for every plot, the running one for all but the last vineyard,
     so the yearly question on the overview has something to ask."""
-    running = today.year if today.month >= 3 else today.year - 1
+    running = season_of(today)
     last = next((p for p in reversed(plots) if p.kind == PlotKind.vineyard), None)
     for i, plot in enumerate(plots):
         training, canes = DEMO_TRAININGS[i % len(DEMO_TRAININGS)]

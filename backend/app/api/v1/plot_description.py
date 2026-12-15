@@ -21,10 +21,12 @@ from app.farm import load_modules
 from app.models import Plot, PlotCrop, PlotKind, PlotSeason
 from app.models.plots import CANE_TRAININGS, SOIL_KEYS, TILLAGE_KEYS, TRAINING_KEYS
 from app.plots.shape import plot_shape
+from app.reports.service import season_of
 
 BERLIN = ZoneInfo("Europe/Berlin")
 # The yearly question opens on 1 March for the running wine year.
 SURVEY_MONTH = 3
+SEASON_LAST_MONTH = 10
 
 router = APIRouter(prefix="/admin", tags=["plot-description"])
 
@@ -45,8 +47,8 @@ def _today() -> date:
 
 
 def current_season(today: date) -> int:
-    """The wine year asked for: the running year from March on, before that the last."""
-    return today.year if today.month >= SURVEY_MONTH else today.year - 1
+    """The wine year: the running season, November to October (ADR-105)."""
+    return season_of(today)
 
 
 # --- estimated rows ------------------------------------------------------------
@@ -285,7 +287,8 @@ async def get_due(_: DescriptionDep, session: SessionDep) -> DueOut:
     """For the card on the overview: from 1 March until every plot has its entry."""
     today = _today()
     season = current_season(today)
-    if today.month < SURVEY_MONTH:
+    # Asked from March, once training and soil care of the year are known.
+    if not SURVEY_MONTH <= today.month <= SEASON_LAST_MONTH:
         return DueOut(season=season, open=0, due=False)
     survey = await _survey(session, season)
     return DueOut(season=season, open=survey.open, due=survey.due)

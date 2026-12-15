@@ -6,9 +6,7 @@ import 'package:intl/intl.dart';
 import '../core/units.dart';
 import 'machine_costs.dart';
 
-/// The season is named after its vintage: November of the year before to
-/// October (docs/SPEC.md §9, ADR-034).
-int seasonOf(DateTime day) => day.month >= 11 ? day.year + 1 : day.year;
+export '../core/season.dart' show seasonOf;
 
 (DateTime, DateTime) seasonBounds(int season) =>
     (DateTime.utc(season - 1, 11), DateTime.utc(season, 10, 31));

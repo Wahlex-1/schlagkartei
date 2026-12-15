@@ -64,7 +64,7 @@ class _FertilisingScreenState extends ConsumerState<FertilisingScreen> {
     final l10n = AppLocalizations.of(context);
     final isAdmin = ref.watch(servicesProvider)?.session.isAdmin ?? false;
     final season = ref.watch(fertSeasonProvider);
-    final now = DateTime.now().year;
+    final now = seasonOf(DateTime.now());
     final tab = isAdmin ? _tab : _Tab.records;
 
     return Scaffold(

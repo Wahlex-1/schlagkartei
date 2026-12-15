@@ -407,3 +407,10 @@ async def test_only_admin_and_without_module_nothing(
         catalog["needs"]
     )
     assert len(catalog["fertilisers"]) > 40
+
+
+def test_a_fertilising_season_runs_november_to_october() -> None:
+    # Named after its October (ADR-105): November and December lie the year before.
+    assert r.day(2027, "11-01") == date(2026, 11, 1)
+    assert r.day(2027, "03-31") == date(2027, 3, 31)
+    assert r.day(2027, "10-31") == date(2027, 10, 31)

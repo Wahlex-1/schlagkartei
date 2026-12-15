@@ -12,7 +12,7 @@ from itertools import pairwise
 from typing import Annotated, Any, Literal
 
 from geoalchemy2 import WKBElement
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, model_validator
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import ColumnElement, false
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -273,15 +273,29 @@ class SprayApplicationPayload(MovementPayload):
 
 # --- work_sessions -----------------------------------------------------------
 
+# Work is accepted from 2000 to 2100 only: anything outside is a wrong clock or
+# a typo, and would distort the reports for good (ADR-105).
+WORK_FIRST_YEAR = 2000
+WORK_LAST_YEAR = 2100
+
+
+def _work_year(value: datetime) -> datetime:
+    if not WORK_FIRST_YEAR <= value.year <= WORK_LAST_YEAR:
+        raise ValueError(f"work must lie in {WORK_FIRST_YEAR} to {WORK_LAST_YEAR}")
+    return value
+
+
+WorkTime = Annotated[AwareDatetime, AfterValidator(_work_year)]
+
 
 class WorkRecordPayload(PushPayload):
     id: uuid.UUID
     user_id: uuid.UUID
     plot_id: uuid.UUID | None = None
-    started_at: AwareDatetime
-    ended_at: AwareDatetime
+    started_at: WorkTime
+    ended_at: WorkTime
     worked_area_m2: Decimal | None = Field(default=None, gt=0, max_digits=12, decimal_places=1)
-    worked_rows: int | None = Field(default=None, ge=1)
+    worked_rows: int | None = Field(default=None, ge=1, le=100_000)
     worked_share_pct: Decimal | None = Field(
         default=None, gt=0, le=100, max_digits=5, decimal_places=2
     )
@@ -319,8 +333,8 @@ class WorkSessionPayload(MovementPayload):
     machine_id: uuid.UUID | None = None
     implement_id: uuid.UUID | None = None
     task_id: uuid.UUID | None = None
-    started_at: AwareDatetime
-    ended_at: AwareDatetime
+    started_at: WorkTime
+    ended_at: WorkTime
     source: WorkSource = WorkSource.manual
     note: str | None = Field(default=None, max_length=5000)
     records: list[WorkRecordPayload] = Field(min_length=1, max_length=5000)

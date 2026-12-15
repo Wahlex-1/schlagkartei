@@ -277,12 +277,14 @@ async def test_yearly_values_survey_and_copy(
 async def test_nothing_due_before_march(
     client: AsyncClient, admin: AdminLogin, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(plot_description, "_today", lambda: date(2032, 2, 20))
     await _plot(client, admin, "Winter")
+    url = "/api/v1/admin/plot-seasons/due"
 
-    due = (await client.get("/api/v1/admin/plot-seasons/due", headers=admin.headers)).json()
-
-    assert due == {"season": 2031, "open": 0, "due": False}
+    # The wine year runs November to October; asked only from March (ADR-105).
+    for today, season in ((date(2031, 12, 15), 2032), (date(2032, 2, 20), 2032)):
+        monkeypatch.setattr(plot_description, "_today", lambda today=today: today)
+        due = (await client.get(url, headers=admin.headers)).json()
+        assert due == {"season": season, "open": 0, "due": False}, today
 
 
 def test_modules_default_off() -> None:

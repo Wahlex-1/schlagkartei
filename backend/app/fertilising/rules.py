@@ -101,8 +101,10 @@ async def store(session: AsyncSession, season: int, overrides: dict[str, Any]) -
 
 
 def day(season: int, month_day: str) -> date:
+    """The day [month_day] within [season], which runs November to October:
+    November and December lie in the year before (ADR-105)."""
     month, d = (int(x) for x in month_day.split("-"))
-    return date(season, month, d)
+    return date(season - 1 if month >= 11 else season, month, d)
 
 
 def in_period(when: date, period: ClosedPeriod) -> bool:

@@ -216,6 +216,29 @@ async def test_entries_need_from_to_times_without_overlap_and_the_same_for_every
     assert (await record(client, token, workshop))[1] == "accepted"
 
 
+async def test_work_is_accepted_from_2000_to_2100_only(
+    client: AsyncClient,
+    refs: dict[str, Any],
+    work_types: dict[str, str],
+    staff: dict[str, Any],
+) -> None:
+    plot = refs["plots"][0]["id"]
+    me = [staff["user"]["id"]]
+    token = staff["access_token"]
+
+    def at(year: int) -> dict[str, Any]:
+        times = (f"{year}-05-04T08:00:00+02:00", f"{year}-05-04T10:00:00+02:00")
+        return entry(work_types["pruning"], me, [(plot, times)])
+
+    for year in (1999, 2101):
+        _, status, reason = await record(client, token, at(year))
+        assert status == "rejected", year
+        assert reason is not None
+        assert reason.startswith("invalid_payload"), reason
+    for year in (2000, 2100):
+        assert (await record(client, token, at(year)))[1] == "accepted", year
+
+
 async def test_reversal_by_the_recording_person_or_admin_only(
     client: AsyncClient,
     admin: AdminLogin,

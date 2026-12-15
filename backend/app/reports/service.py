@@ -44,6 +44,12 @@ from app.reports.machine_rate import MachineCosts, machine_costs
 BERLIN = ZoneInfo("Europe/Berlin")
 
 
+def season_of(day: date) -> int:
+    """The farm year everywhere: November to October, named after the year of its
+    October, i.e. of its harvest (ADR-034, ADR-105)."""
+    return day.year + 1 if day.month >= 11 else day.year
+
+
 def season_bounds(season: int) -> tuple[date, date]:
     """The season is named after its vintage: November of the year before to October."""
     return date(season - 1, 11, 1), date(season, 10, 31)

@@ -22,9 +22,10 @@ PlotSeasonInfo _season(String plotId, int year) =>
     PlotSeasonInfo(id: '$plotId-$year', plotId: plotId, season: year, version: 1);
 
 void main() {
-  test('the wine year asked for starts in March', () {
-    expect(currentWineYear(DateTime(2027, 2, 28)), 2026);
-    expect(currentWineYear(DateTime(2027, 3, 1)), 2027);
+  test('the wine year is the season November to October, named after October', () {
+    expect(currentWineYear(DateTime(2026, 10, 31)), 2026);
+    expect(currentWineYear(DateTime(2026, 11, 1)), 2027);
+    expect(currentWineYear(DateTime(2027, 2, 28)), 2027);
   });
 
   test('open plots only from March and only without this year', () {
@@ -33,8 +34,11 @@ void main() {
       _plot('b', seasons: [_season('b', 2026)]),
       _plot('c'),
     ];
+    // Asked from March, when the year's values are known; not in Nov–Feb.
     expect(plotsOpenFor(plots, DateTime(2027, 2, 10)), isEmpty);
+    expect(plotsOpenFor(plots, DateTime(2026, 12, 15)), isEmpty);
     expect([for (final p in plotsOpenFor(plots, DateTime(2027, 3, 2))) p.id], ['b', 'c']);
+    expect([for (final p in plotsOpenFor(plots, DateTime(2027, 10, 31))) p.id], ['b', 'c']);
   });
 
   test('canes only go with bows', () {

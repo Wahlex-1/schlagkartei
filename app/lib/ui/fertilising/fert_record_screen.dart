@@ -37,7 +37,7 @@ class FertRecordScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final plots = ref.watch(plotsProvider);
     final plans = ref.watch(fertPlansProvider);
-    final records = ref.watch(fertRecordsProvider(season ?? DateTime.now().year));
+    final records = ref.watch(fertRecordsProvider(season ?? seasonOf(DateTime.now())));
     final ready = plots.hasValue && plans.hasValue && records.hasValue;
     if (!ready) {
       final error = plots.error ?? plans.error ?? records.error;
@@ -256,7 +256,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     final amount = Units.parse(_amount.text) ?? 0;
     final editing = widget.record != null;
     final total = _plotIds.fold(0.0, (s, id) => s + amount * _areaOf(id) / 10000);
-    final now = DateTime.now().year;
+    final now = seasonOf(DateTime.now());
 
     return Scaffold(
       appBar: AppBar(

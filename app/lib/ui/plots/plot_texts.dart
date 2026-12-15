@@ -1,3 +1,4 @@
+import '../../core/season.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
@@ -10,7 +11,7 @@ String plotKindText(AppLocalizations l10n, PlotKind kind) => switch (kind) {
 /// "Riesling · 38,6 a · 2013" or "Winterweizen 2026 · 1,20 ha".
 String plotSubtitle(AppLocalizations l10n, PlotInfo plot, String locale) {
   final crop = plot.kind == PlotKind.arable
-      ? plot.cropIn(DateTime.now().year)?.cropName ?? plotKindText(l10n, plot.kind)
+      ? plot.cropIn(seasonOf(DateTime.now()))?.cropName ?? plotKindText(l10n, plot.kind)
       : plot.varietyName;
   return [
     ?crop,

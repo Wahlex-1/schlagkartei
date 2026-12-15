@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../../api/api_exception.dart';
 import '../../api/plot_admin_api.dart';
 import '../../auth/auth_controller.dart';
+import '../../core/season.dart';
 import '../../core/units.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -191,7 +192,7 @@ class _Facts extends ConsumerWidget {
         if (g.plotIds.contains(plot.id)) groupName(l10n, g),
     ];
     String? number(double? v) => v == null ? null : Units.decimal(v, locale);
-    final season = DateTime.now().year;
+    final season = seasonOf(DateTime.now());
     final described = ref.watch(farmModulesProvider).value?.plotDescription ?? false;
     final facts = <(String, String?)>[
       if (plot.unitName != plot.name) (l10n.plotUnitName, plot.unitName),

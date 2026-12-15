@@ -1,5 +1,7 @@
 import 'dart:ui';
 
+import '../core/season.dart';
+
 import 'plot.dart';
 
 /// Groups the app derives from the plot data; they cannot be edited (ADR-027).
@@ -7,7 +9,7 @@ enum AutoGroup { variety, newPlanting, lastPlanting }
 
 /// The planting season [day] belongs to: from 1 November on, the coming year,
 /// so this year's plantings then count as last year's (ADR-054).
-int plantingSeason(DateTime day) => day.month >= 11 ? day.year + 1 : day.year;
+int plantingSeason(DateTime day) => seasonOf(day);
 
 /// Named set of plots, e.g. a site or a spraying round (ADR-027).
 class PlotGroupInfo {

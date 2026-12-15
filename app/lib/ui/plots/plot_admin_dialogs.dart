@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../api/plot_admin_api.dart';
+import '../../core/season.dart';
 import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
@@ -131,7 +132,7 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
 
 /// Adds the crop of an arable plot for one season.
 Future<bool?> showAddCropDialog(BuildContext context, PlotAdminApi api, PlotInfo plot) {
-  final season = TextEditingController(text: '${DateTime.now().year}');
+  final season = TextEditingController(text: '${seasonOf(DateTime.now())}');
   final eppo = TextEditingController();
   final name = TextEditingController();
   return showAppSheet<bool>(

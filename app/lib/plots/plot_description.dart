@@ -1,4 +1,5 @@
 import '../api/api_client.dart';
+import '../core/season.dart';
 import 'plot.dart';
 
 /// Built-in choices of the plot description (ADR-099); any other text is the
@@ -10,12 +11,13 @@ const caneTrainings = {'flat_bow', 'half_bow'};
 const soilKeys = ['all_green', 'alternate_green', 'all_open'];
 const tillageKeys = ['plough', 'mulch_till', 'direct_drill'];
 
-/// The wine year asked for: the running year from March on, before that the last.
-int currentWineYear(DateTime today) => today.month >= 3 ? today.year : today.year - 1;
+/// The wine year asked for: the running season (November to October).
+int currentWineYear(DateTime today) => seasonOf(today);
 
-/// Current plots still without values for [season]; empty before March.
+/// Current plots still without values for the running season; asked from
+/// March to October only (before March the year's values are not known yet).
 List<PlotInfo> plotsOpenFor(List<PlotInfo> plots, DateTime today) {
-  if (today.month < 3) return const [];
+  if (!seasonSurveyOpen(today)) return const [];
   final season = currentWineYear(today);
   return [
     for (final p in plots)

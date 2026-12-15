@@ -1,5 +1,7 @@
 import '../data/database.dart';
 
+export '../core/season.dart' show seasonOf;
+
 /// Fertilising after the DüV (ADR-091): what devices know of it. Needs, rules and
 /// the evaluation are kept on the server and edited online by `admin`.
 
@@ -193,6 +195,3 @@ List<FertiliserRecordInfo> validFertiliserRecords(Iterable<FertiliserRecordInfo>
     return byDay != 0 ? byDay : b.id.compareTo(a.id);
   });
 }
-
-/// The harvest year a dose on [day] counts for by default.
-int seasonOf(DateTime day) => day.year;

@@ -7,6 +7,7 @@ from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel
 
 from app.auth.deps import AdminDep, SessionDep, SettingsDep
+from app.reports.service import season_of
 from app.research import service
 from app.research.benchmark import Own, build_benchmark
 from app.research.references import REFERENCES
@@ -71,8 +72,7 @@ def _spread(values: dict[str, Any]) -> dict[str, Any]:
 
 
 def _current_season() -> int:
-    today = date.today()
-    return today.year + 1 if today.month >= 11 else today.year
+    return season_of(date.today())
 
 
 @router.get("")

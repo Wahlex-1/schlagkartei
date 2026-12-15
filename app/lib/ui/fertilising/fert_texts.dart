@@ -14,7 +14,7 @@ import '../products/products_screen.dart';
 /// Harvest year shown in the fertilising area; starts with the current one.
 class FertSeason extends Notifier<int> {
   @override
-  int build() => DateTime.now().year;
+  int build() => seasonOf(DateTime.now());
 
   void set(int season) => state = season;
 }

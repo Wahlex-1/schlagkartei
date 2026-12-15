@@ -38,6 +38,7 @@ from app.models import (
     TaskEventKind,
     User,
     WorkRecord,
+    WorkSession,
 )
 from app.work.task_tracks import task_lines
 from tests.conftest import BACKEND_DIR
@@ -142,6 +143,12 @@ async def test_seed_records_plant_protection_and_upkeep(demo_settings: Settings)
         assert await session.scalar(select(func.count()).select_from(MaintenanceItem)) == 4
         with pytest.raises(demo.NotDemo):
             await demo.protection(session, demo_settings)
+        # Long jobs are spread over working days, never one day past midnight.
+        longest = await session.scalar(
+            select(func.max(WorkSession.ended_at - WorkSession.started_at))
+        )
+        assert longest is not None
+        assert longest.total_seconds() <= demo.DEMO_DAY_S + 900
     await engine.dispose()
 
 
