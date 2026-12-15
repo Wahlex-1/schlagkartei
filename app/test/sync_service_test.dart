@@ -13,6 +13,7 @@ class FakeServer implements SyncApi {
   var seq = 0;
   var online = true;
   var pushCalls = 0;
+  var pushFails = false;
   Set<String> rejectIds = {};
   int pageSize = 500;
 
@@ -20,6 +21,7 @@ class FakeServer implements SyncApi {
   Future<List<PushResult>> push(List<PushItem> items) async {
     if (!online) throw const NetworkException('offline');
     pushCalls++;
+    if (pushFails) throw const ApiException(500, 'http_500');
     final results = <PushResult>[];
     for (final item in items) {
       if (rejectIds.contains(item.id)) {
@@ -174,6 +176,22 @@ void main() {
     await sync.run();
     expect(await probes(), hasLength(6));
     expect(await db.pullCursor(), 6);
+  });
+
+  test('a push the server refuses still pulls, and the outbox is kept', () async {
+    await repo.create('A');
+    server.pushFails = true;
+    server.addFromOtherDevice('other-1', 'neue Aufgabe');
+
+    final report = await sync.run();
+
+    expect(report.outcome, SyncOutcome.failed);
+    expect((await probes()).map((p) => p.note), contains('neue Aufgabe'));
+    expect(await outbox(), hasLength(1));
+
+    server.pushFails = false;
+    expect((await sync.run()).outcome, SyncOutcome.done);
+    expect(await outbox(), isEmpty);
   });
 
   test('concurrent runs share one sync', () async {

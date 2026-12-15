@@ -180,6 +180,29 @@ async def test_invalid_changes_are_rejected_individually(
     assert await count_probes(sessionmaker, good) == 1
 
 
+async def test_values_the_database_refuses_reject_only_their_change(
+    client: AsyncClient, device: dict[str, Any], sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    # A NUL character or a value beyond the column used to fail the whole batch
+    # with 500; the device then resent it forever and never pulled again.
+    good = uuid7()
+
+    results = await push(
+        client,
+        device["access_token"],
+        ("sync_probes", uuid7(), probe("aus PDF kopiert\u0000")),
+        ("sync_probes", uuid7(), probe(recorded_at="0001-01-01T00:30:00+01:00")),
+        ("sync_probes", good, probe()),
+    )
+
+    assert [(r["status"], r["reason"]) for r in results] == [
+        ("rejected", "invalid_payload:nul_character"),
+        ("rejected", "invalid_value"),
+        ("accepted", None),
+    ]
+    assert await count_probes(sessionmaker, good) == 1
+
+
 async def test_correction_as_reversal_plus_new_record(
     client: AsyncClient, device: dict[str, Any]
 ) -> None:

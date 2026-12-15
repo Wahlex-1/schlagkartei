@@ -8,9 +8,11 @@ from typing import Any
 
 from pydantic import ValidationError
 from sqlalchemy import select, text
+from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.deps import Principal
+from app.errors import is_refused_value
 from app.ids import is_uuid7
 from app.models import SyncConflict
 from app.models.base import SERVER_SEQ_LOCK_KEY
@@ -48,9 +50,44 @@ async def push(
     await session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": SERVER_SEQ_LOCK_KEY})
     session.info["server_seq_locked"] = True
 
-    results = [await _push_one(session, principal, change) for change in changes]
+    results = [await _push_one_safely(session, principal, change) for change in changes]
     await session.commit()
     return results
+
+
+async def _push_one_safely(
+    session: AsyncSession, principal: Principal, change: PushChange
+) -> PushResult:
+    """One change in its own savepoint: a value the database refuses (a NUL
+    character, a number beyond the column) rejects only this change. Failing the
+    whole batch would make the device resend it forever and never pull again."""
+    if _has_nul(change.payload):
+        logger.info("push rejected table=%s id=%s reason=nul_character", change.table, change.id)
+        return PushResult(change.id, PushStatus.rejected, "invalid_payload:nul_character")
+    try:
+        async with session.begin_nested():
+            return await _push_one(session, principal, change)
+    except DBAPIError as exc:
+        if not is_refused_value(exc):
+            raise
+        logger.warning(
+            "push rejected table=%s id=%s reason=database_refused: %s",
+            change.table,
+            change.id,
+            str(exc.orig).splitlines()[0] if exc.orig else exc,
+        )
+        return PushResult(change.id, PushStatus.rejected, "invalid_value")
+
+
+def _has_nul(value: Any) -> bool:
+    """PostgreSQL text cannot hold U+0000."""
+    if isinstance(value, str):
+        return "\x00" in value
+    if isinstance(value, dict):
+        return any(_has_nul(k) or _has_nul(v) for k, v in value.items())
+    if isinstance(value, list):
+        return any(_has_nul(v) for v in value)
+    return False
 
 
 async def _push_one(session: AsyncSession, principal: Principal, change: PushChange) -> PushResult:

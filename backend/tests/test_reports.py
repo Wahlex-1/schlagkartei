@@ -443,6 +443,12 @@ async def test_reports_and_rates_are_for_admin_only(
     assert (await client.get(f"{ADMIN}/cost-rates", headers=headers)).status_code == 403
 
 
+async def test_impossible_periods_are_refused(client: AsyncClient, admin: AdminLogin) -> None:
+    for query in ("season=0", "season=99999", "from=0001-01-01&to=2999-12-31"):
+        response = await client.get(f"{ADMIN}/reports?{query}", headers=admin.headers)
+        assert response.status_code == 422, query
+
+
 async def test_a_rate_names_exactly_its_subject(client: AsyncClient, admin: AdminLogin) -> None:
     response = await client.post(
         f"{ADMIN}/cost-rates",

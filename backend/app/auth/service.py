@@ -177,13 +177,17 @@ async def enroll(
 # --- Web login ---------------------------------------------------------------
 
 
-# After this many failed logins for one user name within the window, further
-# attempts are refused until the window has passed (brute force, independent of IP).
+# After this many failed logins for one user name from one address within the
+# window, that address is refused until the window has passed (brute force).
 LOGIN_MAX_FAILURES = 10
+# From all addresses together a name is locked only after many more failures:
+# this still stops a spread-out attack, but a stranger can no longer lock the
+# farm manager out with ten wrong passwords from anywhere (ADR-104).
+LOGIN_MAX_FAILURES_ALL = 100
 LOGIN_LOCK_WINDOW = timedelta(minutes=15)
 
 
-async def _login_locked(session: AsyncSession, username: str) -> bool:
+async def _login_locked(session: AsyncSession, username: str, ip: str) -> bool:
     since = datetime.now(UTC) - LOGIN_LOCK_WINDOW
     last_ok = (
         select(func.max(AuthEvent.ts))
@@ -191,20 +195,26 @@ async def _login_locked(session: AsyncSession, username: str) -> bool:
         .where(AuthEvent.kind == AuthEventKind.login, User.username == username)
         .scalar_subquery()
     )
-    failures = await session.scalar(
-        select(func.count()).where(
-            AuthEvent.kind == AuthEventKind.login_failed,
-            AuthEvent.detail["username"].astext == username,
-            AuthEvent.ts > func.greatest(since, func.coalesce(last_ok, since)),
+    row = (
+        await session.execute(
+            select(
+                func.count(),
+                func.count().filter(AuthEvent.ip == ip),
+            ).where(
+                AuthEvent.kind == AuthEventKind.login_failed,
+                AuthEvent.detail["username"].astext == username,
+                AuthEvent.ts > func.greatest(since, func.coalesce(last_ok, since)),
+            )
         )
-    )
-    return (failures or 0) >= LOGIN_MAX_FAILURES
+    ).one()
+    everywhere, here = row
+    return here >= LOGIN_MAX_FAILURES or everywhere >= LOGIN_MAX_FAILURES_ALL
 
 
 async def login(
     session: AsyncSession, username: str, password: str, settings: Settings, ip: str
 ) -> IssuedTokens:
-    if await _login_locked(session, username):
+    if await _login_locked(session, username, ip):
         raise ApiError(status.HTTP_429_TOO_MANY_REQUESTS, "login_locked")
     user = await session.scalar(select(User).where(User.username == username))
     password_ok = verify_password(user.password_hash if user else None, password)

@@ -101,13 +101,17 @@ async def get_report(
     session: SessionDep,
     first_day: Annotated[date | None, Query(alias="from")] = None,
     last_day: Annotated[date | None, Query(alias="to")] = None,
-    season: int | None = None,
+    season: Annotated[int | None, Query(ge=2000, le=2100)] = None,
     include_transit: bool = True,
 ) -> ReportOut:
     """A period from/to (days in Europe/Berlin, inclusive) or a season."""
     if season is not None:
         first_day, last_day = season_bounds(season)
     if first_day is None or last_day is None or last_day < first_day:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "invalid_period")
+    # Day boundaries are converted with time zones; the first and last
+    # representable days would overflow (and no farm records work there).
+    if first_day.year < 1900 or last_day.year > 2200:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "invalid_period")
     r = await build_report(
         session, first_day, last_day, include_transit=include_transit, estimate_ticked=True

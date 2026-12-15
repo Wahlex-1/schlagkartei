@@ -43,10 +43,21 @@ class SyncService {
   Future<SyncReport> _run() async {
     SyncReport report;
     try {
-      await _push();
-      await afterPush?.call();
+      // A push the server refuses as a whole must not stop the pull too:
+      // the device would otherwise never get new tasks or plots again.
+      ApiException? pushError;
+      try {
+        await _push();
+        await afterPush?.call();
+      } on DeviceRevokedException {
+        rethrow;
+      } on ApiException catch (e) {
+        pushError = e;
+      }
       await _pull();
-      report = SyncReport(SyncOutcome.done, at: AppTime.nowUtc());
+      report = pushError == null
+          ? SyncReport(SyncOutcome.done, at: AppTime.nowUtc())
+          : SyncReport(SyncOutcome.failed, error: pushError);
     } on NetworkException catch (e) {
       report = SyncReport(SyncOutcome.offline, error: e);
     } on DeviceRevokedException {
