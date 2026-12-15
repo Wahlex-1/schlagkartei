@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../map/label_placement.dart';
 import '../../map/place_names.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
@@ -134,34 +135,45 @@ class _PlotLabels extends StatelessWidget {
     final visible = camera.visibleBounds;
     // Zoomed in far with parcels shown, parcel numbers replace the plot names.
     final parcelLabels = showParcels && camera.zoom >= _parcelLabelsFromZoom;
-    final markers = <Marker>[];
-    for (final plot in plots) {
+    // Larger plots first: where names would overlap, the larger one keeps its
+    // name and the smaller one shows it again when zoomed in.
+    final candidates = <LabelCandidate<int>>[];
+    final labels = <(LatLng, String, double, double)>[];
+    final base = DefaultTextStyle.of(context).style;
+    void candidate(LatLng point, String text, double fontSize, double maxWidth) {
+      final width = labelWidth(text, fontSize, base: base, max: maxWidth);
+      final height = fontSize + 10;
+      candidates.add(
+        LabelCandidate(labels.length, camera.latLngToScreenOffset(point), Size(width, height)),
+      );
+      labels.add((point, text, fontSize, width));
+    }
+
+    final byArea = [...plots]..sort((a, b) => b.areaM2Calc.compareTo(a.areaM2Calc));
+    for (final plot in byArea) {
       final point = labelPoint(plot.polygons);
       if (point == null || !visible.contains(point)) continue;
       if (!parcelLabels) {
-        markers.add(
-          Marker(
-            point: point,
-            width: 180,
-            height: 24,
-            child: Center(child: OutlinedLabel(plot.name, fontSize: 13)),
-          ),
-        );
+        candidate(point, plot.name, 13, 180);
         continue;
       }
       for (final parcel in plot.parcels) {
         final parcelPoint = labelPoint(parcel.polygons);
         if (parcelPoint == null) continue;
-        markers.add(
-          Marker(
-            point: parcelPoint,
-            width: 120,
-            height: 22,
-            child: Center(child: OutlinedLabel(parcel.parcelNumber, fontSize: 12)),
-          ),
-        );
+        candidate(parcelPoint, parcel.parcelNumber, 12, 120);
       }
     }
+    final shown = placeLabels(candidates);
+    final markers = [
+      for (final (i, (point, text, fontSize, width)) in labels.indexed)
+        if (shown.contains(i))
+          Marker(
+            point: point,
+            width: width,
+            height: fontSize + 11,
+            child: Center(child: OutlinedLabel(text, fontSize: fontSize)),
+          ),
+    ];
     return IgnorePointer(child: MarkerLayer(markers: markers));
   }
 }
