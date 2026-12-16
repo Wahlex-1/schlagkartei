@@ -248,6 +248,11 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
                 style: theme.textTheme.bodySmall,
               ),
             ),
+          if (task == null && widget.taskId == null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(l10n.liveNoTaskHint, style: theme.textTheme.bodySmall),
+            ),
           DropdownButtonFormField<WorkTypeInfo>(
             isExpanded: true,
             initialValue: _type,

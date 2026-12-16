@@ -1636,5 +1636,12 @@
   "plotSpacingInvalid": "Podaj liczbę w metrach, np. 2,0.",
   "plotAzimuthInvalid": "Podaj stopnie od 0 do poniżej 360.",
   "plotParcelsMissing": "Wybierz co najmniej jedną działkę.",
-  "sprayValueTooLarge": "Ta wartość jest bardzo duża. Sprawdź ją."
+  "sprayValueTooLarge": "Ta wartość jest bardzo duża. Sprawdź ją.",
+  "workStartNow": "Rozpocznij teraz",
+  "workStartNowHint": "Rejestruje na bieżąco, także bez zadania.",
+  "workBookLater": "Dopisz później",
+  "workBookLaterHint": "Wpisz wykonaną pracę z dniem i godziną.",
+  "liveNoTaskHint": "Bez zadania. Kierownictwo może później dodać do niej zadanie.",
+  "workAddTask": "Utwórz do tego zadanie",
+  "workBookedToTask": "Zadanie utworzone, praca do niego przypisana."
 }

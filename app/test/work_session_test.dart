@@ -221,6 +221,23 @@ void main() {
       expect(deletedSessions(restoredAll), isEmpty);
     });
 
+    test('work started without a task is booked to one created later (ADR-106)', () {
+      expect(original.taskId, isNull);
+      const admin = WorkBookings(userId: 'admin');
+      final booked = admin.withTask(original, 'task-1');
+      final all = [original, admin.reversal(original), booked];
+      expect(booked.taskId, 'task-1');
+      expect(booked.isReversal, isFalse);
+      expect(booked.correctsId, original.id);
+      expect(booked.source, original.source);
+      expect(booked.createdBy, 'admin');
+      expect(sameWork(original, booked), isTrue);
+      expect([for (final r in booked.records) r.id], isNot(contains(original.records.first.id)));
+      expect(visibleSessions(all), [booked]);
+      expect(deletedSessions(all), isEmpty);
+      expect(replacementOf(original, all), booked);
+    });
+
     test('only by the recording person or admin, and only once', () {
       final reversal = _bookings.reversal(original);
       bool can(String user, {bool admin = false, Set<String> reversed = const {}}) =>

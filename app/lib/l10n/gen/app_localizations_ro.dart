@@ -5835,4 +5835,25 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get sprayValueTooLarge => 'Valoarea este foarte mare. Verificați-o.';
+
+  @override
+  String get workStartNow => 'Începeți acum';
+
+  @override
+  String get workStartNowHint => 'Înregistrează pe loc, și fără sarcină.';
+
+  @override
+  String get workBookLater => 'Adăugați ulterior';
+
+  @override
+  String get workBookLaterHint => 'Introduceți lucrarea făcută cu ziua și ora.';
+
+  @override
+  String get liveNoTaskHint => 'Fără sarcină. Conducerea fermei poate adăuga sarcina mai târziu.';
+
+  @override
+  String get workAddTask => 'Creați o sarcină pentru aceasta';
+
+  @override
+  String get workBookedToTask => 'Sarcina a fost creată și lucrarea atribuită ei.';
 }

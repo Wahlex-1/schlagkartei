@@ -5801,4 +5801,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sprayValueTooLarge => 'This value is very large. Please check it.';
+
+  @override
+  String get workStartNow => 'Start now';
+
+  @override
+  String get workStartNowHint => 'Records as you work, also without a task.';
+
+  @override
+  String get workBookLater => 'Add afterwards';
+
+  @override
+  String get workBookLaterHint => 'Enter finished work with day and time.';
+
+  @override
+  String get liveNoTaskHint => 'Without a task. The farm manager can add the task later.';
+
+  @override
+  String get workAddTask => 'Create a task for it';
+
+  @override
+  String get workBookedToTask => 'Task created and the work booked to it.';
 }

@@ -92,10 +92,24 @@ class TrackPointOut(BaseModel):
 
 @router.get("/admin/work-sessions/{session_id}/track")
 async def get_track(session_id: uuid.UUID, _: AdminDep, session: SessionDep) -> list[TrackPointOut]:
-    """Raw points of a GPS entry while they are kept (§12); admin only."""
-    chunks = await session.scalars(
-        select(TrackChunk)
-        .where(TrackChunk.session_id == session_id)
-        .order_by(TrackChunk.started_at)
-    )
-    return [TrackPointOut.model_validate(p) for c in chunks for p in c.points]
+    """Raw points of a GPS entry while they are kept (§12); admin only.
+
+    A changed entry, or one booked to a task afterwards (ADR-106), is a new
+    entry in place of the recorded one; its track stays with the original.
+    """
+    current: uuid.UUID | None = session_id
+    for _step in range(50):
+        if current is None:
+            break
+        chunks = list(
+            await session.scalars(
+                select(TrackChunk)
+                .where(TrackChunk.session_id == current)
+                .order_by(TrackChunk.started_at)
+            )
+        )
+        if chunks:
+            return [TrackPointOut.model_validate(p) for c in chunks for p in c.points]
+        row = await session.get(WorkSession, current)
+        current = None if row is None or row.is_reversal else row.corrects_id
+    return []

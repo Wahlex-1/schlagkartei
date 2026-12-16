@@ -219,8 +219,10 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           ? await services.taskAdmin.create(body)
           : await services.taskAdmin.update(widget.task!.id, widget.task!.version, body);
       await refreshTasks(services);
+      final workId = widget.task == null ? widget.prefill?.workSessionId : null;
+      final booked = workId != null && await bookWorkToTask(ref, workId, saved.id);
       if (!mounted) return;
-      showSnack(context, l10n.taskSaved);
+      showSnack(context, booked ? l10n.workBookedToTask : l10n.taskSaved);
       context.pushReplacement('/tasks/${saved.id}');
     } on Object catch (e) {
       if (mounted) showSnack(context, errorText(l10n, e));

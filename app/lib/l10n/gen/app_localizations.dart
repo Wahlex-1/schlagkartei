@@ -9921,6 +9921,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Der Wert ist sehr groß. Bitte prüfen.'**
   String get sprayValueTooLarge;
+
+  /// No description provided for @workStartNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Jetzt starten'**
+  String get workStartNow;
+
+  /// No description provided for @workStartNowHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Läuft mit, auch ohne Aufgabe.'**
+  String get workStartNowHint;
+
+  /// No description provided for @workBookLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Nachtragen'**
+  String get workBookLater;
+
+  /// No description provided for @workBookLaterHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigte Arbeit mit Tag und Uhrzeit eintragen.'**
+  String get workBookLaterHint;
+
+  /// No description provided for @liveNoTaskHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Aufgabe. Die Betriebsleitung kann die Aufgabe später dazu anlegen.'**
+  String get liveNoTaskHint;
+
+  /// No description provided for @workAddTask.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe dazu anlegen'**
+  String get workAddTask;
+
+  /// No description provided for @workBookedToTask.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe angelegt und die Arbeit ihr zugeordnet.'**
+  String get workBookedToTask;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

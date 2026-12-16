@@ -14,6 +14,27 @@ final workSessionsProvider = StreamProvider<List<WorkSessionInfo>>((ref) {
   return sessions?.watchAll() ?? Stream.value(const []);
 });
 
+/// Books work started without a task to [taskId], created afterwards
+/// (ADR-106): a reversal and the same entry with the task, as entries are
+/// never changed (rule 2). False if the entry was changed or deleted meanwhile.
+Future<bool> bookWorkToTask(WidgetRef ref, String sessionId, String taskId) async {
+  final services = ref.read(servicesProvider);
+  if (services == null) return false;
+  final all = await services.workSessions.watchAll().first;
+  final original = all.where((s) => s.id == sessionId).firstOrNull;
+  if (original == null ||
+      original.taskId != null ||
+      original.isReversal ||
+      reversedSessions(all).contains(original.id)) {
+    return false;
+  }
+  final bookings = WorkBookings(userId: services.session.user.id);
+  await services.workSessions.record(bookings.reversal(original));
+  await services.workSessions.record(bookings.withTask(original, taskId));
+  ref.invalidate(workSessionsProvider);
+  return true;
+}
+
 final workTypesProvider = StreamProvider<List<WorkTypeInfo>>((ref) {
   final work = ref.watch(servicesProvider)?.work;
   return work?.watchWorkTypes() ?? Stream.value(const []);

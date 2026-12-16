@@ -51,6 +51,7 @@ class TaskPrefill {
     this.priority,
     this.assignedIds = const [],
     this.notes,
+    this.workSessionId,
   });
 
   factory TaskPrefill.fromProposal(Proposal p) => TaskPrefill(
@@ -70,6 +71,10 @@ class TaskPrefill {
   final TaskPriority? priority;
   final List<String> assignedIds;
   final String? notes;
+
+  /// A work entry started without a task: booked to the new task once it is
+  /// saved (ADR-106).
+  final String? workSessionId;
 }
 
 class AlertPrefill {

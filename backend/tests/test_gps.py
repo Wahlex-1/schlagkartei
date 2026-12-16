@@ -13,7 +13,8 @@ from app.work.gps import delete_old_tracks
 from tests.conftest import AdminLogin, enrolled_device
 from tests.test_spray_plans import refs as refs  # fixture
 from tests.test_sync import pull_all, push
-from tests.test_work_sessions import entry, record, work_types  # noqa: F401
+from tests.test_tasks import create_task
+from tests.test_work_sessions import entry, mirror, record, work_types  # noqa: F401
 
 GPS = "/api/v1/admin/settings/gps"
 DAY = ("2026-05-05T07:10:00+02:00", "2026-05-05T08:00:00+02:00")
@@ -123,3 +124,37 @@ async def test_track_chunks_belong_to_an_own_gps_session_and_only_admin_reads_th
         assert await delete_old_tracks(session, ended + timedelta(days=89), 90) == 0
         assert await delete_old_tracks(session, ended + timedelta(days=91), 90) >= 1
     assert (await client.get(url, headers=admin.headers)).json() == []
+
+
+async def test_work_booked_to_a_task_afterwards_keeps_its_track(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],  # noqa: F811
+    staff: dict[str, Any],
+) -> None:
+    """Started without a task, the task created later (ADR-106)."""
+    plot = refs["plots"][0]["id"]
+    me = staff["user"]["id"]
+    token = staff["access_token"]
+    gps = entry(work_types["pruning"], [me], [(plot, DAY)], source="gps")
+    gps_id, status, _ = await record(client, token, gps)
+    assert status == "accepted"
+    times = ["2026-05-05T07:10:00+02:00", "2026-05-05T07:10:05+02:00"]
+    [result] = await push(client, token, ("track_chunks", uuid7(), chunk(gps_id, times)))
+    assert result["status"] == "accepted", result
+
+    task = await create_task(client, admin, work_type_id=work_types["pruning"], plot_ids=[plot])
+    assert (await record(client, admin.access_token, mirror(gps, gps_id)))[1] == "accepted"
+    booked = {
+        **gps,
+        "task_id": task["id"],
+        "corrects_id": str(gps_id),
+        "records": [{**r, "id": str(uuid7())} for r in gps["records"]],
+    }
+    booked_id, status, reason = await record(client, admin.access_token, booked)
+    assert status == "accepted", reason
+
+    url = f"/api/v1/admin/work-sessions/{booked_id}/track"
+    track = (await client.get(url, headers=admin.headers)).json()
+    assert [p["ts"] for p in track] == ["2026-05-05T05:10:00Z", "2026-05-05T05:10:05Z"]

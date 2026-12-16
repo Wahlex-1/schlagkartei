@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../core/units.dart';
@@ -137,6 +138,15 @@ class WorkSessionScreen extends ConsumerWidget {
                 onPressed: () => _restore(context, ref, s),
               ),
             ),
+          if (canReverse && s.taskId == null && (services?.session.isAdmin ?? false))
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.add_task),
+                label: Text(l10n.workAddTask),
+                onPressed: () => context.push('/tasks/new', extra: taskPrefillFor(s)),
+              ),
+            ),
           if (replacement != null) _LinkTile(text: l10n.workReplacedHint, to: replacement.id),
           if (earlier != null)
             _LinkTile(
@@ -265,4 +275,19 @@ Future<void> reverseSession(BuildContext context, WidgetRef ref, WorkSessionInfo
   } on Object catch (e) {
     if (context.mounted) showSnack(context, workSessionErrorText(l10n, e));
   }
+}
+
+/// A task for work started without one (ADR-106): its type, plots, people
+/// and day; saving it books the work to it.
+TaskPrefill taskPrefillFor(WorkSessionInfo s) {
+  final day = AppTime.toBerlin(s.startedAt);
+  return TaskPrefill(
+    workTypeId: s.workTypeId,
+    plotIds: [
+      ...{for (final r in s.records) ?r.plotId},
+    ],
+    due: DateTime.utc(day.year, day.month, day.day),
+    assignedIds: s.crewUserIds,
+    workSessionId: s.id,
+  );
 }

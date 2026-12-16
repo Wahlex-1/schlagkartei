@@ -5854,4 +5854,25 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sprayValueTooLarge => 'Ta wartość jest bardzo duża. Sprawdź ją.';
+
+  @override
+  String get workStartNow => 'Rozpocznij teraz';
+
+  @override
+  String get workStartNowHint => 'Rejestruje na bieżąco, także bez zadania.';
+
+  @override
+  String get workBookLater => 'Dopisz później';
+
+  @override
+  String get workBookLaterHint => 'Wpisz wykonaną pracę z dniem i godziną.';
+
+  @override
+  String get liveNoTaskHint => 'Bez zadania. Kierownictwo może później dodać do niej zadanie.';
+
+  @override
+  String get workAddTask => 'Utwórz do tego zadanie';
+
+  @override
+  String get workBookedToTask => 'Zadanie utworzone, praca do niego przypisana.';
 }

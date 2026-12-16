@@ -1448,3 +1448,17 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Gespeicherte Einträge behalten ihr Jahr. Bewegungsdaten werden nicht umgeschrieben (Regel 2).
 - Eine Düngung, die im November oder Dezember 2026 schon mit dem Jahr 2026 aufgezeichnet wurde, bleibt bei 2026. Sie lässt sich bei Bedarf per Storno und Neuaufzeichnung umbuchen.
 - Ältere App-Stände zeigen Düngung und Kultur bis zum Update noch nach Kalenderjahr.
+
+## ADR-106 · Arbeit ohne Aufgabe starten, Aufgabe später anlegen (15.12.2026)
+
+**Kontext:** Auf dem Handy ließ sich eine Arbeit nur aus einer Aufgabe heraus starten („Starten“ auf der Aufgabe). Wer spontan losfährt, musste erst eine Aufgabe anlegen lassen oder die Arbeit hinterher nachtragen. Die App selbst konnte schon ohne Aufgabe aufzeichnen, es fehlte nur der Einstieg.
+
+**Entscheidung:**
+- **Starten ohne Aufgabe:** Das „+“ auf dem Reiter „Arbeit“ bietet auf Android und iOS „Jetzt starten“ und „Nachtragen“. „Jetzt starten“ öffnet die bekannte Startseite ohne Aufgabe, mit Arbeitsart, Schlag, GPS und Helfern wie bisher. Das geht für alle Rollen und offline. Die Web-Version hat keine laufende Arbeit und trägt weiter nur nach.
+- **Aufgabe später anlegen:** Eine gültige Arbeit ohne Aufgabe zeigt der Betriebsleitung „Aufgabe dazu anlegen“. Das Aufgaben-Formular ist vorausgefüllt mit Arbeitsart, Schlägen, beteiligten Personen und dem Tag der Arbeit. Aufgaben bleiben Stammdaten der Betriebsleitung und werden online angelegt (Regel 4).
+- **Zuordnung:** Nach dem Speichern der Aufgabe wird die Arbeit storniert und unverändert, aber mit der Aufgabe, neu gebucht (Regel 2, wie „Arbeit ändern“, ADR-081). Danach zählt sie beim Fortschritt der Aufgabe mit. Wurde die Arbeit inzwischen geändert oder gelöscht, wird nur die Aufgabe angelegt.
+- **GPS-Spur:** Die Rohpunkte bleiben beim ursprünglichen Eintrag. Die Spur eines Eintrags sucht der Server über `corrects_id` rückwärts, bis er Punkte findet. Das gilt ebenso für geänderte Einträge.
+
+**Folgen:**
+- Im Verlauf einer zugeordneten Arbeit stehen Storno und Neubuchung, „Erfasst von“ ist danach die Betriebsleitung.
+- Ist eine Person der Arbeit inzwischen deaktiviert, lehnt der Server die Neubuchung ab („crew_inactive“). Die Aufgabe bleibt dann ohne die Arbeit.

@@ -3812,5 +3812,12 @@
   "plotSpacingInvalid": "Bitte eine Zahl in Metern eingeben, z. B. 2,0.",
   "plotAzimuthInvalid": "Bitte eine Gradzahl von 0 bis unter 360 eingeben.",
   "plotParcelsMissing": "Bitte mindestens ein Flurstück wählen.",
-  "sprayValueTooLarge": "Der Wert ist sehr groß. Bitte prüfen."
+  "sprayValueTooLarge": "Der Wert ist sehr groß. Bitte prüfen.",
+  "workStartNow": "Jetzt starten",
+  "workStartNowHint": "Läuft mit, auch ohne Aufgabe.",
+  "workBookLater": "Nachtragen",
+  "workBookLaterHint": "Erledigte Arbeit mit Tag und Uhrzeit eintragen.",
+  "liveNoTaskHint": "Ohne Aufgabe. Die Betriebsleitung kann die Aufgabe später dazu anlegen.",
+  "workAddTask": "Aufgabe dazu anlegen",
+  "workBookedToTask": "Aufgabe angelegt und die Arbeit ihr zugeordnet."
 }

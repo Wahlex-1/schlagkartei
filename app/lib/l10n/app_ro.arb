@@ -1636,5 +1636,12 @@
   "plotSpacingInvalid": "Introduceți un număr în metri, de ex. 2,0.",
   "plotAzimuthInvalid": "Introduceți grade de la 0 până sub 360.",
   "plotParcelsMissing": "Alegeți cel puțin o parcelă cadastrală.",
-  "sprayValueTooLarge": "Valoarea este foarte mare. Verificați-o."
+  "sprayValueTooLarge": "Valoarea este foarte mare. Verificați-o.",
+  "workStartNow": "Începeți acum",
+  "workStartNowHint": "Înregistrează pe loc, și fără sarcină.",
+  "workBookLater": "Adăugați ulterior",
+  "workBookLaterHint": "Introduceți lucrarea făcută cu ziua și ora.",
+  "liveNoTaskHint": "Fără sarcină. Conducerea fermei poate adăuga sarcina mai târziu.",
+  "workAddTask": "Creați o sarcină pentru aceasta",
+  "workBookedToTask": "Sarcina a fost creată și lucrarea atribuită ei."
 }

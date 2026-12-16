@@ -19,6 +19,7 @@ import '../spray/spray_texts.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
+import '../widgets/sheet.dart';
 import 'helper_counter.dart';
 import 'live_work_banner.dart';
 import 'work_session_screen.dart';
@@ -44,7 +45,14 @@ class WorkSessionsScreen extends ConsumerWidget {
             icon: const Icon(Icons.sync),
             onPressed: () => unawaited(services!.scheduler!.runNow()),
           ),
-        AddAction(tooltip: l10n.workAdd, onPressed: () => context.push('/work/new')),
+        AddAction(
+          tooltip: l10n.workAdd,
+          // On the phone work can be started right away, also without a task
+          // (ADR-106); the web has no live work and books afterwards only.
+          onPressed: () => services?.liveWork == null
+              ? context.push('/work/new')
+              : unawaited(_chooseAdd(context)),
+        ),
         PopupMenuButton<String>(
           onSelected: (v) => context.push('/work/deleted'),
           itemBuilder: (_) => [PopupMenuItem(value: 'deleted', child: Text(l10n.workDeleted))],
@@ -197,4 +205,30 @@ class _SessionList extends ConsumerWidget {
       },
     );
   }
+}
+
+/// "Start now" or "Book afterwards" (ADR-106).
+Future<void> _chooseAdd(BuildContext context) async {
+  final l10n = AppLocalizations.of(context);
+  final route = await showAppSheet<String>(
+    context,
+    builder: (context) => SheetList(
+      title: Text(l10n.workAdd),
+      children: [
+        ListTile(
+          leading: const Icon(Icons.play_arrow_outlined),
+          title: Text(l10n.workStartNow),
+          subtitle: Text(l10n.workStartNowHint),
+          onTap: () => Navigator.pop(context, '/live/start'),
+        ),
+        ListTile(
+          leading: const Icon(Icons.edit_calendar_outlined),
+          title: Text(l10n.workBookLater),
+          subtitle: Text(l10n.workBookLaterHint),
+          onTap: () => Navigator.pop(context, '/work/new'),
+        ),
+      ],
+    ),
+  );
+  if (route != null && context.mounted) await context.push(route);
 }

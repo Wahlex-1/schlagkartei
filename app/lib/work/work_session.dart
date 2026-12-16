@@ -597,38 +597,44 @@ class WorkBookings {
   /// own records, so only entries they recorded (and see in full) can be mirrored.
   WorkSessionInfo reversal(WorkSessionInfo original) => _copy(original, reversal: true);
 
-  WorkSessionInfo _copy(WorkSessionInfo original, {required bool reversal}) => WorkSessionInfo(
-    id: newId(),
-    crewUserIds: original.crewUserIds,
-    helpers: original.helpers,
-    workTypeId: original.workTypeId,
-    machineId: original.machineId,
-    implementId: original.implementId,
-    taskId: original.taskId,
-    startedAt: original.startedAt,
-    endedAt: original.endedAt,
-    source: original.source,
-    note: original.note,
-    isReversal: reversal,
-    correctsId: original.id,
-    createdBy: userId,
-    syncState: RowSyncState.pending,
-    records: [
-      for (final r in original.records)
-        WorkRecordInfo(
-          id: newId(),
-          userId: r.userId,
-          plotId: r.plotId,
-          startedAt: r.startedAt,
-          endedAt: r.endedAt,
-          workedAreaM2: r.workedAreaM2,
-          workedRows: r.workedRows,
-          workedSharePct: r.workedSharePct,
-          fieldTimeS: r.fieldTimeS,
-          transitTimeS: r.transitTimeS,
-        ),
-    ],
-  );
+  /// [original] again, now booked to [taskId]: started without a task, the
+  /// task created afterwards (ADR-106). Book [reversal] of the original first.
+  WorkSessionInfo withTask(WorkSessionInfo original, String taskId) =>
+      _copy(original, reversal: false, taskId: taskId);
+
+  WorkSessionInfo _copy(WorkSessionInfo original, {required bool reversal, String? taskId}) =>
+      WorkSessionInfo(
+        id: newId(),
+        crewUserIds: original.crewUserIds,
+        helpers: original.helpers,
+        workTypeId: original.workTypeId,
+        machineId: original.machineId,
+        implementId: original.implementId,
+        taskId: taskId ?? original.taskId,
+        startedAt: original.startedAt,
+        endedAt: original.endedAt,
+        source: original.source,
+        note: original.note,
+        isReversal: reversal,
+        correctsId: original.id,
+        createdBy: userId,
+        syncState: RowSyncState.pending,
+        records: [
+          for (final r in original.records)
+            WorkRecordInfo(
+              id: newId(),
+              userId: r.userId,
+              plotId: r.plotId,
+              startedAt: r.startedAt,
+              endedAt: r.endedAt,
+              workedAreaM2: r.workedAreaM2,
+              workedRows: r.workedRows,
+              workedSharePct: r.workedSharePct,
+              fieldTimeS: r.fieldTimeS,
+              transitTimeS: r.transitTimeS,
+            ),
+        ],
+      );
 }
 
 List<String> _ids(Object? value) => [

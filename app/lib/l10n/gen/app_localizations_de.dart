@@ -5819,4 +5819,26 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sprayValueTooLarge => 'Der Wert ist sehr groß. Bitte prüfen.';
+
+  @override
+  String get workStartNow => 'Jetzt starten';
+
+  @override
+  String get workStartNowHint => 'Läuft mit, auch ohne Aufgabe.';
+
+  @override
+  String get workBookLater => 'Nachtragen';
+
+  @override
+  String get workBookLaterHint => 'Erledigte Arbeit mit Tag und Uhrzeit eintragen.';
+
+  @override
+  String get liveNoTaskHint =>
+      'Ohne Aufgabe. Die Betriebsleitung kann die Aufgabe später dazu anlegen.';
+
+  @override
+  String get workAddTask => 'Aufgabe dazu anlegen';
+
+  @override
+  String get workBookedToTask => 'Aufgabe angelegt und die Arbeit ihr zugeordnet.';
 }

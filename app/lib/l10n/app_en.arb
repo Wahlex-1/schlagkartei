@@ -1653,5 +1653,12 @@
   "plotSpacingInvalid": "Please enter a number in metres, e.g. 2.0.",
   "plotAzimuthInvalid": "Please enter degrees from 0 to below 360.",
   "plotParcelsMissing": "Please choose at least one parcel.",
-  "sprayValueTooLarge": "This value is very large. Please check it."
+  "sprayValueTooLarge": "This value is very large. Please check it.",
+  "workStartNow": "Start now",
+  "workStartNowHint": "Records as you work, also without a task.",
+  "workBookLater": "Add afterwards",
+  "workBookLaterHint": "Enter finished work with day and time.",
+  "liveNoTaskHint": "Without a task. The farm manager can add the task later.",
+  "workAddTask": "Create a task for it",
+  "workBookedToTask": "Task created and the work booked to it."
 }
