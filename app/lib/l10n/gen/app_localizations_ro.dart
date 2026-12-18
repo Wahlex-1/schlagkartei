@@ -4011,7 +4011,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get guidanceFormat => 'Format fișier';
 
   @override
-  String get guidanceFormatIsoxml => 'ISO-XML – Fendt, Claas, Müller, Topcon (ISOBUS)';
+  String get guidanceFormatFendt => 'FendtONE – un câmp pe parcelă (stick USB la terminal)';
+
+  @override
+  String get guidanceFormatIsoxml => 'ISO-XML – Claas, Müller, Topcon, alte terminale ISOBUS';
 
   @override
   String get guidanceFormatShapefile => 'Shapefile – John Deere Operations Center, general';
@@ -4031,7 +4034,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get guidanceUsbHint =>
-      'Dezarhivați conținutul fișierului ZIP direct pe un stick USB gol. FendtONE: încărcați ZIP-ul în FendtONE offboard la Câmpuri → Import, astfel limitele ajung ca și câmpuri (de pe stick la terminal ajung în Task Doc). John Deere: încărcați ZIP-ul în Operations Center la Limite.';
+      'Dezarhivați conținutul fișierului ZIP direct pe un stick USB gol. FendtONE: pe stick se află apoi câte un fișier Field_….zip pe parcelă – nu le dezarhivați, importați-le la terminal ca și câmpuri. John Deere: încărcați ZIP-ul în Operations Center la Limite.';
 
   @override
   String get guidanceSelectAll => 'Selectează tot';

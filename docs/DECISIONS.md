@@ -1462,3 +1462,17 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 **Folgen:**
 - Im Verlauf einer zugeordneten Arbeit stehen Storno und Neubuchung, „Erfasst von“ ist danach die Betriebsleitung.
 - Ist eine Person der Arbeit inzwischen deaktiviert, lehnt der Server die Neubuchung ab („crew_inactive“). Die Aufgabe bleibt dann ohne die Arbeit.
+
+## ADR-107 · FendtONE-Felder für den USB-Stick wie der Terminal-Export bauen (18.12.2026)
+
+**Kontext:** Die ISO-XML-Datei aus ADR-090 kam am FendtONE-Terminal vom Stick als Task Doc an, nicht als Feld. Ein Feldexport vom Terminal (`Field_Ortega_11.zip`) zeigt, wie FendtONE Felder selbst schreibt: je Feld eine eigene ZIP-Datei `Field_<Name>.zip`. Darin liegt neben dem Ordner `TASKDATA` eine Datei `Field_<Name>.ini` (`ExportFormat=Iso`, `NAME`, `TYPE=12`, `UUID`, `Version=1.0`). Im Ordner `TASKDATA` liegen `TASKDATA.XML` (ISO-XML 4.3, ein `PFD`), `LINKLIST.XML` mit UUIDs je Element und die AGCO-eigene Datei `AGCOPROP.JSN`. Die UUID in der `.ini` ist die des Feldes aus der `LINKLIST.XML`.
+
+**Entscheidung:**
+- Neues Format `fendt` („FendtONE – Feld je Schlag“), in der App voreingestellt. Der Export ist eine ZIP-Datei mit einer `Field_<Name>.zip` je Schlag. Ihr Inhalt kommt auf den Stick, die einzelnen Feld-ZIPs bleiben gepackt.
+- Jede Feld-ZIP ist wie die Vorlage aufgebaut: `.ini`, `TASKDATA.XML` mit genau einem `PFD` und der Feldgrenze (`PLN` Typ 1, Name „Feldgrenze“, äußerer Ring im Uhrzeigersinn), dazu `LINKLIST.XML`, eingebunden über `AFE`. Ohne `CTR`/`FRM`, wie beim Terminal.
+- Die UUIDs werden aus der Schlag-ID abgeleitet (UUIDv5). Ein Schlag behält damit bei jedem Export dieselbe Feld-UUID, und das Terminal erkennt ihn als dasselbe Feld wieder.
+- Nicht übernommen werden die Zusätze des Terminals: Vorgewende (`PLN` Typ 10), Spurlinien (`GGP`/`GPN`), Höhe je Punkt und `AGCOPROP.JSN`. Sie entstehen auf dem Terminal selbst.
+- Kennungen bleiben positiv (`PFD1`, `DataTransferOrigin=1`), wie ISO 11783-10 es für Hofprogramme vorsieht. Die negativen Kennungen der Vorlage (`PFD-1`) vergibt nur das Terminal.
+- Das bisherige ISO-XML bleibt für Claas, Müller-Elektronik, Topcon und andere ISOBUS-Terminals.
+
+**Folgen:** Am Terminal noch zu testen. Kommt das Feld ohne `AGCOPROP.JSN` nicht an, wird diese Datei mit Vorgewende-Breite 0 ergänzt. Die Bedeutung von `TYPE=12` ist nicht dokumentiert; der Wert ist aus der Vorlage übernommen.

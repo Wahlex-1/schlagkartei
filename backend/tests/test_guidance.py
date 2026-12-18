@@ -144,6 +144,52 @@ async def test_every_format_packs_its_folders(client: AsyncClient, admin: AdminL
     assert kml[name].count(b"<Placemark>") == 2
 
 
+@pytest.mark.usefixtures("cadastre")
+async def test_fendt_writes_one_field_zip_like_the_terminal(
+    client: AsyncClient, admin: AdminLogin
+) -> None:
+    a = await create_plot(client, admin, "100", "101", name="Süd/Hang")
+    b = await create_plot(client, admin, "102/1", name="Süd/Hang")
+
+    outer = _files(await _export(client, admin, "fendt", a["id"], b["id"]))
+    assert set(outer) == {"Field_Sued_Hang.zip", "Field_Sued_Hang_2.zip"}
+    with zipfile.ZipFile(io.BytesIO(outer["Field_Sued_Hang_2.zip"])) as archive:
+        inner = {name: archive.read(name) for name in archive.namelist()}
+    assert set(inner) == {
+        "Field_Sued_Hang_2.ini",
+        "TASKDATA/TASKDATA.XML",
+        "TASKDATA/LINKLIST.XML",
+    }
+
+    ini = dict(
+        line.split("=", 1) for line in inner["Field_Sued_Hang_2.ini"].decode().splitlines()[1:]
+    )
+    assert ini["ExportFormat"] == "Iso"
+    assert ini["NAME"] == "Süd/Hang"
+    assert ini["TYPE"] == "12"
+    links = ET.fromstring(inner["TASKDATA/LINKLIST.XML"])  # noqa: S314 - our own output
+    by_id = {lnk.get("A"): lnk.get("B") for lnk in links.iter("LNK")}
+    assert by_id["PFD1"] == ini["UUID"]
+    assert ini["UUID"][0] + ini["UUID"][-1] == "{}"
+
+    task = ET.fromstring(inner["TASKDATA/TASKDATA.XML"])  # noqa: S314 - our own output
+    assert task.find("CTR") is None
+    (pfd,) = task.iter("PFD")
+    assert pfd.get("C") == "Süd/Hang"
+    (pln,) = pfd.iter("PLN")
+    assert (pln.get("A"), pln.get("E")) == ("1", "PLN1")
+    assert "PLN1" in by_id
+    ring = [(float(p.get("D", 0)), float(p.get("C", 0))) for p in pln.iter("PNT")]
+    assert _ring_is_clockwise(ring)
+    (afe,) = task.iter("AFE")
+    assert (afe.get("A"), afe.get("D")) == ("LINKLIST.XML", "1")
+
+    # The same plot keeps its UUID, so the terminal sees the same field again.
+    again = _files(await _export(client, admin, "fendt", b["id"]))
+    with zipfile.ZipFile(io.BytesIO(again["Field_Sued_Hang.zip"])) as archive:
+        assert f"UUID={ini['UUID']}".encode() in archive.read("Field_Sued_Hang.ini")
+
+
 async def test_staff_may_not_export(client: AsyncClient, admin: AdminLogin) -> None:
     response = await client.get("/api/v1/admin/guidance/plots")
     assert response.status_code == 401

@@ -1,7 +1,7 @@
 import '../plots/geometry.dart';
 
 /// File formats for steering terminals (ADR-090); the names are the API's.
-enum GuidanceFormat { isoxml, shapefile, trimble, cnh, kml }
+enum GuidanceFormat { fendt, isoxml, shapefile, trimble, cnh, kml }
 
 class GuidanceParcel {
   const GuidanceParcel({

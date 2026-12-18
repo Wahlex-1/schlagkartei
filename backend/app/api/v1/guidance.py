@@ -76,6 +76,7 @@ def _field(b: Boundary, part: bool) -> Field:
         parcels=b.label(),
         area_m2=b.part_m2 if use_part else b.whole_m2,
         geometry=geometry,
+        plot_id=b.plot_id,
     )
 
 

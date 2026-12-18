@@ -6838,10 +6838,16 @@ abstract class AppLocalizations {
   /// **'Dateiformat'**
   String get guidanceFormat;
 
+  /// No description provided for @guidanceFormatFendt.
+  ///
+  /// In de, this message translates to:
+  /// **'FendtONE – Feld je Schlag (USB-Stick am Terminal)'**
+  String get guidanceFormatFendt;
+
   /// No description provided for @guidanceFormatIsoxml.
   ///
   /// In de, this message translates to:
-  /// **'ISO-XML – Fendt, Claas, Müller, Topcon (ISOBUS)'**
+  /// **'ISO-XML – Claas, Müller, Topcon, andere ISOBUS-Terminals'**
   String get guidanceFormatIsoxml;
 
   /// No description provided for @guidanceFormatShapefile.
@@ -6877,7 +6883,7 @@ abstract class AppLocalizations {
   /// No description provided for @guidanceUsbHint.
   ///
   /// In de, this message translates to:
-  /// **'Den Inhalt der ZIP-Datei direkt auf einen leeren USB-Stick entpacken. FendtONE: die ZIP in FendtONE offboard unter Felder → Importieren hochladen, dann kommen die Grenzen als Felder an (vom Stick am Terminal landen sie in Task Doc). John Deere: die ZIP im Operations Center unter Grenzen hochladen.'**
+  /// **'Den Inhalt der ZIP-Datei direkt auf einen leeren USB-Stick entpacken. FendtONE: auf dem Stick liegt dann je Schlag eine Datei Field_….zip – diese nicht weiter entpacken, sondern am Terminal als Feld importieren. John Deere: die ZIP im Operations Center unter Grenzen hochladen.'**
   String get guidanceUsbHint;
 
   /// No description provided for @guidanceSelectAll.

@@ -1,5 +1,8 @@
 """Boundary files for steering terminals, packed as a ZIP for a USB stick (ADR-090).
 
+- FendtONE: one Field_<name>.zip per field, built like the terminal's own field export (ADR-107)
+  (Field_<name>.ini beside TASKDATA with TASKDATA.XML and LINKLIST.XML); copied as is
+  to the stick, the terminal imports it as a field, not as task data.
 - ISO-XML: ISOBUS task data (ISO 11783-10, version 4.3, as FendtONE asks for version 4),
   folder TASKDATA; read by Fendt, Claas, Müller-Elektronik, Topcon and most ISOBUS terminals.
 - Shapefile: one file with every field, WGS84; e.g. for the John Deere
@@ -12,6 +15,7 @@
 import io
 import re
 import unicodedata
+import uuid
 import xml.etree.ElementTree as ET
 import zipfile
 from dataclasses import dataclass
@@ -26,6 +30,7 @@ from app.guidance.shapefile import Column
 
 
 class GuidanceFormat(StrEnum):
+    fendt = "fendt"
     isoxml = "isoxml"
     shapefile = "shapefile"
     trimble = "trimble"
@@ -40,6 +45,8 @@ class Field:
     parcels: str
     area_m2: Decimal
     geometry: Polygon | MultiPolygon
+    # Keeps the field's UUID the same on every export, so the terminal sees the same field.
+    plot_id: uuid.UUID | None = None
 
 
 SOFTWARE = "Open-Schlagkartei"
@@ -120,6 +127,88 @@ def isoxml(fields: list[Field], farm: str) -> dict[str, bytes]:
     return {"TASKDATA/TASKDATA.XML": _xml(root)}
 
 
+# Seeds the stable UUIDs of exported fields; never change it.
+FIELD_UUIDS = uuid.UUID("0193d8c2-5a1e-7c3b-9f4e-6a2b8c1d0e57")
+
+
+def _link(seed: str) -> str:
+    """A UUID in the spelling FendtONE writes: lower case in braces."""
+    return "{" + str(uuid.uuid5(FIELD_UUIDS, seed)) + "}"
+
+
+def _fendt_field(item: Field, stem: str) -> dict[str, bytes]:
+    """One field as FendtONE exports it, without AGCO's own extras (headland, guidance
+    lines, AGCOPROP.JSN): those the terminal creates itself."""
+    seed = str(item.plot_id) if item.plot_id else f"{item.name}|{item.parcels}"
+    name = item.name[:ISO_TEXT]
+    root = ET.Element(
+        "ISO11783_TaskData",
+        {
+            "VersionMajor": "4",
+            "VersionMinor": "3",
+            "ManagementSoftwareManufacturer": SOFTWARE,
+            "ManagementSoftwareVersion": "1",
+            "DataTransferOrigin": "1",
+        },
+    )
+    links = {"PFD1": _link(seed)}
+    pfd = ET.SubElement(
+        root, "PFD", {"A": "PFD1", "C": name, "D": str(int(item.area_m2.to_integral_value()))}
+    )
+    for number, polygon in enumerate(_polygons(item.geometry), start=1):
+        pln_id = f"PLN{number}"
+        links[pln_id] = _link(f"{seed}|{pln_id}")
+        # PolygonType 1 = field boundary; outer ring clockwise like the terminal's own.
+        pln = ET.SubElement(pfd, "PLN", {"A": "1", "B": "Feldgrenze", "E": pln_id})
+        polygon = orient(polygon, sign=-1.0)
+        rings = [(1, polygon.exterior)] + [(2, ring) for ring in polygon.interiors]
+        for kind, ring in rings:
+            lsg = ET.SubElement(pln, "LSG", {"A": str(kind)})
+            for x, y, *_ in ring.coords:
+                ET.SubElement(lsg, "PNT", {"A": "2", "C": _coordinate(y), "D": _coordinate(x)})
+    # FileType 1 = link list
+    ET.SubElement(root, "AFE", {"A": "LINKLIST.XML", "B": "1", "C": "", "D": "1"})
+
+    linklist = ET.Element(
+        "ISO11783LinkList",
+        {
+            "VersionMajor": "4",
+            "VersionMinor": "3",
+            "ManagementSoftwareManufacturer": SOFTWARE,
+            "ManagementSoftwareVersion": "1",
+            "DataTransferOrigin": "1",
+        },
+    )
+    # LinkGroupType 1 = UUIDs
+    group = ET.SubElement(linklist, "LGP", {"A": "LGP1", "B": "1"})
+    for object_id, link in links.items():
+        ET.SubElement(group, "LNK", {"A": object_id, "B": link})
+
+    ini = f"[General]\nExportFormat=Iso\nNAME={name}\nTYPE=12\nUUID={links['PFD1']}\nVersion=1.0\n"
+    return {
+        "TASKDATA/LINKLIST.XML": _xml(linklist),
+        "TASKDATA/TASKDATA.XML": _xml(root),
+        f"{stem}.ini": ini.encode("utf-8"),
+    }
+
+
+def _zip(files: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for path, data in files.items():
+            archive.writestr(path, data)
+    return buffer.getvalue()
+
+
+def fendt(fields: list[Field], farm: str) -> dict[str, bytes]:
+    """One Field_<name>.zip per field; the .ini inside carries the same name."""
+    stems = _unique(["Field_" + safe_name(f.name).replace(" ", "_") for f in fields])
+    return {
+        f"{stem}.zip": _zip(_fendt_field(item, stem))
+        for stem, item in zip(stems, fields, strict=True)
+    }
+
+
 COLUMNS = [
     Column("NAME", "C", 80),
     Column("GEWANN", "C", 80),
@@ -183,6 +272,7 @@ def kml(fields: list[Field], farm: str) -> dict[str, bytes]:
 
 
 WRITERS = {
+    GuidanceFormat.fendt: fendt,
     GuidanceFormat.isoxml: isoxml,
     GuidanceFormat.shapefile: shape_all,
     GuidanceFormat.trimble: trimble,
@@ -192,8 +282,4 @@ WRITERS = {
 
 
 def build_zip(fmt: GuidanceFormat, fields: list[Field], farm: str) -> bytes:
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
-        for path, data in WRITERS[fmt](fields, farm).items():
-            archive.writestr(path, data)
-    return buffer.getvalue()
+    return _zip(WRITERS[fmt](fields, farm))

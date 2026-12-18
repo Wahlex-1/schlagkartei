@@ -25,6 +25,7 @@ final guidancePlotsProvider = FutureProvider.autoDispose<List<GuidancePlot>>((re
 });
 
 String guidanceFormatLabel(AppLocalizations l10n, GuidanceFormat f) => switch (f) {
+  GuidanceFormat.fendt => l10n.guidanceFormatFendt,
   GuidanceFormat.isoxml => l10n.guidanceFormatIsoxml,
   GuidanceFormat.shapefile => l10n.guidanceFormatShapefile,
   GuidanceFormat.trimble => l10n.guidanceFormatTrimble,
@@ -52,8 +53,8 @@ class _GuidanceExportScreenState extends ConsumerState<GuidanceExportScreen> {
   final _controller = MapController();
   final _hits = LayerHitNotifier<String>(null);
 
-  /// Fendt is the default on this farm; ISO-XML suits most ISOBUS terminals.
-  var _format = GuidanceFormat.isoxml;
+  /// Fendt is the default on this farm; ISO-XML suits the other ISOBUS terminals.
+  var _format = GuidanceFormat.fendt;
   final Set<String> _chosen = {};
 
   /// Plots exported with only their part of partly held parcels.

@@ -3981,7 +3981,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guidanceFormat => 'File format';
 
   @override
-  String get guidanceFormatIsoxml => 'ISO-XML – Fendt, Claas, Müller, Topcon (ISOBUS)';
+  String get guidanceFormatFendt => 'FendtONE – one field per plot (USB stick at the terminal)';
+
+  @override
+  String get guidanceFormatIsoxml => 'ISO-XML – Claas, Müller, Topcon, other ISOBUS terminals';
 
   @override
   String get guidanceFormatShapefile => 'Shapefile – John Deere Operations Center, general';
@@ -4001,7 +4004,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guidanceUsbHint =>
-      'Unzip the contents of the ZIP file straight onto an empty USB stick. FendtONE: upload the ZIP in FendtONE offboard under Fields → Import so the boundaries arrive as fields (from a stick at the terminal they land in Task Doc). John Deere: upload the ZIP in Operations Center under Boundaries.';
+      'Unzip the contents of the ZIP file straight onto an empty USB stick. FendtONE: the stick then holds one Field_….zip per plot – do not unzip these, import them at the terminal as fields. John Deere: upload the ZIP in Operations Center under Boundaries.';
 
   @override
   String get guidanceSelectAll => 'Select all';

@@ -4032,7 +4032,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get guidanceFormat => 'Format pliku';
 
   @override
-  String get guidanceFormatIsoxml => 'ISO-XML – Fendt, Claas, Müller, Topcon (ISOBUS)';
+  String get guidanceFormatFendt => 'FendtONE – jedno pole na działkę (pendrive przy terminalu)';
+
+  @override
+  String get guidanceFormatIsoxml => 'ISO-XML – Claas, Müller, Topcon, inne terminale ISOBUS';
 
   @override
   String get guidanceFormatShapefile => 'Shapefile – John Deere Operations Center, ogólny';
@@ -4052,7 +4055,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get guidanceUsbHint =>
-      'Rozpakuj zawartość pliku ZIP bezpośrednio na pusty pendrive. FendtONE: prześlij ZIP w FendtONE offboard w Pola → Import, wtedy granice trafią jako pola (z pendrive\'a na terminalu trafiają do Task Doc). John Deere: prześlij ZIP w Operations Center w sekcji Granice.';
+      'Rozpakuj zawartość pliku ZIP bezpośrednio na pusty pendrive. FendtONE: na pendrivie jest wtedy jeden plik Field_….zip na działkę – nie rozpakowuj ich, tylko zaimportuj na terminalu jako pola. John Deere: prześlij ZIP w Operations Center w sekcji Granice.';
 
   @override
   String get guidanceSelectAll => 'Zaznacz wszystkie';
