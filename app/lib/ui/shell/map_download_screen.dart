@@ -70,6 +70,7 @@ class MapDownloadScreen extends ConsumerWidget {
     final plan = ref.watch(_planProvider);
     return AppPage(
       title: l10n.mapDownloadTitle,
+      backTo: '/settings',
       large: false,
       body: ValueListenableBuilder(
         valueListenable: _prefetch.progress,

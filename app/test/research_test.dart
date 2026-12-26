@@ -52,7 +52,7 @@ void main() {
     // Tests run outside the web, like the mobile app.
     expect(Area.research.visibleTo(Role.admin), isFalse);
     expect(Area.research.visibleTo(Role.staff), isFalse);
-    expect(Area.of('/admin/research'), Area.research);
+    expect(Area.of('/admin/research'), Area.settings);
   });
 
   testWidgets('the question names the researcher and has two equal answers', (tester) async {

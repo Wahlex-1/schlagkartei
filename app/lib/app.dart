@@ -16,6 +16,7 @@ import 'tasks/done_task.dart';
 import 'ui/admin/cadastre_screen.dart';
 import 'ui/admin/farm_screen.dart';
 import 'ui/admin/guidance_export_screen.dart';
+import 'ui/admin/modules_screen.dart';
 import 'ui/admin/server_screen.dart';
 import 'ui/admin/user_detail_screen.dart';
 import 'ui/admin/users_screen.dart';
@@ -61,6 +62,7 @@ import 'ui/shell/app_shell.dart';
 import 'ui/shell/data_sources_screen.dart';
 import 'ui/shell/map_download_screen.dart';
 import 'ui/shell/more_screen.dart';
+import 'ui/shell/settings_screen.dart';
 import 'ui/splash_screen.dart';
 import 'ui/spray/spray_application_edit_screen.dart';
 import 'ui/spray/spray_application_screen.dart';
@@ -156,6 +158,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: '/overview', builder: (_, _) => const OverviewScreen()),
           GoRoute(path: '/', builder: (_, _) => const PlotsScreen()),
           GoRoute(path: '/more', builder: (_, _) => const MoreScreen()),
+          // The own account for everybody, the farm's settings for admin (ADR-116).
+          GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
           GoRoute(path: '/more/maps', builder: (_, _) => const MapDownloadScreen()),
           GoRoute(path: '/more/sources', builder: (_, _) => const DataSourcesScreen()),
           // Claude or ChatGPT with the own subscription (ADR-098).
@@ -363,87 +367,83 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: '/reports', builder: (_, _) => const ReportsScreen()),
           GoRoute(path: '/reports/benchmark', builder: (_, _) => const BenchmarkScreen()),
+          // The pages of the settings (ADR-116). Side by side and not below
+          // /admin, so that a page opened by a link leads back to the settings.
+          GoRoute(path: '/admin', builder: (_, _) => const UsersScreen()),
           GoRoute(
-            path: '/admin',
-            builder: (_, _) => const UsersScreen(),
+            path: '/admin/users/:id',
+            builder: (_, state) => UserDetailScreen(userId: state.pathParameters['id']!),
+          ),
+          GoRoute(path: '/admin/work-types', builder: (_, _) => const WorkTypesScreen()),
+          GoRoute(path: '/admin/alert-subtypes', builder: (_, _) => const AlertSubtypesScreen()),
+          GoRoute(path: '/admin/machines', builder: (_, _) => const MachinesScreen()),
+          GoRoute(path: '/admin/cost-rates', builder: (_, _) => const CostRatesScreen()),
+          GoRoute(path: '/admin/research', builder: (_, _) => const ResearchScreen()),
+          GoRoute(path: '/admin/farm', builder: (_, _) => const FarmScreen()),
+          GoRoute(path: '/admin/farm/modules', builder: (_, _) => const ModulesScreen()),
+          // Field boundaries for steering systems (ADR-090).
+          GoRoute(path: '/admin/farm/guidance', builder: (_, _) => const GuidanceExportScreen()),
+          // Backup target, updates and backup password (ADR-092).
+          GoRoute(path: '/admin/farm/server', builder: (_, _) => const ServerScreen()),
+          // Districts from the surveying office (ADR-100).
+          GoRoute(path: '/admin/farm/cadastre', builder: (_, _) => const CadastreScreen()),
+          // KI-Assistent with the farm's own API key (ADR-095).
+          GoRoute(
+            path: '/admin/farm/assistant',
+            builder: (_, _) => const AssistantSettingsScreen(),
+          ),
+          GoRoute(path: '/admin/advanced', builder: (_, _) => const AdvancedSettingsScreen()),
+          GoRoute(path: '/admin/gps', builder: (_, _) => const GpsSettingsScreen()),
+          // Leases and plough swaps (ADR-089).
+          GoRoute(
+            path: '/admin/land',
+            builder: (_, _) => const LandScreen(),
             routes: [
-              GoRoute(path: 'work-types', builder: (_, _) => const WorkTypesScreen()),
-              GoRoute(path: 'machines', builder: (_, _) => const MachinesScreen()),
-              GoRoute(path: 'cost-rates', builder: (_, _) => const CostRatesScreen()),
-              GoRoute(path: 'gps', builder: (_, _) => const GpsSettingsScreen()),
+              GoRoute(path: 'parcels/new', builder: (_, _) => const LandParcelsAddScreen()),
               GoRoute(
-                path: 'farm',
-                builder: (_, _) => const FarmScreen(),
-                routes: [
-                  // Field boundaries for steering systems (ADR-090).
-                  GoRoute(path: 'guidance', builder: (_, _) => const GuidanceExportScreen()),
-                  // Backup target, updates and backup password (ADR-092).
-                  GoRoute(path: 'server', builder: (_, _) => const ServerScreen()),
-                  // Districts from the surveying office (ADR-100).
-                  GoRoute(path: 'cadastre', builder: (_, _) => const CadastreScreen()),
-                  // KI-Assistent with the farm's own API key (ADR-095).
-                  GoRoute(path: 'assistant', builder: (_, _) => const AssistantSettingsScreen()),
-                ],
+                path: 'parcels/:id',
+                builder: (_, state) => LandParcelScreen(parcelId: state.pathParameters['id']!),
               ),
-              GoRoute(path: 'research', builder: (_, _) => const ResearchScreen()),
-              GoRoute(path: 'alert-subtypes', builder: (_, _) => const AlertSubtypesScreen()),
-              // Leases and plough swaps (ADR-089).
+              GoRoute(path: 'lessors/new', builder: (_, _) => const LessorFormScreen()),
               GoRoute(
-                path: 'land',
-                builder: (_, _) => const LandScreen(),
-                routes: [
-                  GoRoute(path: 'parcels/new', builder: (_, _) => const LandParcelsAddScreen()),
-                  GoRoute(
-                    path: 'parcels/:id',
-                    builder: (_, state) => LandParcelScreen(parcelId: state.pathParameters['id']!),
-                  ),
-                  GoRoute(path: 'lessors/new', builder: (_, _) => const LessorFormScreen()),
-                  GoRoute(
-                    path: 'lessors/:id',
-                    builder: (_, state) => LessorScreen(lessorId: state.pathParameters['id']!),
-                  ),
-                  GoRoute(
-                    path: 'lessors/:id/edit',
-                    builder: (_, state) => LessorFormScreen(lessorId: state.pathParameters['id']!),
-                  ),
-                  GoRoute(
-                    path: 'leases/new',
-                    builder: (_, state) =>
-                        LeaseFormScreen(parcelId: state.uri.queryParameters['parcel']),
-                  ),
-                  GoRoute(
-                    path: 'leases/:id',
-                    builder: (_, state) => LeaseFormScreen(leaseId: state.pathParameters['id']!),
-                  ),
-                  GoRoute(
-                    path: 'swaps/new',
-                    builder: (_, state) =>
-                        SwapFormScreen(parcelId: state.uri.queryParameters['parcel']),
-                  ),
-                  GoRoute(
-                    path: 'swaps/:id',
-                    builder: (_, state) => SwapFormScreen(swapId: state.pathParameters['id']!),
-                  ),
-                  GoRoute(
-                    path: 'agreements/new',
-                    builder: (_, state) => AgreementScreen(
-                      leaseId: state.uri.queryParameters['lease'],
-                      swapId: state.uri.queryParameters['swap'],
-                      kind: state.uri.queryParameters['kind'] == 'oral'
-                          ? AgreementKind.oral
-                          : AgreementKind.written,
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'agreements/:id',
-                    builder: (_, state) =>
-                        AgreementScreen(agreementId: state.pathParameters['id']!),
-                  ),
-                ],
+                path: 'lessors/:id',
+                builder: (_, state) => LessorScreen(lessorId: state.pathParameters['id']!),
               ),
               GoRoute(
-                path: 'users/:id',
-                builder: (_, state) => UserDetailScreen(userId: state.pathParameters['id']!),
+                path: 'lessors/:id/edit',
+                builder: (_, state) => LessorFormScreen(lessorId: state.pathParameters['id']!),
+              ),
+              GoRoute(
+                path: 'leases/new',
+                builder: (_, state) =>
+                    LeaseFormScreen(parcelId: state.uri.queryParameters['parcel']),
+              ),
+              GoRoute(
+                path: 'leases/:id',
+                builder: (_, state) => LeaseFormScreen(leaseId: state.pathParameters['id']!),
+              ),
+              GoRoute(
+                path: 'swaps/new',
+                builder: (_, state) =>
+                    SwapFormScreen(parcelId: state.uri.queryParameters['parcel']),
+              ),
+              GoRoute(
+                path: 'swaps/:id',
+                builder: (_, state) => SwapFormScreen(swapId: state.pathParameters['id']!),
+              ),
+              GoRoute(
+                path: 'agreements/new',
+                builder: (_, state) => AgreementScreen(
+                  leaseId: state.uri.queryParameters['lease'],
+                  swapId: state.uri.queryParameters['swap'],
+                  kind: state.uri.queryParameters['kind'] == 'oral'
+                      ? AgreementKind.oral
+                      : AgreementKind.written,
+                ),
+              ),
+              GoRoute(
+                path: 'agreements/:id',
+                builder: (_, state) => AgreementScreen(agreementId: state.pathParameters['id']!),
               ),
             ],
           ),

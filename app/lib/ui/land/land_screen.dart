@@ -37,38 +37,39 @@ class _LandScreenState extends ConsumerState<LandScreen> {
     return AppPage(
       title: l10n.landTitle,
       large: false,
-      grouped: _view != _View.map,
+      fullWidth: _view == _View.map,
+      backTo: '/more',
       actions: [
-        IconButton(
-          tooltip: l10n.landRefresh,
-          icon: const Icon(Icons.refresh),
+        PageAction(
+          label: l10n.landRefresh,
+          icon: Icons.refresh,
           onPressed: () => ref.invalidate(landDataProvider),
         ),
-        PopupMenuButton<String>(
-          icon: const Icon(Icons.add),
-          tooltip: l10n.landAdd,
-          onSelected: (path) => unawaited(context.push(path)),
-          itemBuilder: (_) => [
-            PopupMenuItem(value: '/admin/land/parcels/new', child: Text(l10n.landAddParcels)),
-            PopupMenuItem(value: '/admin/land/lessors/new', child: Text(l10n.landAddLessor)),
+        MenuAnchor(
+          menuChildren: [
+            MenuItemButton(
+              onPressed: () => unawaited(context.push('/admin/land/parcels/new')),
+              child: Text(l10n.landAddParcels),
+            ),
+            MenuItemButton(
+              onPressed: () => unawaited(context.push('/admin/land/lessors/new')),
+              child: Text(l10n.landAddLessor),
+            ),
           ],
-        ),
-      ],
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(52),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: SegmentedButton<_View>(
-            segments: [
-              ButtonSegment(value: _View.map, label: Text(l10n.landViewMap)),
-              ButtonSegment(value: _View.list, label: Text(l10n.landViewList)),
-              ButtonSegment(value: _View.payday, label: Text(l10n.landViewPayday)),
-            ],
-            selected: {_view},
-            showSelectedIcon: false,
-            onSelectionChanged: (s) => setState(() => _view = s.single),
+          builder: (context, controller, _) => AddAction(
+            tooltip: l10n.landAdd,
+            onPressed: () => controller.isOpen ? controller.close() : controller.open(),
           ),
         ),
+      ],
+      bottom: PageTabs<_View>(
+        tabs: {
+          _View.map: l10n.landViewMap,
+          _View.list: l10n.landViewList,
+          _View.payday: l10n.landViewPayday,
+        },
+        current: _view,
+        onChanged: (v) => setState(() => _view = v),
       ),
       body: switch (data) {
         AsyncError(:final error) => Center(

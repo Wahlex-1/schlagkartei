@@ -127,7 +127,7 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
     return AppPage(
       title: l10n.plotsTitle,
       large: listOnly,
-      grouped: listOnly,
+      fullWidth: !listOnly,
       actions: [
         if (services?.scheduler != null)
           IconButton(
@@ -136,18 +136,17 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
             onPressed: () => unawaited(services!.scheduler!.runNow()),
           ),
         if (isAdmin)
-          IconButton(
-            tooltip: l10n.plotGroupsTitle,
-            icon: const Icon(Icons.workspaces_outline),
+          PageAction(
+            label: l10n.plotGroupsTitle,
+            icon: Icons.workspaces_outline,
             onPressed: () => context.push('/plots/groups'),
           ),
         if (isAdmin)
-          IconButton(
-            tooltip: l10n.plotImportAction,
-            icon: const Icon(Icons.upload_file_outlined),
+          PageAction(
+            label: l10n.plotImportAction,
+            icon: Icons.upload_file_outlined,
             onPressed: () => context.push('/plots/import'),
           ),
-        if (isAdmin) AddAction(tooltip: l10n.plotAdd, onPressed: () => context.push('/plots/new')),
         if (isAdmin)
           PopupMenuButton<String>(
             onSelected: (action) =>
@@ -158,6 +157,7 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
               PopupMenuItem(value: 'fill', child: Text(l10n.plotFillFieldNames)),
             ],
           ),
+        if (isAdmin) AddAction(tooltip: l10n.plotAdd, onPressed: () => context.push('/plots/new')),
       ],
       body: Column(
         children: [
@@ -182,7 +182,7 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
                         (_query.isEmpty || p.name.toLowerCase().contains(_query)))
                       p,
                 ];
-                final list = _PlotList(plots: shown);
+                final list = _PlotList(plots: shown, none: all.isEmpty, isAdmin: isAdmin);
                 final map = _PlotMap(plots: shown, all: all);
                 if (wide) {
                   return Row(
@@ -227,93 +227,90 @@ class _FilterBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final wide = isWide(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if ((ref.watch(farmTypeProvider).value ?? FarmType.all).both)
-            SegmentedButton<PlotKind?>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(value: null, label: Text(l10n.plotsFilterAll)),
-                ButtonSegment(value: PlotKind.vineyard, label: Text(l10n.plotKindVineyard)),
-                ButtonSegment(value: PlotKind.arable, label: Text(l10n.plotKindArable)),
-              ],
-              selected: {kind},
-              onSelectionChanged: (s) => ref.read(plotKindFilterProvider.notifier).set(s.first),
-            ),
-          if (groups.isNotEmpty)
-            MenuAnchor(
-              menuChildren: [
+    return FilterBar(
+      children: [
+        if ((ref.watch(farmTypeProvider).value ?? FarmType.all).both)
+          ChoiceFilter<PlotKind?>(
+            choices: {
+              null: l10n.plotsFilterAll,
+              PlotKind.vineyard: l10n.plotKindVineyard,
+              PlotKind.arable: l10n.plotKindArable,
+            },
+            current: kind,
+            onChanged: ref.read(plotKindFilterProvider.notifier).set,
+          ),
+        if (groups.isNotEmpty)
+          MenuAnchor(
+            menuChildren: [
+              MenuItemButton(
+                onPressed: () => ref.read(plotGroupFilterProvider.notifier).set(null),
+                child: Text(l10n.plotGroupFilterAll),
+              ),
+              for (final g in groups)
                 MenuItemButton(
-                  onPressed: () => ref.read(plotGroupFilterProvider.notifier).set(null),
-                  child: Text(l10n.plotGroupFilterAll),
+                  leadingIcon: CircleAvatar(backgroundColor: g.displayColor, radius: 6),
+                  onPressed: () => ref.read(plotGroupFilterProvider.notifier).set(g.id),
+                  child: Text(groupName(l10n, g)),
                 ),
-                for (final g in groups)
-                  MenuItemButton(
-                    leadingIcon: CircleAvatar(backgroundColor: g.displayColor, radius: 6),
-                    onPressed: () => ref.read(plotGroupFilterProvider.notifier).set(g.id),
-                    child: Text(groupName(l10n, g)),
-                  ),
-              ],
-              builder: (context, controller, _) => FilterChip(
-                avatar: group == null
-                    ? const Icon(Icons.workspaces_outline, size: 18)
-                    : CircleAvatar(backgroundColor: group!.displayColor, radius: 6),
-                label: Text(group == null ? l10n.plotGroupFilterAll : groupName(l10n, group!)),
-                selected: group != null,
-                showCheckmark: false,
-                onSelected: (_) => controller.isOpen ? controller.close() : controller.open(),
-              ),
-            ),
-          if (!wide)
-            SegmentedButton<bool>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: true,
-                  icon: const Icon(Icons.map_outlined),
-                  label: Text(l10n.plotsViewMap),
-                ),
-                ButtonSegment(
-                  value: false,
-                  icon: const Icon(Icons.list),
-                  label: Text(l10n.plotsViewList),
-                ),
-              ],
-              selected: {showMap},
-              onSelectionChanged: (s) => onShowMap(s.first),
-            ),
-          SizedBox(
-            width: 220,
-            child: TextField(
-              decoration: InputDecoration(
-                isDense: true,
-                prefixIcon: const Icon(Icons.search),
-                hintText: l10n.plotsSearch,
-              ),
-              onChanged: onQuery,
+            ],
+            builder: (context, controller, _) => FilterChip(
+              avatar: group == null
+                  ? const Icon(Icons.workspaces_outline, size: 18)
+                  : CircleAvatar(backgroundColor: group!.displayColor, radius: 6),
+              label: Text(group == null ? l10n.plotGroupFilterAll : groupName(l10n, group!)),
+              selected: group != null,
+              showCheckmark: false,
+              onSelected: (_) => controller.isOpen ? controller.close() : controller.open(),
             ),
           ),
-        ],
-      ),
+        if (!wide)
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: true,
+                icon: const Icon(Icons.map_outlined),
+                label: Text(l10n.plotsViewMap),
+              ),
+              ButtonSegment(
+                value: false,
+                icon: const Icon(Icons.list),
+                label: Text(l10n.plotsViewList),
+              ),
+            ],
+            selected: {showMap},
+            onSelectionChanged: (s) => onShowMap(s.first),
+          ),
+        SearchField(hint: l10n.plotsSearch, width: 220, onChanged: onQuery),
+      ],
     );
   }
 }
 
 class _PlotList extends StatelessWidget {
-  const _PlotList({required this.plots});
+  const _PlotList({required this.plots, required this.none, required this.isAdmin});
 
   final List<PlotInfo> plots;
+
+  /// The farm has no plots at all; otherwise only the filter hides them.
+  final bool none;
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    if (plots.isEmpty) return Center(child: Text(l10n.plotsEmpty));
+    if (none) {
+      return EmptyState(
+        icon: Icons.map_outlined,
+        text: isAdmin ? l10n.plotsIntro : l10n.plotsIntroOthers,
+        actionLabel: isAdmin ? l10n.plotAdd : null,
+        onAction: () => context.push('/plots/new'),
+      );
+    }
+    if (plots.isEmpty) {
+      return EmptyState(icon: Icons.filter_alt_outlined, text: l10n.listNoMatch);
+    }
     final total = plots.fold<double>(0, (sum, p) => sum + p.areaM2Calc);
     return ColoredBox(
       color: AppTheme.groupedBackground(context),

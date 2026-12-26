@@ -101,13 +101,11 @@ class StockSection extends ConsumerWidget {
               ),
               InsetRow(
                 icon: Icons.keyboard_return,
-                iconColor: Colors.blueGrey,
                 title: l10n.stockGiveBack,
                 onTap: () => book(BookingMode.giveBack),
               ),
               InsetRow(
                 icon: Icons.delete_outline,
-                iconColor: Colors.blueGrey,
                 title: l10n.stockDisposal,
                 onTap: () => book(BookingMode.disposal),
               ),

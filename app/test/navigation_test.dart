@@ -86,32 +86,41 @@ void main() {
     expect(Area.of('/fertilising/records/new'), Area.fertilising);
   });
 
+  Set<Area> settings(
+    Role role, {
+    FarmModules modules = FarmModules.defaults,
+    FarmType farm = FarmType.all,
+  }) => settingsFor(role, modules: modules, farm: farm).values.expand((g) => g).toSet();
+
   test('the data donation is offered to vineyards only', () {
-    bool research(FarmType farm) => groupsFor(
-      Role.admin,
-      withTabs: true,
-      farm: farm,
-      modules: const FarmModules(research: true),
-    ).expand((g) => g).contains(Area.research);
-    expect(research(const FarmType(vineyard: false, arable: true)), isFalse);
+    expect(
+      settings(
+        Role.admin,
+        farm: const FarmType(vineyard: false, arable: true),
+        modules: const FarmModules(research: true),
+      ),
+      isNot(contains(Area.research)),
+    );
   });
 
-  test('switched-off modules leave tabs and menus (ADR-093)', () {
+  test('switched-off modules leave tabs, menus and settings (ADR-093)', () {
     Set<Area> areas(Role role, FarmModules modules) =>
         groupsFor(role, withTabs: true, modules: modules).expand((g) => g).toSet();
     const lean = FarmModules(spray: false, machines: false, alerts: false, gps: false);
     expect(tabsFor(Role.admin, modules: lean), [Area.overview, Area.plots, Area.work, Area.more]);
     final admin = areas(Role.admin, lean);
-    expect(admin, containsAll([Area.products, Area.reports, Area.farm]));
+    expect(admin, containsAll([Area.products, Area.reports]));
+    expect(admin.intersection({Area.spray, Area.machines, Area.alerts}), isEmpty);
+    expect(settings(Role.admin, modules: lean), containsAll([Area.farm, Area.modules, Area.users]));
     expect(
-      admin.intersection({
-        Area.spray,
-        Area.machines,
-        Area.alerts,
+      settings(Role.admin, modules: lean).intersection({
         Area.alertSubtypes,
         Area.gps,
+        // Nothing left under "Advanced", so it goes as well.
+        Area.advanced,
         Area.costRates,
         Area.research,
+        Area.assistant,
       }),
       isEmpty,
     );
@@ -124,6 +133,28 @@ void main() {
     // The defaults keep what every farm had.
     expect(areas(Role.admin, FarmModules.defaults), containsAll([Area.spray, Area.machines]));
     expect(areas(Role.admin, FarmModules.defaults), isNot(contains(Area.products)));
+    expect(
+      settings(Role.admin, modules: const FarmModules(costs: true, assistant: true)),
+      containsAll([Area.costRates, Area.assistant, Area.alertSubtypes, Area.advanced]),
+    );
+  });
+
+  test('only daily areas are in sidebar and "More", settings are apart (ADR-116)', () {
+    const all = FarmModules(leases: true, fertilising: true, costs: true, assistant: true);
+    for (final withTabs in [true, false]) {
+      final daily = groupsFor(Role.admin, withTabs: withTabs, modules: all).expand((g) => g);
+      expect(daily.toSet().intersection(settings(Role.admin, modules: all)), isEmpty);
+      expect(daily, isNot(contains(Area.gps)));
+    }
+    // GPS is not even in the list of settings, only behind "Advanced", the last one.
+    expect(settings(Role.admin, modules: all), isNot(contains(Area.gps)));
+    expect(settingsFor(Role.admin, modules: all).values.last, [Area.advanced]);
+    // The farm's settings are for the farm manager only.
+    expect(settings(Role.staff, modules: all), isEmpty);
+    expect(settings(Role.seasonal, modules: all), isEmpty);
+    for (final a in SettingsGroup.values.expand((g) => g.areas)) {
+      expect(a.path, startsWith('/admin'), reason: 'the router keeps others out');
+    }
   });
 
   test('modules read from an older server keep costs; the comparison is on', () {
@@ -156,8 +187,29 @@ void main() {
     expect(Area.of('/live/start'), Area.work);
     expect(Area.of('/products/bvl'), Area.spray);
     expect(Area.of('/admin/machines'), Area.machines);
-    expect(Area.of('/admin/users/u1'), Area.users);
-    expect(Area.of('/admin/farm'), Area.farm);
+    for (final path in [
+      '/settings',
+      '/admin',
+      '/admin/users/u1',
+      '/admin/farm',
+      '/admin/farm/modules',
+      '/admin/farm/guidance',
+      '/admin/farm/server',
+      '/admin/farm/cadastre',
+      '/admin/farm/assistant',
+      '/admin/work-types',
+      '/admin/alert-subtypes',
+      '/admin/cost-rates',
+      '/admin/research',
+      '/admin/advanced',
+      '/admin/gps',
+      '/more/maps',
+      '/more/sources',
+      '/assistant/connections',
+    ]) {
+      expect(Area.of(path), Area.settings, reason: path);
+    }
+    expect(Area.of('/more'), Area.more);
     expect(Area.of('/alerts/new'), Area.alerts);
   });
 
@@ -171,15 +223,32 @@ void main() {
     expect(find.byType(GlassTabBar), findsNothing);
   });
 
-  testWidgets('tablets and the web get the sidebar with every area', (tester) async {
+  testWidgets('tablets and the web get the sidebar with the daily areas', (tester) async {
     await _pump(tester, Role.admin, const Size(1200, 800), '/spray-plans');
     expect(find.byType(Sidebar), findsOneWidget);
     expect(find.byType(GlassTabBar), findsNothing);
     expect(find.text('Pflanzenschutz'), findsOneWidget);
-    expect(find.text('Personen'), findsOneWidget);
+    expect(find.text('Einstellungen'), findsOneWidget);
+    expect(find.text('GPS-Einstellungen'), findsNothing);
+    expect(find.text('Personen und Geräte'), findsNothing);
 
+    // Seasonal workers have neither plant protection nor reports, but their
+    // own settings, the language and the logout.
     await _pump(tester, Role.seasonal, const Size(1200, 800), '/');
-    expect(find.text('Personen'), findsNothing);
+    expect(find.text('Pflanzenschutz'), findsNothing);
+    expect(find.text('Auswertungen'), findsNothing);
     expect(find.text('Maschinen'), findsOneWidget);
+    expect(find.text('Einstellungen'), findsOneWidget);
+    expect(find.text('Sprache'), findsOneWidget);
+    expect(find.text('Abmelden'), findsOneWidget);
+  });
+
+  testWidgets('settings, language and logout fit a low window without scrolling', (tester) async {
+    await _pump(tester, Role.admin, const Size(1024, 700), '/admin/gps');
+    expect(tester.getBottomLeft(find.text('Abmelden')).dy, lessThan(700));
+    final entry = tester.widget<ListTile>(
+      find.ancestor(of: find.text('Einstellungen'), matching: find.byType(ListTile)),
+    );
+    expect(entry.selected, isTrue);
   });
 }

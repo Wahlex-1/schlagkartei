@@ -138,9 +138,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get menuAdmin => 'Administracja';
-
-  @override
   String get menuLogout => 'Wyloguj';
 
   @override
@@ -163,7 +160,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get adminUsersTitle => 'Osoby';
+  String get adminUsersTitle => 'Osoby i urządzenia';
 
   @override
   String get adminAddUser => 'Dodaj osobę';
@@ -2844,12 +2841,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sourcesSoftware => 'Licencje oprogramowania';
 
   @override
-  String get navSectionReports => 'Raporty';
-
-  @override
-  String get navSectionOther => 'Inne';
-
-  @override
   String get done => 'Gotowe';
 
   @override
@@ -3291,7 +3282,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get benchmarkJoinHint =>
-      'Porównanie z innymi gospodarstwami widzą tylko gospodarstwa, które same uczestniczą (w wersji webowej w Więcej → Porównanie gospodarstw).';
+      'Porównanie z innymi gospodarstwami widzą tylko gospodarstwa, które same uczestniczą (w wersji webowej w Ustawienia → Porównanie gospodarstw).';
 
   @override
   String get benchmarkUnreachable => 'Wartości innych gospodarstw są teraz niedostępne.';
@@ -3318,7 +3309,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get farmSetupHint =>
-      'Schlagkartei pokaże wtedy tylko to, czego potrzebujesz. Możesz to później zmienić w Więcej → Gospodarstwo.';
+      'Schlagkartei pokaże wtedy tylko to, czego potrzebujesz. Możesz to później zmienić w Ustawienia → Moduły.';
 
   @override
   String get farmTypeVineyard => 'Uprawa winorośli';
@@ -4116,7 +4107,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get landErrorFileTooLarge => 'Plik jest większy niż 40 MB.';
 
   @override
-  String get landErrorModuleOff => 'Dzierżawy są wyłączone (Więcej → Gospodarstwo).';
+  String get landErrorModuleOff => 'Dzierżawy są wyłączone (Ustawienia → Moduły).';
 
   @override
   String landDeleteAsk(String name) {
@@ -5484,7 +5475,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get assistantNotConfigured =>
-      'Asystent AI nie jest jeszcze skonfigurowany (Więcej → Gospodarstwo → Asystent AI).';
+      'Asystent AI nie jest jeszcze skonfigurowany (Ustawienia → Asystent AI).';
 
   @override
   String get assistantKeyInvalid => 'Klucz API został odrzucony. Sprawdź ustawienia.';
@@ -6271,7 +6262,7 @@ class AppLocalizationsPl extends AppLocalizations {
       'Serwer nie przyjął danych. Sprawdź, czy któreś pole nie jest za długie lub czy liczba jest poprawna.';
 
   @override
-  String get errorModuleOff => 'Ta funkcja jest wyłączona (Więcej → Gospodarstwo).';
+  String get errorModuleOff => 'Ta funkcja jest wyłączona (Ustawienia → Moduły).';
 
   @override
   String get discardTitle => 'Odrzucić wprowadzone dane?';
@@ -6773,4 +6764,140 @@ class AppLocalizationsPl extends AppLocalizations {
   String warnPurpose(String product, String plots, String limits) {
     return '$product: brak zezwolenia dla przeznaczenia uprawy na $plots. W danych: $limits.';
   }
+
+  @override
+  String get settingsTitle => 'Ustawienia';
+
+  @override
+  String get settingsSectionAccount => 'Moje konto';
+
+  @override
+  String get settingsSectionWork => 'Praca i listy wyboru';
+
+  @override
+  String get settingsSectionConnections => 'Połączenia i serwer';
+
+  @override
+  String get settingsFarm => 'Dane gospodarstwa';
+
+  @override
+  String get settingsFarmHint => 'Nazwa, adres, winnica lub uprawa rolna';
+
+  @override
+  String get settingsModulesHint => 'Pokaż lub ukryj obszary używane w gospodarstwie';
+
+  @override
+  String get settingsUsersHint => 'Dodawanie pracowników, logowanie i wylogowanie telefonów';
+
+  @override
+  String get settingsWorkTypesHint => 'Jakie prace są do wyboru';
+
+  @override
+  String get settingsAlertSubtypesHint => 'Co można wybrać przy wpisywaniu zgłoszenia';
+
+  @override
+  String get settingsCostRatesHint => 'Koszt godziny pracy osób i maszyn';
+
+  @override
+  String get settingsResearchHint => 'Dołącz, zobacz lub zakończ udział';
+
+  @override
+  String get settingsGuidance => 'System prowadzenia';
+
+  @override
+  String get settingsMapsHint => 'Dla działek bez zasięgu';
+
+  @override
+  String get settingsConnectorHint => 'Claude lub ChatGPT z własnym abonamentem';
+
+  @override
+  String get settingsSourcesHint => 'Skąd pochodzą mapy i dane urzędowe';
+
+  @override
+  String get settingsChecklistHint => 'Pierwsze kroki ponownie w przeglądzie';
+
+  @override
+  String get settingsAdvanced => 'Zaawansowane';
+
+  @override
+  String get settingsAdvancedHint => 'Wartości techniczne, rzadko potrzebne';
+
+  @override
+  String get settingsAdvancedNote =>
+      'Zmieniaj tylko, jeśli wiesz, co robisz. Wartości domyślne pasują do większości gospodarstw.';
+
+  @override
+  String get settingsGpsHint => 'Kiedy działka jest rozpoznawana, zapis do badań';
+
+  @override
+  String get gpsMaxAccuracyHint =>
+      'Mniej dokładne punkty się nie liczą. Więcej: więcej punktów, ale mniej dokładnie.';
+
+  @override
+  String get gpsBufferHint =>
+      'Tak daleko za granicą nadal liczy się do działki, np. przy zawracaniu.';
+
+  @override
+  String get gpsEnterPointsHint => 'Tyle punktów z rzędu na działce, aż zostanie rozpoznana.';
+
+  @override
+  String get gpsEnterDwellHint =>
+      'Tyle czasu na działce, aż zostanie rozpoznana. Przejazd obok się nie liczy.';
+
+  @override
+  String get gpsExitAfterHint => 'Tyle czasu poza działką, aż uzna się ją za opuszczoną.';
+
+  @override
+  String get gpsIntervalHint => 'Krócej: dokładniejszy ślad, ale większe zużycie baterii.';
+
+  @override
+  String get gpsDistanceHint => 'Najpóźniej po tej drodze powstaje nowy punkt. 0 wyłącza.';
+
+  @override
+  String gpsDefaultValue(String value) {
+    return 'Domyślnie: $value';
+  }
+
+  @override
+  String get gpsDefaults => 'Wpisz wartości domyślne';
+
+  @override
+  String get gpsDefaultsEntered => 'Wpisano wartości domyślne. Zapisz, aby je zastosować.';
+
+  @override
+  String get listNoMatch => 'Żaden wpis nie pasuje do tego wyboru.';
+
+  @override
+  String get plotsIntro => 'Tutaj znajdą się winnice i pola z mapą.';
+
+  @override
+  String get plotsIntroOthers => 'Działki pojawią się tutaj, gdy doda je kierownik gospodarstwa.';
+
+  @override
+  String get tasksIntro => 'Tutaj zaplanujesz prace: co, na której działce, do kiedy i kto.';
+
+  @override
+  String get tasksIntroOthers => 'Zadania pojawią się tutaj, gdy doda je kierownik gospodarstwa.';
+
+  @override
+  String get workIntro => 'Tutaj widać, kto, kiedy i na której działce pracował.';
+
+  @override
+  String get sprayPlansIntro => 'Tutaj zaplanujesz opryski: środki, działki i mieszaninę.';
+
+  @override
+  String get sprayPlansIntroOthers =>
+      'Plany oprysków pojawią się tutaj, gdy doda je kierownik gospodarstwa.';
+
+  @override
+  String get applIntro => 'Tutaj znajduje się każdy wykonany oprysk: środki, ilość i działki.';
+
+  @override
+  String get productsIntro => 'Tutaj są środki i nawozy używane w gospodarstwie.';
+
+  @override
+  String get machinesIntro => 'Tutaj są ciągniki i maszyny z godzinami, usterkami i przeglądami.';
+
+  @override
+  String get exportShort => 'Eksportuj';
 }

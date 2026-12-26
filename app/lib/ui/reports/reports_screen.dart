@@ -170,27 +170,28 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     // A main area: large title like Übersicht and Arbeit.
     return AppPage(
       title: l10n.reportsTitle,
-      grouped: false,
+      fullWidth: true,
+      backTo: '/more',
       actions: [
         // The comparison covers vineyards only (ADR-059, ADR-061).
         if ((ref.watch(farmTypeProvider).value ?? FarmType.all).vineyard && modules.research)
-          IconButton(
-            tooltip: l10n.benchmarkTitle,
-            icon: const Icon(Icons.leaderboard_outlined),
+          PageAction(
+            label: l10n.benchmarkTitle,
+            icon: Icons.leaderboard_outlined,
             onPressed: () => context.push('/reports/benchmark'),
           ),
         if (modules.costs)
-          IconButton(
-            tooltip: l10n.costRatesTitle,
-            icon: const Icon(Icons.euro),
+          PageAction(
+            label: l10n.costRatesTitle,
+            icon: Icons.euro,
             onPressed: () async {
               await context.push('/admin/cost-rates');
               ref.invalidate(reportProvider);
             },
           ),
-        IconButton(
-          tooltip: l10n.reportExportCsv,
-          icon: const Icon(Icons.download),
+        PageAction(
+          label: l10n.reportExportCsv,
+          icon: Icons.download,
           onPressed: data == null || rows.isEmpty ? null : () => _export(data, rows),
         ),
       ],
@@ -269,21 +270,28 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           const SizedBox(height: 16),
           if (data != null && rows.isEmpty && _view != ReportView.machines) Text(l10n.reportEmpty),
           if (data != null && rows.isNotEmpty) ...[
-            _BarChart(
-              rows: rows,
-              metric: reportChartMetricFor(_view, costs: modules.costs),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: _BarChart(
+                  rows: rows,
+                  metric: reportChartMetricFor(_view, costs: modules.costs),
+                ),
+              ),
             ),
-            const SizedBox(height: 16),
-            _Table(
-              view: _view,
-              costs: modules.costs,
-              rows: rows,
-              sortBy: _sortBy,
-              ascending: _ascending,
-              onSort: (metric, ascending) => setState(() {
-                _sortBy = metric;
-                _ascending = ascending;
-              }),
+            const SizedBox(height: 8),
+            Card(
+              child: _Table(
+                view: _view,
+                costs: modules.costs,
+                rows: rows,
+                sortBy: _sortBy,
+                ascending: _ascending,
+                onSort: (metric, ascending) => setState(() {
+                  _sortBy = metric;
+                  _ascending = ascending;
+                }),
+              ),
             ),
             const SizedBox(height: 8),
             Text(

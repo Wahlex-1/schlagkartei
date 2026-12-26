@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
+import '../../core/languages.dart';
 import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -26,7 +27,7 @@ class AppShell extends ConsumerWidget {
   final Widget child;
 
   /// From here on the sidebar replaces the tab bar, e.g. tablet across, web.
-  static const sidebarWidth = 900.0;
+  static const sidebarWidth = Readable.wideFrom;
 
   /// Width of the sidebar itself, including its hairline.
   static const sidebarSize = 250.5;
@@ -213,7 +214,8 @@ class _TabButton extends StatelessWidget {
   }
 }
 
-/// All areas at a glance on tablet and web, grouped as on the "More" page.
+/// The daily areas at a glance on tablet and web; what is set up once is behind
+/// "Settings" at the bottom (ADR-116).
 class Sidebar extends ConsumerWidget {
   const Sidebar({required this.location, required this.role, super.key});
 
@@ -228,102 +230,140 @@ class Sidebar extends ConsumerWidget {
     final user = ref.watch(currentUserProvider);
     final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
     final current = Area.of(location, modules: modules);
-    final headers = [null, l10n.navSectionReports, l10n.menuAdmin, l10n.navSectionOther];
-    final groups = groupsFor(
-      role,
-      withTabs: true,
-      farm: ref.watch(farmTypeProvider).value ?? FarmType.all,
-      modules: modules,
+    final groups = groupsFor(role, withTabs: true, modules: modules);
+
+    Widget entry(
+      IconData icon,
+      String label, {
+      String? value,
+      bool selected = false,
+      VoidCallback? onTap,
+    }) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 1),
+      child: ListTile(
+        dense: true,
+        selected: selected,
+        selectedTileColor: scheme.primary,
+        selectedColor: scheme.onPrimary,
+        leading: Icon(icon, size: 22),
+        // With large text a long name shrinks instead of breaking apart.
+        title: _OneLine(
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+            ),
+          ),
+        ),
+        // The value gives way first when the text is large.
+        trailing: value == null || MediaQuery.textScalerOf(context).scale(10) > 13
+            ? null
+            : Text(value, style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant)),
+        onTap: onTap,
+      ),
     );
 
-    Widget entry(IconData icon, String label, {bool selected = false, VoidCallback? onTap}) =>
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 1),
-          child: ListTile(
-            dense: true,
-            selected: selected,
-            selectedTileColor: scheme.primary,
-            selectedColor: scheme.onPrimary,
-            leading: Icon(icon, size: 22),
-            title: Text(label, style: const TextStyle(fontSize: 15)),
-            onTap: onTap,
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _OneLine(
+            Text(
+              l10n.appTitle,
+              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
-        );
+          if (user != null)
+            Text(
+              '${user.displayName} · ${roleLabel(l10n, user.role.name)}',
+              style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+        ],
+      ),
+    );
+    const divider = Divider(height: 17, indent: 12, endIndent: 12);
+    final daily = [
+      for (final (i, group) in groups.indexed) ...[
+        if (i > 0) divider,
+        for (final area in group)
+          entry(
+            area == current ? area.selectedIcon : area.icon,
+            area.title(l10n),
+            selected: area == current,
+            onTap: () => context.go(area.path),
+          ),
+      ],
+    ];
+    final own = [
+      divider,
+      entry(
+        current == Area.settings ? Area.settings.selectedIcon : Area.settings.icon,
+        l10n.settingsTitle,
+        selected: current == Area.settings,
+        onTap: () => context.go(Area.settings.path),
+      ),
+      if (farmsSwitchable)
+        entry(
+          Icons.agriculture_outlined,
+          ref.watch(openFarmLabelProvider) ?? l10n.farmSwitchTitle,
+          onTap: () => showFarmSwitcher(context, ref),
+        ),
+      entry(
+        Icons.translate,
+        l10n.menuLanguage,
+        value: uiLanguages[user?.language],
+        onTap: () => chooseLanguage(context, ref),
+      ),
+      entry(Icons.logout, l10n.menuLogout, onTap: () => confirmLogout(context, ref)),
+    ];
 
     return Material(
-      color: scheme.surfaceContainerLow,
+      color: scheme.surfaceContainerLowest,
       child: SafeArea(
         right: false,
         child: SizedBox(
           width: 250,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(10, 16, 10, 16),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Settings, language and logout stay in sight at the bottom; a
+              // very low window (phone across, large text) scrolls all of it.
+              final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+              if (constraints.maxHeight < 560 * scale) {
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(10, 16, 10, 12),
+                  children: [header, ...daily, ...own],
+                );
+              }
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(10, 16, 10, 12),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      l10n.appTitle,
-                      style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                    header,
+                    Expanded(
+                      child: ListView(padding: EdgeInsets.zero, children: daily),
                     ),
-                    if (user != null)
-                      Text(
-                        '${user.displayName} · ${roleLabel(l10n, user.role.name)}',
-                        style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
-                      ),
+                    ...own,
                   ],
                 ),
-              ),
-              for (final (i, group) in groups.indexed) ...[
-                if (_header(headers, group) case final header?)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 14, 12, 4),
-                    child: Text(
-                      header.toUpperCase(),
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                        letterSpacing: 0.6,
-                      ),
-                    ),
-                  )
-                else if (i > 0)
-                  const SizedBox(height: 14),
-                for (final area in group)
-                  entry(
-                    area == current ? area.selectedIcon : area.icon,
-                    area.title(l10n),
-                    selected: area == current,
-                    onTap: () => context.go(area.path),
-                  ),
-              ],
-              const SizedBox(height: 14),
-              if (farmsSwitchable)
-                entry(
-                  Icons.agriculture_outlined,
-                  ref.watch(openFarmLabelProvider) ?? l10n.farmSwitchTitle,
-                  onTap: () => showFarmSwitcher(context, ref),
-                ),
-              entry(Icons.translate, l10n.menuLanguage, onTap: () => chooseLanguage(context, ref)),
-              entry(Icons.logout, l10n.menuLogout, onTap: () => confirmLogout(context, ref)),
-            ],
+              );
+            },
           ),
         ),
       ),
     );
   }
+}
 
-  /// Header of a group, found by its first area: daily work has none.
-  static String? _header(List<String?> headers, List<Area> group) => switch (group.first) {
-    Area.reports || Area.costRates => headers[1],
-    Area.users ||
-    Area.farm ||
-    Area.gps ||
-    Area.workTypes ||
-    Area.alertSubtypes ||
-    Area.research => headers[2],
-    Area.probes => headers[3],
-    _ => headers[0],
-  };
+/// Text of the sidebar on one line, scaled down when it does not fit.
+class _OneLine extends StatelessWidget {
+  const _OneLine(this.text);
+
+  final Text text;
+
+  @override
+  Widget build(BuildContext context) =>
+      FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: text);
 }

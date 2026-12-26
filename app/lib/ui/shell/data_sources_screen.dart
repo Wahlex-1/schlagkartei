@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/readable.dart';
 
 /// One source of public data and the notice its licence asks for (ADR-085).
 class DataSource {
@@ -68,12 +69,13 @@ class DataSourcesScreen extends StatelessWidget {
     final year = DateTime.now().year;
     return AppPage(
       title: l10n.sourcesTitle,
+      backTo: '/settings',
       large: false,
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 8, 16, 8)),
             child: Text(l10n.sourcesIntro, style: theme.textTheme.bodyMedium),
           ),
           InsetGroup(

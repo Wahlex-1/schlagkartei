@@ -6,8 +6,9 @@ import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 
-/// The areas of the app, from which tab bar, sidebar and "More" are built
-/// (ADR-042). Admin-only areas match the router's guard in app.dart.
+/// The areas of the app, from which tab bar, sidebar, "More" and the settings
+/// page are built (ADR-042, ADR-116). Admin-only areas match the router's guard
+/// in app.dart.
 enum Area {
   overview,
   plots,
@@ -20,15 +21,23 @@ enum Area {
   land,
   fertilising,
   reports,
-  costRates,
-  users,
+  settings,
+  probes,
+  more,
+  // From here on: entries of the settings page.
   farm,
-  gps,
+  modules,
+  users,
+  cadastre,
   workTypes,
   alertSubtypes,
+  costRates,
   research,
-  probes,
-  more;
+  guidance,
+  assistant,
+  server,
+  advanced,
+  gps;
 
   String label(AppLocalizations l10n) => switch (this) {
     overview => l10n.navOverview,
@@ -43,7 +52,14 @@ enum Area {
     reports => l10n.reportsTitle,
     costRates => l10n.costRatesTitle,
     users => l10n.adminUsersTitle,
-    farm => l10n.farmTitle,
+    settings => l10n.settingsTitle,
+    farm => l10n.settingsFarm,
+    modules => l10n.modulesTitle,
+    cadastre => l10n.cadastreTitle,
+    guidance => l10n.settingsGuidance,
+    assistant => l10n.assistantTitle,
+    server => l10n.serverTitle,
+    advanced => l10n.settingsAdvanced,
     gps => l10n.gpsSettingsTitle,
     workTypes => l10n.workTypesTitle,
     alertSubtypes => l10n.alertSubtypesTitle,
@@ -54,6 +70,24 @@ enum Area {
 
   /// The longer name where there is room, e.g. in the sidebar.
   String title(AppLocalizations l10n) => this == spray ? l10n.sprayAreaTitle : label(l10n);
+
+  /// What is behind an entry of the settings page, in a few plain words.
+  String? hint(AppLocalizations l10n) => switch (this) {
+    farm => l10n.settingsFarmHint,
+    modules => l10n.settingsModulesHint,
+    users => l10n.settingsUsersHint,
+    cadastre => l10n.cadastreHint,
+    workTypes => l10n.settingsWorkTypesHint,
+    alertSubtypes => l10n.settingsAlertSubtypesHint,
+    costRates => l10n.settingsCostRatesHint,
+    research => l10n.settingsResearchHint,
+    guidance => l10n.guidanceHint,
+    assistant => l10n.assistantSettingsHint,
+    server => l10n.serverHint,
+    advanced => l10n.settingsAdvancedHint,
+    gps => l10n.settingsGpsHint,
+    _ => null,
+  };
 
   IconData get icon => switch (this) {
     overview => Icons.dashboard_outlined,
@@ -68,7 +102,14 @@ enum Area {
     reports => Icons.bar_chart_outlined,
     costRates => Icons.euro_outlined,
     users => Icons.people_outline,
+    settings => Icons.settings_outlined,
     farm => Icons.storefront_outlined,
+    modules => Icons.toggle_on_outlined,
+    cadastre => Icons.grid_on_outlined,
+    guidance => Icons.navigation_outlined,
+    assistant => Icons.auto_awesome_outlined,
+    server => Icons.dns_outlined,
+    advanced => Icons.tune,
     gps => Icons.satellite_alt_outlined,
     workTypes => Icons.category_outlined,
     alertSubtypes => Icons.checklist_outlined,
@@ -88,15 +129,9 @@ enum Area {
     land => Icons.handshake,
     fertilising => Icons.grass,
     reports => Icons.bar_chart,
-    costRates => Icons.euro,
-    users => Icons.people,
-    farm => Icons.storefront,
-    gps => Icons.satellite_alt,
-    workTypes => Icons.category,
-    alertSubtypes => Icons.checklist,
-    research => Icons.volunteer_activism,
+    settings => Icons.settings,
     probes => Icons.science,
-    more => Icons.more_horiz,
+    _ => icon,
   };
 
   String get path => switch (this) {
@@ -112,7 +147,14 @@ enum Area {
     reports => '/reports',
     costRates => '/admin/cost-rates',
     users => '/admin',
+    settings => '/settings',
     farm => '/admin/farm',
+    modules => '/admin/farm/modules',
+    cadastre => '/admin/farm/cadastre',
+    guidance => '/admin/farm/guidance',
+    assistant => '/admin/farm/assistant',
+    server => '/admin/farm/server',
+    advanced => '/admin/advanced',
     gps => '/admin/gps',
     workTypes => '/admin/work-types',
     alertSubtypes => '/admin/alert-subtypes',
@@ -129,11 +171,17 @@ enum Area {
     costRates ||
     users ||
     farm ||
+    modules ||
+    cadastre ||
+    guidance ||
+    assistant ||
+    advanced ||
     gps ||
     workTypes ||
     alertSubtypes => role == Role.admin,
     // The data donation is decided in the web app only (ADR-058).
-    research => kIsWeb && role == Role.admin,
+    // So are backup and updates of the server (ADR-092).
+    research || server => kIsWeb && role == Role.admin,
     // Test entries of phase 0 (sync check); only in debug builds, not for farms.
     probes => kDebugMode,
     _ => true,
@@ -152,15 +200,16 @@ enum Area {
     if (under('/alerts')) return alerts;
     if (under('/machines') || under('/admin/machines')) return machines;
     if (under('/reports')) return reports;
-    if (under('/admin/cost-rates')) return costRates;
     if (under('/admin/land')) return land;
     if (under('/fertilising')) return fertilising;
-    if (under('/admin/farm')) return farm;
-    if (under('/admin/gps')) return gps;
-    if (under('/admin/work-types')) return workTypes;
-    if (under('/admin/alert-subtypes')) return alertSubtypes;
-    if (under('/admin/research')) return research;
-    if (under('/admin')) return users;
+    // Everything set up once, whichever address it has (ADR-116).
+    if (under('/settings') ||
+        under('/admin') ||
+        under('/more/maps') ||
+        under('/more/sources') ||
+        under('/assistant/connections')) {
+      return settings;
+    }
     if (under('/probes')) return probes;
     if (under('/more')) return more;
     return null;
@@ -187,8 +236,10 @@ bool _switchedOn(Area a, FarmModules m) => switch (a) {
   Area.alerts || Area.alertSubtypes => m.alerts,
   Area.machines => m.machines,
   Area.costRates => m.costs,
-  Area.gps => m.gps,
+  // The only thing under "Advanced" so far.
+  Area.gps || Area.advanced => m.gps,
   Area.research => m.research,
+  Area.assistant => m.assistant,
   _ => true,
 };
 
@@ -206,11 +257,11 @@ const tabRoots = {
   '/more',
 };
 
-/// Groups of the sidebar and of "More": daily work, reports, administration.
+/// Groups of the sidebar and of "More": daily work and the evaluations. What is
+/// set up once is on the settings page (ADR-116).
 List<List<Area>> groupsFor(
   Role role, {
   required bool withTabs,
-  FarmType farm = FarmType.all,
   FarmModules modules = FarmModules.defaults,
 }) => [
   for (final group in const [
@@ -225,17 +276,55 @@ List<List<Area>> groupsFor(
       Area.machines,
       Area.land,
     ],
-    [Area.reports, Area.costRates],
-    [Area.users, Area.farm, Area.gps, Area.workTypes, Area.alertSubtypes, Area.research],
+    [Area.reports],
     [Area.probes],
   ])
     [
       for (final a in group)
         if (a.visibleTo(role) &&
             (withTabs || !tabsFor(role, modules: modules).contains(a)) &&
-            // Data donation and comparison cover vineyards only (ADR-058, ADR-061).
-            (a != Area.research || farm.vineyard) &&
             _switchedOn(a, modules))
           a,
     ],
 ].where((g) => g.isNotEmpty).toList();
+
+/// Blocks of the settings page below the own account (ADR-116).
+enum SettingsGroup {
+  farm([Area.farm, Area.modules, Area.users, Area.cadastre]),
+  work([Area.workTypes, Area.alertSubtypes, Area.costRates]),
+  connections([Area.guidance, Area.assistant, Area.research, Area.server]),
+  // Always last: nothing the farm needs day to day.
+  advanced([Area.advanced]);
+
+  const SettingsGroup(this.areas);
+
+  final List<Area> areas;
+
+  String? header(AppLocalizations l10n) => switch (this) {
+    farm => l10n.farmTitle,
+    work => l10n.settingsSectionWork,
+    connections => l10n.settingsSectionConnections,
+    advanced => null,
+  };
+}
+
+/// What a person finds in the settings besides the own account; empty groups
+/// are left out, so seasonal workers and staff see none.
+Map<SettingsGroup, List<Area>> settingsFor(
+  Role role, {
+  FarmType farm = FarmType.all,
+  FarmModules modules = FarmModules.defaults,
+}) => {
+  for (final group in SettingsGroup.values)
+    if (group.areas
+            .where(
+              (a) =>
+                  a.visibleTo(role) &&
+                  // Data donation and comparison cover vineyards only (ADR-058, ADR-061).
+                  (a != Area.research || farm.vineyard) &&
+                  _switchedOn(a, modules),
+            )
+            .toList()
+        case final areas when areas.isNotEmpty)
+      group: areas,
+};

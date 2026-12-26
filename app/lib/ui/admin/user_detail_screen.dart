@@ -164,6 +164,7 @@ class _UserDetailScreenState extends ConsumerState<UserDetailScreen> {
     return AppPage(
       title: user?.displayName ?? '',
       large: false,
+      backTo: '/admin',
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [

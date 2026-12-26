@@ -136,9 +136,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get menuAdmin => 'Administration';
-
-  @override
   String get menuLogout => 'Sign out';
 
   @override
@@ -159,7 +156,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get adminUsersTitle => 'People';
+  String get adminUsersTitle => 'People and devices';
 
   @override
   String get adminAddUser => 'Add person';
@@ -2809,12 +2806,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourcesSoftware => 'Software licences';
 
   @override
-  String get navSectionReports => 'Reports';
-
-  @override
-  String get navSectionOther => 'Other';
-
-  @override
   String get done => 'Done';
 
   @override
@@ -3254,7 +3245,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get benchmarkJoinHint =>
-      'Only farms that take part themselves see the comparison with other farms (in the web version under More → Farm comparison).';
+      'Only farms that take part themselves see the comparison with other farms (in the web version under Settings → Farm comparison).';
 
   @override
   String get benchmarkUnreachable => 'The values of other farms cannot be reached right now.';
@@ -3281,7 +3272,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get farmSetupHint =>
-      'The Schlagkartei then only shows what you need. You can change this later under More → Farm.';
+      'The Schlagkartei then only shows what you need. You can change this later under Settings → Modules.';
 
   @override
   String get farmTypeVineyard => 'Viticulture';
@@ -4078,7 +4069,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get landErrorFileTooLarge => 'The file is larger than 40 MB.';
 
   @override
-  String get landErrorModuleOff => 'Leases are switched off (More → Farm).';
+  String get landErrorModuleOff => 'Leases are switched off (Settings → Modules).';
 
   @override
   String landDeleteAsk(String name) {
@@ -5436,7 +5427,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assistantNotConfigured =>
-      'The AI assistant is not set up yet (More → Farm → AI assistant).';
+      'The AI assistant is not set up yet (Settings → AI assistant).';
 
   @override
   String get assistantKeyInvalid => 'The API key was rejected. Please check the settings.';
@@ -6218,7 +6209,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server did not accept the input. Please check whether a field is too long or a number does not fit.';
 
   @override
-  String get errorModuleOff => 'This feature is switched off (More → Farm).';
+  String get errorModuleOff => 'This feature is switched off (Settings → Modules).';
 
   @override
   String get discardTitle => 'Discard input?';
@@ -6719,4 +6710,142 @@ class AppLocalizationsEn extends AppLocalizations {
   String warnPurpose(String product, String plots, String limits) {
     return '$product: not authorised for the intended use on $plots. The data say: $limits.';
   }
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsSectionAccount => 'My account';
+
+  @override
+  String get settingsSectionWork => 'Work and choices';
+
+  @override
+  String get settingsSectionConnections => 'Connections and server';
+
+  @override
+  String get settingsFarm => 'Farm details';
+
+  @override
+  String get settingsFarmHint => 'Name, address, vineyard or arable';
+
+  @override
+  String get settingsModulesHint => 'Show or hide the areas the farm uses';
+
+  @override
+  String get settingsUsersHint => 'Add workers, sign phones in and out';
+
+  @override
+  String get settingsWorkTypesHint => 'Which kinds of work can be chosen';
+
+  @override
+  String get settingsAlertSubtypesHint => 'What can be chosen when entering a note';
+
+  @override
+  String get settingsCostRatesHint => 'Cost per hour of people and machines';
+
+  @override
+  String get settingsResearchHint => 'Join, look at it or leave';
+
+  @override
+  String get settingsGuidance => 'Steering system';
+
+  @override
+  String get settingsMapsHint => 'For plots without a signal';
+
+  @override
+  String get settingsConnectorHint => 'Claude or ChatGPT with your own subscription';
+
+  @override
+  String get settingsSourcesHint => 'Where maps and official data come from';
+
+  @override
+  String get settingsChecklistHint => 'The first steps on the overview again';
+
+  @override
+  String get settingsAdvanced => 'Advanced';
+
+  @override
+  String get settingsAdvancedHint => 'Technical values hardly anybody needs';
+
+  @override
+  String get settingsAdvancedNote =>
+      'Only change this if you know what you are doing. The defaults suit most farms.';
+
+  @override
+  String get settingsGpsHint => 'When a plot is recognised, study recording';
+
+  @override
+  String get gpsMaxAccuracyHint =>
+      'Less accurate points do not count. Higher: more points, but coarser.';
+
+  @override
+  String get gpsBufferHint =>
+      'This far beyond the edge still counts as the plot, e.g. when turning.';
+
+  @override
+  String get gpsEnterPointsHint => 'This many points in a row in the plot until it is recognised.';
+
+  @override
+  String get gpsEnterDwellHint =>
+      'This long in the plot until it is recognised. Keeps driving past from counting.';
+
+  @override
+  String get gpsExitAfterHint => 'This long outside until the plot counts as left.';
+
+  @override
+  String get gpsIntervalHint => 'Shorter: a more exact track, but more battery.';
+
+  @override
+  String get gpsDistanceHint =>
+      'A new point after this distance at the latest. 0 switches this off.';
+
+  @override
+  String gpsDefaultValue(String value) {
+    return 'Default: $value';
+  }
+
+  @override
+  String get gpsDefaults => 'Enter defaults';
+
+  @override
+  String get gpsDefaultsEntered => 'Defaults entered. Save to apply them.';
+
+  @override
+  String get listNoMatch => 'No entry matches this selection.';
+
+  @override
+  String get plotsIntro => 'Your vineyards and fields go here, with a map.';
+
+  @override
+  String get plotsIntroOthers => 'Plots appear here once the farm manager adds them.';
+
+  @override
+  String get tasksIntro => 'Plan work here: what, on which plot, by when and who.';
+
+  @override
+  String get tasksIntroOthers => 'Your tasks appear here once the farm manager adds some.';
+
+  @override
+  String get workIntro => 'Who worked when on which plot is listed here.';
+
+  @override
+  String get sprayPlansIntro => 'Plan sprayings here with products, plots and tank mix.';
+
+  @override
+  String get sprayPlansIntroOthers => 'Spray plans appear here once the farm manager adds some.';
+
+  @override
+  String get applIntro =>
+      'Every spraying carried out is listed here with products, amounts and plots.';
+
+  @override
+  String get productsIntro => 'The products and fertilisers the farm uses are listed here.';
+
+  @override
+  String get machinesIntro =>
+      'Tractors and implements are listed here with hours, defects and maintenance.';
+
+  @override
+  String get exportShort => 'Export';
 }

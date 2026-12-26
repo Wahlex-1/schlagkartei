@@ -74,7 +74,6 @@
       }
     }
   },
-  "menuAdmin": "Verwaltung",
   "menuLogout": "Abmelden",
   "logoutConfirmTitle": "Abmelden?",
   "logoutConfirmBody": "Alle Daten auf diesem Gerät werden gelöscht.",
@@ -86,7 +85,7 @@
       }
     }
   },
-  "adminUsersTitle": "Personen",
+  "adminUsersTitle": "Personen und Geräte",
   "adminAddUser": "Person anlegen",
   "adminDisplayName": "Name",
   "adminRole": "Rolle",
@@ -1740,8 +1739,6 @@
   "sourceFertiliser": "Belastete Gebiete nach Düngeverordnung – Landesamt für Umwelt Rheinland-Pfalz",
   "sourceBvl": "Zugelassene Pflanzenschutzmittel – Bundesamt für Verbraucherschutz und Lebensmittelsicherheit",
   "sourcesSoftware": "Software-Lizenzen",
-  "navSectionReports": "Auswertung",
-  "navSectionOther": "Weiteres",
   "done": "Fertig",
   "adminActive": "Aktiv",
   "adminActiveHint": "Nur aktive Personen können sich anmelden.",
@@ -2086,7 +2083,7 @@
   "benchmarkBelow": "unter KTBL",
   "benchmarkWithin": "im KTBL-Bereich",
   "benchmarkAbove": "über KTBL",
-  "benchmarkJoinHint": "Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst mitmachen (in der Web-Version unter Mehr → Betriebsvergleich).",
+  "benchmarkJoinHint": "Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst mitmachen (in der Web-Version unter Einstellungen → Betriebsvergleich).",
   "benchmarkUnreachable": "Die Werte anderer Betriebe sind gerade nicht erreichbar.",
   "benchmarkPrivacy": "Von anderen Betrieben gibt es nur Median und mittlere Hälfte, erst ab {count} Betrieben, sodass kein einzelner Betrieb erkennbar ist.",
   "@benchmarkPrivacy": {
@@ -2100,7 +2097,7 @@
   "loginLocked": "Zu viele Fehlversuche. Die Anmeldung ist für diesen Namen 15 Minuten gesperrt.",
   "benchmarkAwaitingApproval": "Ihr Betrieb nimmt teil. Die Werte anderer Betriebe sehen Sie, sobald Ihr Betrieb für den Vergleich freigegeben ist.",
   "farmSetupTitle": "Wofür nutzen Sie die Schlagkartei?",
-  "farmSetupHint": "Danach zeigt die Schlagkartei nur, was Sie brauchen. Sie können das später unter Mehr → Betrieb ändern.",
+  "farmSetupHint": "Danach zeigt die Schlagkartei nur, was Sie brauchen. Sie können das später unter Einstellungen → Module ändern.",
   "farmTypeVineyard": "Weinbau",
   "farmTypeArable": "Ackerbau",
   "farmTypeBoth": "Beides",
@@ -2607,7 +2604,7 @@
   "landErrorParcelNotFound": "Flurstück nicht im Kataster gefunden.",
   "landErrorFileType": "Nur PDF, JPEG, PNG oder HEIC.",
   "landErrorFileTooLarge": "Die Datei ist größer als 40 MB.",
-  "landErrorModuleOff": "Pacht ist ausgeschaltet (Mehr → Betrieb).",
+  "landErrorModuleOff": "Pacht ist ausgeschaltet (Einstellungen → Module).",
   "landDeleteAsk": "„{name}“ löschen?",
   "@landDeleteAsk": {
     "placeholders": {
@@ -3581,7 +3578,7 @@
   },
   "assistantLimitReached": "Die Monatsgrenze für den KI-Assistenten ist erreicht.",
   "assistantNotAllowed": "Die Betriebsleitung hat den KI-Assistenten für Ihre Rolle nicht freigegeben.",
-  "assistantNotConfigured": "Der KI-Assistent ist noch nicht eingerichtet (Mehr → Betrieb → KI-Assistent).",
+  "assistantNotConfigured": "Der KI-Assistent ist noch nicht eingerichtet (Einstellungen → KI-Assistent).",
   "assistantKeyInvalid": "Der API-Schlüssel wurde abgelehnt. Bitte in den Einstellungen prüfen.",
   "assistantNoCredit": "Beim Anbieter ist kein Guthaben mehr vorhanden.",
   "assistantModelUnknown": "Dieses Modell kennt der Anbieter nicht. Bitte ein anderes wählen.",
@@ -4120,7 +4117,7 @@
   "entryNotFound": "Nicht gefunden. Vielleicht wurde der Eintrag gelöscht oder der Link ist veraltet.",
   "entryNotFoundBack": "Zurück",
   "errorInvalidInput": "Der Server hat die Eingabe nicht angenommen. Bitte prüfen, ob ein Feld zu lang ist oder eine Zahl nicht passt.",
-  "errorModuleOff": "Dieser Bereich ist ausgeschaltet (Mehr → Betrieb).",
+  "errorModuleOff": "Dieser Bereich ist ausgeschaltet (Einstellungen → Module).",
   "discardTitle": "Eingaben verwerfen?",
   "discardBody": "Was du eingegeben hast, ist noch nicht gespeichert.",
   "discardKeep": "Weiter bearbeiten",
@@ -4520,5 +4517,55 @@
         "type": "String"
       }
     }
-  }
+  },
+  "settingsTitle": "Einstellungen",
+  "settingsSectionAccount": "Mein Konto",
+  "settingsSectionWork": "Arbeit und Auswahllisten",
+  "settingsSectionConnections": "Verbindungen und Server",
+  "settingsFarm": "Betriebsdaten",
+  "settingsFarmHint": "Name, Anschrift, Weinbau oder Ackerbau",
+  "settingsModulesHint": "Bereiche ein- oder ausblenden, die der Betrieb nutzt",
+  "settingsUsersHint": "Mitarbeiter anlegen, Handys an- und abmelden",
+  "settingsWorkTypesHint": "Welche Arbeiten zur Auswahl stehen",
+  "settingsAlertSubtypesHint": "Was beim Eintragen eines Hinweises zur Auswahl steht",
+  "settingsCostRatesHint": "Kosten je Stunde für Personen und Maschinen",
+  "settingsResearchHint": "Mitmachen, ansehen oder beenden",
+  "settingsGuidance": "Lenksystem",
+  "settingsMapsHint": "Für Schläge ohne Netz",
+  "settingsConnectorHint": "Claude oder ChatGPT mit eigenem Abo",
+  "settingsSourcesHint": "Woher Karten und amtliche Daten kommen",
+  "settingsChecklistHint": "Die ersten Schritte wieder auf der Übersicht",
+  "settingsAdvanced": "Erweitert",
+  "settingsAdvancedHint": "Technische Werte, die kaum jemand braucht",
+  "settingsAdvancedNote": "Nur ändern, wenn Sie wissen, was Sie tun. Die Vorgaben passen für die meisten Betriebe.",
+  "settingsGpsHint": "Ab wann ein Schlag erkannt wird, Studienaufzeichnung",
+  "gpsMaxAccuracyHint": "Ungenauere Punkte zählen nicht. Größer: mehr Punkte, aber gröber.",
+  "gpsBufferHint": "So weit über den Rand hinaus zählt es noch zum Schlag, z. B. beim Wenden.",
+  "gpsEnterPointsHint": "So viele Punkte hintereinander im Schlag, bis er erkannt ist.",
+  "gpsEnterDwellHint": "So lange im Schlag, bis er erkannt ist. Verhindert, dass Vorbeifahren zählt.",
+  "gpsExitAfterHint": "So lange außerhalb, bis der Schlag als verlassen gilt.",
+  "gpsIntervalHint": "Kürzer: genauere Fahrlinie, aber mehr Akku.",
+  "gpsDistanceHint": "Spätestens nach diesem Weg kommt ein neuer Punkt. 0 schaltet das ab.",
+  "gpsDefaultValue": "Vorgabe: {value}",
+  "@gpsDefaultValue": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "gpsDefaults": "Vorgaben eintragen",
+  "gpsDefaultsEntered": "Vorgaben eingetragen. Zum Übernehmen noch speichern.",
+  "listNoMatch": "Kein Eintrag passt zu dieser Auswahl.",
+  "plotsIntro": "Hier stehen Ihre Weinberge und Äcker mit Karte.",
+  "plotsIntroOthers": "Hier stehen die Schläge, sobald die Betriebsleitung sie anlegt.",
+  "tasksIntro": "Hier planen Sie Arbeiten: was, auf welchem Schlag, bis wann und wer.",
+  "tasksIntroOthers": "Hier stehen Ihre Aufgaben, sobald die Betriebsleitung welche anlegt.",
+  "workIntro": "Hier steht, wer wann auf welchem Schlag gearbeitet hat.",
+  "sprayPlansIntro": "Hier planen Sie Spritzungen mit Mitteln, Schlägen und Tankmischung.",
+  "sprayPlansIntroOthers": "Hier stehen Spritzpläne, sobald die Betriebsleitung welche anlegt.",
+  "applIntro": "Hier steht jede ausgebrachte Spritzung mit Mitteln, Menge und Schlägen.",
+  "productsIntro": "Hier stehen die Mittel und Dünger, die der Betrieb nutzt.",
+  "machinesIntro": "Hier stehen Schlepper und Geräte mit Stunden, Mängeln und Wartung.",
+  "exportShort": "Exportieren"
 }

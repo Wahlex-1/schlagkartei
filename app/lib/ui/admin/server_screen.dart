@@ -11,6 +11,7 @@ import '../../core/time.dart';
 import '../../export/file_saver.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 
 /// What the server helper reports (ADR-092), from GET /api/v1/admin/server.
@@ -249,8 +250,9 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
     final mono = theme.textTheme.bodyMedium?.copyWith(fontFamily: 'monospace');
     final box = _box ?? true;
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(l10n.serverTitle),
+        backTo: '/settings',
         actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
       ),
       body: state == null

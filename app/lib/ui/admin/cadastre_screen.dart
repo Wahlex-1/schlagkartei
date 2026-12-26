@@ -10,6 +10,7 @@ import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 
 /// A district stored on the server, from GET /api/v1/admin/cadastre/districts.
@@ -105,7 +106,7 @@ class _CadastreScreenState extends ConsumerState<CadastreScreen> {
     Widget spinner() =>
         const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2));
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.cadastreTitle)),
+      appBar: PageBar(title: Text(l10n.cadastreTitle), backTo: '/settings'),
       body: ListView(
         padding: Readable.padding(context, const EdgeInsets.all(16)),
         children: [

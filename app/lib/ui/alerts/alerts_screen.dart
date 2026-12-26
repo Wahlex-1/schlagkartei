@@ -100,11 +100,11 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
         ],
       );
     } else if (alerts.isEmpty) {
-      body = Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(l10n.alertsEmpty, textAlign: TextAlign.center),
-        ),
+      body = EmptyState(
+        icon: Icons.report_outlined,
+        text: l10n.alertsEmpty,
+        actionLabel: l10n.alertNew,
+        onAction: () => context.push('/alerts/new'),
       );
     } else {
       body = GroupedList(
@@ -132,11 +132,11 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     return AppPage(
       title: l10n.alertsTitle,
       large: !_map,
-      grouped: !_map,
+      fullWidth: _map,
       actions: [
-        IconButton(
-          tooltip: _map ? l10n.alertsAsList : l10n.alertsOnMap,
-          icon: Icon(_map ? Icons.list : Icons.map_outlined),
+        PageAction(
+          label: _map ? l10n.alertsAsList : l10n.alertsOnMap,
+          icon: _map ? Icons.list : Icons.map_outlined,
           onPressed: () => setState(() => _map = !_map),
         ),
         if (services?.scheduler != null)
@@ -170,7 +170,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(48),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
             children: [
               FilterChip(

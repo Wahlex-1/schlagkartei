@@ -62,12 +62,12 @@ class InsetGroup extends StatelessWidget {
   }
 }
 
-/// A row of an [InsetGroup]: coloured icon tile, title, optional value, chevron.
+/// A row of an [InsetGroup]: icon tile, title, a line below it, value, chevron.
 class InsetRow extends StatelessWidget {
   const InsetRow({
     required this.title,
+    this.subtitle,
     this.icon,
-    this.iconColor,
     this.value,
     this.onTap,
     this.chevron = true,
@@ -76,8 +76,10 @@ class InsetRow extends StatelessWidget {
   });
 
   final String title;
+
+  /// What is behind it, in a few plain words.
+  final String? subtitle;
   final IconData? icon;
-  final Color? iconColor;
   final String? value;
   final VoidCallback? onTap;
   final bool chevron;
@@ -87,20 +89,21 @@ class InsetRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return ListTile(
-      minTileHeight: 48,
+      minTileHeight: 52,
       shape: const RoundedRectangleBorder(),
       leading: icon == null
           ? null
           : Container(
-              width: 30,
-              height: 30,
+              width: 34,
+              height: 34,
               decoration: BoxDecoration(
-                color: iconColor ?? scheme.primary,
-                borderRadius: BorderRadius.circular(7),
+                color: scheme.primary.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(icon, size: 18, color: Colors.white),
+              child: Icon(icon, size: 20, color: destructive ? scheme.error : scheme.primary),
             ),
       title: Text(title, style: destructive ? TextStyle(color: scheme.error) : null),
+      subtitle: subtitle == null ? null : Text(subtitle!),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -114,7 +117,7 @@ class InsetRow extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.end,
-                style: TextStyle(color: scheme.onSurfaceVariant),
+                style: TextStyle(fontSize: 14, color: scheme.onSurfaceVariant),
               ),
             ),
           if (chevron && onTap != null) ...[

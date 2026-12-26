@@ -178,7 +178,7 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
 
     if (machine == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.machinesTitle)),
+        appBar: PageBar(title: Text(l10n.machinesTitle)),
         body: ref.watch(machinesProvider).hasValue
             ? const NotFoundView(fallback: '/machines')
             : const Center(child: CircularProgressIndicator()),
@@ -236,7 +236,6 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
               ),
               InsetRow(
                 icon: Icons.report_problem_outlined,
-                iconColor: Colors.orange.shade700,
                 title: l10n.machineDefectReport,
                 onTap: _busy ? null : () => context.push('/machines/${machine.id}/defect'),
               ),

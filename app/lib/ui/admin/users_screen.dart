@@ -32,6 +32,7 @@ class UsersScreen extends ConsumerWidget {
     final users = ref.watch(adminUsersProvider);
     return AppPage(
       title: l10n.adminUsersTitle,
+      backTo: '/settings',
       actions: [AddAction(tooltip: l10n.adminAddUser, onPressed: () => _create(context, ref))],
       body: users.when(
         loading: () => const Center(child: CircularProgressIndicator()),

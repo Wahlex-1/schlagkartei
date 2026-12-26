@@ -15,6 +15,7 @@ import '../../map/base_map.dart';
 import '../../map/place_names.dart';
 import '../../plots/geometry.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
 
 /// Plots with their boundaries from the cadastre; admin, online (ADR-090).
 final guidancePlotsProvider = FutureProvider.autoDispose<List<GuidancePlot>>((ref) async {
@@ -136,8 +137,9 @@ class _GuidanceExportScreenState extends ConsumerState<GuidanceExportScreen> {
     final l10n = AppLocalizations.of(context);
     final plots = ref.watch(guidancePlotsProvider);
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(l10n.guidanceTitle),
+        backTo: '/settings',
         actions: [
           if (plots.value case final list? when list.isNotEmpty)
             PopupMenuButton<bool>(

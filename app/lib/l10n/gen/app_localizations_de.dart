@@ -136,9 +136,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get menuAdmin => 'Verwaltung';
-
-  @override
   String get menuLogout => 'Abmelden';
 
   @override
@@ -159,7 +156,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get adminUsersTitle => 'Personen';
+  String get adminUsersTitle => 'Personen und Geräte';
 
   @override
   String get adminAddUser => 'Person anlegen';
@@ -2818,12 +2815,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sourcesSoftware => 'Software-Lizenzen';
 
   @override
-  String get navSectionReports => 'Auswertung';
-
-  @override
-  String get navSectionOther => 'Weiteres';
-
-  @override
   String get done => 'Fertig';
 
   @override
@@ -3264,7 +3255,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get benchmarkJoinHint =>
-      'Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst mitmachen (in der Web-Version unter Mehr → Betriebsvergleich).';
+      'Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst mitmachen (in der Web-Version unter Einstellungen → Betriebsvergleich).';
 
   @override
   String get benchmarkUnreachable => 'Die Werte anderer Betriebe sind gerade nicht erreichbar.';
@@ -3291,7 +3282,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get farmSetupHint =>
-      'Danach zeigt die Schlagkartei nur, was Sie brauchen. Sie können das später unter Mehr → Betrieb ändern.';
+      'Danach zeigt die Schlagkartei nur, was Sie brauchen. Sie können das später unter Einstellungen → Module ändern.';
 
   @override
   String get farmTypeVineyard => 'Weinbau';
@@ -4089,7 +4080,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get landErrorFileTooLarge => 'Die Datei ist größer als 40 MB.';
 
   @override
-  String get landErrorModuleOff => 'Pacht ist ausgeschaltet (Mehr → Betrieb).';
+  String get landErrorModuleOff => 'Pacht ist ausgeschaltet (Einstellungen → Module).';
 
   @override
   String landDeleteAsk(String name) {
@@ -5452,7 +5443,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get assistantNotConfigured =>
-      'Der KI-Assistent ist noch nicht eingerichtet (Mehr → Betrieb → KI-Assistent).';
+      'Der KI-Assistent ist noch nicht eingerichtet (Einstellungen → KI-Assistent).';
 
   @override
   String get assistantKeyInvalid =>
@@ -6237,7 +6228,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Server hat die Eingabe nicht angenommen. Bitte prüfen, ob ein Feld zu lang ist oder eine Zahl nicht passt.';
 
   @override
-  String get errorModuleOff => 'Dieser Bereich ist ausgeschaltet (Mehr → Betrieb).';
+  String get errorModuleOff => 'Dieser Bereich ist ausgeschaltet (Einstellungen → Module).';
 
   @override
   String get discardTitle => 'Eingaben verwerfen?';
@@ -6742,4 +6733,143 @@ class AppLocalizationsDe extends AppLocalizations {
   String warnPurpose(String product, String plots, String limits) {
     return '$product: für den Verwendungszweck auf $plots nicht zugelassen. In den Daten steht: $limits.';
   }
+
+  @override
+  String get settingsTitle => 'Einstellungen';
+
+  @override
+  String get settingsSectionAccount => 'Mein Konto';
+
+  @override
+  String get settingsSectionWork => 'Arbeit und Auswahllisten';
+
+  @override
+  String get settingsSectionConnections => 'Verbindungen und Server';
+
+  @override
+  String get settingsFarm => 'Betriebsdaten';
+
+  @override
+  String get settingsFarmHint => 'Name, Anschrift, Weinbau oder Ackerbau';
+
+  @override
+  String get settingsModulesHint => 'Bereiche ein- oder ausblenden, die der Betrieb nutzt';
+
+  @override
+  String get settingsUsersHint => 'Mitarbeiter anlegen, Handys an- und abmelden';
+
+  @override
+  String get settingsWorkTypesHint => 'Welche Arbeiten zur Auswahl stehen';
+
+  @override
+  String get settingsAlertSubtypesHint => 'Was beim Eintragen eines Hinweises zur Auswahl steht';
+
+  @override
+  String get settingsCostRatesHint => 'Kosten je Stunde für Personen und Maschinen';
+
+  @override
+  String get settingsResearchHint => 'Mitmachen, ansehen oder beenden';
+
+  @override
+  String get settingsGuidance => 'Lenksystem';
+
+  @override
+  String get settingsMapsHint => 'Für Schläge ohne Netz';
+
+  @override
+  String get settingsConnectorHint => 'Claude oder ChatGPT mit eigenem Abo';
+
+  @override
+  String get settingsSourcesHint => 'Woher Karten und amtliche Daten kommen';
+
+  @override
+  String get settingsChecklistHint => 'Die ersten Schritte wieder auf der Übersicht';
+
+  @override
+  String get settingsAdvanced => 'Erweitert';
+
+  @override
+  String get settingsAdvancedHint => 'Technische Werte, die kaum jemand braucht';
+
+  @override
+  String get settingsAdvancedNote =>
+      'Nur ändern, wenn Sie wissen, was Sie tun. Die Vorgaben passen für die meisten Betriebe.';
+
+  @override
+  String get settingsGpsHint => 'Ab wann ein Schlag erkannt wird, Studienaufzeichnung';
+
+  @override
+  String get gpsMaxAccuracyHint =>
+      'Ungenauere Punkte zählen nicht. Größer: mehr Punkte, aber gröber.';
+
+  @override
+  String get gpsBufferHint =>
+      'So weit über den Rand hinaus zählt es noch zum Schlag, z. B. beim Wenden.';
+
+  @override
+  String get gpsEnterPointsHint => 'So viele Punkte hintereinander im Schlag, bis er erkannt ist.';
+
+  @override
+  String get gpsEnterDwellHint =>
+      'So lange im Schlag, bis er erkannt ist. Verhindert, dass Vorbeifahren zählt.';
+
+  @override
+  String get gpsExitAfterHint => 'So lange außerhalb, bis der Schlag als verlassen gilt.';
+
+  @override
+  String get gpsIntervalHint => 'Kürzer: genauere Fahrlinie, aber mehr Akku.';
+
+  @override
+  String get gpsDistanceHint =>
+      'Spätestens nach diesem Weg kommt ein neuer Punkt. 0 schaltet das ab.';
+
+  @override
+  String gpsDefaultValue(String value) {
+    return 'Vorgabe: $value';
+  }
+
+  @override
+  String get gpsDefaults => 'Vorgaben eintragen';
+
+  @override
+  String get gpsDefaultsEntered => 'Vorgaben eingetragen. Zum Übernehmen noch speichern.';
+
+  @override
+  String get listNoMatch => 'Kein Eintrag passt zu dieser Auswahl.';
+
+  @override
+  String get plotsIntro => 'Hier stehen Ihre Weinberge und Äcker mit Karte.';
+
+  @override
+  String get plotsIntroOthers => 'Hier stehen die Schläge, sobald die Betriebsleitung sie anlegt.';
+
+  @override
+  String get tasksIntro => 'Hier planen Sie Arbeiten: was, auf welchem Schlag, bis wann und wer.';
+
+  @override
+  String get tasksIntroOthers =>
+      'Hier stehen Ihre Aufgaben, sobald die Betriebsleitung welche anlegt.';
+
+  @override
+  String get workIntro => 'Hier steht, wer wann auf welchem Schlag gearbeitet hat.';
+
+  @override
+  String get sprayPlansIntro =>
+      'Hier planen Sie Spritzungen mit Mitteln, Schlägen und Tankmischung.';
+
+  @override
+  String get sprayPlansIntroOthers =>
+      'Hier stehen Spritzpläne, sobald die Betriebsleitung welche anlegt.';
+
+  @override
+  String get applIntro => 'Hier steht jede ausgebrachte Spritzung mit Mitteln, Menge und Schlägen.';
+
+  @override
+  String get productsIntro => 'Hier stehen die Mittel und Dünger, die der Betrieb nutzt.';
+
+  @override
+  String get machinesIntro => 'Hier stehen Schlepper und Geräte mit Stunden, Mängeln und Wartung.';
+
+  @override
+  String get exportShort => 'Exportieren';
 }

@@ -316,12 +316,6 @@ abstract class AppLocalizations {
   /// **'Zuletzt synchronisiert: {time}'**
   String syncLastRun(String time);
 
-  /// No description provided for @menuAdmin.
-  ///
-  /// In de, this message translates to:
-  /// **'Verwaltung'**
-  String get menuAdmin;
-
   /// No description provided for @menuLogout.
   ///
   /// In de, this message translates to:
@@ -349,7 +343,7 @@ abstract class AppLocalizations {
   /// No description provided for @adminUsersTitle.
   ///
   /// In de, this message translates to:
-  /// **'Personen'**
+  /// **'Personen und Geräte'**
   String get adminUsersTitle;
 
   /// No description provided for @adminAddUser.
@@ -4936,18 +4930,6 @@ abstract class AppLocalizations {
   /// **'Software-Lizenzen'**
   String get sourcesSoftware;
 
-  /// No description provided for @navSectionReports.
-  ///
-  /// In de, this message translates to:
-  /// **'Auswertung'**
-  String get navSectionReports;
-
-  /// No description provided for @navSectionOther.
-  ///
-  /// In de, this message translates to:
-  /// **'Weiteres'**
-  String get navSectionOther;
-
   /// No description provided for @done.
   ///
   /// In de, this message translates to:
@@ -5653,7 +5635,7 @@ abstract class AppLocalizations {
   /// No description provided for @benchmarkJoinHint.
   ///
   /// In de, this message translates to:
-  /// **'Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst mitmachen (in der Web-Version unter Mehr → Betriebsvergleich).'**
+  /// **'Den Vergleich mit anderen Betrieben sehen nur Betriebe, die selbst mitmachen (in der Web-Version unter Einstellungen → Betriebsvergleich).'**
   String get benchmarkJoinHint;
 
   /// No description provided for @benchmarkUnreachable.
@@ -5695,7 +5677,7 @@ abstract class AppLocalizations {
   /// No description provided for @farmSetupHint.
   ///
   /// In de, this message translates to:
-  /// **'Danach zeigt die Schlagkartei nur, was Sie brauchen. Sie können das später unter Mehr → Betrieb ändern.'**
+  /// **'Danach zeigt die Schlagkartei nur, was Sie brauchen. Sie können das später unter Einstellungen → Module ändern.'**
   String get farmSetupHint;
 
   /// No description provided for @farmTypeVineyard.
@@ -7117,7 +7099,7 @@ abstract class AppLocalizations {
   /// No description provided for @landErrorModuleOff.
   ///
   /// In de, this message translates to:
-  /// **'Pacht ist ausgeschaltet (Mehr → Betrieb).'**
+  /// **'Pacht ist ausgeschaltet (Einstellungen → Module).'**
   String get landErrorModuleOff;
 
   /// No description provided for @landDeleteAsk.
@@ -9325,7 +9307,7 @@ abstract class AppLocalizations {
   /// No description provided for @assistantNotConfigured.
   ///
   /// In de, this message translates to:
-  /// **'Der KI-Assistent ist noch nicht eingerichtet (Mehr → Betrieb → KI-Assistent).'**
+  /// **'Der KI-Assistent ist noch nicht eingerichtet (Einstellungen → KI-Assistent).'**
   String get assistantNotConfigured;
 
   /// No description provided for @assistantKeyInvalid.
@@ -10567,7 +10549,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorModuleOff.
   ///
   /// In de, this message translates to:
-  /// **'Dieser Bereich ist ausgeschaltet (Mehr → Betrieb).'**
+  /// **'Dieser Bereich ist ausgeschaltet (Einstellungen → Module).'**
   String get errorModuleOff;
 
   /// No description provided for @discardTitle.
@@ -11409,6 +11391,264 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{product}: für den Verwendungszweck auf {plots} nicht zugelassen. In den Daten steht: {limits}.'**
   String warnPurpose(String product, String plots, String limits);
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsSectionAccount.
+  ///
+  /// In de, this message translates to:
+  /// **'Mein Konto'**
+  String get settingsSectionAccount;
+
+  /// No description provided for @settingsSectionWork.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeit und Auswahllisten'**
+  String get settingsSectionWork;
+
+  /// No description provided for @settingsSectionConnections.
+  ///
+  /// In de, this message translates to:
+  /// **'Verbindungen und Server'**
+  String get settingsSectionConnections;
+
+  /// No description provided for @settingsFarm.
+  ///
+  /// In de, this message translates to:
+  /// **'Betriebsdaten'**
+  String get settingsFarm;
+
+  /// No description provided for @settingsFarmHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Name, Anschrift, Weinbau oder Ackerbau'**
+  String get settingsFarmHint;
+
+  /// No description provided for @settingsModulesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Bereiche ein- oder ausblenden, die der Betrieb nutzt'**
+  String get settingsModulesHint;
+
+  /// No description provided for @settingsUsersHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitarbeiter anlegen, Handys an- und abmelden'**
+  String get settingsUsersHint;
+
+  /// No description provided for @settingsWorkTypesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Welche Arbeiten zur Auswahl stehen'**
+  String get settingsWorkTypesHint;
+
+  /// No description provided for @settingsAlertSubtypesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Was beim Eintragen eines Hinweises zur Auswahl steht'**
+  String get settingsAlertSubtypesHint;
+
+  /// No description provided for @settingsCostRatesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Kosten je Stunde für Personen und Maschinen'**
+  String get settingsCostRatesHint;
+
+  /// No description provided for @settingsResearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitmachen, ansehen oder beenden'**
+  String get settingsResearchHint;
+
+  /// No description provided for @settingsGuidance.
+  ///
+  /// In de, this message translates to:
+  /// **'Lenksystem'**
+  String get settingsGuidance;
+
+  /// No description provided for @settingsMapsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Schläge ohne Netz'**
+  String get settingsMapsHint;
+
+  /// No description provided for @settingsConnectorHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Claude oder ChatGPT mit eigenem Abo'**
+  String get settingsConnectorHint;
+
+  /// No description provided for @settingsSourcesHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Woher Karten und amtliche Daten kommen'**
+  String get settingsSourcesHint;
+
+  /// No description provided for @settingsChecklistHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die ersten Schritte wieder auf der Übersicht'**
+  String get settingsChecklistHint;
+
+  /// No description provided for @settingsAdvanced.
+  ///
+  /// In de, this message translates to:
+  /// **'Erweitert'**
+  String get settingsAdvanced;
+
+  /// No description provided for @settingsAdvancedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Technische Werte, die kaum jemand braucht'**
+  String get settingsAdvancedHint;
+
+  /// No description provided for @settingsAdvancedNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur ändern, wenn Sie wissen, was Sie tun. Die Vorgaben passen für die meisten Betriebe.'**
+  String get settingsAdvancedNote;
+
+  /// No description provided for @settingsGpsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab wann ein Schlag erkannt wird, Studienaufzeichnung'**
+  String get settingsGpsHint;
+
+  /// No description provided for @gpsMaxAccuracyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ungenauere Punkte zählen nicht. Größer: mehr Punkte, aber gröber.'**
+  String get gpsMaxAccuracyHint;
+
+  /// No description provided for @gpsBufferHint.
+  ///
+  /// In de, this message translates to:
+  /// **'So weit über den Rand hinaus zählt es noch zum Schlag, z. B. beim Wenden.'**
+  String get gpsBufferHint;
+
+  /// No description provided for @gpsEnterPointsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'So viele Punkte hintereinander im Schlag, bis er erkannt ist.'**
+  String get gpsEnterPointsHint;
+
+  /// No description provided for @gpsEnterDwellHint.
+  ///
+  /// In de, this message translates to:
+  /// **'So lange im Schlag, bis er erkannt ist. Verhindert, dass Vorbeifahren zählt.'**
+  String get gpsEnterDwellHint;
+
+  /// No description provided for @gpsExitAfterHint.
+  ///
+  /// In de, this message translates to:
+  /// **'So lange außerhalb, bis der Schlag als verlassen gilt.'**
+  String get gpsExitAfterHint;
+
+  /// No description provided for @gpsIntervalHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Kürzer: genauere Fahrlinie, aber mehr Akku.'**
+  String get gpsIntervalHint;
+
+  /// No description provided for @gpsDistanceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Spätestens nach diesem Weg kommt ein neuer Punkt. 0 schaltet das ab.'**
+  String get gpsDistanceHint;
+
+  /// No description provided for @gpsDefaultValue.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorgabe: {value}'**
+  String gpsDefaultValue(String value);
+
+  /// No description provided for @gpsDefaults.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorgaben eintragen'**
+  String get gpsDefaults;
+
+  /// No description provided for @gpsDefaultsEntered.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorgaben eingetragen. Zum Übernehmen noch speichern.'**
+  String get gpsDefaultsEntered;
+
+  /// No description provided for @listNoMatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Eintrag passt zu dieser Auswahl.'**
+  String get listNoMatch;
+
+  /// No description provided for @plotsIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier stehen Ihre Weinberge und Äcker mit Karte.'**
+  String get plotsIntro;
+
+  /// No description provided for @plotsIntroOthers.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier stehen die Schläge, sobald die Betriebsleitung sie anlegt.'**
+  String get plotsIntroOthers;
+
+  /// No description provided for @tasksIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier planen Sie Arbeiten: was, auf welchem Schlag, bis wann und wer.'**
+  String get tasksIntro;
+
+  /// No description provided for @tasksIntroOthers.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier stehen Ihre Aufgaben, sobald die Betriebsleitung welche anlegt.'**
+  String get tasksIntroOthers;
+
+  /// No description provided for @workIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier steht, wer wann auf welchem Schlag gearbeitet hat.'**
+  String get workIntro;
+
+  /// No description provided for @sprayPlansIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier planen Sie Spritzungen mit Mitteln, Schlägen und Tankmischung.'**
+  String get sprayPlansIntro;
+
+  /// No description provided for @sprayPlansIntroOthers.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier stehen Spritzpläne, sobald die Betriebsleitung welche anlegt.'**
+  String get sprayPlansIntroOthers;
+
+  /// No description provided for @applIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier steht jede ausgebrachte Spritzung mit Mitteln, Menge und Schlägen.'**
+  String get applIntro;
+
+  /// No description provided for @productsIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier stehen die Mittel und Dünger, die der Betrieb nutzt.'**
+  String get productsIntro;
+
+  /// No description provided for @machinesIntro.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier stehen Schlepper und Geräte mit Stunden, Mängeln und Wartung.'**
+  String get machinesIntro;
+
+  /// No description provided for @exportShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Exportieren'**
+  String get exportShort;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

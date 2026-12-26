@@ -10,6 +10,16 @@ class Readable extends StatelessWidget {
 
   static const maxWidth = 720.0;
 
+  /// From this window width on the sidebar shows and pages have room for text
+  /// on their buttons (ADR-042, ADR-116).
+  static const wideFrom = 900.0;
+
+  /// Whether the page stands next to the sidebar (tablet across, browser).
+  static bool isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= wideFrom;
+
+  /// Lets a page with a map or a wide table start at the edge of the window.
+  static Widget fullWidth({required Widget child}) => _ReadableScope(inset: 0, child: child);
+
   final Widget child;
 
   /// Extra room left and right of the content here; 0 on phones.

@@ -137,9 +137,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get menuAdmin => 'Administrare';
-
-  @override
   String get menuLogout => 'Deconectare';
 
   @override
@@ -161,7 +158,7 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get adminUsersTitle => 'Persoane';
+  String get adminUsersTitle => 'Persoane și dispozitive';
 
   @override
   String get adminAddUser => 'Adăugați o persoană';
@@ -2833,12 +2830,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get sourcesSoftware => 'Licențe software';
 
   @override
-  String get navSectionReports => 'Rapoarte';
-
-  @override
-  String get navSectionOther => 'Altele';
-
-  @override
   String get done => 'Gata';
 
   @override
@@ -3278,7 +3269,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get benchmarkJoinHint =>
-      'Comparația cu alte ferme o văd doar fermele care participă (în versiunea web la Mai mult → Comparație între ferme).';
+      'Comparația cu alte ferme o văd doar fermele care participă (în versiunea web la Setări → Comparație între ferme).';
 
   @override
   String get benchmarkUnreachable => 'Valorile altor ferme nu sunt accesibile acum.';
@@ -3305,7 +3296,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get farmSetupHint =>
-      'Schlagkartei va afișa apoi doar ce aveți nevoie. Puteți modifica ulterior la Mai mult → Fermă.';
+      'Schlagkartei va afișa apoi doar ce aveți nevoie. Puteți modifica ulterior la Setări → Module.';
 
   @override
   String get farmTypeVineyard => 'Viticultură';
@@ -4102,7 +4093,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get landErrorFileTooLarge => 'Fișierul depășește 40 MB.';
 
   @override
-  String get landErrorModuleOff => 'Arenda este dezactivată (Mai mult → Fermă).';
+  String get landErrorModuleOff => 'Arenda este dezactivată (Setări → Module).';
 
   @override
   String landDeleteAsk(String name) {
@@ -5471,7 +5462,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get assistantNotConfigured =>
-      'Asistentul AI nu este încă configurat (Mai mult → Fermă → Asistent AI).';
+      'Asistentul AI nu este încă configurat (Setări → Asistent AI).';
 
   @override
   String get assistantKeyInvalid => 'Cheia API a fost respinsă. Verificați setările.';
@@ -6256,7 +6247,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Serverul nu a acceptat datele. Verificați dacă un câmp este prea lung sau dacă un număr nu se potrivește.';
 
   @override
-  String get errorModuleOff => 'Această funcție este dezactivată (Mai mult → Fermă).';
+  String get errorModuleOff => 'Această funcție este dezactivată (Setări → Module).';
 
   @override
   String get discardTitle => 'Renunțați la date?';
@@ -6762,4 +6753,143 @@ class AppLocalizationsRo extends AppLocalizations {
   String warnPurpose(String product, String plots, String limits) {
     return '$product: neomologat pentru scopul culturii de pe $plots. În date: $limits.';
   }
+
+  @override
+  String get settingsTitle => 'Setări';
+
+  @override
+  String get settingsSectionAccount => 'Contul meu';
+
+  @override
+  String get settingsSectionWork => 'Lucru și liste';
+
+  @override
+  String get settingsSectionConnections => 'Conexiuni și server';
+
+  @override
+  String get settingsFarm => 'Datele fermei';
+
+  @override
+  String get settingsFarmHint => 'Nume, adresă, viticultură sau culturi de câmp';
+
+  @override
+  String get settingsModulesHint => 'Afișați sau ascundeți zonele folosite de fermă';
+
+  @override
+  String get settingsUsersHint => 'Adăugați angajați, conectați și deconectați telefoane';
+
+  @override
+  String get settingsWorkTypesHint => 'Ce lucrări pot fi alese';
+
+  @override
+  String get settingsAlertSubtypesHint => 'Ce se poate alege la introducerea unei semnalări';
+
+  @override
+  String get settingsCostRatesHint => 'Cost pe oră pentru persoane și utilaje';
+
+  @override
+  String get settingsResearchHint => 'Participați, vizualizați sau încheiați';
+
+  @override
+  String get settingsGuidance => 'Sistem de ghidare';
+
+  @override
+  String get settingsMapsHint => 'Pentru parcele fără semnal';
+
+  @override
+  String get settingsConnectorHint => 'Claude sau ChatGPT cu abonament propriu';
+
+  @override
+  String get settingsSourcesHint => 'De unde provin hărțile și datele oficiale';
+
+  @override
+  String get settingsChecklistHint => 'Primii pași din nou pe pagina de prezentare';
+
+  @override
+  String get settingsAdvanced => 'Avansat';
+
+  @override
+  String get settingsAdvancedHint => 'Valori tehnice de care aproape nimeni nu are nevoie';
+
+  @override
+  String get settingsAdvancedNote =>
+      'Modificați doar dacă știți ce faceți. Valorile implicite se potrivesc majorității fermelor.';
+
+  @override
+  String get settingsGpsHint => 'Când este recunoscută o parcelă, înregistrare pentru studiu';
+
+  @override
+  String get gpsMaxAccuracyHint =>
+      'Punctele mai imprecise nu contează. Mai mare: mai multe puncte, dar mai grosier.';
+
+  @override
+  String get gpsBufferHint =>
+      'Până la această distanță de margine se consideră tot parcela, de ex. la întoarcere.';
+
+  @override
+  String get gpsEnterPointsHint => 'Atâtea puncte consecutive în parcelă până este recunoscută.';
+
+  @override
+  String get gpsEnterDwellHint =>
+      'Atât timp în parcelă până este recunoscută. Trecerea pe lângă ea nu contează.';
+
+  @override
+  String get gpsExitAfterHint => 'Atât timp în afara parcelei până se consideră părăsită.';
+
+  @override
+  String get gpsIntervalHint => 'Mai scurt: traseu mai exact, dar mai multă baterie.';
+
+  @override
+  String get gpsDistanceHint =>
+      'Cel târziu după această distanță apare un punct nou. 0 dezactivează.';
+
+  @override
+  String gpsDefaultValue(String value) {
+    return 'Implicit: $value';
+  }
+
+  @override
+  String get gpsDefaults => 'Introduceți valorile implicite';
+
+  @override
+  String get gpsDefaultsEntered =>
+      'Valorile implicite au fost introduse. Salvați pentru a le aplica.';
+
+  @override
+  String get listNoMatch => 'Nicio înregistrare nu corespunde selecției.';
+
+  @override
+  String get plotsIntro => 'Aici apar viile și câmpurile dvs., cu hartă.';
+
+  @override
+  String get plotsIntroOthers => 'Parcelele apar aici după ce le adaugă conducerea fermei.';
+
+  @override
+  String get tasksIntro => 'Aici planificați lucrări: ce, pe ce parcelă, până când și cine.';
+
+  @override
+  String get tasksIntroOthers => 'Sarcinile dvs. apar aici după ce le adaugă conducerea fermei.';
+
+  @override
+  String get workIntro => 'Aici apare cine, când și pe ce parcelă a lucrat.';
+
+  @override
+  String get sprayPlansIntro => 'Aici planificați stropirile cu produse, parcele și amestec.';
+
+  @override
+  String get sprayPlansIntroOthers =>
+      'Planurile de stropire apar aici după ce le adaugă conducerea fermei.';
+
+  @override
+  String get applIntro =>
+      'Aici apare fiecare stropire efectuată, cu produse, cantitate și parcele.';
+
+  @override
+  String get productsIntro => 'Aici apar produsele și îngrășămintele folosite de fermă.';
+
+  @override
+  String get machinesIntro => 'Aici apar tractoarele și utilajele cu ore, defecte și întreținere.';
+
+  @override
+  String get exportShort => 'Exportați';
 }

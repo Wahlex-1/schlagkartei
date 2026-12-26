@@ -8,11 +8,12 @@ import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 import 'farm_details_form.dart';
 import 'module_switches.dart';
 
-/// The three choices, also offered under More → Farm.
+/// The three choices, also offered under Settings → Farm details.
 enum FarmTypeChoice {
   vineyardOnly(hasVineyard: true, hasArable: false),
   arableOnly(hasVineyard: false, hasArable: true),
@@ -156,7 +157,8 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
             const SizedBox(height: 16),
             Text(l10n.farmSetupDetails, style: theme.textTheme.titleMedium),
             Text(l10n.farmHint, style: theme.textTheme.bodySmall),
-            ..._details.fields(l10n),
+            const SizedBox(height: 12),
+            ...spaced(_details.fields(l10n)),
             const SizedBox(height: 24),
             Text(l10n.farmSetupModules, style: theme.textTheme.titleMedium),
             Text(l10n.modulesHint, style: theme.textTheme.bodySmall),
