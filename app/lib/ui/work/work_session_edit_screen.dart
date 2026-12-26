@@ -10,6 +10,7 @@ import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
+import '../../tasks/done_task.dart';
 import '../../tasks/task.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
@@ -91,11 +92,17 @@ class _Segment {
   TimeOfDay end;
   final area = AreaInput();
 
+  /// Hours of an entry without clock times (ADR-112).
+  final hours = TextEditingController();
+
   /// The record of the entry being changed; its GPS times stay while the
   /// from-to times do.
   final WorkRecordInfo? from;
 
-  void dispose() => area.dispose();
+  void dispose() {
+    area.dispose();
+    hours.dispose();
+  }
 }
 
 int _minutes(TimeOfDay t) => t.hour * 60 + t.minute;
@@ -160,6 +167,9 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   /// Only ticked off, without times (ADR-047).
   late var _check = widget.original?.isCheck ?? false;
 
+  /// Only the number of hours is known; asked for instead of from-to (ADR-112).
+  late final _hoursOnly = widget.original?.hoursOnly ?? false;
+
   late final _plotById = {for (final p in widget.plots) p.id: p};
 
   static DateTime _today() => _dayOf(AppTime.nowUtc());
@@ -184,6 +194,10 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
         end: _timeOf(r.endedAt),
         from: r,
       );
+      if (_hoursOnly) {
+        s.hours.text = Units.decimal(r.fieldTime.inSeconds / 3600, 'de', digits: 2);
+        s.hours.addListener(_changed);
+      }
       s.area.mode = r.areaMode;
       if (r.workedRows case final rows?) s.area.amount.text = '$rows';
       if (r.workedSharePct case final pct?) {
@@ -212,7 +226,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     _check,
     _note.text.trim(),
     for (final s in _segments)
-      '${s.plot?.id}|${s.start}|${s.end}|${s.area.mode}|${s.area.amount.text}',
+      '${s.plot?.id}|${s.start}|${s.end}|${s.hours.text}|${s.area.mode}|${s.area.amount.text}',
   ].join(';');
 
   /// The suggested plots one after the other, the hours shared evenly among them.
@@ -250,9 +264,24 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     for (final s in _segments)
       if (_check)
         workSegment(s.plot, s.area, startedAt: _at(_noon), endedAt: _at(_noon))
+      else if (_hoursOnly)
+        workSegment(
+          s.plot,
+          s.area,
+          startedAt: _at(_noon),
+          endedAt: _at(_noon),
+          fieldTime: _hoursOf(s) ?? Duration.zero,
+        )
       else
         _timed(s),
   ];
+
+  /// The hours typed for [s]; untouched ones to the second as recorded.
+  Duration? _hoursOf(_Segment s) {
+    final from = s.from?.fieldTime;
+    final shown = from == null ? null : Units.decimal(from.inSeconds / 3600, 'de', digits: 2);
+    return s.hours.text == shown ? from : parseHours(s.hours.text);
+  }
 
   WorkSegment _timed(_Segment s) {
     final startedAt = _at(s.start);
@@ -303,7 +332,9 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
         final plot = _plotById[id];
         if (plot == null || taken.contains(id)) continue;
         final start = _nextStart;
-        _segments.add(_Segment(plot: plot, start: start, end: _plusMinutes(start, 60)));
+        final s = _Segment(plot: plot, start: start, end: _plusMinutes(start, 60));
+        s.hours.addListener(_changed);
+        _segments.add(s);
       }
     });
   }
@@ -363,7 +394,20 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     final type = _type;
     final segments = _workSegments;
     if (type == null || segments.isEmpty || _crew.isEmpty) return;
-    if (checkSegments(segments, countsArea: type.countsArea, untimed: _check).isNotEmpty) return;
+    if (checkSegments(
+      segments,
+      countsArea: type.countsArea,
+      untimed: _check || _hoursOnly,
+    ).isNotEmpty) {
+      return;
+    }
+    if (_hoursOnly && !_check) {
+      if (_segments.any((s) => _hoursOf(s) == null)) return;
+      if (segments.fold(Duration.zero, (s, x) => s + x.fieldTime!) > const Duration(hours: 24)) {
+        showSnack(context, AppLocalizations.of(context).doneHoursInvalid);
+        return;
+      }
+    }
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
     if (services == null) return;
@@ -415,8 +459,11 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     final segments = _workSegments;
     final problems = type == null
         ? const <SegmentProblem>[]
-        : checkSegments(segments, countsArea: type.countsArea, untimed: _check);
-    final fieldTime = segments.fold(Duration.zero, (s, x) => s + x.endedAt.difference(x.startedAt));
+        : checkSegments(segments, countsArea: type.countsArea, untimed: _check || _hoursOnly);
+    final fieldTime = segments.fold(
+      Duration.zero,
+      (s, x) => s + (_hoursOnly ? x.fieldTime ?? Duration.zero : x.endedAt.difference(x.startedAt)),
+    );
     final area = totalWorkedArea([
       for (final x in segments) (plotId: x.plotId, m2: x.workedAreaM2, plotM2: x.plotAreaM2),
     ]);
@@ -501,7 +548,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                 children: [
                   SizedBox(
                     width: 260,
-                    child: _MachineField(
+                    child: MachineField(
                       label: l10n.workMachine,
                       machines: widget.machines,
                       value: _machineId,
@@ -510,7 +557,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                   ),
                   SizedBox(
                     width: 260,
-                    child: _MachineField(
+                    child: MachineField(
                       label: l10n.workImplement,
                       machines: widget.machines,
                       value: _implementId,
@@ -524,7 +571,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
               children: [
                 Text(l10n.workSegments, style: theme.textTheme.titleMedium),
                 const Spacer(),
-                if (type != null && !type.countsArea && !_check)
+                if (type != null && !type.countsArea && !_check && !_hoursOnly)
                   TextButton.icon(
                     icon: const Icon(Icons.more_time),
                     label: Text(l10n.workAddTimeSpan),
@@ -619,7 +666,20 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                 ),
               ],
             ),
-            if (!_check)
+            if (!_check && _hoursOnly)
+              SizedBox(
+                width: 200,
+                child: TextField(
+                  controller: s.hours,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: l10n.doneHoursPerPerson,
+                    suffixText: 'h',
+                    errorText: _submitted && _hoursOf(s) == null ? l10n.doneHoursInvalid : null,
+                  ),
+                ),
+              ),
+            if (!_check && !_hoursOnly)
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -651,12 +711,14 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   }
 }
 
-class _MachineField extends StatelessWidget {
-  const _MachineField({
+/// Picks a machine or implement, or none.
+class MachineField extends StatelessWidget {
+  const MachineField({
     required this.label,
     required this.machines,
     required this.value,
     required this.onChanged,
+    super.key,
   });
 
   final String label;

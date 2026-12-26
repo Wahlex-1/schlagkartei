@@ -1697,6 +1697,113 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDueLabel => 'Scadent';
 
   @override
+  String get taskDoneSwitch => 'Deja făcut';
+
+  @override
+  String get taskDoneSwitchHint => 'Creează sarcina direct ca finalizată.';
+
+  @override
+  String get taskAddDone => 'Înregistrează o sarcină făcută';
+
+  @override
+  String taskDoneOn(String date) {
+    return 'făcut pe $date';
+  }
+
+  @override
+  String get taskDoneOnLabel => 'Făcut pe';
+
+  @override
+  String get taskDoneTime => 'Timp de lucru';
+
+  @override
+  String get taskDoneTimeOptional =>
+      'Poate rămâne gol. Sarcina este atunci făcută, iar orele rămân necunoscute.';
+
+  @override
+  String get taskDoneTimeOptionalRecord =>
+      'Poate rămâne gol. Fără timp, persoanele și utilajul nu sunt înregistrate ca lucru; evidența rămâne completă.';
+
+  @override
+  String get taskDoneTimeSpan => 'De la – până la';
+
+  @override
+  String get taskDoneTimeHours => 'Număr de ore';
+
+  @override
+  String get taskDoneTimeClear => 'Șterge ora';
+
+  @override
+  String get taskDoneTimeSplit => 'împărțit egal pe parcele';
+
+  @override
+  String get taskDoneSpanIncomplete => 'Introduceți începutul și sfârșitul sau ștergeți ambele.';
+
+  @override
+  String get taskDoneFuture => 'Aceasta este în viitor.';
+
+  @override
+  String get doneHoursPerPerson => 'Ore de persoană';
+
+  @override
+  String get doneHoursInvalid => 'Mai mult de 0 și cel mult 24 de ore, de ex. 1,5';
+
+  @override
+  String get workHoursOnly => 'doar numărul de ore, fără oră exactă';
+
+  @override
+  String get taskDoneNext => 'Continuă';
+
+  @override
+  String get taskDoneNextSpray =>
+      'Urmează tratamentul: parcele, produse, doze, BBCH și început. Abia atunci se salvează sarcina.';
+
+  @override
+  String get taskDoneNextFertiliser =>
+      'Urmează îngrășământul, cantitatea și parcelele. Abia atunci se salvează sarcina.';
+
+  @override
+  String get taskDoneSaved => 'Sarcina a fost salvată ca făcută';
+
+  @override
+  String get taskDoneOffline =>
+      'Fără conexiune la server. Datele rămân aici; salvați din nou mai târziu, nimic nu se salvează de două ori.';
+
+  @override
+  String get taskDoneConflict =>
+      'Această sarcină este deja salvată cu alte date. Verificați lista de sarcini.';
+
+  @override
+  String get taskDoneRecordRequired =>
+      'Această lucrare necesită o evidență. Deschideți din nou formularul și completați evidența.';
+
+  @override
+  String get taskPlotDoneByRecord => 'gata (evidență înregistrată)';
+
+  @override
+  String get taskNeedsRecordHint =>
+      'Aici contează doar evidența: o parcelă este gata când are una. Dacă este anulată, parcela este din nou deschisă.';
+
+  @override
+  String get applStartChoose => 'alegeți ora';
+
+  @override
+  String get applStartRequired =>
+      'Începutul tratamentului face parte din evidență. Introduceți ora.';
+
+  @override
+  String get applOpenTask => 'La sarcină';
+
+  @override
+  String get fertMore => 'Alt îngrășământ';
+
+  @override
+  String get fertMoreRemove => 'Elimină îngrășământul';
+
+  @override
+  String get fertTwice => 'Acest îngrășământ este deja în listă.';
+
+  @override
   String get taskDueNone => 'Fără termen';
 
   @override

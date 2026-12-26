@@ -12,6 +12,7 @@ import 'auth/auth_controller.dart';
 import 'auth/enroll_link.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'land/land.dart';
+import 'tasks/done_task.dart';
 import 'ui/admin/cadastre_screen.dart';
 import 'ui/admin/farm_screen.dart';
 import 'ui/admin/guidance_export_screen.dart';
@@ -203,6 +204,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, state) => FertRecordScreen(
                   planId: state.uri.queryParameters['plan'],
                   taskId: state.uri.queryParameters['task'],
+                  draft: state.extra is DoneTaskDraft ? state.extra! as DoneTaskDraft : null,
                 ),
               ),
               GoRoute(
@@ -253,8 +255,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'new',
-                builder: (_, state) =>
-                    SprayApplicationEditScreen(planId: state.uri.queryParameters['plan']),
+                builder: (_, state) => SprayApplicationEditScreen(
+                  planId: state.uri.queryParameters['plan'],
+                  taskId: state.uri.queryParameters['task'],
+                  draft: state.extra is DoneTaskDraft ? state.extra! as DoneTaskDraft : null,
+                ),
               ),
               GoRoute(
                 path: ':id',

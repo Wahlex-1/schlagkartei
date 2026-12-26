@@ -79,6 +79,7 @@ class SprayApplicationInfo {
     required this.items,
     required this.createdBy,
     this.planId,
+    this.taskId,
     this.endedAt,
     this.waterLPerHa,
     this.plantHeightCm,
@@ -94,6 +95,7 @@ class SprayApplicationInfo {
   factory SprayApplicationInfo.fromJson(Map<String, dynamic> j) => SprayApplicationInfo(
     id: j['id'] as String,
     planId: j['plan_id'] as String?,
+    taskId: j['task_id'] as String?,
     applicatorUserId: j['applicator_user_id'] as String,
     startedAt: DateTime.parse(j['started_at'] as String).toUtc(),
     endedAt: j['ended_at'] == null ? null : DateTime.parse(j['ended_at'] as String).toUtc(),
@@ -118,6 +120,9 @@ class SprayApplicationInfo {
 
   final String id;
   final String? planId;
+
+  /// The task this record makes done (ADR-112); not set for those of a plan.
+  final String? taskId;
   final String applicatorUserId;
   final DateTime startedAt;
   final DateTime? endedAt;
@@ -146,6 +151,8 @@ class SprayApplicationInfo {
   /// Body for sync push; the server adds author and device.
   Map<String, Object?> toPayload() => {
     'plan_id': planId,
+    // Left out when empty, as for older servers.
+    'task_id': ?taskId,
     'applicator_user_id': applicatorUserId,
     'started_at': startedAt.toIso8601String(),
     'ended_at': endedAt?.toIso8601String(),
@@ -169,6 +176,15 @@ Set<String> reversedApplications(Iterable<SprayApplicationInfo> all) => {
     if (a.isReversal && a.syncState != RowSyncState.rejected) ?a.correctsId,
 };
 
+/// Valid applications: no reversals, not reversed, not rejected.
+List<SprayApplicationInfo> visibleApplications(Iterable<SprayApplicationInfo> all) {
+  final reversed = reversedApplications(all);
+  return [
+    for (final a in all)
+      if (!a.isReversal && !reversed.contains(a.id) && a.syncState != RowSyncState.rejected) a,
+  ];
+}
+
 /// Plots of [planId] with a valid application.
 Set<String> recordedPlots(Iterable<SprayApplicationInfo> all, String planId) {
   final reversed = reversedApplications(all);
@@ -181,6 +197,13 @@ Set<String> recordedPlots(Iterable<SprayApplicationInfo> all, String planId) {
         for (final p in a.plots) p.plotId,
   };
 }
+
+/// Plots with a valid application for the task [taskId] (ADR-112).
+Set<String> taskRecordedPlots(Iterable<SprayApplicationInfo> all, String taskId) => {
+  for (final a in visibleApplications(all))
+    if (a.taskId == taskId)
+      for (final p in a.plots) p.plotId,
+};
 
 /// An application to store, with the stock consumption it books.
 typedef ApplicationRecord = ({SprayApplicationInfo application, List<StockMovement> stock});
@@ -201,6 +224,7 @@ class ApplicationBookings {
     required List<({String plotId, double areaM2, String crop})> plots,
     required List<({String productId, double dosePerHa, double total})> items,
     String? planId,
+    String? taskId,
     DateTime? endedAt,
     double? waterLPerHa,
     double? plantHeightCm,
@@ -211,6 +235,7 @@ class ApplicationBookings {
     final application = SprayApplicationInfo(
       id: newId(),
       planId: planId,
+      taskId: taskId,
       applicatorUserId: applicatorUserId,
       startedAt: startedAt,
       endedAt: endedAt,
@@ -263,6 +288,7 @@ class ApplicationBookings {
       application: SprayApplicationInfo(
         id: id,
         planId: original.planId,
+        taskId: original.taskId,
         applicatorUserId: original.applicatorUserId,
         startedAt: original.startedAt,
         endedAt: original.endedAt,

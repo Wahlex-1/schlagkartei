@@ -14,12 +14,17 @@ import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/spray_application_repository.dart';
 import '../../sync/server_features.dart';
+import '../../tasks/done_task.dart';
+import '../../tasks/task.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../stock/material_need_view.dart';
+import '../tasks/done_task_save.dart';
+import '../tasks/task_texts.dart';
+import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart' show pickDate;
 import 'fert_texts.dart';
@@ -29,12 +34,22 @@ import 'fertiliser_field.dart';
 /// With [recordId] the record is changed: reversal plus the record as it
 /// should read (CLAUDE.md rule 2); "delete" writes the reversal alone.
 class FertRecordScreen extends ConsumerWidget {
-  const FertRecordScreen({this.recordId, this.season, this.planId, this.taskId, super.key});
+  const FertRecordScreen({
+    this.recordId,
+    this.season,
+    this.planId,
+    this.taskId,
+    this.draft,
+    super.key,
+  });
 
   final String? recordId;
   final int? season;
   final String? planId;
   final String? taskId;
+
+  /// A finished task to store together with its records (ADR-112).
+  final DoneTaskDraft? draft;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -42,7 +57,8 @@ class FertRecordScreen extends ConsumerWidget {
     final plots = ref.watch(plotsProvider);
     final plans = ref.watch(fertPlansProvider);
     final records = ref.watch(fertRecordsProvider(season ?? seasonOf(DateTime.now())));
-    final ready = plots.hasValue && plans.hasValue && records.hasValue;
+    final tasks = taskId == null ? null : ref.watch(tasksProvider);
+    final ready = plots.hasValue && plans.hasValue && records.hasValue && (tasks?.hasValue ?? true);
     if (!ready) {
       final error = plots.error ?? plans.error ?? records.error;
       return Scaffold(
@@ -62,8 +78,16 @@ class FertRecordScreen extends ConsumerWidget {
       );
     }
     final plan = plans.value!.where((p) => p.id == (record?.planId ?? planId)).firstOrNull;
-    return _RecordForm(
+    final task = tasks?.value?.where((t) => t.id == taskId).firstOrNull;
+    final form = _RecordForm(
       plots: plots.value!,
+      draft: draft,
+      taskPlotIds: [
+        // Those of a plan come from the plan.
+        if (task != null && task.needsRecord)
+          for (final id in task.plotIds)
+            if (ref.read(taskProgressProvider)[task.id]?.plots[id] != PlotProgress.done) id,
+      ],
       record: record,
       plan: plan,
       taskId: record?.taskId ?? taskId,
@@ -72,7 +96,14 @@ class FertRecordScreen extends ConsumerWidget {
           if (plan != null && r.planId == plan.id) r.plotId,
       },
     );
+    return draft == null ? form : DiscardGuard(dirty: true, child: form);
   }
+}
+
+/// Another fertiliser spread in the same pass, for a finished task.
+class _MoreFertiliser {
+  ProductInfo? product;
+  final amount = TextEditingController();
 }
 
 class _RecordForm extends ConsumerStatefulWidget {
@@ -82,12 +113,16 @@ class _RecordForm extends ConsumerStatefulWidget {
     this.record,
     this.plan,
     this.taskId,
+    this.taskPlotIds = const [],
+    this.draft,
   });
 
   final List<PlotInfo> plots;
   final FertiliserRecordInfo? record;
   final FertiliserPlanInfo? plan;
   final String? taskId;
+  final List<String> taskPlotIds;
+  final DoneTaskDraft? draft;
 
   /// Plots of [plan] that already have a record.
   final Set<String> recorded;
@@ -99,14 +134,17 @@ class _RecordForm extends ConsumerStatefulWidget {
 class _RecordFormState extends ConsumerState<_RecordForm> {
   final _form = GlobalKey<FormState>();
   late final _plotById = {for (final p in widget.plots) p.id: p};
-  late var _day = widget.record?.appliedOn ?? _today();
+  late var _day = widget.record?.appliedOn ?? widget.draft?.day ?? _today();
   late var _season = widget.record?.season ?? seasonOf(_day);
   late final _plotIds = <String>[
     if (widget.record case final r?)
       r.plotId
     else if (widget.plan case final p?)
-      ...p.plotIds.where((id) => !widget.recorded.contains(id)),
+      ...p.plotIds.where((id) => !widget.recorded.contains(id))
+    else
+      ...widget.draft?.plotIds ?? widget.taskPlotIds,
   ];
+  final _more = <_MoreFertiliser>[];
 
   /// Chosen in this form, perhaps just added and not in the product list yet.
   ProductInfo? _chosen;
@@ -139,7 +177,14 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     if (services?.session.isAdmin ?? false) {
       unawaited(
         services!.sprayApplications.applicators().then((a) {
-          if (mounted) setState(() => _applicators = a);
+          if (!mounted) return;
+          setState(() {
+            _applicators = a;
+            // The first of the crew who may be entered, else the farm manager.
+            final crew = widget.draft?.crewIds ?? const <String>[];
+            _applicatorId =
+                crew.where((id) => a.any((x) => x.id == id)).firstOrNull ?? _applicatorId;
+          });
         }),
       );
     }
@@ -151,6 +196,9 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     _notes.dispose();
     for (final c in _areas.values) {
       c.dispose();
+    }
+    for (final m in _more) {
+      m.amount.dispose();
     }
     super.dispose();
   }
@@ -194,32 +242,56 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
         services == null) {
       return;
     }
+    final spread = [
+      (productId: _productId!, amount: amount),
+      for (final m in _more)
+        if ((m.product?.id, Units.parse(m.amount.text)) case (final id?, final kg?))
+          (productId: id, amount: kg),
+    ];
+    if (spread.length <= _more.length ||
+        {for (final s in spread) s.productId}.length != spread.length) {
+      return;
+    }
     final me = services.session.user.id;
     final old = widget.record;
     final notes = _notes.text.trim();
     final rows = <FertiliserRecordInfo>[
       if (old != null) old.reversal(id: newId(), createdBy: me),
-      for (final plotId in _plotIds)
-        FertiliserRecordInfo(
-          id: newId(),
-          plotId: plotId,
-          productId: _productId!,
-          appliedOn: _day,
-          season: _season,
-          amountKgPerHa: amount,
-          areaM2: _areaOf(plotId),
-          planId: widget.plan?.id,
-          taskId: widget.taskId,
-          applicatorUserId: _applicatorId ?? me,
-          notes: notes.isEmpty ? null : notes,
-          correctsId: old?.id,
-          createdBy: me,
-        ),
+      for (final s in spread)
+        for (final plotId in _plotIds)
+          FertiliserRecordInfo(
+            id: newId(),
+            plotId: plotId,
+            productId: s.productId,
+            appliedOn: _day,
+            season: _season,
+            amountKgPerHa: s.amount,
+            areaM2: _areaOf(plotId),
+            planId: widget.plan?.id,
+            taskId: widget.draft?.taskId ?? widget.taskId,
+            applicatorUserId: _applicatorId ?? me,
+            notes: notes.isEmpty ? null : notes,
+            correctsId: old?.id,
+            createdBy: me,
+          ),
     ];
     setState(() => _busy = true);
     try {
+      if (widget.draft case final draft?) {
+        final id = await saveDoneTask(
+          context,
+          ref,
+          draft,
+          plots: [for (final id in _plotIds) ?_plotById[id]],
+          records: rows,
+        );
+        if (id != null && mounted) context.pop(id);
+        return;
+      }
       await services.fertilising.save(rows);
       refreshFertilising(ref);
+      // The server ticks the plots of the task; the web has to ask for it.
+      if (widget.taskId != null) await services.tasks.refresh();
       if (mounted) {
         showSnack(context, l10n.saved);
         context.pop();
@@ -248,11 +320,62 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
         old.reversal(id: newId(), createdBy: services.session.user.id),
       ]);
       refreshFertilising(ref);
+      if (widget.taskId != null) await services.tasks.refresh();
       if (mounted) context.pop();
     } on Object catch (e) {
       if (mounted) showSnack(context, errorText(l10n, e));
     }
   }
+
+  /// Further fertilisers of the same pass; each gets its own record.
+  List<Widget> _moreFertilisers(
+    AppLocalizations l10n,
+    ThemeData theme,
+    List<ProductInfo> fertilisers,
+  ) => [
+    for (final (i, m) in _more.indexed) ...[
+      const SizedBox(height: 16),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: FertiliserField(
+              key: ObjectKey(m),
+              options: fertilisers,
+              value: m.product?.id,
+              onChanged: (p) => setState(() => m.product = p),
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.fertMoreRemove,
+            icon: const Icon(Icons.close),
+            onPressed: () => setState(() {
+              _more.remove(m);
+              m.amount.dispose();
+            }),
+          ),
+        ],
+      ),
+      if (m.product != null &&
+          [_productId, for (final x in _more.take(i)) x.product?.id].contains(m.product!.id))
+        Text(l10n.fertTwice, style: TextStyle(color: theme.colorScheme.error)),
+      const SizedBox(height: 12),
+      TextFormField(
+        controller: m.amount,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(labelText: l10n.fertAmountPerHa, suffixText: 'kg/ha'),
+        validator: (v) {
+          final x = Units.parse(v ?? '');
+          return x == null || x < 0 ? l10n.fertAmountRequired : null;
+        },
+      ),
+    ],
+    TextButton.icon(
+      icon: const Icon(Icons.add),
+      label: Text(l10n.fertMore),
+      onPressed: () => setState(() => _more.add(_MoreFertiliser())),
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -298,22 +421,25 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                 OutlinedButton.icon(
                   icon: const Icon(Icons.event),
                   label: Text('${l10n.fertDate}: ${formatDate(_day, locale)}'),
-                  onPressed: () async {
-                    final picked = await pickDate(
-                      context: context,
-                      initialDate: _day,
-                      firstDate: DateTime(_day.year - 2),
-                      lastDate: DateTime(_today().year, 12, 31),
-                      locale: Locale(locale.split('-').first),
-                    );
-                    if (picked != null) {
-                      setState(() {
-                        final seasonFollows = _season == seasonOf(_day);
-                        _day = DateTime.utc(picked.year, picked.month, picked.day);
-                        if (seasonFollows) _season = seasonOf(_day);
-                      });
-                    }
-                  },
+                  // The day of a finished task was chosen with the task.
+                  onPressed: widget.draft != null
+                      ? null
+                      : () async {
+                          final picked = await pickDate(
+                            context: context,
+                            initialDate: _day,
+                            firstDate: DateTime(_day.year - 2),
+                            lastDate: DateTime(_today().year, 12, 31),
+                            locale: Locale(locale.split('-').first),
+                          );
+                          if (picked != null) {
+                            setState(() {
+                              final seasonFollows = _season == seasonOf(_day);
+                              _day = DateTime.utc(picked.year, picked.month, picked.day);
+                              if (seasonFollows) _season = seasonOf(_day);
+                            });
+                          }
+                        },
                 ),
                 DropdownButton<int>(
                   value: _season,
@@ -355,6 +481,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                 return x == null || x < 0 ? l10n.fertAmountRequired : null;
               },
             ),
+            if (widget.draft != null) ..._moreFertilisers(l10n, theme, fertilisers),
             const SizedBox(height: 16),
             Row(
               children: [

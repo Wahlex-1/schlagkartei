@@ -14,6 +14,8 @@ import '../../spray/spray_application.dart';
 import '../../spray/spray_plan.dart';
 import '../../stock/stock.dart';
 import '../../sync/server_features.dart';
+import '../../tasks/done_task.dart';
+import '../../tasks/task.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
@@ -22,6 +24,9 @@ import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../stock/material_need_view.dart';
 import '../stock/stock_section.dart';
+import '../tasks/done_task_save.dart';
+import '../tasks/task_texts.dart';
+import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'application_texts.dart';
@@ -32,9 +37,15 @@ import 'spray_texts.dart';
 /// Records a plant protection application, prefilled from [planId] if given
 /// (docs/SPEC.md §8, ADR-028). Writes locally on mobile (rule 1).
 class SprayApplicationEditScreen extends ConsumerWidget {
-  const SprayApplicationEditScreen({this.planId, super.key});
+  const SprayApplicationEditScreen({this.planId, this.taskId, this.draft, super.key});
 
   final String? planId;
+
+  /// An open task that needs this record (ADR-112); its open plots are filled in.
+  final String? taskId;
+
+  /// A finished task to store together with the application (ADR-112).
+  final DoneTaskDraft? draft;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,19 +54,38 @@ class SprayApplicationEditScreen extends ConsumerWidget {
     final plots = ref.watch(plotsProvider);
     final products = ref.watch(productsProvider);
     final applications = ref.watch(sprayApplicationsProvider);
-    final ready = plans.hasValue && plots.hasValue && products.hasValue && applications.hasValue;
+    final tasks = taskId == null ? null : ref.watch(tasksProvider);
+    final applicators = draft == null ? null : ref.watch(applicatorsProvider);
+    final ready =
+        plans.hasValue &&
+        plots.hasValue &&
+        products.hasValue &&
+        applications.hasValue &&
+        (tasks?.hasValue ?? true) &&
+        (applicators?.hasValue ?? true);
     final plan = plans.value?.where((p) => p.id == planId).firstOrNull;
     final error = plans.error ?? plots.error ?? products.error ?? applications.error;
 
     if (!ready || (planId != null && plan == null)) {
       return SprayFormLoading(title: l10n.applAdd, ready: ready, error: error);
     }
-    return _ApplicationForm(
+    final task = tasks?.value?.where((t) => t.id == taskId).firstOrNull;
+    final form = _ApplicationForm(
       plan: plan,
+      task: task,
+      taskPlotIds: [
+        for (final id in task?.plotIds ?? const <String>[])
+          if (ref.read(taskProgressProvider)[task!.id]?.plots[id] != PlotProgress.done) id,
+      ],
+      draft: draft,
+      draftApplicatorId: draft?.crewIds
+          .where((id) => applicators?.value?.any((a) => a.id == id) ?? false)
+          .firstOrNull,
       recorded: plan == null ? const {} : recordedPlots(applications.value!, plan.id),
       plots: plots.value!,
       products: products.value!,
     );
+    return draft == null ? form : DiscardGuard(dirty: true, child: form);
   }
 }
 
@@ -85,9 +115,17 @@ class _ApplicationForm extends ConsumerStatefulWidget {
     required this.recorded,
     required this.plots,
     required this.products,
+    this.task,
+    this.taskPlotIds = const [],
+    this.draft,
+    this.draftApplicatorId,
   });
 
   final SprayPlanInfo? plan;
+  final TaskInfo? task;
+  final List<String> taskPlotIds;
+  final DoneTaskDraft? draft;
+  final String? draftApplicatorId;
 
   /// Plots of the plan that already have an application.
   final Set<String> recorded;
@@ -100,10 +138,18 @@ class _ApplicationForm extends ConsumerStatefulWidget {
 
 class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   final _form = GlobalKey<FormState>();
-  late String _applicatorId = ref.read(servicesProvider)!.session.user.id;
+  late String _applicatorId =
+      widget.draftApplicatorId ?? ref.read(servicesProvider)!.session.user.id;
   late DateTime _start = _initialStart();
   DateTime? _end;
-  late final _plotIds = <String>[...?widget.plan?.plotIds];
+
+  /// The start of a finished task is never guessed: it is part of the record (§8).
+  late var _startChosen = widget.draft == null || widget.draft!.time is DoneSpan;
+  late final _plotIds = <String>[
+    ...?widget.plan?.plotIds,
+    ...widget.taskPlotIds,
+    ...?widget.draft?.plotIds,
+  ];
   late final _checked = <String>{
     for (final id in _plotIds)
       if (!widget.recorded.contains(id)) id,
@@ -143,6 +189,12 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       ref.read(serverFeaturesProvider).value?.contains(ServerFeature.plantHeight) ?? false;
 
   DateTime _initialStart() {
+    if (widget.draft case final draft?) {
+      return switch (draft.time) {
+        DoneSpan(:final start) => start,
+        _ => draft.noon,
+      };
+    }
     final t = switch (widget.plan) {
       final plan? => AppTime.onDay(plan.plannedDate),
       null => AppTime.nowUtc(),
@@ -218,11 +270,13 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     final valid = _form.currentState?.validate() ?? false;
     final endValid = _end == null || !_end!.isBefore(_start);
     if (!valid || !endValid || _checked.isEmpty || _items.isEmpty || _blockers.isNotEmpty) return;
+    if (!_startChosen) return;
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
     if (services == null) return;
     final record = ApplicationBookings(userId: services.session.user.id).create(
       planId: widget.plan?.id,
+      taskId: widget.draft?.taskId ?? widget.task?.id,
       applicatorUserId: _applicatorId,
       startedAt: _start,
       endedAt: _end,
@@ -248,7 +302,20 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     );
     setState(() => _busy = true);
     try {
+      if (widget.draft case final draft?) {
+        final id = await saveDoneTask(
+          context,
+          ref,
+          draft,
+          plots: _checkedPlots,
+          application: record,
+        );
+        if (id != null && mounted) context.pop(id);
+        return;
+      }
       await services.sprayApplications.record(record);
+      // The server ticks the plots of the task; the web has to ask for it.
+      if (widget.task != null) await services.tasks.refresh();
       if (!mounted) return;
       refreshStock(ref);
       showSnack(context, l10n.applSaved);
@@ -299,6 +366,20 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       _items.add(_Item(product, suggestions.length == 1 ? suggestions.single : null));
       _recalculate();
     });
+  }
+
+  /// The start: on the day of a finished task only the time.
+  Future<DateTime?> _pickStart() async {
+    final draft = widget.draft;
+    if (draft == null) return _pickTime(_start);
+    final berlin = AppTime.toBerlin(_start);
+    final time = await pickTime(
+      context: context,
+      initialTime: TimeOfDay(hour: berlin.hour, minute: berlin.minute),
+    );
+    if (time == null) return null;
+    final day = draft.day;
+    return AppTime.fromBerlin(day.year, day.month, day.day, time.hour, time.minute);
   }
 
   Future<DateTime?> _pickTime(DateTime initial) async {
@@ -387,10 +468,17 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
               children: [
                 OutlinedButton.icon(
                   icon: const Icon(Icons.schedule),
-                  label: Text('${l10n.applStart}: ${AppTime.formatDateTime(_start, locale)}'),
+                  label: Text(
+                    '${l10n.applStart}: ${_startChosen ? AppTime.formatDateTime(_start, locale) : l10n.applStartChoose}',
+                  ),
                   onPressed: () async {
-                    final t = await _pickTime(_start);
-                    if (t != null) setState(() => _start = t);
+                    final t = await _pickStart();
+                    if (t != null) {
+                      setState(() {
+                        _start = t;
+                        _startChosen = true;
+                      });
+                    }
                   },
                 ),
                 OutlinedButton.icon(
@@ -413,6 +501,11 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                   ),
               ],
             ),
+            if (_submitted && !_startChosen)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(l10n.applStartRequired, style: TextStyle(color: error)),
+              ),
             if (_end != null && _end!.isBefore(_start))
               Padding(
                 padding: const EdgeInsets.only(top: 4),

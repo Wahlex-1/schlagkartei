@@ -10,6 +10,12 @@ class TaskAdminApi {
   Future<TaskInfo> create(Map<String, Object?> body) async =>
       TaskInfo.fromJson(await _api.post('/api/v1/admin/tasks', body: body) as Map<String, dynamic>);
 
+  /// A task that is already done, with all its records in one go; the same
+  /// request may be sent again (ADR-112).
+  Future<TaskInfo> createDone(Map<String, Object?> body) async => TaskInfo.fromJson(
+    await _api.post('/api/v1/admin/tasks/done', body: body) as Map<String, dynamic>,
+  );
+
   Future<TaskInfo> update(String id, int version, Map<String, Object?> body) async =>
       TaskInfo.fromJson(
         await _api.put('/api/v1/admin/tasks/$id', body: {...body, 'version': version})

@@ -131,8 +131,9 @@ class WorkSessionInfo {
   final DateTime startedAt;
   final DateTime endedAt;
 
-  /// `manual` (entered afterwards), `live` (start/stop tapped), `gps` (work mode)
-  /// or `check` (only ticked off, without times; ADR-047).
+  /// `manual` (entered afterwards), `live` (start/stop tapped), `gps` (work mode),
+  /// `check` (only ticked off, without times; ADR-047) or `hours` (a number of
+  /// hours without clock times; ADR-112).
   final String source;
   final String? note;
   final bool isReversal;
@@ -146,6 +147,10 @@ class WorkSessionInfo {
 
   /// Only ticked off: no times, not in the reports (ADR-047).
   bool get isCheck => source == checkSource;
+
+  /// Only the number of hours is known: start and end are noon of the day and
+  /// must never be shown as times (ADR-112).
+  bool get hoursOnly => source == hoursSource;
 
   /// The plots and times, the same for every person; taken from one of them.
   List<WorkRecordInfo> get segments {
@@ -356,6 +361,9 @@ class ShareInvalid extends SegmentProblem {
 /// Source of work only ticked off, without times (ADR-047).
 const checkSource = 'check';
 
+/// Source of work with a number of hours but no clock times (ADR-112).
+const hoursSource = 'hours';
+
 /// What blocks saving; the server checks the same (ADR-031). Work ticked off
 /// ([untimed]) has no times, but always a plot (ADR-047).
 List<SegmentProblem> checkSegments(
@@ -496,7 +504,9 @@ bool sameWork(WorkSessionInfo a, WorkSessionInfo b) {
 /// Crew members of [entry] who have other valid work at the same time, e.g.
 /// when two people booked the same work; only a hint, the entry may be right.
 /// The entry [entry] replaces does not count; it is reversed with it.
+/// Hours without clock times are at no time of the day (ADR-112).
 Set<String> crewAlreadyBooked(WorkSessionInfo entry, Iterable<WorkSessionInfo> all) {
+  if (entry.hoursOnly) return const {};
   final reversed = reversedSessions(all);
   final crew = entry.crewUserIds.toSet();
   bool overlaps(WorkSessionInfo other) => entry.segments.any(
@@ -509,6 +519,7 @@ Set<String> crewAlreadyBooked(WorkSessionInfo entry, Iterable<WorkSessionInfo> a
       if (other.id != entry.id &&
           other.id != entry.correctsId &&
           !other.isReversal &&
+          !other.hoursOnly &&
           !reversed.contains(other.id) &&
           other.syncState != RowSyncState.rejected &&
           other.crewUserIds.any(crew.contains) &&

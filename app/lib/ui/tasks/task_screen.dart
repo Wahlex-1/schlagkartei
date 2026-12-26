@@ -8,6 +8,7 @@ import '../../auth/session.dart';
 import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
+import '../../spray/spray_application.dart';
 import '../../tasks/task.dart';
 import '../../work/work_master.dart';
 import '../assistant/assistant_chat.dart';
@@ -15,6 +16,7 @@ import '../fertilising/fertilising_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../spray/application_texts.dart';
 import '../stock/material_need_view.dart';
 import '../text_input_dialog.dart';
 import '../widgets/app_page.dart';
@@ -73,13 +75,21 @@ class TaskScreen extends ConsumerWidget {
     ];
     final mayWork = task.mayWorkOn(userId: me.id, seasonal: me.role == Role.seasonal);
     final isSpray = task.sprayPlanId != null;
+    final fertilising = types.any((t) => t.id == task.workTypeId && t.fertilising);
+    final applications = [
+      if (task.needsRecord)
+        for (final a in visibleApplications(ref.watch(sprayApplicationsProvider).value ?? const []))
+          if (a.taskId == task.id) a,
+    ];
     final open = status != TaskStatus.done && status != TaskStatus.cancelled;
     String person(String id) => names[id] ?? l10n.sprayUnknown;
 
     final facts = <(String, String)>[
       (l10n.workType, workTypeName(types, task.workTypeId, language, l10n)),
       (l10n.taskStatus, taskStatusText(l10n, status)),
-      if (task.dueDate != null) (l10n.taskDueLabel, formatDate(task.dueDate!, locale)),
+      if (progress?.doneOn case final day?) (l10n.taskDoneOnLabel, formatDate(day, locale)),
+      if (task.dueDate != null && task.dueDate != progress?.doneOn)
+        (l10n.taskDueLabel, formatDate(task.dueDate!, locale)),
       (l10n.taskPriority, taskPriorityText(l10n, task.priority)),
       (
         l10n.taskAssigned,
@@ -116,7 +126,7 @@ class TaskScreen extends ConsumerWidget {
             itemBuilder: (_) => [
               PopupMenuItem(value: 'edit', child: Text(l10n.taskEdit)),
               if (closing.isEmpty) ...[
-                PopupMenuItem(value: 'done', child: Text(l10n.taskMarkDone)),
+                if (!task.needsRecord) PopupMenuItem(value: 'done', child: Text(l10n.taskMarkDone)),
                 PopupMenuItem(value: 'cancel', child: Text(l10n.taskCancel)),
               ] else
                 PopupMenuItem(value: 'reopen', child: Text(l10n.taskReopen)),
@@ -153,6 +163,19 @@ class TaskScreen extends ConsumerWidget {
                           : () => context.push('/spray-applications/new?plan=${task.sprayPlanId}'),
                     )
                   else ...[
+                    // Done again only with its record (ADR-112).
+                    if (task.needsRecord)
+                      FilledButton.icon(
+                        icon: Icon(fertilising ? Icons.grass_outlined : Icons.water_drop_outlined),
+                        label: Text(fertilising ? l10n.fertRecordAdd : l10n.taskRecordApplication),
+                        onPressed: me.role == Role.seasonal
+                            ? null
+                            : () => context.push(
+                                fertilising
+                                    ? '/fertilising/records/new?task=${task.id}'
+                                    : '/spray-applications/new?task=${task.id}',
+                              ),
+                      ),
                     if (!kIsWeb)
                       FilledButton.icon(
                         icon: const Icon(Icons.play_arrow),
@@ -177,7 +200,11 @@ class TaskScreen extends ConsumerWidget {
             ),
           InsetGroup(
             header: '${l10n.sprayPlots} · ${taskAreaText(l10n, progress, locale)}',
-            footer: mayWork && open ? l10n.taskTickHint : null,
+            footer: !mayWork || !open
+                ? null
+                : task.needsRecord
+                ? l10n.taskNeedsRecordHint
+                : l10n.taskTickHint,
             children: [
               for (final id in task.plotIds)
                 () {
@@ -193,6 +220,7 @@ class TaskScreen extends ConsumerWidget {
                     subtitle: Text(switch ((state, by)) {
                       (PlotProgress.done, DoneBy.work) => l10n.taskPlotDoneByWork,
                       (PlotProgress.done, DoneBy.application) => l10n.taskPlotDoneByApplication,
+                      (PlotProgress.done, DoneBy.record) => l10n.taskPlotDoneByRecord,
                       (PlotProgress.done, _) => l10n.taskPlotDoneByHand(
                         tick == null ? '' : person(tick.createdBy),
                       ),
@@ -204,7 +232,7 @@ class TaskScreen extends ConsumerWidget {
                       PlotProgress.started => Icons.timelapse,
                       PlotProgress.open => Icons.radio_button_unchecked,
                     }),
-                    onChanged: !mayWork || !open
+                    onChanged: !mayWork || !open || task.needsRecord
                         ? null
                         : state == PlotProgress.done
                         ? (canUntick ? (_) => _untick(context, ref, tick) : null)
@@ -213,6 +241,18 @@ class TaskScreen extends ConsumerWidget {
                 }(),
             ],
           ),
+          if (applications.isNotEmpty)
+            InsetGroup(
+              header: l10n.applTitle,
+              children: [
+                for (final a in applications)
+                  InsetRow(
+                    icon: Icons.water_drop_outlined,
+                    title: AppTime.formatDateTime(a.startedAt, locale),
+                    onTap: () => context.push('/spray-applications/${a.id}'),
+                  ),
+              ],
+            ),
           // Where was driven and who is working on it now (ADR-087).
           if (open && mayWork)
             InsetGroup(

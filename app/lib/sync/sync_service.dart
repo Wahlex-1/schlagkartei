@@ -420,6 +420,7 @@ class SyncService {
               LocalSprayApplicationsCompanion.insert(
                 id: change.id,
                 planId: Value(d['plan_id'] as String?),
+                taskId: Value(d['task_id'] as String?),
                 applicatorUserId: d['applicator_user_id'] as String,
                 startedAt: DateTime.parse(d['started_at'] as String),
                 endedAt: Value(
@@ -540,6 +541,7 @@ class SyncService {
                 notes: Value(d['notes'] as String?),
                 sprayPlanId: Value(d['spray_plan_id'] as String?),
                 fertiliserPlanId: Value(d['fertiliser_plan_id'] as String?),
+                needsRecord: Value(d['needs_record'] as bool? ?? false),
                 active: d['active'] as bool,
                 version: d['version'] as int,
                 serverSeq: change.serverSeq,

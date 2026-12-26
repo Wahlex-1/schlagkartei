@@ -85,7 +85,9 @@ class WorkSessionScreen extends ConsumerWidget {
       if (!s.isCheck) ...[
         (
           l10n.workTimes,
-          '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
+          s.hoursOnly
+              ? l10n.workHoursOnly
+              : '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
         ),
         (l10n.workFieldTimeLabel, formatHours(s.fieldTime)),
       ],
@@ -173,13 +175,18 @@ class WorkSessionScreen extends ConsumerWidget {
                   }),
                   subtitle: Text(
                     [
-                      if (s.isCheck)
+                      // Entered afterwards it stands at noon, which is no real time.
+                      if (s.isCheck && _isNoon(visits.first.startedAt))
+                        l10n.checkTicked
+                      else if (s.isCheck)
                         l10n.checkTickedAt(AppTime.formatTime(visits.first.startedAt, locale))
                       else ...[
-                        [
-                          for (final r in visits)
-                            '${AppTime.formatTime(r.startedAt, locale)}–${AppTime.formatTime(r.endedAt, locale)}',
-                        ].join(', '),
+                        // Noon stands in for an unknown time (ADR-112).
+                        if (!s.hoursOnly)
+                          [
+                            for (final r in visits)
+                              '${AppTime.formatTime(r.startedAt, locale)}–${AppTime.formatTime(r.endedAt, locale)}',
+                          ].join(', '),
                         formatHours(visits.fold(Duration.zero, (sum, r) => sum + r.fieldTime)),
                       ],
                       if (visits.every((r) => r.workedRows != null))
@@ -211,6 +218,11 @@ class WorkSessionScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+bool _isNoon(DateTime utc) {
+  final t = AppTime.toBerlin(utc);
+  return t.hour == 12 && t.minute == 0 && t.second == 0 && t.millisecond == 0;
 }
 
 /// A quiet line to the other version of a changed entry.
@@ -259,7 +271,13 @@ Future<void> reverseSession(BuildContext context, WidgetRef ref, WorkSessionInfo
     context: context,
     builder: (context) => AppAlert(
       destructive: true,
-      content: Text(l10n.workReverseConfirm(AppTime.formatDateTime(s.startedAt, locale))),
+      content: Text(
+        l10n.workReverseConfirm(
+          s.hoursOnly || s.isCheck
+              ? AppTime.formatDate(s.startedAt, locale)
+              : AppTime.formatDateTime(s.startedAt, locale),
+        ),
+      ),
       actions: [
         TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
         FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.applReverse)),

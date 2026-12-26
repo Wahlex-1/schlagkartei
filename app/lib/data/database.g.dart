@@ -8582,6 +8582,15 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  @override
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _applicatorUserIdMeta = const VerificationMeta(
     'applicatorUserId',
   );
@@ -8773,6 +8782,7 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
   List<GeneratedColumn> get $columns => [
     id,
     planId,
+    taskId,
     applicatorUserId,
     startedAt,
     endedAt,
@@ -8812,6 +8822,12 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
       context.handle(
         _planIdMeta,
         planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta),
+      );
+    }
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
       );
     }
     if (data.containsKey('applicator_user_id')) {
@@ -8952,6 +8968,10 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
         DriftSqlType.string,
         data['${effectivePrefix}plan_id'],
       ),
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      ),
       applicatorUserId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}applicator_user_id'],
@@ -9038,6 +9058,7 @@ class LocalSprayApplication extends DataClass
     implements Insertable<LocalSprayApplication> {
   final String id;
   final String? planId;
+  final String? taskId;
   final String applicatorUserId;
   final DateTime startedAt;
   final DateTime? endedAt;
@@ -9058,6 +9079,7 @@ class LocalSprayApplication extends DataClass
   const LocalSprayApplication({
     required this.id,
     this.planId,
+    this.taskId,
     required this.applicatorUserId,
     required this.startedAt,
     this.endedAt,
@@ -9082,6 +9104,9 @@ class LocalSprayApplication extends DataClass
     map['id'] = Variable<String>(id);
     if (!nullToAbsent || planId != null) {
       map['plan_id'] = Variable<String>(planId);
+    }
+    if (!nullToAbsent || taskId != null) {
+      map['task_id'] = Variable<String>(taskId);
     }
     map['applicator_user_id'] = Variable<String>(applicatorUserId);
     map['started_at'] = Variable<DateTime>(startedAt);
@@ -9133,6 +9158,9 @@ class LocalSprayApplication extends DataClass
       planId: planId == null && nullToAbsent
           ? const Value.absent()
           : Value(planId),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
       applicatorUserId: Value(applicatorUserId),
       startedAt: Value(startedAt),
       endedAt: endedAt == null && nullToAbsent
@@ -9181,6 +9209,7 @@ class LocalSprayApplication extends DataClass
     return LocalSprayApplication(
       id: serializer.fromJson<String>(json['id']),
       planId: serializer.fromJson<String?>(json['planId']),
+      taskId: serializer.fromJson<String?>(json['taskId']),
       applicatorUserId: serializer.fromJson<String>(json['applicatorUserId']),
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
@@ -9208,6 +9237,7 @@ class LocalSprayApplication extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
       'planId': serializer.toJson<String?>(planId),
+      'taskId': serializer.toJson<String?>(taskId),
       'applicatorUserId': serializer.toJson<String>(applicatorUserId),
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'endedAt': serializer.toJson<DateTime?>(endedAt),
@@ -9233,6 +9263,7 @@ class LocalSprayApplication extends DataClass
   LocalSprayApplication copyWith({
     String? id,
     Value<String?> planId = const Value.absent(),
+    Value<String?> taskId = const Value.absent(),
     String? applicatorUserId,
     DateTime? startedAt,
     Value<DateTime?> endedAt = const Value.absent(),
@@ -9253,6 +9284,7 @@ class LocalSprayApplication extends DataClass
   }) => LocalSprayApplication(
     id: id ?? this.id,
     planId: planId.present ? planId.value : this.planId,
+    taskId: taskId.present ? taskId.value : this.taskId,
     applicatorUserId: applicatorUserId ?? this.applicatorUserId,
     startedAt: startedAt ?? this.startedAt,
     endedAt: endedAt.present ? endedAt.value : this.endedAt,
@@ -9279,6 +9311,7 @@ class LocalSprayApplication extends DataClass
     return LocalSprayApplication(
       id: data.id.present ? data.id.value : this.id,
       planId: data.planId.present ? data.planId.value : this.planId,
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
       applicatorUserId: data.applicatorUserId.present
           ? data.applicatorUserId.value
           : this.applicatorUserId,
@@ -9318,6 +9351,7 @@ class LocalSprayApplication extends DataClass
     return (StringBuffer('LocalSprayApplication(')
           ..write('id: $id, ')
           ..write('planId: $planId, ')
+          ..write('taskId: $taskId, ')
           ..write('applicatorUserId: $applicatorUserId, ')
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
@@ -9343,6 +9377,7 @@ class LocalSprayApplication extends DataClass
   int get hashCode => Object.hash(
     id,
     planId,
+    taskId,
     applicatorUserId,
     startedAt,
     endedAt,
@@ -9367,6 +9402,7 @@ class LocalSprayApplication extends DataClass
       (other is LocalSprayApplication &&
           other.id == this.id &&
           other.planId == this.planId &&
+          other.taskId == this.taskId &&
           other.applicatorUserId == this.applicatorUserId &&
           other.startedAt == this.startedAt &&
           other.endedAt == this.endedAt &&
@@ -9390,6 +9426,7 @@ class LocalSprayApplicationsCompanion
     extends UpdateCompanion<LocalSprayApplication> {
   final Value<String> id;
   final Value<String?> planId;
+  final Value<String?> taskId;
   final Value<String> applicatorUserId;
   final Value<DateTime> startedAt;
   final Value<DateTime?> endedAt;
@@ -9411,6 +9448,7 @@ class LocalSprayApplicationsCompanion
   const LocalSprayApplicationsCompanion({
     this.id = const Value.absent(),
     this.planId = const Value.absent(),
+    this.taskId = const Value.absent(),
     this.applicatorUserId = const Value.absent(),
     this.startedAt = const Value.absent(),
     this.endedAt = const Value.absent(),
@@ -9433,6 +9471,7 @@ class LocalSprayApplicationsCompanion
   LocalSprayApplicationsCompanion.insert({
     required String id,
     this.planId = const Value.absent(),
+    this.taskId = const Value.absent(),
     required String applicatorUserId,
     required DateTime startedAt,
     this.endedAt = const Value.absent(),
@@ -9461,6 +9500,7 @@ class LocalSprayApplicationsCompanion
   static Insertable<LocalSprayApplication> custom({
     Expression<String>? id,
     Expression<String>? planId,
+    Expression<String>? taskId,
     Expression<String>? applicatorUserId,
     Expression<DateTime>? startedAt,
     Expression<DateTime>? endedAt,
@@ -9483,6 +9523,7 @@ class LocalSprayApplicationsCompanion
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (planId != null) 'plan_id': planId,
+      if (taskId != null) 'task_id': taskId,
       if (applicatorUserId != null) 'applicator_user_id': applicatorUserId,
       if (startedAt != null) 'started_at': startedAt,
       if (endedAt != null) 'ended_at': endedAt,
@@ -9507,6 +9548,7 @@ class LocalSprayApplicationsCompanion
   LocalSprayApplicationsCompanion copyWith({
     Value<String>? id,
     Value<String?>? planId,
+    Value<String?>? taskId,
     Value<String>? applicatorUserId,
     Value<DateTime>? startedAt,
     Value<DateTime?>? endedAt,
@@ -9529,6 +9571,7 @@ class LocalSprayApplicationsCompanion
     return LocalSprayApplicationsCompanion(
       id: id ?? this.id,
       planId: planId ?? this.planId,
+      taskId: taskId ?? this.taskId,
       applicatorUserId: applicatorUserId ?? this.applicatorUserId,
       startedAt: startedAt ?? this.startedAt,
       endedAt: endedAt ?? this.endedAt,
@@ -9558,6 +9601,9 @@ class LocalSprayApplicationsCompanion
     }
     if (planId.present) {
       map['plan_id'] = Variable<String>(planId.value);
+    }
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
     }
     if (applicatorUserId.present) {
       map['applicator_user_id'] = Variable<String>(applicatorUserId.value);
@@ -9623,6 +9669,7 @@ class LocalSprayApplicationsCompanion
     return (StringBuffer('LocalSprayApplicationsCompanion(')
           ..write('id: $id, ')
           ..write('planId: $planId, ')
+          ..write('taskId: $taskId, ')
           ..write('applicatorUserId: $applicatorUserId, ')
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
@@ -13518,6 +13565,21 @@ class $LocalTasksTable extends LocalTasks
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _needsRecordMeta = const VerificationMeta(
+    'needsRecord',
+  );
+  @override
+  late final GeneratedColumn<bool> needsRecord = GeneratedColumn<bool>(
+    'needs_record',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("needs_record" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _activeMeta = const VerificationMeta('active');
   @override
   late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
@@ -13564,6 +13626,7 @@ class $LocalTasksTable extends LocalTasks
     notes,
     sprayPlanId,
     fertiliserPlanId,
+    needsRecord,
     active,
     version,
     serverSeq,
@@ -13659,6 +13722,15 @@ class $LocalTasksTable extends LocalTasks
         ),
       );
     }
+    if (data.containsKey('needs_record')) {
+      context.handle(
+        _needsRecordMeta,
+        needsRecord.isAcceptableOrUnknown(
+          data['needs_record']!,
+          _needsRecordMeta,
+        ),
+      );
+    }
     if (data.containsKey('active')) {
       context.handle(
         _activeMeta,
@@ -13732,6 +13804,10 @@ class $LocalTasksTable extends LocalTasks
         DriftSqlType.string,
         data['${effectivePrefix}fertiliser_plan_id'],
       ),
+      needsRecord: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}needs_record'],
+      )!,
       active: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}active'],
@@ -13764,6 +13840,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
   final String? notes;
   final String? sprayPlanId;
   final String? fertiliserPlanId;
+  final bool needsRecord;
   final bool active;
   final int version;
   final int serverSeq;
@@ -13778,6 +13855,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     this.notes,
     this.sprayPlanId,
     this.fertiliserPlanId,
+    required this.needsRecord,
     required this.active,
     required this.version,
     required this.serverSeq,
@@ -13805,6 +13883,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     if (!nullToAbsent || fertiliserPlanId != null) {
       map['fertiliser_plan_id'] = Variable<String>(fertiliserPlanId);
     }
+    map['needs_record'] = Variable<bool>(needsRecord);
     map['active'] = Variable<bool>(active);
     map['version'] = Variable<int>(version);
     map['server_seq'] = Variable<int>(serverSeq);
@@ -13833,6 +13912,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       fertiliserPlanId: fertiliserPlanId == null && nullToAbsent
           ? const Value.absent()
           : Value(fertiliserPlanId),
+      needsRecord: Value(needsRecord),
       active: Value(active),
       version: Value(version),
       serverSeq: Value(serverSeq),
@@ -13855,6 +13935,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       notes: serializer.fromJson<String?>(json['notes']),
       sprayPlanId: serializer.fromJson<String?>(json['sprayPlanId']),
       fertiliserPlanId: serializer.fromJson<String?>(json['fertiliserPlanId']),
+      needsRecord: serializer.fromJson<bool>(json['needsRecord']),
       active: serializer.fromJson<bool>(json['active']),
       version: serializer.fromJson<int>(json['version']),
       serverSeq: serializer.fromJson<int>(json['serverSeq']),
@@ -13874,6 +13955,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       'notes': serializer.toJson<String?>(notes),
       'sprayPlanId': serializer.toJson<String?>(sprayPlanId),
       'fertiliserPlanId': serializer.toJson<String?>(fertiliserPlanId),
+      'needsRecord': serializer.toJson<bool>(needsRecord),
       'active': serializer.toJson<bool>(active),
       'version': serializer.toJson<int>(version),
       'serverSeq': serializer.toJson<int>(serverSeq),
@@ -13891,6 +13973,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     Value<String?> notes = const Value.absent(),
     Value<String?> sprayPlanId = const Value.absent(),
     Value<String?> fertiliserPlanId = const Value.absent(),
+    bool? needsRecord,
     bool? active,
     int? version,
     int? serverSeq,
@@ -13907,6 +13990,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     fertiliserPlanId: fertiliserPlanId.present
         ? fertiliserPlanId.value
         : this.fertiliserPlanId,
+    needsRecord: needsRecord ?? this.needsRecord,
     active: active ?? this.active,
     version: version ?? this.version,
     serverSeq: serverSeq ?? this.serverSeq,
@@ -13931,6 +14015,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       fertiliserPlanId: data.fertiliserPlanId.present
           ? data.fertiliserPlanId.value
           : this.fertiliserPlanId,
+      needsRecord: data.needsRecord.present
+          ? data.needsRecord.value
+          : this.needsRecord,
       active: data.active.present ? data.active.value : this.active,
       version: data.version.present ? data.version.value : this.version,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
@@ -13950,6 +14037,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ..write('notes: $notes, ')
           ..write('sprayPlanId: $sprayPlanId, ')
           ..write('fertiliserPlanId: $fertiliserPlanId, ')
+          ..write('needsRecord: $needsRecord, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
           ..write('serverSeq: $serverSeq')
@@ -13969,6 +14057,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     notes,
     sprayPlanId,
     fertiliserPlanId,
+    needsRecord,
     active,
     version,
     serverSeq,
@@ -13987,6 +14076,7 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           other.notes == this.notes &&
           other.sprayPlanId == this.sprayPlanId &&
           other.fertiliserPlanId == this.fertiliserPlanId &&
+          other.needsRecord == this.needsRecord &&
           other.active == this.active &&
           other.version == this.version &&
           other.serverSeq == this.serverSeq);
@@ -14003,6 +14093,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
   final Value<String?> notes;
   final Value<String?> sprayPlanId;
   final Value<String?> fertiliserPlanId;
+  final Value<bool> needsRecord;
   final Value<bool> active;
   final Value<int> version;
   final Value<int> serverSeq;
@@ -14018,6 +14109,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     this.notes = const Value.absent(),
     this.sprayPlanId = const Value.absent(),
     this.fertiliserPlanId = const Value.absent(),
+    this.needsRecord = const Value.absent(),
     this.active = const Value.absent(),
     this.version = const Value.absent(),
     this.serverSeq = const Value.absent(),
@@ -14034,6 +14126,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     this.notes = const Value.absent(),
     this.sprayPlanId = const Value.absent(),
     this.fertiliserPlanId = const Value.absent(),
+    this.needsRecord = const Value.absent(),
     required bool active,
     required int version,
     required int serverSeq,
@@ -14057,6 +14150,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     Expression<String>? notes,
     Expression<String>? sprayPlanId,
     Expression<String>? fertiliserPlanId,
+    Expression<bool>? needsRecord,
     Expression<bool>? active,
     Expression<int>? version,
     Expression<int>? serverSeq,
@@ -14073,6 +14167,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       if (notes != null) 'notes': notes,
       if (sprayPlanId != null) 'spray_plan_id': sprayPlanId,
       if (fertiliserPlanId != null) 'fertiliser_plan_id': fertiliserPlanId,
+      if (needsRecord != null) 'needs_record': needsRecord,
       if (active != null) 'active': active,
       if (version != null) 'version': version,
       if (serverSeq != null) 'server_seq': serverSeq,
@@ -14091,6 +14186,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     Value<String?>? notes,
     Value<String?>? sprayPlanId,
     Value<String?>? fertiliserPlanId,
+    Value<bool>? needsRecord,
     Value<bool>? active,
     Value<int>? version,
     Value<int>? serverSeq,
@@ -14107,6 +14203,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       notes: notes ?? this.notes,
       sprayPlanId: sprayPlanId ?? this.sprayPlanId,
       fertiliserPlanId: fertiliserPlanId ?? this.fertiliserPlanId,
+      needsRecord: needsRecord ?? this.needsRecord,
       active: active ?? this.active,
       version: version ?? this.version,
       serverSeq: serverSeq ?? this.serverSeq,
@@ -14147,6 +14244,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     if (fertiliserPlanId.present) {
       map['fertiliser_plan_id'] = Variable<String>(fertiliserPlanId.value);
     }
+    if (needsRecord.present) {
+      map['needs_record'] = Variable<bool>(needsRecord.value);
+    }
     if (active.present) {
       map['active'] = Variable<bool>(active.value);
     }
@@ -14175,6 +14275,7 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
           ..write('notes: $notes, ')
           ..write('sprayPlanId: $sprayPlanId, ')
           ..write('fertiliserPlanId: $fertiliserPlanId, ')
+          ..write('needsRecord: $needsRecord, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
           ..write('serverSeq: $serverSeq, ')
@@ -27996,6 +28097,7 @@ typedef $$LocalSprayApplicationsTableCreateCompanionBuilder =
     LocalSprayApplicationsCompanion Function({
       required String id,
       Value<String?> planId,
+      Value<String?> taskId,
       required String applicatorUserId,
       required DateTime startedAt,
       Value<DateTime?> endedAt,
@@ -28019,6 +28121,7 @@ typedef $$LocalSprayApplicationsTableUpdateCompanionBuilder =
     LocalSprayApplicationsCompanion Function({
       Value<String> id,
       Value<String?> planId,
+      Value<String?> taskId,
       Value<String> applicatorUserId,
       Value<DateTime> startedAt,
       Value<DateTime?> endedAt,
@@ -28055,6 +28158,11 @@ class $$LocalSprayApplicationsTableFilterComposer
 
   ColumnFilters<String> get planId => $composableBuilder(
     column: $table.planId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -28164,6 +28272,11 @@ class $$LocalSprayApplicationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get applicatorUserId => $composableBuilder(
     column: $table.applicatorUserId,
     builder: (column) => ColumnOrderings(column),
@@ -28264,6 +28377,9 @@ class $$LocalSprayApplicationsTableAnnotationComposer
 
   GeneratedColumn<String> get planId =>
       $composableBuilder(column: $table.planId, builder: (column) => column);
+
+  GeneratedColumn<String> get taskId =>
+      $composableBuilder(column: $table.taskId, builder: (column) => column);
 
   GeneratedColumn<String> get applicatorUserId => $composableBuilder(
     column: $table.applicatorUserId,
@@ -28379,6 +28495,7 @@ class $$LocalSprayApplicationsTableTableManager
               ({
                 Value<String> id = const Value.absent(),
                 Value<String?> planId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
                 Value<String> applicatorUserId = const Value.absent(),
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime?> endedAt = const Value.absent(),
@@ -28400,6 +28517,7 @@ class $$LocalSprayApplicationsTableTableManager
               }) => LocalSprayApplicationsCompanion(
                 id: id,
                 planId: planId,
+                taskId: taskId,
                 applicatorUserId: applicatorUserId,
                 startedAt: startedAt,
                 endedAt: endedAt,
@@ -28423,6 +28541,7 @@ class $$LocalSprayApplicationsTableTableManager
               ({
                 required String id,
                 Value<String?> planId = const Value.absent(),
+                Value<String?> taskId = const Value.absent(),
                 required String applicatorUserId,
                 required DateTime startedAt,
                 Value<DateTime?> endedAt = const Value.absent(),
@@ -28444,6 +28563,7 @@ class $$LocalSprayApplicationsTableTableManager
               }) => LocalSprayApplicationsCompanion.insert(
                 id: id,
                 planId: planId,
+                taskId: taskId,
                 applicatorUserId: applicatorUserId,
                 startedAt: startedAt,
                 endedAt: endedAt,
@@ -30445,6 +30565,7 @@ typedef $$LocalTasksTableCreateCompanionBuilder = LocalTasksCompanion Function({
   Value<String?> notes,
   Value<String?> sprayPlanId,
   Value<String?> fertiliserPlanId,
+  Value<bool> needsRecord,
   required bool active,
   required int version,
   required int serverSeq,
@@ -30461,6 +30582,7 @@ typedef $$LocalTasksTableUpdateCompanionBuilder = LocalTasksCompanion Function({
   Value<String?> notes,
   Value<String?> sprayPlanId,
   Value<String?> fertiliserPlanId,
+  Value<bool> needsRecord,
   Value<bool> active,
   Value<int> version,
   Value<int> serverSeq,
@@ -30523,6 +30645,11 @@ class $$LocalTasksTableFilterComposer
 
   ColumnFilters<String> get fertiliserPlanId => $composableBuilder(
     column: $table.fertiliserPlanId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get needsRecord => $composableBuilder(
+    column: $table.needsRecord,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -30601,6 +30728,11 @@ class $$LocalTasksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get needsRecord => $composableBuilder(
+    column: $table.needsRecord,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get active => $composableBuilder(
     column: $table.active,
     builder: (column) => ColumnOrderings(column),
@@ -30664,6 +30796,11 @@ class $$LocalTasksTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<bool> get needsRecord => $composableBuilder(
+    column: $table.needsRecord,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
 
@@ -30715,6 +30852,7 @@ class $$LocalTasksTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<String?> sprayPlanId = const Value.absent(),
                 Value<String?> fertiliserPlanId = const Value.absent(),
+                Value<bool> needsRecord = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<int> serverSeq = const Value.absent(),
@@ -30730,6 +30868,7 @@ class $$LocalTasksTableTableManager
                 notes: notes,
                 sprayPlanId: sprayPlanId,
                 fertiliserPlanId: fertiliserPlanId,
+                needsRecord: needsRecord,
                 active: active,
                 version: version,
                 serverSeq: serverSeq,
@@ -30747,6 +30886,7 @@ class $$LocalTasksTableTableManager
                 Value<String?> notes = const Value.absent(),
                 Value<String?> sprayPlanId = const Value.absent(),
                 Value<String?> fertiliserPlanId = const Value.absent(),
+                Value<bool> needsRecord = const Value.absent(),
                 required bool active,
                 required int version,
                 required int serverSeq,
@@ -30762,6 +30902,7 @@ class $$LocalTasksTableTableManager
                 notes: notes,
                 sprayPlanId: sprayPlanId,
                 fertiliserPlanId: fertiliserPlanId,
+                needsRecord: needsRecord,
                 active: active,
                 version: version,
                 serverSeq: serverSeq,

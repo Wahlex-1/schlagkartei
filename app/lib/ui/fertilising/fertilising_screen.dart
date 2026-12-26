@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../data/database.dart';
@@ -12,6 +13,7 @@ import '../../fertilising/fertilising.dart';
 import '../../fertilising/fertilising_api.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
+import '../../sync/server_features.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
@@ -64,6 +66,7 @@ class _FertilisingScreenState extends ConsumerState<FertilisingScreen> {
     final l10n = AppLocalizations.of(context);
     final isAdmin = ref.watch(servicesProvider)?.session.isAdmin ?? false;
     final season = ref.watch(fertSeasonProvider);
+    ref.watch(serverFeaturesProvider);
     final now = seasonOf(DateTime.now());
     final tab = isAdmin ? _tab : _Tab.records;
 
@@ -85,9 +88,19 @@ class _FertilisingScreenState extends ConsumerState<FertilisingScreen> {
               enabled: !_busy,
               onSelected: (v) => switch (v) {
                 'pdf' || 'xlsx' => _export(v),
+                'done' => context.push(
+                  '/tasks/new',
+                  extra: const TaskPrefill(done: true, workTypeKey: 'fertilising'),
+                ),
                 final path => context.push(path),
               },
               itemBuilder: (_) => [
+                // A finished task with its records and working hours (ADR-112).
+                if (ref.read(serverFeaturesProvider).value?.contains(ServerFeature.doneTasks) ??
+                    false) ...[
+                  PopupMenuItem(value: 'done', child: Text(l10n.taskAddDone)),
+                  const PopupMenuDivider(),
+                ],
                 PopupMenuItem(value: '/fertilising/fertilisers', child: Text(l10n.fertFertilisers)),
                 PopupMenuItem(value: '/fertilising/zones', child: Text(l10n.fertZones)),
                 PopupMenuItem(value: '/fertilising/rules', child: Text(l10n.fertRules)),

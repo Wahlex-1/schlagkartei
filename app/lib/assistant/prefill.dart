@@ -52,6 +52,8 @@ class TaskPrefill {
     this.assignedIds = const [],
     this.notes,
     this.workSessionId,
+    this.done = false,
+    this.workTypeKey,
   });
 
   factory TaskPrefill.fromProposal(Proposal p) => TaskPrefill(
@@ -75,6 +77,12 @@ class TaskPrefill {
   /// A work entry started without a task: booked to the new task once it is
   /// saved (ADR-106).
   final String? workSessionId;
+
+  /// Opens the form with "already done" switched on (ADR-112).
+  final bool done;
+
+  /// Fixed name of the work type, where its id is not at hand.
+  final String? workTypeKey;
 }
 
 class AlertPrefill {

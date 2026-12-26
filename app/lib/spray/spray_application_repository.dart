@@ -69,6 +69,7 @@ class LocalSprayApplicationRepository implements SprayApplicationRepository {
         SprayApplicationInfo(
           id: r.id,
           planId: r.planId,
+          taskId: r.taskId,
           applicatorUserId: r.applicatorUserId,
           startedAt: r.startedAt.toUtc(),
           endedAt: r.endedAt?.toUtc(),
@@ -149,6 +150,7 @@ class LocalSprayApplicationRepository implements SprayApplicationRepository {
             LocalSprayApplicationsCompanion.insert(
               id: a.id,
               planId: Value(a.planId),
+              taskId: Value(a.taskId),
               applicatorUserId: a.applicatorUserId,
               startedAt: a.startedAt,
               endedAt: Value(a.endedAt),

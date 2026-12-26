@@ -1706,6 +1706,112 @@ class AppLocalizationsPl extends AppLocalizations {
   String get taskDueLabel => 'Termin';
 
   @override
+  String get taskDoneSwitch => 'Już wykonane';
+
+  @override
+  String get taskDoneSwitchHint => 'Tworzy zadanie od razu jako zakończone.';
+
+  @override
+  String get taskAddDone => 'Zapisz wykonane zadanie';
+
+  @override
+  String taskDoneOn(String date) {
+    return 'wykonano $date';
+  }
+
+  @override
+  String get taskDoneOnLabel => 'Wykonano';
+
+  @override
+  String get taskDoneTime => 'Czas pracy';
+
+  @override
+  String get taskDoneTimeOptional =>
+      'Może pozostać puste. Zadanie jest wtedy wykonane, a godziny nieznane.';
+
+  @override
+  String get taskDoneTimeOptionalRecord =>
+      'Może pozostać puste. Bez czasu osoby i maszyna nie są zapisane jako praca, dokumentacja pozostaje kompletna.';
+
+  @override
+  String get taskDoneTimeSpan => 'Od – do';
+
+  @override
+  String get taskDoneTimeHours => 'Liczba godzin';
+
+  @override
+  String get taskDoneTimeClear => 'Wyczyść czas';
+
+  @override
+  String get taskDoneTimeSplit => 'podzielone równo na działki';
+
+  @override
+  String get taskDoneSpanIncomplete => 'Podaj początek i koniec albo wyczyść oba.';
+
+  @override
+  String get taskDoneFuture => 'To jest w przyszłości.';
+
+  @override
+  String get doneHoursPerPerson => 'Godziny na osobę';
+
+  @override
+  String get doneHoursInvalid => 'Więcej niż 0 i najwyżej 24 godziny, np. 1,5';
+
+  @override
+  String get workHoursOnly => 'tylko liczba godzin, bez godzin zegarowych';
+
+  @override
+  String get taskDoneNext => 'Dalej';
+
+  @override
+  String get taskDoneNextSpray =>
+      'Następnie podajesz zabieg: działki, środki, dawki, BBCH i początek. Dopiero wtedy zadanie zostanie zapisane.';
+
+  @override
+  String get taskDoneNextFertiliser =>
+      'Następnie podajesz nawóz, ilość i działki. Dopiero wtedy zadanie zostanie zapisane.';
+
+  @override
+  String get taskDoneSaved => 'Zadanie zapisane jako wykonane';
+
+  @override
+  String get taskDoneOffline =>
+      'Brak połączenia z serwerem. Dane pozostają tutaj; zapisz ponownie później, nic nie zapisze się podwójnie.';
+
+  @override
+  String get taskDoneConflict =>
+      'To zadanie jest już zapisane z innymi danymi. Sprawdź listę zadań.';
+
+  @override
+  String get taskDoneRecordRequired =>
+      'Ta praca wymaga dokumentacji. Otwórz formularz ponownie i wypełnij dokumentację.';
+
+  @override
+  String get taskPlotDoneByRecord => 'gotowe (dokumentacja zapisana)';
+
+  @override
+  String get taskNeedsRecordHint =>
+      'Tu liczy się tylko dokumentacja: działka jest gotowa, gdy ją ma. Po anulowaniu działka jest znów otwarta.';
+
+  @override
+  String get applStartChoose => 'wybierz godzinę';
+
+  @override
+  String get applStartRequired => 'Początek zabiegu należy do dokumentacji. Podaj godzinę.';
+
+  @override
+  String get applOpenTask => 'Do zadania';
+
+  @override
+  String get fertMore => 'Kolejny nawóz';
+
+  @override
+  String get fertMoreRemove => 'Usuń nawóz';
+
+  @override
+  String get fertTwice => 'Ten nawóz jest już na liście.';
+
+  @override
   String get taskDueNone => 'Bez terminu';
 
   @override
