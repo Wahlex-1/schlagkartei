@@ -349,7 +349,7 @@
       }
     }
   },
-  "useApplications": "{count, plural, =1{höchstens 1 Anwendung je Jahr} other{höchstens {count} Anwendungen je Jahr}}",
+  "useApplications": "{count, plural, =1{höchstens 1 Anwendung je Kultur oder Jahr} other{höchstens {count} Anwendungen je Kultur oder Jahr}}",
   "@useApplications": {
     "placeholders": {
       "count": {
@@ -4043,5 +4043,286 @@
         "type": "int"
       }
     }
-  }
+  },
+  "treatBranch": "Wofür?",
+  "treatHarvest": "Ernte {year}",
+  "@treatHarvest": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "treatMoreCrops": "Weitere Kultur …",
+  "treatNoneGrown": "Für die Ernte {year} ist auf keinem Acker eine Kultur eingetragen.",
+  "@treatNoneGrown": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "treatNoCrop": "Ohne Kultur für die Ernte {year} und deshalb nicht in der Auswahl: {plots}",
+  "@treatNoCrop": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
+  "treatEnterCrops": "Kulturen eintragen",
+  "treatPlotMismatch": "Passt nicht zur Auswahl oben: {plots}",
+  "@treatPlotMismatch": {
+    "placeholders": {
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
+  "treatProductMismatch": "Für die gewählte Kultur nicht zugelassen: {products}",
+  "@treatProductMismatch": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      }
+    }
+  },
+  "treatRemove": "Entfernen",
+  "treatNotStored": "Der Server ist älter als diese App: Kultur, Stadium und Anwendung werden nicht mit dem Plan gespeichert.",
+  "treatCropChanged": "{plot}: Der Plan galt für {planned}, jetzt gilt {crop}. Bitte prüfen.",
+  "@treatCropChanged": {
+    "placeholders": {
+      "plot": {
+        "type": "String"
+      },
+      "planned": {
+        "type": "String"
+      },
+      "crop": {
+        "type": "String"
+      }
+    }
+  },
+  "pickFitting": "Nur zugelassen für {crops}",
+  "@pickFitting": {
+    "placeholders": {
+      "crops": {
+        "type": "String"
+      }
+    }
+  },
+  "pickSome": "nicht für jede gewählte Kultur zugelassen",
+  "pickNone": "für die gewählte Kultur nicht zugelassen",
+  "pickUnknown": "Zulassung für die Kultur nicht geprüft",
+  "bbchPlanned": "BBCH geplant (optional)",
+  "bbchPick": "BBCH-Stadium wählen",
+  "bbchScaleVine": "Weinrebe",
+  "bbchScaleBeet": "Rübe",
+  "bbchScaleRape": "Raps",
+  "bbchScalePotato": "Kartoffel",
+  "bbchScaleGeneral": "Allgemeine Skala",
+  "bbchScaleLabel": "Skala: {scale}",
+  "@bbchScaleLabel": {
+    "placeholders": {
+      "scale": {
+        "type": "String"
+      }
+    }
+  },
+  "bbchNotListed": "{code} ist in der Skala „{scale}“ nicht beschrieben.",
+  "@bbchNotListed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      },
+      "scale": {
+        "type": "String"
+      }
+    }
+  },
+  "bbchSeveral": "Skala nach der größten Fläche ({crop}). Das Stadium gilt für alle Schläge; bei verschiedenen Stadien bitte getrennt erfassen.",
+  "@bbchSeveral": {
+    "placeholders": {
+      "crop": {
+        "type": "String"
+      }
+    }
+  },
+  "bbchSource": "Nach der BBCH-Monografie (JKI 2018), gekürzt",
+  "rulesCrop": "Zulassung für {crop}",
+  "@rulesCrop": {
+    "placeholders": {
+      "crop": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesPick": "Anwendung gegen",
+  "rulesPickNone": "nicht gewählt",
+  "rulesDiffer": "Je nach Schaderreger verschieden, bitte wählen:",
+  "rulesMoreUses": "{count, plural, =1{und 1 weitere Anwendung} other{und {count} weitere Anwendungen}}",
+  "@rulesMoreUses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesConditions": "Anwendungsbestimmungen",
+  "rulesConditionsMore": "Je nach Anwendung kommen weitere hinzu.",
+  "rulesOther": "Weitere Auflagen ({count})",
+  "@rulesOther": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rulesDetails": "Alle Angaben",
+  "rulesNoUse": "Für {crop} ist keine Anwendung zugelassen.",
+  "@rulesNoUse": {
+    "placeholders": {
+      "crop": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesUnchecked": "Nicht geprüft: {what}",
+  "@rulesUnchecked": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesFooter": "Maßgeblich ist die Gebrauchsanleitung. Nie geprüft werden Abstände, Vorgaben zu Fruchtfolge und Wirkstoffen, sonstige Auflagen und Anwendungen, die nicht in der Schlagkartei stehen.",
+  "uncheckedUses": "Zulassung (keine BVL-Angaben zu den Anwendungen)",
+  "uncheckedCrop": "Schläge ohne Kultur",
+  "uncheckedDose": "Aufwand (keine vergleichbare Angabe)",
+  "uncheckedStage": "BBCH-Stadium (nicht eingetragen)",
+  "uncheckedCount": "Zahl der Anwendungen (keine Höchstzahl in den Daten)",
+  "uncheckedHistory": "Zahl und Abstand der Anwendungen (Aufzeichnungen hier nicht verfügbar)",
+  "uncheckedInterval": "Abstand der Anwendungen",
+  "uncheckedPerInfestation": "Höchstzahl je Befall",
+  "uncheckedPerYear": "Höchstmenge je Kultur oder Jahr",
+  "uncheckedDate": "Auflage mit Datum",
+  "aspectDose": "Aufwand",
+  "aspectStage": "BBCH",
+  "aspectCount": "Zahl der Anwendungen",
+  "aspectInterval": "Abstand",
+  "aspectCalendar": "Zeitraum",
+  "warnCount": "{product}: Mit dieser sind es {count} Anwendungen, zugelassen sind höchstens {max} ({plots}). Gezählt ist nur, was in der Schlagkartei steht.",
+  "@warnCount": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      },
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
+  "warnInterval": "{product}: Der Mindestabstand von {interval} zu einer anderen erfassten Anwendung ist nicht eingehalten ({plots}).",
+  "@warnInterval": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "interval": {
+        "type": "String"
+      },
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
+  "warnClosed": "{product}: Der Tag liegt in der Sperrzeit. {code}: {text}",
+  "@warnClosed": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "warnConditional": "{product}: Bitte prüfen, ob das auf die Fläche zutrifft. {code}: {text}",
+  "@warnConditional": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      },
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "warnDepends": "{product}: Nicht für jeden Schaderreger so zugelassen ({aspects}). Bitte am Mittel die Anwendung wählen.",
+  "@warnDepends": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "aspects": {
+        "type": "String"
+      }
+    }
+  },
+  "useCount": "max. {count} je Kultur oder Jahr",
+  "@useCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "usePerInfestation": "max. {count} je Befall",
+  "@usePerInfestation": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "useMaxAmount": "max. {amount} je Kultur oder Jahr",
+  "@useMaxAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "useAnyStage": "BBCH ohne Angabe",
+  "sourceBbch": "BBCH-Stadien",
+  "fertSkippedAsk": "Hier passen mehrere Einträge. Bitte auswählen und die Einheit anlegen:",
+  "fertSkippedCreate": "Anlegen",
+  "fertSkippedCreated": "Angelegt",
+  "fertNeedsMissing": "{count, plural, =1{1 Einheit aus Erntejahr {year} fehlt noch} other{{count} Einheiten aus Erntejahr {year} fehlen noch}}",
+  "@fertNeedsMissing": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "fertNeedsMissingConfirm": "Diese Einheiten übernehmen? Vorhandene bleiben unverändert."
 }

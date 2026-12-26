@@ -1261,7 +1261,7 @@ abstract class AppLocalizations {
   /// No description provided for @useApplications.
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, =1{höchstens 1 Anwendung je Jahr} other{höchstens {count} Anwendungen je Jahr}}'**
+  /// **'{count, plural, =1{höchstens 1 Anwendung je Kultur oder Jahr} other{höchstens {count} Anwendungen je Kultur oder Jahr}}'**
   String useApplications(int count);
 
   /// No description provided for @useInterval.
@@ -10449,6 +10449,414 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count} Dünger ohne Dichte: Menge und Kosten fehlen – Kosten unvollständig'**
   String reportProductsWithoutDensity(int count);
+
+  /// No description provided for @treatBranch.
+  ///
+  /// In de, this message translates to:
+  /// **'Wofür?'**
+  String get treatBranch;
+
+  /// No description provided for @treatHarvest.
+  ///
+  /// In de, this message translates to:
+  /// **'Ernte {year}'**
+  String treatHarvest(int year);
+
+  /// No description provided for @treatMoreCrops.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Kultur …'**
+  String get treatMoreCrops;
+
+  /// No description provided for @treatNoneGrown.
+  ///
+  /// In de, this message translates to:
+  /// **'Für die Ernte {year} ist auf keinem Acker eine Kultur eingetragen.'**
+  String treatNoneGrown(int year);
+
+  /// No description provided for @treatNoCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Kultur für die Ernte {year} und deshalb nicht in der Auswahl: {plots}'**
+  String treatNoCrop(int year, String plots);
+
+  /// No description provided for @treatEnterCrops.
+  ///
+  /// In de, this message translates to:
+  /// **'Kulturen eintragen'**
+  String get treatEnterCrops;
+
+  /// No description provided for @treatPlotMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Passt nicht zur Auswahl oben: {plots}'**
+  String treatPlotMismatch(String plots);
+
+  /// No description provided for @treatProductMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Für die gewählte Kultur nicht zugelassen: {products}'**
+  String treatProductMismatch(String products);
+
+  /// No description provided for @treatRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get treatRemove;
+
+  /// No description provided for @treatNotStored.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server ist älter als diese App: Kultur, Stadium und Anwendung werden nicht mit dem Plan gespeichert.'**
+  String get treatNotStored;
+
+  /// No description provided for @treatCropChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'{plot}: Der Plan galt für {planned}, jetzt gilt {crop}. Bitte prüfen.'**
+  String treatCropChanged(String plot, String planned, String crop);
+
+  /// No description provided for @pickFitting.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur zugelassen für {crops}'**
+  String pickFitting(String crops);
+
+  /// No description provided for @pickSome.
+  ///
+  /// In de, this message translates to:
+  /// **'nicht für jede gewählte Kultur zugelassen'**
+  String get pickSome;
+
+  /// No description provided for @pickNone.
+  ///
+  /// In de, this message translates to:
+  /// **'für die gewählte Kultur nicht zugelassen'**
+  String get pickNone;
+
+  /// No description provided for @pickUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Zulassung für die Kultur nicht geprüft'**
+  String get pickUnknown;
+
+  /// No description provided for @bbchPlanned.
+  ///
+  /// In de, this message translates to:
+  /// **'BBCH geplant (optional)'**
+  String get bbchPlanned;
+
+  /// No description provided for @bbchPick.
+  ///
+  /// In de, this message translates to:
+  /// **'BBCH-Stadium wählen'**
+  String get bbchPick;
+
+  /// No description provided for @bbchScaleVine.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinrebe'**
+  String get bbchScaleVine;
+
+  /// No description provided for @bbchScaleBeet.
+  ///
+  /// In de, this message translates to:
+  /// **'Rübe'**
+  String get bbchScaleBeet;
+
+  /// No description provided for @bbchScaleRape.
+  ///
+  /// In de, this message translates to:
+  /// **'Raps'**
+  String get bbchScaleRape;
+
+  /// No description provided for @bbchScalePotato.
+  ///
+  /// In de, this message translates to:
+  /// **'Kartoffel'**
+  String get bbchScalePotato;
+
+  /// No description provided for @bbchScaleGeneral.
+  ///
+  /// In de, this message translates to:
+  /// **'Allgemeine Skala'**
+  String get bbchScaleGeneral;
+
+  /// No description provided for @bbchScaleLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Skala: {scale}'**
+  String bbchScaleLabel(String scale);
+
+  /// No description provided for @bbchNotListed.
+  ///
+  /// In de, this message translates to:
+  /// **'{code} ist in der Skala „{scale}“ nicht beschrieben.'**
+  String bbchNotListed(String code, String scale);
+
+  /// No description provided for @bbchSeveral.
+  ///
+  /// In de, this message translates to:
+  /// **'Skala nach der größten Fläche ({crop}). Das Stadium gilt für alle Schläge; bei verschiedenen Stadien bitte getrennt erfassen.'**
+  String bbchSeveral(String crop);
+
+  /// No description provided for @bbchSource.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach der BBCH-Monografie (JKI 2018), gekürzt'**
+  String get bbchSource;
+
+  /// No description provided for @rulesCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Zulassung für {crop}'**
+  String rulesCrop(String crop);
+
+  /// No description provided for @rulesPick.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendung gegen'**
+  String get rulesPick;
+
+  /// No description provided for @rulesPickNone.
+  ///
+  /// In de, this message translates to:
+  /// **'nicht gewählt'**
+  String get rulesPickNone;
+
+  /// No description provided for @rulesDiffer.
+  ///
+  /// In de, this message translates to:
+  /// **'Je nach Schaderreger verschieden, bitte wählen:'**
+  String get rulesDiffer;
+
+  /// No description provided for @rulesMoreUses.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{und 1 weitere Anwendung} other{und {count} weitere Anwendungen}}'**
+  String rulesMoreUses(int count);
+
+  /// No description provided for @rulesConditions.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwendungsbestimmungen'**
+  String get rulesConditions;
+
+  /// No description provided for @rulesConditionsMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Je nach Anwendung kommen weitere hinzu.'**
+  String get rulesConditionsMore;
+
+  /// No description provided for @rulesOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Auflagen ({count})'**
+  String rulesOther(int count);
+
+  /// No description provided for @rulesDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Angaben'**
+  String get rulesDetails;
+
+  /// No description provided for @rulesNoUse.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {crop} ist keine Anwendung zugelassen.'**
+  String rulesNoUse(String crop);
+
+  /// No description provided for @rulesUnchecked.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht geprüft: {what}'**
+  String rulesUnchecked(String what);
+
+  /// No description provided for @rulesFooter.
+  ///
+  /// In de, this message translates to:
+  /// **'Maßgeblich ist die Gebrauchsanleitung. Nie geprüft werden Abstände, Vorgaben zu Fruchtfolge und Wirkstoffen, sonstige Auflagen und Anwendungen, die nicht in der Schlagkartei stehen.'**
+  String get rulesFooter;
+
+  /// No description provided for @uncheckedUses.
+  ///
+  /// In de, this message translates to:
+  /// **'Zulassung (keine BVL-Angaben zu den Anwendungen)'**
+  String get uncheckedUses;
+
+  /// No description provided for @uncheckedCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge ohne Kultur'**
+  String get uncheckedCrop;
+
+  /// No description provided for @uncheckedDose.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufwand (keine vergleichbare Angabe)'**
+  String get uncheckedDose;
+
+  /// No description provided for @uncheckedStage.
+  ///
+  /// In de, this message translates to:
+  /// **'BBCH-Stadium (nicht eingetragen)'**
+  String get uncheckedStage;
+
+  /// No description provided for @uncheckedCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahl der Anwendungen (keine Höchstzahl in den Daten)'**
+  String get uncheckedCount;
+
+  /// No description provided for @uncheckedHistory.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahl und Abstand der Anwendungen (Aufzeichnungen hier nicht verfügbar)'**
+  String get uncheckedHistory;
+
+  /// No description provided for @uncheckedInterval.
+  ///
+  /// In de, this message translates to:
+  /// **'Abstand der Anwendungen'**
+  String get uncheckedInterval;
+
+  /// No description provided for @uncheckedPerInfestation.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstzahl je Befall'**
+  String get uncheckedPerInfestation;
+
+  /// No description provided for @uncheckedPerYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstmenge je Kultur oder Jahr'**
+  String get uncheckedPerYear;
+
+  /// No description provided for @uncheckedDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Auflage mit Datum'**
+  String get uncheckedDate;
+
+  /// No description provided for @aspectDose.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufwand'**
+  String get aspectDose;
+
+  /// No description provided for @aspectStage.
+  ///
+  /// In de, this message translates to:
+  /// **'BBCH'**
+  String get aspectStage;
+
+  /// No description provided for @aspectCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahl der Anwendungen'**
+  String get aspectCount;
+
+  /// No description provided for @aspectInterval.
+  ///
+  /// In de, this message translates to:
+  /// **'Abstand'**
+  String get aspectInterval;
+
+  /// No description provided for @aspectCalendar.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeitraum'**
+  String get aspectCalendar;
+
+  /// No description provided for @warnCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: Mit dieser sind es {count} Anwendungen, zugelassen sind höchstens {max} ({plots}). Gezählt ist nur, was in der Schlagkartei steht.'**
+  String warnCount(String product, int count, int max, String plots);
+
+  /// No description provided for @warnInterval.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: Der Mindestabstand von {interval} zu einer anderen erfassten Anwendung ist nicht eingehalten ({plots}).'**
+  String warnInterval(String product, String interval, String plots);
+
+  /// No description provided for @warnClosed.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: Der Tag liegt in der Sperrzeit. {code}: {text}'**
+  String warnClosed(String product, String code, String text);
+
+  /// No description provided for @warnConditional.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: Bitte prüfen, ob das auf die Fläche zutrifft. {code}: {text}'**
+  String warnConditional(String product, String code, String text);
+
+  /// No description provided for @warnDepends.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: Nicht für jeden Schaderreger so zugelassen ({aspects}). Bitte am Mittel die Anwendung wählen.'**
+  String warnDepends(String product, String aspects);
+
+  /// No description provided for @useCount.
+  ///
+  /// In de, this message translates to:
+  /// **'max. {count} je Kultur oder Jahr'**
+  String useCount(int count);
+
+  /// No description provided for @usePerInfestation.
+  ///
+  /// In de, this message translates to:
+  /// **'max. {count} je Befall'**
+  String usePerInfestation(int count);
+
+  /// No description provided for @useMaxAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'max. {amount} je Kultur oder Jahr'**
+  String useMaxAmount(String amount);
+
+  /// No description provided for @useAnyStage.
+  ///
+  /// In de, this message translates to:
+  /// **'BBCH ohne Angabe'**
+  String get useAnyStage;
+
+  /// No description provided for @sourceBbch.
+  ///
+  /// In de, this message translates to:
+  /// **'BBCH-Stadien'**
+  String get sourceBbch;
+
+  /// No description provided for @fertSkippedAsk.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier passen mehrere Einträge. Bitte auswählen und die Einheit anlegen:'**
+  String get fertSkippedAsk;
+
+  /// No description provided for @fertSkippedCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlegen'**
+  String get fertSkippedCreate;
+
+  /// No description provided for @fertSkippedCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'Angelegt'**
+  String get fertSkippedCreated;
+
+  /// No description provided for @fertNeedsMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Einheit aus Erntejahr {year} fehlt noch} other{{count} Einheiten aus Erntejahr {year} fehlen noch}}'**
+  String fertNeedsMissing(int count, int year);
+
+  /// No description provided for @fertNeedsMissingConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Einheiten übernehmen? Vorhandene bleiben unverändert.'**
+  String get fertNeedsMissingConfirm;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

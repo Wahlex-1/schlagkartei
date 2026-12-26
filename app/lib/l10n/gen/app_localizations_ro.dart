@@ -664,9 +664,9 @@ class AppLocalizationsRo extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'cel mult $count de tratamente pe an',
-      few: 'cel mult $count tratamente pe an',
-      one: 'cel mult 1 tratament pe an',
+      other: 'cel mult $count de tratamente pe cultură sau an',
+      few: 'cel mult $count tratamente pe cultură sau an',
+      one: 'cel mult 1 tratament pe cultură sau an',
     );
     return '$_temp0';
   }
@@ -6160,4 +6160,275 @@ class AppLocalizationsRo extends AppLocalizations {
   String reportProductsWithoutDensity(int count) {
     return 'Îngrășăminte fără densitate: $count, lipsesc cantitatea și costurile – costuri incomplete';
   }
+
+  @override
+  String get treatBranch => 'Pentru ce?';
+
+  @override
+  String treatHarvest(int year) {
+    return 'Recolta $year';
+  }
+
+  @override
+  String get treatMoreCrops => 'Altă cultură …';
+
+  @override
+  String treatNoneGrown(int year) {
+    return 'Pentru recolta $year nu este introdusă nicio cultură pe vreun teren.';
+  }
+
+  @override
+  String treatNoCrop(int year, String plots) {
+    return 'Fără cultură pentru recolta $year, de aceea nu apar în selecție: $plots';
+  }
+
+  @override
+  String get treatEnterCrops => 'Introdu culturile';
+
+  @override
+  String treatPlotMismatch(String plots) {
+    return 'Nu se potrivește cu selecția de mai sus: $plots';
+  }
+
+  @override
+  String treatProductMismatch(String products) {
+    return 'Neomologat pentru cultura aleasă: $products';
+  }
+
+  @override
+  String get treatRemove => 'Elimină';
+
+  @override
+  String get treatNotStored =>
+      'Serverul este mai vechi decât această aplicație: cultura, stadiul și utilizarea nu se salvează în plan.';
+
+  @override
+  String treatCropChanged(String plot, String planned, String crop) {
+    return '$plot: Planul era pentru $planned, acum este $crop. Vă rugăm să verificați.';
+  }
+
+  @override
+  String pickFitting(String crops) {
+    return 'Doar omologate pentru $crops';
+  }
+
+  @override
+  String get pickSome => 'neomologat pentru fiecare cultură aleasă';
+
+  @override
+  String get pickNone => 'neomologat pentru cultura aleasă';
+
+  @override
+  String get pickUnknown => 'omologarea pentru cultură neverificată';
+
+  @override
+  String get bbchPlanned => 'BBCH planificat (opțional)';
+
+  @override
+  String get bbchPick => 'Alege stadiul BBCH';
+
+  @override
+  String get bbchScaleVine => 'Viță-de-vie';
+
+  @override
+  String get bbchScaleBeet => 'Sfeclă';
+
+  @override
+  String get bbchScaleRape => 'Rapiță';
+
+  @override
+  String get bbchScalePotato => 'Cartof';
+
+  @override
+  String get bbchScaleGeneral => 'Scală generală';
+
+  @override
+  String bbchScaleLabel(String scale) {
+    return 'Scala: $scale';
+  }
+
+  @override
+  String bbchNotListed(String code, String scale) {
+    return '$code nu este descris în scala „$scale”.';
+  }
+
+  @override
+  String bbchSeveral(String crop) {
+    return 'Scala culturii cu cea mai mare suprafață ($crop). Stadiul este valabil pentru toate parcelele; stadiile diferite se înregistrează separat.';
+  }
+
+  @override
+  String get bbchSource => 'După monografia BBCH (JKI 2018), prescurtat; descrieri în germană';
+
+  @override
+  String rulesCrop(String crop) {
+    return 'Omologare pentru $crop';
+  }
+
+  @override
+  String get rulesPick => 'Utilizare împotriva';
+
+  @override
+  String get rulesPickNone => 'neales';
+
+  @override
+  String get rulesDiffer => 'Depinde de dăunător, vă rugăm să alegeți:';
+
+  @override
+  String rulesMoreUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'și încă $count de utilizări',
+      few: 'și încă $count utilizări',
+      one: 'și încă 1 utilizare',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rulesConditions => 'Condiții de utilizare';
+
+  @override
+  String get rulesConditionsMore => 'În funcție de utilizare se adaugă altele.';
+
+  @override
+  String rulesOther(int count) {
+    return 'Alte cerințe ($count)';
+  }
+
+  @override
+  String get rulesDetails => 'Toate detaliile';
+
+  @override
+  String rulesNoUse(String crop) {
+    return 'Nu este omologată nicio utilizare pentru $crop.';
+  }
+
+  @override
+  String rulesUnchecked(String what) {
+    return 'Neverificat: $what';
+  }
+
+  @override
+  String get rulesFooter =>
+      'Decisivă este eticheta produsului. Nu se verifică niciodată: distanțele, regulile privind rotația culturilor și substanțele active, alte cerințe și tratamentele neînregistrate în aplicație.';
+
+  @override
+  String get uncheckedUses => 'omologarea (fără date BVL despre utilizări)';
+
+  @override
+  String get uncheckedCrop => 'parcele fără cultură';
+
+  @override
+  String get uncheckedDose => 'doza (fără valoare comparabilă)';
+
+  @override
+  String get uncheckedStage => 'stadiul BBCH (neintrodus)';
+
+  @override
+  String get uncheckedCount => 'numărul de tratamente (fără maxim în date)';
+
+  @override
+  String get uncheckedHistory =>
+      'numărul și intervalul tratamentelor (înregistrările nu sunt disponibile aici)';
+
+  @override
+  String get uncheckedInterval => 'intervalul dintre tratamente';
+
+  @override
+  String get uncheckedPerInfestation => 'maximul pe infestare';
+
+  @override
+  String get uncheckedPerYear => 'cantitatea maximă pe cultură sau an';
+
+  @override
+  String get uncheckedDate => 'cerință cu dată';
+
+  @override
+  String get aspectDose => 'doza';
+
+  @override
+  String get aspectStage => 'BBCH';
+
+  @override
+  String get aspectCount => 'numărul de tratamente';
+
+  @override
+  String get aspectInterval => 'intervalul';
+
+  @override
+  String get aspectCalendar => 'perioada';
+
+  @override
+  String warnCount(String product, int count, int max, String plots) {
+    return '$product: Cu acesta sunt $count tratamente, omologate cel mult $max ($plots). Se numără doar ce este înregistrat în aplicație.';
+  }
+
+  @override
+  String warnInterval(String product, String interval, String plots) {
+    return '$product: Intervalul minim de $interval față de alt tratament înregistrat nu este respectat ($plots).';
+  }
+
+  @override
+  String warnClosed(String product, String code, String text) {
+    return '$product: Ziua este în perioada interzisă. $code: $text';
+  }
+
+  @override
+  String warnConditional(String product, String code, String text) {
+    return '$product: Vă rugăm să verificați dacă se aplică suprafeței. $code: $text';
+  }
+
+  @override
+  String warnDepends(String product, String aspects) {
+    return '$product: Nu este omologat astfel pentru orice dăunător ($aspects). Vă rugăm să alegeți utilizarea la produs.';
+  }
+
+  @override
+  String useCount(int count) {
+    return 'max. $count pe cultură sau an';
+  }
+
+  @override
+  String usePerInfestation(int count) {
+    return 'max. $count pe infestare';
+  }
+
+  @override
+  String useMaxAmount(String amount) {
+    return 'max. $amount pe cultură sau an';
+  }
+
+  @override
+  String get useAnyStage => 'BBCH nespecificat';
+
+  @override
+  String get sourceBbch => 'Stadii BBCH';
+
+  @override
+  String get fertSkippedAsk =>
+      'Se potrivesc mai multe intrări. Vă rugăm să alegeți și să creați unitatea:';
+
+  @override
+  String get fertSkippedCreate => 'Creează';
+
+  @override
+  String get fertSkippedCreated => 'Creat';
+
+  @override
+  String fertNeedsMissing(int count, int year) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Mai lipsesc $count de unități din anul de recoltă $year',
+      few: 'Mai lipsesc $count unități din anul de recoltă $year',
+      one: 'Mai lipsește 1 unitate din anul de recoltă $year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fertNeedsMissingConfirm =>
+      'Preluați aceste unități? Cele existente rămân neschimbate.';
 }

@@ -78,11 +78,16 @@ class FertilisingApi {
 
   Future<void> deleteNeed(String id) => api.delete('$_base/needs/$id');
 
-  /// Returns the units that were not taken over and must be entered anew.
-  Future<List<SkippedNeed>> copyNeeds(int from, int to) async {
+  /// Returns the units that were not taken over and must be entered anew. With
+  /// [choices] (field -> option by [SkippedNeed.needId]) only these units are copied.
+  Future<List<SkippedNeed>> copyNeeds(
+    int from,
+    int to, {
+    Map<String, Map<String, String>>? choices,
+  }) async {
     final result = await api.post(
       '$_base/needs/copy',
-      body: {'from_season': from, 'to_season': to, 'report': true},
+      body: {'from_season': from, 'to_season': to, 'report': true, 'choices': ?choices},
     );
     // A server before ADR-109 answers with the plain list and copies everything.
     if (result is! Map<String, dynamic>) return const [];
@@ -276,17 +281,42 @@ class NeedSuggestion {
 
 /// A unit of last year whose crops are not clear for the new one (ADR-109).
 class SkippedNeed {
-  const SkippedNeed({required this.name, required this.reasons});
+  const SkippedNeed({
+    required this.name,
+    required this.reasons,
+    this.needId,
+    this.fields = const {},
+  });
 
   factory SkippedNeed.fromJson(Map<String, dynamic> j) => SkippedNeed(
     name: j['name'] as String,
     reasons: [for (final r in j['reasons'] as List<dynamic>) r as String],
+    needId: j['need_id'] as String?,
+    fields: {
+      for (final e in (j['fields'] as Map<String, dynamic>? ?? const {}).entries)
+        e.key: (
+          candidates: [
+            for (final c in (e.value as Map<String, dynamic>)['candidates'] as List<dynamic>)
+              c as String,
+          ],
+          previous: (e.value as Map<String, dynamic>)['previous'] as String?,
+        ),
+    },
   );
 
   final String name;
 
   /// Such as "crop_missing", "previous_crop_choose" or "kind_changed".
   final List<String> reasons;
+
+  /// The need of last year; null from a server before ADR-111.
+  final String? needId;
+
+  /// The options to choose from, where nothing else is missing: with an answer for
+  /// each the unit can be copied.
+  final Map<String, ({List<String> candidates, String? previous})> fields;
+
+  bool get canChoose => needId != null && fields.isNotEmpty;
 }
 
 class NeedCatalog {

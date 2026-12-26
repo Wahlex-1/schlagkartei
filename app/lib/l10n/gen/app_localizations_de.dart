@@ -661,8 +661,8 @@ class AppLocalizationsDe extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'höchstens $count Anwendungen je Jahr',
-      one: 'höchstens 1 Anwendung je Jahr',
+      other: 'höchstens $count Anwendungen je Kultur oder Jahr',
+      one: 'höchstens 1 Anwendung je Kultur oder Jahr',
     );
     return '$_temp0';
   }
@@ -6143,4 +6143,273 @@ class AppLocalizationsDe extends AppLocalizations {
   String reportProductsWithoutDensity(int count) {
     return '$count Dünger ohne Dichte: Menge und Kosten fehlen – Kosten unvollständig';
   }
+
+  @override
+  String get treatBranch => 'Wofür?';
+
+  @override
+  String treatHarvest(int year) {
+    return 'Ernte $year';
+  }
+
+  @override
+  String get treatMoreCrops => 'Weitere Kultur …';
+
+  @override
+  String treatNoneGrown(int year) {
+    return 'Für die Ernte $year ist auf keinem Acker eine Kultur eingetragen.';
+  }
+
+  @override
+  String treatNoCrop(int year, String plots) {
+    return 'Ohne Kultur für die Ernte $year und deshalb nicht in der Auswahl: $plots';
+  }
+
+  @override
+  String get treatEnterCrops => 'Kulturen eintragen';
+
+  @override
+  String treatPlotMismatch(String plots) {
+    return 'Passt nicht zur Auswahl oben: $plots';
+  }
+
+  @override
+  String treatProductMismatch(String products) {
+    return 'Für die gewählte Kultur nicht zugelassen: $products';
+  }
+
+  @override
+  String get treatRemove => 'Entfernen';
+
+  @override
+  String get treatNotStored =>
+      'Der Server ist älter als diese App: Kultur, Stadium und Anwendung werden nicht mit dem Plan gespeichert.';
+
+  @override
+  String treatCropChanged(String plot, String planned, String crop) {
+    return '$plot: Der Plan galt für $planned, jetzt gilt $crop. Bitte prüfen.';
+  }
+
+  @override
+  String pickFitting(String crops) {
+    return 'Nur zugelassen für $crops';
+  }
+
+  @override
+  String get pickSome => 'nicht für jede gewählte Kultur zugelassen';
+
+  @override
+  String get pickNone => 'für die gewählte Kultur nicht zugelassen';
+
+  @override
+  String get pickUnknown => 'Zulassung für die Kultur nicht geprüft';
+
+  @override
+  String get bbchPlanned => 'BBCH geplant (optional)';
+
+  @override
+  String get bbchPick => 'BBCH-Stadium wählen';
+
+  @override
+  String get bbchScaleVine => 'Weinrebe';
+
+  @override
+  String get bbchScaleBeet => 'Rübe';
+
+  @override
+  String get bbchScaleRape => 'Raps';
+
+  @override
+  String get bbchScalePotato => 'Kartoffel';
+
+  @override
+  String get bbchScaleGeneral => 'Allgemeine Skala';
+
+  @override
+  String bbchScaleLabel(String scale) {
+    return 'Skala: $scale';
+  }
+
+  @override
+  String bbchNotListed(String code, String scale) {
+    return '$code ist in der Skala „$scale“ nicht beschrieben.';
+  }
+
+  @override
+  String bbchSeveral(String crop) {
+    return 'Skala nach der größten Fläche ($crop). Das Stadium gilt für alle Schläge; bei verschiedenen Stadien bitte getrennt erfassen.';
+  }
+
+  @override
+  String get bbchSource => 'Nach der BBCH-Monografie (JKI 2018), gekürzt';
+
+  @override
+  String rulesCrop(String crop) {
+    return 'Zulassung für $crop';
+  }
+
+  @override
+  String get rulesPick => 'Anwendung gegen';
+
+  @override
+  String get rulesPickNone => 'nicht gewählt';
+
+  @override
+  String get rulesDiffer => 'Je nach Schaderreger verschieden, bitte wählen:';
+
+  @override
+  String rulesMoreUses(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'und $count weitere Anwendungen',
+      one: 'und 1 weitere Anwendung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rulesConditions => 'Anwendungsbestimmungen';
+
+  @override
+  String get rulesConditionsMore => 'Je nach Anwendung kommen weitere hinzu.';
+
+  @override
+  String rulesOther(int count) {
+    return 'Weitere Auflagen ($count)';
+  }
+
+  @override
+  String get rulesDetails => 'Alle Angaben';
+
+  @override
+  String rulesNoUse(String crop) {
+    return 'Für $crop ist keine Anwendung zugelassen.';
+  }
+
+  @override
+  String rulesUnchecked(String what) {
+    return 'Nicht geprüft: $what';
+  }
+
+  @override
+  String get rulesFooter =>
+      'Maßgeblich ist die Gebrauchsanleitung. Nie geprüft werden Abstände, Vorgaben zu Fruchtfolge und Wirkstoffen, sonstige Auflagen und Anwendungen, die nicht in der Schlagkartei stehen.';
+
+  @override
+  String get uncheckedUses => 'Zulassung (keine BVL-Angaben zu den Anwendungen)';
+
+  @override
+  String get uncheckedCrop => 'Schläge ohne Kultur';
+
+  @override
+  String get uncheckedDose => 'Aufwand (keine vergleichbare Angabe)';
+
+  @override
+  String get uncheckedStage => 'BBCH-Stadium (nicht eingetragen)';
+
+  @override
+  String get uncheckedCount => 'Zahl der Anwendungen (keine Höchstzahl in den Daten)';
+
+  @override
+  String get uncheckedHistory =>
+      'Zahl und Abstand der Anwendungen (Aufzeichnungen hier nicht verfügbar)';
+
+  @override
+  String get uncheckedInterval => 'Abstand der Anwendungen';
+
+  @override
+  String get uncheckedPerInfestation => 'Höchstzahl je Befall';
+
+  @override
+  String get uncheckedPerYear => 'Höchstmenge je Kultur oder Jahr';
+
+  @override
+  String get uncheckedDate => 'Auflage mit Datum';
+
+  @override
+  String get aspectDose => 'Aufwand';
+
+  @override
+  String get aspectStage => 'BBCH';
+
+  @override
+  String get aspectCount => 'Zahl der Anwendungen';
+
+  @override
+  String get aspectInterval => 'Abstand';
+
+  @override
+  String get aspectCalendar => 'Zeitraum';
+
+  @override
+  String warnCount(String product, int count, int max, String plots) {
+    return '$product: Mit dieser sind es $count Anwendungen, zugelassen sind höchstens $max ($plots). Gezählt ist nur, was in der Schlagkartei steht.';
+  }
+
+  @override
+  String warnInterval(String product, String interval, String plots) {
+    return '$product: Der Mindestabstand von $interval zu einer anderen erfassten Anwendung ist nicht eingehalten ($plots).';
+  }
+
+  @override
+  String warnClosed(String product, String code, String text) {
+    return '$product: Der Tag liegt in der Sperrzeit. $code: $text';
+  }
+
+  @override
+  String warnConditional(String product, String code, String text) {
+    return '$product: Bitte prüfen, ob das auf die Fläche zutrifft. $code: $text';
+  }
+
+  @override
+  String warnDepends(String product, String aspects) {
+    return '$product: Nicht für jeden Schaderreger so zugelassen ($aspects). Bitte am Mittel die Anwendung wählen.';
+  }
+
+  @override
+  String useCount(int count) {
+    return 'max. $count je Kultur oder Jahr';
+  }
+
+  @override
+  String usePerInfestation(int count) {
+    return 'max. $count je Befall';
+  }
+
+  @override
+  String useMaxAmount(String amount) {
+    return 'max. $amount je Kultur oder Jahr';
+  }
+
+  @override
+  String get useAnyStage => 'BBCH ohne Angabe';
+
+  @override
+  String get sourceBbch => 'BBCH-Stadien';
+
+  @override
+  String get fertSkippedAsk =>
+      'Hier passen mehrere Einträge. Bitte auswählen und die Einheit anlegen:';
+
+  @override
+  String get fertSkippedCreate => 'Anlegen';
+
+  @override
+  String get fertSkippedCreated => 'Angelegt';
+
+  @override
+  String fertNeedsMissing(int count, int year) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einheiten aus Erntejahr $year fehlen noch',
+      one: '1 Einheit aus Erntejahr $year fehlt noch',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fertNeedsMissingConfirm =>
+      'Diese Einheiten übernehmen? Vorhandene bleiben unverändert.';
 }

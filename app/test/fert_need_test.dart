@@ -262,6 +262,80 @@ void main() {
     expect(find.text('Die Schläge gehören jetzt in eine andere Ermittlung'), findsOneWidget);
   });
 
+  testWidgets('a missing choice is asked for, and only the button creates the unit', (
+    tester,
+  ) async {
+    final client = _Client({
+      'needs': <Object>[],
+      'skipped': [
+        {
+          'name': 'Weizen Süd',
+          'reasons': ['crop_choose', 'previous_crop_choose'],
+          'need_id': 'n1',
+          'fields': {
+            'crop': {
+              'candidates': ['Winterweizen A,B', 'Winterweizen C'],
+              'found': ['Winterweichweizen'],
+              'previous': 'Winterweizen C',
+            },
+            'previous_crop': {
+              'candidates': ['mit Blatternte', 'ohne Blatternte'],
+              'found': ['Zuckerrübe'],
+              'previous': null,
+            },
+          },
+        },
+      ],
+    });
+    final skipped = await FertilisingApi(client).copyNeeds(2026, 2027);
+    final created = <Map<String, String>>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showSkippedNeeds(
+              context,
+              skipped,
+              onCreate: (need, values) async {
+                created.add(values);
+                return true;
+              },
+            ),
+            child: const Text('los'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('los'));
+    await tester.pumpAndSettle();
+    // Last year's quality is preselected, the previous crop was never answered.
+    expect(find.text('Winterweizen C'), findsOneWidget);
+    await tester.tap(find.text('Anlegen'));
+    expect(created, isEmpty);
+
+    await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ohne Blatternte').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Anlegen'));
+    await tester.pumpAndSettle();
+    expect(created, [
+      {'crop': 'Winterweizen C', 'previous_crop': 'ohne Blatternte'},
+    ]);
+    expect(find.text('Angelegt'), findsOneWidget);
+
+    await FertilisingApi(client).copyNeeds(2026, 2027, choices: {'n1': created.single});
+    expect(client.sent, {
+      'from_season': 2026,
+      'to_season': 2027,
+      'report': true,
+      'choices': {'n1': created.single},
+    });
+  });
+
   test('an older server answers a copy with the plain list', () async {
     expect(await FertilisingApi(_Client(<Object>[])).copyNeeds(2026, 2027), isEmpty);
   });

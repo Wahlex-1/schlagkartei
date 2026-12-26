@@ -236,13 +236,40 @@ class _NeedsList extends ConsumerWidget {
 
   final int season;
 
-  Future<void> _copy(BuildContext context, WidgetRef ref) async {
+  /// Copies what is not there yet; [missing] asks first, as the list already has units.
+  Future<void> _copy(BuildContext context, WidgetRef ref, {List<String> missing = const []}) async {
     final l10n = AppLocalizations.of(context);
+    if (missing.isNotEmpty) {
+      final confirmed = await fertConfirm(
+        context,
+        title: l10n.fertNeedsCopy(season - 1),
+        message: '${l10n.fertNeedsMissingConfirm}\n\n${missing.join('\n')}',
+        action: l10n.fertSkippedCreate,
+      );
+      if (!confirmed || !context.mounted) return;
+    }
     try {
-      final skipped = await ref.read(fertilisingApiProvider)?.copyNeeds(season - 1, season);
+      final api = ref.read(fertilisingApiProvider);
+      final skipped = await api?.copyNeeds(season - 1, season);
       // Before the refresh: with the first need the list replaces this button.
       if (context.mounted && skipped != null && skipped.isNotEmpty) {
-        await showSkippedNeeds(context, skipped);
+        await showSkippedNeeds(
+          context,
+          skipped,
+          onCreate: (need, values) async {
+            try {
+              final open = await api!.copyNeeds(
+                season - 1,
+                season,
+                choices: {need.needId!: values},
+              );
+              return open.isEmpty;
+            } on Object catch (e) {
+              if (context.mounted) showSnack(context, errorText(l10n, e));
+              return false;
+            }
+          },
+        );
       }
       refreshFertilising(ref);
     } on Object catch (e) {
@@ -275,9 +302,27 @@ class _NeedsList extends ConsumerWidget {
         );
       }
       final area = needs.fold(0.0, (s, n) => s + n.areaM2);
+      // Units skipped in an earlier copy stay within reach (ADR-111).
+      final current = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id};
+      final names = {for (final n in needs) n.name};
+      final missing = [
+        for (final n in ref.watch(fertNeedsProvider(season - 1)).value ?? const <Need>[])
+          if (!names.contains(n.name) && n.plotIds.any(current.contains)) n.name,
+      ];
       return ListView(
         padding: const EdgeInsets.only(top: 8, bottom: 96),
         children: [
+          if (missing.isNotEmpty)
+            InsetGroup(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.copy_all),
+                  title: Text(l10n.fertNeedsCopy(season - 1)),
+                  subtitle: Text(l10n.fertNeedsMissing(missing.length, season - 1)),
+                  onTap: () => _copy(context, ref, missing: missing),
+                ),
+              ],
+            ),
           InsetGroup(
             header: l10n.fertNeedsHeader(needs.length, Units.hectares(area, locale)),
             footer: l10n.fertNeedsHint,

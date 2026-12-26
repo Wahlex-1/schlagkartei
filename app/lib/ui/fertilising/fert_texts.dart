@@ -246,9 +246,23 @@ String skippedReasonText(AppLocalizations l10n, String reason) {
   return reason;
 }
 
-/// Which units of last year must be entered anew, and why (ADR-109).
-Future<void> showSkippedNeeds(BuildContext context, List<SkippedNeed> skipped) {
+/// Which units of last year must be entered anew, and why (ADR-109). Where only a
+/// choice between fitting options is missing it is asked for here and [onCreate]
+/// creates the unit (ADR-111).
+Future<void> showSkippedNeeds(
+  BuildContext context,
+  List<SkippedNeed> skipped, {
+  Future<bool> Function(SkippedNeed need, Map<String, String> values)? onCreate,
+}) {
   final l10n = AppLocalizations.of(context);
+  final choose = [
+    for (final s in skipped)
+      if (onCreate != null && s.canChoose) s,
+  ];
+  final rest = [
+    for (final s in skipped)
+      if (!choose.contains(s)) s,
+  ];
   return showDialog<void>(
     context: context,
     builder: (context) => AlertDialog(
@@ -258,8 +272,10 @@ Future<void> showSkippedNeeds(BuildContext context, List<SkippedNeed> skipped) {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.fertSkippedHint),
-            for (final s in skipped)
+            if (choose.isNotEmpty) Text(l10n.fertSkippedAsk),
+            for (final s in choose) _SkippedChoice(need: s, onCreate: onCreate!),
+            if (rest.isNotEmpty) Text(l10n.fertSkippedHint),
+            for (final s in rest)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(s.name),
@@ -271,4 +287,78 @@ Future<void> showSkippedNeeds(BuildContext context, List<SkippedNeed> skipped) {
       actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.close))],
     ),
   );
+}
+
+/// The open choices of one unit. Last year's entry is preselected if it still fits;
+/// nothing is created without the button.
+class _SkippedChoice extends StatefulWidget {
+  const _SkippedChoice({required this.need, required this.onCreate});
+
+  final SkippedNeed need;
+  final Future<bool> Function(SkippedNeed need, Map<String, String> values) onCreate;
+
+  @override
+  State<_SkippedChoice> createState() => _SkippedChoiceState();
+}
+
+class _SkippedChoiceState extends State<_SkippedChoice> {
+  late final _values = <String, String>{
+    for (final e in widget.need.fields.entries) e.key: ?e.value.previous,
+  };
+  var _busy = false;
+  var _created = false;
+
+  Future<void> _create() async {
+    setState(() => _busy = true);
+    final created = await widget.onCreate(widget.need, Map.of(_values));
+    if (mounted) {
+      setState(() {
+        _busy = false;
+        _created = created;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final fields = widget.need.fields;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(widget.need.name, style: Theme.of(context).textTheme.titleSmall),
+          for (final e in fields.entries)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: DropdownButtonFormField<String>(
+                initialValue: _values[e.key],
+                isExpanded: true,
+                decoration: InputDecoration(labelText: needFieldText(l10n, e.key), isDense: true),
+                items: [
+                  for (final c in e.value.candidates)
+                    DropdownMenuItem(
+                      value: c,
+                      child: Text(c, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: _busy || _created
+                    ? null
+                    : (v) => setState(() => v == null ? null : _values[e.key] = v),
+              ),
+            ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: _created
+                ? Padding(padding: const EdgeInsets.all(8), child: Text(l10n.fertSkippedCreated))
+                : TextButton(
+                    onPressed: _busy || _values.length < fields.length ? null : _create,
+                    child: Text(l10n.fertSkippedCreate),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
 }
