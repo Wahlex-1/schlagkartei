@@ -133,8 +133,8 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 
 | Tabelle | Wichtige Felder |
 |---|---|
-| `spray_plans` | `planned_date`, `plot_ids`, `treated_share_pct` (behandelter Anteil der Schlagfläche, Standard 100), `water_l_per_ha`, `tank_volume_l`, `notes`, `status` (`draft`/`released`/`done`) (ADR-026) |
-| `spray_plan_items` | `plan_id`, `product_id`, `dose_per_ha`, `position` |
+| `spray_plans` | `planned_date`, `plot_ids`, `treated_share_pct` (behandelter Anteil der Schlagfläche, Standard 100), `water_l_per_ha`, `tank_volume_l`, `plot_crops` (je Ackerschlag `plot_id`, `season`, `crop_eppo_code`), `bbch_stage` (erwartet, freiwillig), `notes`, `status` (`draft`/`released`/`done`) (ADR-026, ADR-111) |
+| `spray_plan_items` | `plan_id`, `product_id`, `dose_per_ha`, `use_ids` (gewählte BVL-Anwendungen, höchstens eine je Kultur, ADR-111), `position` |
 | `spray_applications` | `plan_id` (optional), `applicator_user_id`, `machine_id` (folgt in Phase 2), `started_at`, `ended_at` (optional), `bbch_stage` (zweistellig, Pflicht), `water_l_per_ha`, `target` (Schaderreger, optional), `weather_note`, `notes` (ADR-028) |
 | `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code`; IDs vom Client |
 | `spray_application_items` | `application_id`, `product_id`, `dose_per_ha`, `total_quantity`, `product_name` und `registration_number` (Stand bei der Aufzeichnung, vom Server); IDs vom Client |
@@ -261,6 +261,12 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 - Aufwandmenge über der zugelassenen Höchstmenge, sofern aus den BVL-Daten verfügbar.
 - Lagerbestand würde negativ (nur beim Erfassen einer Anwendung; bei Plänen steht stattdessen die Tabelle „Materialbedarf“).
 - Wartezeit bis zum geplanten Lesetermin unterschritten (ab Phase 2, wenn Lesetermine erfasst sind).
+
+**Auswahl nach Kultur (ADR-111):** Spritzplan und Anwendung fragen zuerst nach Weinbau oder Ackerbau, im Ackerbau nach Erntejahr und Kulturen oder Kulturgruppe. Schlag- und Mittelauswahl richten sich danach. Eingetragenes verschwindet nie von selbst. Der Plan speichert die Kultur je Schlag; Aufgabe und Anwendung nehmen dieselbe.
+
+**BBCH-Stadium (ADR-111):** Auswahl mit Beschreibung nach Kultur (Rebe, Getreide, Mais, Rübe, Raps, Kartoffel, sonst allgemein). Jeder zweistellige Code bleibt eingebbar.
+
+**Bestimmungen der Zulassung (ADR-111):** Plan und Anwendung zeigen je Mittel und Kultur Stadium, Aufwand, Höchstzahl, Abstand, Wartezeit und Anwendungsbestimmungen, getrennt von den übrigen Auflagen, je Schaderreger wählbar. Geprüft werden Aufwand, Stadium, Zahl und Abstand der erfassten Anwendungen und die festen Sperrzeiten. Das sind Hinweise, keine Sperren. Was sich nicht prüfen lässt, steht als „Nicht geprüft“ da; maßgeblich ist die Gebrauchsanleitung.
 
 **Materialbedarf (ADR-110):** Spritzpläne, Düngepläne und ihre Aufgaben zeigen je Mittel: gebraucht (nur Schläge ohne Anwendung bzw. Aufzeichnung), im Lager, für andere offene Pläne, noch zu kaufen, mit Gebindegröße auch in ganzen Gebinden. Bestandszahlen erscheinen nur mit Lager-Modul und nur für `admin` und `staff`, im Browser nur für `admin`; Saisonkräfte sehen die Tabelle nicht. Fehlt beim Planen oder Erfassen ein Mittel, legt `admin` es über „Neu hinzufügen“ an, ohne das Formular zu verlassen (nur online).
 

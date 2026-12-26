@@ -1555,3 +1555,44 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Ein Blattdünger, der als Spritzanwendung und als Düngeaufzeichnung erfasst wird, zählt doppelt, im Lager wie in den Kosten.
 - Beim gleitenden Durchschnitt verteilte ein Einkauf bei negativem Bestand seinen Betrag bisher auf zu wenig Menge, der Preis wurde zu hoch. Für Mittel mit Verbrauch aus Düngeaufzeichnungen ist das behoben. Für alle anderen bleibt es, damit sich bestehende Auswertungen nicht ändern; das ist noch zu entscheiden.
 - Migration 0040, Drift-Schema 22 (Spalte `fertiliser_record_id`).
+
+## ADR-111 · Spritzplan nach Kultur, BBCH-Listen, Anwendungsbestimmungen prüfen (26.12.2026)
+
+**Kontext:** Ein Spritzplan bot alle Schläge und Mittel des Betriebs an und merkte sich nicht, für welche Kultur er gilt. Im September und Oktober rechnete er deshalb mit der stehenden Kultur, auch wenn die nächste gemeint war (offener Punkt aus ADR-109). Das BBCH-Stadium war eine Zahl ohne Erklärung. Die Bestimmungen der Zulassung standen nur am Mittel, geprüft wurden Aufwand und, in der Anwendung, das Stadium. Bei der Übernahme von Düngeermittlungen blieb jeder Winterweizen liegen, weil die Qualität (A,B / C / E) nicht am Schlag steht.
+
+**Entscheidung:**
+
+*Auswahl.* Plan und Anwendung fragen zuerst, wofür sie sind: Weinbau oder Ackerbau (Schalter nur bei Betrieben mit beidem, Vorgabe aus den Schlägen), im Ackerbau dann Erntejahr und Kulturen, einzeln oder als Gruppe. Zuerst stehen die Kulturen, die der Betrieb in dieser Saison hat.
+- Die Schlagauswahl zeigt nur passende Schläge, die Mittelauswahl nur Mittel mit Zulassung für die Kultur, mit einem Schalter für alle. Eigene Mittel und Mittel ohne Anwendungsdaten bleiben wählbar, mit dem Vermerk „nicht geprüft“.
+- Passt etwas schon Eingetragenes nicht mehr zur Auswahl, nennt die App es und bietet „Entfernen“ an. Von selbst verschwindet nichts.
+- Äcker ohne Kultur für das Erntejahr werden genannt, mit Verweis auf die Jahresabfrage oder den Schlag.
+- Körner- und Silomais (beide `ZEAMX`) unterscheidet der Name. Ein eigener Name, den die Kulturliste nicht kennt, passt zu beiden.
+
+*Gespeicherte Kultur.* `spray_plans.plot_crops` hält je Ackerschlag Saison und EPPO-Code, `bbch_stage` das erwartete Stadium (freiwillig), `spray_plan_items.use_ids` die gewählte BVL-Anwendung, höchstens eine je Kultur. Aufgabe und Anwendung aus dem Plan nehmen dieselbe Kultur. Wurde sie am Schlag inzwischen geändert, sagt es das Formular. Aufgezeichnet wird weiter die Kultur, die am Schlag steht.
+
+*BBCH-Stadien.* Skalen für Rebe, Getreide, Mais, Rübe, Raps und Kartoffel, sonst die allgemeine (`app/lib/spray/bbch_scales.dart`).
+- Quelle der Codes und Bedeutungen: U. Meier (Bearb.), Entwicklungsstadien mono- und dikotyler Pflanzen, BBCH Monografie, Julius Kühn-Institut 2018, doi:10.5073/20180906-075119, CC BY 4.0. Gegengeprüft mit den Kodelisten 150–153, 156, 157 und 164 der BVL-Schnittstelle (Stand 01.12.2026). Ein Test vergleicht die Codes mit einem Auszug davon. Die Texte sind selbst formuliert und gekürzt.
+- Das BVL führt für die Rebe zusätzlich Stadium 39, die Monografie nicht. Es fehlt in der Liste, bleibt aber eingebbar, wie jeder zweistellige Code. Die Eingabe bleibt Pflicht (Regel 8).
+- Bei mehreren Kulturen gilt die Skala der Kultur mit der größten Fläche; die Liste lässt sich umschalten, und das Feld sagt, welche es ist.
+- Die Beschreibungen gibt es nur auf Deutsch, wie die Texte des BVL; in den anderen Sprachen steht das dabei.
+
+*Anwendungsbestimmungen.* Am Mittel stehen für jede gewählte Kultur die passenden Anwendungen: Stadium, Aufwand, Höchstzahl, Abstand, Wartezeit, dazu die Anwendungsbestimmungen, getrennt von den übrigen Auflagen.
+- Unterscheiden sich die Anwendungen je Schaderreger, stehen sie nebeneinander, und man kann eine wählen. Ohne Wahl warnt die App nur, wenn keine der Anwendungen passt. Passt nur ein Teil, bittet sie um die Wahl. Eine gemischte Regel, die niemand zugelassen hat, gibt es nicht.
+- **Aufwand** im Weinbau nach Stadium (Basisaufwand, ES 61, ES 71, ES 75). Jahreshöchstmengen und Angaben je Laubwandfläche zählen nicht als Aufwand je Behandlung.
+- **Stadium** jetzt auch im Plan. Makrostadien („7“ = 70 bis 79) und Bereiche über den Winter („91 bis 53“) werden verstanden.
+- **Höchstzahl:** `anwendungen_max_je_vegetation` ist laut Erläuterung des BVL die Höchstzahl in der Kultur, bei mehrjährigen Kulturen im Kalenderjahr, über alle Schaderreger zusammen. Gezählt werden die gültigen Anwendungen je Schlag und Kultur mit dieser. Reben und andere Dauerkulturen zählen nach Kalenderjahr, einjährige nach Erntejahr, bei Futterbau und unbekannten Kulturen die höhere Zahl. Stand dieselbe Kultur zweimal hintereinander, zählt eine Anwendung bis Juni zur stehenden, ab Juli vorsichtshalber zu beiden.
+- **Dasselbe Mittel** ist es bei gleichem Eintrag, gleicher Zulassungsnummer ohne die Ziffern nach dem Bindestrich (Vertriebserweiterung) oder gleichem Namen (erneute Zulassung). Der Vorgängerschlag zählt mit.
+- **Mindestabstand** zu früheren und späteren Anwendungen, in Tagen, Wochen oder Monaten.
+- **Sperrzeiten:** Unter den Codes zugelassener Mittel nennen nur NG316 (nicht nach dem 15.9.), NG317 (1.10.–31.3.), NG403 und NW800 (gedrainte Flächen, 1.11.–15.3.) und NT820-1 bis -4 (Vorkommen geschützter Arten, 1.3.–31.10.) feste Zeiträume. Genau diese sind hinterlegt. NG403, NW800 und NT820 sind Hinweise zum Nachsehen, weil die App die Bedingung nicht kennt. Nennt ein anderer Code ein Datum, gilt er als nicht geprüft.
+- **Wartezeit** steht als Angabe da. Ein Erntedatum kennt die App nicht, also rechnet sie keins aus.
+- Alles sind Hinweise, nichts sperrt. Was die App nicht prüfen kann, steht als „Nicht geprüft“ am Mittel, etwa ohne Stadium, bei fremden Einheiten, bei abgelaufenen Mitteln ohne Anwendungsdaten oder im Browser ohne Zugriff auf die Aufzeichnungen. Dazu der Satz, dass die Gebrauchsanleitung maßgeblich ist.
+
+*Düngeermittlungen übernehmen* (ergänzt ADR-109). Fehlt nur die Wahl zwischen mehreren passenden Bezeichnungen, fragt der Dialog danach und legt die Einheit auf Knopfdruck an (`choices` in `needs/copy`). Die Angabe des Vorjahrs ist nur vorgewählt, wenn sie noch passt. Der Server nimmt nur passende Bezeichnungen an und ändert bestehende Ermittlungen nie. „Übernehmen“ bleibt sichtbar, solange Einheiten des Vorjahrs fehlen.
+
+**Kompatibilität:** Alle Felder sind zusätzlich. Schickt eine ältere App beim Ändern eines Plans die neuen Felder nicht, bleiben sie stehen; nur entfernte Schläge fallen heraus. Der Server meldet `spray_plan_crops`; fehlt das, sagt die App, dass Kultur, Stadium und Anwendung nicht gespeichert werden. An den Aufzeichnungen ändert sich nichts: Die gewählte Anwendung wird dort nicht gespeichert.
+
+**Folgen:**
+- Pläne ohne gespeicherte Kultur rechnen wie bisher.
+- Nicht geprüft werden Abstände zu Gewässern und Rändern, Vorgaben zu Fruchtfolge, Wirkstoffmengen und Kupfer, die Höchstzahl je Befall, die Höchstmenge je Jahr und Anwendungen außerhalb der Schlagkartei.
+- Der Aufwand im Weinbau hängt an der Laubwandfläche, wo das BVL ihn so angibt; das rechnet die App nicht um.
+- Migration 0041, Drift-Schema 23 (Spalte `use_ids`).
