@@ -158,7 +158,7 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Die Betriebsliste `products` enthält nur Mittel, die die Betriebsleitung aufnimmt, und wird auf die Geräte synchronisiert (nicht an Saisonkräfte). Mittel aus dem BVL tragen eine Kopie der Anwendungen für die Kulturen des Betriebs: Weinrebe (`VITVI`) plus die Kulturen der Ackerschläge ab dem laufenden Erntejahr. Eine Anwendung passt, wenn die Kultur selbst oder eine ihrer Kulturgruppen genannt und nicht ausgenommen ist (z. B. Winterweichweizen über Weichweizen).
 - Nach jedem Abgleich werden Zulassungsstatus, Zulassungsende, Aufbrauchfrist, Wirkstoffe, Auflagen und Anwendungen der Betriebsliste nachgezogen; nur tatsächlich geänderte Zeilen bekommen eine neue Version. Name und Einheit legt die Betriebsleitung fest.
 - Eigene Mittel (Dünger, Sonstiges) werden von Hand angelegt; ein eigenes Pflanzenschutzmittel braucht eine Zulassungsnummer (§8).
-**Folgen:** Die Geräte haben alle Angaben für Warnungen zu Zulassung, Aufwand und Wartezeit offline. Für abgelaufene Mittel liefert das BVL keine Anwendungen mehr. Eine neu eingetragene Ackerkultur wirkt sich beim nächsten nächtlichen Abgleich aus. Quellenangabe BVL in der App.
+**Folgen:** Die Geräte haben alle Angaben für Warnungen zu Zulassung, Aufwand und Wartezeit offline. Für abgelaufene Mittel liefert das BVL keine Anwendungen mehr. Eine neu eingetragene Ackerkultur wirkt sich beim nächsten nächtlichen Abgleich aus (geändert durch ADR-109: sofort). Quellenangabe BVL in der App.
 
 ## ADR-025 · Lager als Summe der Buchungen (31.10.2026)
 
@@ -1110,7 +1110,7 @@ Derzeit keine offenen Architekturentscheidungen.
 
 **Entscheidung (mit der Betriebsleitung abgestimmt):**
 - **Zuschaltbares Modul** `fertilising` wie Pacht (ADR-089): Schalter unter Mehr → Betrieb, `set-module fertilising`, Frage `SK_DUENGUNG` in `install.sh`. Ausgeschaltet ist es nur versteckt; die Daten bleiben.
-- **Bedarfsermittlung wie im N-Düngeplaner RLP.** Die Tabellen der Mappe stehen in `app/fertilising/catalog.py`, die Rechenwege in `need.py`. Abgedeckt sind Weinbau, Ackerbau (55 Kulturen), Grünland, Feldfutter sowie Zweit- und Zwischenfrüchte. Gemüse und Heil-/Gewürzpflanzen fehlen vorerst. Die Ergebnisse stimmen mit der Mappe des Betriebs für 2026 überein: Weinberge 1 50 kg N/ha, Jungfeld 20, Winterweizen 207, Körnermais 164. Eine Ermittlung gilt für eine Bewirtschaftungseinheit aus einem oder mehreren Schlägen. Die Betriebsleitung kann N-Obergrenze und P2O5-Abfuhr von Hand überschreiben. Ein neues Erntejahr lässt sich aus dem vorigen übernehmen; Nmin und Datum bleiben dabei leer. Die Ermittlungen sind Planungsdaten: nur `admin`, nur online, nicht auf den Geräten.
+- **Bedarfsermittlung wie im N-Düngeplaner RLP.** Die Tabellen der Mappe stehen in `app/fertilising/catalog.py`, die Rechenwege in `need.py`. Abgedeckt sind Weinbau, Ackerbau (55 Kulturen), Grünland, Feldfutter sowie Zweit- und Zwischenfrüchte. Gemüse und Heil-/Gewürzpflanzen fehlen vorerst. Die Ergebnisse stimmen mit der Mappe des Betriebs für 2026 überein: Weinberge 1 50 kg N/ha, Jungfeld 20, Winterweizen 207, Körnermais 164. Eine Ermittlung gilt für eine Bewirtschaftungseinheit aus einem oder mehreren Schlägen. Die Betriebsleitung kann N-Obergrenze und P2O5-Abfuhr von Hand überschreiben. Ein neues Erntejahr lässt sich aus dem vorigen übernehmen; Nmin und Datum bleiben dabei leer (Kulturen seit ADR-109 aus der neuen Saison). Die Ermittlungen sind Planungsdaten: nur `admin`, nur online, nicht auf den Geräten.
 - **Alle Mengen in kg/ha.** Die Mappe rechnet in dt/ha; dafür wird durch 100 geteilt.
 - **Dünger sind Produkte** mit `kind = fertilizer` und neuen Feldern: N, P2O5, K2O in kg/dt, N-Wirksamkeit in % (100 = mineralisch, weniger = organisch) und Festmist/Kompost. Die Betriebsleitung legt eigene an oder übernimmt sie aus der RLP-Liste.
 - **Rote und gelbe Gebiete** kommen aus dem ArcGIS-Dienst des Landes (Layer 137 Nitrat, 138 Phosphat), derselbe Dienst wie die Kartenebene aus ADR-073. Eine Abfrage je Layer holt alle Flächen um die Schläge des Betriebs. Der Server misst dann den Anteil jedes Schlags. Ab 50 % gilt ein Schlag als im Gebiet; von Hand lässt sich das je Schlag festlegen. Die Tabelle `fertiliser_zones` gibt es nur auf dem Server.
@@ -1512,6 +1512,12 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
   - Sammelbezeichnungen für Ganzpflanzensilage und Gemenge zählen dabei nicht als passend, weil keine Kulturangabe diese Nutzung verrät.
   - Weinberge: Aus „jede 2. Gasse begrünt“ folgt „jede zweite“ bei den Gassen. Mehr ist nicht eindeutig.
   - Jede Übernahme ist am Feld vermerkt und änderbar. Bestehende Ermittlungen werden nie verändert.
+- **Ermittlungen aus dem Vorjahr übernehmen** (ändert ADR-091): Kultur, Vorfrucht und Zwischenfrucht kommen aus den Angaben der neuen Saison, nicht aus der alten Ermittlung.
+  - Fehlt eine davon oder ist sie nicht eindeutig, wird die Einheit nicht übernommen. Die App nennt sie mit dem Grund, sie ist neu einzutragen. Sonst stünde eine Obergrenze für die falsche Kultur da.
+  - Der Ertrag und andere Angaben zur Kultur bleiben nur bei gleicher Kultur stehen, der Humusgehalt immer. Bei anderer Kultur rechnet die Ermittlung mit dem Ertrag der Mappe, bis einer eingetragen ist.
+  - Zweit- und Zwischenfrüchte werden nie übernommen, weil der Schlag nicht verrät, welche geplant ist. Weinberge und Grünland gehen wie bisher mit.
+  - Ältere Apps bekommen weiter die einfache Liste und nennen die fehlenden Einheiten nicht.
+- **Neue Kultur, Mittel sofort:** Kommt durch die Jahresabfrage oder am Schlag eine Kultur dazu, die der Betrieb noch nicht hatte, zieht der Server die Anwendungen der Mittelliste gleich nach, aus den schon geladenen BVL-Daten. Sonst hieße es bis zum nächsten Morgen „keine zugelassene Anwendung“. Scheitert das, bleibt die Kultur gespeichert und der nächtliche Abgleich holt es nach.
 
 **Folgen:**
 - Schon gespeicherte Anwendungen behalten ihre Kultur (Regel 2). Aufzeichnungen von November und Dezember auf Äckern sind einmal zu prüfen und bei Bedarf zu stornieren und neu zu erfassen.
