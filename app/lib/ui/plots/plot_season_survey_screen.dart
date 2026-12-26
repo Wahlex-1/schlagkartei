@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/auth_controller.dart';
+import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../plots/plot_description.dart';
@@ -9,12 +10,14 @@ import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
+import 'crop_picker.dart';
 import 'description_texts.dart';
 import 'plot_description_section.dart';
 
-/// The yearly question from March on (ADR-099): every plot with this wine year's
-/// values or last year's as a suggestion; all open ones as last year in one go,
-/// or training and soil management for a selection.
+/// The yearly question (ADR-099, ADR-109), for vineyards and arable land apart. Every
+/// vineyard with its values or last year's as a suggestion; every field with crop,
+/// catch crop and tillage. Values can be set for a selection or taken over from last
+/// year, the crop never.
 class PlotSeasonSurveyScreen extends ConsumerStatefulWidget {
   const PlotSeasonSurveyScreen({super.key});
 
@@ -26,13 +29,11 @@ class _PlotSeasonSurveyScreenState extends ConsumerState<PlotSeasonSurveyScreen>
   Survey? _survey;
   Object? _error;
   int? _season;
+  PlotKind? _kind;
   final _selected = <String>{};
   var _busy = false;
 
-  PlotDescriptionApi? get _api {
-    final services = ref.read(servicesProvider);
-    return services == null ? null : PlotDescriptionApi(services.api);
-  }
+  PlotDescriptionApi? get _api => ref.read(plotDescriptionApiProvider);
 
   @override
   void initState() {
@@ -113,52 +114,90 @@ class _PlotSeasonSurveyScreenState extends ConsumerState<PlotSeasonSurveyScreen>
 
   Widget _body(BuildContext context, Survey s) {
     final l10n = AppLocalizations.of(context);
-    final copyable = [
+    final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
+    // Starts where something is open, then stays with what was chosen.
+    final kind =
+        farm.onlyKind ??
+        (_kind ??= s.openOf(PlotKind.vineyard) == 0 && s.openOf(PlotKind.arable) > 0
+            ? PlotKind.arable
+            : PlotKind.vineyard);
+    final arable = kind == PlotKind.arable;
+    final plots = [
       for (final p in s.plots)
-        if (p.entry == null && p.previous != null) p.plotId,
+        if (p.kind == kind) p,
     ];
-    final selectedKind = s.plots.where((p) => _selected.contains(p.plotId)).firstOrNull?.kind;
+    final copyable = [
+      for (final p in plots)
+        if (arable
+            ? p.entry?.soil == null && p.previous?.soil != null
+            : p.entry == null && p.previous != null)
+          p.plotId,
+    ];
+    String branch(PlotKind kind) {
+      final name = kind == PlotKind.arable ? l10n.farmTypeArable : l10n.farmTypeVineyard;
+      final open = s.openOf(kind);
+      return open == 0 ? name : '$name ($open)';
+    }
+
     return Column(
       children: [
         Expanded(
           child: ListView(
             children: [
+              if (farm.both)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: SegmentedButton<PlotKind>(
+                    segments: [
+                      for (final k in PlotKind.values)
+                        ButtonSegment(value: k, label: Text(branch(k))),
+                    ],
+                    selected: {kind},
+                    onSelectionChanged: (v) => setState(() {
+                      _kind = v.first;
+                      _selected.clear();
+                    }),
+                  ),
+                ),
               InsetGroup(
-                footer: l10n.surveyIntro(s.season),
+                footer: arable ? l10n.surveyIntroArable(s.season) : l10n.surveyIntro(s.season),
                 children: [
-                  ListTile(title: Text(l10n.surveyOpen(s.open))),
+                  ListTile(title: Text(l10n.surveyOpen(s.openOf(kind)))),
+                  if (arable && !s.takesCrops)
+                    ListTile(
+                      leading: const Icon(Icons.info_outline),
+                      title: Text(l10n.surveyCropsNeedUpdate),
+                    ),
                   if (copyable.isNotEmpty)
                     InsetRow(
                       icon: Icons.copy_all_outlined,
-                      title: l10n.surveyCopyAll,
+                      title: arable ? l10n.surveyCopyTillage : l10n.surveyCopyAll,
                       onTap: _busy ? null : () => _copyAll(s, copyable),
                     ),
                 ],
               ),
-              InsetGroup(
-                children: [
-                  for (final p in s.plots)
-                    CheckboxListTile(
-                      controlAffinity: ListTileControlAffinity.leading,
-                      value: _selected.contains(p.plotId),
-                      onChanged: selectedKind != null && selectedKind != p.kind
-                          ? null
-                          : (v) => setState(
-                              () =>
-                                  v ?? false ? _selected.add(p.plotId) : _selected.remove(p.plotId),
-                            ),
-                      title: Text(p.name),
-                      subtitle: Text(_subtitle(l10n, p)),
-                      secondary: IconButton(
-                        icon: Icon(
-                          p.entry == null ? Icons.edit_outlined : Icons.check_circle,
-                          color: p.entry == null ? null : Colors.green,
+              if (plots.isNotEmpty)
+                InsetGroup(
+                  children: [
+                    for (final p in plots)
+                      CheckboxListTile(
+                        controlAffinity: ListTileControlAffinity.leading,
+                        value: _selected.contains(p.plotId),
+                        onChanged: (v) => setState(
+                          () => v ?? false ? _selected.add(p.plotId) : _selected.remove(p.plotId),
                         ),
-                        onPressed: () => _editOne(s, p),
+                        title: Text(p.name),
+                        subtitle: Text(_subtitle(l10n, p)),
+                        secondary: IconButton(
+                          icon: Icon(
+                            p.open ? Icons.edit_outlined : Icons.check_circle,
+                            color: p.open ? null : Colors.green,
+                          ),
+                          onPressed: () => _editOne(s, p),
+                        ),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                ),
               const SizedBox(height: 24),
             ],
           ),
@@ -174,17 +213,24 @@ class _PlotSeasonSurveyScreenState extends ConsumerState<PlotSeasonSurveyScreen>
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(l10n.surveySelected(_selected.length)),
-                  if (selectedKind == PlotKind.vineyard)
+                  if (arable && s.takesCrops)
                     FilledButton.tonal(
-                      onPressed: _busy ? null : () => _setForSelection(s, training: true),
-                      child: Text(l10n.surveySetTraining),
+                      onPressed: _busy ? null : () => _setCrop(s),
+                      child: Text(l10n.surveySetCrop),
                     ),
-                  FilledButton.tonal(
-                    onPressed: _busy ? null : () => _setForSelection(s, training: false),
-                    child: Text(
-                      selectedKind == PlotKind.arable ? l10n.descTillage : l10n.surveySetSoil,
+                  for (final (field, text) in [
+                    if (arable) ...[
+                      (_BulkField.catchCrop, l10n.surveySetCatchCrop),
+                      (_BulkField.tillage, l10n.surveySetTillage),
+                    ] else ...[
+                      (_BulkField.training, l10n.surveySetTraining),
+                      (_BulkField.soil, l10n.surveySetSoil),
+                    ],
+                  ])
+                    FilledButton.tonal(
+                      onPressed: _busy ? null : () => _setForSelection(s, field),
+                      child: Text(text),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -194,23 +240,30 @@ class _PlotSeasonSurveyScreenState extends ConsumerState<PlotSeasonSurveyScreen>
   }
 
   String _subtitle(AppLocalizations l10n, SurveyPlot p) {
-    final parts = <String>[];
-    if (p.entry != null) {
-      parts.add(seasonSummary(l10n, p.entry!));
-    } else if (p.previous != null) {
-      parts.add(l10n.surveyLastYear(p.previous!.season, seasonSummary(l10n, p.previous!)));
-    } else {
-      parts.add(l10n.surveyNoPrevious);
+    if (p.kind == PlotKind.arable) {
+      return [
+        p.cropName ?? l10n.surveyCropMissing,
+        catchCropText(l10n, p.entry?.catchCrop) ?? l10n.surveyCatchCropMissing,
+        ?soilText(l10n, p.entry?.soil),
+        if (p.previousCrop case final c?) l10n.surveyPreviousCrop(c.season, c.cropName),
+      ].join(' · ');
     }
-    if (p.kind == PlotKind.arable) parts.add(p.cropName ?? l10n.surveyCropMissing);
-    return parts.join(' · ');
+    if (p.entry != null) return seasonSummary(l10n, p.entry!);
+    if (p.previous != null) {
+      return l10n.surveyLastYear(p.previous!.season, seasonSummary(l10n, p.previous!));
+    }
+    return l10n.surveyNoPrevious;
   }
 
   Future<void> _copyAll(Survey s, List<String> plotIds) async {
     final l10n = AppLocalizations.of(context);
-    final before = s.open;
-    await _run((api) => api.bulk(s.season, plotIds, copyPrevious: true));
-    if (mounted && _survey != null) showSnack(context, l10n.surveyCopied(before - _survey!.open));
+    var done = false;
+    await _run((api) async {
+      final survey = await api.bulk(s.season, plotIds, copyPrevious: true);
+      done = true;
+      return survey;
+    });
+    if (done && mounted) showSnack(context, l10n.surveyCopied(plotIds.length));
   }
 
   Future<void> _editOne(Survey s, SurveyPlot p) async {
@@ -224,6 +277,7 @@ class _PlotSeasonSurveyScreenState extends ConsumerState<PlotSeasonSurveyScreen>
       suggestion: p.previous,
       ownTraining: s.ownTraining,
       ownSoil: p.kind == PlotKind.arable ? s.ownTillage : s.ownSoil,
+      survey: p.kind == PlotKind.arable && s.takesCrops ? p : null,
     );
     if (saved ?? false) {
       await _load();
@@ -231,38 +285,44 @@ class _PlotSeasonSurveyScreenState extends ConsumerState<PlotSeasonSurveyScreen>
     }
   }
 
-  Future<void> _setForSelection(Survey s, {required bool training}) async {
-    final l10n = AppLocalizations.of(context);
-    final vineyard =
-        s.plots.firstWhere((p) => _selected.contains(p.plotId)).kind == PlotKind.vineyard;
+  Future<void> _setCrop(Survey s) async {
+    final crop = await pickCrop(context, searchBvl: ref.read(bvlCropSearchProvider));
+    if (crop == null) return;
+    final ids = _selected.toList();
+    await _run((api) => api.bulk(s.season, ids, crop: crop));
+  }
+
+  Future<void> _setForSelection(Survey s, _BulkField field) async {
     final values = await showAppSheet<Map<String, Object?>>(
       context,
       builder: (context) => _BulkForm(
-        title: training ? l10n.descTraining : (vineyard ? l10n.descSoil : l10n.descTillage),
-        training: training,
-        keys: training ? trainingKeys : (vineyard ? soilKeys : tillageKeys),
-        own: training ? s.ownTraining : (vineyard ? s.ownSoil : s.ownTillage),
+        field: field,
+        own: switch (field) {
+          _BulkField.training => s.ownTraining,
+          _BulkField.soil => s.ownSoil,
+          _BulkField.tillage => s.ownTillage,
+          _BulkField.catchCrop => const [],
+        },
       ),
     );
     if (values == null) return;
     final ids = _selected.toList();
-    await _run((api) => api.bulk(s.season, ids, copyPrevious: true, values: values));
-    if (mounted) setState(_selected.clear);
+    // In vineyards the rest of last year's entry comes along; on fields nothing may
+    // be filled in that was not asked for.
+    final copy = field == _BulkField.training || field == _BulkField.soil;
+    await _run((api) => api.bulk(s.season, ids, copyPrevious: copy, values: values));
+    // Fields keep their selection: crop, catch crop and tillage follow one another.
+    if (copy && mounted) setState(_selected.clear);
   }
 }
 
+enum _BulkField { training, soil, tillage, catchCrop }
+
 /// One value for all selected plots.
 class _BulkForm extends StatefulWidget {
-  const _BulkForm({
-    required this.title,
-    required this.training,
-    required this.keys,
-    required this.own,
-  });
+  const _BulkForm({required this.field, required this.own});
 
-  final String title;
-  final bool training;
-  final List<String> keys;
+  final _BulkField field;
   final List<String> own;
 
   @override
@@ -276,21 +336,32 @@ class _BulkFormState extends State<_BulkForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final (title, keys) = switch (widget.field) {
+      _BulkField.training => (l10n.descTraining, trainingKeys),
+      _BulkField.soil => (l10n.descSoil, soilKeys),
+      _BulkField.tillage => (l10n.descTillage, tillageKeys),
+      _BulkField.catchCrop => (l10n.descCatchCrop, catchCropKeys),
+    };
+    final canes = widget.field == _BulkField.training && caneTrainings.contains(_value);
     return SheetForm(
-      title: Text(widget.title),
+      title: Text(title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ChoiceField(
-            label: widget.title,
+            label: title,
             value: _value,
-            keys: widget.keys,
+            keys: keys,
             own: widget.own,
-            text: (v) => (widget.training ? trainingText(l10n, v, null) : soilText(l10n, v)) ?? v,
+            text: (v) => switch (widget.field) {
+              _BulkField.training => trainingText(l10n, v, null) ?? v,
+              _BulkField.catchCrop => catchCropText(l10n, v) ?? v,
+              _ => soilText(l10n, v) ?? v,
+            },
             onChanged: (v) => setState(() => _value = v),
           ),
-          if (widget.training && caneTrainings.contains(_value)) ...[
+          if (canes) ...[
             const SizedBox(height: 12),
             Row(
               children: [
@@ -312,15 +383,16 @@ class _BulkFormState extends State<_BulkForm> {
       actions: [
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
-          onPressed: () => Navigator.pop(
-            context,
-            widget.training
-                ? {
+          onPressed: _value == null
+              ? null
+              : () => Navigator.pop(context, switch (widget.field) {
+                  _BulkField.training => {
                     'training': _value,
-                    'training_canes': caneTrainings.contains(_value) ? _canes : null,
-                  }
-                : {'soil': _value},
-          ),
+                    'training_canes': canes ? _canes : null,
+                  },
+                  _BulkField.catchCrop => {'catch_crop': _value},
+                  _ => {'soil': _value},
+                }),
           child: Text(l10n.save),
         ),
       ],

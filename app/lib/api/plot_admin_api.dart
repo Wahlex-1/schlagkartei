@@ -89,6 +89,17 @@ class CatalogueVariety {
 }
 
 /// Online-only plot management for `admin` (CLAUDE.md rule 4).
+/// A crop of the BVL code list.
+class BvlCropHit {
+  const BvlCropHit({required this.code, required this.name});
+
+  factory BvlCropHit.fromJson(Map<String, dynamic> j) =>
+      BvlCropHit(code: j['code'] as String, name: j['name'] as String);
+
+  final String code;
+  final String name;
+}
+
 class PlotAdminApi {
   PlotAdminApi(this._api);
 
@@ -224,6 +235,12 @@ class PlotAdminApi {
     '/api/v1/admin/plots/$plotId/crops',
     body: {'season': season, 'crop_eppo_code': eppoCode, 'crop_name': name},
   );
+
+  /// Crops of the BVL code list by name or EPPO code (ADR-109).
+  Future<List<BvlCropHit>> searchBvlCrops(String query) async => [
+    for (final c in await _api.get('/api/v1/admin/bvl/crops', query: {'q': query}) as List<dynamic>)
+      BvlCropHit.fromJson(c as Map<String, dynamic>),
+  ];
 
   Future<void> removeCrop(String cropId, int version) =>
       _api.patch('/api/v1/admin/plot-crops/$cropId', body: {'version': version, 'active': false});

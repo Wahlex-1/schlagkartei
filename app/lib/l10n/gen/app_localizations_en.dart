@@ -395,10 +395,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plotCropSeason => 'Harvest year';
 
   @override
-  String get plotCropEppo => 'EPPO code';
+  String get plotCropName => 'Crop';
 
   @override
-  String get plotCropName => 'Crop';
+  String get cropSearch => 'Search crop or EPPO code';
+
+  @override
+  String get cropSearchBvl => 'More crops (BVL)';
+
+  @override
+  String get cropSearchBvlFailed => 'More crops cannot be searched right now.';
+
+  @override
+  String get cropSearchNone => 'No crop found';
+
+  @override
+  String get cropGroupCereals => 'Cereals';
+
+  @override
+  String get cropGroupMaize => 'Maize';
+
+  @override
+  String get cropGroupRootCrops => 'Root crops';
+
+  @override
+  String get cropGroupOilseeds => 'Oilseeds';
+
+  @override
+  String get cropGroupLegumes => 'Legumes';
+
+  @override
+  String get cropGroupForage => 'Forage and grassland';
+
+  @override
+  String get cropGroupOther => 'Other crops';
 
   @override
   String get plotEdit => 'Edit details';
@@ -4343,6 +4373,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fertRequired => 'Required';
 
   @override
+  String fertSuggestValue(String found) {
+    return 'Taken from the plot: $found';
+  }
+
+  @override
+  String get fertSuggestKind => 'Suggested from the chosen plots';
+
+  @override
+  String fertSuggestChoose(String found) {
+    return 'The plot says “$found”. Please choose more precisely here.';
+  }
+
+  @override
+  String fertSuggestDifferent(String found) {
+    return 'The plots differ: $found. Please choose, or determine the need separately.';
+  }
+
+  @override
+  String fertSuggestIncomplete(String found) {
+    return 'Not entered for all plots (otherwise: $found). Please choose.';
+  }
+
+  @override
+  String get fertSuggestMissing => 'Not entered for the plot';
+
+  @override
+  String get fertSuggestMixed =>
+      'The chosen plots do not belong in the same determination, so nothing is suggested.';
+
+  @override
+  String get fertChooseFirst => 'First choose the marked values.';
+
+  @override
   String get fertNumber => 'Not a valid number';
 
   @override
@@ -5402,7 +5465,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moduleDescriptionHint =>
-      'Rootstock, rows, estimated row lengths and, per wine year, training and soil management';
+      'Rootstock, rows and estimated row lengths; per year training and soil management, on fields crop, catch crop and tillage';
 
   @override
   String get descSection => 'Description';
@@ -5430,7 +5493,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get descTillage => 'Tillage';
 
   @override
-  String get descCatchCrop => 'Catch crop / undersown crop';
+  String get descCatchCrop => 'Catch crop before the crop';
 
   @override
   String get descNotEntered => 'Not entered yet';
@@ -5660,7 +5723,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String surveyCardTitle(int year) {
-    return 'Wine year $year: describe the plots';
+    return 'Year $year: describe the plots';
   }
 
   @override
@@ -5673,6 +5736,81 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String surveyCardBodyArable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enter crop and catch crop for $count plots',
+      one: 'Enter crop and catch crop for 1 plot',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surveyCardBodyBoth(int vineyards, int fields) {
+    return 'Open: viticulture $vineyards, arable $fields';
+  }
+
+  @override
+  String surveyIntroArable(int year) {
+    return 'Crop, catch crop and tillage for the harvest $year. The catch crop meant is the one before this crop, i.e. in the winter before. A plot is done once crop and catch crop are entered; “No catch crop” is an answer too.';
+  }
+
+  @override
+  String get surveyCopyTillage => 'Tillage as last year';
+
+  @override
+  String get surveySetCrop => 'Set crop';
+
+  @override
+  String get surveySetCatchCrop => 'Set catch crop';
+
+  @override
+  String get surveySetTillage => 'Set tillage';
+
+  @override
+  String get surveyCatchCropMissing => 'Catch crop missing';
+
+  @override
+  String surveyPreviousCrop(int year, String crop) {
+    return 'Previous crop $year: $crop';
+  }
+
+  @override
+  String get surveyCropsNeedUpdate =>
+      'The crop can be entered here once the server is updated; until then in the plot itself.';
+
+  @override
+  String get catchCropNone => 'No catch crop';
+
+  @override
+  String get catchCropFrozen => 'winter-killed non-legume';
+
+  @override
+  String get catchCropAutumn => 'non-legume incorporated in autumn';
+
+  @override
+  String get catchCropSpring => 'non-legume incorporated in spring';
+
+  @override
+  String get catchCropLegumeFrozen => 'winter-killed legume';
+
+  @override
+  String get catchCropLegumeAutumn => 'legume incorporated in autumn';
+
+  @override
+  String get catchCropHalfLegumeSpring => '50% legume incorporated in spring';
+
+  @override
+  String get catchCropLegumeSpring => 'legume incorporated in spring';
+
+  @override
+  String get catchCropFodder => 'non-legume used as fodder';
+
+  @override
+  String get catchCropLegumeFodder => 'legume used as fodder';
 
   @override
   String get trainingBow => 'Cane (flat and half bow)';

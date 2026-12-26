@@ -7,6 +7,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../messages.dart';
 import '../widgets/sheet.dart';
+import 'crop_picker.dart';
 import 'plot_fields_form.dart';
 
 /// Edits the master data of the current period; returns true if saved.
@@ -131,56 +132,80 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
 }
 
 /// Adds the crop of an arable plot for one season.
-Future<bool?> showAddCropDialog(BuildContext context, PlotAdminApi api, PlotInfo plot) {
-  final season = TextEditingController(text: '${seasonOf(DateTime.now())}');
-  final eppo = TextEditingController();
-  final name = TextEditingController();
-  return showAppSheet<bool>(
-    context,
-    builder: (context) {
-      final l10n = AppLocalizations.of(context);
-      return SheetForm(
-        title: Text(l10n.plotAddCrop),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: season,
-              decoration: InputDecoration(labelText: l10n.plotCropSeason),
-              keyboardType: TextInputType.number,
-            ),
-            TextField(
-              controller: name,
-              decoration: InputDecoration(labelText: l10n.plotCropName),
-            ),
-            TextField(
-              controller: eppo,
-              decoration: InputDecoration(labelText: l10n.plotCropEppo, hintText: 'TRZAW'),
-              textCapitalization: TextCapitalization.characters,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
-          FilledButton(
-            onPressed: () async {
-              final year = int.tryParse(season.text.trim());
-              if (year == null || name.text.trim().isEmpty || eppo.text.trim().isEmpty) return;
-              try {
-                await api.addCrop(plot.id, year, eppo.text.trim().toUpperCase(), name.text.trim());
-                if (context.mounted) Navigator.pop(context, true);
-              } on Object catch (e) {
-                if (context.mounted) showSnack(context, errorText(l10n, e));
-              }
-            },
-            child: Text(l10n.add),
+Future<bool?> showAddCropDialog(BuildContext context, PlotAdminApi api, PlotInfo plot) =>
+    showAppSheet<bool>(
+      context,
+      builder: (context) => AddCropForm(
+        searchBvl: api.searchBvlCrops,
+        onSave: (season, crop) => api.addCrop(plot.id, season, crop.code, crop.name),
+      ),
+    );
+
+/// Season and crop, picked from the list instead of typing an EPPO code (ADR-109).
+class AddCropForm extends StatefulWidget {
+  const AddCropForm({required this.searchBvl, required this.onSave, super.key});
+
+  final Future<List<BvlCropHit>> Function(String query) searchBvl;
+  final Future<void> Function(int season, PickedCrop crop) onSave;
+
+  @override
+  State<AddCropForm> createState() => _AddCropFormState();
+}
+
+class _AddCropFormState extends State<AddCropForm> {
+  final _season = TextEditingController(text: '${seasonOf(DateTime.now())}');
+  PickedCrop? _crop;
+  var _submitted = false;
+  var _busy = false;
+
+  @override
+  void dispose() {
+    _season.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() => _submitted = true);
+    final year = int.tryParse(_season.text.trim());
+    final crop = _crop;
+    if (year == null || crop == null) return;
+    setState(() => _busy = true);
+    try {
+      await widget.onSave(year, crop);
+      if (mounted) Navigator.pop(context, true);
+    } on Object catch (e) {
+      if (mounted) showSnack(context, errorText(AppLocalizations.of(context), e));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SheetForm(
+      title: Text(l10n.plotAddCrop),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _season,
+            decoration: InputDecoration(labelText: l10n.plotCropSeason),
+            keyboardType: TextInputType.number,
+          ),
+          const SizedBox(height: 12),
+          CropField(
+            value: _crop,
+            searchBvl: widget.searchBvl,
+            error: _submitted && _crop == null ? l10n.fertRequired : null,
+            onChanged: (crop) => setState(() => _crop = crop),
           ),
         ],
-      );
-    },
-  ).whenComplete(() {
-    season.dispose();
-    eppo.dispose();
-    name.dispose();
-  });
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+        FilledButton(onPressed: _busy ? null : _save, child: Text(l10n.add)),
+      ],
+    );
+  }
 }

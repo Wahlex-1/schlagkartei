@@ -11,17 +11,40 @@ const caneTrainings = {'flat_bow', 'half_bow'};
 const soilKeys = ['all_green', 'alternate_green', 'all_open'];
 const tillageKeys = ['plough', 'mulch_till', 'direct_drill'];
 
+/// Answers about the catch crop before the season's crop, stored in the words of the
+/// N-Düngeplaner RLP (`ARABLE_CATCH_CROP` on the server), which need the kind and the
+/// time of incorporation (ADR-109). Other text is the farm's own.
+const noCatchCrop = 'keine';
+const catchCropKeys = [
+  noCatchCrop,
+  'abgefrorene Nichtleguminose',
+  'Herbst-eingearb. Nichtlegumin.',
+  'Frühjahr-eingearb. Nichtlegumin.',
+  'abgefrorene Leguminose',
+  'Herbst-eingearb. Leguminose',
+  'Frühjahr-eingearb. 50%-Leguminose',
+  'Frühjahr-eingearb. Leguminose',
+  'Futter-Nichtleguminose',
+  'Futterleguminose',
+];
+
 /// The wine year asked for: the running season (November to October).
 int currentWineYear(DateTime today) => seasonOf(today);
 
-/// Current plots still without values for the running season; asked from
-/// March to October only (before March the year's values are not known yet).
+/// Whether the yearly question of [season] is unanswered: a vineyard needs an entry,
+/// an arable plot its crop and an answer about the catch crop, also "keine" (ADR-109).
+bool plotOpenIn(PlotInfo plot, int season) {
+  final entry = plot.seasonIn(season);
+  if (plot.kind != PlotKind.arable) return entry == null;
+  return plot.cropIn(season) == null || (entry?.catchCrop ?? '').isEmpty;
+}
+
+/// Current plots not answered for the running season, asked from 1 November on.
 List<PlotInfo> plotsOpenFor(List<PlotInfo> plots, DateTime today) {
-  if (!seasonSurveyOpen(today)) return const [];
   final season = currentWineYear(today);
   return [
     for (final p in plots)
-      if (p.seasonIn(season) == null) p,
+      if (plotOpenIn(p, season)) p,
   ];
 }
 
@@ -108,14 +131,19 @@ class SurveyPlot {
     required this.plotId,
     required this.name,
     required this.kind,
+    required this.open,
     this.entry,
     this.previous,
     this.cropName,
+    this.crop,
+    this.previousCrop,
   });
 
   factory SurveyPlot.fromJson(Map<String, dynamic> j) {
     PlotSeasonInfo? season(Object? v) =>
         v == null ? null : PlotSeasonInfo.fromJson(v as Map<String, dynamic>);
+    PlotCropInfo? crop(Object? v) =>
+        v == null ? null : PlotCropInfo.fromJson(v as Map<String, dynamic>);
     return SurveyPlot(
       plotId: j['plot_id'] as String,
       name: j['name'] as String,
@@ -123,6 +151,10 @@ class SurveyPlot {
       entry: season(j['entry']),
       previous: season(j['previous']),
       cropName: j['crop_name'] as String?,
+      crop: crop(j['crop']),
+      previousCrop: crop(j['previous_crop']),
+      // Servers before ADR-109 only knew entries.
+      open: j['open'] as bool? ?? j['entry'] == null,
     );
   }
 
@@ -132,6 +164,13 @@ class SurveyPlot {
   final PlotSeasonInfo? entry;
   final PlotSeasonInfo? previous;
   final String? cropName;
+
+  /// Arable: the crop of the season.
+  final PlotCropInfo? crop;
+
+  /// Arable: the last crop before the season (Vorfrucht), for information.
+  final PlotCropInfo? previousCrop;
+  final bool open;
 }
 
 class Survey {
@@ -140,6 +179,7 @@ class Survey {
     required this.currentSeason,
     required this.open,
     required this.plots,
+    this.takesCrops = true,
     this.ownTraining = const [],
     this.ownSoil = const [],
     this.ownTillage = const [],
@@ -151,6 +191,7 @@ class Survey {
       season: j['season'] as int,
       currentSeason: j['current_season'] as int,
       open: j['open'] as int,
+      takesCrops: j.containsKey('open_arable'),
       plots: [
         for (final p in j['plots'] as List<dynamic>) SurveyPlot.fromJson(p as Map<String, dynamic>),
       ],
@@ -164,6 +205,11 @@ class Survey {
   final int currentSeason;
   final int open;
   final List<SurveyPlot> plots;
+
+  /// False for servers before ADR-109, which would silently drop a crop.
+  final bool takesCrops;
+
+  int openOf(PlotKind kind) => plots.where((p) => p.kind == kind && p.open).length;
   final List<String> ownTraining;
   final List<String> ownSoil;
   final List<String> ownTillage;
@@ -211,25 +257,39 @@ class PlotDescriptionApi {
         as Map<String, dynamic>,
   );
 
-  /// Creates ([version] null) or changes the values of [season].
+  static Map<String, Object?> _crop(({String code, String name}) c) => {
+    'crop_eppo_code': c.code,
+    'crop_name': c.name,
+  };
+
+  /// Creates ([version] null) or changes the values of [season]; with [crop] also the
+  /// season's crop, replacing [currentCrop].
   Future<PlotSeasonInfo> save(
     String plotId,
     int season,
     SeasonValues values, {
     int? version,
+    PlotCropInfo? currentCrop,
+    ({String code, String name})? crop,
   }) async => PlotSeasonInfo.fromJson(
     await _api.put(
       '/api/v1/admin/plots/$plotId/seasons/$season',
-      body: {'version': version, ...values.toJson()},
+      body: {
+        'version': version,
+        ...values.toJson(),
+        if (crop != null) ...{'crop': _crop(crop), 'crop_version': currentCrop?.version},
+      },
     ) as Map<String, dynamic>,
   );
 
-  /// Last year's values for plots without an entry and/or [values] for all of them.
+  /// Last year's values for plots without an entry (of arable plots the tillage only)
+  /// and/or [values] and [crop] for all of them.
   Future<Survey> bulk(
     int season,
     List<String> plotIds, {
     bool copyPrevious = false,
     Map<String, Object?> values = const {},
+    ({String code, String name})? crop,
   }) async => Survey.fromJson(
     await _api.post(
       '/api/v1/admin/plot-seasons/bulk',
@@ -238,6 +298,7 @@ class PlotDescriptionApi {
         'plot_ids': plotIds,
         'copy_previous': copyPrevious,
         'values': values,
+        if (crop != null) 'crop': _crop(crop),
       },
     ) as Map<String, dynamic>,
   );

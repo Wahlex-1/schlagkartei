@@ -91,6 +91,14 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
   var _busy = false;
   var _submitted = false;
 
+  /// What the chosen plots say, only for a new need (ADR-109).
+  NeedSuggestion? _suggestion;
+  var _suggestRun = 0;
+  var _kindChosen = false;
+
+  /// Fields changed by hand: a suggestion never overwrites them.
+  final _touched = <String>{};
+
   List<NeedField> get _fields => widget.catalog.fields[_kind] ?? const [];
 
   @override
@@ -107,6 +115,79 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  /// The suggestion for [key] as long as nobody chose something else.
+  FieldSuggestion? _suggested(String key) =>
+      _touched.contains(key) || _suggestion?.kind != _kind ? null : _suggestion?.fields[key];
+
+  bool _mustChoose(String key) => _suggested(key)?.mustChoose ?? false;
+
+  Future<void> _suggest() async {
+    if (widget.need != null) return;
+    final run = ++_suggestRun;
+    NeedSuggestion? suggestion;
+    if (_plotIds.isNotEmpty) {
+      try {
+        suggestion = await ref
+            .read(fertilisingApiProvider)
+            ?.suggestNeed(widget.season, List.of(_plotIds));
+      } on Object {
+        // Offline or a server before ADR-109: the form works without suggestions.
+      }
+    }
+    if (!mounted || run != _suggestRun) return;
+    setState(() {
+      // Fields filled by the last suggestion go back to their default first.
+      final before = _suggestion?.kind == _kind ? _suggestion!.fields.keys : const <String>[];
+      _inputs.removeWhere((key, _) => before.contains(key) && !_touched.contains(key));
+      _suggestion = suggestion;
+      final kind = suggestion?.kind;
+      if (kind != null && kind != _kind && !_kindChosen) {
+        _switchKind(kind);
+      } else {
+        _fillDefaults();
+        _applySuggestion();
+      }
+    });
+    _schedulePreview();
+  }
+
+  void _applySuggestion() {
+    if (_suggestion?.kind != _kind) return;
+    for (final MapEntry(:key, value: s) in _suggestion!.fields.entries) {
+      if (_touched.contains(key)) continue;
+      if (s.status == SuggestionStatus.value) {
+        _inputs[key] = s.value;
+      } else if (s.mustChoose) {
+        _inputs.remove(key);
+      }
+    }
+  }
+
+  void _switchKind(String kind) {
+    _kind = kind;
+    _inputs.clear();
+    _touched.clear();
+    for (final c in _numbers.values) {
+      c.dispose();
+    }
+    _numbers.clear();
+    _fillDefaults();
+    _applySuggestion();
+  }
+
+  String? _helper(String key, AppLocalizations l10n) {
+    final s = _suggested(key);
+    if (s == null) return null;
+    final found = s.found.join(', ');
+    return switch (s.status) {
+      SuggestionStatus.value => l10n.fertSuggestValue(s.found.isEmpty ? s.value ?? '' : found),
+      SuggestionStatus.choose => l10n.fertSuggestChoose(found),
+      SuggestionStatus.different => l10n.fertSuggestDifferent(found),
+      SuggestionStatus.incomplete => l10n.fertSuggestIncomplete(found),
+      SuggestionStatus.missing => l10n.fertSuggestMissing,
+    };
   }
 
   void _fillDefaults() {
@@ -134,6 +215,10 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
 
   void _schedulePreview() {
     _debounce?.cancel();
+    // Without the value the server would take the default and show a wrong limit.
+    if (_fields.any((f) => _mustChoose(f.key))) {
+      return;
+    }
     _debounce = Timer(const Duration(milliseconds: 350), () async {
       final api = ref.read(fertilisingApiProvider);
       if (api == null) return;
@@ -174,6 +259,7 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
         _name.text = _plotById[chosen.single]?.name ?? '';
       }
     });
+    unawaited(_suggest());
     final twice = [
       for (final id in chosen)
         if (taken.contains(id)) _plotById[id]?.name ?? id,
@@ -238,20 +324,38 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
     switch (f.type) {
       case 'choice':
         final value = _inputs[f.key] as String?;
+        final fitting = _suggested(f.key)?.candidates ?? const <String>[];
+        final options = [
+          // What fits the plots comes first.
+          for (final o in f.options)
+            if (fitting.contains(o.label)) o,
+          for (final o in f.options)
+            if (!fitting.contains(o.label)) o,
+        ];
         return DropdownButtonFormField<String>(
+          key: ValueKey('$_kind/${f.key}/$_suggestRun'),
           initialValue: f.options.any((o) => o.label == value) ? value : null,
           isExpanded: true,
-          decoration: InputDecoration(labelText: label),
+          decoration: InputDecoration(
+            labelText: label,
+            helperText: _helper(f.key, l10n),
+            helperMaxLines: 4,
+          ),
           items: [
-            for (final o in f.options)
+            for (final o in options)
               DropdownMenuItem(
                 value: o.label,
                 child: Text(o.label, overflow: TextOverflow.ellipsis),
               ),
           ],
-          validator: (v) => f.defaultValue == null && v == null ? l10n.fertRequired : null,
+          validator: (v) => (f.defaultValue == null || _mustChoose(f.key)) && v == null
+              ? l10n.fertRequired
+              : null,
           onChanged: (v) {
-            setState(() => _inputs[f.key] = v);
+            setState(() {
+              _inputs[f.key] = v;
+              _touched.add(f.key);
+            });
             _schedulePreview();
           },
         );
@@ -290,7 +394,8 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final theme = Theme.of(context);
-    final preview = _preview;
+    final chooseFirst = _fields.any((f) => _mustChoose(f.key));
+    final preview = chooseFirst ? null : _preview;
     final area = _plotIds.fold(0.0, (s, id) {
       final p = _plotById[id];
       return s + (p == null ? 0 : (p.areaM2Official ?? p.areaM2Calc));
@@ -325,8 +430,14 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              key: ValueKey('kind/$_suggestRun'),
               initialValue: _kind,
-              decoration: InputDecoration(labelText: l10n.fertKind),
+              decoration: InputDecoration(
+                labelText: l10n.fertKind,
+                helperText: !_kindChosen && _suggestion?.kind == _kind
+                    ? l10n.fertSuggestKind
+                    : null,
+              ),
               items: [
                 for (final k in needKinds)
                   DropdownMenuItem(value: k, child: Text(needKindText(l10n, k))),
@@ -334,13 +445,8 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
               onChanged: (v) {
                 if (v == null || v == _kind) return;
                 setState(() {
-                  _kind = v;
-                  _inputs.clear();
-                  for (final c in _numbers.values) {
-                    c.dispose();
-                  }
-                  _numbers.clear();
-                  _fillDefaults();
+                  _kindChosen = true;
+                  _switchKind(v);
                 });
                 _schedulePreview();
               },
@@ -370,10 +476,15 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
                 for (final id in _plotIds)
                   InputChip(
                     label: Text(_plotById[id]?.name ?? l10n.sprayUnknown),
-                    onDeleted: () => setState(() => _plotIds.remove(id)),
+                    onDeleted: () {
+                      setState(() => _plotIds.remove(id));
+                      unawaited(_suggest());
+                    },
                   ),
               ],
             ),
+            if (_suggestion != null && _suggestion!.kind == null)
+              Padding(padding: const EdgeInsets.only(top: 8), child: Text(l10n.fertSuggestMixed)),
             const SizedBox(height: 8),
             for (final f in _fields)
               Padding(padding: const EdgeInsets.only(top: 8), child: _field(f, l10n)),
@@ -383,7 +494,11 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
                 padding: const EdgeInsets.all(12),
                 child: preview == null
                     ? Text(
-                        _previewError == null ? '…' : l10n.fertWarnInputs,
+                        chooseFirst
+                            ? l10n.fertChooseFirst
+                            : _previewError == null
+                            ? '…'
+                            : l10n.fertWarnInputs,
                         style: theme.textTheme.bodySmall,
                       )
                     : Column(

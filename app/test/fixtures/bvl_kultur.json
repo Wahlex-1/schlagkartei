@@ -1,0 +1,234 @@
+[
+ {
+  "kode": "3SPSC",
+  "kodetext": "Sommerdinkel"
+ },
+ {
+  "kode": "3SPWC",
+  "kodetext": "Winterdinkel"
+ },
+ {
+  "kode": "AVESA",
+  "kodetext": "Sommerhafer"
+ },
+ {
+  "kode": "AVESW",
+  "kodetext": "Winterhafer"
+ },
+ {
+  "kode": "BEAVA",
+  "kodetext": "Zuckerrübe"
+ },
+ {
+  "kode": "BEAVC",
+  "kodetext": "Futterrübe"
+ },
+ {
+  "kode": "BRSNS",
+  "kodetext": "Sommerraps"
+ },
+ {
+  "kode": "BRSNW",
+  "kodetext": "Winterraps"
+ },
+ {
+  "kode": "BRSSA",
+  "kodetext": "Winterrübsen"
+ },
+ {
+  "kode": "CIEAR",
+  "kodetext": "Kichererbse"
+ },
+ {
+  "kode": "CMASA",
+  "kodetext": "Leindotter"
+ },
+ {
+  "kode": "CNISA",
+  "kodetext": "Hanf"
+ },
+ {
+  "kode": "CUUPO",
+  "kodetext": "Ölkürbis"
+ },
+ {
+  "kode": "FAGES",
+  "kodetext": "Buchweizen"
+ },
+ {
+  "kode": "GLXMA",
+  "kodetext": "Sojabohne"
+ },
+ {
+  "kode": "HELAN",
+  "kodetext": "Sonnenblume"
+ },
+ {
+  "kode": "HELTU",
+  "kodetext": "Topinambur"
+ },
+ {
+  "kode": "HORVS",
+  "kodetext": "Sommergerste"
+ },
+ {
+  "kode": "HORVW",
+  "kodetext": "Wintergerste"
+ },
+ {
+  "kode": "LENCU",
+  "kodetext": "Speiselinse"
+ },
+ {
+  "kode": "LIUUT",
+  "kodetext": "Lein"
+ },
+ {
+  "kode": "LOLMG",
+  "kodetext": "Einjähriges Weidelgras"
+ },
+ {
+  "kode": "LOLMU",
+  "kodetext": "Welsches Weidelgras"
+ },
+ {
+  "kode": "LOLPE",
+  "kodetext": "Deutsches Weidelgras"
+ },
+ {
+  "kode": "LUPAL",
+  "kodetext": "Weiße Lupine"
+ },
+ {
+  "kode": "LUPAN",
+  "kodetext": "Blaue Lupine"
+ },
+ {
+  "kode": "LUPLU",
+  "kodetext": "Gelbe Lupine"
+ },
+ {
+  "kode": "MEDSA",
+  "kodetext": "Luzerne"
+ },
+ {
+  "kode": "MISSS",
+  "kodetext": "Miscanthus"
+ },
+ {
+  "kode": "NIOTA",
+  "kodetext": "Tabak"
+ },
+ {
+  "kode": "NNKGS",
+  "kodetext": "Kleegras"
+ },
+ {
+  "kode": "NNNFW",
+  "kodetext": "Wiesen, Weiden"
+ },
+ {
+  "kode": "ONBVI",
+  "kodetext": "Esparsette"
+ },
+ {
+  "kode": "PANMI",
+  "kodetext": "Echte Rispenhirse"
+ },
+ {
+  "kode": "PIBSA",
+  "kodetext": "Futtererbse"
+ },
+ {
+  "kode": "PIBST",
+  "kodetext": "Erbse"
+ },
+ {
+  "kode": "SECCS",
+  "kodetext": "Sommerroggen"
+ },
+ {
+  "kode": "SECCW",
+  "kodetext": "Winterroggen"
+ },
+ {
+  "kode": "SINAL",
+  "kodetext": "Senf"
+ },
+ {
+  "kode": "SIPPE",
+  "kodetext": "Durchwachsene Silphie"
+ },
+ {
+  "kode": "SOLTU",
+  "kodetext": "Kartoffel"
+ },
+ {
+  "kode": "SORSS",
+  "kodetext": "Sorghum-Hirse"
+ },
+ {
+  "kode": "TRFIN",
+  "kodetext": "Inkarnatklee"
+ },
+ {
+  "kode": "TRFPR",
+  "kodetext": "Rotklee"
+ },
+ {
+  "kode": "TRFRE",
+  "kodetext": "Weißklee"
+ },
+ {
+  "kode": "TRZAS",
+  "kodetext": "Sommerweichweizen"
+ },
+ {
+  "kode": "TRZAW",
+  "kodetext": "Winterweichweizen"
+ },
+ {
+  "kode": "TRZDI",
+  "kodetext": "Emmer"
+ },
+ {
+  "kode": "TRZDS",
+  "kodetext": "Sommerhartweizen"
+ },
+ {
+  "kode": "TRZDW",
+  "kodetext": "Winterhartweizen"
+ },
+ {
+  "kode": "TRZMO",
+  "kodetext": "Einkorn"
+ },
+ {
+  "kode": "TRZSP",
+  "kodetext": "Dinkel"
+ },
+ {
+  "kode": "TTLSO",
+  "kodetext": "Sommertriticale"
+ },
+ {
+  "kode": "TTLWI",
+  "kodetext": "Wintertriticale"
+ },
+ {
+  "kode": "VICFM",
+  "kodetext": "Ackerbohne"
+ },
+ {
+  "kode": "YSTIL",
+  "kodetext": "Stilllegungsflächen"
+ },
+ {
+  "kode": "ZEAMS",
+  "kodetext": "Zuckermais"
+ },
+ {
+  "kode": "ZEAMX",
+  "kodetext": "Mais"
+ }
+]

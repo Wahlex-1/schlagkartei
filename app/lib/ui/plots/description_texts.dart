@@ -30,12 +30,28 @@ String? soilText(AppLocalizations l10n, String? soil) => switch (soil) {
   _ => soil,
 };
 
+/// The answer about the catch crop, or the farm's own wording (ADR-109).
+String? catchCropText(AppLocalizations l10n, String? value) => switch (value) {
+  null || '' => null,
+  noCatchCrop => l10n.catchCropNone,
+  'abgefrorene Nichtleguminose' => l10n.catchCropFrozen,
+  'Herbst-eingearb. Nichtlegumin.' => l10n.catchCropAutumn,
+  'Frühjahr-eingearb. Nichtlegumin.' => l10n.catchCropSpring,
+  'abgefrorene Leguminose' => l10n.catchCropLegumeFrozen,
+  'Herbst-eingearb. Leguminose' => l10n.catchCropLegumeAutumn,
+  'Frühjahr-eingearb. 50%-Leguminose' => l10n.catchCropHalfLegumeSpring,
+  'Frühjahr-eingearb. Leguminose' => l10n.catchCropLegumeSpring,
+  'Futter-Nichtleguminose' => l10n.catchCropFodder,
+  'Futterleguminose' => l10n.catchCropLegumeFodder,
+  _ => value,
+};
+
 /// One line for a season, e.g. "2 Halbbögen · Jede 2. Gasse begrünt".
 String seasonSummary(AppLocalizations l10n, PlotSeasonInfo s) {
   final parts = [
     ?trainingText(l10n, s.training, s.trainingCanes),
     ?soilText(l10n, s.soil),
-    ?s.catchCrop,
+    ?catchCropText(l10n, s.catchCrop),
   ];
   return parts.isEmpty ? l10n.descNone : parts.join(' · ');
 }

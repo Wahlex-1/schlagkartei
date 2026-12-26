@@ -766,17 +766,77 @@ abstract class AppLocalizations {
   /// **'Erntejahr'**
   String get plotCropSeason;
 
-  /// No description provided for @plotCropEppo.
-  ///
-  /// In de, this message translates to:
-  /// **'EPPO-Code'**
-  String get plotCropEppo;
-
   /// No description provided for @plotCropName.
   ///
   /// In de, this message translates to:
   /// **'Kultur'**
   String get plotCropName;
+
+  /// No description provided for @cropSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Kultur oder EPPO-Code suchen'**
+  String get cropSearch;
+
+  /// No description provided for @cropSearchBvl.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Kulturen (BVL)'**
+  String get cropSearchBvl;
+
+  /// No description provided for @cropSearchBvlFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Kulturen lassen sich gerade nicht suchen.'**
+  String get cropSearchBvlFailed;
+
+  /// No description provided for @cropSearchNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Kultur gefunden'**
+  String get cropSearchNone;
+
+  /// No description provided for @cropGroupCereals.
+  ///
+  /// In de, this message translates to:
+  /// **'Getreide'**
+  String get cropGroupCereals;
+
+  /// No description provided for @cropGroupMaize.
+  ///
+  /// In de, this message translates to:
+  /// **'Mais'**
+  String get cropGroupMaize;
+
+  /// No description provided for @cropGroupRootCrops.
+  ///
+  /// In de, this message translates to:
+  /// **'Hackfrüchte'**
+  String get cropGroupRootCrops;
+
+  /// No description provided for @cropGroupOilseeds.
+  ///
+  /// In de, this message translates to:
+  /// **'Ölfrüchte'**
+  String get cropGroupOilseeds;
+
+  /// No description provided for @cropGroupLegumes.
+  ///
+  /// In de, this message translates to:
+  /// **'Leguminosen'**
+  String get cropGroupLegumes;
+
+  /// No description provided for @cropGroupForage.
+  ///
+  /// In de, this message translates to:
+  /// **'Futterbau und Grünland'**
+  String get cropGroupForage;
+
+  /// No description provided for @cropGroupOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Sonstige Kulturen'**
+  String get cropGroupOther;
 
   /// No description provided for @plotEdit.
   ///
@@ -7480,6 +7540,54 @@ abstract class AppLocalizations {
   /// **'Pflichtfeld'**
   String get fertRequired;
 
+  /// No description provided for @fertSuggestValue.
+  ///
+  /// In de, this message translates to:
+  /// **'Vom Schlag übernommen: {found}'**
+  String fertSuggestValue(String found);
+
+  /// No description provided for @fertSuggestKind.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach den gewählten Schlägen vorgeschlagen'**
+  String get fertSuggestKind;
+
+  /// No description provided for @fertSuggestChoose.
+  ///
+  /// In de, this message translates to:
+  /// **'Am Schlag steht „{found}“. Bitte hier genauer auswählen.'**
+  String fertSuggestChoose(String found);
+
+  /// No description provided for @fertSuggestDifferent.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Schläge unterscheiden sich: {found}. Bitte auswählen oder getrennt ermitteln.'**
+  String fertSuggestDifferent(String found);
+
+  /// No description provided for @fertSuggestIncomplete.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht bei allen Schlägen eingetragen (sonst: {found}). Bitte auswählen.'**
+  String fertSuggestIncomplete(String found);
+
+  /// No description provided for @fertSuggestMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Am Schlag nicht eingetragen'**
+  String get fertSuggestMissing;
+
+  /// No description provided for @fertSuggestMixed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die gewählten Schläge gehören nicht in dieselbe Ermittlung, deshalb wird nichts vorgeschlagen.'**
+  String get fertSuggestMixed;
+
+  /// No description provided for @fertChooseFirst.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuerst die markierten Angaben auswählen.'**
+  String get fertChooseFirst;
+
   /// No description provided for @fertNumber.
   ///
   /// In de, this message translates to:
@@ -9295,7 +9403,7 @@ abstract class AppLocalizations {
   /// No description provided for @moduleDescriptionHint.
   ///
   /// In de, this message translates to:
-  /// **'Unterlage, Zeilen, geschätzte Zeilenlängen und je Weinjahr Erziehung und Bodenpflege'**
+  /// **'Unterlage, Zeilen und geschätzte Zeilenlängen; je Jahr Erziehung und Bodenpflege, auf Äckern Kultur, Zwischenfrucht und Bodenbearbeitung'**
   String get moduleDescriptionHint;
 
   /// No description provided for @descSection.
@@ -9343,7 +9451,7 @@ abstract class AppLocalizations {
   /// No description provided for @descCatchCrop.
   ///
   /// In de, this message translates to:
-  /// **'Zwischenfrucht / Untersaat'**
+  /// **'Zwischenfrucht vor der Kultur'**
   String get descCatchCrop;
 
   /// No description provided for @descNotEntered.
@@ -9703,7 +9811,7 @@ abstract class AppLocalizations {
   /// No description provided for @surveyCardTitle.
   ///
   /// In de, this message translates to:
-  /// **'Weinjahr {year}: Schläge beschreiben'**
+  /// **'Jahr {year}: Schläge beschreiben'**
   String surveyCardTitle(int year);
 
   /// No description provided for @surveyCardBody.
@@ -9711,6 +9819,126 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count, plural, =1{Erziehung und Bodenpflege für 1 Schlag eintragen} other{Erziehung und Bodenpflege für {count} Schläge eintragen}}'**
   String surveyCardBody(int count);
+
+  /// No description provided for @surveyCardBodyArable.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Kultur und Zwischenfrucht für 1 Schlag eintragen} other{Kultur und Zwischenfrucht für {count} Schläge eintragen}}'**
+  String surveyCardBodyArable(int count);
+
+  /// No description provided for @surveyCardBodyBoth.
+  ///
+  /// In de, this message translates to:
+  /// **'Offen: Weinbau {vineyards}, Ackerbau {fields}'**
+  String surveyCardBodyBoth(int vineyards, int fields);
+
+  /// No description provided for @surveyIntroArable.
+  ///
+  /// In de, this message translates to:
+  /// **'Kultur, Zwischenfrucht und Bodenbearbeitung für die Ernte {year}. Gemeint ist die Zwischenfrucht, die vor dieser Kultur stand, also im Winter davor. Fertig ist ein Schlag, sobald Kultur und Zwischenfrucht eingetragen sind; auch „Keine Zwischenfrucht“ ist eine Angabe.'**
+  String surveyIntroArable(int year);
+
+  /// No description provided for @surveyCopyTillage.
+  ///
+  /// In de, this message translates to:
+  /// **'Bodenbearbeitung wie im Vorjahr'**
+  String get surveyCopyTillage;
+
+  /// No description provided for @surveySetCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Kultur setzen'**
+  String get surveySetCrop;
+
+  /// No description provided for @surveySetCatchCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenfrucht setzen'**
+  String get surveySetCatchCrop;
+
+  /// No description provided for @surveySetTillage.
+  ///
+  /// In de, this message translates to:
+  /// **'Bodenbearbeitung setzen'**
+  String get surveySetTillage;
+
+  /// No description provided for @surveyCatchCropMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Zwischenfrucht fehlt'**
+  String get surveyCatchCropMissing;
+
+  /// No description provided for @surveyPreviousCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorfrucht {year}: {crop}'**
+  String surveyPreviousCrop(int year, String crop);
+
+  /// No description provided for @surveyCropsNeedUpdate.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Kultur lässt sich hier erst nach einem Update des Servers eintragen, bis dahin im Schlag selbst.'**
+  String get surveyCropsNeedUpdate;
+
+  /// No description provided for @catchCropNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Zwischenfrucht'**
+  String get catchCropNone;
+
+  /// No description provided for @catchCropFrozen.
+  ///
+  /// In de, this message translates to:
+  /// **'abgefrorene Nichtleguminose'**
+  String get catchCropFrozen;
+
+  /// No description provided for @catchCropAutumn.
+  ///
+  /// In de, this message translates to:
+  /// **'Herbst-eingearb. Nichtlegumin.'**
+  String get catchCropAutumn;
+
+  /// No description provided for @catchCropSpring.
+  ///
+  /// In de, this message translates to:
+  /// **'Frühjahr-eingearb. Nichtlegumin.'**
+  String get catchCropSpring;
+
+  /// No description provided for @catchCropLegumeFrozen.
+  ///
+  /// In de, this message translates to:
+  /// **'abgefrorene Leguminose'**
+  String get catchCropLegumeFrozen;
+
+  /// No description provided for @catchCropLegumeAutumn.
+  ///
+  /// In de, this message translates to:
+  /// **'Herbst-eingearb. Leguminose'**
+  String get catchCropLegumeAutumn;
+
+  /// No description provided for @catchCropHalfLegumeSpring.
+  ///
+  /// In de, this message translates to:
+  /// **'Frühjahr-eingearb. 50%-Leguminose'**
+  String get catchCropHalfLegumeSpring;
+
+  /// No description provided for @catchCropLegumeSpring.
+  ///
+  /// In de, this message translates to:
+  /// **'Frühjahr-eingearb. Leguminose'**
+  String get catchCropLegumeSpring;
+
+  /// No description provided for @catchCropFodder.
+  ///
+  /// In de, this message translates to:
+  /// **'Futter-Nichtleguminose'**
+  String get catchCropFodder;
+
+  /// No description provided for @catchCropLegumeFodder.
+  ///
+  /// In de, this message translates to:
+  /// **'Futterleguminose'**
+  String get catchCropLegumeFodder;
 
   /// No description provided for @trainingBow.
   ///

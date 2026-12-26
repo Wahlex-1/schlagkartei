@@ -395,10 +395,40 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plotCropSeason => 'Erntejahr';
 
   @override
-  String get plotCropEppo => 'EPPO-Code';
+  String get plotCropName => 'Kultur';
 
   @override
-  String get plotCropName => 'Kultur';
+  String get cropSearch => 'Kultur oder EPPO-Code suchen';
+
+  @override
+  String get cropSearchBvl => 'Weitere Kulturen (BVL)';
+
+  @override
+  String get cropSearchBvlFailed => 'Weitere Kulturen lassen sich gerade nicht suchen.';
+
+  @override
+  String get cropSearchNone => 'Keine Kultur gefunden';
+
+  @override
+  String get cropGroupCereals => 'Getreide';
+
+  @override
+  String get cropGroupMaize => 'Mais';
+
+  @override
+  String get cropGroupRootCrops => 'Hackfrüchte';
+
+  @override
+  String get cropGroupOilseeds => 'Ölfrüchte';
+
+  @override
+  String get cropGroupLegumes => 'Leguminosen';
+
+  @override
+  String get cropGroupForage => 'Futterbau und Grünland';
+
+  @override
+  String get cropGroupOther => 'Sonstige Kulturen';
 
   @override
   String get plotEdit => 'Angaben bearbeiten';
@@ -4352,6 +4382,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fertRequired => 'Pflichtfeld';
 
   @override
+  String fertSuggestValue(String found) {
+    return 'Vom Schlag übernommen: $found';
+  }
+
+  @override
+  String get fertSuggestKind => 'Nach den gewählten Schlägen vorgeschlagen';
+
+  @override
+  String fertSuggestChoose(String found) {
+    return 'Am Schlag steht „$found“. Bitte hier genauer auswählen.';
+  }
+
+  @override
+  String fertSuggestDifferent(String found) {
+    return 'Die Schläge unterscheiden sich: $found. Bitte auswählen oder getrennt ermitteln.';
+  }
+
+  @override
+  String fertSuggestIncomplete(String found) {
+    return 'Nicht bei allen Schlägen eingetragen (sonst: $found). Bitte auswählen.';
+  }
+
+  @override
+  String get fertSuggestMissing => 'Am Schlag nicht eingetragen';
+
+  @override
+  String get fertSuggestMixed =>
+      'Die gewählten Schläge gehören nicht in dieselbe Ermittlung, deshalb wird nichts vorgeschlagen.';
+
+  @override
+  String get fertChooseFirst => 'Zuerst die markierten Angaben auswählen.';
+
+  @override
   String get fertNumber => 'Keine gültige Zahl';
 
   @override
@@ -5420,7 +5483,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moduleDescriptionHint =>
-      'Unterlage, Zeilen, geschätzte Zeilenlängen und je Weinjahr Erziehung und Bodenpflege';
+      'Unterlage, Zeilen und geschätzte Zeilenlängen; je Jahr Erziehung und Bodenpflege, auf Äckern Kultur, Zwischenfrucht und Bodenbearbeitung';
 
   @override
   String get descSection => 'Beschreibung';
@@ -5448,7 +5511,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get descTillage => 'Bodenbearbeitung';
 
   @override
-  String get descCatchCrop => 'Zwischenfrucht / Untersaat';
+  String get descCatchCrop => 'Zwischenfrucht vor der Kultur';
 
   @override
   String get descNotEntered => 'Noch nicht eingetragen';
@@ -5677,7 +5740,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String surveyCardTitle(int year) {
-    return 'Weinjahr $year: Schläge beschreiben';
+    return 'Jahr $year: Schläge beschreiben';
   }
 
   @override
@@ -5690,6 +5753,81 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String surveyCardBodyArable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Kultur und Zwischenfrucht für $count Schläge eintragen',
+      one: 'Kultur und Zwischenfrucht für 1 Schlag eintragen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surveyCardBodyBoth(int vineyards, int fields) {
+    return 'Offen: Weinbau $vineyards, Ackerbau $fields';
+  }
+
+  @override
+  String surveyIntroArable(int year) {
+    return 'Kultur, Zwischenfrucht und Bodenbearbeitung für die Ernte $year. Gemeint ist die Zwischenfrucht, die vor dieser Kultur stand, also im Winter davor. Fertig ist ein Schlag, sobald Kultur und Zwischenfrucht eingetragen sind; auch „Keine Zwischenfrucht“ ist eine Angabe.';
+  }
+
+  @override
+  String get surveyCopyTillage => 'Bodenbearbeitung wie im Vorjahr';
+
+  @override
+  String get surveySetCrop => 'Kultur setzen';
+
+  @override
+  String get surveySetCatchCrop => 'Zwischenfrucht setzen';
+
+  @override
+  String get surveySetTillage => 'Bodenbearbeitung setzen';
+
+  @override
+  String get surveyCatchCropMissing => 'Zwischenfrucht fehlt';
+
+  @override
+  String surveyPreviousCrop(int year, String crop) {
+    return 'Vorfrucht $year: $crop';
+  }
+
+  @override
+  String get surveyCropsNeedUpdate =>
+      'Die Kultur lässt sich hier erst nach einem Update des Servers eintragen, bis dahin im Schlag selbst.';
+
+  @override
+  String get catchCropNone => 'Keine Zwischenfrucht';
+
+  @override
+  String get catchCropFrozen => 'abgefrorene Nichtleguminose';
+
+  @override
+  String get catchCropAutumn => 'Herbst-eingearb. Nichtlegumin.';
+
+  @override
+  String get catchCropSpring => 'Frühjahr-eingearb. Nichtlegumin.';
+
+  @override
+  String get catchCropLegumeFrozen => 'abgefrorene Leguminose';
+
+  @override
+  String get catchCropLegumeAutumn => 'Herbst-eingearb. Leguminose';
+
+  @override
+  String get catchCropHalfLegumeSpring => 'Frühjahr-eingearb. 50%-Leguminose';
+
+  @override
+  String get catchCropLegumeSpring => 'Frühjahr-eingearb. Leguminose';
+
+  @override
+  String get catchCropFodder => 'Futter-Nichtleguminose';
+
+  @override
+  String get catchCropLegumeFodder => 'Futterleguminose';
 
   @override
   String get trainingBow => 'Bogen (Flach- und Halbbogen)';

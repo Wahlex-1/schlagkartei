@@ -5,10 +5,15 @@ import 'package:schlagkartei/plots/plot.dart';
 import 'package:schlagkartei/plots/plot_description.dart';
 import 'package:schlagkartei/ui/plots/description_texts.dart';
 
-PlotInfo _plot(String id, {List<PlotSeasonInfo> seasons = const []}) => PlotInfo(
+PlotInfo _plot(
+  String id, {
+  PlotKind kind = PlotKind.vineyard,
+  List<PlotSeasonInfo> seasons = const [],
+  List<PlotCropInfo> crops = const [],
+}) => PlotInfo(
   id: id,
   name: id,
-  kind: PlotKind.vineyard,
+  kind: kind,
   polygons: const [],
   areaM2Calc: 1000,
   status: PlotStatus.active,
@@ -16,10 +21,26 @@ PlotInfo _plot(String id, {List<PlotSeasonInfo> seasons = const []}) => PlotInfo
   needsReview: false,
   version: 1,
   seasons: seasons,
+  crops: crops,
 );
 
-PlotSeasonInfo _season(String plotId, int year) =>
-    PlotSeasonInfo(id: '$plotId-$year', plotId: plotId, season: year, version: 1);
+PlotSeasonInfo _season(String plotId, int year, {String? soil, String? catchCrop}) =>
+    PlotSeasonInfo(
+      id: '$plotId-$year',
+      plotId: plotId,
+      season: year,
+      soil: soil,
+      catchCrop: catchCrop,
+      version: 1,
+    );
+
+PlotCropInfo _wheat(int season) => PlotCropInfo(
+  id: 'w$season',
+  season: season,
+  cropEppoCode: 'TRZAW',
+  cropName: 'Winterweichweizen',
+  version: 1,
+);
 
 void main() {
   test('the wine year is the season November to October, named after October', () {
@@ -28,17 +49,30 @@ void main() {
     expect(currentWineYear(DateTime(2027, 2, 28)), 2027);
   });
 
-  test('open plots only from March and only without this year', () {
+  test('open plots all through the season, from 1 November on (ADR-109)', () {
     final plots = [
       _plot('a', seasons: [_season('a', 2027)]),
       _plot('b', seasons: [_season('b', 2026)]),
       _plot('c'),
     ];
-    // Asked from March, when the year's values are known; not in Nov–Feb.
-    expect(plotsOpenFor(plots, DateTime(2027, 2, 10)), isEmpty);
-    expect(plotsOpenFor(plots, DateTime(2026, 12, 15)), isEmpty);
-    expect([for (final p in plotsOpenFor(plots, DateTime(2027, 3, 2))) p.id], ['b', 'c']);
-    expect([for (final p in plotsOpenFor(plots, DateTime(2027, 10, 31))) p.id], ['b', 'c']);
+    List<String> open(DateTime day) => [for (final p in plotsOpenFor(plots, day)) p.id];
+    expect(open(DateTime(2026, 10, 31)), ['a', 'c']);
+    expect(open(DateTime(2026, 11, 1)), ['b', 'c']);
+    expect(open(DateTime(2027, 2, 10)), ['b', 'c']);
+    expect(open(DateTime(2027, 10, 31)), ['b', 'c']);
+  });
+
+  test('an arable plot is answered with its crop and the catch crop, also "keine"', () {
+    PlotInfo field({List<PlotCropInfo> crops = const [], PlotSeasonInfo? season}) =>
+        _plot('f', kind: PlotKind.arable, crops: crops, seasons: [?season]);
+    final answered = _season('f', 2027, catchCrop: noCatchCrop);
+
+    expect(plotOpenIn(field(crops: [_wheat(2027)], season: answered), 2027), isFalse);
+    expect(plotOpenIn(field(season: answered), 2027), isTrue);
+    expect(plotOpenIn(field(crops: [_wheat(2026)], season: answered), 2027), isTrue);
+    // An entry from before ADR-109 without a word about the catch crop.
+    final old = _season('f', 2027, soil: 'plough');
+    expect(plotOpenIn(field(crops: [_wheat(2027)], season: old), 2027), isTrue);
   });
 
   test('canes only go with bows', () {

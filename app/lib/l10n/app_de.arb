@@ -222,8 +222,18 @@
   "plotCrops": "Kulturen je Jahr",
   "plotAddCrop": "Kultur eintragen",
   "plotCropSeason": "Erntejahr",
-  "plotCropEppo": "EPPO-Code",
   "plotCropName": "Kultur",
+  "cropSearch": "Kultur oder EPPO-Code suchen",
+  "cropSearchBvl": "Weitere Kulturen (BVL)",
+  "cropSearchBvlFailed": "Weitere Kulturen lassen sich gerade nicht suchen.",
+  "cropSearchNone": "Keine Kultur gefunden",
+  "cropGroupCereals": "Getreide",
+  "cropGroupMaize": "Mais",
+  "cropGroupRootCrops": "Hackfrüchte",
+  "cropGroupOilseeds": "Ölfrüchte",
+  "cropGroupLegumes": "Leguminosen",
+  "cropGroupForage": "Futterbau und Grünland",
+  "cropGroupOther": "Sonstige Kulturen",
   "plotEdit": "Angaben bearbeiten",
   "plotEditParcels": "Flurstücke bearbeiten",
   "plotEditOutline": "Umriss bearbeiten",
@@ -2872,6 +2882,42 @@
     }
   },
   "fertRequired": "Pflichtfeld",
+  "fertSuggestValue": "Vom Schlag übernommen: {found}",
+  "@fertSuggestValue": {
+    "placeholders": {
+      "found": {
+        "type": "String"
+      }
+    }
+  },
+  "fertSuggestKind": "Nach den gewählten Schlägen vorgeschlagen",
+  "fertSuggestChoose": "Am Schlag steht „{found}“. Bitte hier genauer auswählen.",
+  "@fertSuggestChoose": {
+    "placeholders": {
+      "found": {
+        "type": "String"
+      }
+    }
+  },
+  "fertSuggestDifferent": "Die Schläge unterscheiden sich: {found}. Bitte auswählen oder getrennt ermitteln.",
+  "@fertSuggestDifferent": {
+    "placeholders": {
+      "found": {
+        "type": "String"
+      }
+    }
+  },
+  "fertSuggestIncomplete": "Nicht bei allen Schlägen eingetragen (sonst: {found}). Bitte auswählen.",
+  "@fertSuggestIncomplete": {
+    "placeholders": {
+      "found": {
+        "type": "String"
+      }
+    }
+  },
+  "fertSuggestMissing": "Am Schlag nicht eingetragen",
+  "fertSuggestMixed": "Die gewählten Schläge gehören nicht in dieselbe Ermittlung, deshalb wird nichts vorgeschlagen.",
+  "fertChooseFirst": "Zuerst die markierten Angaben auswählen.",
   "fertNumber": "Keine gültige Zahl",
   "fertPlanAdd": "Düngeplan anlegen",
   "fertPlansEmpty": "Noch kein Düngeplan.",
@@ -3539,7 +3585,7 @@
   "connectorNoticeContract": "Über ein privates Abo gibt es in der Regel keinen Vertrag zur Auftragsverarbeitung zwischen Betrieb und Anbieter. Erlauben Sie den Connector nur, wenn das für Ihren Betrieb in Ordnung ist.",
   "connectorNoticeSaving": "Gespeichert wird nichts: Vorschläge kommen als Link, der das normale Formular öffnet. Jede Verbindung lässt sich in der App jederzeit trennen.",
   "moduleDescription": "Schlagbeschreibung",
-  "moduleDescriptionHint": "Unterlage, Zeilen, geschätzte Zeilenlängen und je Weinjahr Erziehung und Bodenpflege",
+  "moduleDescriptionHint": "Unterlage, Zeilen und geschätzte Zeilenlängen; je Jahr Erziehung und Bodenpflege, auf Äckern Kultur, Zwischenfrucht und Bodenbearbeitung",
   "descSection": "Beschreibung",
   "descWineYear": "Weinjahr {year}",
   "@descWineYear": {
@@ -3561,7 +3607,7 @@
   "descCanes": "Ruten",
   "descSoil": "Bodenpflege",
   "descTillage": "Bodenbearbeitung",
-  "descCatchCrop": "Zwischenfrucht / Untersaat",
+  "descCatchCrop": "Zwischenfrucht vor der Kultur",
   "descNotEntered": "Noch nicht eingetragen",
   "descEnter": "Eintragen",
   "descChange": "Ändern",
@@ -3713,7 +3759,7 @@
   },
   "surveyNoPrevious": "noch nie eingetragen",
   "surveyCropMissing": "Kultur fehlt",
-  "surveyCardTitle": "Weinjahr {year}: Schläge beschreiben",
+  "surveyCardTitle": "Jahr {year}: Schläge beschreiben",
   "@surveyCardTitle": {
     "placeholders": {
       "year": {
@@ -3729,6 +3775,60 @@
       }
     }
   },
+  "surveyCardBodyArable": "{count, plural, =1{Kultur und Zwischenfrucht für 1 Schlag eintragen} other{Kultur und Zwischenfrucht für {count} Schläge eintragen}}",
+  "@surveyCardBodyArable": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyCardBodyBoth": "Offen: Weinbau {vineyards}, Ackerbau {fields}",
+  "@surveyCardBodyBoth": {
+    "placeholders": {
+      "vineyards": {
+        "type": "int"
+      },
+      "fields": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyIntroArable": "Kultur, Zwischenfrucht und Bodenbearbeitung für die Ernte {year}. Gemeint ist die Zwischenfrucht, die vor dieser Kultur stand, also im Winter davor. Fertig ist ein Schlag, sobald Kultur und Zwischenfrucht eingetragen sind; auch „Keine Zwischenfrucht“ ist eine Angabe.",
+  "@surveyIntroArable": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyCopyTillage": "Bodenbearbeitung wie im Vorjahr",
+  "surveySetCrop": "Kultur setzen",
+  "surveySetCatchCrop": "Zwischenfrucht setzen",
+  "surveySetTillage": "Bodenbearbeitung setzen",
+  "surveyCatchCropMissing": "Zwischenfrucht fehlt",
+  "surveyPreviousCrop": "Vorfrucht {year}: {crop}",
+  "@surveyPreviousCrop": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "crop": {
+        "type": "String"
+      }
+    }
+  },
+  "surveyCropsNeedUpdate": "Die Kultur lässt sich hier erst nach einem Update des Servers eintragen, bis dahin im Schlag selbst.",
+  "catchCropNone": "Keine Zwischenfrucht",
+  "catchCropFrozen": "abgefrorene Nichtleguminose",
+  "catchCropAutumn": "Herbst-eingearb. Nichtlegumin.",
+  "catchCropSpring": "Frühjahr-eingearb. Nichtlegumin.",
+  "catchCropLegumeFrozen": "abgefrorene Leguminose",
+  "catchCropLegumeAutumn": "Herbst-eingearb. Leguminose",
+  "catchCropHalfLegumeSpring": "Frühjahr-eingearb. 50%-Leguminose",
+  "catchCropLegumeSpring": "Frühjahr-eingearb. Leguminose",
+  "catchCropFodder": "Futter-Nichtleguminose",
+  "catchCropLegumeFodder": "Futterleguminose",
   "trainingBow": "Bogen (Flach- und Halbbogen)",
   "benchmarkOnlyTraining": "nur {training}",
   "@benchmarkOnlyTraining": {

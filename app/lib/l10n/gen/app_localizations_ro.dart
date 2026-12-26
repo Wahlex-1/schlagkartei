@@ -398,10 +398,40 @@ class AppLocalizationsRo extends AppLocalizations {
   String get plotCropSeason => 'Anul recoltei';
 
   @override
-  String get plotCropEppo => 'Cod EPPO';
+  String get plotCropName => 'Cultură';
 
   @override
-  String get plotCropName => 'Cultură';
+  String get cropSearch => 'Căutați cultura sau codul EPPO';
+
+  @override
+  String get cropSearchBvl => 'Alte culturi (BVL)';
+
+  @override
+  String get cropSearchBvlFailed => 'Momentan nu se pot căuta alte culturi.';
+
+  @override
+  String get cropSearchNone => 'Nicio cultură găsită';
+
+  @override
+  String get cropGroupCereals => 'Cereale';
+
+  @override
+  String get cropGroupMaize => 'Porumb';
+
+  @override
+  String get cropGroupRootCrops => 'Culturi prășitoare';
+
+  @override
+  String get cropGroupOilseeds => 'Oleaginoase';
+
+  @override
+  String get cropGroupLegumes => 'Leguminoase';
+
+  @override
+  String get cropGroupForage => 'Furaje și pajiști';
+
+  @override
+  String get cropGroupOther => 'Alte culturi';
 
   @override
   String get plotEdit => 'Editați datele';
@@ -4373,6 +4403,39 @@ class AppLocalizationsRo extends AppLocalizations {
   String get fertRequired => 'Câmp obligatoriu';
 
   @override
+  String fertSuggestValue(String found) {
+    return 'Preluat din parcelă: $found';
+  }
+
+  @override
+  String get fertSuggestKind => 'Propus după parcelele alese';
+
+  @override
+  String fertSuggestChoose(String found) {
+    return 'La parcelă este „$found”. Alegeți aici mai precis.';
+  }
+
+  @override
+  String fertSuggestDifferent(String found) {
+    return 'Parcelele diferă: $found. Alegeți sau determinați separat.';
+  }
+
+  @override
+  String fertSuggestIncomplete(String found) {
+    return 'Nu este introdus la toate parcelele (altfel: $found). Alegeți.';
+  }
+
+  @override
+  String get fertSuggestMissing => 'Neintrodus la parcelă';
+
+  @override
+  String get fertSuggestMixed =>
+      'Parcelele alese nu aparțin aceleiași determinări, de aceea nu se propune nimic.';
+
+  @override
+  String get fertChooseFirst => 'Alegeți mai întâi datele marcate.';
+
+  @override
   String get fertNumber => 'Număr nevalid';
 
   @override
@@ -5434,7 +5497,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get moduleDescriptionHint =>
-      'Portaltoi, rânduri, lungimi estimate ale rândurilor și, pe an viticol, forma de conducere și întreținerea solului';
+      'Portaltoi, rânduri și lungimi estimate ale rândurilor; pe ani forma de conducere și întreținerea solului, pe câmpuri cultura, cultura intermediară și lucrarea solului';
 
   @override
   String get descSection => 'Descriere';
@@ -5462,7 +5525,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get descTillage => 'Lucrarea solului';
 
   @override
-  String get descCatchCrop => 'Cultură intermediară / subînsămânțare';
+  String get descCatchCrop => 'Cultură intermediară înaintea culturii';
 
   @override
   String get descNotEntered => 'Încă nu a fost introdus';
@@ -5692,7 +5755,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String surveyCardTitle(int year) {
-    return 'Anul viticol $year: descrieți parcelele';
+    return 'Anul $year: descrieți parcelele';
   }
 
   @override
@@ -5705,6 +5768,81 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String surveyCardBodyArable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Introduceți cultura și cultura intermediară pentru $count parcele',
+      one: 'Introduceți cultura și cultura intermediară pentru 1 parcelă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surveyCardBodyBoth(int vineyards, int fields) {
+    return 'Deschise: viticultură $vineyards, câmpuri $fields';
+  }
+
+  @override
+  String surveyIntroArable(int year) {
+    return 'Cultura, cultura intermediară și lucrarea solului pentru recolta $year. Este vorba de cultura intermediară dinaintea acestei culturi, adică din iarna precedentă. O parcelă este gata când cultura și cultura intermediară sunt introduse; și „Fără cultură intermediară” este un răspuns.';
+  }
+
+  @override
+  String get surveyCopyTillage => 'Lucrarea solului ca anul trecut';
+
+  @override
+  String get surveySetCrop => 'Setați cultura';
+
+  @override
+  String get surveySetCatchCrop => 'Setați cultura intermediară';
+
+  @override
+  String get surveySetTillage => 'Setați lucrarea solului';
+
+  @override
+  String get surveyCatchCropMissing => 'Lipsește cultura intermediară';
+
+  @override
+  String surveyPreviousCrop(int year, String crop) {
+    return 'Cultura precedentă $year: $crop';
+  }
+
+  @override
+  String get surveyCropsNeedUpdate =>
+      'Cultura se poate introduce aici abia după actualizarea serverului; până atunci în parcelă.';
+
+  @override
+  String get catchCropNone => 'Fără cultură intermediară';
+
+  @override
+  String get catchCropFrozen => 'neleguminoasă înghețată';
+
+  @override
+  String get catchCropAutumn => 'neleguminoasă încorporată toamna';
+
+  @override
+  String get catchCropSpring => 'neleguminoasă încorporată primăvara';
+
+  @override
+  String get catchCropLegumeFrozen => 'leguminoasă înghețată';
+
+  @override
+  String get catchCropLegumeAutumn => 'leguminoasă încorporată toamna';
+
+  @override
+  String get catchCropHalfLegumeSpring => '50% leguminoase încorporate primăvara';
+
+  @override
+  String get catchCropLegumeSpring => 'leguminoasă încorporată primăvara';
+
+  @override
+  String get catchCropFodder => 'neleguminoasă furajeră';
+
+  @override
+  String get catchCropLegumeFodder => 'leguminoasă furajeră';
 
   @override
   String get trainingBow => 'Arc (plat și semiarc)';

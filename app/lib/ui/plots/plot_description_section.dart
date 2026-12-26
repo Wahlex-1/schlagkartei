@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../api/api_exception.dart';
+import '../../api/plot_admin_api.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -11,7 +12,20 @@ import '../../plots/plot_description.dart';
 import '../messages.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
+import 'crop_picker.dart';
 import 'description_texts.dart';
+
+/// The online API of the plot description; null when signed out.
+final plotDescriptionApiProvider = Provider<PlotDescriptionApi?>((ref) {
+  final services = ref.watch(servicesProvider);
+  return services == null ? null : PlotDescriptionApi(services.api);
+});
+
+/// Search in the BVL crop list for what the built-in list lacks.
+final bvlCropSearchProvider = Provider<Future<List<BvlCropHit>> Function(String query)>((ref) {
+  final services = ref.watch(servicesProvider);
+  return (query) async => await services?.plotAdmin.searchBvlCrops(query) ?? const [];
+});
 
 /// Rows estimated from the outline; admin only, online (ADR-099).
 final plotShapeProvider = FutureProvider.autoDispose.family<PlotShape?, String>((
@@ -48,7 +62,7 @@ class PlotDescriptionSection extends ConsumerWidget {
           (l10n.descSoil, soilText(l10n, current.soil) ?? '–'),
         ] else ...[
           (l10n.descTillage, soilText(l10n, current.soil) ?? '–'),
-          if (current.catchCrop != null) (l10n.descCatchCrop, current.catchCrop!),
+          if (catchCropText(l10n, current.catchCrop) case final text?) (l10n.descCatchCrop, text),
         ],
         if (current.notes != null && current.notes!.isNotEmpty) (l10n.plotNotes, current.notes!),
       ],
@@ -132,7 +146,9 @@ class _ShapeGroup extends ConsumerWidget {
   }
 }
 
-/// Edits the values of [season]; an empty [entry] starts from [suggestion].
+/// Edits the values of [season]; an empty [entry] starts from [suggestion], on arable
+/// plots from its tillage only: crop and catch crop follow the rotation (ADR-109).
+/// With [survey] the season's crop is asked for as well.
 Future<bool?> showSeasonSheet(
   BuildContext context,
   WidgetRef ref, {
@@ -143,31 +159,49 @@ Future<bool?> showSeasonSheet(
   PlotSeasonInfo? suggestion,
   List<String> ownTraining = const [],
   List<String> ownSoil = const [],
+  SurveyPlot? survey,
 }) {
-  final services = ref.read(servicesProvider);
-  if (services == null) return Future.value(false);
-  final api = PlotDescriptionApi(services.api);
+  final api = ref.read(plotDescriptionApiProvider);
+  if (api == null) return Future.value(false);
+  final searchBvl = ref.read(bvlCropSearchProvider);
   return showAppSheet<bool>(
     context,
-    builder: (context) => _SeasonForm(
+    builder: (context) => SeasonForm(
       kind: kind,
       season: season,
-      initial: SeasonValues.of(entry ?? suggestion),
+      initial: entry == null && kind == PlotKind.arable
+          ? SeasonValues(soil: suggestion?.soil)
+          : SeasonValues.of(entry ?? suggestion),
+      searchBvl: survey == null ? null : searchBvl,
+      crop: survey?.crop,
+      previousCrop: survey?.previousCrop,
       ownTraining: ownTraining,
       ownSoil: ownSoil,
-      onSave: (values) => api.save(plotId, season, values, version: entry?.version),
+      onSave: (values, crop) => api.save(
+        plotId,
+        season,
+        values,
+        version: entry?.version,
+        crop: crop,
+        currentCrop: survey?.crop,
+      ),
     ),
   );
 }
 
-class _SeasonForm extends StatefulWidget {
-  const _SeasonForm({
+/// The yearly values of one plot.
+class SeasonForm extends StatefulWidget {
+  const SeasonForm({
     required this.kind,
     required this.season,
     required this.initial,
     required this.ownTraining,
     required this.ownSoil,
     required this.onSave,
+    this.searchBvl,
+    this.crop,
+    this.previousCrop,
+    super.key,
   });
 
   final PlotKind kind;
@@ -175,23 +209,30 @@ class _SeasonForm extends StatefulWidget {
   final SeasonValues initial;
   final List<String> ownTraining;
   final List<String> ownSoil;
-  final Future<void> Function(SeasonValues values) onSave;
+
+  /// The crop is null unless it was changed.
+  final Future<void> Function(SeasonValues values, PickedCrop? crop) onSave;
+
+  /// Set where the crop is asked for too.
+  final Future<List<BvlCropHit>> Function(String query)? searchBvl;
+  final PlotCropInfo? crop;
+  final PlotCropInfo? previousCrop;
 
   @override
-  State<_SeasonForm> createState() => _SeasonFormState();
+  State<SeasonForm> createState() => _SeasonFormState();
 }
 
-class _SeasonFormState extends State<_SeasonForm> {
+class _SeasonFormState extends State<SeasonForm> {
   late String? _training = widget.initial.training;
   late int? _canes = widget.initial.trainingCanes;
   late String? _soil = widget.initial.soil;
-  late final _catchCrop = TextEditingController(text: widget.initial.catchCrop);
+  late String? _catchCrop = widget.initial.catchCrop;
+  PickedCrop? _crop;
   late final _notes = TextEditingController(text: widget.initial.notes);
   var _saving = false;
 
   @override
   void dispose() {
-    _catchCrop.dispose();
     _notes.dispose();
     super.dispose();
   }
@@ -242,6 +283,33 @@ class _SeasonFormState extends State<_SeasonForm> {
             ],
             const SizedBox(height: 12),
           ],
+          if (!_vineyard) ...[
+            if (widget.searchBvl case final search?) ...[
+              CropField(
+                value:
+                    _crop ??
+                    switch (widget.crop) {
+                      final c? => (code: c.cropEppoCode, name: c.cropName),
+                      null => null,
+                    },
+                searchBvl: search,
+                helper: switch (widget.previousCrop) {
+                  final c? => l10n.surveyPreviousCrop(c.season, c.cropName),
+                  null => null,
+                },
+                onChanged: (crop) => setState(() => _crop = crop),
+              ),
+              const SizedBox(height: 12),
+            ],
+            ChoiceField(
+              label: l10n.descCatchCrop,
+              value: _catchCrop,
+              keys: catchCropKeys,
+              text: (v) => catchCropText(l10n, v) ?? v,
+              onChanged: (v) => setState(() => _catchCrop = v),
+            ),
+            const SizedBox(height: 12),
+          ],
           ChoiceField(
             label: _vineyard ? l10n.descSoil : l10n.descTillage,
             value: _soil,
@@ -250,11 +318,6 @@ class _SeasonFormState extends State<_SeasonForm> {
             text: (v) => soilText(l10n, v) ?? v,
             onChanged: (v) => setState(() => _soil = v),
           ),
-          if (!_vineyard)
-            TextField(
-              controller: _catchCrop,
-              decoration: InputDecoration(labelText: l10n.descCatchCrop),
-            ),
           TextField(
             controller: _notes,
             decoration: InputDecoration(labelText: l10n.plotNotes),
@@ -280,9 +343,10 @@ class _SeasonFormState extends State<_SeasonForm> {
           training: _vineyard ? _training : null,
           trainingCanes: _canes,
           soil: _soil,
-          catchCrop: _vineyard ? null : text(_catchCrop),
+          catchCrop: _vineyard ? null : _catchCrop,
           notes: text(_notes),
         ),
+        _crop,
       );
       if (mounted) Navigator.pop(context, true);
     } on ApiException catch (e) {

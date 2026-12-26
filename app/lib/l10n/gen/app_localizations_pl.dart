@@ -401,10 +401,40 @@ class AppLocalizationsPl extends AppLocalizations {
   String get plotCropSeason => 'Rok zbioru';
 
   @override
-  String get plotCropEppo => 'Kod EPPO';
+  String get plotCropName => 'Uprawa';
 
   @override
-  String get plotCropName => 'Uprawa';
+  String get cropSearch => 'Szukaj uprawy lub kodu EPPO';
+
+  @override
+  String get cropSearchBvl => 'Inne uprawy (BVL)';
+
+  @override
+  String get cropSearchBvlFailed => 'Nie można teraz wyszukać innych upraw.';
+
+  @override
+  String get cropSearchNone => 'Nie znaleziono uprawy';
+
+  @override
+  String get cropGroupCereals => 'Zboża';
+
+  @override
+  String get cropGroupMaize => 'Kukurydza';
+
+  @override
+  String get cropGroupRootCrops => 'Okopowe';
+
+  @override
+  String get cropGroupOilseeds => 'Rośliny oleiste';
+
+  @override
+  String get cropGroupLegumes => 'Rośliny strączkowe';
+
+  @override
+  String get cropGroupForage => 'Rośliny pastewne i użytki zielone';
+
+  @override
+  String get cropGroupOther => 'Inne uprawy';
 
   @override
   String get plotEdit => 'Edytuj dane';
@@ -4393,6 +4423,39 @@ class AppLocalizationsPl extends AppLocalizations {
   String get fertRequired => 'Pole wymagane';
 
   @override
+  String fertSuggestValue(String found) {
+    return 'Przejęto z działki: $found';
+  }
+
+  @override
+  String get fertSuggestKind => 'Zaproponowano na podstawie wybranych działek';
+
+  @override
+  String fertSuggestChoose(String found) {
+    return 'Na działce wpisano „$found”. Wybierz tu dokładniej.';
+  }
+
+  @override
+  String fertSuggestDifferent(String found) {
+    return 'Działki się różnią: $found. Wybierz lub ustal potrzeby osobno.';
+  }
+
+  @override
+  String fertSuggestIncomplete(String found) {
+    return 'Nie wpisano dla wszystkich działek (poza tym: $found). Wybierz.';
+  }
+
+  @override
+  String get fertSuggestMissing => 'Nie wpisano na działce';
+
+  @override
+  String get fertSuggestMixed =>
+      'Wybrane działki nie należą do jednego ustalenia, dlatego niczego nie zaproponowano.';
+
+  @override
+  String get fertChooseFirst => 'Najpierw wybierz zaznaczone dane.';
+
+  @override
   String get fertNumber => 'Nieprawidłowa liczba';
 
   @override
@@ -5451,7 +5514,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get moduleDescriptionHint =>
-      'Podkładka, rzędy, szacowane długości rzędów oraz co roku system prowadzenia i pielęgnacja gleby';
+      'Podkładka, rzędy i szacowane długości rzędów; co rok system prowadzenia i pielęgnacja gleby, na polach uprawa, międzyplon i uprawa gleby';
 
   @override
   String get descSection => 'Opis';
@@ -5479,7 +5542,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get descTillage => 'Uprawa gleby';
 
   @override
-  String get descCatchCrop => 'Międzyplon / wsiewka';
+  String get descCatchCrop => 'Międzyplon przed uprawą';
 
   @override
   String get descNotEntered => 'Jeszcze nie wpisano';
@@ -5712,7 +5775,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String surveyCardTitle(int year) {
-    return 'Rok winiarski $year: opisz działki';
+    return 'Rok $year: opisz działki';
   }
 
   @override
@@ -5725,6 +5788,81 @@ class AppLocalizationsPl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String surveyCardBodyArable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wpisz uprawę i międzyplon dla $count działek',
+      one: 'Wpisz uprawę i międzyplon dla 1 działki',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String surveyCardBodyBoth(int vineyards, int fields) {
+    return 'Otwarte: winnice $vineyards, pola $fields';
+  }
+
+  @override
+  String surveyIntroArable(int year) {
+    return 'Uprawa, międzyplon i uprawa gleby dla zbioru $year. Chodzi o międzyplon przed tą uprawą, czyli poprzedniej zimy. Działka jest gotowa, gdy wpisano uprawę i międzyplon; „Bez międzyplonu” też jest odpowiedzią.';
+  }
+
+  @override
+  String get surveyCopyTillage => 'Uprawa gleby jak w zeszłym roku';
+
+  @override
+  String get surveySetCrop => 'Ustaw uprawę';
+
+  @override
+  String get surveySetCatchCrop => 'Ustaw międzyplon';
+
+  @override
+  String get surveySetTillage => 'Ustaw uprawę gleby';
+
+  @override
+  String get surveyCatchCropMissing => 'Brak informacji o międzyplonie';
+
+  @override
+  String surveyPreviousCrop(int year, String crop) {
+    return 'Przedplon $year: $crop';
+  }
+
+  @override
+  String get surveyCropsNeedUpdate =>
+      'Uprawę można tu wpisać dopiero po aktualizacji serwera; do tego czasu w samej działce.';
+
+  @override
+  String get catchCropNone => 'Bez międzyplonu';
+
+  @override
+  String get catchCropFrozen => 'wymarznięty niebobowaty';
+
+  @override
+  String get catchCropAutumn => 'niebobowaty przyorany jesienią';
+
+  @override
+  String get catchCropSpring => 'niebobowaty przyorany wiosną';
+
+  @override
+  String get catchCropLegumeFrozen => 'wymarznięty bobowaty';
+
+  @override
+  String get catchCropLegumeAutumn => 'bobowaty przyorany jesienią';
+
+  @override
+  String get catchCropHalfLegumeSpring => '50% bobowatych przyorany wiosną';
+
+  @override
+  String get catchCropLegumeSpring => 'bobowaty przyorany wiosną';
+
+  @override
+  String get catchCropFodder => 'niebobowaty na paszę';
+
+  @override
+  String get catchCropLegumeFodder => 'bobowaty na paszę';
 
   @override
   String get trainingBow => 'Łuk (płaski i półłuk)';

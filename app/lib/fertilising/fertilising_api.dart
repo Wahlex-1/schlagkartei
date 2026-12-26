@@ -60,6 +60,13 @@ class FertilisingApi {
         ) as Map<String, dynamic>,
       );
 
+  /// What the plots' crops and yearly values say about a new need (ADR-109).
+  Future<NeedSuggestion> suggestNeed(int season, List<String> plotIds) async =>
+      NeedSuggestion.fromJson(
+        await api.post('$_base/needs/suggest', body: {'season': season, 'plot_ids': plotIds})
+            as Map<String, dynamic>,
+      );
+
   Future<void> saveNeed(String? id, Map<String, Object?> body) =>
       id == null ? api.post('$_base/needs', body: body) : api.put('$_base/needs/$id', body: body);
 
@@ -201,6 +208,53 @@ class CatalogFertiliser {
   final double effect;
   final double p2o5;
   final double k2o;
+}
+
+/// value, choose, different, incomplete or missing, see `from_plots.py`.
+enum SuggestionStatus { value, choose, different, incomplete, missing }
+
+class FieldSuggestion {
+  const FieldSuggestion({
+    required this.status,
+    this.value,
+    this.candidates = const [],
+    this.found = const [],
+  });
+
+  factory FieldSuggestion.fromJson(Map<String, dynamic> j) => FieldSuggestion(
+    status: SuggestionStatus.values.byName(j['status'] as String),
+    value: j['value'] as String?,
+    candidates: [for (final c in j['candidates'] as List<dynamic>) c as String],
+    found: [for (final f in j['found'] as List<dynamic>) f as String],
+  );
+
+  final SuggestionStatus status;
+  final String? value;
+
+  /// Options of the sheet that fit what is entered for the plots.
+  final List<String> candidates;
+
+  /// What is entered for the plots.
+  final List<String> found;
+
+  /// The farm has to choose: the plots say something, but not one option.
+  bool get mustChoose => status != SuggestionStatus.value && status != SuggestionStatus.missing;
+}
+
+class NeedSuggestion {
+  const NeedSuggestion({required this.kind, required this.fields});
+
+  factory NeedSuggestion.fromJson(Map<String, dynamic> j) => NeedSuggestion(
+    kind: j['kind'] as String?,
+    fields: {
+      for (final e in (j['fields'] as Map<String, dynamic>).entries)
+        e.key: FieldSuggestion.fromJson(e.value as Map<String, dynamic>),
+    },
+  );
+
+  /// Null when the plots belong to different sheets.
+  final String? kind;
+  final Map<String, FieldSuggestion> fields;
 }
 
 class NeedCatalog {
