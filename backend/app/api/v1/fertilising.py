@@ -591,12 +591,27 @@ class NeedCopy(BaseModel):
     to_season: int = Field(ge=2000, le=2100)
     # Asks for `NeedCopyOut`; apps before ADR-109 get the plain list.
     report: bool = False
+    # Answers for units skipped before, by the id of the old need and field. Then only
+    # these units are copied (ADR-111).
+    choices: dict[uuid.UUID, dict[str, str]] | None = None
+
+
+class NeedChoice(BaseModel):
+    # The options that fit what the plots say (`found`).
+    candidates: list[str]
+    found: list[str]
+    # What the old need said, if it is among them.
+    previous: str | None
 
 
 class NeedSkipped(BaseModel):
     name: str
     # E.g. "crop_missing", "previous_crop_choose", "kind_changed".
     reasons: list[str]
+    # The old need.
+    need_id: uuid.UUID
+    # Set when nothing but these choices is missing: send them as `choices`.
+    fields: dict[str, NeedChoice] = {}
 
 
 class NeedCopyOut(BaseModel):
@@ -626,20 +641,37 @@ async def copy_needs(
         .where(FertiliserNeed.season == body.from_season, FertiliserNeed.active)
         .order_by(FertiliserNeed.name)
     ):
-        if old.name in taken:
+        if old.name in taken or (body.choices is not None and old.id not in body.choices):
             continue
         plot_ids = [p for p in old.plot_ids if p in current]
         if not plot_ids:
             continue
-        inputs, reasons = await inputs_for_season(
+        inputs, reasons, open_fields = await inputs_for_season(
             session,
             body.to_season,
             NeedKind(old.kind),
             old.inputs,
             [current[p] for p in plot_ids],
+            (body.choices or {}).get(old.id),
         )
         if reasons:
-            skipped.append(NeedSkipped(name=old.name, reasons=reasons))
+            skipped.append(
+                NeedSkipped(
+                    name=old.name,
+                    reasons=reasons,
+                    need_id=old.id,
+                    fields={
+                        key: NeedChoice(
+                            candidates=s.candidates,
+                            found=s.found,
+                            previous=before
+                            if (before := old.inputs.get(key)) in s.candidates
+                            else None,
+                        )
+                        for key, s in open_fields.items()
+                    },
+                )
+            )
             continue
         session.add(
             FertiliserNeed(

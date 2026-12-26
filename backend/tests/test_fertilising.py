@@ -638,6 +638,52 @@ async def test_unclear_crops_are_not_copied_but_named(fields: Fields) -> None:
     assert await reasons(oats, same) == ["crop_different"]
 
 
+async def test_skipped_unit_is_copied_with_the_chosen_option(fields: Fields) -> None:
+    """ADR-111: only the missing choice is asked for, nothing else is copied along."""
+    wheat = ("TRZAW", "Winterweichweizen")
+    plot = await fields.add({2051: ("BEAVA", "Zuckerrübe"), 2052: wheat}, "keine")
+    other = await fields.add({2051: ("HORVW", "Wintergerste"), 2052: ("AVESA", "Hafer")}, "keine")
+    name, late = (f"Einheit {uuid.uuid4().hex[:8]}" for _ in range(2))
+    old = {**BARLEY, "crop": "Winterweizen C", "target_yield_dt": 80}
+    unit = {"season": 2051, "name": name, "kind": "arable", "plot_ids": [plot], "inputs": old}
+    need = await _post(fields.client, fields.admin, "needs", unit)
+
+    async def copy(**extra: Any) -> dict[str, Any]:
+        body = {"from_season": 2051, "to_season": 2052, "report": True, **extra}
+        return await _post(fields.client, fields.admin, "needs/copy", body, 200)
+
+    skipped = next(s for s in (await copy())["skipped"] if s["name"] == name)
+    assert skipped["need_id"] == need["id"]
+    assert set(skipped["fields"]) == {"crop", "previous_crop"}
+    assert skipped["fields"]["crop"]["previous"] == "Winterweizen C"
+    assert "Winterweizen A,B" in skipped["fields"]["crop"]["candidates"]
+    beet = "Z´rüben mit Blatternte"  # noqa: RUF001 - as in the sheet
+    assert beet in skipped["fields"]["previous_crop"]["candidates"]
+
+    later = {**unit, "name": late, "plot_ids": [other], "inputs": BARLEY}
+    await _post(fields.client, fields.admin, "needs", later)
+    # An answer that does not fit, or only one of two, creates nothing.
+    for answer in ({"crop": "Hafer", "previous_crop": beet}, {"crop": "Winterweizen C"}):
+        result = await copy(choices={need["id"]: answer})
+        assert name not in {n["name"] for n in result["needs"]}
+        assert [s["name"] for s in result["skipped"]] == [name]
+
+    answer = {"crop": "Winterweizen C", "previous_crop": beet}
+    result = await copy(choices={need["id"]: answer})
+    assert result["skipped"] == []
+    names = {n["name"]: n for n in result["needs"]}
+    assert late not in names
+    # The same crop as before keeps its yield; what only the old year knew stays out.
+    assert names[name]["inputs"] == {
+        **answer,
+        "catch_crop": "keine",
+        "target_yield_dt": 80,
+        "humus": "ab 4 %",
+    }
+    again = await copy(choices={need["id"]: {**answer, "crop": "Winterweizen E"}})
+    assert next(n for n in again["needs"] if n["name"] == name) == names[name]
+
+
 async def test_copy_leaves_vineyards_as_before_and_existing_needs_alone(fields: Fields) -> None:
     hill = await fields.add(kind="vineyard")
     need, reasons = await _copied(fields, "vineyard", VINE_2026, hill)
