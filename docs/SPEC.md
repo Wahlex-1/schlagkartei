@@ -119,15 +119,17 @@ Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geän
 
 | Tabelle | Wichtige Felder |
 |---|---|
-| `work_sessions` | `crew_user_ids` (Kolonne, ADR-031), `helpers` (Helfer ohne Namen, ADR-049), `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `source` (`gps`/`live`/`manual`), `note` |
+| `work_sessions` | `crew_user_ids` (Kolonne, ADR-031), `helpers` (Helfer ohne Namen, ADR-049), `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `source` (`gps`/`live`/`manual`/`check` nur abgehakt, ADR-047/`hours` nur Stundenzahl ohne Uhrzeit, ADR-112), `note` |
 | `work_records` | `session_id`, `user_id`, `plot_id`, `work_type_id`, `machine_id`, `implement_id`, `task_id`, `started_at`, `ended_at`, `field_time_s`, `transit_time_s`, `worked_area_m2`, `source`, `note` |
 | `track_chunks` | `session_id`, `started_at`, `ended_at`, `points` (JSON-Liste mit `ts`, `lat`, `lon`, `accuracy_m`, `speed_mps`; bis 1000 Punkte je Paket; nur Push, nur `admin` liest; Löschfrist §12, ADR-035) |
 | `live_tracks` | `task_id`, `user_id`, `machine_id`, `points` (laufende GPS-Arbeit für eine Aufgabe, nicht synchronisiert; sehen alle auf der offenen Aufgabe; gelöscht nach dem Speichern bzw. spätestens nach 7 Tagen, ADR-087) |
 | `farm_settings` | `key`, `value` (JSON), z. B. die GPS-Parameter; Stammdaten von `admin` (ADR-035) |
-| `tasks` | `title`, `work_type_id`, `plot_ids`, `due_date`, `priority`, `assigned_user_ids`, `notes`, `spray_plan_id` (Stammdaten-Charakter, nur `admin`; ADR-032) |
+| `tasks` | `title`, `work_type_id`, `plot_ids`, `due_date`, `priority`, `assigned_user_ids`, `notes`, `spray_plan_id`, `needs_record` (erst mit Anwendung bzw. Düngeaufzeichnung erledigt, ADR-112) (Stammdaten-Charakter, nur `admin`; ADR-032) |
 | `task_events` | `task_id`, `user_id`, `kind` (`started`/`plot_done`/`done`/`comment`/`cancelled`), `plot_id`, `ts`, `text` |
 
 Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeichert.
+
+**Schon erledigte Aufgaben (ADR-112):** `admin` kann eine Aufgabe gleich als erledigt anlegen (nur online). Angegeben werden der Tag (höchstens heute), die Personen, auf Wunsch die Maschine und die Arbeitszeit: von–bis, eine Stundenzahl je Person oder nichts. Aufgabe, Arbeit und Aufzeichnung gehen in einer Anfrage an den Server (`POST /api/v1/admin/tasks/done`), entweder ganz oder gar nicht; dieselbe Anfrage noch einmal ändert nichts. Eine Stundenzahl bekommt keine erfundenen Uhrzeiten, ohne Angabe bleiben die Stunden unbekannt. Pflanzenschutz und Düngung verlangen bei eingeschaltetem Modul ihre Aufzeichnung. Eine solche Aufgabe ist nur so lange erledigt, wie eine gültige Aufzeichnung ihre Schläge abdeckt.
 
 ### Pflanzenschutz und Lager
 
@@ -135,7 +137,7 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 |---|---|
 | `spray_plans` | `planned_date`, `plot_ids`, `treated_share_pct` (behandelter Anteil der Schlagfläche, Standard 100), `water_l_per_ha`, `tank_volume_l`, `notes`, `status` (`draft`/`released`/`done`) (ADR-026) |
 | `spray_plan_items` | `plan_id`, `product_id`, `dose_per_ha`, `position` |
-| `spray_applications` | `plan_id` (optional), `applicator_user_id`, `machine_id` (folgt in Phase 2), `started_at`, `ended_at` (optional), `bbch_stage` (zweistellig, Pflicht), `water_l_per_ha`, `target` (Schaderreger, optional), `weather_note`, `notes` (ADR-028) |
+| `spray_applications` | `plan_id` (optional), `task_id` (optional, ADR-112), `applicator_user_id`, `machine_id` (folgt in Phase 2), `started_at`, `ended_at` (optional), `bbch_stage` (zweistellig, Pflicht), `water_l_per_ha`, `target` (Schaderreger, optional), `weather_note`, `notes` (ADR-028) |
 | `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code`; IDs vom Client |
 | `spray_application_items` | `application_id`, `product_id`, `dose_per_ha`, `total_quantity`, `product_name` und `registration_number` (Stand bei der Aufzeichnung, vom Server); IDs vom Client |
 | `stock_movements` | `product_id`, `kind` (`purchase`/`consumption`/`inventory_correction`/`return` = Rückgabe an den Händler/`disposal`), `quantity` (mit Vorzeichen, in der Einheit des Mittels), `package_count` und `package_size` (Eingabe als Gebinde × Größe), `unit_price` (€ je Einheit, optional), `counted_quantity` (bei Inventur), `ts`, `notes`, `spray_application_id` (Verbrauch einer Anwendung, ADR-028), `fertiliser_record_id` (Verbrauch einer Düngeaufzeichnung, bucht nur der Server, ADR-110) (ADR-025) |
@@ -247,6 +249,8 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 - Die Betriebsleitung führt die Aufzeichnungen aller Anwender zusammen; Dienstleister müssen ihre Angaben bereitstellen (Import von Fremdanwendungen vorsehen).
 - Aufbewahrung mindestens drei Jahre (Frist im PflSchG prüfen). Pflanzenschutzdaten sind von automatischen Löschfristen ausgenommen.
 
+**Aufgabe schon erledigt (ADR-112):** Wird eine Pflanzenschutzaufgabe nachträglich als erledigt angelegt, füllt man dasselbe Formular mit allen Pflichtangaben aus. Leer bleiben darf nur die Arbeitszeit. Der Beginn wird nie vorgegeben, wenn er nicht bekannt ist, sondern muss eingetragen werden.
+
 **Export (ADR-029):** Zeitraum und Schläge wählbar, innerhalb des Zeitraums auch einzelne Anwendungen (z. B. die, nach denen eine Kontrolle fragt). CSV (für deutsches Excel) und JSON (maschinenlesbar, UTC), eine Zeile je Anwendung, Schlag und Mittel, sowie PDF für Kontrollen, wahlweise nach Datum oder nach Schlag. Stornierte Anwendungen sind nicht enthalten. Die Wassermenge steht nicht im Export (ADR-041). Das JSON ist je Anwendung gegliedert und an den Dateien von PSM-DOK (DLR Rheinland-Pfalz) orientiert, ohne sie genau nachzubauen (ADR-076).
 
 **Tankrechner:**
@@ -299,7 +303,7 @@ Es gibt keine Auswertung je Person (§12).
 - Materialkosten = Σ Verbrauch × gleitender Durchschnittspreis der Einkäufe zum Zeitpunkt der Anwendung. Gibt es bis dahin keinen Einkauf mit Preis, gilt der feste Preis, der an dem Tag gültig ist, sonst der erste spätere Einkaufspreis (ADR-110).
 - Stunden ohne Satz, Mittel ohne Preis und Dünger ohne Dichte werden als Hinweis angezeigt, damit unvollständige Kosten auffallen.
 
-**Offen:** Arbeitszeit und Maschine einer PSM-Anwendung fließen nur ein, wenn dafür auch ein Arbeitseintrag erfasst ist.
+**Offen:** Arbeitszeit und Maschine einer PSM-Anwendung fließen nur ein, wenn dafür auch ein Arbeitseintrag erfasst ist. Bei einer schon erledigt angelegten Aufgabe entsteht er mit, sobald eine Arbeitszeit angegeben ist (ADR-112). Anwendung und Düngeaufzeichnung liefern nur Mittel, die Arbeit nur Stunden, Maschine und Fläche; nichts zählt doppelt.
 
 **Übersicht** (Startseite, ADR-067): offene Hinweise, Aufgaben nach Dringlichkeit, offene Spritzpläne, Lager (Bedarf aller offenen Spritz- und Düngepläne) und Maschinen, für `admin` dazu die Kennzahlen der laufenden Saison bis heute (Arbeitsstunden, Kosten gesamt und je ha, Wegzeitanteil). Alles außer den Kennzahlen funktioniert offline.
 

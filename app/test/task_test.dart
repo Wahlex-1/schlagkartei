@@ -390,6 +390,7 @@ void main() {
             'assigned_user_ids': ['anna'],
             'notes': null,
             'spray_plan_id': null,
+            'needs_record': true,
             'active': true,
             'version': 1,
           },
@@ -402,6 +403,7 @@ void main() {
       expect(task.dueDate, DateTime.utc(2026, 2, 28));
       expect(task.priority, TaskPriority.high);
       expect(task.assignedUserIds, ['anna']);
+      expect(task.needsRecord, isTrue);
 
       final tick = _events.event('t1', TaskEventKind.plotDone, ts: _at(9), plotId: 'p1');
       await repo.recordEvent(tick);

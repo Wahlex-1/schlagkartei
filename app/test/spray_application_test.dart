@@ -258,6 +258,7 @@ void main() {
           serverSeq: 1,
           data: {
             'plan_id': null,
+            'task_id': 't1',
             'applicator_user_id': 'user-2',
             'started_at': '2026-06-12T05:30:00+00:00',
             'ended_at': '2026-06-12T07:00:00+00:00',
@@ -306,6 +307,7 @@ void main() {
 
       final a = (await repo.watchAll().first).single;
       expect(a.applicatorUserId, 'user-2');
+      expect(a.taskId, 't1');
       expect(a.endedAt, DateTime.utc(2026, 6, 12, 7));
       expect(a.target, 'Peronospora');
       expect(a.plantHeightCm, 35);

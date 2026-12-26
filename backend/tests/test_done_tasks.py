@@ -1,5 +1,7 @@
 """Tasks created as already done, with their work or legal record (ADR-112)."""
 
+import csv
+import io
 import uuid
 from datetime import timedelta
 from typing import Any
@@ -20,10 +22,11 @@ from app.models import (
     WorkSession,
 )
 from app.reports.service import berlin_today
+from app.research.dataset import build_dataset
 from tests.conftest import AdminLogin, bearer
 from tests.test_fertilising import module as module  # fixture
 from tests.test_material_costs import bookings, new_fertiliser, record_of
-from tests.test_reports import add_rate, lines, report
+from tests.test_reports import add_machine, add_rate, lines, report
 from tests.test_spray_applications import application
 from tests.test_spray_applications import mirror as application_mirror
 from tests.test_spray_plans import refs as refs  # fixture
@@ -209,6 +212,8 @@ async def test_hours_without_clock_times_count_in_the_evaluation(
             valid_from="2021-01-01",
         )
     work = hours(work_types["tucking"], crew, plots, [5400, 5400])
+    tractor = await add_machine(client, admin, name=f"Schlepper {uuid7().hex[:6]}")
+    work["payload"]["machine_id"] = tractor
     await send(client, admin, body_of(work_types["tucking"], plots, work))
 
     r = await report(client, admin, **{"season": None, "from": DAY, "to": DAY})
@@ -217,6 +222,27 @@ async def test_hours_without_clock_times_count_in_the_evaluation(
         assert sum(x["field_time_s"] for x in found) == 2 * 5400
         assert sum(x["cost"] for x in found) == 60.0
         assert sum(x["estimated_cost"] for x in found) == 0
+        # Once per entry, not per person.
+        [machine] = lines(r["machines"], plot_id=plot, machine_id=tractor)
+        assert machine["time_s"] == 5400
+
+
+async def test_the_research_dataset_shows_no_invented_times(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],
+    sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    plots = [p["id"] for p in refs["plots"]]
+    work = hours(work_types["tucking"], [str(admin.user_id)], plots, [5400, 5400])
+    await send(client, admin, body_of(work_types["tucking"], plots, work))
+    async with sessionmaker() as session:
+        dataset = await build_dataset(session, uuid7(), "ab" * 32, (2021, 2))
+    rows = list(csv.DictReader(io.StringIO(dataset.files["work.csv"].decode())))
+    found = [r for r in rows if r["source"] == "hours"]
+    assert found
+    assert {(r["start"], r["end"], r["date"]) for r in found} == {("", "", DAY)}
 
 
 async def test_hours_have_no_span_and_only_they_may(
