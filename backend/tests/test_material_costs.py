@@ -191,6 +191,32 @@ async def test_a_correction_replaces_the_consumption(
     assert await stock_of(client, admin, second) == -300
 
 
+async def test_the_office_corrects_and_deletes_with_the_stock(
+    client: AsyncClient,
+    admin: AdminLogin,
+    plot: dict[str, Any],
+    staff: dict[str, Any],
+    module: None,
+) -> None:
+    product = await new_fertiliser(client, admin)
+    payload = record_of(plot, product, staff["user"]["id"])
+    row_id = await send(client, staff["access_token"], payload)
+    new_id = str(uuid7())
+    response = await client.post(
+        f"{BASE}/records/{row_id}/correct",
+        params={"reversal_id": str(uuid7())},
+        json={**payload, "id": new_id, "amount_kg_per_ha": "100"},
+        headers=admin.headers,
+    )
+    assert response.status_code == 200, response.text
+    assert await stock_of(client, admin, product) == -200
+    response = await client.post(
+        f"{BASE}/records/{new_id}/reverse", json={"id": str(uuid7())}, headers=admin.headers
+    )
+    assert response.status_code == 204, response.text
+    assert await stock_of(client, admin, product) == 0
+
+
 async def test_old_records_never_move_the_stock(
     client: AsyncClient,
     admin: AdminLogin,

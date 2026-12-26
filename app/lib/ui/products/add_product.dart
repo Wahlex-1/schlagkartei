@@ -92,6 +92,7 @@ class _AddProductButtonState extends ConsumerState<AddProductButton> {
       // Says at once that there is no connection, not after everything was typed in.
       await services.productAdmin.bvlStatus();
       if (!mounted) return;
+      setState(() => _busy = false);
       added = bvl
           ? await Navigator.of(context, rootNavigator: true).push<ProductInfo>(
               MaterialPageRoute(builder: (_) => const BvlSearchScreen(pick: true)),

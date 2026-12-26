@@ -52,6 +52,7 @@ class _FertiliserFieldState extends ConsumerState<FertiliserField> {
       };
       final list = catalog ? (await api.catalog()).fertilisers : const <CatalogFertiliser>[];
       if (!mounted) return;
+      setState(() => _busy = false);
       if (catalog) {
         final names = await showAppSheet<List<String>>(
           context,
