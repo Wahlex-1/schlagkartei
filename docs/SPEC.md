@@ -268,6 +268,8 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 - Lagerbestand würde negativ (nur beim Erfassen einer Anwendung; bei Plänen steht stattdessen die Tabelle „Materialbedarf“).
 - Wartezeit bis zum geplanten Lesetermin unterschritten (ab Phase 2, wenn Lesetermine erfasst sind).
 
+**Aufbau des Formulars (ADR-119):** Mittel mit Menge, Schläge, wann und wer, Stadium und Wetter. Hinweise stehen direkt unter der Menge des Mittels und lassen sich nicht einklappen. Nur freiwillige Angaben (Schaderreger, Pflanzenhöhe, Notiz) liegen eingeklappt unter „Weitere Angaben“. Beim Speichern werden alle Pflichtfelder geprüft, auch die gerade nicht sichtbaren.
+
 **Auswahl nach Kultur (ADR-111):** Spritzplan und Anwendung fragen zuerst nach Weinbau oder Ackerbau, im Ackerbau nach Erntejahr und Kulturen oder Kulturgruppe. Schlag- und Mittelauswahl richten sich danach. Eingetragenes verschwindet nie von selbst. Der Plan speichert die Kultur je Schlag; Aufgabe und Anwendung nehmen dieselbe.
 
 **Verwendungszweck (ADR-113):** Eine Ackerkultur kann einen Verwendungszweck haben, etwa Körner- oder Silomais, Speise- oder Pflanzkartoffel, die Qualität von Weizen oder Saatguterzeugung. Angeboten wird er nur, wo Zulassung oder Düngebedarf davon abhängen, in der Jahresabfrage und am Schlag. Was der Name schon sagt (Körnermais, Silomais), gilt ohne weitere Eingabe. Plan und Anwendung prüfen nur Anwendungen, deren Zweck passt; „ausgenommen …“ ist ein Ausschluss. Ist der Zweck nicht bekannt oder die Angabe des BVL nicht eindeutig, steht „Nicht geprüft“ da. Weinberge gelten als Keltertrauben. Die Aufzeichnung behält den Zweck.
@@ -311,7 +313,7 @@ Es gibt keine Auswertung je Person (§12).
 - **Auslastung:** Feste Kosten im Zeitraum = feste Kosten je Jahr × Anteil des Jahres; tatsächliche Kosten = feste Kosten im Zeitraum + variable Kosten × (erfasste + nachgetragene Stunden). Verrechnet minus tatsächlich ergibt die Über- bzw. Unterdeckung. Bei eingetragenem Satz werden nur die Stunden verglichen.
 - Ein Schalter „Wegzeit in Kosten“ (Standard: an) gilt für Arbeits- und Maschinenkosten.
 - Materialkosten = Σ Verbrauch × gleitender Durchschnittspreis der Einkäufe zum Zeitpunkt der Anwendung. Ein negativer Bestand zählt beim Mitteln als 0, stornierte Einkäufe zählen nicht, und Bestand ohne bekannten Preis übernimmt den Preis des ersten Einkaufs mit Preis (ADR-110). Gibt es bis dahin keinen Einkauf mit Preis, gilt der feste Preis, der an dem Tag gültig ist, sonst der erste spätere Einkaufspreis (ADR-110).
-- Stunden ohne Satz, Mittel ohne Preis und Dünger ohne Dichte werden als Hinweis angezeigt, damit unvollständige Kosten auffallen.
+- Stunden ohne Satz, Mittel ohne Preis und Dünger ohne Dichte werden als Hinweis angezeigt, damit unvollständige Kosten auffallen. Der Hinweis führt direkt zu den Stundensätzen bzw. zum Mittel; auch Mittelliste und Mittelseite zeigen `admin`, wo Preis oder Dichte fehlt (ADR-119).
 
 **Offen:** Arbeitszeit und Maschine einer PSM-Anwendung fließen nur ein, wenn dafür auch ein Arbeitseintrag erfasst ist. Bei einer schon erledigt angelegten Aufgabe entsteht er mit, sobald eine Arbeitszeit angegeben ist (ADR-112). Anwendung und Düngeaufzeichnung liefern nur Mittel, die Arbeit nur Stunden, Maschine und Fläche; nichts zählt doppelt.
 

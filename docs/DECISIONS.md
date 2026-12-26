@@ -1782,3 +1782,28 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Keine Änderung an Server, Datenbank oder Schnittstelle.
 - Hängt im Browser eine einzige Anfrage, bleiben die Platzhalter bis zu ihrer Antwort stehen. Die Schnellzugriffe gehen trotzdem.
 - Auf Android kann der Hinweis auf eine neue Version (ADR-074) später dazukommen, weil er aus dem Internet kommt. Er steht deshalb unter „Das steht an“, damit sich dort und bei den Schnellzugriffen nichts verschiebt.
+
+---
+
+## ADR-119 · Pflanzenschutz, Düngung, Mittel und Auswertungen: Formulare in der Reihenfolge der Arbeit (26.12.2026)
+
+**Kontext:** Die Anwendung war das längste Formular und begann mit dem Anwender, die Mittel kamen fast am Ende, die Hinweise dazu noch weiter unten. Die langen Formulare lagen außerdem in einer Liste, die nur baut, was zu sehen ist. Ein leeres Pflichtfeld, das aus dem Bild gescrollt war, wurde beim Speichern deshalb nicht geprüft. Fehlende Preise und Dichten fielen erst als Zahl in den Auswertungen auf.
+
+**Entscheidung:**
+
+*Reihenfolge:* Mittel mit Menge, Schläge, wann und wer, Stadium und Wetter, dann „Weitere Angaben“. Ebenso Spritzplan und Düngung. Die Bausteine stehen in `ui/widgets/form_parts.dart`.
+- Die Hinweise zu einem Mittel (ADR-110, ADR-111) stehen in seiner Karte direkt unter der Menge und lassen sich nicht einklappen. Am Ende erinnert eine Zeile an ihre Zahl.
+- Unter „Weitere Angaben“ liegt nur Freiwilliges: Schaderreger, Pflanzenhöhe, Notiz. Der Bereich ist offen, wenn etwas darin steht oder falsch ist. Pflichtfelder nach SPEC §8 stehen nie dort.
+
+*Prüfen:* Alle Felder eines Formulars sind immer vorhanden (`FormBody`) und werden geprüft. „Speichern“ bleibt bedienbar, springt zum ersten Fehler und nennt, wie viele Angaben fehlen. Ein ungültiger Text bei der gedüngten Fläche oder beim festgelegten Bedarf ist jetzt ein Fehler. Vorher galt still der ganze Schlag bzw. der berechnete Wert.
+
+*Eingaben bleiben geschützt:* Wer ein geändertes Formular verlässt, wird gefragt, nicht nur bei „Schon erledigt“.
+
+*Fehlendes für die Kosten:* Mittelliste und Mittelseite zeigen Bestand und Preis. Ohne Preis oder Dichte steht das dort, auf der Mittelseite und in der Düngung mit dem Weg zum Eintragen. Die Auswertungen verlinken die betroffenen Mittel und die Stundensätze. Preise sieht weiterhin nur `admin` mit dem Modul Kosten. Ohne Verbindung heißt nichts „fehlt“. Die Liste nennt den letzten Einkaufspreis, sonst den festen Preis; die Auswertung rechnet wie bisher mit dem Durchschnitt.
+
+*Auswertungen:* Die Ansichten brechen um, statt aus dem Bild zu laufen. In der Tabelle bleibt die erste Spalte stehen. Geht es rechts weiter, sagt sie das.
+
+**Folgen:**
+- Keine Änderung an Server, Datenbank, Rechnung oder Rechten.
+- Eine Anwendung speichert keine Maschine; das Formular kann sie deshalb nicht abfragen.
+- Die Mittelliste fragt im Browser für jedes sichtbare Mittel die Buchungen ab, um den Einkaufspreis zu kennen.
