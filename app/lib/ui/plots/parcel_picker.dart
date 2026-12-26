@@ -88,12 +88,16 @@ class ParcelPicker extends StatefulWidget {
     required this.api,
     required this.parcels,
     required this.onChanged,
+    this.details = true,
     super.key,
   });
 
   final PlotAdminApi api;
   final List<PickedParcel> parcels;
   final VoidCallback onChanged;
+
+  /// Whether share, site and ownership are asked; only a plot keeps them.
+  final bool details;
 
   @override
   State<ParcelPicker> createState() => _ParcelPickerState();
@@ -206,7 +210,7 @@ class _ParcelPickerState extends State<ParcelPicker> {
             key: ObjectKey(p),
             margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+              padding: EdgeInsets.fromLTRB(12, 4, 12, widget.details ? 12 : 4),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -231,42 +235,44 @@ class _ParcelPickerState extends State<ParcelPicker> {
                       ),
                     ],
                   ),
-                  FieldPair(
-                    TextFormField(
-                      initialValue: p.shareM2.toStringAsFixed(0),
-                      decoration: InputDecoration(labelText: l10n.parcelShare, isDense: true),
-                      keyboardType: TextInputType.number,
-                      autovalidateMode: AutovalidateMode.onUserInteraction,
-                      validator: (v) => _share(v) == null ? l10n.parcelShareInvalid : null,
-                      onChanged: (v) {
-                        if (_share(v) case final value?) {
-                          p.shareM2 = value;
-                          widget.onChanged();
-                        }
-                      },
-                    ),
-                    TextFormField(
-                      initialValue: p.siteName,
-                      decoration: InputDecoration(labelText: l10n.parcelSite, isDense: true),
-                      onChanged: (v) => p.siteName = v.trim().isEmpty ? null : v.trim(),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    children: [
-                      FilterChip(
-                        label: Text(p.owned ?? true ? l10n.parcelOwned : l10n.parcelLeased),
-                        selected: p.owned ?? true,
-                        onSelected: (v) => setState(() => p.owned = v),
+                  if (widget.details) ...[
+                    FieldPair(
+                      TextFormField(
+                        initialValue: p.shareM2.toStringAsFixed(0),
+                        decoration: InputDecoration(labelText: l10n.parcelShare, isDense: true),
+                        keyboardType: TextInputType.number,
+                        autovalidateMode: AutovalidateMode.onUserInteraction,
+                        validator: (v) => _share(v) == null ? l10n.parcelShareInvalid : null,
+                        onChanged: (v) {
+                          if (_share(v) case final value?) {
+                            p.shareM2 = value;
+                            widget.onChanged();
+                          }
+                        },
                       ),
-                      FilterChip(
-                        label: Text(l10n.parcelCooperative),
-                        selected: p.cooperativeDelivery ?? false,
-                        onSelected: (v) => setState(() => p.cooperativeDelivery = v),
+                      TextFormField(
+                        initialValue: p.siteName,
+                        decoration: InputDecoration(labelText: l10n.parcelSite, isDense: true),
+                        onChanged: (v) => p.siteName = v.trim().isEmpty ? null : v.trim(),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        FilterChip(
+                          label: Text(p.owned ?? true ? l10n.parcelOwned : l10n.parcelLeased),
+                          selected: p.owned ?? true,
+                          onSelected: (v) => setState(() => p.owned = v),
+                        ),
+                        FilterChip(
+                          label: Text(l10n.parcelCooperative),
+                          selected: p.cooperativeDelivery ?? false,
+                          onSelected: (v) => setState(() => p.cooperativeDelivery = v),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
               ),
             ),

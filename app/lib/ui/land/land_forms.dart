@@ -263,7 +263,12 @@ class _LandParcelsAddScreenState extends ConsumerState<LandParcelsAddScreen>
           children: [
             if (submitted && _picked.isEmpty) FieldNote(l10n.landPickParcels, error: true),
             if (plotAdmin != null)
-              ParcelPicker(api: plotAdmin, parcels: _picked, onChanged: () => setState(() {})),
+              ParcelPicker(
+                api: plotAdmin,
+                parcels: _picked,
+                details: false,
+                onChanged: () => setState(() {}),
+              ),
           ],
         ),
         FormSection(

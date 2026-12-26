@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../api/api_exception.dart';
 import '../auth/auth_controller.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'widgets/sheet.dart';
 
 String errorText(AppLocalizations l10n, Object error) => switch (error) {
   NetworkException() => l10n.errorNetwork,
@@ -16,6 +19,23 @@ String errorText(AppLocalizations l10n, Object error) => switch (error) {
 
 void showSnack(BuildContext context, String text) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+
+/// Why saving failed, while the sheet with the form stays open. The bar of
+/// [showSnack] would lie unseen behind the sheet.
+void showSheetError(BuildContext context, String text) => unawaited(
+  showDialog<void>(
+    context: context,
+    builder: (context) => AppAlert(
+      content: Text(text),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(MaterialLocalizations.of(context).okButtonLabel),
+        ),
+      ],
+    ),
+  ),
+);
 
 /// Banner on the sign-in screens explaining why the user was signed out.
 class SignOutBanner extends StatelessWidget {

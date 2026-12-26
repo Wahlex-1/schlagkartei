@@ -148,7 +148,9 @@ class FactRow extends StatelessWidget {
     final muted = theme.textTheme.bodyLarge?.copyWith(
       color: valueColor ?? theme.colorScheme.onSurfaceVariant,
     );
-    final long = value.length > 28 || value.contains('\n');
+    // Below the label when both do not fit in one line of a phone.
+    final room = 40 / MediaQuery.textScalerOf(context).scale(1);
+    final long = value.length > 28 || value.contains('\n') || label.length + value.length > room;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
       child: long

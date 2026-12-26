@@ -362,13 +362,13 @@ class _SeasonFormState extends State<SeasonForm> {
       if (mounted) Navigator.pop(context, true);
     } on ApiException catch (e) {
       if (mounted) {
-        showSnack(
+        showSheetError(
           context,
           e.code == 'version_conflict' ? l10n.versionConflict : errorText(l10n, e),
         );
       }
     } on Object catch (e) {
-      if (mounted) showSnack(context, errorText(l10n, e));
+      if (mounted) showSheetError(context, errorText(l10n, e));
     } finally {
       if (mounted) setState(() => _saving = false);
     }

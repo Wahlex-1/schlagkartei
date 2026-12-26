@@ -183,7 +183,7 @@ class _GroupDialogState extends ConsumerState<_GroupDialog> {
       }
       if (mounted) Navigator.pop(context, true);
     } on Object catch (e) {
-      if (mounted) showSnack(context, plotGroupErrorText(l10n, e));
+      if (mounted) showSheetError(context, plotGroupErrorText(l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -213,7 +213,7 @@ class _GroupDialogState extends ConsumerState<_GroupDialog> {
       });
       if (mounted) Navigator.pop(context, true);
     } on Object catch (e) {
-      if (mounted) showSnack(context, plotGroupErrorText(l10n, e));
+      if (mounted) showSheetError(context, plotGroupErrorText(l10n, e));
     }
   }
 

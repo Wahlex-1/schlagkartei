@@ -47,7 +47,7 @@ Future<bool?> showPlotFieldsDialog(BuildContext context, PlotAdminApi api, PlotI
                 await api.updatePlot(plot.id, plot.version, values);
                 if (context.mounted) Navigator.pop(context, true);
               } on Object catch (e) {
-                if (context.mounted) showSnack(context, errorText(l10n, e));
+                if (context.mounted) showSheetError(context, errorText(l10n, e));
               }
             },
             child: Text(l10n.save),
@@ -65,6 +65,11 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
   final form = GlobalKey<PlotFieldsFormState>();
   final today = AppTime.toBerlin(AppTime.nowUtc());
   var from = DateTime(today.year, today.month, today.day);
+  // The new period starts at least a day after the current one.
+  final first = plot.validFrom.add(const Duration(days: 1));
+  if (from.isBefore(DateTime(first.year, first.month, first.day))) {
+    from = DateTime(first.year, first.month, first.day);
+  }
   return showAppSheet<bool>(
     context,
     builder: (context) {
@@ -84,7 +89,7 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
                   DateField(
                     label: l10n.plotNewPeriodFrom,
                     value: DateTime.utc(from.year, from.month, from.day),
-                    first: plot.validFrom.add(const Duration(days: 1)),
+                    first: first,
                     last: DateTime(from.year + 2),
                     onChanged: (d) => setState(() => from = DateTime(d.year, d.month, d.day)),
                   ),
@@ -110,7 +115,7 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
                   await api.startSuccessor(plot.id, plot.version, from, state.values());
                   if (context.mounted) Navigator.pop(context, true);
                 } on Object catch (e) {
-                  if (context.mounted) showSnack(context, errorText(l10n, e));
+                  if (context.mounted) showSheetError(context, errorText(l10n, e));
                 }
               },
               child: Text(l10n.save),
@@ -168,9 +173,14 @@ class _AddCropFormState extends State<AddCropForm> {
     super.dispose();
   }
 
+  int? get _year {
+    final year = int.tryParse(_season.text.trim());
+    return year != null && year >= 1900 && year <= 2100 ? year : null;
+  }
+
   Future<void> _save() async {
     setState(() => _submitted = true);
-    final year = int.tryParse(_season.text.trim());
+    final year = _year;
     final crop = _crop;
     if (year == null || crop == null) return;
     setState(() => _busy = true);
@@ -178,7 +188,7 @@ class _AddCropFormState extends State<AddCropForm> {
       await widget.onSave(year, crop);
       if (mounted) Navigator.pop(context, true);
     } on Object catch (e) {
-      if (mounted) showSnack(context, errorText(AppLocalizations.of(context), e));
+      if (mounted) showSheetError(context, errorText(AppLocalizations.of(context), e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -196,9 +206,7 @@ class _AddCropFormState extends State<AddCropForm> {
             controller: _season,
             decoration: InputDecoration(
               labelText: l10n.plotCropSeason,
-              errorText: _submitted && int.tryParse(_season.text.trim()) == null
-                  ? l10n.plotYearInvalid
-                  : null,
+              errorText: _submitted && _year == null ? l10n.plotYearInvalid : null,
             ),
             keyboardType: TextInputType.number,
           ),
