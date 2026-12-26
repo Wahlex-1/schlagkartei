@@ -65,6 +65,8 @@ CROP = 948
 
 LIQUID_UNITS = frozenset({"LH", "LHL", "CH", "MH", "LA", "CA", "CQ", "M4"})
 SOLID_UNITS = frozenset({"KH", "KHL", "GH", "GA", "GQ", "Y3"})
+# Dispensers per ha, e.g. pheromones against the grape berry moth.
+PIECE_UNITS = frozenset({"AD"})
 
 
 @dataclass(frozen=True)
@@ -120,6 +122,8 @@ def unit_for(doses: Iterable[Mapping[str, Any]]) -> ProductUnit:
             return ProductUnit.kg
         if dose.get("unit_code") in LIQUID_UNITS:
             return ProductUnit.l
+        if dose.get("unit_code") in PIECE_UNITS:
+            return ProductUnit.pcs
     return ProductUnit.l
 
 

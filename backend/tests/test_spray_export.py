@@ -10,7 +10,7 @@ from httpx import AsyncClient
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.models import ApprovalStatus, BvlProduct, Product
+from app.models import ApprovalStatus, BvlProduct, Product, ProductUnit
 from tests.conftest import AdminLogin
 from tests.test_spray_applications import application, mirror, record
 from tests.test_spray_applications import refs as refs  # fixture
@@ -100,6 +100,27 @@ async def test_filter_by_plot_and_period_and_order_by_plot(
     assert july == []
     by_plot = csv_rows((await export(client, admin, refs, order="plot")).content)
     assert [r["Schlag"] for r in by_plot] == ["Kirchberg", "Sonnenhang", "Sonnenhang"]
+
+
+async def test_dispensers_are_exported_by_the_piece(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    staff: dict[str, Any],
+    sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    async with sessionmaker() as session:
+        await session.execute(
+            update(Product)
+            .where(Product.id == uuid.UUID(refs["products"][0]["id"]))
+            .values(unit=ProductUnit.pcs)
+        )
+        await session.commit()
+    await recorded(refs, client, staff)
+    rows = csv_rows((await export(client, admin, refs)).content)
+    assert {r["Einheit"] for r in rows} == {"Stück"}
+    body = (await export(client, admin, refs, format="json")).json()
+    assert "Stück/ha" in str(body)
 
 
 async def test_json_and_pdf(

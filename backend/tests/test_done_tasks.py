@@ -424,6 +424,66 @@ async def test_the_mandatory_record_cannot_be_left_out(
     assert await refused(client, admin, other_day) == "day_mismatch"
 
 
+@pytest.mark.parametrize("kind", ["herbicide", "mating_disruption"])
+async def test_other_plant_protection_needs_its_application(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],
+    kind: str,
+) -> None:
+    plots = [p["id"] for p in refs["plots"]]
+    me = str(admin.user_id)
+    key = work_types[kind]
+    without = body_of(key, plots, hours(key, [me], plots, [60, 60]))
+    assert await refused(client, admin, without) == "application_required"
+    task = await send(client, admin, body_of(key, plots, *spraying(refs, me)))
+    assert task["needs_record"] is True
+    assert await ticked(client, admin, task["id"]) == set(plots)
+
+
+@pytest.mark.parametrize("kind", ["slurry_spreading", "manure_spreading"])
+async def test_organic_fertilising_needs_its_records(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],
+    module: None,
+    kind: str,
+) -> None:
+    ids = [p["id"] for p in refs["plots"]]
+    me = str(admin.user_id)
+    key = work_types[kind]
+    without = body_of(key, ids, hours(key, [me], ids, [60, 60]))
+    assert await refused(client, admin, without) == "record_required"
+    product = await new_fertiliser(client, admin)
+    records = [
+        change("fertiliser_records", record_of(plot, product, me, applied_on=DAY, season=2021))
+        for plot in refs["plots"]
+    ]
+    task = await send(client, admin, body_of(key, ids, *records))
+    assert task["needs_record"] is True
+    assert await ticked(client, admin, task["id"]) == set(ids)
+
+
+@pytest.mark.parametrize("kind", ["liming", "bird_nets"])
+async def test_liming_and_nets_stay_ordinary_work(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],
+    module: None,
+    kind: str,
+) -> None:
+    plots = [p["id"] for p in refs["plots"]]
+    me = str(admin.user_id)
+    key = work_types[kind]
+    foreign = body_of(key, plots, *spraying(refs, me))
+    assert await refused(client, admin, foreign) == "application_unexpected"
+    body = body_of(key, plots, hours(key, [me], plots, [60, 60]))
+    assert (await send(client, admin, body))["needs_record"] is False
+
+
 async def test_ordinary_tasks_need_their_whole_work(
     client: AsyncClient,
     admin: AdminLogin,

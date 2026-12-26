@@ -152,6 +152,13 @@ async def test_search_by_name_or_number_shows_farm_uses(
     assert [p["registration_number"] for p in by_number.json()] == [bvl_data.VINE]
 
 
+@pytest.mark.parametrize(
+    ("codes", "unit"), [(["LH"], "l"), (["KH"], "kg"), (["AD"], "pcs"), (["%%"], "l"), ([], "l")]
+)
+def test_the_unit_follows_the_doses(codes: list[str], unit: str) -> None:
+    assert reference.unit_for({"unit_code": c} for c in codes) == unit
+
+
 @pytest.mark.usefixtures("bvl")
 async def test_product_from_bvl_keeps_vine_uses_only(
     client: AsyncClient, admin: AdminLogin

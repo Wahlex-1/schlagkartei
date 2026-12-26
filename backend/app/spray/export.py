@@ -36,6 +36,7 @@ from app.models import (
     PlotCrop,
     PlotParcel,
     Product,
+    ProductUnit,
     SprayApplication,
     User,
 )
@@ -250,7 +251,7 @@ async def export_rows(
             active_substances=_substances(products.get(item.product_id)),
             bee_hazard=_bee_hazard(products.get(item.product_id)),
             dose_per_ha=item.dose_per_ha,
-            unit=p.unit.value if (p := products.get(item.product_id)) else "",
+            unit=_unit(products.get(item.product_id)),
             quantity=_share(
                 item.total_quantity,
                 ap.treated_area_m2,
@@ -402,6 +403,13 @@ def _float(value: Decimal | None, digits: int | None = None) -> float | None:
     if value is None:
         return None
     return float(round(value, digits)) if digits is not None else float(value)
+
+
+def _unit(product: Product | None) -> str:
+    """The export is for the authorities and in German."""
+    if product is None:
+        return ""
+    return "Stück" if product.unit == ProductUnit.pcs else product.unit.value
 
 
 def _application_doc(part: list[ExportRow], farm: FarmDetails) -> dict[str, Any]:

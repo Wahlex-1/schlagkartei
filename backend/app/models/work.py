@@ -61,6 +61,13 @@ class WorkBranch(StrEnum):
     arable = "arable"
 
 
+# Work that leads to a record of its own (§8, ADR-112, ADR-114); the app has the same
+# lists in work_master.dart. Liming and nets are ordinary work, and so are the farm's
+# own types, which have no key.
+APPLICATION_KEYS = frozenset({"plant_protection", "herbicide", "mating_disruption"})
+FERTILISER_KEYS = frozenset({"fertilising", "slurry_spreading", "manure_spreading"})
+
+
 class WorkType(MasterDataMixin, Base):
     __tablename__ = "work_types"
     __table_args__ = (
@@ -76,6 +83,16 @@ class WorkType(MasterDataMixin, Base):
     counts_area: Mapped[bool] = mapped_column(server_default=text("true"))
     work_group: Mapped[WorkGroup | None] = mapped_column(str_enum(WorkGroup, "work_group"))
     branch: Mapped[WorkBranch | None] = mapped_column(str_enum(WorkBranch, "work_branch"))
+
+    @property
+    def is_plant_protection(self) -> bool:
+        """Recorded as a plant protection application."""
+        return self.key in APPLICATION_KEYS
+
+    @property
+    def is_fertilising(self) -> bool:
+        """Recorded as fertiliser records."""
+        return self.key in FERTILISER_KEYS
 
 
 class MachineKind(StrEnum):
