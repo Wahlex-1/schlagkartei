@@ -137,21 +137,26 @@ class AveragePrices:
         for p in sorted(fixed or [], key=lambda p: p.valid_from):
             self._fixed[p.product_id].append((p.valid_from, p.price))
         self._history: dict[uuid.UUID, list[tuple[datetime, Decimal | None]]] = defaultdict(list)
+        # A reversed purchase never happened: neither it nor its reversal counts, not even
+        # for the time between the two (ADR-110).
+        purchases = [m for m in movements if m.kind == StockMovementKind.purchase]
+        reversed_ids = {m.corrects_id for m in purchases if m.is_reversal}
+        void = {m.id for m in purchases if m.is_reversal or m.id in reversed_ids}
         state: dict[uuid.UUID, tuple[Decimal, Decimal | None]] = {}
         for m in sorted(movements, key=lambda m: (m.ts, m.created_at)):
+            if m.id in void:
+                continue
             stock, avg = state.get(m.product_id, (Decimal(0), None))
             if m.kind == StockMovementKind.purchase and m.unit_price is not None:
                 # Bought after more was used than was in stock: nothing is held then, and
                 # the price paid counts as it is (ADR-110).
                 held = max(stock, Decimal(0))
-                value = (held * avg if avg is not None else Decimal(0)) + (
-                    m.quantity * m.unit_price
-                )
-                priced = held + m.quantity
-                stock += m.quantity
-                avg = value / priced if priced > 0 else m.unit_price
-            else:
-                stock += m.quantity
+                if avg is None:
+                    # What is held without a known price takes on the price paid (ADR-110).
+                    avg = m.unit_price
+                else:
+                    avg = (held * avg + m.quantity * m.unit_price) / (held + m.quantity)
+            stock += m.quantity
             state[m.product_id] = (stock, avg)
             self._history[m.product_id].append((m.ts, avg))
 
