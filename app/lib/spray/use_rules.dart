@@ -137,14 +137,12 @@ class SprayHistory {
     ];
   }
 
+  /// The registration number decides, also for a renewed authorisation under the same
+  /// name (decision of the farm, ADR-111); the entry only where a number is missing.
   bool _isProduct(ApplicationItem item, ProductInfo product) {
-    if (item.productId == product.id) return true;
-    final known = products[item.productId];
-    final number = _base(item.registrationNumber ?? known?.registrationNumber);
-    if (number != null && number == _base(product.registrationNumber)) return true;
-    // A renewed authorisation is the same product under a new number.
-    final name = _normal(item.productName ?? known?.name);
-    return name.isNotEmpty && name == _normal(product.name);
+    final number = _base(item.registrationNumber ?? products[item.productId]?.registrationNumber);
+    final own = _base(product.registrationNumber);
+    return number != null && own != null ? number == own : item.productId == product.id;
   }
 
   /// Applications of [product] on [plot] or the plot it came from, in [crop].
@@ -171,8 +169,6 @@ String? _base(String? registration) {
   final n = (registration ?? '').trim();
   return n.length >= 6 ? n.substring(0, 6) : null;
 }
-
-String _normal(String? name) => (name ?? '').toLowerCase().replaceAll(RegExp(r'[\s\-]+'), '');
 
 /// Crops that stay for years: the BVL counts their treatments per calendar year.
 const _perennial = {'VITVI', 'MEDSA', 'ONBVI', 'NNNFW', 'MISSS', 'SIPPE'};

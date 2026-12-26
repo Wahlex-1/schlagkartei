@@ -2962,6 +2962,198 @@ abstract class AppLocalizations {
   /// **'Fällig'**
   String get taskDueLabel;
 
+  /// No description provided for @taskDoneSwitch.
+  ///
+  /// In de, this message translates to:
+  /// **'Schon erledigt'**
+  String get taskDoneSwitch;
+
+  /// No description provided for @taskDoneSwitchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Legt die Aufgabe gleich als abgeschlossen an.'**
+  String get taskDoneSwitchHint;
+
+  /// No description provided for @taskAddDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigte Aufgabe erfassen'**
+  String get taskAddDone;
+
+  /// No description provided for @taskDoneOn.
+  ///
+  /// In de, this message translates to:
+  /// **'erledigt am {date}'**
+  String taskDoneOn(String date);
+
+  /// No description provided for @taskDoneOnLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt am'**
+  String get taskDoneOnLabel;
+
+  /// No description provided for @taskDoneTime.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeitszeit'**
+  String get taskDoneTime;
+
+  /// No description provided for @taskDoneTimeOptional.
+  ///
+  /// In de, this message translates to:
+  /// **'Kann leer bleiben. Dann ist die Aufgabe erledigt, die Stunden bleiben unbekannt.'**
+  String get taskDoneTimeOptional;
+
+  /// No description provided for @taskDoneTimeOptionalRecord.
+  ///
+  /// In de, this message translates to:
+  /// **'Kann leer bleiben. Ohne Zeit werden Personen und Maschine nicht als Arbeit gebucht, die Aufzeichnung bleibt vollständig.'**
+  String get taskDoneTimeOptionalRecord;
+
+  /// No description provided for @taskDoneTimeSpan.
+  ///
+  /// In de, this message translates to:
+  /// **'Von – bis'**
+  String get taskDoneTimeSpan;
+
+  /// No description provided for @taskDoneTimeHours.
+  ///
+  /// In de, this message translates to:
+  /// **'Stundenzahl'**
+  String get taskDoneTimeHours;
+
+  /// No description provided for @taskDoneTimeClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeit leeren'**
+  String get taskDoneTimeClear;
+
+  /// No description provided for @taskDoneTimeSplit.
+  ///
+  /// In de, this message translates to:
+  /// **'gleichmäßig auf die Schläge verteilt'**
+  String get taskDoneTimeSplit;
+
+  /// No description provided for @taskDoneSpanIncomplete.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte Beginn und Ende angeben oder beides leeren.'**
+  String get taskDoneSpanIncomplete;
+
+  /// No description provided for @taskDoneFuture.
+  ///
+  /// In de, this message translates to:
+  /// **'Das liegt in der Zukunft.'**
+  String get taskDoneFuture;
+
+  /// No description provided for @doneHoursPerPerson.
+  ///
+  /// In de, this message translates to:
+  /// **'Stunden je Person'**
+  String get doneHoursPerPerson;
+
+  /// No description provided for @doneHoursInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr als 0 und höchstens 24 Stunden, z. B. 1,5'**
+  String get doneHoursInvalid;
+
+  /// No description provided for @workHoursOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'nur Stundenzahl, keine Uhrzeit'**
+  String get workHoursOnly;
+
+  /// No description provided for @taskDoneNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiter'**
+  String get taskDoneNext;
+
+  /// No description provided for @taskDoneNextSpray.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Nächstes geben Sie die Anwendung ein: Schläge, Mittel, Aufwandmengen, BBCH und Beginn. Erst damit wird die Aufgabe gespeichert.'**
+  String get taskDoneNextSpray;
+
+  /// No description provided for @taskDoneNextFertiliser.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Nächstes geben Sie Dünger, Menge und Schläge ein. Erst damit wird die Aufgabe gespeichert.'**
+  String get taskDoneNextFertiliser;
+
+  /// No description provided for @taskDoneSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe als erledigt gespeichert'**
+  String get taskDoneSaved;
+
+  /// No description provided for @taskDoneOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung zum Server. Die Eingaben bleiben hier; bitte später noch einmal speichern, doppelt wird dabei nichts.'**
+  String get taskDoneOffline;
+
+  /// No description provided for @taskDoneConflict.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Aufgabe ist schon mit anderen Angaben gespeichert. Bitte in der Aufgabenliste nachsehen.'**
+  String get taskDoneConflict;
+
+  /// No description provided for @taskDoneRecordRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu dieser Arbeit gehört eine Aufzeichnung. Bitte die Aufgabe neu öffnen und die Aufzeichnung ausfüllen.'**
+  String get taskDoneRecordRequired;
+
+  /// No description provided for @taskPlotDoneByRecord.
+  ///
+  /// In de, this message translates to:
+  /// **'fertig (Aufzeichnung erfasst)'**
+  String get taskPlotDoneByRecord;
+
+  /// No description provided for @taskNeedsRecordHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier zählt nur die Aufzeichnung: Ein Schlag ist fertig, sobald sie für ihn erfasst ist. Wird sie storniert, ist er wieder offen.'**
+  String get taskNeedsRecordHint;
+
+  /// No description provided for @applStartChoose.
+  ///
+  /// In de, this message translates to:
+  /// **'Uhrzeit wählen'**
+  String get applStartChoose;
+
+  /// No description provided for @applStartRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Beginn der Anwendung gehört in die Aufzeichnung. Bitte die Uhrzeit angeben.'**
+  String get applStartRequired;
+
+  /// No description provided for @applOpenTask.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Aufgabe'**
+  String get applOpenTask;
+
+  /// No description provided for @fertMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Weiterer Dünger'**
+  String get fertMore;
+
+  /// No description provided for @fertMoreRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Dünger entfernen'**
+  String get fertMoreRemove;
+
+  /// No description provided for @fertTwice.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Dünger ist schon dabei.'**
+  String get fertTwice;
+
   /// No description provided for @taskDueNone.
   ///
   /// In de, this message translates to:

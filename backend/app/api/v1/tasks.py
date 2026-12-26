@@ -5,27 +5,18 @@ Devices get tasks and task events by pull; the web client reads them here.
 
 import uuid
 from datetime import date, datetime
-from typing import Annotated
 
-from fastapi import APIRouter, status
-from pydantic import AfterValidator, BaseModel, Field
+from fastapi import APIRouter, Response, status
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
 from app.auth.deps import AdminDep, PrincipalDep, SessionDep
 from app.errors import ApiError
 from app.models import Plot, Task, TaskEvent, TaskEventKind, TaskPriority, User, WorkType
+from app.tasks.done import DoneTaskIn, UniqueIds, create_done_task
 from app.tasks.service import assigned_tasks
 
 router = APIRouter(tags=["tasks"])
-
-
-def _unique(value: list[uuid.UUID]) -> list[uuid.UUID]:
-    if len(set(value)) != len(value):
-        raise ValueError("ids must be unique")
-    return value
-
-
-UniqueIds = Annotated[list[uuid.UUID], AfterValidator(_unique)]
 
 
 class TaskIn(BaseModel):
@@ -59,6 +50,7 @@ class TaskOut(BaseModel):
     notes: str | None
     spray_plan_id: uuid.UUID | None
     fertiliser_plan_id: uuid.UUID | None
+    needs_record: bool
     active: bool
     version: int
     created_at: datetime
@@ -82,7 +74,7 @@ async def _count(session: SessionDep, model: type[Plot] | type[User], ids: list[
     return int(await session.scalar(select(func.count()).where(model.id.in_(ids))) or 0)
 
 
-async def _check_refs(session: SessionDep, body: TaskIn) -> None:
+async def _check_refs(session: SessionDep, body: TaskIn | DoneTaskIn) -> None:
     if await session.get(WorkType, body.work_type_id) is None:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "work_type_not_found")
     if await _count(session, Plot, body.plot_ids) != len(body.plot_ids):
@@ -159,6 +151,19 @@ async def create_task(body: TaskIn, _: AdminDep, session: SessionDep) -> TaskOut
     return await _commit(session, task)
 
 
+@router.post("/admin/tasks/done", status_code=status.HTTP_201_CREATED)
+async def create_task_as_done(
+    body: DoneTaskIn, principal: AdminDep, session: SessionDep, response: Response
+) -> TaskOut:
+    """A task with the work, application or fertiliser records that make it done, all or
+    nothing; 200 when the same request came before (ADR-112)."""
+    await _check_refs(session, body)
+    task, is_new = await create_done_task(session, principal, body)
+    if not is_new:
+        response.status_code = status.HTTP_200_OK
+    return TaskOut.model_validate(task, from_attributes=True)
+
+
 @router.put("/admin/tasks/{task_id}")
 async def update_task(
     task_id: uuid.UUID, body: TaskUpdate, _: AdminDep, session: SessionDep
@@ -176,6 +181,9 @@ async def update_task(
     # The same for a fertiliser plan's task (ADR-091).
     if task.fertiliser_plan_id is not None and changes_plan:
         raise ApiError(status.HTTP_409_CONFLICT, "task_follows_fertiliser_plan")
+    # Its record belongs to this kind of work (ADR-112).
+    if task.needs_record and body.work_type_id != task.work_type_id:
+        raise ApiError(status.HTTP_409_CONFLICT, "task_has_record")
     _set_fields(task, body)
     return await _commit(session, task)
 

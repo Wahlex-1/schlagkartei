@@ -254,7 +254,7 @@ void main() {
       expect(_check(product, history: own).warnings, hasLength(1));
     });
 
-    test('the same product under another number or on the previous plot counts', () {
+    test('the registration number decides, and the previous plot counts', () {
       List<PlanWarning> after(ProductInfo other, {PlotInfo? plot, String on = 'a'}) => _check(
         product,
         plots: [plot ?? _wheat],
@@ -262,8 +262,10 @@ void main() {
         history: [_applied('1', DateTime.utc(2027, 3, 1), product: other.id, plot: on)],
       ).warnings;
       expect(after(_product([], id: 'q', name: 'Anders', number: '024613-60')), hasLength(1));
-      expect(after(_product([], id: 'q', name: 'MITTEL', number: '034613-00')), hasLength(1));
+      expect(after(_product([], id: 'q', name: 'MITTEL', number: '034613-00')), isEmpty);
       expect(after(_product([], id: 'q', name: 'Anders', number: '034613-00')), isEmpty);
+      // The entry got the number of a renewed authorisation since.
+      expect(after(_product([], number: '034613-00')), isEmpty);
       expect(after(product, plot: _field('n', _wheat.crops, 'a')), hasLength(1));
       expect(after(product, on: 'other'), isEmpty);
     });

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../core/units.dart';
@@ -12,6 +13,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/spray_application.dart';
+import '../../sync/server_features.dart';
 import '../home_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
@@ -48,6 +50,17 @@ class SprayApplicationsScreen extends ConsumerWidget {
             tooltip: l10n.syncNow,
             icon: const Icon(Icons.sync),
             onPressed: () => unawaited(services!.scheduler!.runNow()),
+          ),
+        // A finished task with its application and working hours (ADR-112).
+        if ((services?.session.isAdmin ?? false) &&
+            (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.doneTasks) ?? false))
+          IconButton(
+            tooltip: l10n.taskAddDone,
+            icon: const Icon(Icons.add_task),
+            onPressed: () => context.push(
+              '/tasks/new',
+              extra: const TaskPrefill(done: true, workTypeKey: 'plant_protection'),
+            ),
           ),
         AddAction(tooltip: l10n.applAdd, onPressed: () => context.push('/spray-applications/new')),
       ],

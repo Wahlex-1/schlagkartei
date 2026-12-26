@@ -174,7 +174,8 @@ class _SessionList extends ConsumerWidget {
                       if (s.isCheck)
                         l10n.checkTicked
                       else ...[
-                        '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
+                        if (!s.hoursOnly)
+                          '${AppTime.formatTime(s.startedAt, locale)}–${AppTime.formatTime(s.endedAt, locale)}',
                         formatHours(s.fieldTime),
                       ],
                       if (s.people > 1) l10n.workCrewCount(s.people),

@@ -140,7 +140,10 @@ class _TaskTile extends ConsumerWidget {
       subtitle: Text(
         [
           [
-            if (due != null) l10n.taskDue(formatDate(due, locale)),
+            if (p?.doneOn case final day?)
+              l10n.taskDoneOn(formatDate(day, locale))
+            else if (due != null)
+              l10n.taskDue(formatDate(due, locale)),
             taskAreaText(l10n, p, locale),
             taskStatusText(l10n, status),
           ].join(' · '),

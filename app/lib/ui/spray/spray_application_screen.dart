@@ -98,6 +98,16 @@ class SprayApplicationScreen extends ConsumerWidget {
               ].join(' · '),
             ),
           FactGroup(facts),
+          if (a.taskId case final taskId?)
+            InsetGroup(
+              children: [
+                InsetRow(
+                  icon: Icons.task_alt,
+                  title: l10n.applOpenTask,
+                  onTap: () => context.push('/tasks/$taskId'),
+                ),
+              ],
+            ),
           if (a.planId != null)
             InsetGroup(
               children: [
@@ -187,6 +197,8 @@ Future<void> reverseApplication(BuildContext context, WidgetRef ref, SprayApplic
     ];
     final record = ApplicationBookings(userId: services.session.user.id).reversal(a, open);
     await services.sprayApplications.record(record);
+    // The server opens the plots of its task again; the web has to ask for it.
+    if (a.taskId != null) await services.tasks.refresh();
     if (!context.mounted) return;
     refreshStock(ref);
     showSnack(context, l10n.applReversedSnack);

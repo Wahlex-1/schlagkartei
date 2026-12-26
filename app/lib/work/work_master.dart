@@ -69,6 +69,9 @@ class WorkTypeInfo {
   /// Null for both branches, and for every type from a server before ADR-097.
   final WorkBranch? branch;
 
+  /// Plant protection: recorded as an application (docs/SPEC.md §8).
+  bool get plantProtection => key == 'plant_protection';
+
   /// Fertilising: its maps offer the red and yellow areas (ADR-073).
   bool get fertilising => key == 'fertilising';
 

@@ -79,6 +79,16 @@ async def _push_one_safely(
         return PushResult(change.id, PushStatus.rejected, "invalid_value")
 
 
+async def apply_change(
+    session: AsyncSession, principal: Principal, change: PushChange
+) -> PushResult:
+    """One change inside the caller's transaction, e.g. of a task created as done
+    (ADR-112). The caller holds the server_seq lock and rolls back what it refuses."""
+    if _has_nul(change.payload):
+        return PushResult(change.id, PushStatus.rejected, "invalid_payload:nul_character")
+    return await _push_one(session, principal, change)
+
+
 def _has_nul(value: Any) -> bool:
     """PostgreSQL text cannot hold U+0000."""
     if isinstance(value, str):

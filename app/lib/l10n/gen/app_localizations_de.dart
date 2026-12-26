@@ -1688,6 +1688,113 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskDueLabel => 'Fällig';
 
   @override
+  String get taskDoneSwitch => 'Schon erledigt';
+
+  @override
+  String get taskDoneSwitchHint => 'Legt die Aufgabe gleich als abgeschlossen an.';
+
+  @override
+  String get taskAddDone => 'Erledigte Aufgabe erfassen';
+
+  @override
+  String taskDoneOn(String date) {
+    return 'erledigt am $date';
+  }
+
+  @override
+  String get taskDoneOnLabel => 'Erledigt am';
+
+  @override
+  String get taskDoneTime => 'Arbeitszeit';
+
+  @override
+  String get taskDoneTimeOptional =>
+      'Kann leer bleiben. Dann ist die Aufgabe erledigt, die Stunden bleiben unbekannt.';
+
+  @override
+  String get taskDoneTimeOptionalRecord =>
+      'Kann leer bleiben. Ohne Zeit werden Personen und Maschine nicht als Arbeit gebucht, die Aufzeichnung bleibt vollständig.';
+
+  @override
+  String get taskDoneTimeSpan => 'Von – bis';
+
+  @override
+  String get taskDoneTimeHours => 'Stundenzahl';
+
+  @override
+  String get taskDoneTimeClear => 'Zeit leeren';
+
+  @override
+  String get taskDoneTimeSplit => 'gleichmäßig auf die Schläge verteilt';
+
+  @override
+  String get taskDoneSpanIncomplete => 'Bitte Beginn und Ende angeben oder beides leeren.';
+
+  @override
+  String get taskDoneFuture => 'Das liegt in der Zukunft.';
+
+  @override
+  String get doneHoursPerPerson => 'Stunden je Person';
+
+  @override
+  String get doneHoursInvalid => 'Mehr als 0 und höchstens 24 Stunden, z. B. 1,5';
+
+  @override
+  String get workHoursOnly => 'nur Stundenzahl, keine Uhrzeit';
+
+  @override
+  String get taskDoneNext => 'Weiter';
+
+  @override
+  String get taskDoneNextSpray =>
+      'Als Nächstes geben Sie die Anwendung ein: Schläge, Mittel, Aufwandmengen, BBCH und Beginn. Erst damit wird die Aufgabe gespeichert.';
+
+  @override
+  String get taskDoneNextFertiliser =>
+      'Als Nächstes geben Sie Dünger, Menge und Schläge ein. Erst damit wird die Aufgabe gespeichert.';
+
+  @override
+  String get taskDoneSaved => 'Aufgabe als erledigt gespeichert';
+
+  @override
+  String get taskDoneOffline =>
+      'Keine Verbindung zum Server. Die Eingaben bleiben hier; bitte später noch einmal speichern, doppelt wird dabei nichts.';
+
+  @override
+  String get taskDoneConflict =>
+      'Diese Aufgabe ist schon mit anderen Angaben gespeichert. Bitte in der Aufgabenliste nachsehen.';
+
+  @override
+  String get taskDoneRecordRequired =>
+      'Zu dieser Arbeit gehört eine Aufzeichnung. Bitte die Aufgabe neu öffnen und die Aufzeichnung ausfüllen.';
+
+  @override
+  String get taskPlotDoneByRecord => 'fertig (Aufzeichnung erfasst)';
+
+  @override
+  String get taskNeedsRecordHint =>
+      'Hier zählt nur die Aufzeichnung: Ein Schlag ist fertig, sobald sie für ihn erfasst ist. Wird sie storniert, ist er wieder offen.';
+
+  @override
+  String get applStartChoose => 'Uhrzeit wählen';
+
+  @override
+  String get applStartRequired =>
+      'Der Beginn der Anwendung gehört in die Aufzeichnung. Bitte die Uhrzeit angeben.';
+
+  @override
+  String get applOpenTask => 'Zur Aufgabe';
+
+  @override
+  String get fertMore => 'Weiterer Dünger';
+
+  @override
+  String get fertMoreRemove => 'Dünger entfernen';
+
+  @override
+  String get fertTwice => 'Dieser Dünger ist schon dabei.';
+
+  @override
   String get taskDueNone => 'Kein Fälligkeitsdatum';
 
   @override

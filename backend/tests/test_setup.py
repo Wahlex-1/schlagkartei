@@ -124,8 +124,29 @@ async def test_no_setup_code_while_a_farm_manager_exists(
         await _new_code(sessionmaker)
 
 
+CHECKLIST_KEYS = ("setup_checklist", "modules")
+
+
+@pytest.fixture
+async def fresh_checklist(sessionmaker: async_sessionmaker[AsyncSession]) -> AsyncIterator[None]:
+    """The database is shared: other test files leave their modules stored, and this
+    test needs a farm that has not chosen any. Theirs come back afterwards."""
+    mine = FarmSetting.key.in_(CHECKLIST_KEYS)
+    async with sessionmaker() as session:
+        rows = await session.scalars(select(FarmSetting).where(mine))
+        before = {row.key: row.value for row in rows}
+        await session.execute(delete(FarmSetting).where(mine))
+        await session.commit()
+    yield
+    async with sessionmaker() as session:
+        await session.execute(delete(FarmSetting).where(mine))
+        session.add_all(FarmSetting(key=k, value=v) for k, v in before.items())
+        await session.commit()
+
+
+@pytest.mark.usefixtures("fresh_checklist")
 async def test_checklist_follows_the_data_and_the_modules(
-    client: AsyncClient, admin: AdminLogin, sessionmaker: async_sessionmaker[AsyncSession]
+    client: AsyncClient, admin: AdminLogin
 ) -> None:
     response = await client.get("/api/v1/admin/setup/checklist", headers=admin.headers)
     assert response.status_code == 200, response.text
@@ -151,11 +172,12 @@ async def test_checklist_follows_the_data_and_the_modules(
     assert hidden.json()["hidden"] is True
 
     # Switched-off modules take their steps with them (ADR-093).
-    await client.put(
+    switched = await client.put(
         "/api/v1/admin/settings/modules",
         json={"version": None, "spray": False, "stock": False, "machines": False},
         headers=admin.headers,
     )
+    assert switched.status_code == 200, switched.text
     keys = [
         i["key"]
         for i in (await client.get("/api/v1/admin/setup/checklist", headers=admin.headers)).json()[
@@ -164,11 +186,6 @@ async def test_checklist_follows_the_data_and_the_modules(
     ]
     assert "products" not in keys
     assert "machines" not in keys
-    async with sessionmaker() as session:
-        await session.execute(
-            delete(FarmSetting).where(FarmSetting.key.in_(["setup_checklist", "modules"]))
-        )
-        await session.commit()
 
 
 @pytest.fixture

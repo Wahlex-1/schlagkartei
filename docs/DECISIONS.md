@@ -1581,7 +1581,7 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - **Aufwand** im Weinbau nach Stadium (Basisaufwand, ES 61, ES 71, ES 75). Jahreshöchstmengen und Angaben je Laubwandfläche zählen nicht als Aufwand je Behandlung.
 - **Stadium** jetzt auch im Plan. Makrostadien („7“ = 70 bis 79) und Bereiche über den Winter („91 bis 53“) werden verstanden.
 - **Höchstzahl:** `anwendungen_max_je_vegetation` ist laut Erläuterung des BVL die Höchstzahl in der Kultur, bei mehrjährigen Kulturen im Kalenderjahr, über alle Schaderreger zusammen. Gezählt werden die gültigen Anwendungen je Schlag und Kultur mit dieser. Reben und andere Dauerkulturen zählen nach Kalenderjahr, einjährige nach Erntejahr, bei Futterbau und unbekannten Kulturen die höhere Zahl. Stand dieselbe Kultur zweimal hintereinander, zählt eine Anwendung bis Juni zur stehenden, ab Juli vorsichtshalber zu beiden.
-- **Dasselbe Mittel** ist es bei gleichem Eintrag, gleicher Zulassungsnummer ohne die Ziffern nach dem Bindestrich (Vertriebserweiterung) oder gleichem Namen (erneute Zulassung). Der Vorgängerschlag zählt mit.
+- **Dasselbe Mittel** ist es bei gleicher Zulassungsnummer, ohne die Ziffern nach dem Bindestrich (Vertriebserweiterung). Eine erneute Zulassung mit neuer Nummer zählt für sich, auch bei gleichem Namen (Entscheidung der Betriebsleitung vom 26.12.2026). Nur wo eine Nummer fehlt, gilt der Eintrag. Der Vorgängerschlag zählt mit.
 - **Mindestabstand** zu früheren und späteren Anwendungen, in Tagen, Wochen oder Monaten.
 - **Sperrzeiten:** Unter den Codes zugelassener Mittel nennen nur NG316 (nicht nach dem 15.9.), NG317 (1.10.–31.3.), NG403 und NW800 (gedrainte Flächen, 1.11.–15.3.) und NT820-1 bis -4 (Vorkommen geschützter Arten, 1.3.–31.10.) feste Zeiträume. Genau diese sind hinterlegt. NG403, NW800 und NT820 sind Hinweise zum Nachsehen, weil die App die Bedingung nicht kennt. Nennt ein anderer Code ein Datum, gilt er als nicht geprüft.
 - **Wartezeit** steht als Angabe da. Ein Erntedatum kennt die App nicht, also rechnet sie keins aus.
@@ -1596,3 +1596,38 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Nicht geprüft werden Abstände zu Gewässern und Rändern, Vorgaben zu Fruchtfolge, Wirkstoffmengen und Kupfer, die Höchstzahl je Befall, die Höchstmenge je Jahr und Anwendungen außerhalb der Schlagkartei.
 - Der Aufwand im Weinbau hängt an der Laubwandfläche, wo das BVL ihn so angibt; das rechnet die App nicht um.
 - Migration 0041, Drift-Schema 23 (Spalte `use_ids`).
+
+## ADR-112 · Aufgaben als schon erledigt anlegen (26.12.2026)
+
+**Kontext:** Vieles wird erst nach der Arbeit eingetragen, vor allem Düngung und Pflanzenschutz, weil dort dokumentiert werden muss. Bisher waren das mehrere Schritte: Aufgabe anlegen, Arbeit nachtragen, Aufzeichnung erfassen, abhaken. Die Uhrzeiten sind dabei oft nicht mehr bekannt.
+
+**Entscheidung:**
+
+*Eine Anfrage, eine Transaktion.* `POST /api/v1/admin/tasks/done` bringt die Aufgabe und die Zeilen mit, die sie erledigen: Arbeit, Anwendung mit Lagerbuchungen oder Düngeaufzeichnungen, im selben Format wie beim Sync-Push. Der Server prüft und speichert sie mit denselben Funktionen wie einen Push. Wird eine Zeile abgelehnt, wird nichts gespeichert. So kann keine erledigte Aufgabe ohne ihre vorgeschriebene Aufzeichnung entstehen.
+- Alle IDs kommen von der App, auch die der Aufgabe. Dieselbe Anfrage noch einmal ändert nichts (200 statt 201). Anderer Inhalt unter derselben Aufgaben-ID ist ein Konflikt (409) und steht im Konfliktprotokoll. Zum Vergleich gehört, dass genau diese Zeilen mit der Aufgabe angelegt wurden.
+- Die App behält die Anfrage, solange das Formular offen ist. Ging nur die Antwort verloren, schickt sie dieselbe Anfrage mit denselben IDs. Wurde inzwischen etwas geändert, bleibt nur die Aufgaben-ID gleich, und der Server meldet den Konflikt, statt doppelt zu speichern.
+- Geprüft wird auch, was zusammengehört: gleicher Tag, gleiche Schläge, nichts in der Zukunft, je Mittel genau ein Verbrauch, höchstens ein Arbeitseintrag.
+- Nur `admin` und nur online, wie bisher bei Aufgaben (Regel 4). Ohne Verbindung bleiben die Eingaben im Formular.
+
+*Arbeitszeit.* Die Aufteilung ist die des Nachtragens (ADR-031): Alle Personen bekommen dieselben Schläge und Zeiten, die Angabe gilt also **je Person**; das Formular zeigt zusätzlich die Summe. Die Zeit wird gleichmäßig auf die Schläge verteilt, bei von–bis nacheinander, wie es das Formular schon bei vorgeschlagenen Stunden macht.
+- **Nur eine Stundenzahl** ist eine neue Quelle `hours`. Das Datenmodell verlangt Beginn und Ende. Ein erfundenes „7:00 bis 10:00“ sähe später aus wie eine echte Angabe. Darum stehen Beginn und Ende auf demselben Zeitpunkt, 12 Uhr des Tages, und die Stunden stehen nur in `field_time_s`. Der Server nimmt eine Zeit ohne Dauer nur bei dieser Quelle an. Die App zeigt „nur Stundenzahl, keine Uhrzeit“, die Forschungsdaten lassen Beginn und Ende leer. In der Auswertung zählen die Stunden wie andere, ohne Schätzung.
+- **Leer** ist wie abgehakte Arbeit (`check`, ADR-047): Stunden unbekannt, Kosten höchstens geschätzt (ADR-080). Bei Pflanzenschutz und Düngung entsteht dann gar kein Arbeitseintrag, die Aufzeichnung genügt.
+- In die Aufzeichnung für die Behörde gelangt keine angenommene Uhrzeit. Ist der Beginn nicht bekannt, muss er im Formular der Anwendung gewählt werden.
+
+*Pflanzenschutz und Düngung* laufen bei eingeschaltetem Modul über ihr vorhandenes Formular, das am Ende alles zusammen speichert. Beim Düngen sind mehrere Dünger möglich. `spray_applications.task_id` verknüpft Anwendung und Aufgabe, bei Düngeaufzeichnungen gibt es das seit ADR-091. Ohne Modul sind es gewöhnliche Arbeiten.
+
+*Rückgängig machen.* Gewöhnliche Aufgaben bekommen kein `done`-Ereignis: Sie sind erledigt, weil die Arbeit alle Schläge abdeckt. Wird die Arbeit storniert, ist die Aufgabe wieder offen.
+- Aufgaben mit Aufzeichnung tragen `needs_record`. Bei ihnen setzt der Server die Haken je Schlag (`plot_done`), solange eine gültige Anwendung oder Düngeaufzeichnung den Schlag abdeckt, und nimmt sie mit dem letzten Storno zurück. Von Hand abhaken oder abschließen geht nicht (`record_decides`), Arbeit allein genügt auch nicht. Die offene Aufgabe bietet die Aufzeichnung direkt an.
+- Haken statt einer Regel in der App, weil nicht alle die Aufzeichnungen sehen: Saisonkräfte, Mitarbeiter im Browser und ältere Apps. Bei einem Storno gilt die Aufgabe des Originals, weil ältere Apps `task_id` nicht mitschicken.
+- Wird nur die Arbeit storniert, bleibt die Aufgabe erledigt, denn die Aufzeichnung gilt weiter.
+
+*Keine doppelte Zählung.* Anwendung und Düngeaufzeichnung liefern der Auswertung nur Mittel, der Arbeitseintrag nur Stunden, Maschine und Fläche. Tests sichern das ab.
+
+**Kompatibilität:** Der Server meldet `done_tasks` in `features`; ohne das fehlt der Schalter. `task_id` schickt die App nur, wenn es gesetzt ist.
+
+**Folgen:**
+- Ein Storno, das offline gebucht wird, öffnet die Aufgabe erst nach der Übertragung wieder.
+- Ältere Apps zeigen bei `hours` „12:00–12:00“ mit den richtigen Stunden.
+- Aufgaben aus Spritz- und Düngeplänen und von Hand angelegte Aufgaben verhalten sich wie bisher, auch dort, wo sie sich ohne Aufzeichnung abhaken lassen.
+- Der Tag gilt für die ganze Aufgabe. Arbeit über Mitternacht oder über mehrere Tage wird wie bisher einzeln nachgetragen.
+- Migration 0042, Drift-Schema 24.

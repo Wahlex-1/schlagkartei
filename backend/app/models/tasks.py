@@ -46,6 +46,9 @@ class Task(MasterDataMixin, Base):
     fertiliser_plan_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("fertiliser_plans.id"), unique=True
     )
+    # Created as done with its application or fertiliser records: only valid ones make
+    # its plots done, neither work nor a tick by hand (ADR-112).
+    needs_record: Mapped[bool] = mapped_column(server_default=text("false"))
 
 
 class TaskEventKind(StrEnum):

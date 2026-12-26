@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../core/ids.dart';
+import '../core/time.dart';
 import '../data/database.dart';
 import '../spray/spray_application.dart';
 import '../work/work_session.dart';
@@ -35,6 +36,7 @@ class TaskInfo {
     this.notes,
     this.sprayPlanId,
     this.fertiliserPlanId,
+    this.needsRecord = false,
   });
 
   factory TaskInfo.fromJson(Map<String, dynamic> j) => TaskInfo(
@@ -48,6 +50,7 @@ class TaskInfo {
     notes: j['notes'] as String?,
     sprayPlanId: j['spray_plan_id'] as String?,
     fertiliserPlanId: j['fertiliser_plan_id'] as String?,
+    needsRecord: j['needs_record'] as bool? ?? false,
     active: j['active'] as bool? ?? true,
     version: j['version'] as int,
   );
@@ -70,6 +73,10 @@ class TaskInfo {
 
   /// Set on the task of a released fertiliser plan (ADR-091).
   final String? fertiliserPlanId;
+
+  /// Done only by its plant protection application or fertiliser records, not by
+  /// work or by hand; the server ticks the plots they cover (ADR-112).
+  final bool needsRecord;
   final bool active;
   final int version;
 
@@ -82,7 +89,7 @@ class TaskInfo {
     'title': title,
     'work_type_id': workTypeId,
     'plot_ids': plotIds,
-    'due_date': dueDate == null ? null : _dayText(dueDate!),
+    'due_date': dueDate == null ? null : dayText(dueDate!),
     'priority': priority.name,
     'assigned_user_ids': assignedUserIds,
     'notes': notes,
@@ -178,8 +185,8 @@ class TaskBookings {
 enum PlotProgress { open, started, done }
 
 /// How a plot became done; manual can be taken back, the others only by
-/// reversing the work or application.
-enum DoneBy { work, application, manual }
+/// reversing the work, application or record.
+enum DoneBy { work, application, record, manual }
 
 enum TaskStatus { open, inProgress, done, cancelled }
 
@@ -192,6 +199,7 @@ class TaskProgressInfo {
     required this.workTime,
     this.doneAreaM2 = 0,
     this.totalAreaM2 = 0,
+    this.doneOn,
   });
 
   final TaskStatus status;
@@ -208,6 +216,9 @@ class TaskProgressInfo {
   /// their recorded rows or share.
   final double doneAreaM2;
   final double totalAreaM2;
+
+  /// Day the task was finished in Berlin, as UTC midnight; null unless done.
+  final DateTime? doneOn;
 
   /// 0 to 1, by area.
   double get areaFraction => totalAreaM2 <= 0 ? 0 : (doneAreaM2 / totalAreaM2).clamp(0, 1);
@@ -236,6 +247,7 @@ List<TaskEventInfo> validEvents(Iterable<TaskEventInfo> events, String taskId) {
 /// plot, also in parts that add up (rows by [rowCounts] of the plots, shares to
 /// 100 %), an application of the task's spray plan treated it, or someone
 /// ticked it. Each row counts once, also when worked from both sides.
+/// Where the task needs its record, only that makes a plot done (ADR-112).
 TaskProgressInfo taskProgress(
   TaskInfo task, {
   required Iterable<TaskEventInfo> events,
@@ -250,6 +262,8 @@ TaskProgressInfo taskProgress(
   final reversed = reversedSessions(sessions);
   var workTime = Duration.zero;
   final covered = <String, double>{};
+  DateTime? last;
+  void finished(DateTime ts) => last = last == null || ts.isAfter(last!) ? ts : last;
   for (final s in sessions) {
     if (s.taskId != task.id ||
         s.isReversal ||
@@ -260,6 +274,7 @@ TaskProgressInfo taskProgress(
     for (final r in s.records) {
       workTime += r.fieldTime;
     }
+    finished(s.endedAt);
     for (final r in s.segments) {
       final id = r.plotId;
       if (id == null || !plots.containsKey(id)) continue;
@@ -271,7 +286,7 @@ TaskProgressInfo taskProgress(
       };
       covered[id] = (covered[id] ?? 0) + part;
       // A little tolerance for shares like 33.3 + 33.3 + 33.4.
-      if (covered[id]! >= 0.999) {
+      if (covered[id]! >= 0.999 && !task.needsRecord) {
         plots[id] = PlotProgress.done;
         doneBy[id] ??= DoneBy.work;
       } else if (plots[id] == PlotProgress.open) {
@@ -285,14 +300,29 @@ TaskProgressInfo taskProgress(
       plots[id] = PlotProgress.done;
       doneBy[id] ??= DoneBy.application;
     }
+    final withdrawn = reversedApplications(applications);
+    for (final a in applications) {
+      if (a.planId == planId && !a.isReversal && !withdrawn.contains(a.id)) finished(a.startedAt);
+    }
+  }
+  if (task.needsRecord) {
+    // Recorded here and not synchronised yet; the server's ticks follow.
+    for (final id in taskRecordedPlots(applications, task.id)) {
+      if (!plots.containsKey(id)) continue;
+      plots[id] = PlotProgress.done;
+      doneBy[id] ??= DoneBy.record;
+    }
   }
   final manualDone = <String, TaskEventInfo>{};
   for (final e in valid) {
     final id = e.plotId;
     if (e.kind != TaskEventKind.plotDone || id == null || !plots.containsKey(id)) continue;
-    manualDone[id] = e;
+    if (!task.needsRecord) manualDone[id] = e;
     plots[id] = PlotProgress.done;
-    doneBy[id] ??= DoneBy.manual;
+    doneBy[id] ??= task.needsRecord ? DoneBy.record : DoneBy.manual;
+  }
+  for (final e in valid) {
+    if (e.kind == TaskEventKind.plotDone || e.kind == TaskEventKind.done) finished(e.ts);
   }
   final kinds = {for (final e in valid) e.kind};
   final allDone = plots.isNotEmpty && plots.values.every((p) => p == PlotProgress.done);
@@ -310,7 +340,8 @@ TaskProgressInfo taskProgress(
     totalArea += area;
     doneArea += switch (state) {
       PlotProgress.done => area,
-      PlotProgress.started => area * (covered[id] ?? 0).clamp(0, 1),
+      // Worked but not recorded: open as far as the task goes.
+      PlotProgress.started => task.needsRecord ? 0 : area * (covered[id] ?? 0).clamp(0, 1),
       PlotProgress.open => 0,
     };
   }
@@ -322,7 +353,13 @@ TaskProgressInfo taskProgress(
     doneBy: doneBy,
     manualDone: manualDone,
     workTime: workTime,
+    doneOn: status == TaskStatus.done && last != null ? _berlinDay(last!) : null,
   );
+}
+
+DateTime _berlinDay(DateTime utc) {
+  final t = AppTime.toBerlin(utc);
+  return DateTime.utc(t.year, t.month, t.day);
 }
 
 List<String> _ids(Object? value) => [
@@ -334,7 +371,8 @@ DateTime _day(String text) {
   return DateTime.utc(d.year, d.month, d.day);
 }
 
-String _dayText(DateTime d) =>
+/// "2026-06-02" of a calendar day.
+String dayText(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';

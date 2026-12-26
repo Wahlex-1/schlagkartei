@@ -243,6 +243,7 @@ class LocalStockMovements extends Table {
 class LocalSprayApplications extends Table {
   TextColumn get id => text()();
   TextColumn get planId => text().nullable()();
+  TextColumn get taskId => text().nullable()();
   TextColumn get applicatorUserId => text()();
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get endedAt => dateTime().nullable()();
@@ -446,6 +447,7 @@ class LocalTasks extends Table {
   TextColumn get notes => text().nullable()();
   TextColumn get sprayPlanId => text().nullable()();
   TextColumn get fertiliserPlanId => text().nullable()();
+  BoolColumn get needsRecord => boolean().withDefault(const Constant(false))();
   BoolColumn get active => boolean()();
   IntColumn get version => integer()();
   IntColumn get serverSeq => integer()();
@@ -686,7 +688,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 23;
+  int get schemaVersion => 24;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -783,6 +785,15 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from >= 5 && from < 23 && !await _hasColumn('local_spray_plan_items', 'use_ids')) {
         await m.addColumn(localSprayPlanItems, localSprayPlanItems.useIds);
+      }
+      // Tasks created as done, applications of a task (ADR-112).
+      if (from < 24) {
+        if (from >= 10 && !await _hasColumn('local_tasks', 'needs_record')) {
+          await m.addColumn(localTasks, localTasks.needsRecord);
+        }
+        if (from >= 7 && !await _hasColumn('local_spray_applications', 'task_id')) {
+          await m.addColumn(localSprayApplications, localSprayApplications.taskId);
+        }
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

@@ -14,6 +14,9 @@ abstract final class ServerFeature {
 
   /// Spray plans keep crop per plot, growth stage and authorised use (ADR-111).
   static const sprayPlanCrops = 'spray_plan_crops';
+
+  /// Tasks can be created as already done, applications belong to a task (ADR-112).
+  static const doneTasks = 'done_tasks';
 }
 
 /// What the server understands: on mobile from the last pull, on the web always all,
@@ -26,6 +29,7 @@ final serverFeaturesProvider = StreamProvider<Set<String>>((ref) {
       ServerFeature.plantHeight,
       ServerFeature.materialCosts,
       ServerFeature.sprayPlanCrops,
+      ServerFeature.doneTasks,
     });
   }
   return db.watchKeyValue(AppDatabase.serverFeaturesKey).map(parseServerFeatures);

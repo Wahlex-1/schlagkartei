@@ -51,7 +51,7 @@ Das ergibt fünf Tabellen, z. B. für pandas im Jupyter-Notebook:
 | `plot_seasons.csv` | Erziehung, Bodenpflege bzw. Bodenbearbeitung und Zwischenfrucht je Weinjahr (ab Schema 2, ADR-099); eigene Angaben nur als `own` (ADR-109) |
 | `work.csv` | alle Arbeitsgänge aller Quartale, mit `participant` und `quarter` |
 
-Jede Spalte ist in der `README.md` in jedem ZIP beschrieben. Schlag-Pseudonyme bleiben je Betrieb über alle Quartale gleich. `session` fasst die Personen eines Trupps zusammen. Für die Datenprüfung wie in der Masterarbeit sind `source` (gps, live, manual, check) und `correction` dabei.
+Jede Spalte ist in der `README.md` in jedem ZIP beschrieben. Schlag-Pseudonyme bleiben je Betrieb über alle Quartale gleich. `session` fasst die Personen eines Trupps zusammen. Für die Datenprüfung wie in der Masterarbeit sind `source` (gps, live, manual, check, hours) und `correction` dabei.
 
 ## Betriebe freigeben
 

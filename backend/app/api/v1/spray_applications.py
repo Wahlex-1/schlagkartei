@@ -40,6 +40,7 @@ class ApplicationItemOut(BaseModel):
 class SprayApplicationOut(BaseModel):
     id: uuid.UUID
     plan_id: uuid.UUID | None
+    task_id: uuid.UUID | None
     applicator_user_id: uuid.UUID
     started_at: datetime
     ended_at: datetime | None

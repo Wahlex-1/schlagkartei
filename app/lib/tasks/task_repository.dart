@@ -49,6 +49,7 @@ class LocalTaskRepository implements TaskRepository {
               'notes': r.notes,
               'spray_plan_id': r.sprayPlanId,
               'fertiliser_plan_id': r.fertiliserPlanId,
+              'needs_record': r.needsRecord,
               'active': r.active,
               'version': r.version,
             }),

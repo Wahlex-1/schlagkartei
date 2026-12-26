@@ -1682,6 +1682,113 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDueLabel => 'Due';
 
   @override
+  String get taskDoneSwitch => 'Already done';
+
+  @override
+  String get taskDoneSwitchHint => 'Creates the task as finished right away.';
+
+  @override
+  String get taskAddDone => 'Record a finished task';
+
+  @override
+  String taskDoneOn(String date) {
+    return 'done on $date';
+  }
+
+  @override
+  String get taskDoneOnLabel => 'Done on';
+
+  @override
+  String get taskDoneTime => 'Working time';
+
+  @override
+  String get taskDoneTimeOptional =>
+      'May stay empty. The task is then done and the hours stay unknown.';
+
+  @override
+  String get taskDoneTimeOptionalRecord =>
+      'May stay empty. Without a time, people and machine are not booked as work; the record is still complete.';
+
+  @override
+  String get taskDoneTimeSpan => 'From – to';
+
+  @override
+  String get taskDoneTimeHours => 'Number of hours';
+
+  @override
+  String get taskDoneTimeClear => 'Clear time';
+
+  @override
+  String get taskDoneTimeSplit => 'shared evenly among the plots';
+
+  @override
+  String get taskDoneSpanIncomplete => 'Please enter start and end, or clear both.';
+
+  @override
+  String get taskDoneFuture => 'That is in the future.';
+
+  @override
+  String get doneHoursPerPerson => 'Hours per person';
+
+  @override
+  String get doneHoursInvalid => 'More than 0 and at most 24 hours, e.g. 1.5';
+
+  @override
+  String get workHoursOnly => 'number of hours only, no clock times';
+
+  @override
+  String get taskDoneNext => 'Next';
+
+  @override
+  String get taskDoneNextSpray =>
+      'Next you enter the application: plots, products, doses, BBCH and start. Only then is the task saved.';
+
+  @override
+  String get taskDoneNextFertiliser =>
+      'Next you enter fertiliser, amount and plots. Only then is the task saved.';
+
+  @override
+  String get taskDoneSaved => 'Task saved as done';
+
+  @override
+  String get taskDoneOffline =>
+      'No connection to the server. Your entries stay here; please save again later, nothing will be stored twice.';
+
+  @override
+  String get taskDoneConflict =>
+      'This task is already saved with other details. Please check the task list.';
+
+  @override
+  String get taskDoneRecordRequired =>
+      'This work needs a record. Please open the task form again and fill in the record.';
+
+  @override
+  String get taskPlotDoneByRecord => 'done (record entered)';
+
+  @override
+  String get taskNeedsRecordHint =>
+      'Only the record counts here: a plot is done once it has one. If the record is reversed, the plot is open again.';
+
+  @override
+  String get applStartChoose => 'choose the time';
+
+  @override
+  String get applStartRequired =>
+      'The start of the application belongs in the record. Please enter the time.';
+
+  @override
+  String get applOpenTask => 'Open task';
+
+  @override
+  String get fertMore => 'Another fertiliser';
+
+  @override
+  String get fertMoreRemove => 'Remove fertiliser';
+
+  @override
+  String get fertTwice => 'This fertiliser is already listed.';
+
+  @override
   String get taskDueNone => 'No due date';
 
   @override
