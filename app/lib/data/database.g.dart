@@ -4098,6 +4098,17 @@ class $LocalPlotCropsTable extends LocalPlotCrops
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _purposeMeta = const VerificationMeta(
+    'purpose',
+  );
+  @override
+  late final GeneratedColumn<String> purpose = GeneratedColumn<String>(
+    'purpose',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
   @override
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
@@ -4148,6 +4159,7 @@ class $LocalPlotCropsTable extends LocalPlotCrops
     season,
     cropEppoCode,
     cropName,
+    purpose,
     notes,
     active,
     version,
@@ -4204,6 +4216,12 @@ class $LocalPlotCropsTable extends LocalPlotCrops
       );
     } else if (isInserting) {
       context.missing(_cropNameMeta);
+    }
+    if (data.containsKey('purpose')) {
+      context.handle(
+        _purposeMeta,
+        purpose.isAcceptableOrUnknown(data['purpose']!, _purposeMeta),
+      );
     }
     if (data.containsKey('notes')) {
       context.handle(
@@ -4264,6 +4282,10 @@ class $LocalPlotCropsTable extends LocalPlotCrops
         DriftSqlType.string,
         data['${effectivePrefix}crop_name'],
       )!,
+      purpose: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}purpose'],
+      ),
       notes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
@@ -4295,6 +4317,7 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
   final int season;
   final String cropEppoCode;
   final String cropName;
+  final String? purpose;
   final String? notes;
   final bool active;
   final int version;
@@ -4305,6 +4328,7 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
     required this.season,
     required this.cropEppoCode,
     required this.cropName,
+    this.purpose,
     this.notes,
     required this.active,
     required this.version,
@@ -4318,6 +4342,9 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
     map['season'] = Variable<int>(season);
     map['crop_eppo_code'] = Variable<String>(cropEppoCode);
     map['crop_name'] = Variable<String>(cropName);
+    if (!nullToAbsent || purpose != null) {
+      map['purpose'] = Variable<String>(purpose);
+    }
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
     }
@@ -4334,6 +4361,9 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
       season: Value(season),
       cropEppoCode: Value(cropEppoCode),
       cropName: Value(cropName),
+      purpose: purpose == null && nullToAbsent
+          ? const Value.absent()
+          : Value(purpose),
       notes: notes == null && nullToAbsent
           ? const Value.absent()
           : Value(notes),
@@ -4354,6 +4384,7 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
       season: serializer.fromJson<int>(json['season']),
       cropEppoCode: serializer.fromJson<String>(json['cropEppoCode']),
       cropName: serializer.fromJson<String>(json['cropName']),
+      purpose: serializer.fromJson<String?>(json['purpose']),
       notes: serializer.fromJson<String?>(json['notes']),
       active: serializer.fromJson<bool>(json['active']),
       version: serializer.fromJson<int>(json['version']),
@@ -4369,6 +4400,7 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
       'season': serializer.toJson<int>(season),
       'cropEppoCode': serializer.toJson<String>(cropEppoCode),
       'cropName': serializer.toJson<String>(cropName),
+      'purpose': serializer.toJson<String?>(purpose),
       'notes': serializer.toJson<String?>(notes),
       'active': serializer.toJson<bool>(active),
       'version': serializer.toJson<int>(version),
@@ -4382,6 +4414,7 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
     int? season,
     String? cropEppoCode,
     String? cropName,
+    Value<String?> purpose = const Value.absent(),
     Value<String?> notes = const Value.absent(),
     bool? active,
     int? version,
@@ -4392,6 +4425,7 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
     season: season ?? this.season,
     cropEppoCode: cropEppoCode ?? this.cropEppoCode,
     cropName: cropName ?? this.cropName,
+    purpose: purpose.present ? purpose.value : this.purpose,
     notes: notes.present ? notes.value : this.notes,
     active: active ?? this.active,
     version: version ?? this.version,
@@ -4406,6 +4440,7 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
           ? data.cropEppoCode.value
           : this.cropEppoCode,
       cropName: data.cropName.present ? data.cropName.value : this.cropName,
+      purpose: data.purpose.present ? data.purpose.value : this.purpose,
       notes: data.notes.present ? data.notes.value : this.notes,
       active: data.active.present ? data.active.value : this.active,
       version: data.version.present ? data.version.value : this.version,
@@ -4421,6 +4456,7 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
           ..write('season: $season, ')
           ..write('cropEppoCode: $cropEppoCode, ')
           ..write('cropName: $cropName, ')
+          ..write('purpose: $purpose, ')
           ..write('notes: $notes, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
@@ -4436,6 +4472,7 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
     season,
     cropEppoCode,
     cropName,
+    purpose,
     notes,
     active,
     version,
@@ -4450,6 +4487,7 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
           other.season == this.season &&
           other.cropEppoCode == this.cropEppoCode &&
           other.cropName == this.cropName &&
+          other.purpose == this.purpose &&
           other.notes == this.notes &&
           other.active == this.active &&
           other.version == this.version &&
@@ -4462,6 +4500,7 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
   final Value<int> season;
   final Value<String> cropEppoCode;
   final Value<String> cropName;
+  final Value<String?> purpose;
   final Value<String?> notes;
   final Value<bool> active;
   final Value<int> version;
@@ -4473,6 +4512,7 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
     this.season = const Value.absent(),
     this.cropEppoCode = const Value.absent(),
     this.cropName = const Value.absent(),
+    this.purpose = const Value.absent(),
     this.notes = const Value.absent(),
     this.active = const Value.absent(),
     this.version = const Value.absent(),
@@ -4485,6 +4525,7 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
     required int season,
     required String cropEppoCode,
     required String cropName,
+    this.purpose = const Value.absent(),
     this.notes = const Value.absent(),
     required bool active,
     required int version,
@@ -4504,6 +4545,7 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
     Expression<int>? season,
     Expression<String>? cropEppoCode,
     Expression<String>? cropName,
+    Expression<String>? purpose,
     Expression<String>? notes,
     Expression<bool>? active,
     Expression<int>? version,
@@ -4516,6 +4558,7 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
       if (season != null) 'season': season,
       if (cropEppoCode != null) 'crop_eppo_code': cropEppoCode,
       if (cropName != null) 'crop_name': cropName,
+      if (purpose != null) 'purpose': purpose,
       if (notes != null) 'notes': notes,
       if (active != null) 'active': active,
       if (version != null) 'version': version,
@@ -4530,6 +4573,7 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
     Value<int>? season,
     Value<String>? cropEppoCode,
     Value<String>? cropName,
+    Value<String?>? purpose,
     Value<String?>? notes,
     Value<bool>? active,
     Value<int>? version,
@@ -4542,6 +4586,7 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
       season: season ?? this.season,
       cropEppoCode: cropEppoCode ?? this.cropEppoCode,
       cropName: cropName ?? this.cropName,
+      purpose: purpose ?? this.purpose,
       notes: notes ?? this.notes,
       active: active ?? this.active,
       version: version ?? this.version,
@@ -4567,6 +4612,9 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
     }
     if (cropName.present) {
       map['crop_name'] = Variable<String>(cropName.value);
+    }
+    if (purpose.present) {
+      map['purpose'] = Variable<String>(purpose.value);
     }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
@@ -4594,6 +4642,7 @@ class LocalPlotCropsCompanion extends UpdateCompanion<LocalPlotCrop> {
           ..write('season: $season, ')
           ..write('cropEppoCode: $cropEppoCode, ')
           ..write('cropName: $cropName, ')
+          ..write('purpose: $purpose, ')
           ..write('notes: $notes, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
@@ -9797,6 +9846,17 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _cropPurposeMeta = const VerificationMeta(
+    'cropPurpose',
+  );
+  @override
+  late final GeneratedColumn<String> cropPurpose = GeneratedColumn<String>(
+    'crop_purpose',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -9804,6 +9864,7 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
     plotId,
     treatedAreaM2,
     cropEppoCode,
+    cropPurpose,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -9863,6 +9924,15 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
     } else if (isInserting) {
       context.missing(_cropEppoCodeMeta);
     }
+    if (data.containsKey('crop_purpose')) {
+      context.handle(
+        _cropPurposeMeta,
+        cropPurpose.isAcceptableOrUnknown(
+          data['crop_purpose']!,
+          _cropPurposeMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -9895,6 +9965,10 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
         DriftSqlType.string,
         data['${effectivePrefix}crop_eppo_code'],
       )!,
+      cropPurpose: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}crop_purpose'],
+      ),
     );
   }
 
@@ -9911,12 +9985,14 @@ class LocalSprayApplicationPlot extends DataClass
   final String plotId;
   final double treatedAreaM2;
   final String cropEppoCode;
+  final String? cropPurpose;
   const LocalSprayApplicationPlot({
     required this.id,
     required this.applicationId,
     required this.plotId,
     required this.treatedAreaM2,
     required this.cropEppoCode,
+    this.cropPurpose,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -9926,6 +10002,9 @@ class LocalSprayApplicationPlot extends DataClass
     map['plot_id'] = Variable<String>(plotId);
     map['treated_area_m2'] = Variable<double>(treatedAreaM2);
     map['crop_eppo_code'] = Variable<String>(cropEppoCode);
+    if (!nullToAbsent || cropPurpose != null) {
+      map['crop_purpose'] = Variable<String>(cropPurpose);
+    }
     return map;
   }
 
@@ -9936,6 +10015,9 @@ class LocalSprayApplicationPlot extends DataClass
       plotId: Value(plotId),
       treatedAreaM2: Value(treatedAreaM2),
       cropEppoCode: Value(cropEppoCode),
+      cropPurpose: cropPurpose == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cropPurpose),
     );
   }
 
@@ -9950,6 +10032,7 @@ class LocalSprayApplicationPlot extends DataClass
       plotId: serializer.fromJson<String>(json['plotId']),
       treatedAreaM2: serializer.fromJson<double>(json['treatedAreaM2']),
       cropEppoCode: serializer.fromJson<String>(json['cropEppoCode']),
+      cropPurpose: serializer.fromJson<String?>(json['cropPurpose']),
     );
   }
   @override
@@ -9961,6 +10044,7 @@ class LocalSprayApplicationPlot extends DataClass
       'plotId': serializer.toJson<String>(plotId),
       'treatedAreaM2': serializer.toJson<double>(treatedAreaM2),
       'cropEppoCode': serializer.toJson<String>(cropEppoCode),
+      'cropPurpose': serializer.toJson<String?>(cropPurpose),
     };
   }
 
@@ -9970,12 +10054,14 @@ class LocalSprayApplicationPlot extends DataClass
     String? plotId,
     double? treatedAreaM2,
     String? cropEppoCode,
+    Value<String?> cropPurpose = const Value.absent(),
   }) => LocalSprayApplicationPlot(
     id: id ?? this.id,
     applicationId: applicationId ?? this.applicationId,
     plotId: plotId ?? this.plotId,
     treatedAreaM2: treatedAreaM2 ?? this.treatedAreaM2,
     cropEppoCode: cropEppoCode ?? this.cropEppoCode,
+    cropPurpose: cropPurpose.present ? cropPurpose.value : this.cropPurpose,
   );
   LocalSprayApplicationPlot copyWithCompanion(
     LocalSprayApplicationPlotsCompanion data,
@@ -9992,6 +10078,9 @@ class LocalSprayApplicationPlot extends DataClass
       cropEppoCode: data.cropEppoCode.present
           ? data.cropEppoCode.value
           : this.cropEppoCode,
+      cropPurpose: data.cropPurpose.present
+          ? data.cropPurpose.value
+          : this.cropPurpose,
     );
   }
 
@@ -10002,14 +10091,21 @@ class LocalSprayApplicationPlot extends DataClass
           ..write('applicationId: $applicationId, ')
           ..write('plotId: $plotId, ')
           ..write('treatedAreaM2: $treatedAreaM2, ')
-          ..write('cropEppoCode: $cropEppoCode')
+          ..write('cropEppoCode: $cropEppoCode, ')
+          ..write('cropPurpose: $cropPurpose')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, applicationId, plotId, treatedAreaM2, cropEppoCode);
+  int get hashCode => Object.hash(
+    id,
+    applicationId,
+    plotId,
+    treatedAreaM2,
+    cropEppoCode,
+    cropPurpose,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -10018,7 +10114,8 @@ class LocalSprayApplicationPlot extends DataClass
           other.applicationId == this.applicationId &&
           other.plotId == this.plotId &&
           other.treatedAreaM2 == this.treatedAreaM2 &&
-          other.cropEppoCode == this.cropEppoCode);
+          other.cropEppoCode == this.cropEppoCode &&
+          other.cropPurpose == this.cropPurpose);
 }
 
 class LocalSprayApplicationPlotsCompanion
@@ -10028,6 +10125,7 @@ class LocalSprayApplicationPlotsCompanion
   final Value<String> plotId;
   final Value<double> treatedAreaM2;
   final Value<String> cropEppoCode;
+  final Value<String?> cropPurpose;
   final Value<int> rowid;
   const LocalSprayApplicationPlotsCompanion({
     this.id = const Value.absent(),
@@ -10035,6 +10133,7 @@ class LocalSprayApplicationPlotsCompanion
     this.plotId = const Value.absent(),
     this.treatedAreaM2 = const Value.absent(),
     this.cropEppoCode = const Value.absent(),
+    this.cropPurpose = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LocalSprayApplicationPlotsCompanion.insert({
@@ -10043,6 +10142,7 @@ class LocalSprayApplicationPlotsCompanion
     required String plotId,
     required double treatedAreaM2,
     required String cropEppoCode,
+    this.cropPurpose = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        applicationId = Value(applicationId),
@@ -10055,6 +10155,7 @@ class LocalSprayApplicationPlotsCompanion
     Expression<String>? plotId,
     Expression<double>? treatedAreaM2,
     Expression<String>? cropEppoCode,
+    Expression<String>? cropPurpose,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -10063,6 +10164,7 @@ class LocalSprayApplicationPlotsCompanion
       if (plotId != null) 'plot_id': plotId,
       if (treatedAreaM2 != null) 'treated_area_m2': treatedAreaM2,
       if (cropEppoCode != null) 'crop_eppo_code': cropEppoCode,
+      if (cropPurpose != null) 'crop_purpose': cropPurpose,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -10073,6 +10175,7 @@ class LocalSprayApplicationPlotsCompanion
     Value<String>? plotId,
     Value<double>? treatedAreaM2,
     Value<String>? cropEppoCode,
+    Value<String?>? cropPurpose,
     Value<int>? rowid,
   }) {
     return LocalSprayApplicationPlotsCompanion(
@@ -10081,6 +10184,7 @@ class LocalSprayApplicationPlotsCompanion
       plotId: plotId ?? this.plotId,
       treatedAreaM2: treatedAreaM2 ?? this.treatedAreaM2,
       cropEppoCode: cropEppoCode ?? this.cropEppoCode,
+      cropPurpose: cropPurpose ?? this.cropPurpose,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -10103,6 +10207,9 @@ class LocalSprayApplicationPlotsCompanion
     if (cropEppoCode.present) {
       map['crop_eppo_code'] = Variable<String>(cropEppoCode.value);
     }
+    if (cropPurpose.present) {
+      map['crop_purpose'] = Variable<String>(cropPurpose.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -10117,6 +10224,7 @@ class LocalSprayApplicationPlotsCompanion
           ..write('plotId: $plotId, ')
           ..write('treatedAreaM2: $treatedAreaM2, ')
           ..write('cropEppoCode: $cropEppoCode, ')
+          ..write('cropPurpose: $cropPurpose, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -25857,6 +25965,7 @@ typedef $$LocalPlotCropsTableCreateCompanionBuilder =
       required int season,
       required String cropEppoCode,
       required String cropName,
+      Value<String?> purpose,
       Value<String?> notes,
       required bool active,
       required int version,
@@ -25870,6 +25979,7 @@ typedef $$LocalPlotCropsTableUpdateCompanionBuilder =
       Value<int> season,
       Value<String> cropEppoCode,
       Value<String> cropName,
+      Value<String?> purpose,
       Value<String?> notes,
       Value<bool> active,
       Value<int> version,
@@ -25908,6 +26018,11 @@ class $$LocalPlotCropsTableFilterComposer
 
   ColumnFilters<String> get cropName => $composableBuilder(
     column: $table.cropName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get purpose => $composableBuilder(
+    column: $table.purpose,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -25966,6 +26081,11 @@ class $$LocalPlotCropsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get purpose => $composableBuilder(
+    column: $table.purpose,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get notes => $composableBuilder(
     column: $table.notes,
     builder: (column) => ColumnOrderings(column),
@@ -26012,6 +26132,9 @@ class $$LocalPlotCropsTableAnnotationComposer
 
   GeneratedColumn<String> get cropName =>
       $composableBuilder(column: $table.cropName, builder: (column) => column);
+
+  GeneratedColumn<String> get purpose =>
+      $composableBuilder(column: $table.purpose, builder: (column) => column);
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
@@ -26064,6 +26187,7 @@ class $$LocalPlotCropsTableTableManager
                 Value<int> season = const Value.absent(),
                 Value<String> cropEppoCode = const Value.absent(),
                 Value<String> cropName = const Value.absent(),
+                Value<String?> purpose = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<int> version = const Value.absent(),
@@ -26075,6 +26199,7 @@ class $$LocalPlotCropsTableTableManager
                 season: season,
                 cropEppoCode: cropEppoCode,
                 cropName: cropName,
+                purpose: purpose,
                 notes: notes,
                 active: active,
                 version: version,
@@ -26088,6 +26213,7 @@ class $$LocalPlotCropsTableTableManager
                 required int season,
                 required String cropEppoCode,
                 required String cropName,
+                Value<String?> purpose = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 required bool active,
                 required int version,
@@ -26099,6 +26225,7 @@ class $$LocalPlotCropsTableTableManager
                 season: season,
                 cropEppoCode: cropEppoCode,
                 cropName: cropName,
+                purpose: purpose,
                 notes: notes,
                 active: active,
                 version: version,
@@ -28696,6 +28823,7 @@ typedef $$LocalSprayApplicationPlotsTableCreateCompanionBuilder =
       required String plotId,
       required double treatedAreaM2,
       required String cropEppoCode,
+      Value<String?> cropPurpose,
       Value<int> rowid,
     });
 typedef $$LocalSprayApplicationPlotsTableUpdateCompanionBuilder =
@@ -28705,6 +28833,7 @@ typedef $$LocalSprayApplicationPlotsTableUpdateCompanionBuilder =
       Value<String> plotId,
       Value<double> treatedAreaM2,
       Value<String> cropEppoCode,
+      Value<String?> cropPurpose,
       Value<int> rowid,
     });
 
@@ -28739,6 +28868,11 @@ class $$LocalSprayApplicationPlotsTableFilterComposer
 
   ColumnFilters<String> get cropEppoCode => $composableBuilder(
     column: $table.cropEppoCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cropPurpose => $composableBuilder(
+    column: $table.cropPurpose,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -28776,6 +28910,11 @@ class $$LocalSprayApplicationPlotsTableOrderingComposer
     column: $table.cropEppoCode,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get cropPurpose => $composableBuilder(
+    column: $table.cropPurpose,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalSprayApplicationPlotsTableAnnotationComposer
@@ -28805,6 +28944,11 @@ class $$LocalSprayApplicationPlotsTableAnnotationComposer
 
   GeneratedColumn<String> get cropEppoCode => $composableBuilder(
     column: $table.cropEppoCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get cropPurpose => $composableBuilder(
+    column: $table.cropPurpose,
     builder: (column) => column,
   );
 }
@@ -28860,6 +29004,7 @@ class $$LocalSprayApplicationPlotsTableTableManager
                 Value<String> plotId = const Value.absent(),
                 Value<double> treatedAreaM2 = const Value.absent(),
                 Value<String> cropEppoCode = const Value.absent(),
+                Value<String?> cropPurpose = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalSprayApplicationPlotsCompanion(
                 id: id,
@@ -28867,6 +29012,7 @@ class $$LocalSprayApplicationPlotsTableTableManager
                 plotId: plotId,
                 treatedAreaM2: treatedAreaM2,
                 cropEppoCode: cropEppoCode,
+                cropPurpose: cropPurpose,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -28876,6 +29022,7 @@ class $$LocalSprayApplicationPlotsTableTableManager
                 required String plotId,
                 required double treatedAreaM2,
                 required String cropEppoCode,
+                Value<String?> cropPurpose = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LocalSprayApplicationPlotsCompanion.insert(
                 id: id,
@@ -28883,6 +29030,7 @@ class $$LocalSprayApplicationPlotsTableTableManager
                 plotId: plotId,
                 treatedAreaM2: treatedAreaM2,
                 cropEppoCode: cropEppoCode,
+                cropPurpose: cropPurpose,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

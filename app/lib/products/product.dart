@@ -101,6 +101,7 @@ class ProductUse {
     required this.waitingPeriods,
     required this.restrictions,
     required this.farmCrops,
+    this.purposes,
     this.field,
     this.technique,
     this.bbchFrom,
@@ -127,6 +128,13 @@ class ProductUse {
     ],
     restrictions: _restrictions(j['restrictions']),
     farmCrops: [for (final c in j['farm_crops'] as List<dynamic>? ?? const []) c as String],
+    purposes: switch (j['purposes']) {
+      final List<dynamic> l => [
+        for (final p in l.cast<Map<String, dynamic>>())
+          (code: p['code'] as String, name: (p['name'] ?? p['code']) as String),
+      ],
+      _ => null,
+    },
     field: j['field'] as String?,
     technique: j['technique'] as String?,
     bbchFrom: j['bbch_from'] as String?,
@@ -153,6 +161,10 @@ class ProductUse {
 
   /// EPPO codes of the farm's crops this use covers, e.g. VITVI.
   final List<String> farmCrops;
+
+  /// What the use is limited to or excluded for (BVL code list 31, ADR-113). Empty: no
+  /// restriction. Null: the data are from before the server read it, so not known.
+  final List<({String code, String name})>? purposes;
   final String? field;
   final String? technique;
   final String? bbchFrom;

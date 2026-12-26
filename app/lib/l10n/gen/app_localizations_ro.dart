@@ -6538,4 +6538,100 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get fertNeedsMissingConfirm =>
       'Preluați aceste unități? Cele existente rămân neschimbate.';
+
+  @override
+  String get purposeTitle => 'Scopul culturii';
+
+  @override
+  String get purposeNone => 'Nespecificat';
+
+  @override
+  String get purposeMissing => 'Scopul culturii nespecificat';
+
+  @override
+  String get purposeHint =>
+      'Unele produse sunt omologate doar pentru un anumit scop. Fără această informație aplicația nu poate verifica.';
+
+  @override
+  String get purposeGrain => 'Pentru boabe';
+
+  @override
+  String get purposeMaizeGrain => 'Porumb boabe';
+
+  @override
+  String get purposeMaizeSilage => 'Porumb siloz';
+
+  @override
+  String get purposeMaizeFeed => 'Porumb furajer';
+
+  @override
+  String get purposeSilage => 'Pentru siloz';
+
+  @override
+  String get purposeCcm => 'Corn-Cob-Mix (CCM)';
+
+  @override
+  String get purposeForage => 'Furaj';
+
+  @override
+  String get purposeBiofuel => 'Biocombustibil';
+
+  @override
+  String get purposeSeed => 'Producere de sămânță';
+
+  @override
+  String get purposeSeedPotato => 'Cartof de sămânță';
+
+  @override
+  String get purposeWare => 'Cartof de consum';
+
+  @override
+  String get purposeProcessing => 'Cartof pentru industrie';
+
+  @override
+  String get purposeStarch => 'Cartof pentru amidon';
+
+  @override
+  String get purposeQualityAb => 'Grâu de calitate A/B';
+
+  @override
+  String get purposeQualityC => 'Grâu de calitate C';
+
+  @override
+  String get purposeQualityE => 'Grâu de calitate E';
+
+  @override
+  String get purposeBrewing => 'Pentru bere';
+
+  @override
+  String get purposeWholecrop => 'Siloz din plante întregi';
+
+  @override
+  String get purposeOil => 'Pentru semințe/ulei';
+
+  @override
+  String get purposeFibre => 'Pentru fibre';
+
+  @override
+  String get purposeWine => 'Struguri de vin';
+
+  @override
+  String usePurpose(String purposes) {
+    return 'Scop: $purposes';
+  }
+
+  @override
+  String get uncheckedPurpose => 'scopul culturii (nespecificat la cultura parcelei)';
+
+  @override
+  String get uncheckedPurposeUnclear =>
+      'scopul culturii (datele BVL nu spun clar dacă se potrivește)';
+
+  @override
+  String get uncheckedPurposeData => 'scopul culturii (încă nu este în datele produselor)';
+
+  @override
+  String warnPurpose(String product, String plots, String limits) {
+    return '$product: neomologat pentru scopul culturii de pe $plots. În date: $limits.';
+  }
 }

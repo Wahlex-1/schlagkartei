@@ -1,5 +1,6 @@
 import '../api/api_client.dart';
 import '../core/season.dart';
+import 'crop_purpose.dart';
 import 'plot.dart';
 
 /// Built-in choices of the plot description (ADR-099); any other text is the
@@ -257,9 +258,11 @@ class PlotDescriptionApi {
         as Map<String, dynamic>,
   );
 
-  static Map<String, Object?> _crop(({String code, String name}) c) => {
+  static Map<String, Object?> _crop(CropKey c) => {
     'crop_eppo_code': c.code,
     'crop_name': c.name,
+    // Servers before ADR-113 leave it out.
+    'purpose': c.purpose,
   };
 
   /// Creates ([version] null) or changes the values of [season]; with [crop] also the
@@ -270,7 +273,7 @@ class PlotDescriptionApi {
     SeasonValues values, {
     int? version,
     PlotCropInfo? currentCrop,
-    ({String code, String name})? crop,
+    CropKey? crop,
   }) async => PlotSeasonInfo.fromJson(
     await _api.put(
       '/api/v1/admin/plots/$plotId/seasons/$season',
@@ -289,7 +292,7 @@ class PlotDescriptionApi {
     List<String> plotIds, {
     bool copyPrevious = false,
     Map<String, Object?> values = const {},
-    ({String code, String name})? crop,
+    CropKey? crop,
   }) async => Survey.fromJson(
     await _api.post(
       '/api/v1/admin/plot-seasons/bulk',

@@ -300,6 +300,7 @@ class SyncService {
                 season: d['season'] as int,
                 cropEppoCode: d['crop_eppo_code'] as String,
                 cropName: d['crop_name'] as String,
+                purpose: Value(d['purpose'] as String?),
                 notes: Value(d['notes'] as String?),
                 active: d['active'] as bool,
                 version: d['version'] as int,
@@ -453,6 +454,7 @@ class SyncService {
                 plotId: d['plot_id'] as String,
                 treatedAreaM2: _double(d['treated_area_m2'])!,
                 cropEppoCode: d['crop_eppo_code'] as String,
+                cropPurpose: Value(d['crop_purpose'] as String?),
               ),
             );
       case 'spray_application_items':

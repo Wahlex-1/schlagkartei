@@ -116,6 +116,7 @@ class LocalPlotCrops extends Table {
   IntColumn get season => integer()();
   TextColumn get cropEppoCode => text()();
   TextColumn get cropName => text()();
+  TextColumn get purpose => text().nullable()();
   TextColumn get notes => text().nullable()();
   BoolColumn get active => boolean()();
   IntColumn get version => integer()();
@@ -272,6 +273,7 @@ class LocalSprayApplicationPlots extends Table {
   TextColumn get plotId => text()();
   RealColumn get treatedAreaM2 => real()();
   TextColumn get cropEppoCode => text()();
+  TextColumn get cropPurpose => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -688,7 +690,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 24;
+  int get schemaVersion => 25;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -793,6 +795,15 @@ class AppDatabase extends _$AppDatabase {
         }
         if (from >= 7 && !await _hasColumn('local_spray_applications', 'task_id')) {
           await m.addColumn(localSprayApplications, localSprayApplications.taskId);
+        }
+      }
+      // Intended use of a crop, also with an application (ADR-113).
+      if (from < 25) {
+        if (from >= 2 && !await _hasColumn('local_plot_crops', 'purpose')) {
+          await m.addColumn(localPlotCrops, localPlotCrops.purpose);
+        }
+        if (from >= 7 && !await _hasColumn('local_spray_application_plots', 'crop_purpose')) {
+          await m.addColumn(localSprayApplicationPlots, localSprayApplicationPlots.cropPurpose);
         }
       }
       if (from < 7) {

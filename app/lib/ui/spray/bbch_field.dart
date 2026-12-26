@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../spray/bbch_scales.dart';
 import '../widgets/sheet.dart';
+import 'treatment_choice_view.dart';
 
 String bbchScaleText(AppLocalizations l10n, BbchScale scale) => switch (scale) {
   BbchScale.vine => l10n.bbchScaleVine,
@@ -29,7 +30,7 @@ class BbchField extends StatefulWidget {
   final TextEditingController controller;
 
   /// Crops of the chosen plots, the largest area first; it decides on the scale.
-  final List<({String code, String name, double areaM2})> crops;
+  final List<CropArea> crops;
   final String label;
   final bool required;
 

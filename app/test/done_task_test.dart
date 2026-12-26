@@ -265,6 +265,20 @@ void main() {
     await db.migration.onUpgrade(db.createMigrator(), 22, 24);
   });
 
+  test('an update from schema 24 adds the purpose and pulls everything again', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.setPullCursor(42);
+    await db.customStatement('ALTER TABLE local_plot_crops DROP COLUMN purpose');
+    await db.customStatement('ALTER TABLE local_spray_application_plots DROP COLUMN crop_purpose');
+    for (var i = 0; i < 2; i++) {
+      await db.migration.onUpgrade(db.createMigrator(), 24, 25);
+      expect(await db.select(db.localPlotCrops).get(), isEmpty);
+      expect(await db.select(db.localSprayApplicationPlots).get(), isEmpty);
+    }
+    expect(await db.pullCursor(), 0);
+  });
+
   group('progress of a task that needs its record', () {
     const task = TaskInfo(
       id: 't',

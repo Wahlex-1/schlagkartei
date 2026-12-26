@@ -1,3 +1,4 @@
+import 'crop_purpose.dart';
 import 'geometry.dart';
 
 enum PlotKind { vineyard, arable }
@@ -76,6 +77,7 @@ class PlotCropInfo {
     required this.cropEppoCode,
     required this.cropName,
     required this.version,
+    this.purpose,
     this.notes,
   });
 
@@ -84,6 +86,7 @@ class PlotCropInfo {
     season: j['season'] as int,
     cropEppoCode: j['crop_eppo_code'] as String,
     cropName: j['crop_name'] as String,
+    purpose: j['purpose'] as String?,
     notes: j['notes'] as String?,
     version: j['version'] as int,
   );
@@ -92,6 +95,12 @@ class PlotCropInfo {
   final int season;
   final String cropEppoCode;
   final String cropName;
+
+  /// As entered ([CropPurpose]); null where nothing was, see [grownFor].
+  final String? purpose;
+
+  /// What the crop is grown for: as entered, else what its name says.
+  String? get grownFor => purpose ?? purposeOfName(cropEppoCode, cropName);
   final String? notes;
   final int version;
 }

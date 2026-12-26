@@ -6552,4 +6552,99 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get fertNeedsMissingConfirm => 'Przejąć te jednostki? Istniejące pozostaną bez zmian.';
+
+  @override
+  String get purposeTitle => 'Przeznaczenie';
+
+  @override
+  String get purposeNone => 'Nie podano';
+
+  @override
+  String get purposeMissing => 'Nie podano przeznaczenia';
+
+  @override
+  String get purposeHint =>
+      'Niektóre środki są dopuszczone tylko do jednego przeznaczenia. Bez tej informacji aplikacja nie może tego sprawdzić.';
+
+  @override
+  String get purposeGrain => 'Na ziarno';
+
+  @override
+  String get purposeMaizeGrain => 'Kukurydza na ziarno';
+
+  @override
+  String get purposeMaizeSilage => 'Kukurydza na kiszonkę';
+
+  @override
+  String get purposeMaizeFeed => 'Kukurydza pastewna';
+
+  @override
+  String get purposeSilage => 'Na kiszonkę';
+
+  @override
+  String get purposeCcm => 'Corn-Cob-Mix (CCM)';
+
+  @override
+  String get purposeForage => 'Na paszę';
+
+  @override
+  String get purposeBiofuel => 'Biopaliwo';
+
+  @override
+  String get purposeSeed => 'Produkcja nasion';
+
+  @override
+  String get purposeSeedPotato => 'Sadzeniaki';
+
+  @override
+  String get purposeWare => 'Ziemniak jadalny';
+
+  @override
+  String get purposeProcessing => 'Ziemniak przemysłowy';
+
+  @override
+  String get purposeStarch => 'Ziemniak skrobiowy';
+
+  @override
+  String get purposeQualityAb => 'Pszenica klasy A/B';
+
+  @override
+  String get purposeQualityC => 'Pszenica klasy C';
+
+  @override
+  String get purposeQualityE => 'Pszenica klasy E';
+
+  @override
+  String get purposeBrewing => 'Na cele browarne';
+
+  @override
+  String get purposeWholecrop => 'Kiszonka z całych roślin';
+
+  @override
+  String get purposeOil => 'Na nasiona/olej';
+
+  @override
+  String get purposeFibre => 'Na włókno';
+
+  @override
+  String get purposeWine => 'Winogrona na wino';
+
+  @override
+  String usePurpose(String purposes) {
+    return 'Przeznaczenie: $purposes';
+  }
+
+  @override
+  String get uncheckedPurpose => 'przeznaczenie (nie podano przy uprawie działki)';
+
+  @override
+  String get uncheckedPurposeUnclear => 'przeznaczenie (dane BVL nie rozstrzygają, czy pasuje)';
+
+  @override
+  String get uncheckedPurposeData => 'przeznaczenie (jeszcze nie ma w danych środków)';
+
+  @override
+  String warnPurpose(String product, String plots, String limits) {
+    return '$product: brak zezwolenia dla przeznaczenia uprawy na $plots. W danych: $limits.';
+  }
 }

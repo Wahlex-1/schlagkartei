@@ -89,6 +89,7 @@ class LocalPlotRepository implements PlotRepository {
               season: c.season,
               cropEppoCode: c.cropEppoCode,
               cropName: c.cropName,
+              purpose: c.purpose,
               notes: c.notes,
               version: c.version,
             ),

@@ -5,6 +5,7 @@ import '../../api/api_exception.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../plots/crop_purpose.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/plan_checks.dart';
@@ -189,6 +190,11 @@ String warningText(AppLocalizations l10n, PlanWarning w, String locale) {
     NoUseForCropWarning(:final plots) => l10n.sprayWarnCrop(
       p.name,
       plots.map((pl) => pl.name).join(', '),
+    ),
+    NoUseForPurposeWarning(:final plots, :final limits) => l10n.warnPurpose(
+      p.name,
+      plots.map((pl) => pl.name).join(', '),
+      limits.join(', '),
     ),
     StockShortWarning(:final needed, :final available) => l10n.sprayWarnStock(
       p.name,
@@ -384,7 +390,7 @@ class RulesFooter extends StatelessWidget {
 /// "3,2 kg/ha" chip texts for the authorised doses of [product] on [crops].
 List<double> doseSuggestions(
   ProductInfo product,
-  Set<String> crops, {
+  Set<CropUse> crops, {
   Iterable<String> useIds = const [],
   String? stage,
 }) {

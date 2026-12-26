@@ -12,7 +12,9 @@ import '../../core/units.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
+import '../../plots/crop_purpose.dart';
 import '../../plots/plot.dart';
+import '../../sync/server_features.dart';
 import '../assistant/assistant_chat.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
@@ -24,6 +26,7 @@ import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
 import 'plot_texts.dart';
 import 'plots_screen.dart';
+import 'purpose_texts.dart';
 
 /// One plot with its data and the parcels it consists of (Flurstücksebene).
 class PlotDetailScreen extends ConsumerWidget {
@@ -211,7 +214,13 @@ class _Facts extends ConsumerWidget {
           (l10n.plotRowAzimuth, number(plot.rowAzimuthDeg)),
         ],
       ] else
-        (l10n.plotCropIn(season), plot.cropIn(season)?.cropName ?? l10n.plotCropNone),
+        (
+          l10n.plotCropIn(season),
+          switch (plot.cropIn(season)) {
+            final c? => cropInfoTitle(l10n, c),
+            null => l10n.plotCropNone,
+          },
+        ),
       (l10n.plotAreaCalc, Units.area(plot.areaM2Calc, locale)),
       if (plot.areaM2Official != null)
         (l10n.plotAreaOfficial, Units.area(plot.areaM2Official!, locale)),
@@ -308,14 +317,22 @@ class _Crops extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    // Loaded before a dialog reads it.
+    ref.watch(serverFeaturesProvider);
     return InsetGroup(
       header: l10n.plotCrops,
       children: [
         for (final crop in plot.crops)
           ListTile(
             leading: Text('${crop.season}'),
-            title: Text(crop.cropName),
-            subtitle: Text(crop.cropEppoCode),
+            title: Text(cropInfoTitle(l10n, crop)),
+            subtitle: Text(
+              [
+                crop.cropEppoCode,
+                if (_asksPurpose(ref, crop) && crop.grownFor == null) l10n.purposeMissing,
+              ].join(' · '),
+            ),
+            onTap: _asksPurpose(ref, crop) ? () => _setPurpose(context, ref, crop) : null,
             trailing: isAdmin
                 ? IconButton(
                     icon: const Icon(Icons.delete_outline),
@@ -338,10 +355,29 @@ class _Crops extends ConsumerWidget {
     );
   }
 
+  bool _asksPurpose(WidgetRef ref, PlotCropInfo crop) =>
+      isAdmin && takesPurpose(ref) && purposesOf(crop.cropEppoCode, crop.cropName).isNotEmpty;
+
+  Future<void> _setPurpose(BuildContext context, WidgetRef ref, PlotCropInfo crop) async {
+    final picked = await pickPurpose(context, (
+      code: crop.cropEppoCode,
+      name: crop.cropName,
+      purpose: crop.purpose,
+    ));
+    if (picked == null || picked.purpose == crop.purpose || !context.mounted) return;
+    await _run(context, ref, (api) => api.setCropPurpose(crop.id, crop.version, picked.purpose));
+  }
+
   Future<void> _addCrop(BuildContext context, WidgetRef ref) async {
     final services = ref.read(servicesProvider);
     if (services == null) return;
-    final added = await showAddCropDialog(context, services.plotAdmin, plot);
+    final added = await showAddCropDialog(
+      context,
+      services.plotAdmin,
+      plot,
+      withPurpose:
+          ref.read(serverFeaturesProvider).value?.contains(ServerFeature.cropPurpose) ?? false,
+    );
     if ((added ?? false) && context.mounted) await _refresh(context, ref);
   }
 

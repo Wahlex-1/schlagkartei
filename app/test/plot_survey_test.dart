@@ -5,6 +5,7 @@ import 'package:schlagkartei/auth/auth_controller.dart';
 import 'package:schlagkartei/core/time.dart';
 import 'package:schlagkartei/farm/farm_type.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
+import 'package:schlagkartei/plots/crop_purpose.dart';
 import 'package:schlagkartei/plots/plot.dart';
 import 'package:schlagkartei/plots/plot_description.dart';
 import 'package:schlagkartei/ui/overview/plot_season_notice.dart';
@@ -65,9 +66,11 @@ class _Api implements PlotDescriptionApi {
     List<String> plotIds, {
     bool copyPrevious = false,
     Map<String, Object?> values = const {},
-    ({String code, String name})? crop,
+    CropKey? crop,
   }) async {
-    calls.add('bulk $season $plotIds copy=$copyPrevious $values ${crop?.code}');
+    calls.add(
+      'bulk $season $plotIds copy=$copyPrevious $values ${crop?.code}${crop?.purpose == null ? '' : '/${crop!.purpose}'}',
+    );
     return Survey.fromJson(_survey(old: old));
   }
 
@@ -78,9 +81,11 @@ class _Api implements PlotDescriptionApi {
     SeasonValues values, {
     int? version,
     PlotCropInfo? currentCrop,
-    ({String code, String name})? crop,
+    CropKey? crop,
   }) async {
-    calls.add('save $plotId $season v$version ${values.catchCrop} ${values.soil} ${crop?.code}');
+    calls.add(
+      'save $plotId $season v$version ${values.catchCrop} ${values.soil} ${crop?.code}${crop?.purpose == null ? '' : '/${crop!.purpose}'}',
+    );
     return PlotSeasonInfo(id: 'x', plotId: plotId, season: season, version: 2);
   }
 
@@ -157,7 +162,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Winterweichweizen'));
     await tester.pumpAndSettle();
-    expect(api.calls, ['bulk 2027 [f] copy=false {} TRZAW']);
+    // The quality of wheat is asked for once, it decides on the fertiliser need.
+    await tester.tap(find.byType(DropdownButtonFormField<String?>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('E-Weizen').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Speichern'));
+    await tester.pumpAndSettle();
+    expect(api.calls, ['bulk 2027 [f] copy=false {} TRZAW/quality_e']);
+
+    // Silage maize says it already.
+    await tester.tap(find.text('Kultur setzen'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Silomais'));
+    await tester.pumpAndSettle();
+    expect(api.calls.last, 'bulk 2027 [f] copy=false {} ZEAMX');
 
     await tester.tap(find.text('Zwischenfrucht setzen'));
     await tester.pumpAndSettle();

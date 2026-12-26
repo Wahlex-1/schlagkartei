@@ -6,7 +6,8 @@ import 'package:schlagkartei/spray/spray_application.dart';
 import 'package:schlagkartei/spray/treatment_choice.dart';
 import 'package:schlagkartei/spray/use_rules.dart';
 
-PlotCropInfo _crop(int season, String code, String name) => PlotCropInfo(
+PlotCropInfo _crop(int season, String code, String name, [String? purpose]) => PlotCropInfo(
+  purpose: purpose,
   id: '$season$code',
   season: season,
   cropEppoCode: code,
@@ -50,8 +51,10 @@ ProductUse _use(
   int? interval,
   String unit = 'Tag(e)',
   List<Restriction> restrictions = const [],
+  List<String>? purposes = const [],
 }) => ProductUse(
   id: id,
+  purposes: purposes == null ? null : [for (final p in purposes) (code: p, name: 'Zweck $p')],
   crops: const [],
   pests: [(id, false)],
   doses: doses,
@@ -405,7 +408,7 @@ void main() {
       const wheat = TreatmentChoice(
         branch: PlotKind.arable,
         season: 2027,
-        crops: {(code: 'TRZAW', name: 'Winterweichweizen')},
+        crops: {(code: 'TRZAW', name: 'Winterweichweizen', purpose: null)},
       );
       expect(
         [
@@ -419,7 +422,7 @@ void main() {
     test('grain and silage maize differ by name, an own name fits both', () {
       const choice = TreatmentChoice(
         branch: PlotKind.arable,
-        crops: {(code: 'ZEAMX', name: 'Silomais')},
+        crops: {(code: 'ZEAMX', name: 'Silomais', purpose: 'silage')},
       );
       expect(
         [
@@ -440,13 +443,16 @@ void main() {
 
     test('products: authorised, partly, not, or not known', () {
       const grown = {'VITVI', 'TRZAW', 'BEAVA'};
+      const wheat = (code: 'TRZAW', purpose: null);
+      const beet = (code: 'BEAVA', purpose: null);
+      const sunflower = (code: 'HELAN', purpose: null);
       final product = _product([_use('u')]);
-      expect(productFit(product, {'TRZAW'}, grown), ProductFit.all);
-      expect(productFit(product, {'TRZAW', 'BEAVA'}, grown), ProductFit.some);
-      expect(productFit(product, {'BEAVA'}, grown), ProductFit.none);
+      expect(productFit(product, {wheat}, grown), ProductFit.all);
+      expect(productFit(product, {wheat, beet}, grown), ProductFit.some);
+      expect(productFit(product, {beet}, grown), ProductFit.none);
       // The device has no uses for a crop the farm does not grow.
-      expect(productFit(product, {'HELAN'}, grown), ProductFit.unknown);
-      expect(productFit(_product([], bvl: false), {'BEAVA'}, grown), ProductFit.unknown);
+      expect(productFit(product, {sunflower}, grown), ProductFit.unknown);
+      expect(productFit(_product([], bvl: false), {beet}, grown), ProductFit.unknown);
       expect(productFit(product, const {}, grown), ProductFit.all);
       expect(grownCodes([both, _vineyard], DateTime.utc(2026, 12, 1)), {'VITVI', 'TRZAW'});
     });

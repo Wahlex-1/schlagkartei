@@ -6,6 +6,7 @@ import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../plots/crop_purpose.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/plan_checks.dart';
@@ -17,6 +18,7 @@ import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
+import '../plots/purpose_texts.dart';
 import '../products/add_product.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
@@ -166,7 +168,9 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
 
   List<PlotInfo> get _plots => [for (final id in _plotIds) ?_plotById[id]];
 
-  Set<String> get _crops => {for (final p in _plots) ?cropOf(p, _day, season: _cropSeasons[p.id])};
+  Set<CropUse> get _crops => {
+    for (final p in _plots) ?cropUseOf(p, _day, season: _cropSeasons[p.id]),
+  };
 
   void _choose(TreatmentChoice choice) => setState(() {
     // A new harvest year holds for the plots chosen already, too.
@@ -266,12 +270,12 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
   }
 
   /// Crops to look for products: the chosen ones, else those of the plots.
-  Set<String> get _wanted => _choice.codes.isEmpty ? _crops : _choice.codes;
+  Set<CropUse> get _wanted => _choice.uses.isEmpty ? _crops : _choice.uses;
 
   String get _wantedNames {
     final l10n = AppLocalizations.of(context);
     if (_choice.isArable && _choice.crops.isNotEmpty) {
-      return _choice.crops.map((c) => c.name).join(', ');
+      return _choice.crops.map((c) => cropTitle(l10n, c)).join(', ');
     }
     if (_choice.branch == PlotKind.vineyard) return l10n.bbchScaleVine;
     return cropsOfPlots(l10n, _plots, _day, _cropSeasons).map((c) => c.name).join(', ');
@@ -286,7 +290,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
           for (final p in widget.products)
             if (!taken.contains(p.id)) p,
         ],
-        codes: _wanted,
+        crops: _wanted,
         grown: grownCodes(widget.plots, berlinToday()),
         cropNames: _wantedNames,
       ),
@@ -308,7 +312,9 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
         [
           plot?.name ?? l10n.sprayUnknown,
           if (crop != null)
-            choices.length > 1 ? l10n.applCropOption(crop.cropName, crop.season) : crop.cropName,
+            choices.length > 1
+                ? l10n.applCropOption(cropInfoTitle(l10n, crop), crop.season)
+                : cropInfoTitle(l10n, crop),
         ].join(' · '),
       ),
       avatar: choices.length > 1 ? const Icon(Icons.swap_horiz, size: 18) : null,
@@ -332,7 +338,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     final grown = grownCodes(widget.plots, berlinToday());
     final unfit = [
       for (final i in _items)
-        if (productFit(i.product, _choice.codes, grown) == ProductFit.none) i,
+        if (productFit(i.product, _choice.uses, grown) == ProductFit.none) i,
     ];
     final history = ref.watch(sprayHistoryProvider);
     final features = ref.watch(serverFeaturesProvider).value;
@@ -569,24 +575,24 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
 }
 
 /// Picks one of [products] or, for `admin`, a new one (ADR-110); returns null if
-/// cancelled. With [codes] (EPPO) those without an authorised use for them stay hidden
+/// cancelled. With [crops] those without an authorised use for them stay hidden
 /// until asked for (ADR-111).
 class ProductPickerDialog extends StatefulWidget {
   const ProductPickerDialog({
     required this.products,
-    this.codes = const {},
+    this.crops = const {},
     this.grown = const {},
     this.cropNames = '',
     super.key,
   });
 
   final List<ProductInfo> products;
-  final Set<String> codes;
+  final Set<CropUse> crops;
 
   /// Crops this device has the authorised uses for.
   final Set<String> grown;
 
-  /// [codes] in words.
+  /// [crops] in words.
   final String cropNames;
 
   @override
@@ -597,7 +603,7 @@ class _ProductPickerDialogState extends State<ProductPickerDialog> {
   var _query = '';
   var _onlyFitting = true;
 
-  ProductFit _fit(ProductInfo p) => productFit(p, widget.codes, widget.grown);
+  ProductFit _fit(ProductInfo p) => productFit(p, widget.crops, widget.grown);
 
   @override
   Widget build(BuildContext context) {
@@ -627,7 +633,7 @@ class _ProductPickerDialogState extends State<ProductPickerDialog> {
               alignment: Alignment.centerLeft,
               child: AddProductButton(onAdded: (p) => Navigator.pop(context, p)),
             ),
-            if (widget.codes.isNotEmpty)
+            if (widget.crops.isNotEmpty)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,

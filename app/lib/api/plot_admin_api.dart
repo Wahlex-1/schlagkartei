@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import '../plots/crop_purpose.dart';
 import '../plots/geometry.dart';
 import '../plots/plot.dart';
 import '../plots/plot_group.dart';
@@ -231,9 +232,20 @@ class PlotAdminApi {
     ),
   );
 
-  Future<void> addCrop(String plotId, int season, String eppoCode, String name) => _api.post(
+  Future<void> addCrop(String plotId, int season, CropKey crop) => _api.post(
     '/api/v1/admin/plots/$plotId/crops',
-    body: {'season': season, 'crop_eppo_code': eppoCode, 'crop_name': name},
+    body: {
+      'season': season,
+      'crop_eppo_code': crop.code,
+      'crop_name': crop.name,
+      'purpose': crop.purpose,
+    },
+  );
+
+  /// The intended use of a season's crop; null takes the entry back (ADR-113).
+  Future<void> setCropPurpose(String cropId, int version, String? purpose) => _api.patch(
+    '/api/v1/admin/plot-crops/$cropId',
+    body: {'version': version, 'purpose': purpose},
   );
 
   /// Crops of the BVL code list by name or EPPO code (ADR-109).

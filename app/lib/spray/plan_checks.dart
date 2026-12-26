@@ -1,5 +1,6 @@
 import '../core/season.dart';
 import '../core/time.dart';
+import '../plots/crop_purpose.dart';
 import '../plots/plot.dart';
 import '../products/product.dart';
 import 'use_rules.dart';
@@ -29,6 +30,16 @@ class NoUseForCropWarning extends PlanWarning {
   const NoUseForCropWarning(super.product, {required this.plots});
 
   final List<PlotInfo> plots;
+}
+
+/// Authorised for the crop of these plots, but only for another intended use (ADR-113).
+class NoUseForPurposeWarning extends PlanWarning {
+  const NoUseForPurposeWarning(super.product, {required this.plots, required this.limits});
+
+  final List<PlotInfo> plots;
+
+  /// What the authorised uses are limited to, in the BVL's words.
+  final List<String> limits;
 }
 
 /// The stock does not cover the planned quantity.
@@ -122,6 +133,17 @@ PlotCropInfo? cropInfoOf(PlotInfo plot, DateTime day, {int? season}) {
   return choices.where((c) => c.season == season).firstOrNull ?? choices.firstOrNull;
 }
 
+/// The crop of [cropOf] with what it is grown for. Vineyards count as wine grapes: the
+/// app knows no table grapes (ADR-113).
+CropUse? cropUseOf(PlotInfo plot, DateTime day, {int? season}) {
+  if (plot.kind != PlotKind.arable) {
+    final code = plot.cropEppoCode ?? 'VITVI';
+    return (code: code, purpose: code == 'VITVI' ? CropPurpose.wine : null);
+  }
+  final info = cropInfoOf(plot, day, season: season);
+  return info == null ? null : (code: info.cropEppoCode, purpose: info.grownFor);
+}
+
 /// Dose of a BVL use converted to the product's unit per ha; null if not comparable.
 double? doseInUnit(UseDose dose, ProductUnit unit) {
   final amount = dose.amount;
@@ -138,11 +160,13 @@ double? doseInUnit(UseDose dose, ProductUnit unit) {
 /// chosen [useIds] and for [stage] where given.
 List<double> authorisedDoses(
   ProductInfo product,
-  Set<String> crops, {
+  Set<CropUse> crops, {
   Iterable<String> useIds = const [],
   String? stage,
 }) => [
-  for (final use in {for (final crop in crops) ...usesFor(product, crop, useIds)})
+  for (final use in {
+    for (final crop in crops) ...fittingUses(product, crop.code, crop.purpose, useIds),
+  })
     ...dosesOf(use, product.unit, stage: int.tryParse(stage ?? '')),
 ];
 

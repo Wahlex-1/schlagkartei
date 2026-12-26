@@ -11049,6 +11049,186 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Diese Einheiten übernehmen? Vorhandene bleiben unverändert.'**
   String get fertNeedsMissingConfirm;
+
+  /// No description provided for @purposeTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwendungszweck'**
+  String get purposeTitle;
+
+  /// No description provided for @purposeNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht angegeben'**
+  String get purposeNone;
+
+  /// No description provided for @purposeMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwendungszweck nicht angegeben'**
+  String get purposeMissing;
+
+  /// No description provided for @purposeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Manche Mittel sind nur für einen Zweck zugelassen. Ohne Angabe kann die App das nicht prüfen.'**
+  String get purposeHint;
+
+  /// No description provided for @purposeGrain.
+  ///
+  /// In de, this message translates to:
+  /// **'Körnernutzung'**
+  String get purposeGrain;
+
+  /// No description provided for @purposeMaizeGrain.
+  ///
+  /// In de, this message translates to:
+  /// **'Körnermais'**
+  String get purposeMaizeGrain;
+
+  /// No description provided for @purposeMaizeSilage.
+  ///
+  /// In de, this message translates to:
+  /// **'Silomais'**
+  String get purposeMaizeSilage;
+
+  /// No description provided for @purposeMaizeFeed.
+  ///
+  /// In de, this message translates to:
+  /// **'Futtermais'**
+  String get purposeMaizeFeed;
+
+  /// No description provided for @purposeSilage.
+  ///
+  /// In de, this message translates to:
+  /// **'Silage'**
+  String get purposeSilage;
+
+  /// No description provided for @purposeCcm.
+  ///
+  /// In de, this message translates to:
+  /// **'Corn-Cob-Mix (CCM)'**
+  String get purposeCcm;
+
+  /// No description provided for @purposeForage.
+  ///
+  /// In de, this message translates to:
+  /// **'Futter'**
+  String get purposeForage;
+
+  /// No description provided for @purposeBiofuel.
+  ///
+  /// In de, this message translates to:
+  /// **'Biokraftstoff'**
+  String get purposeBiofuel;
+
+  /// No description provided for @purposeSeed.
+  ///
+  /// In de, this message translates to:
+  /// **'Saatguterzeugung'**
+  String get purposeSeed;
+
+  /// No description provided for @purposeSeedPotato.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzkartoffel'**
+  String get purposeSeedPotato;
+
+  /// No description provided for @purposeWare.
+  ///
+  /// In de, this message translates to:
+  /// **'Speisekartoffel'**
+  String get purposeWare;
+
+  /// No description provided for @purposeProcessing.
+  ///
+  /// In de, this message translates to:
+  /// **'Wirtschafts-/Industriekartoffel'**
+  String get purposeProcessing;
+
+  /// No description provided for @purposeStarch.
+  ///
+  /// In de, this message translates to:
+  /// **'Stärkekartoffel'**
+  String get purposeStarch;
+
+  /// No description provided for @purposeQualityAb.
+  ///
+  /// In de, this message translates to:
+  /// **'A-/B-Weizen'**
+  String get purposeQualityAb;
+
+  /// No description provided for @purposeQualityC.
+  ///
+  /// In de, this message translates to:
+  /// **'C-Weizen'**
+  String get purposeQualityC;
+
+  /// No description provided for @purposeQualityE.
+  ///
+  /// In de, this message translates to:
+  /// **'E-Weizen'**
+  String get purposeQualityE;
+
+  /// No description provided for @purposeBrewing.
+  ///
+  /// In de, this message translates to:
+  /// **'Brauzwecke'**
+  String get purposeBrewing;
+
+  /// No description provided for @purposeWholecrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Ganzpflanzensilage (GPS)'**
+  String get purposeWholecrop;
+
+  /// No description provided for @purposeOil.
+  ///
+  /// In de, this message translates to:
+  /// **'Samen-/Ölnutzung'**
+  String get purposeOil;
+
+  /// No description provided for @purposeFibre.
+  ///
+  /// In de, this message translates to:
+  /// **'Fasernutzung'**
+  String get purposeFibre;
+
+  /// No description provided for @purposeWine.
+  ///
+  /// In de, this message translates to:
+  /// **'Keltertraube'**
+  String get purposeWine;
+
+  /// No description provided for @usePurpose.
+  ///
+  /// In de, this message translates to:
+  /// **'Zweck: {purposes}'**
+  String usePurpose(String purposes);
+
+  /// No description provided for @uncheckedPurpose.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwendungszweck (an der Kultur des Schlags nicht angegeben)'**
+  String get uncheckedPurpose;
+
+  /// No description provided for @uncheckedPurposeUnclear.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwendungszweck (die BVL-Angabe lässt offen, ob er passt)'**
+  String get uncheckedPurposeUnclear;
+
+  /// No description provided for @uncheckedPurposeData.
+  ///
+  /// In de, this message translates to:
+  /// **'Verwendungszweck (in den Mitteldaten noch nicht enthalten)'**
+  String get uncheckedPurposeData;
+
+  /// No description provided for @warnPurpose.
+  ///
+  /// In de, this message translates to:
+  /// **'{product}: für den Verwendungszweck auf {plots} nicht zugelassen. In den Daten steht: {limits}.'**
+  String warnPurpose(String product, String plots, String limits);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

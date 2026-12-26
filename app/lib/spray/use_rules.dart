@@ -6,6 +6,7 @@ import '../core/season.dart';
 import '../core/time.dart';
 import '../data/database.dart';
 import '../plots/crop_catalog.dart';
+import '../plots/crop_purpose.dart';
 import '../plots/plot.dart';
 import '../products/product.dart';
 import 'plan_checks.dart';
@@ -17,6 +18,25 @@ List<ProductUse> usesFor(ProductInfo product, String crop, [Iterable<String> use
   final all = [
     for (final u in product.uses)
       if (u.farmCrops.contains(crop)) u,
+  ];
+  final chosen = [
+    for (final u in all)
+      if (useIds.contains(u.id)) u,
+  ];
+  return chosen.isEmpty ? all : chosen;
+}
+
+/// Like [usesFor], without the uses that are certainly not for [purpose] (ADR-113).
+/// Those where that is open stay in, see [purposeFits].
+List<ProductUse> fittingUses(
+  ProductInfo product,
+  String crop,
+  String? purpose, [
+  Iterable<String> useIds = const [],
+]) {
+  final all = [
+    for (final u in usesFor(product, crop))
+      if (purposeFits(u, purpose) != false) u,
   ];
   final chosen = [
     for (final u in all)
@@ -216,6 +236,15 @@ enum Unchecked {
 
   /// A plot has no crop for the season.
   crop,
+
+  /// A use is limited to a purpose, and the plot does not say what the crop is for.
+  purpose,
+
+  /// The BVL's wording leaves open whether the use covers the purpose.
+  purposeUnclear,
+
+  /// The data of the product are from before the server read the purposes.
+  purposeData,
   dose,
 
   /// The stage is not known yet, but the use is limited to some.
@@ -279,13 +308,15 @@ UseCheck checkUses({
 
   final date = AppTime.toBerlin(day);
   final stage = RegExp(r'^\d{2}$').hasMatch(bbchStage ?? '') ? int.parse(bbchStage!) : null;
-  final byCrop = <String, List<PlotInfo>>{};
+  final byCrop = <CropUse, List<PlotInfo>>{};
   for (final p in plots) {
-    final crop = cropOf(p, day, season: cropSeasons[p.id]);
+    final crop = cropUseOf(p, day, season: cropSeasons[p.id]);
     crop == null ? unchecked.add(Unchecked.crop) : (byCrop[crop] ??= []).add(p);
   }
 
   final uncovered = <PlotInfo>[];
+  final otherPurpose = <PlotInfo>[];
+  final limits = <String>{};
   final depends = <UseAspect>{};
   double? maxDose;
   final ranges = <String>{};
@@ -297,14 +328,31 @@ UseCheck checkUses({
   final closed = <String, Restriction>{};
   final hints = <String, Restriction>{};
 
-  for (final MapEntry(key: crop, value: cropPlots) in byCrop.entries) {
-    final uses = usesFor(product, crop, useIds);
+  for (final MapEntry(key: (code: crop, :purpose), value: cropPlots) in byCrop.entries) {
+    final uses = fittingUses(product, crop, purpose, useIds);
     if (uses.isEmpty) {
-      uncovered.addAll(cropPlots);
+      final others = usesFor(product, crop);
+      (others.isEmpty ? uncovered : otherPurpose).addAll(cropPlots);
+      limits.addAll([for (final u in others) ...?u.purposes?.map((p) => p.name)]);
       continue;
     }
+    // Uses whose purpose is open never make something fine by themselves.
+    final sure = [for (final u in uses) purposeFits(u, purpose) ?? false];
+    void needsPurpose(List<bool?> results) {
+      if ([for (final (i, r) in results.indexed) sure[i] && r != false].contains(true)) return;
+      for (final (i, r) in results.indexed) {
+        if (sure[i] || r == false) continue;
+        unchecked.add(
+          uses[i].purposes == null
+              ? Unchecked.purposeData
+              : purpose == null && purposesOf(crop, '').isNotEmpty
+              ? Unchecked.purpose
+              : Unchecked.purposeUnclear,
+        );
+      }
+    }
 
-    final limits = [
+    final maxDoses = [
       for (final u in uses)
         dosesOf(
           u,
@@ -312,18 +360,22 @@ UseCheck checkUses({
           stage: stage,
         ).fold<double?>(null, (max, d) => max == null || d > max ? d : max),
     ];
-    final doses = _Verdict([for (final max in limits) max == null ? null : dose <= max + 1e-9]);
+    final doseResults = [for (final max in maxDoses) max == null ? null : dose <= max + 1e-9];
+    needsPurpose(doseResults);
+    final doses = _Verdict(doseResults);
     if (doses.unknown > 0) unchecked.add(Unchecked.dose);
     if (doses.depends) depends.add(UseAspect.dose);
     if (doses.violated) {
-      final max = limits.nonNulls.reduce((a, b) => a > b ? a : b);
+      final max = maxDoses.nonNulls.reduce((a, b) => a > b ? a : b);
       if (maxDose == null || max < maxDose) maxDose = max;
     }
 
     if (stage == null) {
       if (uses.any((u) => u.bbchFrom != null || u.bbchTo != null)) unchecked.add(Unchecked.stage);
     } else {
-      final stages = _Verdict([for (final u in uses) bbchAllows(u, stage)]);
+      final stageResults = [for (final u in uses) bbchAllows(u, stage)];
+      needsPurpose(stageResults);
+      final stages = _Verdict(stageResults);
       if (stages.depends) depends.add(UseAspect.stage);
       if (stages.violated) {
         ranges.addAll([for (final u in uses) '${u.bbchFrom ?? ''}–${u.bbchTo ?? ''}']);
@@ -347,9 +399,11 @@ UseCheck checkUses({
         final season =
             cropInfoOf(plot, day, season: cropSeasons[plot.id])?.season ?? seasonOf(date);
         final count = 1 + countedTogether(before, plot, crop, day, season);
-        final counts = _Verdict([
+        final countResults = [
           for (final u in uses) u.applicationsMax == null ? null : count <= u.applicationsMax!,
-        ]);
+        ];
+        needsPurpose(countResults);
+        final counts = _Verdict(countResults);
         if (counts.depends) depends.add(UseAspect.count);
         if (counts.violated) {
           crowded.add(plot);
@@ -358,12 +412,14 @@ UseCheck checkUses({
           if (count > reachedCount) reachedCount = count;
         }
         final days = [for (final a in before) AppTime.toBerlin(a.startedAt)];
-        final intervals = _Verdict([
+        final intervalResults = [
           for (final u in uses)
             u.intervalFrom != null && nextAllowed(u, date) == null
                 ? null
                 : days.every((other) => _farEnough(u, date, other)),
-        ]);
+        ];
+        needsPurpose(intervalResults);
+        final intervals = _Verdict(intervalResults);
         if (intervals.depends) depends.add(UseAspect.interval);
         if (intervals.violated) {
           tooSoon.add(plot);
@@ -398,6 +454,9 @@ UseCheck checkUses({
   }
 
   if (uncovered.isNotEmpty) warnings.add(NoUseForCropWarning(product, plots: uncovered));
+  if (otherPurpose.isNotEmpty) {
+    warnings.add(NoUseForPurposeWarning(product, plots: otherPurpose, limits: limits.toList()));
+  }
   if (maxDose != null) warnings.add(DoseTooHighWarning(product, dose: dose, maxDose: maxDose));
   if (ranges.isNotEmpty) {
     warnings.add(BbchOutsideWarning(product, stage: bbchStage!, ranges: ranges.toList()));

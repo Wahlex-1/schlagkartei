@@ -26,7 +26,16 @@ class _Server {
   final season = seasonOf(berlinToday());
   Map<String, Object?>? plan;
 
-  Map<String, Object?> _plot(String id, String name, {String? code, String? crop}) => {
+  /// Three maize fields and a product for silage maize only.
+  var maize = false;
+
+  Map<String, Object?> _plot(
+    String id,
+    String name, {
+    String? code,
+    String? crop,
+    String? purpose,
+  }) => {
     'id': id,
     'name': name,
     'kind': id.startsWith('v') ? 'vineyard' : 'arable',
@@ -45,6 +54,7 @@ class _Server {
           'season': season,
           'crop_eppo_code': code,
           'crop_name': crop,
+          'purpose': purpose,
           'version': 1,
           'active': true,
         },
@@ -65,8 +75,18 @@ class _Server {
     'active': true,
   };
 
-  Map<String, Object?> _use(String id, String pest, String from, String to, String crop) => {
+  Map<String, Object?> _use(
+    String id,
+    String pest,
+    String from,
+    String to,
+    String crop, [
+    (String, String)? purpose,
+  ]) => {
     'id': id,
+    'purposes': [
+      if (purpose != null) {'code': purpose.$1, 'name': purpose.$2},
+    ],
     'crops': [
       {'name': 'Getreide', 'excluded': false},
     ],
@@ -99,12 +119,21 @@ class _Server {
       _plot('a1', 'Langer Acker', code: 'TRZAW', crop: 'Winterweichweizen'),
       _plot('a2', 'Rübenacker', code: 'BEAVA', crop: 'Zuckerrübe'),
       _plot('a3', 'Leerer Acker'),
+      if (maize) ...[
+        _plot('m1', 'Maisfeld Silo', code: 'ZEAMX', crop: 'Silomais'),
+        _plot('m2', 'Maisfeld Korn', code: 'ZEAMX', crop: 'Körnermais'),
+        _plot('m3', 'Maisfeld offen', code: 'ZEAMX', crop: 'Mais'),
+      ],
     ],
     ('GET', '/api/v1/admin/products') => [
       _product('1', 'Halmfest', [
         _use('u1', 'Mehltau', '13', '29', 'TRZAW'),
         _use('u2', 'Rost', '31', '69', 'TRZAW'),
       ]),
+      if (maize)
+        _product('4', 'Silosauber', [
+          _use('u4', 'Hirse', '10', '39', 'ZEAMX', ('KO003', 'Silomais')),
+        ]),
       _product('2', 'Rübenrein', [_use('u3', 'Unkraut', '10', '39', 'BEAVA')]),
       {
         'id': '3',
@@ -225,6 +254,35 @@ void main() {
     expect(find.textContaining('Langer Acker · '), findsOneWidget);
     await tap(tester, find.text(l10n.treatRemove).first);
     expect(find.textContaining('Langer Acker · '), findsNothing);
+  });
+
+  testWidgets('a product for silage maize is not offered for grain maize', (tester) async {
+    server.maize = true;
+    await open(tester, const SprayPlanEditScreen());
+    await tap(tester, find.text(l10n.farmTypeArable));
+    await tap(tester, chip('Körnermais'));
+    await tap(tester, find.text(l10n.sprayProductAdd));
+    expect(find.text('Silosauber'), findsNothing);
+    await tap(tester, find.text(l10n.cancel));
+
+    await tap(tester, chip('Körnermais'));
+    await tap(tester, chip('Silomais'));
+    await tap(tester, find.text(l10n.sprayProductAdd));
+    expect(find.textContaining(l10n.pickUnknown), findsOneWidget);
+    await tap(tester, find.text('Silosauber'));
+    await choosePlot(tester, 'Maisfeld Silo');
+    expect(find.textContaining('Zweck: Silomais'), findsOneWidget);
+    expect(find.textContaining(l10n.uncheckedPurpose), findsNothing);
+
+    // Field by field: not authorised, and not known.
+    await tap(tester, chip('Silomais'));
+    await choosePlot(tester, 'Maisfeld Korn');
+    expect(
+      find.text('• ${l10n.warnPurpose('Silosauber', 'Maisfeld Korn', 'Silomais')}'),
+      findsOneWidget,
+    );
+    await choosePlot(tester, 'Maisfeld offen');
+    expect(find.textContaining(l10n.uncheckedPurpose), findsOneWidget);
   });
 
   testWidgets('stage and use are chosen, checked and saved with the plan', (tester) async {

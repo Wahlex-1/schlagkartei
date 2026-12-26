@@ -5,10 +5,14 @@ import '../../products/product.dart';
 import '../../spray/use_rules.dart';
 import '../products/product_texts.dart';
 import '../widgets/sheet.dart';
+import 'treatment_choice_view.dart';
 
 String uncheckedText(AppLocalizations l10n, Unchecked u) => switch (u) {
   Unchecked.uses => l10n.uncheckedUses,
   Unchecked.crop => l10n.uncheckedCrop,
+  Unchecked.purpose => l10n.uncheckedPurpose,
+  Unchecked.purposeUnclear => l10n.uncheckedPurposeUnclear,
+  Unchecked.purposeData => l10n.uncheckedPurposeData,
   Unchecked.dose => l10n.uncheckedDose,
   Unchecked.stage => l10n.uncheckedStage,
   Unchecked.count => l10n.uncheckedCount,
@@ -34,6 +38,8 @@ String _pests(AppLocalizations l10n, ProductUse use) => use.pests.isEmpty
 
 /// The rules of one use in a line: stage, dose, number, interval, waiting period.
 String useSummary(AppLocalizations l10n, ProductUse use, String locale) => [
+  if (use.purposes case final purposes? when purposes.isNotEmpty)
+    l10n.usePurpose(purposes.map((p) => p.name).join(' / ')),
   if (use.bbchFrom != null || use.bbchTo != null)
     l10n.useStage(use.bbchFrom ?? '00', use.bbchTo ?? '99')
   else
@@ -62,7 +68,7 @@ class UseRulesView extends StatelessWidget {
   });
 
   final ProductInfo product;
-  final List<({String code, String name, double areaM2})> crops;
+  final List<CropArea> crops;
   final List<String> useIds;
   final Set<Unchecked> unchecked;
 
@@ -79,7 +85,7 @@ class UseRulesView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (known)
-          for (final crop in crops) _CropRules(view: this, code: crop.code, name: crop.name),
+          for (final crop in crops) _CropRules(view: this, crop: crop),
         if (unchecked.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -105,11 +111,10 @@ class UseRulesView extends StatelessWidget {
 }
 
 class _CropRules extends StatelessWidget {
-  const _CropRules({required this.view, required this.code, required this.name});
+  const _CropRules({required this.view, required this.crop});
 
   final UseRulesView view;
-  final String code;
-  final String name;
+  final CropArea crop;
 
   /// Uses listed before the rest is only counted.
   static const _shown = 4;
@@ -119,7 +124,8 @@ class _CropRules extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final theme = Theme.of(context);
-    final all = usesFor(view.product, code);
+    final (:code, :name, :purpose, areaM2: _) = crop;
+    final all = fittingUses(view.product, code, purpose);
     final small = theme.textTheme.bodySmall;
     if (all.isEmpty) {
       return Padding(
@@ -127,7 +133,7 @@ class _CropRules extends StatelessWidget {
         child: Text(l10n.rulesNoUse(name), style: small),
       );
     }
-    final uses = usesFor(view.product, code, view.useIds);
+    final uses = fittingUses(view.product, code, purpose, view.useIds);
     final chosen = all.where((u) => view.useIds.contains(u.id)).firstOrNull;
 
     // Uses with the same rules share a line; different ones are never mixed into one.
@@ -162,7 +168,7 @@ class _CropRules extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: DropdownButtonFormField<String?>(
-                key: ValueKey((code, chosen?.id)),
+                key: ValueKey((code, purpose, chosen?.id)),
                 initialValue: chosen?.id,
                 isExpanded: true,
                 decoration: InputDecoration(labelText: l10n.rulesPick, isDense: true),

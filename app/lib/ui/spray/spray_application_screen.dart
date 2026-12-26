@@ -14,6 +14,7 @@ import '../../spray/spray_application.dart';
 import '../../stock/stock.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
+import '../plots/purpose_texts.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../stock/stock_section.dart';
@@ -125,7 +126,7 @@ class SprayApplicationScreen extends ConsumerWidget {
               for (final p in a.plots)
                 ListTile(
                   title: Text(plots[p.plotId]?.name ?? l10n.sprayUnknown),
-                  subtitle: Text('${l10n.applCrop}: ${p.cropEppoCode}'),
+                  subtitle: Text('${l10n.applCrop}: ${recordedCropText(l10n, p)}'),
                   trailing: Text(Units.area(p.treatedAreaM2, locale)),
                 ),
             ],

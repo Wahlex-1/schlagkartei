@@ -9,11 +9,13 @@ import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../plots/plot_description.dart';
+import '../../sync/server_features.dart';
 import '../messages.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
 import 'crop_picker.dart';
 import 'description_texts.dart';
+import 'purpose_texts.dart';
 
 /// The online API of the plot description; null when signed out.
 final plotDescriptionApiProvider = Provider<PlotDescriptionApi?>((ref) {
@@ -164,6 +166,8 @@ Future<bool?> showSeasonSheet(
   final api = ref.read(plotDescriptionApiProvider);
   if (api == null) return Future.value(false);
   final searchBvl = ref.read(bvlCropSearchProvider);
+  final withPurpose =
+      ref.read(serverFeaturesProvider).value?.contains(ServerFeature.cropPurpose) ?? false;
   return showAppSheet<bool>(
     context,
     builder: (context) => SeasonForm(
@@ -173,6 +177,7 @@ Future<bool?> showSeasonSheet(
           ? SeasonValues(soil: suggestion?.soil)
           : SeasonValues.of(entry ?? suggestion),
       searchBvl: survey == null ? null : searchBvl,
+      withPurpose: withPurpose,
       crop: survey?.crop,
       previousCrop: survey?.previousCrop,
       ownTraining: ownTraining,
@@ -199,6 +204,7 @@ class SeasonForm extends StatefulWidget {
     required this.ownSoil,
     required this.onSave,
     this.searchBvl,
+    this.withPurpose = false,
     this.crop,
     this.previousCrop,
     super.key,
@@ -215,6 +221,9 @@ class SeasonForm extends StatefulWidget {
 
   /// Set where the crop is asked for too.
   final Future<List<BvlCropHit>> Function(String query)? searchBvl;
+
+  /// The server keeps the intended use of a crop (ADR-113).
+  final bool withPurpose;
   final PlotCropInfo? crop;
   final PlotCropInfo? previousCrop;
 
@@ -289,12 +298,13 @@ class _SeasonFormState extends State<SeasonForm> {
                 value:
                     _crop ??
                     switch (widget.crop) {
-                      final c? => (code: c.cropEppoCode, name: c.cropName),
+                      final c? => (code: c.cropEppoCode, name: c.cropName, purpose: c.purpose),
                       null => null,
                     },
                 searchBvl: search,
+                withPurpose: widget.withPurpose,
                 helper: switch (widget.previousCrop) {
-                  final c? => l10n.surveyPreviousCrop(c.season, c.cropName),
+                  final c? => l10n.surveyPreviousCrop(c.season, cropInfoTitle(l10n, c)),
                   null => null,
                 },
                 onChanged: (crop) => setState(() => _crop = crop),

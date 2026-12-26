@@ -22,6 +22,7 @@ import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
+import '../plots/purpose_texts.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../stock/material_need_view.dart';
@@ -309,6 +310,13 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
         for (final p in _checkedPlots)
           (plotId: p.id, areaM2: _areaM2(p), crop: cropOf(p, _start, season: _cropSeasons[p.id])!),
       ],
+      cropPurposes: {
+        // Only sent to servers that know the field (ADR-113). Vineyards stay without:
+        // wine grapes are an assumption, nothing the farm entered.
+        if (ref.read(serverFeaturesProvider).value?.contains(ServerFeature.cropPurpose) ?? false)
+          for (final p in _checkedPlots)
+            p.id: ?cropInfoOf(p, _start, season: _cropSeasons[p.id])?.grownFor,
+      },
       items: [
         for (final i in _items)
           (
@@ -386,7 +394,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   Future<void> _addProduct() async {
     final l10n = AppLocalizations.of(context);
     final cropList = cropsOfPlots(l10n, _checkedPlots, _start, _cropSeasons);
-    final chosen = _choice.codes;
+    final chosen = _choice.uses;
     final taken = {for (final i in _items) i.product.id};
     final product = await showAppSheet<ProductInfo>(
       context,
@@ -395,11 +403,13 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
           for (final p in widget.products)
             if (!taken.contains(p.id)) p,
         ],
-        codes: chosen.isEmpty ? {for (final c in cropList) c.code} : chosen,
+        crops: chosen.isEmpty
+            ? {for (final c in cropList) (code: c.code, purpose: c.purpose)}
+            : chosen,
         grown: grownCodes(widget.plots, berlinToday()),
         cropNames: switch (_choice) {
           TreatmentChoice(isArable: true, :final crops) when crops.isNotEmpty =>
-            crops.map((c) => c.name).join(', '),
+            crops.map((c) => cropTitle(l10n, c)).join(', '),
           TreatmentChoice(branch: PlotKind.vineyard) => l10n.bbchScaleVine,
           _ => cropList.map((c) => c.name).join(', '),
         },
@@ -408,7 +418,9 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     // From the search one already chosen may come back.
     if (product == null || taken.contains(product.id)) return;
     _productById[product.id] = product;
-    final crops = {for (final p in _checkedPlots) ?cropOf(p, _start, season: _cropSeasons[p.id])};
+    final crops = {
+      for (final p in _checkedPlots) ?cropUseOf(p, _start, season: _cropSeasons[p.id]),
+    };
     final suggestions = doseSuggestions(product, crops);
     setState(() {
       _items.add(_Item(product, suggestions.length == 1 ? suggestions.single : null));
@@ -473,7 +485,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     final grown = grownCodes(widget.plots, berlinToday());
     final unfit = [
       for (final i in _items)
-        if (productFit(i.product, _choice.codes, grown) == ProductFit.none) i,
+        if (productFit(i.product, _choice.uses, grown) == ProductFit.none) i,
     ];
     final warnings = checkPlan(
       day: _start,
@@ -577,7 +589,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
               controller: _bbch,
               // Before a plot is chosen the choice below tells the scale.
               crops: cropList.isEmpty
-                  ? [for (final c in _choice.codes) (code: c, name: c, areaM2: 0)]
+                  ? [for (final c in _choice.codes) (code: c, name: c, purpose: null, areaM2: 0)]
                   : cropList,
               label: l10n.applBbch,
               onChanged: () => setState(() {}),
@@ -798,7 +810,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     _Item item,
     AppLocalizations l10n,
     ThemeData theme,
-    List<({String code, String name, double areaM2})> crops,
+    List<CropArea> crops,
     SprayHistory? history,
   ) {
     final unit = productUnitShort(l10n, item.product);

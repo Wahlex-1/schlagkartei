@@ -17,6 +17,9 @@ abstract final class ServerFeature {
 
   /// Tasks can be created as already done, applications belong to a task (ADR-112).
   static const doneTasks = 'done_tasks';
+
+  /// Crops have an intended use, applications keep it (ADR-113).
+  static const cropPurpose = 'crop_purpose';
 }
 
 /// What the server understands: on mobile from the last pull, on the web always all,
@@ -30,6 +33,7 @@ final serverFeaturesProvider = StreamProvider<Set<String>>((ref) {
       ServerFeature.materialCosts,
       ServerFeature.sprayPlanCrops,
       ServerFeature.doneTasks,
+      ServerFeature.cropPurpose,
     });
   }
   return db.watchKeyValue(AppDatabase.serverFeaturesKey).map(parseServerFeatures);

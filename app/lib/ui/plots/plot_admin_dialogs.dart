@@ -132,21 +132,34 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
 }
 
 /// Adds the crop of an arable plot for one season.
-Future<bool?> showAddCropDialog(BuildContext context, PlotAdminApi api, PlotInfo plot) =>
-    showAppSheet<bool>(
-      context,
-      builder: (context) => AddCropForm(
-        searchBvl: api.searchBvlCrops,
-        onSave: (season, crop) => api.addCrop(plot.id, season, crop.code, crop.name),
-      ),
-    );
+Future<bool?> showAddCropDialog(
+  BuildContext context,
+  PlotAdminApi api,
+  PlotInfo plot, {
+  required bool withPurpose,
+}) => showAppSheet<bool>(
+  context,
+  builder: (context) => AddCropForm(
+    searchBvl: api.searchBvlCrops,
+    withPurpose: withPurpose,
+    onSave: (season, crop) => api.addCrop(plot.id, season, crop),
+  ),
+);
 
 /// Season and crop, picked from the list instead of typing an EPPO code (ADR-109).
 class AddCropForm extends StatefulWidget {
-  const AddCropForm({required this.searchBvl, required this.onSave, super.key});
+  const AddCropForm({
+    required this.searchBvl,
+    required this.onSave,
+    this.withPurpose = false,
+    super.key,
+  });
 
   final Future<List<BvlCropHit>> Function(String query) searchBvl;
   final Future<void> Function(int season, PickedCrop crop) onSave;
+
+  /// The server keeps the intended use of a crop (ADR-113).
+  final bool withPurpose;
 
   @override
   State<AddCropForm> createState() => _AddCropFormState();
@@ -197,6 +210,7 @@ class _AddCropFormState extends State<AddCropForm> {
           CropField(
             value: _crop,
             searchBvl: widget.searchBvl,
+            withPurpose: widget.withPurpose,
             error: _submitted && _crop == null ? l10n.fertRequired : null,
             onChanged: (crop) => setState(() => _crop = crop),
           ),

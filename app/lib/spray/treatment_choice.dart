@@ -1,15 +1,13 @@
 import '../core/season.dart';
 import '../core/time.dart';
 import '../plots/crop_catalog.dart';
+import '../plots/crop_purpose.dart';
 import '../plots/plot.dart';
 import '../products/product.dart';
 import 'plan_checks.dart';
 
-/// A crop as grown: grain and silage maize share their EPPO code, the name tells them
-/// apart.
-typedef CropKey = ({String code, String name});
-
-CropKey cropKey(PlotCropInfo c) => (code: c.cropEppoCode, name: c.cropName);
+/// A crop as grown, with what it is grown for.
+CropKey cropKey(PlotCropInfo c) => (code: c.cropEppoCode, name: c.cropName, purpose: c.grownFor);
 
 /// What a treatment is for: vineyard or arable land, there a harvest year and crops
 /// (ADR-111). Only narrows down what is offered; nothing already entered goes away.
@@ -53,8 +51,18 @@ class TreatmentChoice {
     null => const {},
   };
 
+  /// [codes] with what the crops are grown for.
+  Set<CropUse> get uses => switch (branch) {
+    PlotKind.vineyard => const {(code: 'VITVI', purpose: CropPurpose.wine)},
+    PlotKind.arable => {for (final c in crops) (code: c.code, purpose: c.purpose)},
+    null => const {},
+  };
+
   bool _has(PlotCropInfo crop) => crops.any((c) {
     if (c.code != crop.cropEppoCode) return false;
+    // Without a purpose on one side nothing is left out unseen.
+    final grownFor = crop.grownFor;
+    if (c.purpose != null && grownFor != null && c.purpose != grownFor) return false;
     final names = {
       for (final a in arableCrops)
         if (a.code == c.code) a.name,
@@ -118,25 +126,32 @@ enum ProductFit {
   some,
   none,
 
-  /// Cannot be told: own product, no uses in the data, or a crop the farm does not
-  /// grow and the device has no uses for.
+  /// Cannot be told: own product, no uses in the data, a crop the farm does not grow
+  /// and the device has no uses for, or an open purpose (ADR-113).
   unknown,
 }
 
 /// [grown] are the EPPO codes the server keeps the uses for.
-ProductFit productFit(ProductInfo product, Set<String> codes, Set<String> grown) {
-  if (codes.isEmpty || product.kind != ProductKind.ppp) return ProductFit.all;
+ProductFit productFit(ProductInfo product, Set<CropUse> crops, Set<String> grown) {
+  if (crops.isEmpty || product.kind != ProductKind.ppp) return ProductFit.all;
   if (!product.isFromBvl ||
       (product.uses.isEmpty && product.approvalStatus != ApprovalStatus.authorized)) {
     return ProductFit.unknown;
   }
-  final covered = {
-    for (final code in codes)
-      if (product.uses.any((u) => u.farmCrops.contains(code))) code,
-  };
-  if (covered.length == codes.length) return ProductFit.all;
-  if (codes.difference(covered).any((c) => !grown.contains(c))) return ProductFit.unknown;
-  return covered.isEmpty ? ProductFit.none : ProductFit.some;
+  bool? covers(CropUse crop) {
+    final fits = [
+      for (final u in product.uses)
+        if (u.farmCrops.contains(crop.code)) purposeFits(u, crop.purpose),
+    ];
+    if (fits.contains(true)) return true;
+    if (fits.contains(null) || (fits.isEmpty && !grown.contains(crop.code))) return null;
+    return false;
+  }
+
+  final results = {for (final c in crops) covers(c)};
+  if (results.contains(null)) return ProductFit.unknown;
+  if (!results.contains(false)) return ProductFit.all;
+  return results.contains(true) ? ProductFit.some : ProductFit.none;
 }
 
 /// EPPO codes the server keeps authorised uses for: vine and the crops of the plots

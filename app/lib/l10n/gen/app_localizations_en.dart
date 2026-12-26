@@ -6497,4 +6497,100 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fertNeedsMissingConfirm => 'Take over these units? Existing ones stay unchanged.';
+
+  @override
+  String get purposeTitle => 'Intended use';
+
+  @override
+  String get purposeNone => 'Not stated';
+
+  @override
+  String get purposeMissing => 'Intended use not stated';
+
+  @override
+  String get purposeHint =>
+      'Some products are authorised for one use only. Without it the app cannot check that.';
+
+  @override
+  String get purposeGrain => 'Grain';
+
+  @override
+  String get purposeMaizeGrain => 'Grain maize';
+
+  @override
+  String get purposeMaizeSilage => 'Silage maize';
+
+  @override
+  String get purposeMaizeFeed => 'Fodder maize';
+
+  @override
+  String get purposeSilage => 'Silage';
+
+  @override
+  String get purposeCcm => 'Corn cob mix (CCM)';
+
+  @override
+  String get purposeForage => 'Forage';
+
+  @override
+  String get purposeBiofuel => 'Biofuel';
+
+  @override
+  String get purposeSeed => 'Seed production';
+
+  @override
+  String get purposeSeedPotato => 'Seed potato';
+
+  @override
+  String get purposeWare => 'Ware potato';
+
+  @override
+  String get purposeProcessing => 'Processing potato';
+
+  @override
+  String get purposeStarch => 'Starch potato';
+
+  @override
+  String get purposeQualityAb => 'Wheat, quality A/B';
+
+  @override
+  String get purposeQualityC => 'Wheat, quality C';
+
+  @override
+  String get purposeQualityE => 'Wheat, quality E';
+
+  @override
+  String get purposeBrewing => 'Brewing';
+
+  @override
+  String get purposeWholecrop => 'Whole-crop silage';
+
+  @override
+  String get purposeOil => 'Seed or oil';
+
+  @override
+  String get purposeFibre => 'Fibre';
+
+  @override
+  String get purposeWine => 'Wine grape';
+
+  @override
+  String usePurpose(String purposes) {
+    return 'Use: $purposes';
+  }
+
+  @override
+  String get uncheckedPurpose => 'intended use (not stated for the plot\'s crop)';
+
+  @override
+  String get uncheckedPurposeUnclear =>
+      'intended use (the BVL wording leaves open whether it fits)';
+
+  @override
+  String get uncheckedPurposeData => 'intended use (not yet in the product data)';
+
+  @override
+  String warnPurpose(String product, String plots, String limits) {
+    return '$product: not authorised for the intended use on $plots. The data say: $limits.';
+  }
 }

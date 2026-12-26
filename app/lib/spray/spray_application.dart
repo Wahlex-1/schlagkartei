@@ -8,6 +8,7 @@ class ApplicationPlot {
     required this.plotId,
     required this.treatedAreaM2,
     required this.cropEppoCode,
+    this.cropPurpose,
   });
 
   factory ApplicationPlot.fromJson(Map<String, dynamic> j) => ApplicationPlot(
@@ -15,6 +16,7 @@ class ApplicationPlot {
     plotId: j['plot_id'] as String,
     treatedAreaM2: _num(j['treated_area_m2']),
     cropEppoCode: j['crop_eppo_code'] as String,
+    cropPurpose: j['crop_purpose'] as String?,
   );
 
   final String id;
@@ -22,11 +24,16 @@ class ApplicationPlot {
   final double treatedAreaM2;
   final String cropEppoCode;
 
+  /// Copy of what the crop was grown for (ADR-113); null where not known.
+  final String? cropPurpose;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'plot_id': plotId,
     'treated_area_m2': treatedAreaM2,
     'crop_eppo_code': cropEppoCode,
+    // Left out when empty, as for older servers.
+    'crop_purpose': ?cropPurpose,
   };
 }
 
@@ -217,12 +224,14 @@ class ApplicationBookings {
   StockBookings get _stock => StockBookings(userId: userId);
 
   /// Areas to 0.1 m², doses to 4 and quantities to 3 decimals, as on the server.
+  /// [cropPurposes] per plot id, only for servers that know them (ADR-113).
   ApplicationRecord create({
     required String applicatorUserId,
     required DateTime startedAt,
     required String bbchStage,
     required List<({String plotId, double areaM2, String crop})> plots,
     required List<({String productId, double dosePerHa, double total})> items,
+    Map<String, String> cropPurposes = const {},
     String? planId,
     String? taskId,
     DateTime? endedAt,
@@ -254,6 +263,7 @@ class ApplicationBookings {
             plotId: p.plotId,
             treatedAreaM2: (p.areaM2 * 10).round() / 10,
             cropEppoCode: p.crop,
+            cropPurpose: cropPurposes[p.plotId],
           ),
       ],
       items: [
@@ -309,6 +319,7 @@ class ApplicationBookings {
               plotId: p.plotId,
               treatedAreaM2: p.treatedAreaM2,
               cropEppoCode: p.cropEppoCode,
+              cropPurpose: p.cropPurpose,
             ),
         ],
         items: [

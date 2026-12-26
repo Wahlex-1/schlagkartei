@@ -91,6 +91,7 @@ class LocalSprayApplicationRepository implements SprayApplicationRepository {
                 plotId: p.plotId,
                 treatedAreaM2: p.treatedAreaM2,
                 cropEppoCode: p.cropEppoCode,
+                cropPurpose: p.cropPurpose,
               ),
           ]..sort((a, b) => a.id.compareTo(b.id)),
           items: [
@@ -178,6 +179,7 @@ class LocalSprayApplicationRepository implements SprayApplicationRepository {
                 plotId: p.plotId,
                 treatedAreaM2: p.treatedAreaM2,
                 cropEppoCode: p.cropEppoCode,
+                cropPurpose: Value(p.cropPurpose),
               ),
             );
       }

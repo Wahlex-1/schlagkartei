@@ -6,12 +6,14 @@ import '../../auth/auth_controller.dart';
 import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/crop_catalog.dart';
+import '../../plots/crop_purpose.dart';
 import '../../plots/plot.dart';
 import '../../plots/plot_description.dart';
 import '../../spray/plan_checks.dart';
 import '../../spray/treatment_choice.dart';
 import '../plots/crop_picker.dart';
 import '../plots/plot_description_section.dart';
+import '../plots/purpose_texts.dart';
 import '../products/product_texts.dart';
 
 /// Asks what a plan or an application is for: vineyard or arable land, there the
@@ -77,7 +79,7 @@ class TreatmentChoiceView extends ConsumerWidget {
     void choose(Set<CropKey> crops) =>
         onChanged(TreatmentChoice(branch: choice.branch, season: season, crops: crops));
     Widget chip(CropKey c) => FilterChip(
-      label: Text(c.name),
+      label: Text(cropTitle(l10n, c)),
       selected: choice.crops.contains(c),
       onSelected: (on) => choose(on ? {...choice.crops, c} : ({...choice.crops}..remove(c))),
     );
@@ -130,7 +132,14 @@ class TreatmentChoiceView extends ConsumerWidget {
                     : (_) async => const [],
               );
               if (picked != null) {
-                choose({...choice.crops, (code: picked.code, name: picked.name)});
+                choose({
+                  ...choice.crops,
+                  (
+                    code: picked.code,
+                    name: picked.name,
+                    purpose: picked.purpose ?? purposeOfName(picked.code, picked.name),
+                  ),
+                });
               }
             },
           ),
@@ -196,33 +205,42 @@ class MismatchNotice extends StatelessWidget {
   }
 }
 
-/// The crops of [plots] for the checks: code with name, largest area first.
-List<({String code, String name, double areaM2})> cropsOfPlots(
+/// A crop of the plots with its purpose; [name] names both.
+typedef CropArea = ({String code, String name, String? purpose, double areaM2});
+
+/// The crops of [plots] for the checks: code with name, largest area first. Grain and
+/// silage maize are two of them (ADR-113).
+List<CropArea> cropsOfPlots(
   AppLocalizations l10n,
   Iterable<PlotInfo> plots,
   DateTime day,
   Map<String, int> cropSeasons,
 ) {
-  final areas = <String, double>{};
-  final names = <String, String>{};
+  final areas = <CropUse, double>{};
+  final names = <CropUse, String>{};
   for (final p in plots) {
-    final code = cropOf(p, day, season: cropSeasons[p.id]);
-    if (code == null) continue;
-    areas[code] = (areas[code] ?? 0) + (p.areaM2Official ?? p.areaM2Calc);
-    names[code] ??= cropNameOf(l10n, p, day, season: cropSeasons[p.id]) ?? code;
+    final crop = cropUseOf(p, day, season: cropSeasons[p.id]);
+    if (crop == null) continue;
+    areas[crop] = (areas[crop] ?? 0) + (p.areaM2Official ?? p.areaM2Calc);
+    names[crop] ??= cropNameOf(l10n, p, day, season: cropSeasons[p.id]) ?? crop.code;
   }
-  return [for (final e in areas.entries) (code: e.key, name: names[e.key]!, areaM2: e.value)]
-    ..sort((a, b) => b.areaM2.compareTo(a.areaM2));
+  return [
+    for (final MapEntry(key: c, value: area) in areas.entries)
+      (code: c.code, name: names[c]!, purpose: c.purpose, areaM2: area),
+  ]..sort((a, b) => b.areaM2.compareTo(a.areaM2));
 }
 
 /// The catalogue's name for an EPPO [code], as far as it has one.
 String cropLabel(String code) =>
     arableCrops.where((c) => c.code == code).firstOrNull?.bvlName ?? code;
 
-/// Name of the crop [cropOf] finds.
+/// Name of the crop [cropOf] finds, with its purpose.
 String? cropNameOf(AppLocalizations l10n, PlotInfo plot, DateTime day, {int? season}) =>
     plot.kind == PlotKind.arable
-    ? cropInfoOf(plot, day, season: season)?.cropName
+    ? switch (cropInfoOf(plot, day, season: season)) {
+        final c? => cropInfoTitle(l10n, c),
+        null => null,
+      }
     : switch (plot.cropEppoCode) {
         null || 'VITVI' => l10n.bbchScaleVine,
         final code => code,

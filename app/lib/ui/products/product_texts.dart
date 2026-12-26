@@ -75,6 +75,8 @@ class UseCard extends StatelessWidget {
         [for (final (name, excluded) in items) excluded ? l10n.useExcluded(name) : name].join(', ');
 
     final facts = <(String, String)>[
+      if (use.purposes case final purposes? when purposes.isNotEmpty)
+        (l10n.purposeTitle, purposes.map((p) => p.name).join(' / ')),
       if (use.pests.isNotEmpty) (l10n.usePests, names(use.pests)),
       if (use.bbchFrom != null || use.bbchTo != null)
         ('BBCH', l10n.useStage(use.bbchFrom ?? '', use.bbchTo ?? '')),

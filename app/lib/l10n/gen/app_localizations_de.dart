@@ -6519,4 +6519,100 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get fertNeedsMissingConfirm =>
       'Diese Einheiten übernehmen? Vorhandene bleiben unverändert.';
+
+  @override
+  String get purposeTitle => 'Verwendungszweck';
+
+  @override
+  String get purposeNone => 'Nicht angegeben';
+
+  @override
+  String get purposeMissing => 'Verwendungszweck nicht angegeben';
+
+  @override
+  String get purposeHint =>
+      'Manche Mittel sind nur für einen Zweck zugelassen. Ohne Angabe kann die App das nicht prüfen.';
+
+  @override
+  String get purposeGrain => 'Körnernutzung';
+
+  @override
+  String get purposeMaizeGrain => 'Körnermais';
+
+  @override
+  String get purposeMaizeSilage => 'Silomais';
+
+  @override
+  String get purposeMaizeFeed => 'Futtermais';
+
+  @override
+  String get purposeSilage => 'Silage';
+
+  @override
+  String get purposeCcm => 'Corn-Cob-Mix (CCM)';
+
+  @override
+  String get purposeForage => 'Futter';
+
+  @override
+  String get purposeBiofuel => 'Biokraftstoff';
+
+  @override
+  String get purposeSeed => 'Saatguterzeugung';
+
+  @override
+  String get purposeSeedPotato => 'Pflanzkartoffel';
+
+  @override
+  String get purposeWare => 'Speisekartoffel';
+
+  @override
+  String get purposeProcessing => 'Wirtschafts-/Industriekartoffel';
+
+  @override
+  String get purposeStarch => 'Stärkekartoffel';
+
+  @override
+  String get purposeQualityAb => 'A-/B-Weizen';
+
+  @override
+  String get purposeQualityC => 'C-Weizen';
+
+  @override
+  String get purposeQualityE => 'E-Weizen';
+
+  @override
+  String get purposeBrewing => 'Brauzwecke';
+
+  @override
+  String get purposeWholecrop => 'Ganzpflanzensilage (GPS)';
+
+  @override
+  String get purposeOil => 'Samen-/Ölnutzung';
+
+  @override
+  String get purposeFibre => 'Fasernutzung';
+
+  @override
+  String get purposeWine => 'Keltertraube';
+
+  @override
+  String usePurpose(String purposes) {
+    return 'Zweck: $purposes';
+  }
+
+  @override
+  String get uncheckedPurpose => 'Verwendungszweck (an der Kultur des Schlags nicht angegeben)';
+
+  @override
+  String get uncheckedPurposeUnclear =>
+      'Verwendungszweck (die BVL-Angabe lässt offen, ob er passt)';
+
+  @override
+  String get uncheckedPurposeData => 'Verwendungszweck (in den Mitteldaten noch nicht enthalten)';
+
+  @override
+  String warnPurpose(String product, String plots, String limits) {
+    return '$product: für den Verwendungszweck auf $plots nicht zugelassen. In den Daten steht: $limits.';
+  }
 }

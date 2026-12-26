@@ -103,7 +103,41 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Hinzufügen'));
     await tester.pumpAndSettle();
-    expect(saved, (2027, (code: 'BRSRR', name: 'Speiserüben (Stoppelrübe, Mairübe etc.)')));
+    expect(saved, (
+      2027,
+      (code: 'BRSRR', name: 'Speiserüben (Stoppelrübe, Mairübe etc.)', purpose: null),
+    ));
+  });
+
+  testWidgets('the purpose is preselected from the name and left out where nothing depends', (
+    tester,
+  ) async {
+    final changes = <PickedCrop>[];
+    Future<void> show(PickedCrop crop, {bool withPurpose = true}) => tester.pumpWidget(
+      _app(
+        CropField(
+          key: UniqueKey(),
+          value: crop,
+          searchBvl: _bvl,
+          withPurpose: withPurpose,
+          onChanged: changes.add,
+        ),
+      ),
+    );
+    await show((code: 'BEAVA', name: 'Zuckerrübe', purpose: null));
+    expect(find.text('Verwendungszweck'), findsNothing);
+    await show((code: 'SOLTU', name: 'Kartoffel', purpose: null), withPurpose: false);
+    expect(find.text('Verwendungszweck'), findsNothing);
+
+    await show((code: 'ZEAMX', name: 'Körnermais', purpose: null));
+    expect(find.text('Körnermais'), findsOneWidget);
+    await tester.tap(find.text('Körnermais'));
+    await tester.pumpAndSettle();
+    expect(find.text('Silomais'), findsNothing);
+    expect(find.text('Nicht angegeben'), findsNothing);
+    await tester.tap(find.text('Corn-Cob-Mix (CCM)').last);
+    await tester.pumpAndSettle();
+    expect(changes, [(code: 'ZEAMX', name: 'Körnermais', purpose: 'ccm')]);
   });
 
   testWidgets('without the server the list still works', (tester) async {
@@ -129,6 +163,6 @@ void main() {
     expect(find.text('Weitere Kulturen lassen sich gerade nicht suchen.'), findsOneWidget);
     await tester.tap(find.text('Silomais'));
     await tester.pumpAndSettle();
-    expect(picked, (code: 'ZEAMX', name: 'Silomais'));
+    expect(picked, (code: 'ZEAMX', name: 'Silomais', purpose: null));
   });
 }

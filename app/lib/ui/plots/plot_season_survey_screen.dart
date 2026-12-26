@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../auth/auth_controller.dart';
 import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../plots/crop_purpose.dart';
 import '../../plots/plot.dart';
 import '../../plots/plot_description.dart';
+import '../../sync/server_features.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
@@ -13,6 +15,7 @@ import '../widgets/sheet.dart';
 import 'crop_picker.dart';
 import 'description_texts.dart';
 import 'plot_description_section.dart';
+import 'purpose_texts.dart';
 
 /// The yearly question (ADR-099, ADR-109), for vineyards and arable land apart. Every
 /// vineyard with its values or last year's as a suggestion; every field with crop,
@@ -81,6 +84,8 @@ class _PlotSeasonSurveyScreenState extends ConsumerState<PlotSeasonSurveyScreen>
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final survey = _survey;
+    // Loaded before a sheet reads it.
+    ref.watch(serverFeaturesProvider);
     final season = _season ?? currentWineYear(DateTime.now());
     return AppPage(
       title: l10n.surveyTitle(season),
@@ -244,10 +249,17 @@ class _PlotSeasonSurveyScreenState extends ConsumerState<PlotSeasonSurveyScreen>
   String _subtitle(AppLocalizations l10n, SurveyPlot p) {
     if (p.kind == PlotKind.arable) {
       return [
-        p.cropName ?? l10n.surveyCropMissing,
+        switch (p.crop) {
+          final c? => cropInfoTitle(l10n, c),
+          null => p.cropName ?? l10n.surveyCropMissing,
+        },
+        if (takesPurpose(ref))
+          if (p.crop case final c?
+              when c.grownFor == null && purposesOf(c.cropEppoCode, c.cropName).isNotEmpty)
+            l10n.purposeMissing,
         catchCropText(l10n, p.entry?.catchCrop) ?? l10n.surveyCatchCropMissing,
         ?soilText(l10n, p.entry?.soil),
-        if (p.previousCrop case final c?) l10n.surveyPreviousCrop(c.season, c.cropName),
+        if (p.previousCrop case final c?) l10n.surveyPreviousCrop(c.season, cropInfoTitle(l10n, c)),
       ].join(' · ');
     }
     if (p.entry != null) return seasonSummary(l10n, p.entry!);
@@ -289,9 +301,19 @@ class _PlotSeasonSurveyScreenState extends ConsumerState<PlotSeasonSurveyScreen>
 
   Future<void> _setCrop(Survey s) async {
     final crop = await pickCrop(context, searchBvl: ref.read(bvlCropSearchProvider));
-    if (crop == null) return;
+    if (crop == null || !mounted) return;
+    var chosen = crop;
+    final (:code, :name, purpose: _) = crop;
+    // Not asked where the name says it.
+    if ((ref.read(serverFeaturesProvider).value?.contains(ServerFeature.cropPurpose) ?? false) &&
+        purposeOfName(code, name) == null &&
+        purposesOf(code, name).isNotEmpty) {
+      final picked = await pickPurpose(context, crop);
+      if (picked == null) return;
+      chosen = (code: code, name: name, purpose: picked.purpose);
+    }
     final ids = _selected.toList();
-    await _run((api) => api.bulk(s.season, ids, crop: crop));
+    await _run((api) => api.bulk(s.season, ids, crop: chosen));
   }
 
   Future<void> _setForSelection(Survey s, _BulkField field) async {

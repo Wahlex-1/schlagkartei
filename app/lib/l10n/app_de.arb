@@ -1426,8 +1426,12 @@
   "gpsStudyKept": "Aufbewahrt: {sessions} Arbeitsgänge, {points} Punkte",
   "@gpsStudyKept": {
     "placeholders": {
-      "sessions": {"type": "int"},
-      "points": {"type": "int"}
+      "sessions": {
+        "type": "int"
+      },
+      "points": {
+        "type": "int"
+      }
     }
   },
   "gpsStudyExport": "Als CSV exportieren",
@@ -4363,5 +4367,55 @@
       }
     }
   },
-  "fertNeedsMissingConfirm": "Diese Einheiten übernehmen? Vorhandene bleiben unverändert."
+  "fertNeedsMissingConfirm": "Diese Einheiten übernehmen? Vorhandene bleiben unverändert.",
+  "purposeTitle": "Verwendungszweck",
+  "purposeNone": "Nicht angegeben",
+  "purposeMissing": "Verwendungszweck nicht angegeben",
+  "purposeHint": "Manche Mittel sind nur für einen Zweck zugelassen. Ohne Angabe kann die App das nicht prüfen.",
+  "purposeGrain": "Körnernutzung",
+  "purposeMaizeGrain": "Körnermais",
+  "purposeMaizeSilage": "Silomais",
+  "purposeMaizeFeed": "Futtermais",
+  "purposeSilage": "Silage",
+  "purposeCcm": "Corn-Cob-Mix (CCM)",
+  "purposeForage": "Futter",
+  "purposeBiofuel": "Biokraftstoff",
+  "purposeSeed": "Saatguterzeugung",
+  "purposeSeedPotato": "Pflanzkartoffel",
+  "purposeWare": "Speisekartoffel",
+  "purposeProcessing": "Wirtschafts-/Industriekartoffel",
+  "purposeStarch": "Stärkekartoffel",
+  "purposeQualityAb": "A-/B-Weizen",
+  "purposeQualityC": "C-Weizen",
+  "purposeQualityE": "E-Weizen",
+  "purposeBrewing": "Brauzwecke",
+  "purposeWholecrop": "Ganzpflanzensilage (GPS)",
+  "purposeOil": "Samen-/Ölnutzung",
+  "purposeFibre": "Fasernutzung",
+  "purposeWine": "Keltertraube",
+  "usePurpose": "Zweck: {purposes}",
+  "@usePurpose": {
+    "placeholders": {
+      "purposes": {
+        "type": "String"
+      }
+    }
+  },
+  "uncheckedPurpose": "Verwendungszweck (an der Kultur des Schlags nicht angegeben)",
+  "uncheckedPurposeUnclear": "Verwendungszweck (die BVL-Angabe lässt offen, ob er passt)",
+  "uncheckedPurposeData": "Verwendungszweck (in den Mitteldaten noch nicht enthalten)",
+  "warnPurpose": "{product}: für den Verwendungszweck auf {plots} nicht zugelassen. In den Daten steht: {limits}.",
+  "@warnPurpose": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      },
+      "plots": {
+        "type": "String"
+      },
+      "limits": {
+        "type": "String"
+      }
+    }
+  }
 }
