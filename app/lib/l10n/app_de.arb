@@ -1348,6 +1348,19 @@
   "gpsExitAfter": "Heraus: Sekunden ohne Punkt",
   "gpsInterval": "Aufnahme: alle Sekunden",
   "gpsDistance": "Aufnahme: alle Meter",
+  "gpsStudy": "Studienaufzeichnung",
+  "gpsStudyHint": "Jede Sekunde ein Punkt, dazu Drehrate und Vibration aus den Handysensoren. Diese Punkte werden nicht nach 90 Tagen gelöscht, sondern für die Auswertung aufbewahrt, bis du sie freigibst. Bitte die Mitarbeiter vorher informieren. Braucht mehr Akku.",
+  "gpsStudyRunning": "Studienaufzeichnung",
+  "gpsStudyKept": "Aufbewahrt: {sessions} Arbeitsgänge, {points} Punkte",
+  "@gpsStudyKept": {
+    "placeholders": {
+      "sessions": {"type": "int"},
+      "points": {"type": "int"}
+    }
+  },
+  "gpsStudyExport": "Als CSV exportieren",
+  "gpsStudyRelease": "Nicht mehr aufbewahren",
+  "gpsStudyReleaseConfirm": "Die Studienpunkte fallen dann wieder unter die normale Löschfrist: Punkte älter als 90 Tage werden in der nächsten Nacht gelöscht. Vorher exportieren?",
   "gpsRange": "Zwischen {min} und {max}",
   "@gpsRange": {
     "placeholders": {

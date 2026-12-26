@@ -10,6 +10,7 @@ import 'package:schlagkartei/plots/geometry.dart';
 import 'package:schlagkartei/work/gps_assignment.dart';
 import 'package:schlagkartei/work/gps_live.dart';
 import 'package:schlagkartei/work/live_work.dart';
+import 'package:schlagkartei/work/motion.dart';
 import 'package:schlagkartei/work/work_session.dart';
 
 const _lat0 = 49.15;
@@ -36,7 +37,20 @@ final _index = PlotIndex([
   ]),
 ], bufferM: 3);
 
+class _FakeMotion implements MotionSource {
+  MotionWindow? window;
+  var stopped = false;
+
+  @override
+  Future<void> Function() feed(MotionWindow window) {
+    this.window = window;
+    return () async => stopped = true;
+  }
+}
+
 class _FakeSource implements LocationSource {
+  GpsParams? params;
+
   final controller = StreamController<TrackPoint>.broadcast();
   var listening = 0;
 
@@ -45,6 +59,7 @@ class _FakeSource implements LocationSource {
 
   @override
   Stream<TrackPoint> positions(GpsParams params) {
+    this.params = params;
     listening++;
     return controller.stream;
   }
@@ -210,6 +225,55 @@ void main() {
       expect(await tracks.points(work.sessionId), hasLength(1));
       expect(source.listening, 1);
       await recorder.dispose();
+    });
+
+    test('the study records every second with the motion sensors (ADR-108)', () async {
+      await db.setKeyValue(
+        AppDatabase.gpsParamsKey,
+        jsonEncode(const GpsParams(study: true).toJson()),
+      );
+      final store = LiveWorkStore(db);
+      final tracks = TrackStore(db);
+      final source = _FakeSource();
+      final motion = _FakeMotion();
+      final recorder = GpsRecorder(
+        liveWork: store,
+        tracks: tracks,
+        source: source,
+        motion: motion,
+      )..start();
+      final work = LiveWork.start(crewUserIds: const ['u'], workTypeId: 'w', gps: true, now: _t0);
+      await store.save(work);
+      await pumpEventQueue();
+      expect(source.params?.recordInterval, const Duration(seconds: 1));
+      expect(source.params?.recordDistanceM, 0);
+      motion.window!
+        ..addAcceleration(0, 0, 9.81)
+        ..addRotation(0, 0, -math.pi / 9);
+      source.controller.add(_p(0, 25, 15));
+      await pumpEventQueue();
+      final [point] = await tracks.points(work.sessionId);
+      expect(point.study, isTrue);
+      expect(point.yawRateDps, closeTo(-20, 1e-9));
+
+      final payload = trackChunkPayload('S', [point]);
+      expect(payload['study'], isTrue);
+      expect((payload['points']! as List).single, containsPair('yaw_rate_dps', point.yawRateDps));
+      await recorder.dispose();
+      expect(motion.stopped, isTrue);
+    });
+
+    test('without the study nothing new goes to the server', () {
+      final plain = TrackPoint(
+        ts: _t0,
+        lat: _lat0,
+        lon: _lon0,
+        accuracyM: 4,
+        headingDeg: 90,
+      );
+      final payload = trackChunkPayload('S', [plain]);
+      expect(payload.containsKey('study'), isFalse);
+      expect((payload['points']! as List).single, isNot(contains('heading_deg')));
     });
 
     test('after a crew change each entry gets the points of its time', () async {

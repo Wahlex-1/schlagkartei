@@ -3,7 +3,8 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
-class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncProbe> {
+class $SyncProbesTable extends SyncProbes
+    with TableInfo<$SyncProbesTable, SyncProbe> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -26,7 +27,9 @@ class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncP
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _recordedAtMeta = const VerificationMeta('recordedAt');
+  static const VerificationMeta _recordedAtMeta = const VerificationMeta(
+    'recordedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> recordedAt = GeneratedColumn<DateTime>(
     'recorded_at',
@@ -35,7 +38,9 @@ class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncP
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -44,7 +49,9 @@ class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncP
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'created_by',
@@ -53,7 +60,9 @@ class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncP
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -62,7 +71,9 @@ class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncP
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta(
+    'correctsId',
+  );
   @override
   late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
     'corrects_id',
@@ -71,7 +82,9 @@ class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncP
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  static const VerificationMeta _isReversalMeta = const VerificationMeta(
+    'isReversal',
+  );
   @override
   late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
     'is_reversal',
@@ -79,10 +92,14 @@ class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncP
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_reversal" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -100,7 +117,9 @@ class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncP
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<RowSyncState>($SyncProbesTable.$convertersyncState);
-  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta(
+    'rejectReason',
+  );
   @override
   late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
     'reject_reason',
@@ -141,7 +160,10 @@ class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncP
       context.missing(_idMeta);
     }
     if (data.containsKey('note')) {
-      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
     } else if (isInserting) {
       context.missing(_noteMeta);
     }
@@ -196,7 +218,10 @@ class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncP
     if (data.containsKey('reject_reason')) {
       context.handle(
         _rejectReasonMeta,
-        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+        rejectReason.isAcceptableOrUnknown(
+          data['reject_reason']!,
+          _rejectReasonMeta,
+        ),
       );
     }
     return context;
@@ -208,8 +233,14 @@ class $SyncProbesTable extends SyncProbes with TableInfo<$SyncProbesTable, SyncP
   SyncProbe map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SyncProbe(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
       recordedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}recorded_at'],
@@ -304,7 +335,9 @@ class SyncProbe extends DataClass implements Insertable<SyncProbe> {
       map['server_seq'] = Variable<int>(serverSeq);
     }
     {
-      map['sync_state'] = Variable<String>($SyncProbesTable.$convertersyncState.toSql(syncState));
+      map['sync_state'] = Variable<String>(
+        $SyncProbesTable.$convertersyncState.toSql(syncState),
+      );
     }
     if (!nullToAbsent || rejectReason != null) {
       map['reject_reason'] = Variable<String>(rejectReason);
@@ -319,10 +352,16 @@ class SyncProbe extends DataClass implements Insertable<SyncProbe> {
       recordedAt: Value(recordedAt),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
-      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
-      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctsId),
       isReversal: Value(isReversal),
-      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
       syncState: Value(syncState),
       rejectReason: rejectReason == null && nullToAbsent
           ? const Value.absent()
@@ -330,7 +369,10 @@ class SyncProbe extends DataClass implements Insertable<SyncProbe> {
     );
   }
 
-  factory SyncProbe.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory SyncProbe.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SyncProbe(
       id: serializer.fromJson<String>(json['id']),
@@ -397,15 +439,23 @@ class SyncProbe extends DataClass implements Insertable<SyncProbe> {
     return SyncProbe(
       id: data.id.present ? data.id.value : this.id,
       note: data.note.present ? data.note.value : this.note,
-      recordedAt: data.recordedAt.present ? data.recordedAt.value : this.recordedAt,
+      recordedAt: data.recordedAt.present
+          ? data.recordedAt.value
+          : this.recordedAt,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
-      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      correctsId: data.correctsId.present
+          ? data.correctsId.value
+          : this.correctsId,
+      isReversal: data.isReversal.present
+          ? data.isReversal.value
+          : this.isReversal,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+      rejectReason: data.rejectReason.present
+          ? data.rejectReason.value
+          : this.rejectReason,
     );
   }
 
@@ -628,7 +678,8 @@ class SyncProbesCompanion extends UpdateCompanion<SyncProbe> {
   }
 }
 
-class $LocalUsersTable extends LocalUsers with TableInfo<$LocalUsersTable, LocalUser> {
+class $LocalUsersTable extends LocalUsers
+    with TableInfo<$LocalUsersTable, LocalUser> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -642,7 +693,9 @@ class $LocalUsersTable extends LocalUsers with TableInfo<$LocalUsersTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _displayNameMeta = const VerificationMeta('displayName');
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
   @override
   late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
     'display_name',
@@ -660,7 +713,9 @@ class $LocalUsersTable extends LocalUsers with TableInfo<$LocalUsersTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _languageMeta = const VerificationMeta('language');
+  static const VerificationMeta _languageMeta = const VerificationMeta(
+    'language',
+  );
   @override
   late final GeneratedColumn<String> language = GeneratedColumn<String>(
     'language',
@@ -669,7 +724,9 @@ class $LocalUsersTable extends LocalUsers with TableInfo<$LocalUsersTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _canLeadCrewMeta = const VerificationMeta('canLeadCrew');
+  static const VerificationMeta _canLeadCrewMeta = const VerificationMeta(
+    'canLeadCrew',
+  );
   @override
   late final GeneratedColumn<bool> canLeadCrew = GeneratedColumn<bool>(
     'can_lead_crew',
@@ -677,7 +734,9 @@ class $LocalUsersTable extends LocalUsers with TableInfo<$LocalUsersTable, Local
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("can_lead_crew" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("can_lead_crew" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
   static const VerificationMeta _activeMeta = const VerificationMeta('active');
@@ -688,9 +747,13 @@ class $LocalUsersTable extends LocalUsers with TableInfo<$LocalUsersTable, Local
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -699,7 +762,9 @@ class $LocalUsersTable extends LocalUsers with TableInfo<$LocalUsersTable, Local
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -739,13 +804,19 @@ class $LocalUsersTable extends LocalUsers with TableInfo<$LocalUsersTable, Local
     if (data.containsKey('display_name')) {
       context.handle(
         _displayNameMeta,
-        displayName.isAcceptableOrUnknown(data['display_name']!, _displayNameMeta),
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_displayNameMeta);
     }
     if (data.containsKey('role')) {
-      context.handle(_roleMeta, role.isAcceptableOrUnknown(data['role']!, _roleMeta));
+      context.handle(
+        _roleMeta,
+        role.isAcceptableOrUnknown(data['role']!, _roleMeta),
+      );
     } else if (isInserting) {
       context.missing(_roleMeta);
     }
@@ -760,16 +831,25 @@ class $LocalUsersTable extends LocalUsers with TableInfo<$LocalUsersTable, Local
     if (data.containsKey('can_lead_crew')) {
       context.handle(
         _canLeadCrewMeta,
-        canLeadCrew.isAcceptableOrUnknown(data['can_lead_crew']!, _canLeadCrewMeta),
+        canLeadCrew.isAcceptableOrUnknown(
+          data['can_lead_crew']!,
+          _canLeadCrewMeta,
+        ),
       );
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -790,12 +870,18 @@ class $LocalUsersTable extends LocalUsers with TableInfo<$LocalUsersTable, Local
   LocalUser map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalUser(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       displayName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}display_name'],
       )!,
-      role: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}role'])!,
+      role: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}role'],
+      )!,
       language: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}language'],
@@ -871,7 +957,10 @@ class LocalUser extends DataClass implements Insertable<LocalUser> {
     );
   }
 
-  factory LocalUser.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalUser.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalUser(
       id: serializer.fromJson<String>(json['id']),
@@ -921,10 +1010,14 @@ class LocalUser extends DataClass implements Insertable<LocalUser> {
   LocalUser copyWithCompanion(LocalUsersCompanion data) {
     return LocalUser(
       id: data.id.present ? data.id.value : this.id,
-      displayName: data.displayName.present ? data.displayName.value : this.displayName,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
       role: data.role.present ? data.role.value : this.role,
       language: data.language.present ? data.language.value : this.language,
-      canLeadCrew: data.canLeadCrew.present ? data.canLeadCrew.value : this.canLeadCrew,
+      canLeadCrew: data.canLeadCrew.present
+          ? data.canLeadCrew.value
+          : this.canLeadCrew,
       active: data.active.present ? data.active.value : this.active,
       version: data.version.present ? data.version.value : this.version,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
@@ -947,8 +1040,16 @@ class LocalUser extends DataClass implements Insertable<LocalUser> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, displayName, role, language, canLeadCrew, active, version, serverSeq);
+  int get hashCode => Object.hash(
+    id,
+    displayName,
+    role,
+    language,
+    canLeadCrew,
+    active,
+    version,
+    serverSeq,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1140,9 +1241,13 @@ class $LocalVarietiesTable extends LocalVarieties
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -1151,7 +1256,9 @@ class $LocalVarietiesTable extends LocalVarieties
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -1161,7 +1268,14 @@ class $LocalVarietiesTable extends LocalVarieties
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, color, active, version, serverSeq];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    color,
+    active,
+    version,
+    serverSeq,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -1180,22 +1294,34 @@ class $LocalVarietiesTable extends LocalVarieties
       context.missing(_idMeta);
     }
     if (data.containsKey('name')) {
-      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('color')) {
-      context.handle(_colorMeta, color.isAcceptableOrUnknown(data['color']!, _colorMeta));
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
     } else if (isInserting) {
       context.missing(_colorMeta);
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -1216,8 +1342,14 @@ class $LocalVarietiesTable extends LocalVarieties
   LocalVariety map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalVariety(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
       color: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}color'],
@@ -1281,7 +1413,10 @@ class LocalVariety extends DataClass implements Insertable<LocalVariety> {
     );
   }
 
-  factory LocalVariety.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalVariety.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalVariety(
       id: serializer.fromJson<String>(json['id']),
@@ -1471,7 +1606,8 @@ class LocalVarietiesCompanion extends UpdateCompanion<LocalVariety> {
   }
 }
 
-class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, LocalPlot> {
+class $LocalPlotsTable extends LocalPlots
+    with TableInfo<$LocalPlotsTable, LocalPlot> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -1494,7 +1630,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _fieldNameMeta = const VerificationMeta('fieldName');
+  static const VerificationMeta _fieldNameMeta = const VerificationMeta(
+    'fieldName',
+  );
   @override
   late final GeneratedColumn<String> fieldName = GeneratedColumn<String>(
     'field_name',
@@ -1503,7 +1641,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _fieldLabelMeta = const VerificationMeta('fieldLabel');
+  static const VerificationMeta _fieldLabelMeta = const VerificationMeta(
+    'fieldLabel',
+  );
   @override
   late final GeneratedColumn<String> fieldLabel = GeneratedColumn<String>(
     'field_label',
@@ -1521,7 +1661,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _geometryMeta = const VerificationMeta('geometry');
+  static const VerificationMeta _geometryMeta = const VerificationMeta(
+    'geometry',
+  );
   @override
   late final GeneratedColumn<String> geometry = GeneratedColumn<String>(
     'geometry',
@@ -1530,7 +1672,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _areaM2CalcMeta = const VerificationMeta('areaM2Calc');
+  static const VerificationMeta _areaM2CalcMeta = const VerificationMeta(
+    'areaM2Calc',
+  );
   @override
   late final GeneratedColumn<double> areaM2Calc = GeneratedColumn<double>(
     'area_m2_calc',
@@ -1539,7 +1683,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _areaM2OfficialMeta = const VerificationMeta('areaM2Official');
+  static const VerificationMeta _areaM2OfficialMeta = const VerificationMeta(
+    'areaM2Official',
+  );
   @override
   late final GeneratedColumn<double> areaM2Official = GeneratedColumn<double>(
     'area_m2_official',
@@ -1548,7 +1694,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _varietyIdMeta = const VerificationMeta('varietyId');
+  static const VerificationMeta _varietyIdMeta = const VerificationMeta(
+    'varietyId',
+  );
   @override
   late final GeneratedColumn<String> varietyId = GeneratedColumn<String>(
     'variety_id',
@@ -1557,7 +1705,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _rootstockMeta = const VerificationMeta('rootstock');
+  static const VerificationMeta _rootstockMeta = const VerificationMeta(
+    'rootstock',
+  );
   @override
   late final GeneratedColumn<String> rootstock = GeneratedColumn<String>(
     'rootstock',
@@ -1566,7 +1716,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _plantingYearMeta = const VerificationMeta('plantingYear');
+  static const VerificationMeta _plantingYearMeta = const VerificationMeta(
+    'plantingYear',
+  );
   @override
   late final GeneratedColumn<int> plantingYear = GeneratedColumn<int>(
     'planting_year',
@@ -1575,7 +1727,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _rowSpacingMMeta = const VerificationMeta('rowSpacingM');
+  static const VerificationMeta _rowSpacingMMeta = const VerificationMeta(
+    'rowSpacingM',
+  );
   @override
   late final GeneratedColumn<double> rowSpacingM = GeneratedColumn<double>(
     'row_spacing_m',
@@ -1584,7 +1738,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _vineSpacingMMeta = const VerificationMeta('vineSpacingM');
+  static const VerificationMeta _vineSpacingMMeta = const VerificationMeta(
+    'vineSpacingM',
+  );
   @override
   late final GeneratedColumn<double> vineSpacingM = GeneratedColumn<double>(
     'vine_spacing_m',
@@ -1593,7 +1749,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _rowCountMeta = const VerificationMeta('rowCount');
+  static const VerificationMeta _rowCountMeta = const VerificationMeta(
+    'rowCount',
+  );
   @override
   late final GeneratedColumn<int> rowCount = GeneratedColumn<int>(
     'row_count',
@@ -1602,7 +1760,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _rowAzimuthDegMeta = const VerificationMeta('rowAzimuthDeg');
+  static const VerificationMeta _rowAzimuthDegMeta = const VerificationMeta(
+    'rowAzimuthDeg',
+  );
   @override
   late final GeneratedColumn<double> rowAzimuthDeg = GeneratedColumn<double>(
     'row_azimuth_deg',
@@ -1611,7 +1771,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _trainingSystemMeta = const VerificationMeta('trainingSystem');
+  static const VerificationMeta _trainingSystemMeta = const VerificationMeta(
+    'trainingSystem',
+  );
   @override
   late final GeneratedColumn<String> trainingSystem = GeneratedColumn<String>(
     'training_system',
@@ -1620,7 +1782,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _cropEppoCodeMeta = const VerificationMeta('cropEppoCode');
+  static const VerificationMeta _cropEppoCodeMeta = const VerificationMeta(
+    'cropEppoCode',
+  );
   @override
   late final GeneratedColumn<String> cropEppoCode = GeneratedColumn<String>(
     'crop_eppo_code',
@@ -1638,7 +1802,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _validFromMeta = const VerificationMeta('validFrom');
+  static const VerificationMeta _validFromMeta = const VerificationMeta(
+    'validFrom',
+  );
   @override
   late final GeneratedColumn<DateTime> validFrom = GeneratedColumn<DateTime>(
     'valid_from',
@@ -1647,7 +1813,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _validToMeta = const VerificationMeta('validTo');
+  static const VerificationMeta _validToMeta = const VerificationMeta(
+    'validTo',
+  );
   @override
   late final GeneratedColumn<DateTime> validTo = GeneratedColumn<DateTime>(
     'valid_to',
@@ -1656,7 +1824,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _predecessorIdMeta = const VerificationMeta('predecessorId');
+  static const VerificationMeta _predecessorIdMeta = const VerificationMeta(
+    'predecessorId',
+  );
   @override
   late final GeneratedColumn<String> predecessorId = GeneratedColumn<String>(
     'predecessor_id',
@@ -1665,9 +1835,8 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _geometryNeedsReviewMeta = const VerificationMeta(
-    'geometryNeedsReview',
-  );
+  static const VerificationMeta _geometryNeedsReviewMeta =
+      const VerificationMeta('geometryNeedsReview');
   @override
   late final GeneratedColumn<bool> geometryNeedsReview = GeneratedColumn<bool>(
     'geometry_needs_review',
@@ -1696,9 +1865,13 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -1707,7 +1880,9 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -1763,7 +1938,10 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
       context.missing(_idMeta);
     }
     if (data.containsKey('name')) {
-      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
@@ -1780,7 +1958,10 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
       );
     }
     if (data.containsKey('kind')) {
-      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
     } else if (isInserting) {
       context.missing(_kindMeta);
     }
@@ -1795,7 +1976,10 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     if (data.containsKey('area_m2_calc')) {
       context.handle(
         _areaM2CalcMeta,
-        areaM2Calc.isAcceptableOrUnknown(data['area_m2_calc']!, _areaM2CalcMeta),
+        areaM2Calc.isAcceptableOrUnknown(
+          data['area_m2_calc']!,
+          _areaM2CalcMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_areaM2CalcMeta);
@@ -1803,7 +1987,10 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     if (data.containsKey('area_m2_official')) {
       context.handle(
         _areaM2OfficialMeta,
-        areaM2Official.isAcceptableOrUnknown(data['area_m2_official']!, _areaM2OfficialMeta),
+        areaM2Official.isAcceptableOrUnknown(
+          data['area_m2_official']!,
+          _areaM2OfficialMeta,
+        ),
       );
     }
     if (data.containsKey('variety_id')) {
@@ -1821,19 +2008,28 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     if (data.containsKey('planting_year')) {
       context.handle(
         _plantingYearMeta,
-        plantingYear.isAcceptableOrUnknown(data['planting_year']!, _plantingYearMeta),
+        plantingYear.isAcceptableOrUnknown(
+          data['planting_year']!,
+          _plantingYearMeta,
+        ),
       );
     }
     if (data.containsKey('row_spacing_m')) {
       context.handle(
         _rowSpacingMMeta,
-        rowSpacingM.isAcceptableOrUnknown(data['row_spacing_m']!, _rowSpacingMMeta),
+        rowSpacingM.isAcceptableOrUnknown(
+          data['row_spacing_m']!,
+          _rowSpacingMMeta,
+        ),
       );
     }
     if (data.containsKey('vine_spacing_m')) {
       context.handle(
         _vineSpacingMMeta,
-        vineSpacingM.isAcceptableOrUnknown(data['vine_spacing_m']!, _vineSpacingMMeta),
+        vineSpacingM.isAcceptableOrUnknown(
+          data['vine_spacing_m']!,
+          _vineSpacingMMeta,
+        ),
       );
     }
     if (data.containsKey('row_count')) {
@@ -1845,23 +2041,35 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
     if (data.containsKey('row_azimuth_deg')) {
       context.handle(
         _rowAzimuthDegMeta,
-        rowAzimuthDeg.isAcceptableOrUnknown(data['row_azimuth_deg']!, _rowAzimuthDegMeta),
+        rowAzimuthDeg.isAcceptableOrUnknown(
+          data['row_azimuth_deg']!,
+          _rowAzimuthDegMeta,
+        ),
       );
     }
     if (data.containsKey('training_system')) {
       context.handle(
         _trainingSystemMeta,
-        trainingSystem.isAcceptableOrUnknown(data['training_system']!, _trainingSystemMeta),
+        trainingSystem.isAcceptableOrUnknown(
+          data['training_system']!,
+          _trainingSystemMeta,
+        ),
       );
     }
     if (data.containsKey('crop_eppo_code')) {
       context.handle(
         _cropEppoCodeMeta,
-        cropEppoCode.isAcceptableOrUnknown(data['crop_eppo_code']!, _cropEppoCodeMeta),
+        cropEppoCode.isAcceptableOrUnknown(
+          data['crop_eppo_code']!,
+          _cropEppoCodeMeta,
+        ),
       );
     }
     if (data.containsKey('status')) {
-      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
@@ -1874,12 +2082,18 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
       context.missing(_validFromMeta);
     }
     if (data.containsKey('valid_to')) {
-      context.handle(_validToMeta, validTo.isAcceptableOrUnknown(data['valid_to']!, _validToMeta));
+      context.handle(
+        _validToMeta,
+        validTo.isAcceptableOrUnknown(data['valid_to']!, _validToMeta),
+      );
     }
     if (data.containsKey('predecessor_id')) {
       context.handle(
         _predecessorIdMeta,
-        predecessorId.isAcceptableOrUnknown(data['predecessor_id']!, _predecessorIdMeta),
+        predecessorId.isAcceptableOrUnknown(
+          data['predecessor_id']!,
+          _predecessorIdMeta,
+        ),
       );
     }
     if (data.containsKey('geometry_needs_review')) {
@@ -1894,15 +2108,24 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
       context.missing(_geometryNeedsReviewMeta);
     }
     if (data.containsKey('notes')) {
-      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -1923,8 +2146,14 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
   LocalPlot map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalPlot(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
       fieldName: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}field_name'],
@@ -1933,7 +2162,10 @@ class $LocalPlotsTable extends LocalPlots with TableInfo<$LocalPlotsTable, Local
         DriftSqlType.string,
         data['${effectivePrefix}field_label'],
       ),
-      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
       geometry: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}geometry'],
@@ -2148,24 +2380,36 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
     return LocalPlotsCompanion(
       id: Value(id),
       name: Value(name),
-      fieldName: fieldName == null && nullToAbsent ? const Value.absent() : Value(fieldName),
-      fieldLabel: fieldLabel == null && nullToAbsent ? const Value.absent() : Value(fieldLabel),
+      fieldName: fieldName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fieldName),
+      fieldLabel: fieldLabel == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fieldLabel),
       kind: Value(kind),
       geometry: Value(geometry),
       areaM2Calc: Value(areaM2Calc),
       areaM2Official: areaM2Official == null && nullToAbsent
           ? const Value.absent()
           : Value(areaM2Official),
-      varietyId: varietyId == null && nullToAbsent ? const Value.absent() : Value(varietyId),
-      rootstock: rootstock == null && nullToAbsent ? const Value.absent() : Value(rootstock),
+      varietyId: varietyId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(varietyId),
+      rootstock: rootstock == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rootstock),
       plantingYear: plantingYear == null && nullToAbsent
           ? const Value.absent()
           : Value(plantingYear),
-      rowSpacingM: rowSpacingM == null && nullToAbsent ? const Value.absent() : Value(rowSpacingM),
+      rowSpacingM: rowSpacingM == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rowSpacingM),
       vineSpacingM: vineSpacingM == null && nullToAbsent
           ? const Value.absent()
           : Value(vineSpacingM),
-      rowCount: rowCount == null && nullToAbsent ? const Value.absent() : Value(rowCount),
+      rowCount: rowCount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rowCount),
       rowAzimuthDeg: rowAzimuthDeg == null && nullToAbsent
           ? const Value.absent()
           : Value(rowAzimuthDeg),
@@ -2177,19 +2421,26 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
           : Value(cropEppoCode),
       status: Value(status),
       validFrom: Value(validFrom),
-      validTo: validTo == null && nullToAbsent ? const Value.absent() : Value(validTo),
+      validTo: validTo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validTo),
       predecessorId: predecessorId == null && nullToAbsent
           ? const Value.absent()
           : Value(predecessorId),
       geometryNeedsReview: Value(geometryNeedsReview),
-      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
       active: Value(active),
       version: Value(version),
       serverSeq: Value(serverSeq),
     );
   }
 
-  factory LocalPlot.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalPlot.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalPlot(
       id: serializer.fromJson<String>(json['id']),
@@ -2213,7 +2464,9 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
       validFrom: serializer.fromJson<DateTime>(json['validFrom']),
       validTo: serializer.fromJson<DateTime?>(json['validTo']),
       predecessorId: serializer.fromJson<String?>(json['predecessorId']),
-      geometryNeedsReview: serializer.fromJson<bool>(json['geometryNeedsReview']),
+      geometryNeedsReview: serializer.fromJson<bool>(
+        json['geometryNeedsReview'],
+      ),
       notes: serializer.fromJson<String?>(json['notes']),
       active: serializer.fromJson<bool>(json['active']),
       version: serializer.fromJson<int>(json['version']),
@@ -2288,20 +2541,28 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
     kind: kind ?? this.kind,
     geometry: geometry ?? this.geometry,
     areaM2Calc: areaM2Calc ?? this.areaM2Calc,
-    areaM2Official: areaM2Official.present ? areaM2Official.value : this.areaM2Official,
+    areaM2Official: areaM2Official.present
+        ? areaM2Official.value
+        : this.areaM2Official,
     varietyId: varietyId.present ? varietyId.value : this.varietyId,
     rootstock: rootstock.present ? rootstock.value : this.rootstock,
     plantingYear: plantingYear.present ? plantingYear.value : this.plantingYear,
     rowSpacingM: rowSpacingM.present ? rowSpacingM.value : this.rowSpacingM,
     vineSpacingM: vineSpacingM.present ? vineSpacingM.value : this.vineSpacingM,
     rowCount: rowCount.present ? rowCount.value : this.rowCount,
-    rowAzimuthDeg: rowAzimuthDeg.present ? rowAzimuthDeg.value : this.rowAzimuthDeg,
-    trainingSystem: trainingSystem.present ? trainingSystem.value : this.trainingSystem,
+    rowAzimuthDeg: rowAzimuthDeg.present
+        ? rowAzimuthDeg.value
+        : this.rowAzimuthDeg,
+    trainingSystem: trainingSystem.present
+        ? trainingSystem.value
+        : this.trainingSystem,
     cropEppoCode: cropEppoCode.present ? cropEppoCode.value : this.cropEppoCode,
     status: status ?? this.status,
     validFrom: validFrom ?? this.validFrom,
     validTo: validTo.present ? validTo.value : this.validTo,
-    predecessorId: predecessorId.present ? predecessorId.value : this.predecessorId,
+    predecessorId: predecessorId.present
+        ? predecessorId.value
+        : this.predecessorId,
     geometryNeedsReview: geometryNeedsReview ?? this.geometryNeedsReview,
     notes: notes.present ? notes.value : this.notes,
     active: active ?? this.active,
@@ -2313,24 +2574,44 @@ class LocalPlot extends DataClass implements Insertable<LocalPlot> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       fieldName: data.fieldName.present ? data.fieldName.value : this.fieldName,
-      fieldLabel: data.fieldLabel.present ? data.fieldLabel.value : this.fieldLabel,
+      fieldLabel: data.fieldLabel.present
+          ? data.fieldLabel.value
+          : this.fieldLabel,
       kind: data.kind.present ? data.kind.value : this.kind,
       geometry: data.geometry.present ? data.geometry.value : this.geometry,
-      areaM2Calc: data.areaM2Calc.present ? data.areaM2Calc.value : this.areaM2Calc,
-      areaM2Official: data.areaM2Official.present ? data.areaM2Official.value : this.areaM2Official,
+      areaM2Calc: data.areaM2Calc.present
+          ? data.areaM2Calc.value
+          : this.areaM2Calc,
+      areaM2Official: data.areaM2Official.present
+          ? data.areaM2Official.value
+          : this.areaM2Official,
       varietyId: data.varietyId.present ? data.varietyId.value : this.varietyId,
       rootstock: data.rootstock.present ? data.rootstock.value : this.rootstock,
-      plantingYear: data.plantingYear.present ? data.plantingYear.value : this.plantingYear,
-      rowSpacingM: data.rowSpacingM.present ? data.rowSpacingM.value : this.rowSpacingM,
-      vineSpacingM: data.vineSpacingM.present ? data.vineSpacingM.value : this.vineSpacingM,
+      plantingYear: data.plantingYear.present
+          ? data.plantingYear.value
+          : this.plantingYear,
+      rowSpacingM: data.rowSpacingM.present
+          ? data.rowSpacingM.value
+          : this.rowSpacingM,
+      vineSpacingM: data.vineSpacingM.present
+          ? data.vineSpacingM.value
+          : this.vineSpacingM,
       rowCount: data.rowCount.present ? data.rowCount.value : this.rowCount,
-      rowAzimuthDeg: data.rowAzimuthDeg.present ? data.rowAzimuthDeg.value : this.rowAzimuthDeg,
-      trainingSystem: data.trainingSystem.present ? data.trainingSystem.value : this.trainingSystem,
-      cropEppoCode: data.cropEppoCode.present ? data.cropEppoCode.value : this.cropEppoCode,
+      rowAzimuthDeg: data.rowAzimuthDeg.present
+          ? data.rowAzimuthDeg.value
+          : this.rowAzimuthDeg,
+      trainingSystem: data.trainingSystem.present
+          ? data.trainingSystem.value
+          : this.trainingSystem,
+      cropEppoCode: data.cropEppoCode.present
+          ? data.cropEppoCode.value
+          : this.cropEppoCode,
       status: data.status.present ? data.status.value : this.status,
       validFrom: data.validFrom.present ? data.validFrom.value : this.validFrom,
       validTo: data.validTo.present ? data.validTo.value : this.validTo,
-      predecessorId: data.predecessorId.present ? data.predecessorId.value : this.predecessorId,
+      predecessorId: data.predecessorId.present
+          ? data.predecessorId.value
+          : this.predecessorId,
       geometryNeedsReview: data.geometryNeedsReview.present
           ? data.geometryNeedsReview.value
           : this.geometryNeedsReview,
@@ -2582,7 +2863,8 @@ class LocalPlotsCompanion extends UpdateCompanion<LocalPlot> {
       if (validFrom != null) 'valid_from': validFrom,
       if (validTo != null) 'valid_to': validTo,
       if (predecessorId != null) 'predecessor_id': predecessorId,
-      if (geometryNeedsReview != null) 'geometry_needs_review': geometryNeedsReview,
+      if (geometryNeedsReview != null)
+        'geometry_needs_review': geometryNeedsReview,
       if (notes != null) 'notes': notes,
       if (active != null) 'active': active,
       if (version != null) 'version': version,
@@ -2801,14 +3083,17 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     'cadastralParcelId',
   );
   @override
-  late final GeneratedColumn<String> cadastralParcelId = GeneratedColumn<String>(
-    'cadastral_parcel_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
+  late final GeneratedColumn<String> cadastralParcelId =
+      GeneratedColumn<String>(
+        'cadastral_parcel_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _districtNumberMeta = const VerificationMeta(
+    'districtNumber',
   );
-  static const VerificationMeta _districtNumberMeta = const VerificationMeta('districtNumber');
   @override
   late final GeneratedColumn<String> districtNumber = GeneratedColumn<String>(
     'district_number',
@@ -2817,7 +3102,9 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _districtMeta = const VerificationMeta('district');
+  static const VerificationMeta _districtMeta = const VerificationMeta(
+    'district',
+  );
   @override
   late final GeneratedColumn<String> district = GeneratedColumn<String>(
     'district',
@@ -2835,7 +3122,9 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _parcelNumberMeta = const VerificationMeta('parcelNumber');
+  static const VerificationMeta _parcelNumberMeta = const VerificationMeta(
+    'parcelNumber',
+  );
   @override
   late final GeneratedColumn<String> parcelNumber = GeneratedColumn<String>(
     'parcel_number',
@@ -2844,7 +3133,9 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _parcelAreaM2Meta = const VerificationMeta('parcelAreaM2');
+  static const VerificationMeta _parcelAreaM2Meta = const VerificationMeta(
+    'parcelAreaM2',
+  );
   @override
   late final GeneratedColumn<double> parcelAreaM2 = GeneratedColumn<double>(
     'parcel_area_m2',
@@ -2853,7 +3144,9 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _shareM2Meta = const VerificationMeta('shareM2');
+  static const VerificationMeta _shareM2Meta = const VerificationMeta(
+    'shareM2',
+  );
   @override
   late final GeneratedColumn<double> shareM2 = GeneratedColumn<double>(
     'share_m2',
@@ -2862,7 +3155,9 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _siteNameMeta = const VerificationMeta('siteName');
+  static const VerificationMeta _siteNameMeta = const VerificationMeta(
+    'siteName',
+  );
   @override
   late final GeneratedColumn<String> siteName = GeneratedColumn<String>(
     'site_name',
@@ -2871,7 +3166,9 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _siteNumberMeta = const VerificationMeta('siteNumber');
+  static const VerificationMeta _siteNumberMeta = const VerificationMeta(
+    'siteNumber',
+  );
   @override
   late final GeneratedColumn<String> siteNumber = GeneratedColumn<String>(
     'site_number',
@@ -2888,11 +3185,12 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     true,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("owned" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("owned" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _cooperativeDeliveryMeta = const VerificationMeta(
-    'cooperativeDelivery',
-  );
+  static const VerificationMeta _cooperativeDeliveryMeta =
+      const VerificationMeta('cooperativeDelivery');
   @override
   late final GeneratedColumn<bool> cooperativeDelivery = GeneratedColumn<bool>(
     'cooperative_delivery',
@@ -2904,7 +3202,9 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
       'CHECK ("cooperative_delivery" IN (0, 1))',
     ),
   );
-  static const VerificationMeta _geometryMeta = const VerificationMeta('geometry');
+  static const VerificationMeta _geometryMeta = const VerificationMeta(
+    'geometry',
+  );
   @override
   late final GeneratedColumn<String> geometry = GeneratedColumn<String>(
     'geometry',
@@ -2921,9 +3221,13 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -2932,7 +3236,9 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -2979,7 +3285,10 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
       context.missing(_idMeta);
     }
     if (data.containsKey('plot_id')) {
-      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+      context.handle(
+        _plotIdMeta,
+        plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_plotIdMeta);
     }
@@ -2995,7 +3304,10 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     if (data.containsKey('district_number')) {
       context.handle(
         _districtNumberMeta,
-        districtNumber.isAcceptableOrUnknown(data['district_number']!, _districtNumberMeta),
+        districtNumber.isAcceptableOrUnknown(
+          data['district_number']!,
+          _districtNumberMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_districtNumberMeta);
@@ -3009,14 +3321,20 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
       context.missing(_districtMeta);
     }
     if (data.containsKey('flur')) {
-      context.handle(_flurMeta, flur.isAcceptableOrUnknown(data['flur']!, _flurMeta));
+      context.handle(
+        _flurMeta,
+        flur.isAcceptableOrUnknown(data['flur']!, _flurMeta),
+      );
     } else if (isInserting) {
       context.missing(_flurMeta);
     }
     if (data.containsKey('parcel_number')) {
       context.handle(
         _parcelNumberMeta,
-        parcelNumber.isAcceptableOrUnknown(data['parcel_number']!, _parcelNumberMeta),
+        parcelNumber.isAcceptableOrUnknown(
+          data['parcel_number']!,
+          _parcelNumberMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_parcelNumberMeta);
@@ -3024,11 +3342,17 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
     if (data.containsKey('parcel_area_m2')) {
       context.handle(
         _parcelAreaM2Meta,
-        parcelAreaM2.isAcceptableOrUnknown(data['parcel_area_m2']!, _parcelAreaM2Meta),
+        parcelAreaM2.isAcceptableOrUnknown(
+          data['parcel_area_m2']!,
+          _parcelAreaM2Meta,
+        ),
       );
     }
     if (data.containsKey('share_m2')) {
-      context.handle(_shareM2Meta, shareM2.isAcceptableOrUnknown(data['share_m2']!, _shareM2Meta));
+      context.handle(
+        _shareM2Meta,
+        shareM2.isAcceptableOrUnknown(data['share_m2']!, _shareM2Meta),
+      );
     } else if (isInserting) {
       context.missing(_shareM2Meta);
     }
@@ -3045,7 +3369,10 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
       );
     }
     if (data.containsKey('owned')) {
-      context.handle(_ownedMeta, owned.isAcceptableOrUnknown(data['owned']!, _ownedMeta));
+      context.handle(
+        _ownedMeta,
+        owned.isAcceptableOrUnknown(data['owned']!, _ownedMeta),
+      );
     }
     if (data.containsKey('cooperative_delivery')) {
       context.handle(
@@ -3063,12 +3390,18 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
       );
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -3089,7 +3422,10 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
   LocalPlotParcel map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalPlotParcel(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       plotId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}plot_id'],
@@ -3106,7 +3442,10 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
         DriftSqlType.string,
         data['${effectivePrefix}district'],
       )!,
-      flur: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}flur'])!,
+      flur: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}flur'],
+      )!,
       parcelNumber: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}parcel_number'],
@@ -3127,7 +3466,10 @@ class $LocalPlotParcelsTable extends LocalPlotParcels
         DriftSqlType.string,
         data['${effectivePrefix}site_number'],
       ),
-      owned: attachedDatabase.typeMapping.read(DriftSqlType.bool, data['${effectivePrefix}owned']),
+      owned: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}owned'],
+      ),
       cooperativeDelivery: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}cooperative_delivery'],
@@ -3246,25 +3588,38 @@ class LocalPlotParcel extends DataClass implements Insertable<LocalPlotParcel> {
           ? const Value.absent()
           : Value(parcelAreaM2),
       shareM2: Value(shareM2),
-      siteName: siteName == null && nullToAbsent ? const Value.absent() : Value(siteName),
-      siteNumber: siteNumber == null && nullToAbsent ? const Value.absent() : Value(siteNumber),
-      owned: owned == null && nullToAbsent ? const Value.absent() : Value(owned),
+      siteName: siteName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(siteName),
+      siteNumber: siteNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(siteNumber),
+      owned: owned == null && nullToAbsent
+          ? const Value.absent()
+          : Value(owned),
       cooperativeDelivery: cooperativeDelivery == null && nullToAbsent
           ? const Value.absent()
           : Value(cooperativeDelivery),
-      geometry: geometry == null && nullToAbsent ? const Value.absent() : Value(geometry),
+      geometry: geometry == null && nullToAbsent
+          ? const Value.absent()
+          : Value(geometry),
       active: Value(active),
       version: Value(version),
       serverSeq: Value(serverSeq),
     );
   }
 
-  factory LocalPlotParcel.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalPlotParcel.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalPlotParcel(
       id: serializer.fromJson<String>(json['id']),
       plotId: serializer.fromJson<String>(json['plotId']),
-      cadastralParcelId: serializer.fromJson<String?>(json['cadastralParcelId']),
+      cadastralParcelId: serializer.fromJson<String?>(
+        json['cadastralParcelId'],
+      ),
       districtNumber: serializer.fromJson<String>(json['districtNumber']),
       district: serializer.fromJson<String>(json['district']),
       flur: serializer.fromJson<int>(json['flur']),
@@ -3274,7 +3629,9 @@ class LocalPlotParcel extends DataClass implements Insertable<LocalPlotParcel> {
       siteName: serializer.fromJson<String?>(json['siteName']),
       siteNumber: serializer.fromJson<String?>(json['siteNumber']),
       owned: serializer.fromJson<bool?>(json['owned']),
-      cooperativeDelivery: serializer.fromJson<bool?>(json['cooperativeDelivery']),
+      cooperativeDelivery: serializer.fromJson<bool?>(
+        json['cooperativeDelivery'],
+      ),
       geometry: serializer.fromJson<String?>(json['geometry']),
       active: serializer.fromJson<bool>(json['active']),
       version: serializer.fromJson<int>(json['version']),
@@ -3326,7 +3683,9 @@ class LocalPlotParcel extends DataClass implements Insertable<LocalPlotParcel> {
   }) => LocalPlotParcel(
     id: id ?? this.id,
     plotId: plotId ?? this.plotId,
-    cadastralParcelId: cadastralParcelId.present ? cadastralParcelId.value : this.cadastralParcelId,
+    cadastralParcelId: cadastralParcelId.present
+        ? cadastralParcelId.value
+        : this.cadastralParcelId,
     districtNumber: districtNumber ?? this.districtNumber,
     district: district ?? this.district,
     flur: flur ?? this.flur,
@@ -3351,14 +3710,22 @@ class LocalPlotParcel extends DataClass implements Insertable<LocalPlotParcel> {
       cadastralParcelId: data.cadastralParcelId.present
           ? data.cadastralParcelId.value
           : this.cadastralParcelId,
-      districtNumber: data.districtNumber.present ? data.districtNumber.value : this.districtNumber,
+      districtNumber: data.districtNumber.present
+          ? data.districtNumber.value
+          : this.districtNumber,
       district: data.district.present ? data.district.value : this.district,
       flur: data.flur.present ? data.flur.value : this.flur,
-      parcelNumber: data.parcelNumber.present ? data.parcelNumber.value : this.parcelNumber,
-      parcelAreaM2: data.parcelAreaM2.present ? data.parcelAreaM2.value : this.parcelAreaM2,
+      parcelNumber: data.parcelNumber.present
+          ? data.parcelNumber.value
+          : this.parcelNumber,
+      parcelAreaM2: data.parcelAreaM2.present
+          ? data.parcelAreaM2.value
+          : this.parcelAreaM2,
       shareM2: data.shareM2.present ? data.shareM2.value : this.shareM2,
       siteName: data.siteName.present ? data.siteName.value : this.siteName,
-      siteNumber: data.siteNumber.present ? data.siteNumber.value : this.siteNumber,
+      siteNumber: data.siteNumber.present
+          ? data.siteNumber.value
+          : this.siteNumber,
       owned: data.owned.present ? data.owned.value : this.owned,
       cooperativeDelivery: data.cooperativeDelivery.present
           ? data.cooperativeDelivery.value
@@ -3538,7 +3905,8 @@ class LocalPlotParcelsCompanion extends UpdateCompanion<LocalPlotParcel> {
       if (siteName != null) 'site_name': siteName,
       if (siteNumber != null) 'site_number': siteNumber,
       if (owned != null) 'owned': owned,
-      if (cooperativeDelivery != null) 'cooperative_delivery': cooperativeDelivery,
+      if (cooperativeDelivery != null)
+        'cooperative_delivery': cooperativeDelivery,
       if (geometry != null) 'geometry': geometry,
       if (active != null) 'active': active,
       if (version != null) 'version': version,
@@ -3708,7 +4076,9 @@ class $LocalPlotCropsTable extends LocalPlotCrops
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _cropEppoCodeMeta = const VerificationMeta('cropEppoCode');
+  static const VerificationMeta _cropEppoCodeMeta = const VerificationMeta(
+    'cropEppoCode',
+  );
   @override
   late final GeneratedColumn<String> cropEppoCode = GeneratedColumn<String>(
     'crop_eppo_code',
@@ -3717,7 +4087,9 @@ class $LocalPlotCropsTable extends LocalPlotCrops
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _cropNameMeta = const VerificationMeta('cropName');
+  static const VerificationMeta _cropNameMeta = const VerificationMeta(
+    'cropName',
+  );
   @override
   late final GeneratedColumn<String> cropName = GeneratedColumn<String>(
     'crop_name',
@@ -3743,9 +4115,13 @@ class $LocalPlotCropsTable extends LocalPlotCrops
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -3754,7 +4130,9 @@ class $LocalPlotCropsTable extends LocalPlotCrops
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -3793,19 +4171,28 @@ class $LocalPlotCropsTable extends LocalPlotCrops
       context.missing(_idMeta);
     }
     if (data.containsKey('plot_id')) {
-      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+      context.handle(
+        _plotIdMeta,
+        plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_plotIdMeta);
     }
     if (data.containsKey('season')) {
-      context.handle(_seasonMeta, season.isAcceptableOrUnknown(data['season']!, _seasonMeta));
+      context.handle(
+        _seasonMeta,
+        season.isAcceptableOrUnknown(data['season']!, _seasonMeta),
+      );
     } else if (isInserting) {
       context.missing(_seasonMeta);
     }
     if (data.containsKey('crop_eppo_code')) {
       context.handle(
         _cropEppoCodeMeta,
-        cropEppoCode.isAcceptableOrUnknown(data['crop_eppo_code']!, _cropEppoCodeMeta),
+        cropEppoCode.isAcceptableOrUnknown(
+          data['crop_eppo_code']!,
+          _cropEppoCodeMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_cropEppoCodeMeta);
@@ -3819,15 +4206,24 @@ class $LocalPlotCropsTable extends LocalPlotCrops
       context.missing(_cropNameMeta);
     }
     if (data.containsKey('notes')) {
-      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -3848,7 +4244,10 @@ class $LocalPlotCropsTable extends LocalPlotCrops
   LocalPlotCrop map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalPlotCrop(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       plotId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}plot_id'],
@@ -3935,14 +4334,19 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
       season: Value(season),
       cropEppoCode: Value(cropEppoCode),
       cropName: Value(cropName),
-      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
       active: Value(active),
       version: Value(version),
       serverSeq: Value(serverSeq),
     );
   }
 
-  factory LocalPlotCrop.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalPlotCrop.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalPlotCrop(
       id: serializer.fromJson<String>(json['id']),
@@ -3998,7 +4402,9 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
       id: data.id.present ? data.id.value : this.id,
       plotId: data.plotId.present ? data.plotId.value : this.plotId,
       season: data.season.present ? data.season.value : this.season,
-      cropEppoCode: data.cropEppoCode.present ? data.cropEppoCode.value : this.cropEppoCode,
+      cropEppoCode: data.cropEppoCode.present
+          ? data.cropEppoCode.value
+          : this.cropEppoCode,
       cropName: data.cropName.present ? data.cropName.value : this.cropName,
       notes: data.notes.present ? data.notes.value : this.notes,
       active: data.active.present ? data.active.value : this.active,
@@ -4024,8 +4430,17 @@ class LocalPlotCrop extends DataClass implements Insertable<LocalPlotCrop> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, plotId, season, cropEppoCode, cropName, notes, active, version, serverSeq);
+  int get hashCode => Object.hash(
+    id,
+    plotId,
+    season,
+    cropEppoCode,
+    cropName,
+    notes,
+    active,
+    version,
+    serverSeq,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4222,7 +4637,9 @@ class $LocalPlotSeasonsTable extends LocalPlotSeasons
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _trainingMeta = const VerificationMeta('training');
+  static const VerificationMeta _trainingMeta = const VerificationMeta(
+    'training',
+  );
   @override
   late final GeneratedColumn<String> training = GeneratedColumn<String>(
     'training',
@@ -4231,7 +4648,9 @@ class $LocalPlotSeasonsTable extends LocalPlotSeasons
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _trainingCanesMeta = const VerificationMeta('trainingCanes');
+  static const VerificationMeta _trainingCanesMeta = const VerificationMeta(
+    'trainingCanes',
+  );
   @override
   late final GeneratedColumn<int> trainingCanes = GeneratedColumn<int>(
     'training_canes',
@@ -4249,7 +4668,9 @@ class $LocalPlotSeasonsTable extends LocalPlotSeasons
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _catchCropMeta = const VerificationMeta('catchCrop');
+  static const VerificationMeta _catchCropMeta = const VerificationMeta(
+    'catchCrop',
+  );
   @override
   late final GeneratedColumn<String> catchCrop = GeneratedColumn<String>(
     'catch_crop',
@@ -4275,9 +4696,13 @@ class $LocalPlotSeasonsTable extends LocalPlotSeasons
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -4286,7 +4711,9 @@ class $LocalPlotSeasonsTable extends LocalPlotSeasons
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -4327,12 +4754,18 @@ class $LocalPlotSeasonsTable extends LocalPlotSeasons
       context.missing(_idMeta);
     }
     if (data.containsKey('plot_id')) {
-      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+      context.handle(
+        _plotIdMeta,
+        plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_plotIdMeta);
     }
     if (data.containsKey('season')) {
-      context.handle(_seasonMeta, season.isAcceptableOrUnknown(data['season']!, _seasonMeta));
+      context.handle(
+        _seasonMeta,
+        season.isAcceptableOrUnknown(data['season']!, _seasonMeta),
+      );
     } else if (isInserting) {
       context.missing(_seasonMeta);
     }
@@ -4345,11 +4778,17 @@ class $LocalPlotSeasonsTable extends LocalPlotSeasons
     if (data.containsKey('training_canes')) {
       context.handle(
         _trainingCanesMeta,
-        trainingCanes.isAcceptableOrUnknown(data['training_canes']!, _trainingCanesMeta),
+        trainingCanes.isAcceptableOrUnknown(
+          data['training_canes']!,
+          _trainingCanesMeta,
+        ),
       );
     }
     if (data.containsKey('soil')) {
-      context.handle(_soilMeta, soil.isAcceptableOrUnknown(data['soil']!, _soilMeta));
+      context.handle(
+        _soilMeta,
+        soil.isAcceptableOrUnknown(data['soil']!, _soilMeta),
+      );
     }
     if (data.containsKey('catch_crop')) {
       context.handle(
@@ -4358,15 +4797,24 @@ class $LocalPlotSeasonsTable extends LocalPlotSeasons
       );
     }
     if (data.containsKey('notes')) {
-      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -4387,7 +4835,10 @@ class $LocalPlotSeasonsTable extends LocalPlotSeasons
   LocalPlotSeason map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalPlotSeason(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       plotId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}plot_id'],
@@ -4404,7 +4855,10 @@ class $LocalPlotSeasonsTable extends LocalPlotSeasons
         DriftSqlType.int,
         data['${effectivePrefix}training_canes'],
       ),
-      soil: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}soil']),
+      soil: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}soil'],
+      ),
       catchCrop: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}catch_crop'],
@@ -4491,20 +4945,29 @@ class LocalPlotSeason extends DataClass implements Insertable<LocalPlotSeason> {
       id: Value(id),
       plotId: Value(plotId),
       season: Value(season),
-      training: training == null && nullToAbsent ? const Value.absent() : Value(training),
+      training: training == null && nullToAbsent
+          ? const Value.absent()
+          : Value(training),
       trainingCanes: trainingCanes == null && nullToAbsent
           ? const Value.absent()
           : Value(trainingCanes),
       soil: soil == null && nullToAbsent ? const Value.absent() : Value(soil),
-      catchCrop: catchCrop == null && nullToAbsent ? const Value.absent() : Value(catchCrop),
-      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      catchCrop: catchCrop == null && nullToAbsent
+          ? const Value.absent()
+          : Value(catchCrop),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
       active: Value(active),
       version: Value(version),
       serverSeq: Value(serverSeq),
     );
   }
 
-  factory LocalPlotSeason.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalPlotSeason.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalPlotSeason(
       id: serializer.fromJson<String>(json['id']),
@@ -4555,7 +5018,9 @@ class LocalPlotSeason extends DataClass implements Insertable<LocalPlotSeason> {
     plotId: plotId ?? this.plotId,
     season: season ?? this.season,
     training: training.present ? training.value : this.training,
-    trainingCanes: trainingCanes.present ? trainingCanes.value : this.trainingCanes,
+    trainingCanes: trainingCanes.present
+        ? trainingCanes.value
+        : this.trainingCanes,
     soil: soil.present ? soil.value : this.soil,
     catchCrop: catchCrop.present ? catchCrop.value : this.catchCrop,
     notes: notes.present ? notes.value : this.notes,
@@ -4569,7 +5034,9 @@ class LocalPlotSeason extends DataClass implements Insertable<LocalPlotSeason> {
       plotId: data.plotId.present ? data.plotId.value : this.plotId,
       season: data.season.present ? data.season.value : this.season,
       training: data.training.present ? data.training.value : this.training,
-      trainingCanes: data.trainingCanes.present ? data.trainingCanes.value : this.trainingCanes,
+      trainingCanes: data.trainingCanes.present
+          ? data.trainingCanes.value
+          : this.trainingCanes,
       soil: data.soil.present ? data.soil.value : this.soil,
       catchCrop: data.catchCrop.present ? data.catchCrop.value : this.catchCrop,
       notes: data.notes.present ? data.notes.value : this.notes,
@@ -4829,7 +5296,9 @@ class $LocalPlotGroupsTable extends LocalPlotGroups
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _plotIdsMeta = const VerificationMeta('plotIds');
+  static const VerificationMeta _plotIdsMeta = const VerificationMeta(
+    'plotIds',
+  );
   @override
   late final GeneratedColumn<String> plotIds = GeneratedColumn<String>(
     'plot_ids',
@@ -4846,9 +5315,13 @@ class $LocalPlotGroupsTable extends LocalPlotGroups
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -4857,7 +5330,9 @@ class $LocalPlotGroupsTable extends LocalPlotGroups
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -4867,7 +5342,15 @@ class $LocalPlotGroupsTable extends LocalPlotGroups
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, name, color, plotIds, active, version, serverSeq];
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    color,
+    plotIds,
+    active,
+    version,
+    serverSeq,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4886,27 +5369,42 @@ class $LocalPlotGroupsTable extends LocalPlotGroups
       context.missing(_idMeta);
     }
     if (data.containsKey('name')) {
-      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('color')) {
-      context.handle(_colorMeta, color.isAcceptableOrUnknown(data['color']!, _colorMeta));
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
     } else if (isInserting) {
       context.missing(_colorMeta);
     }
     if (data.containsKey('plot_ids')) {
-      context.handle(_plotIdsMeta, plotIds.isAcceptableOrUnknown(data['plot_ids']!, _plotIdsMeta));
+      context.handle(
+        _plotIdsMeta,
+        plotIds.isAcceptableOrUnknown(data['plot_ids']!, _plotIdsMeta),
+      );
     } else if (isInserting) {
       context.missing(_plotIdsMeta);
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -4927,8 +5425,14 @@ class $LocalPlotGroupsTable extends LocalPlotGroups
   LocalPlotGroup map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalPlotGroup(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
       color: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}color'],
@@ -5000,7 +5504,10 @@ class LocalPlotGroup extends DataClass implements Insertable<LocalPlotGroup> {
     );
   }
 
-  factory LocalPlotGroup.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalPlotGroup.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalPlotGroup(
       id: serializer.fromJson<String>(json['id']),
@@ -5070,7 +5577,8 @@ class LocalPlotGroup extends DataClass implements Insertable<LocalPlotGroup> {
   }
 
   @override
-  int get hashCode => Object.hash(id, name, color, plotIds, active, version, serverSeq);
+  int get hashCode =>
+      Object.hash(id, name, color, plotIds, active, version, serverSeq);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5209,7 +5717,8 @@ class LocalPlotGroupsCompanion extends UpdateCompanion<LocalPlotGroup> {
   }
 }
 
-class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTable, LocalProduct> {
+class $LocalProductsTable extends LocalProducts
+    with TableInfo<$LocalProductsTable, LocalProduct> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -5241,17 +5750,17 @@ class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTab
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _registrationNumberMeta = const VerificationMeta(
-    'registrationNumber',
-  );
+  static const VerificationMeta _registrationNumberMeta =
+      const VerificationMeta('registrationNumber');
   @override
-  late final GeneratedColumn<String> registrationNumber = GeneratedColumn<String>(
-    'registration_number',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumn<String> registrationNumber =
+      GeneratedColumn<String>(
+        'registration_number',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _unitMeta = const VerificationMeta('unit');
   @override
   late final GeneratedColumn<String> unit = GeneratedColumn<String>(
@@ -5261,7 +5770,9 @@ class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTab
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _approvalStatusMeta = const VerificationMeta('approvalStatus');
+  static const VerificationMeta _approvalStatusMeta = const VerificationMeta(
+    'approvalStatus',
+  );
   @override
   late final GeneratedColumn<String> approvalStatus = GeneratedColumn<String>(
     'approval_status',
@@ -5270,15 +5781,18 @@ class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTab
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _authorizedUntilMeta = const VerificationMeta('authorizedUntil');
-  @override
-  late final GeneratedColumn<DateTime> authorizedUntil = GeneratedColumn<DateTime>(
-    'authorized_until',
-    aliasedName,
-    true,
-    type: DriftSqlType.dateTime,
-    requiredDuringInsert: false,
+  static const VerificationMeta _authorizedUntilMeta = const VerificationMeta(
+    'authorizedUntil',
   );
+  @override
+  late final GeneratedColumn<DateTime> authorizedUntil =
+      GeneratedColumn<DateTime>(
+        'authorized_until',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _useByMeta = const VerificationMeta('useBy');
   @override
   late final GeneratedColumn<DateTime> useBy = GeneratedColumn<DateTime>(
@@ -5305,9 +5819,13 @@ class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTab
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -5316,7 +5834,9 @@ class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTab
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -5358,12 +5878,18 @@ class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTab
       context.missing(_idMeta);
     }
     if (data.containsKey('kind')) {
-      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
     } else if (isInserting) {
       context.missing(_kindMeta);
     }
     if (data.containsKey('name')) {
-      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
@@ -5377,37 +5903,58 @@ class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTab
       );
     }
     if (data.containsKey('unit')) {
-      context.handle(_unitMeta, unit.isAcceptableOrUnknown(data['unit']!, _unitMeta));
+      context.handle(
+        _unitMeta,
+        unit.isAcceptableOrUnknown(data['unit']!, _unitMeta),
+      );
     } else if (isInserting) {
       context.missing(_unitMeta);
     }
     if (data.containsKey('approval_status')) {
       context.handle(
         _approvalStatusMeta,
-        approvalStatus.isAcceptableOrUnknown(data['approval_status']!, _approvalStatusMeta),
+        approvalStatus.isAcceptableOrUnknown(
+          data['approval_status']!,
+          _approvalStatusMeta,
+        ),
       );
     }
     if (data.containsKey('authorized_until')) {
       context.handle(
         _authorizedUntilMeta,
-        authorizedUntil.isAcceptableOrUnknown(data['authorized_until']!, _authorizedUntilMeta),
+        authorizedUntil.isAcceptableOrUnknown(
+          data['authorized_until']!,
+          _authorizedUntilMeta,
+        ),
       );
     }
     if (data.containsKey('use_by')) {
-      context.handle(_useByMeta, useBy.isAcceptableOrUnknown(data['use_by']!, _useByMeta));
+      context.handle(
+        _useByMeta,
+        useBy.isAcceptableOrUnknown(data['use_by']!, _useByMeta),
+      );
     }
     if (data.containsKey('data')) {
-      context.handle(_dataMeta, this.data.isAcceptableOrUnknown(data['data']!, _dataMeta));
+      context.handle(
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
     } else if (isInserting) {
       context.missing(_dataMeta);
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -5428,14 +5975,26 @@ class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTab
   LocalProduct map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalProduct(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
-      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
       registrationNumber: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}registration_number'],
       ),
-      unit: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}unit'])!,
+      unit: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}unit'],
+      )!,
       approvalStatus: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}approval_status'],
@@ -5448,7 +6007,10 @@ class $LocalProductsTable extends LocalProducts with TableInfo<$LocalProductsTab
         DriftSqlType.dateTime,
         data['${effectivePrefix}use_by'],
       ),
-      data: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}data'])!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data'],
+      )!,
       active: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}active'],
@@ -5538,7 +6100,9 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
       authorizedUntil: authorizedUntil == null && nullToAbsent
           ? const Value.absent()
           : Value(authorizedUntil),
-      useBy: useBy == null && nullToAbsent ? const Value.absent() : Value(useBy),
+      useBy: useBy == null && nullToAbsent
+          ? const Value.absent()
+          : Value(useBy),
       data: Value(data),
       active: Value(active),
       version: Value(version),
@@ -5546,13 +6110,18 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
     );
   }
 
-  factory LocalProduct.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalProduct.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalProduct(
       id: serializer.fromJson<String>(json['id']),
       kind: serializer.fromJson<String>(json['kind']),
       name: serializer.fromJson<String>(json['name']),
-      registrationNumber: serializer.fromJson<String?>(json['registrationNumber']),
+      registrationNumber: serializer.fromJson<String?>(
+        json['registrationNumber'],
+      ),
       unit: serializer.fromJson<String>(json['unit']),
       approvalStatus: serializer.fromJson<String?>(json['approvalStatus']),
       authorizedUntil: serializer.fromJson<DateTime?>(json['authorizedUntil']),
@@ -5603,8 +6172,12 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
         ? registrationNumber.value
         : this.registrationNumber,
     unit: unit ?? this.unit,
-    approvalStatus: approvalStatus.present ? approvalStatus.value : this.approvalStatus,
-    authorizedUntil: authorizedUntil.present ? authorizedUntil.value : this.authorizedUntil,
+    approvalStatus: approvalStatus.present
+        ? approvalStatus.value
+        : this.approvalStatus,
+    authorizedUntil: authorizedUntil.present
+        ? authorizedUntil.value
+        : this.authorizedUntil,
     useBy: useBy.present ? useBy.value : this.useBy,
     data: data ?? this.data,
     active: active ?? this.active,
@@ -5620,7 +6193,9 @@ class LocalProduct extends DataClass implements Insertable<LocalProduct> {
           ? data.registrationNumber.value
           : this.registrationNumber,
       unit: data.unit.present ? data.unit.value : this.unit,
-      approvalStatus: data.approvalStatus.present ? data.approvalStatus.value : this.approvalStatus,
+      approvalStatus: data.approvalStatus.present
+          ? data.approvalStatus.value
+          : this.approvalStatus,
       authorizedUntil: data.authorizedUntil.present
           ? data.authorizedUntil.value
           : this.authorizedUntil,
@@ -5880,7 +6455,9 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productIdMeta = const VerificationMeta('productId');
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
   @override
   late final GeneratedColumn<String> productId = GeneratedColumn<String>(
     'product_id',
@@ -5898,7 +6475,9 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _quantityMeta = const VerificationMeta('quantity');
+  static const VerificationMeta _quantityMeta = const VerificationMeta(
+    'quantity',
+  );
   @override
   late final GeneratedColumn<double> quantity = GeneratedColumn<double>(
     'quantity',
@@ -5907,7 +6486,9 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _packageCountMeta = const VerificationMeta('packageCount');
+  static const VerificationMeta _packageCountMeta = const VerificationMeta(
+    'packageCount',
+  );
   @override
   late final GeneratedColumn<int> packageCount = GeneratedColumn<int>(
     'package_count',
@@ -5916,7 +6497,9 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _packageSizeMeta = const VerificationMeta('packageSize');
+  static const VerificationMeta _packageSizeMeta = const VerificationMeta(
+    'packageSize',
+  );
   @override
   late final GeneratedColumn<double> packageSize = GeneratedColumn<double>(
     'package_size',
@@ -5925,7 +6508,9 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _unitPriceMeta = const VerificationMeta('unitPrice');
+  static const VerificationMeta _unitPriceMeta = const VerificationMeta(
+    'unitPrice',
+  );
   @override
   late final GeneratedColumn<double> unitPrice = GeneratedColumn<double>(
     'unit_price',
@@ -5934,7 +6519,9 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _countedQuantityMeta = const VerificationMeta('countedQuantity');
+  static const VerificationMeta _countedQuantityMeta = const VerificationMeta(
+    'countedQuantity',
+  );
   @override
   late final GeneratedColumn<double> countedQuantity = GeneratedColumn<double>(
     'counted_quantity',
@@ -5961,18 +6548,20 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _sprayApplicationIdMeta = const VerificationMeta(
-    'sprayApplicationId',
-  );
+  static const VerificationMeta _sprayApplicationIdMeta =
+      const VerificationMeta('sprayApplicationId');
   @override
-  late final GeneratedColumn<String> sprayApplicationId = GeneratedColumn<String>(
-    'spray_application_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
+  late final GeneratedColumn<String> sprayApplicationId =
+      GeneratedColumn<String>(
+        'spray_application_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -5981,7 +6570,9 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'created_by',
@@ -5990,7 +6581,9 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -5999,7 +6592,9 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta(
+    'correctsId',
+  );
   @override
   late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
     'corrects_id',
@@ -6008,7 +6603,9 @@ class $LocalStockMovementsTable extends LocalStockMovements
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  static const VerificationMeta _isReversalMeta = const VerificationMeta(
+    'isReversal',
+  );
   @override
   late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
     'is_reversal',
@@ -6016,10 +6613,14 @@ class $LocalStockMovementsTable extends LocalStockMovements
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_reversal" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -6036,8 +6637,12 @@ class $LocalStockMovementsTable extends LocalStockMovements
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: true,
-      ).withConverter<RowSyncState>($LocalStockMovementsTable.$convertersyncState);
-  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+      ).withConverter<RowSyncState>(
+        $LocalStockMovementsTable.$convertersyncState,
+      );
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta(
+    'rejectReason',
+  );
   @override
   late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
     'reject_reason',
@@ -6094,7 +6699,10 @@ class $LocalStockMovementsTable extends LocalStockMovements
       context.missing(_productIdMeta);
     }
     if (data.containsKey('kind')) {
-      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
     } else if (isInserting) {
       context.missing(_kindMeta);
     }
@@ -6109,13 +6717,19 @@ class $LocalStockMovementsTable extends LocalStockMovements
     if (data.containsKey('package_count')) {
       context.handle(
         _packageCountMeta,
-        packageCount.isAcceptableOrUnknown(data['package_count']!, _packageCountMeta),
+        packageCount.isAcceptableOrUnknown(
+          data['package_count']!,
+          _packageCountMeta,
+        ),
       );
     }
     if (data.containsKey('package_size')) {
       context.handle(
         _packageSizeMeta,
-        packageSize.isAcceptableOrUnknown(data['package_size']!, _packageSizeMeta),
+        packageSize.isAcceptableOrUnknown(
+          data['package_size']!,
+          _packageSizeMeta,
+        ),
       );
     }
     if (data.containsKey('unit_price')) {
@@ -6127,7 +6741,10 @@ class $LocalStockMovementsTable extends LocalStockMovements
     if (data.containsKey('counted_quantity')) {
       context.handle(
         _countedQuantityMeta,
-        countedQuantity.isAcceptableOrUnknown(data['counted_quantity']!, _countedQuantityMeta),
+        countedQuantity.isAcceptableOrUnknown(
+          data['counted_quantity']!,
+          _countedQuantityMeta,
+        ),
       );
     }
     if (data.containsKey('ts')) {
@@ -6136,7 +6753,10 @@ class $LocalStockMovementsTable extends LocalStockMovements
       context.missing(_tsMeta);
     }
     if (data.containsKey('notes')) {
-      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
     }
     if (data.containsKey('spray_application_id')) {
       context.handle(
@@ -6190,7 +6810,10 @@ class $LocalStockMovementsTable extends LocalStockMovements
     if (data.containsKey('reject_reason')) {
       context.handle(
         _rejectReasonMeta,
-        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+        rejectReason.isAcceptableOrUnknown(
+          data['reject_reason']!,
+          _rejectReasonMeta,
+        ),
       );
     }
     return context;
@@ -6202,12 +6825,18 @@ class $LocalStockMovementsTable extends LocalStockMovements
   LocalStockMovement map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalStockMovement(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       productId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}product_id'],
       )!,
-      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
       quantity: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}quantity'],
@@ -6228,7 +6857,10 @@ class $LocalStockMovementsTable extends LocalStockMovements
         DriftSqlType.double,
         data['${effectivePrefix}counted_quantity'],
       ),
-      ts: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ts'])!,
+      ts: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ts'],
+      )!,
       notes: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
@@ -6283,7 +6915,8 @@ class $LocalStockMovementsTable extends LocalStockMovements
       const EnumNameConverter<RowSyncState>(RowSyncState.values);
 }
 
-class LocalStockMovement extends DataClass implements Insertable<LocalStockMovement> {
+class LocalStockMovement extends DataClass
+    implements Insertable<LocalStockMovement> {
   final String id;
   final String productId;
   final String kind;
@@ -6382,22 +7015,34 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
       packageCount: packageCount == null && nullToAbsent
           ? const Value.absent()
           : Value(packageCount),
-      packageSize: packageSize == null && nullToAbsent ? const Value.absent() : Value(packageSize),
-      unitPrice: unitPrice == null && nullToAbsent ? const Value.absent() : Value(unitPrice),
+      packageSize: packageSize == null && nullToAbsent
+          ? const Value.absent()
+          : Value(packageSize),
+      unitPrice: unitPrice == null && nullToAbsent
+          ? const Value.absent()
+          : Value(unitPrice),
       countedQuantity: countedQuantity == null && nullToAbsent
           ? const Value.absent()
           : Value(countedQuantity),
       ts: Value(ts),
-      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
       sprayApplicationId: sprayApplicationId == null && nullToAbsent
           ? const Value.absent()
           : Value(sprayApplicationId),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
-      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
-      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctsId),
       isReversal: Value(isReversal),
-      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
       syncState: Value(syncState),
       rejectReason: rejectReason == null && nullToAbsent
           ? const Value.absent()
@@ -6405,7 +7050,10 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
     );
   }
 
-  factory LocalStockMovement.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalStockMovement.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalStockMovement(
       id: serializer.fromJson<String>(json['id']),
@@ -6418,7 +7066,9 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
       countedQuantity: serializer.fromJson<double?>(json['countedQuantity']),
       ts: serializer.fromJson<DateTime>(json['ts']),
       notes: serializer.fromJson<String?>(json['notes']),
-      sprayApplicationId: serializer.fromJson<String?>(json['sprayApplicationId']),
+      sprayApplicationId: serializer.fromJson<String?>(
+        json['sprayApplicationId'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       createdBy: serializer.fromJson<String>(json['createdBy']),
       deviceId: serializer.fromJson<String?>(json['deviceId']),
@@ -6487,7 +7137,9 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
     packageCount: packageCount.present ? packageCount.value : this.packageCount,
     packageSize: packageSize.present ? packageSize.value : this.packageSize,
     unitPrice: unitPrice.present ? unitPrice.value : this.unitPrice,
-    countedQuantity: countedQuantity.present ? countedQuantity.value : this.countedQuantity,
+    countedQuantity: countedQuantity.present
+        ? countedQuantity.value
+        : this.countedQuantity,
     ts: ts ?? this.ts,
     notes: notes.present ? notes.value : this.notes,
     sprayApplicationId: sprayApplicationId.present
@@ -6508,8 +7160,12 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
       productId: data.productId.present ? data.productId.value : this.productId,
       kind: data.kind.present ? data.kind.value : this.kind,
       quantity: data.quantity.present ? data.quantity.value : this.quantity,
-      packageCount: data.packageCount.present ? data.packageCount.value : this.packageCount,
-      packageSize: data.packageSize.present ? data.packageSize.value : this.packageSize,
+      packageCount: data.packageCount.present
+          ? data.packageCount.value
+          : this.packageCount,
+      packageSize: data.packageSize.present
+          ? data.packageSize.value
+          : this.packageSize,
       unitPrice: data.unitPrice.present ? data.unitPrice.value : this.unitPrice,
       countedQuantity: data.countedQuantity.present
           ? data.countedQuantity.value
@@ -6522,11 +7178,17 @@ class LocalStockMovement extends DataClass implements Insertable<LocalStockMovem
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
-      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      correctsId: data.correctsId.present
+          ? data.correctsId.value
+          : this.correctsId,
+      isReversal: data.isReversal.present
+          ? data.isReversal.value
+          : this.isReversal,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+      rejectReason: data.rejectReason.present
+          ? data.rejectReason.value
+          : this.rejectReason,
     );
   }
 
@@ -6708,7 +7370,8 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
       if (countedQuantity != null) 'counted_quantity': countedQuantity,
       if (ts != null) 'ts': ts,
       if (notes != null) 'notes': notes,
-      if (sprayApplicationId != null) 'spray_application_id': sprayApplicationId,
+      if (sprayApplicationId != null)
+        'spray_application_id': sprayApplicationId,
       if (createdAt != null) 'created_at': createdAt,
       if (createdBy != null) 'created_by': createdBy,
       if (deviceId != null) 'device_id': deviceId,
@@ -6878,7 +7541,9 @@ class $LocalSprayPlansTable extends LocalSprayPlans
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _plannedDateMeta = const VerificationMeta('plannedDate');
+  static const VerificationMeta _plannedDateMeta = const VerificationMeta(
+    'plannedDate',
+  );
   @override
   late final GeneratedColumn<DateTime> plannedDate = GeneratedColumn<DateTime>(
     'planned_date',
@@ -6913,9 +7578,13 @@ class $LocalSprayPlansTable extends LocalSprayPlans
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -6924,7 +7593,9 @@ class $LocalSprayPlansTable extends LocalSprayPlans
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -6934,7 +7605,15 @@ class $LocalSprayPlansTable extends LocalSprayPlans
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, plannedDate, status, data, active, version, serverSeq];
+  List<GeneratedColumn> get $columns => [
+    id,
+    plannedDate,
+    status,
+    data,
+    active,
+    version,
+    serverSeq,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -6955,28 +7634,43 @@ class $LocalSprayPlansTable extends LocalSprayPlans
     if (data.containsKey('planned_date')) {
       context.handle(
         _plannedDateMeta,
-        plannedDate.isAcceptableOrUnknown(data['planned_date']!, _plannedDateMeta),
+        plannedDate.isAcceptableOrUnknown(
+          data['planned_date']!,
+          _plannedDateMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_plannedDateMeta);
     }
     if (data.containsKey('status')) {
-      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
     if (data.containsKey('data')) {
-      context.handle(_dataMeta, this.data.isAcceptableOrUnknown(data['data']!, _dataMeta));
+      context.handle(
+        _dataMeta,
+        this.data.isAcceptableOrUnknown(data['data']!, _dataMeta),
+      );
     } else if (isInserting) {
       context.missing(_dataMeta);
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -6997,7 +7691,10 @@ class $LocalSprayPlansTable extends LocalSprayPlans
   LocalSprayPlan map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalSprayPlan(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       plannedDate: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}planned_date'],
@@ -7006,7 +7703,10 @@ class $LocalSprayPlansTable extends LocalSprayPlans
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
-      data: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}data'])!,
+      data: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}data'],
+      )!,
       active: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}active'],
@@ -7070,7 +7770,10 @@ class LocalSprayPlan extends DataClass implements Insertable<LocalSprayPlan> {
     );
   }
 
-  factory LocalSprayPlan.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalSprayPlan.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalSprayPlan(
       id: serializer.fromJson<String>(json['id']),
@@ -7116,7 +7819,9 @@ class LocalSprayPlan extends DataClass implements Insertable<LocalSprayPlan> {
   LocalSprayPlan copyWithCompanion(LocalSprayPlansCompanion data) {
     return LocalSprayPlan(
       id: data.id.present ? data.id.value : this.id,
-      plannedDate: data.plannedDate.present ? data.plannedDate.value : this.plannedDate,
+      plannedDate: data.plannedDate.present
+          ? data.plannedDate.value
+          : this.plannedDate,
       status: data.status.present ? data.status.value : this.status,
       data: data.data.present ? data.data.value : this.data,
       active: data.active.present ? data.active.value : this.active,
@@ -7140,7 +7845,8 @@ class LocalSprayPlan extends DataClass implements Insertable<LocalSprayPlan> {
   }
 
   @override
-  int get hashCode => Object.hash(id, plannedDate, status, data, active, version, serverSeq);
+  int get hashCode =>
+      Object.hash(id, plannedDate, status, data, active, version, serverSeq);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7303,7 +8009,9 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productIdMeta = const VerificationMeta('productId');
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
   @override
   late final GeneratedColumn<String> productId = GeneratedColumn<String>(
     'product_id',
@@ -7312,7 +8020,9 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _dosePerHaMeta = const VerificationMeta('dosePerHa');
+  static const VerificationMeta _dosePerHaMeta = const VerificationMeta(
+    'dosePerHa',
+  );
   @override
   late final GeneratedColumn<double> dosePerHa = GeneratedColumn<double>(
     'dose_per_ha',
@@ -7321,7 +8031,9 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _positionMeta = const VerificationMeta('position');
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
   @override
   late final GeneratedColumn<int> position = GeneratedColumn<int>(
     'position',
@@ -7338,9 +8050,13 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -7349,7 +8065,9 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -7387,7 +8105,10 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
       context.missing(_idMeta);
     }
     if (data.containsKey('plan_id')) {
-      context.handle(_planIdMeta, planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta));
+      context.handle(
+        _planIdMeta,
+        planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_planIdMeta);
     }
@@ -7416,12 +8137,18 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
       context.missing(_positionMeta);
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -7442,7 +8169,10 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
   LocalSprayPlanItem map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalSprayPlanItem(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       planId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}plan_id'],
@@ -7480,7 +8210,8 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
   }
 }
 
-class LocalSprayPlanItem extends DataClass implements Insertable<LocalSprayPlanItem> {
+class LocalSprayPlanItem extends DataClass
+    implements Insertable<LocalSprayPlanItem> {
   final String id;
   final String planId;
   final String productId;
@@ -7526,7 +8257,10 @@ class LocalSprayPlanItem extends DataClass implements Insertable<LocalSprayPlanI
     );
   }
 
-  factory LocalSprayPlanItem.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalSprayPlanItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalSprayPlanItem(
       id: serializer.fromJson<String>(json['id']),
@@ -7602,8 +8336,16 @@ class LocalSprayPlanItem extends DataClass implements Insertable<LocalSprayPlanI
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, planId, productId, dosePerHa, position, active, version, serverSeq);
+  int get hashCode => Object.hash(
+    id,
+    planId,
+    productId,
+    dosePerHa,
+    position,
+    active,
+    version,
+    serverSeq,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7779,7 +8521,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _applicatorUserIdMeta = const VerificationMeta('applicatorUserId');
+  static const VerificationMeta _applicatorUserIdMeta = const VerificationMeta(
+    'applicatorUserId',
+  );
   @override
   late final GeneratedColumn<String> applicatorUserId = GeneratedColumn<String>(
     'applicator_user_id',
@@ -7788,7 +8532,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _startedAtMeta = const VerificationMeta('startedAt');
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
     'started_at',
@@ -7797,7 +8543,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _endedAtMeta = const VerificationMeta('endedAt');
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
     'ended_at',
@@ -7806,7 +8554,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _bbchStageMeta = const VerificationMeta('bbchStage');
+  static const VerificationMeta _bbchStageMeta = const VerificationMeta(
+    'bbchStage',
+  );
   @override
   late final GeneratedColumn<String> bbchStage = GeneratedColumn<String>(
     'bbch_stage',
@@ -7815,7 +8565,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _waterLPerHaMeta = const VerificationMeta('waterLPerHa');
+  static const VerificationMeta _waterLPerHaMeta = const VerificationMeta(
+    'waterLPerHa',
+  );
   @override
   late final GeneratedColumn<double> waterLPerHa = GeneratedColumn<double>(
     'water_l_per_ha',
@@ -7824,7 +8576,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _plantHeightCmMeta = const VerificationMeta('plantHeightCm');
+  static const VerificationMeta _plantHeightCmMeta = const VerificationMeta(
+    'plantHeightCm',
+  );
   @override
   late final GeneratedColumn<double> plantHeightCm = GeneratedColumn<double>(
     'plant_height_cm',
@@ -7842,7 +8596,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _weatherNoteMeta = const VerificationMeta('weatherNote');
+  static const VerificationMeta _weatherNoteMeta = const VerificationMeta(
+    'weatherNote',
+  );
   @override
   late final GeneratedColumn<String> weatherNote = GeneratedColumn<String>(
     'weather_note',
@@ -7860,7 +8616,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -7869,7 +8627,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'created_by',
@@ -7878,7 +8638,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -7887,7 +8649,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta(
+    'correctsId',
+  );
   @override
   late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
     'corrects_id',
@@ -7896,7 +8660,9 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  static const VerificationMeta _isReversalMeta = const VerificationMeta(
+    'isReversal',
+  );
   @override
   late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
     'is_reversal',
@@ -7904,10 +8670,14 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_reversal" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -7924,8 +8694,12 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: true,
-      ).withConverter<RowSyncState>($LocalSprayApplicationsTable.$convertersyncState);
-  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+      ).withConverter<RowSyncState>(
+        $LocalSprayApplicationsTable.$convertersyncState,
+      );
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta(
+    'rejectReason',
+  );
   @override
   late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
     'reject_reason',
@@ -7974,12 +8748,18 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
       context.missing(_idMeta);
     }
     if (data.containsKey('plan_id')) {
-      context.handle(_planIdMeta, planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta));
+      context.handle(
+        _planIdMeta,
+        planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta),
+      );
     }
     if (data.containsKey('applicator_user_id')) {
       context.handle(
         _applicatorUserIdMeta,
-        applicatorUserId.isAcceptableOrUnknown(data['applicator_user_id']!, _applicatorUserIdMeta),
+        applicatorUserId.isAcceptableOrUnknown(
+          data['applicator_user_id']!,
+          _applicatorUserIdMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_applicatorUserIdMeta);
@@ -7993,7 +8773,10 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
       context.missing(_startedAtMeta);
     }
     if (data.containsKey('ended_at')) {
-      context.handle(_endedAtMeta, endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta));
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
     }
     if (data.containsKey('bbch_stage')) {
       context.handle(
@@ -8006,26 +8789,41 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     if (data.containsKey('water_l_per_ha')) {
       context.handle(
         _waterLPerHaMeta,
-        waterLPerHa.isAcceptableOrUnknown(data['water_l_per_ha']!, _waterLPerHaMeta),
+        waterLPerHa.isAcceptableOrUnknown(
+          data['water_l_per_ha']!,
+          _waterLPerHaMeta,
+        ),
       );
     }
     if (data.containsKey('plant_height_cm')) {
       context.handle(
         _plantHeightCmMeta,
-        plantHeightCm.isAcceptableOrUnknown(data['plant_height_cm']!, _plantHeightCmMeta),
+        plantHeightCm.isAcceptableOrUnknown(
+          data['plant_height_cm']!,
+          _plantHeightCmMeta,
+        ),
       );
     }
     if (data.containsKey('target')) {
-      context.handle(_targetMeta, target.isAcceptableOrUnknown(data['target']!, _targetMeta));
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
     }
     if (data.containsKey('weather_note')) {
       context.handle(
         _weatherNoteMeta,
-        weatherNote.isAcceptableOrUnknown(data['weather_note']!, _weatherNoteMeta),
+        weatherNote.isAcceptableOrUnknown(
+          data['weather_note']!,
+          _weatherNoteMeta,
+        ),
       );
     }
     if (data.containsKey('notes')) {
-      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -8070,7 +8868,10 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     if (data.containsKey('reject_reason')) {
       context.handle(
         _rejectReasonMeta,
-        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+        rejectReason.isAcceptableOrUnknown(
+          data['reject_reason']!,
+          _rejectReasonMeta,
+        ),
       );
     }
     return context;
@@ -8082,7 +8883,10 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
   LocalSprayApplication map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalSprayApplication(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       planId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}plan_id'],
@@ -8169,7 +8973,8 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
       const EnumNameConverter<RowSyncState>(RowSyncState.values);
 }
 
-class LocalSprayApplication extends DataClass implements Insertable<LocalSprayApplication> {
+class LocalSprayApplication extends DataClass
+    implements Insertable<LocalSprayApplication> {
   final String id;
   final String? planId;
   final String applicatorUserId;
@@ -8264,24 +9069,42 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
   LocalSprayApplicationsCompanion toCompanion(bool nullToAbsent) {
     return LocalSprayApplicationsCompanion(
       id: Value(id),
-      planId: planId == null && nullToAbsent ? const Value.absent() : Value(planId),
+      planId: planId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planId),
       applicatorUserId: Value(applicatorUserId),
       startedAt: Value(startedAt),
-      endedAt: endedAt == null && nullToAbsent ? const Value.absent() : Value(endedAt),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
       bbchStage: Value(bbchStage),
-      waterLPerHa: waterLPerHa == null && nullToAbsent ? const Value.absent() : Value(waterLPerHa),
+      waterLPerHa: waterLPerHa == null && nullToAbsent
+          ? const Value.absent()
+          : Value(waterLPerHa),
       plantHeightCm: plantHeightCm == null && nullToAbsent
           ? const Value.absent()
           : Value(plantHeightCm),
-      target: target == null && nullToAbsent ? const Value.absent() : Value(target),
-      weatherNote: weatherNote == null && nullToAbsent ? const Value.absent() : Value(weatherNote),
-      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      target: target == null && nullToAbsent
+          ? const Value.absent()
+          : Value(target),
+      weatherNote: weatherNote == null && nullToAbsent
+          ? const Value.absent()
+          : Value(weatherNote),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
-      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
-      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctsId),
       isReversal: Value(isReversal),
-      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
       syncState: Value(syncState),
       rejectReason: rejectReason == null && nullToAbsent
           ? const Value.absent()
@@ -8289,7 +9112,10 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     );
   }
 
-  factory LocalSprayApplication.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalSprayApplication.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalSprayApplication(
       id: serializer.fromJson<String>(json['id']),
@@ -8371,7 +9197,9 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     endedAt: endedAt.present ? endedAt.value : this.endedAt,
     bbchStage: bbchStage ?? this.bbchStage,
     waterLPerHa: waterLPerHa.present ? waterLPerHa.value : this.waterLPerHa,
-    plantHeightCm: plantHeightCm.present ? plantHeightCm.value : this.plantHeightCm,
+    plantHeightCm: plantHeightCm.present
+        ? plantHeightCm.value
+        : this.plantHeightCm,
     target: target.present ? target.value : this.target,
     weatherNote: weatherNote.present ? weatherNote.value : this.weatherNote,
     notes: notes.present ? notes.value : this.notes,
@@ -8384,7 +9212,9 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     syncState: syncState ?? this.syncState,
     rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
   );
-  LocalSprayApplication copyWithCompanion(LocalSprayApplicationsCompanion data) {
+  LocalSprayApplication copyWithCompanion(
+    LocalSprayApplicationsCompanion data,
+  ) {
     return LocalSprayApplication(
       id: data.id.present ? data.id.value : this.id,
       planId: data.planId.present ? data.planId.value : this.planId,
@@ -8394,19 +9224,31 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
       bbchStage: data.bbchStage.present ? data.bbchStage.value : this.bbchStage,
-      waterLPerHa: data.waterLPerHa.present ? data.waterLPerHa.value : this.waterLPerHa,
-      plantHeightCm: data.plantHeightCm.present ? data.plantHeightCm.value : this.plantHeightCm,
+      waterLPerHa: data.waterLPerHa.present
+          ? data.waterLPerHa.value
+          : this.waterLPerHa,
+      plantHeightCm: data.plantHeightCm.present
+          ? data.plantHeightCm.value
+          : this.plantHeightCm,
       target: data.target.present ? data.target.value : this.target,
-      weatherNote: data.weatherNote.present ? data.weatherNote.value : this.weatherNote,
+      weatherNote: data.weatherNote.present
+          ? data.weatherNote.value
+          : this.weatherNote,
       notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
-      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      correctsId: data.correctsId.present
+          ? data.correctsId.value
+          : this.correctsId,
+      isReversal: data.isReversal.present
+          ? data.isReversal.value
+          : this.isReversal,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+      rejectReason: data.rejectReason.present
+          ? data.rejectReason.value
+          : this.rejectReason,
     );
   }
 
@@ -8483,7 +9325,8 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
           other.rejectReason == this.rejectReason);
 }
 
-class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplication> {
+class LocalSprayApplicationsCompanion
+    extends UpdateCompanion<LocalSprayApplication> {
   final Value<String> id;
   final Value<String?> planId;
   final Value<String> applicatorUserId;
@@ -8743,7 +9586,8 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
 }
 
 class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
-    with TableInfo<$LocalSprayApplicationPlotsTable, LocalSprayApplicationPlot> {
+    with
+        TableInfo<$LocalSprayApplicationPlotsTable, LocalSprayApplicationPlot> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -8757,7 +9601,9 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _applicationIdMeta = const VerificationMeta('applicationId');
+  static const VerificationMeta _applicationIdMeta = const VerificationMeta(
+    'applicationId',
+  );
   @override
   late final GeneratedColumn<String> applicationId = GeneratedColumn<String>(
     'application_id',
@@ -8775,7 +9621,9 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _treatedAreaM2Meta = const VerificationMeta('treatedAreaM2');
+  static const VerificationMeta _treatedAreaM2Meta = const VerificationMeta(
+    'treatedAreaM2',
+  );
   @override
   late final GeneratedColumn<double> treatedAreaM2 = GeneratedColumn<double>(
     'treated_area_m2',
@@ -8784,7 +9632,9 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _cropEppoCodeMeta = const VerificationMeta('cropEppoCode');
+  static const VerificationMeta _cropEppoCodeMeta = const VerificationMeta(
+    'cropEppoCode',
+  );
   @override
   late final GeneratedColumn<String> cropEppoCode = GeneratedColumn<String>(
     'crop_eppo_code',
@@ -8794,7 +9644,13 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
     requiredDuringInsert: true,
   );
   @override
-  List<GeneratedColumn> get $columns => [id, applicationId, plotId, treatedAreaM2, cropEppoCode];
+  List<GeneratedColumn> get $columns => [
+    id,
+    applicationId,
+    plotId,
+    treatedAreaM2,
+    cropEppoCode,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -8815,20 +9671,29 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
     if (data.containsKey('application_id')) {
       context.handle(
         _applicationIdMeta,
-        applicationId.isAcceptableOrUnknown(data['application_id']!, _applicationIdMeta),
+        applicationId.isAcceptableOrUnknown(
+          data['application_id']!,
+          _applicationIdMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_applicationIdMeta);
     }
     if (data.containsKey('plot_id')) {
-      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+      context.handle(
+        _plotIdMeta,
+        plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_plotIdMeta);
     }
     if (data.containsKey('treated_area_m2')) {
       context.handle(
         _treatedAreaM2Meta,
-        treatedAreaM2.isAcceptableOrUnknown(data['treated_area_m2']!, _treatedAreaM2Meta),
+        treatedAreaM2.isAcceptableOrUnknown(
+          data['treated_area_m2']!,
+          _treatedAreaM2Meta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_treatedAreaM2Meta);
@@ -8836,7 +9701,10 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
     if (data.containsKey('crop_eppo_code')) {
       context.handle(
         _cropEppoCodeMeta,
-        cropEppoCode.isAcceptableOrUnknown(data['crop_eppo_code']!, _cropEppoCodeMeta),
+        cropEppoCode.isAcceptableOrUnknown(
+          data['crop_eppo_code']!,
+          _cropEppoCodeMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_cropEppoCodeMeta);
@@ -8847,10 +9715,16 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  LocalSprayApplicationPlot map(Map<String, dynamic> data, {String? tablePrefix}) {
+  LocalSprayApplicationPlot map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalSprayApplicationPlot(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       applicationId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}application_id'],
@@ -8876,7 +9750,8 @@ class $LocalSprayApplicationPlotsTable extends LocalSprayApplicationPlots
   }
 }
 
-class LocalSprayApplicationPlot extends DataClass implements Insertable<LocalSprayApplicationPlot> {
+class LocalSprayApplicationPlot extends DataClass
+    implements Insertable<LocalSprayApplicationPlot> {
   final String id;
   final String applicationId;
   final String plotId;
@@ -8948,13 +9823,21 @@ class LocalSprayApplicationPlot extends DataClass implements Insertable<LocalSpr
     treatedAreaM2: treatedAreaM2 ?? this.treatedAreaM2,
     cropEppoCode: cropEppoCode ?? this.cropEppoCode,
   );
-  LocalSprayApplicationPlot copyWithCompanion(LocalSprayApplicationPlotsCompanion data) {
+  LocalSprayApplicationPlot copyWithCompanion(
+    LocalSprayApplicationPlotsCompanion data,
+  ) {
     return LocalSprayApplicationPlot(
       id: data.id.present ? data.id.value : this.id,
-      applicationId: data.applicationId.present ? data.applicationId.value : this.applicationId,
+      applicationId: data.applicationId.present
+          ? data.applicationId.value
+          : this.applicationId,
       plotId: data.plotId.present ? data.plotId.value : this.plotId,
-      treatedAreaM2: data.treatedAreaM2.present ? data.treatedAreaM2.value : this.treatedAreaM2,
-      cropEppoCode: data.cropEppoCode.present ? data.cropEppoCode.value : this.cropEppoCode,
+      treatedAreaM2: data.treatedAreaM2.present
+          ? data.treatedAreaM2.value
+          : this.treatedAreaM2,
+      cropEppoCode: data.cropEppoCode.present
+          ? data.cropEppoCode.value
+          : this.cropEppoCode,
     );
   }
 
@@ -8971,7 +9854,8 @@ class LocalSprayApplicationPlot extends DataClass implements Insertable<LocalSpr
   }
 
   @override
-  int get hashCode => Object.hash(id, applicationId, plotId, treatedAreaM2, cropEppoCode);
+  int get hashCode =>
+      Object.hash(id, applicationId, plotId, treatedAreaM2, cropEppoCode);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -8983,7 +9867,8 @@ class LocalSprayApplicationPlot extends DataClass implements Insertable<LocalSpr
           other.cropEppoCode == this.cropEppoCode);
 }
 
-class LocalSprayApplicationPlotsCompanion extends UpdateCompanion<LocalSprayApplicationPlot> {
+class LocalSprayApplicationPlotsCompanion
+    extends UpdateCompanion<LocalSprayApplicationPlot> {
   final Value<String> id;
   final Value<String> applicationId;
   final Value<String> plotId;
@@ -9085,7 +9970,8 @@ class LocalSprayApplicationPlotsCompanion extends UpdateCompanion<LocalSprayAppl
 }
 
 class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
-    with TableInfo<$LocalSprayApplicationItemsTable, LocalSprayApplicationItem> {
+    with
+        TableInfo<$LocalSprayApplicationItemsTable, LocalSprayApplicationItem> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -9099,7 +9985,9 @@ class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _applicationIdMeta = const VerificationMeta('applicationId');
+  static const VerificationMeta _applicationIdMeta = const VerificationMeta(
+    'applicationId',
+  );
   @override
   late final GeneratedColumn<String> applicationId = GeneratedColumn<String>(
     'application_id',
@@ -9108,7 +9996,9 @@ class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productIdMeta = const VerificationMeta('productId');
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
   @override
   late final GeneratedColumn<String> productId = GeneratedColumn<String>(
     'product_id',
@@ -9117,7 +10007,9 @@ class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _dosePerHaMeta = const VerificationMeta('dosePerHa');
+  static const VerificationMeta _dosePerHaMeta = const VerificationMeta(
+    'dosePerHa',
+  );
   @override
   late final GeneratedColumn<double> dosePerHa = GeneratedColumn<double>(
     'dose_per_ha',
@@ -9126,7 +10018,9 @@ class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _totalQuantityMeta = const VerificationMeta('totalQuantity');
+  static const VerificationMeta _totalQuantityMeta = const VerificationMeta(
+    'totalQuantity',
+  );
   @override
   late final GeneratedColumn<double> totalQuantity = GeneratedColumn<double>(
     'total_quantity',
@@ -9135,7 +10029,9 @@ class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productNameMeta = const VerificationMeta('productName');
+  static const VerificationMeta _productNameMeta = const VerificationMeta(
+    'productName',
+  );
   @override
   late final GeneratedColumn<String> productName = GeneratedColumn<String>(
     'product_name',
@@ -9144,17 +10040,17 @@ class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _registrationNumberMeta = const VerificationMeta(
-    'registrationNumber',
-  );
+  static const VerificationMeta _registrationNumberMeta =
+      const VerificationMeta('registrationNumber');
   @override
-  late final GeneratedColumn<String> registrationNumber = GeneratedColumn<String>(
-    'registration_number',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
+  late final GeneratedColumn<String> registrationNumber =
+      GeneratedColumn<String>(
+        'registration_number',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -9185,7 +10081,10 @@ class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
     if (data.containsKey('application_id')) {
       context.handle(
         _applicationIdMeta,
-        applicationId.isAcceptableOrUnknown(data['application_id']!, _applicationIdMeta),
+        applicationId.isAcceptableOrUnknown(
+          data['application_id']!,
+          _applicationIdMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_applicationIdMeta);
@@ -9209,7 +10108,10 @@ class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
     if (data.containsKey('total_quantity')) {
       context.handle(
         _totalQuantityMeta,
-        totalQuantity.isAcceptableOrUnknown(data['total_quantity']!, _totalQuantityMeta),
+        totalQuantity.isAcceptableOrUnknown(
+          data['total_quantity']!,
+          _totalQuantityMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_totalQuantityMeta);
@@ -9217,7 +10119,10 @@ class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
     if (data.containsKey('product_name')) {
       context.handle(
         _productNameMeta,
-        productName.isAcceptableOrUnknown(data['product_name']!, _productNameMeta),
+        productName.isAcceptableOrUnknown(
+          data['product_name']!,
+          _productNameMeta,
+        ),
       );
     }
     if (data.containsKey('registration_number')) {
@@ -9235,10 +10140,16 @@ class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  LocalSprayApplicationItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+  LocalSprayApplicationItem map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalSprayApplicationItem(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       applicationId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}application_id'],
@@ -9272,7 +10183,8 @@ class $LocalSprayApplicationItemsTable extends LocalSprayApplicationItems
   }
 }
 
-class LocalSprayApplicationItem extends DataClass implements Insertable<LocalSprayApplicationItem> {
+class LocalSprayApplicationItem extends DataClass
+    implements Insertable<LocalSprayApplicationItem> {
   final String id;
   final String applicationId;
   final String productId;
@@ -9313,7 +10225,9 @@ class LocalSprayApplicationItem extends DataClass implements Insertable<LocalSpr
       productId: Value(productId),
       dosePerHa: Value(dosePerHa),
       totalQuantity: Value(totalQuantity),
-      productName: productName == null && nullToAbsent ? const Value.absent() : Value(productName),
+      productName: productName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productName),
       registrationNumber: registrationNumber == null && nullToAbsent
           ? const Value.absent()
           : Value(registrationNumber),
@@ -9332,7 +10246,9 @@ class LocalSprayApplicationItem extends DataClass implements Insertable<LocalSpr
       dosePerHa: serializer.fromJson<double>(json['dosePerHa']),
       totalQuantity: serializer.fromJson<double>(json['totalQuantity']),
       productName: serializer.fromJson<String?>(json['productName']),
-      registrationNumber: serializer.fromJson<String?>(json['registrationNumber']),
+      registrationNumber: serializer.fromJson<String?>(
+        json['registrationNumber'],
+      ),
     );
   }
   @override
@@ -9368,14 +10284,22 @@ class LocalSprayApplicationItem extends DataClass implements Insertable<LocalSpr
         ? registrationNumber.value
         : this.registrationNumber,
   );
-  LocalSprayApplicationItem copyWithCompanion(LocalSprayApplicationItemsCompanion data) {
+  LocalSprayApplicationItem copyWithCompanion(
+    LocalSprayApplicationItemsCompanion data,
+  ) {
     return LocalSprayApplicationItem(
       id: data.id.present ? data.id.value : this.id,
-      applicationId: data.applicationId.present ? data.applicationId.value : this.applicationId,
+      applicationId: data.applicationId.present
+          ? data.applicationId.value
+          : this.applicationId,
       productId: data.productId.present ? data.productId.value : this.productId,
       dosePerHa: data.dosePerHa.present ? data.dosePerHa.value : this.dosePerHa,
-      totalQuantity: data.totalQuantity.present ? data.totalQuantity.value : this.totalQuantity,
-      productName: data.productName.present ? data.productName.value : this.productName,
+      totalQuantity: data.totalQuantity.present
+          ? data.totalQuantity.value
+          : this.totalQuantity,
+      productName: data.productName.present
+          ? data.productName.value
+          : this.productName,
       registrationNumber: data.registrationNumber.present
           ? data.registrationNumber.value
           : this.registrationNumber,
@@ -9419,7 +10343,8 @@ class LocalSprayApplicationItem extends DataClass implements Insertable<LocalSpr
           other.registrationNumber == this.registrationNumber);
 }
 
-class LocalSprayApplicationItemsCompanion extends UpdateCompanion<LocalSprayApplicationItem> {
+class LocalSprayApplicationItemsCompanion
+    extends UpdateCompanion<LocalSprayApplicationItem> {
   final Value<String> id;
   final Value<String> applicationId;
   final Value<String> productId;
@@ -9566,7 +10491,9 @@ class $LocalWorkTypesTable extends LocalWorkTypes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _nameL10nMeta = const VerificationMeta('nameL10n');
+  static const VerificationMeta _nameL10nMeta = const VerificationMeta(
+    'nameL10n',
+  );
   @override
   late final GeneratedColumn<String> nameL10n = GeneratedColumn<String>(
     'name_l10n',
@@ -9575,7 +10502,9 @@ class $LocalWorkTypesTable extends LocalWorkTypes
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _categoryMeta = const VerificationMeta('category');
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
   @override
   late final GeneratedColumn<String> category = GeneratedColumn<String>(
     'category',
@@ -9584,7 +10513,9 @@ class $LocalWorkTypesTable extends LocalWorkTypes
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _countsAreaMeta = const VerificationMeta('countsArea');
+  static const VerificationMeta _countsAreaMeta = const VerificationMeta(
+    'countsArea',
+  );
   @override
   late final GeneratedColumn<bool> countsArea = GeneratedColumn<bool>(
     'counts_area',
@@ -9592,9 +10523,13 @@ class $LocalWorkTypesTable extends LocalWorkTypes
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("counts_area" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("counts_area" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _workGroupMeta = const VerificationMeta('workGroup');
+  static const VerificationMeta _workGroupMeta = const VerificationMeta(
+    'workGroup',
+  );
   @override
   late final GeneratedColumn<String> workGroup = GeneratedColumn<String>(
     'work_group',
@@ -9620,9 +10555,13 @@ class $LocalWorkTypesTable extends LocalWorkTypes
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -9631,7 +10570,9 @@ class $LocalWorkTypesTable extends LocalWorkTypes
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -9671,7 +10612,10 @@ class $LocalWorkTypesTable extends LocalWorkTypes
       context.missing(_idMeta);
     }
     if (data.containsKey('key')) {
-      context.handle(_keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
     }
     if (data.containsKey('name_l10n')) {
       context.handle(
@@ -9704,15 +10648,24 @@ class $LocalWorkTypesTable extends LocalWorkTypes
       );
     }
     if (data.containsKey('branch')) {
-      context.handle(_branchMeta, branch.isAcceptableOrUnknown(data['branch']!, _branchMeta));
+      context.handle(
+        _branchMeta,
+        branch.isAcceptableOrUnknown(data['branch']!, _branchMeta),
+      );
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -9733,8 +10686,14 @@ class $LocalWorkTypesTable extends LocalWorkTypes
   LocalWorkType map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalWorkType(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      key: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}key']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      ),
       nameL10n: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}name_l10n'],
@@ -9828,15 +10787,22 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
       nameL10n: Value(nameL10n),
       category: Value(category),
       countsArea: Value(countsArea),
-      workGroup: workGroup == null && nullToAbsent ? const Value.absent() : Value(workGroup),
-      branch: branch == null && nullToAbsent ? const Value.absent() : Value(branch),
+      workGroup: workGroup == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workGroup),
+      branch: branch == null && nullToAbsent
+          ? const Value.absent()
+          : Value(branch),
       active: Value(active),
       version: Value(version),
       serverSeq: Value(serverSeq),
     );
   }
 
-  factory LocalWorkType.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalWorkType.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalWorkType(
       id: serializer.fromJson<String>(json['id']),
@@ -9897,7 +10863,9 @@ class LocalWorkType extends DataClass implements Insertable<LocalWorkType> {
       key: data.key.present ? data.key.value : this.key,
       nameL10n: data.nameL10n.present ? data.nameL10n.value : this.nameL10n,
       category: data.category.present ? data.category.value : this.category,
-      countsArea: data.countsArea.present ? data.countsArea.value : this.countsArea,
+      countsArea: data.countsArea.present
+          ? data.countsArea.value
+          : this.countsArea,
       workGroup: data.workGroup.present ? data.workGroup.value : this.workGroup,
       branch: data.branch.present ? data.branch.value : this.branch,
       active: data.active.present ? data.active.value : this.active,
@@ -10110,7 +11078,8 @@ class LocalWorkTypesCompanion extends UpdateCompanion<LocalWorkType> {
   }
 }
 
-class $LocalMachinesTable extends LocalMachines with TableInfo<$LocalMachinesTable, LocalMachine> {
+class $LocalMachinesTable extends LocalMachines
+    with TableInfo<$LocalMachinesTable, LocalMachine> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -10142,7 +11111,9 @@ class $LocalMachinesTable extends LocalMachines with TableInfo<$LocalMachinesTab
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _hourMeterStartMeta = const VerificationMeta('hourMeterStart');
+  static const VerificationMeta _hourMeterStartMeta = const VerificationMeta(
+    'hourMeterStart',
+  );
   @override
   late final GeneratedColumn<double> hourMeterStart = GeneratedColumn<double>(
     'hour_meter_start',
@@ -10168,9 +11139,13 @@ class $LocalMachinesTable extends LocalMachines with TableInfo<$LocalMachinesTab
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -10179,7 +11154,9 @@ class $LocalMachinesTable extends LocalMachines with TableInfo<$LocalMachinesTab
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -10217,29 +11194,47 @@ class $LocalMachinesTable extends LocalMachines with TableInfo<$LocalMachinesTab
       context.missing(_idMeta);
     }
     if (data.containsKey('name')) {
-      context.handle(_nameMeta, name.isAcceptableOrUnknown(data['name']!, _nameMeta));
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
     } else if (isInserting) {
       context.missing(_nameMeta);
     }
     if (data.containsKey('kind')) {
-      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
     }
     if (data.containsKey('hour_meter_start')) {
       context.handle(
         _hourMeterStartMeta,
-        hourMeterStart.isAcceptableOrUnknown(data['hour_meter_start']!, _hourMeterStartMeta),
+        hourMeterStart.isAcceptableOrUnknown(
+          data['hour_meter_start']!,
+          _hourMeterStartMeta,
+        ),
       );
     }
     if (data.containsKey('notes')) {
-      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -10260,9 +11255,18 @@ class $LocalMachinesTable extends LocalMachines with TableInfo<$LocalMachinesTab
   LocalMachine map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalMachine(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      name: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}name'])!,
-      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      ),
       hourMeterStart: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}hour_meter_start'],
@@ -10339,14 +11343,19 @@ class LocalMachine extends DataClass implements Insertable<LocalMachine> {
       hourMeterStart: hourMeterStart == null && nullToAbsent
           ? const Value.absent()
           : Value(hourMeterStart),
-      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
       active: Value(active),
       version: Value(version),
       serverSeq: Value(serverSeq),
     );
   }
 
-  factory LocalMachine.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalMachine.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalMachine(
       id: serializer.fromJson<String>(json['id']),
@@ -10387,7 +11396,9 @@ class LocalMachine extends DataClass implements Insertable<LocalMachine> {
     id: id ?? this.id,
     name: name ?? this.name,
     kind: kind.present ? kind.value : this.kind,
-    hourMeterStart: hourMeterStart.present ? hourMeterStart.value : this.hourMeterStart,
+    hourMeterStart: hourMeterStart.present
+        ? hourMeterStart.value
+        : this.hourMeterStart,
     notes: notes.present ? notes.value : this.notes,
     active: active ?? this.active,
     version: version ?? this.version,
@@ -10398,7 +11409,9 @@ class LocalMachine extends DataClass implements Insertable<LocalMachine> {
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
       kind: data.kind.present ? data.kind.value : this.kind,
-      hourMeterStart: data.hourMeterStart.present ? data.hourMeterStart.value : this.hourMeterStart,
+      hourMeterStart: data.hourMeterStart.present
+          ? data.hourMeterStart.value
+          : this.hourMeterStart,
       notes: data.notes.present ? data.notes.value : this.notes,
       active: data.active.present ? data.active.value : this.active,
       version: data.version.present ? data.version.value : this.version,
@@ -10422,8 +11435,16 @@ class LocalMachine extends DataClass implements Insertable<LocalMachine> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, kind, hourMeterStart, notes, active, version, serverSeq);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    kind,
+    hourMeterStart,
+    notes,
+    active,
+    version,
+    serverSeq,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -10587,7 +11608,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _crewUserIdsMeta = const VerificationMeta('crewUserIds');
+  static const VerificationMeta _crewUserIdsMeta = const VerificationMeta(
+    'crewUserIds',
+  );
   @override
   late final GeneratedColumn<String> crewUserIds = GeneratedColumn<String>(
     'crew_user_ids',
@@ -10596,7 +11619,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _helpersMeta = const VerificationMeta('helpers');
+  static const VerificationMeta _helpersMeta = const VerificationMeta(
+    'helpers',
+  );
   @override
   late final GeneratedColumn<int> helpers = GeneratedColumn<int>(
     'helpers',
@@ -10606,7 +11631,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _workTypeIdMeta = const VerificationMeta('workTypeId');
+  static const VerificationMeta _workTypeIdMeta = const VerificationMeta(
+    'workTypeId',
+  );
   @override
   late final GeneratedColumn<String> workTypeId = GeneratedColumn<String>(
     'work_type_id',
@@ -10615,7 +11642,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _machineIdMeta = const VerificationMeta('machineId');
+  static const VerificationMeta _machineIdMeta = const VerificationMeta(
+    'machineId',
+  );
   @override
   late final GeneratedColumn<String> machineId = GeneratedColumn<String>(
     'machine_id',
@@ -10624,7 +11653,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _implementIdMeta = const VerificationMeta('implementId');
+  static const VerificationMeta _implementIdMeta = const VerificationMeta(
+    'implementId',
+  );
   @override
   late final GeneratedColumn<String> implementId = GeneratedColumn<String>(
     'implement_id',
@@ -10642,7 +11673,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _startedAtMeta = const VerificationMeta('startedAt');
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
     'started_at',
@@ -10651,7 +11684,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _endedAtMeta = const VerificationMeta('endedAt');
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
     'ended_at',
@@ -10678,7 +11713,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -10687,7 +11724,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'created_by',
@@ -10696,7 +11735,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -10705,7 +11746,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta(
+    'correctsId',
+  );
   @override
   late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
     'corrects_id',
@@ -10714,7 +11757,9 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  static const VerificationMeta _isReversalMeta = const VerificationMeta(
+    'isReversal',
+  );
   @override
   late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
     'is_reversal',
@@ -10722,10 +11767,14 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_reversal" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -10742,8 +11791,12 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: true,
-      ).withConverter<RowSyncState>($LocalWorkSessionsTable.$convertersyncState);
-  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+      ).withConverter<RowSyncState>(
+        $LocalWorkSessionsTable.$convertersyncState,
+      );
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta(
+    'rejectReason',
+  );
   @override
   late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
     'reject_reason',
@@ -10794,18 +11847,27 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     if (data.containsKey('crew_user_ids')) {
       context.handle(
         _crewUserIdsMeta,
-        crewUserIds.isAcceptableOrUnknown(data['crew_user_ids']!, _crewUserIdsMeta),
+        crewUserIds.isAcceptableOrUnknown(
+          data['crew_user_ids']!,
+          _crewUserIdsMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_crewUserIdsMeta);
     }
     if (data.containsKey('helpers')) {
-      context.handle(_helpersMeta, helpers.isAcceptableOrUnknown(data['helpers']!, _helpersMeta));
+      context.handle(
+        _helpersMeta,
+        helpers.isAcceptableOrUnknown(data['helpers']!, _helpersMeta),
+      );
     }
     if (data.containsKey('work_type_id')) {
       context.handle(
         _workTypeIdMeta,
-        workTypeId.isAcceptableOrUnknown(data['work_type_id']!, _workTypeIdMeta),
+        workTypeId.isAcceptableOrUnknown(
+          data['work_type_id']!,
+          _workTypeIdMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_workTypeIdMeta);
@@ -10819,11 +11881,17 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     if (data.containsKey('implement_id')) {
       context.handle(
         _implementIdMeta,
-        implementId.isAcceptableOrUnknown(data['implement_id']!, _implementIdMeta),
+        implementId.isAcceptableOrUnknown(
+          data['implement_id']!,
+          _implementIdMeta,
+        ),
       );
     }
     if (data.containsKey('task_id')) {
-      context.handle(_taskIdMeta, taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta));
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
     }
     if (data.containsKey('started_at')) {
       context.handle(
@@ -10834,17 +11902,26 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
       context.missing(_startedAtMeta);
     }
     if (data.containsKey('ended_at')) {
-      context.handle(_endedAtMeta, endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta));
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_endedAtMeta);
     }
     if (data.containsKey('source')) {
-      context.handle(_sourceMeta, source.isAcceptableOrUnknown(data['source']!, _sourceMeta));
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
     } else if (isInserting) {
       context.missing(_sourceMeta);
     }
     if (data.containsKey('note')) {
-      context.handle(_noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -10889,7 +11966,10 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
     if (data.containsKey('reject_reason')) {
       context.handle(
         _rejectReasonMeta,
-        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+        rejectReason.isAcceptableOrUnknown(
+          data['reject_reason']!,
+          _rejectReasonMeta,
+        ),
       );
     }
     return context;
@@ -10901,7 +11981,10 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
   LocalWorkSession map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalWorkSession(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       crewUserIds: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}crew_user_ids'],
@@ -10938,7 +12021,10 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
         DriftSqlType.string,
         data['${effectivePrefix}source'],
       )!,
-      note: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}note']),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -10985,7 +12071,8 @@ class $LocalWorkSessionsTable extends LocalWorkSessions
       const EnumNameConverter<RowSyncState>(RowSyncState.values);
 }
 
-class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession> {
+class LocalWorkSession extends DataClass
+    implements Insertable<LocalWorkSession> {
   final String id;
   final String crewUserIds;
 
@@ -11079,19 +12166,31 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
       crewUserIds: Value(crewUserIds),
       helpers: Value(helpers),
       workTypeId: Value(workTypeId),
-      machineId: machineId == null && nullToAbsent ? const Value.absent() : Value(machineId),
-      implementId: implementId == null && nullToAbsent ? const Value.absent() : Value(implementId),
-      taskId: taskId == null && nullToAbsent ? const Value.absent() : Value(taskId),
+      machineId: machineId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(machineId),
+      implementId: implementId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(implementId),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
       startedAt: Value(startedAt),
       endedAt: Value(endedAt),
       source: Value(source),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
-      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
-      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctsId),
       isReversal: Value(isReversal),
-      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
       syncState: Value(syncState),
       rejectReason: rejectReason == null && nullToAbsent
           ? const Value.absent()
@@ -11099,7 +12198,10 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
     );
   }
 
-  factory LocalWorkSession.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalWorkSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalWorkSession(
       id: serializer.fromJson<String>(json['id']),
@@ -11197,11 +12299,17 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
   LocalWorkSession copyWithCompanion(LocalWorkSessionsCompanion data) {
     return LocalWorkSession(
       id: data.id.present ? data.id.value : this.id,
-      crewUserIds: data.crewUserIds.present ? data.crewUserIds.value : this.crewUserIds,
+      crewUserIds: data.crewUserIds.present
+          ? data.crewUserIds.value
+          : this.crewUserIds,
       helpers: data.helpers.present ? data.helpers.value : this.helpers,
-      workTypeId: data.workTypeId.present ? data.workTypeId.value : this.workTypeId,
+      workTypeId: data.workTypeId.present
+          ? data.workTypeId.value
+          : this.workTypeId,
       machineId: data.machineId.present ? data.machineId.value : this.machineId,
-      implementId: data.implementId.present ? data.implementId.value : this.implementId,
+      implementId: data.implementId.present
+          ? data.implementId.value
+          : this.implementId,
       taskId: data.taskId.present ? data.taskId.value : this.taskId,
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
@@ -11210,11 +12318,17 @@ class LocalWorkSession extends DataClass implements Insertable<LocalWorkSession>
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
-      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      correctsId: data.correctsId.present
+          ? data.correctsId.value
+          : this.correctsId,
+      isReversal: data.isReversal.present
+          ? data.isReversal.value
+          : this.isReversal,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+      rejectReason: data.rejectReason.present
+          ? data.rejectReason.value
+          : this.rejectReason,
     );
   }
 
@@ -11567,7 +12681,9 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _sessionIdMeta = const VerificationMeta('sessionId');
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
   @override
   late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
     'session_id',
@@ -11594,7 +12710,9 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _startedAtMeta = const VerificationMeta('startedAt');
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
     'started_at',
@@ -11603,7 +12721,9 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _endedAtMeta = const VerificationMeta('endedAt');
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
   @override
   late final GeneratedColumn<DateTime> endedAt = GeneratedColumn<DateTime>(
     'ended_at',
@@ -11612,7 +12732,9 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _workedAreaM2Meta = const VerificationMeta('workedAreaM2');
+  static const VerificationMeta _workedAreaM2Meta = const VerificationMeta(
+    'workedAreaM2',
+  );
   @override
   late final GeneratedColumn<double> workedAreaM2 = GeneratedColumn<double>(
     'worked_area_m2',
@@ -11621,7 +12743,9 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _workedRowsMeta = const VerificationMeta('workedRows');
+  static const VerificationMeta _workedRowsMeta = const VerificationMeta(
+    'workedRows',
+  );
   @override
   late final GeneratedColumn<int> workedRows = GeneratedColumn<int>(
     'worked_rows',
@@ -11630,7 +12754,9 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _workedSharePctMeta = const VerificationMeta('workedSharePct');
+  static const VerificationMeta _workedSharePctMeta = const VerificationMeta(
+    'workedSharePct',
+  );
   @override
   late final GeneratedColumn<double> workedSharePct = GeneratedColumn<double>(
     'worked_share_pct',
@@ -11639,7 +12765,9 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _fieldTimeSMeta = const VerificationMeta('fieldTimeS');
+  static const VerificationMeta _fieldTimeSMeta = const VerificationMeta(
+    'fieldTimeS',
+  );
   @override
   late final GeneratedColumn<int> fieldTimeS = GeneratedColumn<int>(
     'field_time_s',
@@ -11648,7 +12776,9 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _transitTimeSMeta = const VerificationMeta('transitTimeS');
+  static const VerificationMeta _transitTimeSMeta = const VerificationMeta(
+    'transitTimeS',
+  );
   @override
   late final GeneratedColumn<int> transitTimeS = GeneratedColumn<int>(
     'transit_time_s',
@@ -11698,12 +12828,18 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
       context.missing(_sessionIdMeta);
     }
     if (data.containsKey('user_id')) {
-      context.handle(_userIdMeta, userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta));
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_userIdMeta);
     }
     if (data.containsKey('plot_id')) {
-      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+      context.handle(
+        _plotIdMeta,
+        plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta),
+      );
     }
     if (data.containsKey('started_at')) {
       context.handle(
@@ -11714,14 +12850,20 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
       context.missing(_startedAtMeta);
     }
     if (data.containsKey('ended_at')) {
-      context.handle(_endedAtMeta, endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta));
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
     } else if (isInserting) {
       context.missing(_endedAtMeta);
     }
     if (data.containsKey('worked_area_m2')) {
       context.handle(
         _workedAreaM2Meta,
-        workedAreaM2.isAcceptableOrUnknown(data['worked_area_m2']!, _workedAreaM2Meta),
+        workedAreaM2.isAcceptableOrUnknown(
+          data['worked_area_m2']!,
+          _workedAreaM2Meta,
+        ),
       );
     }
     if (data.containsKey('worked_rows')) {
@@ -11733,19 +12875,28 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
     if (data.containsKey('worked_share_pct')) {
       context.handle(
         _workedSharePctMeta,
-        workedSharePct.isAcceptableOrUnknown(data['worked_share_pct']!, _workedSharePctMeta),
+        workedSharePct.isAcceptableOrUnknown(
+          data['worked_share_pct']!,
+          _workedSharePctMeta,
+        ),
       );
     }
     if (data.containsKey('field_time_s')) {
       context.handle(
         _fieldTimeSMeta,
-        fieldTimeS.isAcceptableOrUnknown(data['field_time_s']!, _fieldTimeSMeta),
+        fieldTimeS.isAcceptableOrUnknown(
+          data['field_time_s']!,
+          _fieldTimeSMeta,
+        ),
       );
     }
     if (data.containsKey('transit_time_s')) {
       context.handle(
         _transitTimeSMeta,
-        transitTimeS.isAcceptableOrUnknown(data['transit_time_s']!, _transitTimeSMeta),
+        transitTimeS.isAcceptableOrUnknown(
+          data['transit_time_s']!,
+          _transitTimeSMeta,
+        ),
       );
     }
     return context;
@@ -11757,7 +12908,10 @@ class $LocalWorkRecordsTable extends LocalWorkRecords
   LocalWorkRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalWorkRecord(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       sessionId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}session_id'],
@@ -11866,22 +13020,31 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
       id: Value(id),
       sessionId: Value(sessionId),
       userId: Value(userId),
-      plotId: plotId == null && nullToAbsent ? const Value.absent() : Value(plotId),
+      plotId: plotId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plotId),
       startedAt: Value(startedAt),
       endedAt: Value(endedAt),
       workedAreaM2: workedAreaM2 == null && nullToAbsent
           ? const Value.absent()
           : Value(workedAreaM2),
-      workedRows: workedRows == null && nullToAbsent ? const Value.absent() : Value(workedRows),
+      workedRows: workedRows == null && nullToAbsent
+          ? const Value.absent()
+          : Value(workedRows),
       workedSharePct: workedSharePct == null && nullToAbsent
           ? const Value.absent()
           : Value(workedSharePct),
-      fieldTimeS: fieldTimeS == null && nullToAbsent ? const Value.absent() : Value(fieldTimeS),
+      fieldTimeS: fieldTimeS == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fieldTimeS),
       transitTimeS: Value(transitTimeS),
     );
   }
 
-  factory LocalWorkRecord.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalWorkRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalWorkRecord(
       id: serializer.fromJson<String>(json['id']),
@@ -11936,7 +13099,9 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
     endedAt: endedAt ?? this.endedAt,
     workedAreaM2: workedAreaM2.present ? workedAreaM2.value : this.workedAreaM2,
     workedRows: workedRows.present ? workedRows.value : this.workedRows,
-    workedSharePct: workedSharePct.present ? workedSharePct.value : this.workedSharePct,
+    workedSharePct: workedSharePct.present
+        ? workedSharePct.value
+        : this.workedSharePct,
     fieldTimeS: fieldTimeS.present ? fieldTimeS.value : this.fieldTimeS,
     transitTimeS: transitTimeS ?? this.transitTimeS,
   );
@@ -11948,11 +13113,21 @@ class LocalWorkRecord extends DataClass implements Insertable<LocalWorkRecord> {
       plotId: data.plotId.present ? data.plotId.value : this.plotId,
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
-      workedAreaM2: data.workedAreaM2.present ? data.workedAreaM2.value : this.workedAreaM2,
-      workedRows: data.workedRows.present ? data.workedRows.value : this.workedRows,
-      workedSharePct: data.workedSharePct.present ? data.workedSharePct.value : this.workedSharePct,
-      fieldTimeS: data.fieldTimeS.present ? data.fieldTimeS.value : this.fieldTimeS,
-      transitTimeS: data.transitTimeS.present ? data.transitTimeS.value : this.transitTimeS,
+      workedAreaM2: data.workedAreaM2.present
+          ? data.workedAreaM2.value
+          : this.workedAreaM2,
+      workedRows: data.workedRows.present
+          ? data.workedRows.value
+          : this.workedRows,
+      workedSharePct: data.workedSharePct.present
+          ? data.workedSharePct.value
+          : this.workedSharePct,
+      fieldTimeS: data.fieldTimeS.present
+          ? data.fieldTimeS.value
+          : this.fieldTimeS,
+      transitTimeS: data.transitTimeS.present
+          ? data.transitTimeS.value
+          : this.transitTimeS,
     );
   }
 
@@ -12172,7 +13347,8 @@ class LocalWorkRecordsCompanion extends UpdateCompanion<LocalWorkRecord> {
   }
 }
 
-class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, LocalTask> {
+class $LocalTasksTable extends LocalTasks
+    with TableInfo<$LocalTasksTable, LocalTask> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -12195,7 +13371,9 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _workTypeIdMeta = const VerificationMeta('workTypeId');
+  static const VerificationMeta _workTypeIdMeta = const VerificationMeta(
+    'workTypeId',
+  );
   @override
   late final GeneratedColumn<String> workTypeId = GeneratedColumn<String>(
     'work_type_id',
@@ -12204,7 +13382,9 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _plotIdsMeta = const VerificationMeta('plotIds');
+  static const VerificationMeta _plotIdsMeta = const VerificationMeta(
+    'plotIds',
+  );
   @override
   late final GeneratedColumn<String> plotIds = GeneratedColumn<String>(
     'plot_ids',
@@ -12213,7 +13393,9 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _dueDateMeta = const VerificationMeta('dueDate');
+  static const VerificationMeta _dueDateMeta = const VerificationMeta(
+    'dueDate',
+  );
   @override
   late final GeneratedColumn<DateTime> dueDate = GeneratedColumn<DateTime>(
     'due_date',
@@ -12222,7 +13404,9 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _priorityMeta = const VerificationMeta('priority');
+  static const VerificationMeta _priorityMeta = const VerificationMeta(
+    'priority',
+  );
   @override
   late final GeneratedColumn<String> priority = GeneratedColumn<String>(
     'priority',
@@ -12231,7 +13415,9 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _assignedUserIdsMeta = const VerificationMeta('assignedUserIds');
+  static const VerificationMeta _assignedUserIdsMeta = const VerificationMeta(
+    'assignedUserIds',
+  );
   @override
   late final GeneratedColumn<String> assignedUserIds = GeneratedColumn<String>(
     'assigned_user_ids',
@@ -12249,7 +13435,9 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _sprayPlanIdMeta = const VerificationMeta('sprayPlanId');
+  static const VerificationMeta _sprayPlanIdMeta = const VerificationMeta(
+    'sprayPlanId',
+  );
   @override
   late final GeneratedColumn<String> sprayPlanId = GeneratedColumn<String>(
     'spray_plan_id',
@@ -12258,7 +13446,9 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _fertiliserPlanIdMeta = const VerificationMeta('fertiliserPlanId');
+  static const VerificationMeta _fertiliserPlanIdMeta = const VerificationMeta(
+    'fertiliserPlanId',
+  );
   @override
   late final GeneratedColumn<String> fertiliserPlanId = GeneratedColumn<String>(
     'fertiliser_plan_id',
@@ -12275,9 +13465,13 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -12286,7 +13480,9 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -12329,23 +13525,35 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
       context.missing(_idMeta);
     }
     if (data.containsKey('title')) {
-      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
     }
     if (data.containsKey('work_type_id')) {
       context.handle(
         _workTypeIdMeta,
-        workTypeId.isAcceptableOrUnknown(data['work_type_id']!, _workTypeIdMeta),
+        workTypeId.isAcceptableOrUnknown(
+          data['work_type_id']!,
+          _workTypeIdMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_workTypeIdMeta);
     }
     if (data.containsKey('plot_ids')) {
-      context.handle(_plotIdsMeta, plotIds.isAcceptableOrUnknown(data['plot_ids']!, _plotIdsMeta));
+      context.handle(
+        _plotIdsMeta,
+        plotIds.isAcceptableOrUnknown(data['plot_ids']!, _plotIdsMeta),
+      );
     } else if (isInserting) {
       context.missing(_plotIdsMeta);
     }
     if (data.containsKey('due_date')) {
-      context.handle(_dueDateMeta, dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta));
+      context.handle(
+        _dueDateMeta,
+        dueDate.isAcceptableOrUnknown(data['due_date']!, _dueDateMeta),
+      );
     }
     if (data.containsKey('priority')) {
       context.handle(
@@ -12358,33 +13566,51 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     if (data.containsKey('assigned_user_ids')) {
       context.handle(
         _assignedUserIdsMeta,
-        assignedUserIds.isAcceptableOrUnknown(data['assigned_user_ids']!, _assignedUserIdsMeta),
+        assignedUserIds.isAcceptableOrUnknown(
+          data['assigned_user_ids']!,
+          _assignedUserIdsMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_assignedUserIdsMeta);
     }
     if (data.containsKey('notes')) {
-      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
     }
     if (data.containsKey('spray_plan_id')) {
       context.handle(
         _sprayPlanIdMeta,
-        sprayPlanId.isAcceptableOrUnknown(data['spray_plan_id']!, _sprayPlanIdMeta),
+        sprayPlanId.isAcceptableOrUnknown(
+          data['spray_plan_id']!,
+          _sprayPlanIdMeta,
+        ),
       );
     }
     if (data.containsKey('fertiliser_plan_id')) {
       context.handle(
         _fertiliserPlanIdMeta,
-        fertiliserPlanId.isAcceptableOrUnknown(data['fertiliser_plan_id']!, _fertiliserPlanIdMeta),
+        fertiliserPlanId.isAcceptableOrUnknown(
+          data['fertiliser_plan_id']!,
+          _fertiliserPlanIdMeta,
+        ),
       );
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -12405,7 +13631,10 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
   LocalTask map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalTask(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       title: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}title'],
@@ -12524,14 +13753,22 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
   LocalTasksCompanion toCompanion(bool nullToAbsent) {
     return LocalTasksCompanion(
       id: Value(id),
-      title: title == null && nullToAbsent ? const Value.absent() : Value(title),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
       workTypeId: Value(workTypeId),
       plotIds: Value(plotIds),
-      dueDate: dueDate == null && nullToAbsent ? const Value.absent() : Value(dueDate),
+      dueDate: dueDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDate),
       priority: Value(priority),
       assignedUserIds: Value(assignedUserIds),
-      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
-      sprayPlanId: sprayPlanId == null && nullToAbsent ? const Value.absent() : Value(sprayPlanId),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      sprayPlanId: sprayPlanId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sprayPlanId),
       fertiliserPlanId: fertiliserPlanId == null && nullToAbsent
           ? const Value.absent()
           : Value(fertiliserPlanId),
@@ -12541,7 +13778,10 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     );
   }
 
-  factory LocalTask.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalTask.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalTask(
       id: serializer.fromJson<String>(json['id']),
@@ -12603,7 +13843,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     assignedUserIds: assignedUserIds ?? this.assignedUserIds,
     notes: notes.present ? notes.value : this.notes,
     sprayPlanId: sprayPlanId.present ? sprayPlanId.value : this.sprayPlanId,
-    fertiliserPlanId: fertiliserPlanId.present ? fertiliserPlanId.value : this.fertiliserPlanId,
+    fertiliserPlanId: fertiliserPlanId.present
+        ? fertiliserPlanId.value
+        : this.fertiliserPlanId,
     active: active ?? this.active,
     version: version ?? this.version,
     serverSeq: serverSeq ?? this.serverSeq,
@@ -12612,7 +13854,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     return LocalTask(
       id: data.id.present ? data.id.value : this.id,
       title: data.title.present ? data.title.value : this.title,
-      workTypeId: data.workTypeId.present ? data.workTypeId.value : this.workTypeId,
+      workTypeId: data.workTypeId.present
+          ? data.workTypeId.value
+          : this.workTypeId,
       plotIds: data.plotIds.present ? data.plotIds.value : this.plotIds,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
       priority: data.priority.present ? data.priority.value : this.priority,
@@ -12620,7 +13864,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ? data.assignedUserIds.value
           : this.assignedUserIds,
       notes: data.notes.present ? data.notes.value : this.notes,
-      sprayPlanId: data.sprayPlanId.present ? data.sprayPlanId.value : this.sprayPlanId,
+      sprayPlanId: data.sprayPlanId.present
+          ? data.sprayPlanId.value
+          : this.sprayPlanId,
       fertiliserPlanId: data.fertiliserPlanId.present
           ? data.fertiliserPlanId.value
           : this.fertiliserPlanId,
@@ -12928,7 +14174,9 @@ class $LocalTaskEventsTable extends LocalTaskEvents
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _eventTextMeta = const VerificationMeta('eventText');
+  static const VerificationMeta _eventTextMeta = const VerificationMeta(
+    'eventText',
+  );
   @override
   late final GeneratedColumn<String> eventText = GeneratedColumn<String>(
     'text',
@@ -12937,7 +14185,9 @@ class $LocalTaskEventsTable extends LocalTaskEvents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -12946,7 +14196,9 @@ class $LocalTaskEventsTable extends LocalTaskEvents
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'created_by',
@@ -12955,7 +14207,9 @@ class $LocalTaskEventsTable extends LocalTaskEvents
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -12964,7 +14218,9 @@ class $LocalTaskEventsTable extends LocalTaskEvents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta(
+    'correctsId',
+  );
   @override
   late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
     'corrects_id',
@@ -12973,7 +14229,9 @@ class $LocalTaskEventsTable extends LocalTaskEvents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  static const VerificationMeta _isReversalMeta = const VerificationMeta(
+    'isReversal',
+  );
   @override
   late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
     'is_reversal',
@@ -12981,10 +14239,14 @@ class $LocalTaskEventsTable extends LocalTaskEvents
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_reversal" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -13002,7 +14264,9 @@ class $LocalTaskEventsTable extends LocalTaskEvents
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<RowSyncState>($LocalTaskEventsTable.$convertersyncState);
-  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta(
+    'rejectReason',
+  );
   @override
   late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
     'reject_reason',
@@ -13046,17 +14310,26 @@ class $LocalTaskEventsTable extends LocalTaskEvents
       context.missing(_idMeta);
     }
     if (data.containsKey('task_id')) {
-      context.handle(_taskIdMeta, taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta));
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_taskIdMeta);
     }
     if (data.containsKey('kind')) {
-      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
     } else if (isInserting) {
       context.missing(_kindMeta);
     }
     if (data.containsKey('plot_id')) {
-      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+      context.handle(
+        _plotIdMeta,
+        plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta),
+      );
     }
     if (data.containsKey('ts')) {
       context.handle(_tsMeta, ts.isAcceptableOrUnknown(data['ts']!, _tsMeta));
@@ -13112,7 +14385,10 @@ class $LocalTaskEventsTable extends LocalTaskEvents
     if (data.containsKey('reject_reason')) {
       context.handle(
         _rejectReasonMeta,
-        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+        rejectReason.isAcceptableOrUnknown(
+          data['reject_reason']!,
+          _rejectReasonMeta,
+        ),
       );
     }
     return context;
@@ -13124,17 +14400,26 @@ class $LocalTaskEventsTable extends LocalTaskEvents
   LocalTaskEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalTaskEvent(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       taskId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}task_id'],
       )!,
-      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
       plotId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}plot_id'],
       ),
-      ts: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ts'])!,
+      ts: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ts'],
+      )!,
       eventText: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}text'],
@@ -13257,15 +14542,25 @@ class LocalTaskEvent extends DataClass implements Insertable<LocalTaskEvent> {
       id: Value(id),
       taskId: Value(taskId),
       kind: Value(kind),
-      plotId: plotId == null && nullToAbsent ? const Value.absent() : Value(plotId),
+      plotId: plotId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plotId),
       ts: Value(ts),
-      eventText: eventText == null && nullToAbsent ? const Value.absent() : Value(eventText),
+      eventText: eventText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eventText),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
-      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
-      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctsId),
       isReversal: Value(isReversal),
-      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
       syncState: Value(syncState),
       rejectReason: rejectReason == null && nullToAbsent
           ? const Value.absent()
@@ -13273,7 +14568,10 @@ class LocalTaskEvent extends DataClass implements Insertable<LocalTaskEvent> {
     );
   }
 
-  factory LocalTaskEvent.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalTaskEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalTaskEvent(
       id: serializer.fromJson<String>(json['id']),
@@ -13359,11 +14657,17 @@ class LocalTaskEvent extends DataClass implements Insertable<LocalTaskEvent> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
-      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      correctsId: data.correctsId.present
+          ? data.correctsId.value
+          : this.correctsId,
+      isReversal: data.isReversal.present
+          ? data.isReversal.value
+          : this.isReversal,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+      rejectReason: data.rejectReason.present
+          ? data.rejectReason.value
+          : this.rejectReason,
     );
   }
 
@@ -13644,9 +14948,13 @@ class $LocalTrackPointsTable extends LocalTrackPoints
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
   );
-  static const VerificationMeta _sessionIdMeta = const VerificationMeta('sessionId');
+  static const VerificationMeta _sessionIdMeta = const VerificationMeta(
+    'sessionId',
+  );
   @override
   late final GeneratedColumn<String> sessionId = GeneratedColumn<String>(
     'session_id',
@@ -13682,7 +14990,9 @@ class $LocalTrackPointsTable extends LocalTrackPoints
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _accuracyMMeta = const VerificationMeta('accuracyM');
+  static const VerificationMeta _accuracyMMeta = const VerificationMeta(
+    'accuracyM',
+  );
   @override
   late final GeneratedColumn<double> accuracyM = GeneratedColumn<double>(
     'accuracy_m',
@@ -13691,7 +15001,9 @@ class $LocalTrackPointsTable extends LocalTrackPoints
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _speedMpsMeta = const VerificationMeta('speedMps');
+  static const VerificationMeta _speedMpsMeta = const VerificationMeta(
+    'speedMps',
+  );
   @override
   late final GeneratedColumn<double> speedMps = GeneratedColumn<double>(
     'speed_mps',
@@ -13700,8 +15012,66 @@ class $LocalTrackPointsTable extends LocalTrackPoints
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _headingDegMeta = const VerificationMeta(
+    'headingDeg',
+  );
   @override
-  List<GeneratedColumn> get $columns => [id, sessionId, ts, lat, lon, accuracyM, speedMps];
+  late final GeneratedColumn<double> headingDeg = GeneratedColumn<double>(
+    'heading_deg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _yawRateDpsMeta = const VerificationMeta(
+    'yawRateDps',
+  );
+  @override
+  late final GeneratedColumn<double> yawRateDps = GeneratedColumn<double>(
+    'yaw_rate_dps',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _vibrationMps2Meta = const VerificationMeta(
+    'vibrationMps2',
+  );
+  @override
+  late final GeneratedColumn<double> vibrationMps2 = GeneratedColumn<double>(
+    'vibration_mps2',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _studyMeta = const VerificationMeta('study');
+  @override
+  late final GeneratedColumn<bool> study = GeneratedColumn<bool>(
+    'study',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("study" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    sessionId,
+    ts,
+    lat,
+    lon,
+    accuracyM,
+    speedMps,
+    headingDeg,
+    yawRateDps,
+    vibrationMps2,
+    study,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -13731,12 +15101,18 @@ class $LocalTrackPointsTable extends LocalTrackPoints
       context.missing(_tsMeta);
     }
     if (data.containsKey('lat')) {
-      context.handle(_latMeta, lat.isAcceptableOrUnknown(data['lat']!, _latMeta));
+      context.handle(
+        _latMeta,
+        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
+      );
     } else if (isInserting) {
       context.missing(_latMeta);
     }
     if (data.containsKey('lon')) {
-      context.handle(_lonMeta, lon.isAcceptableOrUnknown(data['lon']!, _lonMeta));
+      context.handle(
+        _lonMeta,
+        lon.isAcceptableOrUnknown(data['lon']!, _lonMeta),
+      );
     } else if (isInserting) {
       context.missing(_lonMeta);
     }
@@ -13754,6 +15130,36 @@ class $LocalTrackPointsTable extends LocalTrackPoints
         speedMps.isAcceptableOrUnknown(data['speed_mps']!, _speedMpsMeta),
       );
     }
+    if (data.containsKey('heading_deg')) {
+      context.handle(
+        _headingDegMeta,
+        headingDeg.isAcceptableOrUnknown(data['heading_deg']!, _headingDegMeta),
+      );
+    }
+    if (data.containsKey('yaw_rate_dps')) {
+      context.handle(
+        _yawRateDpsMeta,
+        yawRateDps.isAcceptableOrUnknown(
+          data['yaw_rate_dps']!,
+          _yawRateDpsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('vibration_mps2')) {
+      context.handle(
+        _vibrationMps2Meta,
+        vibrationMps2.isAcceptableOrUnknown(
+          data['vibration_mps2']!,
+          _vibrationMps2Meta,
+        ),
+      );
+    }
+    if (data.containsKey('study')) {
+      context.handle(
+        _studyMeta,
+        study.isAcceptableOrUnknown(data['study']!, _studyMeta),
+      );
+    }
     return context;
   }
 
@@ -13763,14 +15169,26 @@ class $LocalTrackPointsTable extends LocalTrackPoints
   LocalTrackPoint map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalTrackPoint(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
       sessionId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}session_id'],
       )!,
-      ts: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ts'])!,
-      lat: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lat'])!,
-      lon: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lon'])!,
+      ts: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ts'],
+      )!,
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      )!,
+      lon: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lon'],
+      )!,
       accuracyM: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}accuracy_m'],
@@ -13779,6 +15197,22 @@ class $LocalTrackPointsTable extends LocalTrackPoints
         DriftSqlType.double,
         data['${effectivePrefix}speed_mps'],
       ),
+      headingDeg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}heading_deg'],
+      ),
+      yawRateDps: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}yaw_rate_dps'],
+      ),
+      vibrationMps2: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}vibration_mps2'],
+      ),
+      study: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}study'],
+      )!,
     );
   }
 
@@ -13796,6 +15230,10 @@ class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
   final double lon;
   final double accuracyM;
   final double? speedMps;
+  final double? headingDeg;
+  final double? yawRateDps;
+  final double? vibrationMps2;
+  final bool study;
   const LocalTrackPoint({
     required this.id,
     required this.sessionId,
@@ -13804,6 +15242,10 @@ class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
     required this.lon,
     required this.accuracyM,
     this.speedMps,
+    this.headingDeg,
+    this.yawRateDps,
+    this.vibrationMps2,
+    required this.study,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -13817,6 +15259,16 @@ class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
     if (!nullToAbsent || speedMps != null) {
       map['speed_mps'] = Variable<double>(speedMps);
     }
+    if (!nullToAbsent || headingDeg != null) {
+      map['heading_deg'] = Variable<double>(headingDeg);
+    }
+    if (!nullToAbsent || yawRateDps != null) {
+      map['yaw_rate_dps'] = Variable<double>(yawRateDps);
+    }
+    if (!nullToAbsent || vibrationMps2 != null) {
+      map['vibration_mps2'] = Variable<double>(vibrationMps2);
+    }
+    map['study'] = Variable<bool>(study);
     return map;
   }
 
@@ -13828,11 +15280,26 @@ class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
       lat: Value(lat),
       lon: Value(lon),
       accuracyM: Value(accuracyM),
-      speedMps: speedMps == null && nullToAbsent ? const Value.absent() : Value(speedMps),
+      speedMps: speedMps == null && nullToAbsent
+          ? const Value.absent()
+          : Value(speedMps),
+      headingDeg: headingDeg == null && nullToAbsent
+          ? const Value.absent()
+          : Value(headingDeg),
+      yawRateDps: yawRateDps == null && nullToAbsent
+          ? const Value.absent()
+          : Value(yawRateDps),
+      vibrationMps2: vibrationMps2 == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vibrationMps2),
+      study: Value(study),
     );
   }
 
-  factory LocalTrackPoint.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalTrackPoint.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalTrackPoint(
       id: serializer.fromJson<int>(json['id']),
@@ -13842,6 +15309,10 @@ class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
       lon: serializer.fromJson<double>(json['lon']),
       accuracyM: serializer.fromJson<double>(json['accuracyM']),
       speedMps: serializer.fromJson<double?>(json['speedMps']),
+      headingDeg: serializer.fromJson<double?>(json['headingDeg']),
+      yawRateDps: serializer.fromJson<double?>(json['yawRateDps']),
+      vibrationMps2: serializer.fromJson<double?>(json['vibrationMps2']),
+      study: serializer.fromJson<bool>(json['study']),
     );
   }
   @override
@@ -13855,6 +15326,10 @@ class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
       'lon': serializer.toJson<double>(lon),
       'accuracyM': serializer.toJson<double>(accuracyM),
       'speedMps': serializer.toJson<double?>(speedMps),
+      'headingDeg': serializer.toJson<double?>(headingDeg),
+      'yawRateDps': serializer.toJson<double?>(yawRateDps),
+      'vibrationMps2': serializer.toJson<double?>(vibrationMps2),
+      'study': serializer.toJson<bool>(study),
     };
   }
 
@@ -13866,6 +15341,10 @@ class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
     double? lon,
     double? accuracyM,
     Value<double?> speedMps = const Value.absent(),
+    Value<double?> headingDeg = const Value.absent(),
+    Value<double?> yawRateDps = const Value.absent(),
+    Value<double?> vibrationMps2 = const Value.absent(),
+    bool? study,
   }) => LocalTrackPoint(
     id: id ?? this.id,
     sessionId: sessionId ?? this.sessionId,
@@ -13874,6 +15353,12 @@ class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
     lon: lon ?? this.lon,
     accuracyM: accuracyM ?? this.accuracyM,
     speedMps: speedMps.present ? speedMps.value : this.speedMps,
+    headingDeg: headingDeg.present ? headingDeg.value : this.headingDeg,
+    yawRateDps: yawRateDps.present ? yawRateDps.value : this.yawRateDps,
+    vibrationMps2: vibrationMps2.present
+        ? vibrationMps2.value
+        : this.vibrationMps2,
+    study: study ?? this.study,
   );
   LocalTrackPoint copyWithCompanion(LocalTrackPointsCompanion data) {
     return LocalTrackPoint(
@@ -13884,6 +15369,16 @@ class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
       lon: data.lon.present ? data.lon.value : this.lon,
       accuracyM: data.accuracyM.present ? data.accuracyM.value : this.accuracyM,
       speedMps: data.speedMps.present ? data.speedMps.value : this.speedMps,
+      headingDeg: data.headingDeg.present
+          ? data.headingDeg.value
+          : this.headingDeg,
+      yawRateDps: data.yawRateDps.present
+          ? data.yawRateDps.value
+          : this.yawRateDps,
+      vibrationMps2: data.vibrationMps2.present
+          ? data.vibrationMps2.value
+          : this.vibrationMps2,
+      study: data.study.present ? data.study.value : this.study,
     );
   }
 
@@ -13896,13 +15391,29 @@ class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
           ..write('lat: $lat, ')
           ..write('lon: $lon, ')
           ..write('accuracyM: $accuracyM, ')
-          ..write('speedMps: $speedMps')
+          ..write('speedMps: $speedMps, ')
+          ..write('headingDeg: $headingDeg, ')
+          ..write('yawRateDps: $yawRateDps, ')
+          ..write('vibrationMps2: $vibrationMps2, ')
+          ..write('study: $study')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(id, sessionId, ts, lat, lon, accuracyM, speedMps);
+  int get hashCode => Object.hash(
+    id,
+    sessionId,
+    ts,
+    lat,
+    lon,
+    accuracyM,
+    speedMps,
+    headingDeg,
+    yawRateDps,
+    vibrationMps2,
+    study,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -13913,7 +15424,11 @@ class LocalTrackPoint extends DataClass implements Insertable<LocalTrackPoint> {
           other.lat == this.lat &&
           other.lon == this.lon &&
           other.accuracyM == this.accuracyM &&
-          other.speedMps == this.speedMps);
+          other.speedMps == this.speedMps &&
+          other.headingDeg == this.headingDeg &&
+          other.yawRateDps == this.yawRateDps &&
+          other.vibrationMps2 == this.vibrationMps2 &&
+          other.study == this.study);
 }
 
 class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
@@ -13924,6 +15439,10 @@ class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
   final Value<double> lon;
   final Value<double> accuracyM;
   final Value<double?> speedMps;
+  final Value<double?> headingDeg;
+  final Value<double?> yawRateDps;
+  final Value<double?> vibrationMps2;
+  final Value<bool> study;
   const LocalTrackPointsCompanion({
     this.id = const Value.absent(),
     this.sessionId = const Value.absent(),
@@ -13932,6 +15451,10 @@ class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
     this.lon = const Value.absent(),
     this.accuracyM = const Value.absent(),
     this.speedMps = const Value.absent(),
+    this.headingDeg = const Value.absent(),
+    this.yawRateDps = const Value.absent(),
+    this.vibrationMps2 = const Value.absent(),
+    this.study = const Value.absent(),
   });
   LocalTrackPointsCompanion.insert({
     this.id = const Value.absent(),
@@ -13941,6 +15464,10 @@ class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
     required double lon,
     required double accuracyM,
     this.speedMps = const Value.absent(),
+    this.headingDeg = const Value.absent(),
+    this.yawRateDps = const Value.absent(),
+    this.vibrationMps2 = const Value.absent(),
+    this.study = const Value.absent(),
   }) : sessionId = Value(sessionId),
        ts = Value(ts),
        lat = Value(lat),
@@ -13954,6 +15481,10 @@ class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
     Expression<double>? lon,
     Expression<double>? accuracyM,
     Expression<double>? speedMps,
+    Expression<double>? headingDeg,
+    Expression<double>? yawRateDps,
+    Expression<double>? vibrationMps2,
+    Expression<bool>? study,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -13963,6 +15494,10 @@ class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
       if (lon != null) 'lon': lon,
       if (accuracyM != null) 'accuracy_m': accuracyM,
       if (speedMps != null) 'speed_mps': speedMps,
+      if (headingDeg != null) 'heading_deg': headingDeg,
+      if (yawRateDps != null) 'yaw_rate_dps': yawRateDps,
+      if (vibrationMps2 != null) 'vibration_mps2': vibrationMps2,
+      if (study != null) 'study': study,
     });
   }
 
@@ -13974,6 +15509,10 @@ class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
     Value<double>? lon,
     Value<double>? accuracyM,
     Value<double?>? speedMps,
+    Value<double?>? headingDeg,
+    Value<double?>? yawRateDps,
+    Value<double?>? vibrationMps2,
+    Value<bool>? study,
   }) {
     return LocalTrackPointsCompanion(
       id: id ?? this.id,
@@ -13983,6 +15522,10 @@ class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
       lon: lon ?? this.lon,
       accuracyM: accuracyM ?? this.accuracyM,
       speedMps: speedMps ?? this.speedMps,
+      headingDeg: headingDeg ?? this.headingDeg,
+      yawRateDps: yawRateDps ?? this.yawRateDps,
+      vibrationMps2: vibrationMps2 ?? this.vibrationMps2,
+      study: study ?? this.study,
     );
   }
 
@@ -14010,6 +15553,18 @@ class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
     if (speedMps.present) {
       map['speed_mps'] = Variable<double>(speedMps.value);
     }
+    if (headingDeg.present) {
+      map['heading_deg'] = Variable<double>(headingDeg.value);
+    }
+    if (yawRateDps.present) {
+      map['yaw_rate_dps'] = Variable<double>(yawRateDps.value);
+    }
+    if (vibrationMps2.present) {
+      map['vibration_mps2'] = Variable<double>(vibrationMps2.value);
+    }
+    if (study.present) {
+      map['study'] = Variable<bool>(study.value);
+    }
     return map;
   }
 
@@ -14022,7 +15577,11 @@ class LocalTrackPointsCompanion extends UpdateCompanion<LocalTrackPoint> {
           ..write('lat: $lat, ')
           ..write('lon: $lon, ')
           ..write('accuracyM: $accuracyM, ')
-          ..write('speedMps: $speedMps')
+          ..write('speedMps: $speedMps, ')
+          ..write('headingDeg: $headingDeg, ')
+          ..write('yawRateDps: $yawRateDps, ')
+          ..write('vibrationMps2: $vibrationMps2, ')
+          ..write('study: $study')
           ..write(')'))
         .toString();
   }
@@ -14043,7 +15602,9 @@ class $LocalAlertSubtypesTable extends LocalAlertSubtypes
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _categoryMeta = const VerificationMeta('category');
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
   @override
   late final GeneratedColumn<String> category = GeneratedColumn<String>(
     'category',
@@ -14052,7 +15613,9 @@ class $LocalAlertSubtypesTable extends LocalAlertSubtypes
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _nameL10nMeta = const VerificationMeta('nameL10n');
+  static const VerificationMeta _nameL10nMeta = const VerificationMeta(
+    'nameL10n',
+  );
   @override
   late final GeneratedColumn<String> nameL10n = GeneratedColumn<String>(
     'name_l10n',
@@ -14061,7 +15624,9 @@ class $LocalAlertSubtypesTable extends LocalAlertSubtypes
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _sortOrderMeta = const VerificationMeta('sortOrder');
+  static const VerificationMeta _sortOrderMeta = const VerificationMeta(
+    'sortOrder',
+  );
   @override
   late final GeneratedColumn<int> sortOrder = GeneratedColumn<int>(
     'sort_order',
@@ -14078,9 +15643,13 @@ class $LocalAlertSubtypesTable extends LocalAlertSubtypes
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -14089,7 +15658,9 @@ class $LocalAlertSubtypesTable extends LocalAlertSubtypes
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -14150,12 +15721,18 @@ class $LocalAlertSubtypesTable extends LocalAlertSubtypes
       context.missing(_sortOrderMeta);
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -14176,7 +15753,10 @@ class $LocalAlertSubtypesTable extends LocalAlertSubtypes
   LocalAlertSubtype map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalAlertSubtype(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       category: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category'],
@@ -14210,7 +15790,8 @@ class $LocalAlertSubtypesTable extends LocalAlertSubtypes
   }
 }
 
-class LocalAlertSubtype extends DataClass implements Insertable<LocalAlertSubtype> {
+class LocalAlertSubtype extends DataClass
+    implements Insertable<LocalAlertSubtype> {
   final String id;
   final String category;
   final String nameL10n;
@@ -14252,7 +15833,10 @@ class LocalAlertSubtype extends DataClass implements Insertable<LocalAlertSubtyp
     );
   }
 
-  factory LocalAlertSubtype.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalAlertSubtype.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalAlertSubtype(
       id: serializer.fromJson<String>(json['id']),
@@ -14322,7 +15906,15 @@ class LocalAlertSubtype extends DataClass implements Insertable<LocalAlertSubtyp
   }
 
   @override
-  int get hashCode => Object.hash(id, category, nameL10n, sortOrder, active, version, serverSeq);
+  int get hashCode => Object.hash(
+    id,
+    category,
+    nameL10n,
+    sortOrder,
+    active,
+    version,
+    serverSeq,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -14461,7 +16053,8 @@ class LocalAlertSubtypesCompanion extends UpdateCompanion<LocalAlertSubtype> {
   }
 }
 
-class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, LocalAlert> {
+class $LocalAlertsTable extends LocalAlerts
+    with TableInfo<$LocalAlertsTable, LocalAlert> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -14511,7 +16104,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _categoryMeta = const VerificationMeta('category');
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
   @override
   late final GeneratedColumn<String> category = GeneratedColumn<String>(
     'category',
@@ -14520,7 +16115,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _subtypeIdMeta = const VerificationMeta('subtypeId');
+  static const VerificationMeta _subtypeIdMeta = const VerificationMeta(
+    'subtypeId',
+  );
   @override
   late final GeneratedColumn<String> subtypeId = GeneratedColumn<String>(
     'subtype_id',
@@ -14529,7 +16126,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _subtypeTextMeta = const VerificationMeta('subtypeText');
+  static const VerificationMeta _subtypeTextMeta = const VerificationMeta(
+    'subtypeText',
+  );
   @override
   late final GeneratedColumn<String> subtypeText = GeneratedColumn<String>(
     'subtype_text',
@@ -14538,7 +16137,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _severityMeta = const VerificationMeta('severity');
+  static const VerificationMeta _severityMeta = const VerificationMeta(
+    'severity',
+  );
   @override
   late final GeneratedColumn<int> severity = GeneratedColumn<int>(
     'severity',
@@ -14547,7 +16148,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _incidencePctMeta = const VerificationMeta('incidencePct');
+  static const VerificationMeta _incidencePctMeta = const VerificationMeta(
+    'incidencePct',
+  );
   @override
   late final GeneratedColumn<double> incidencePct = GeneratedColumn<double>(
     'incidence_pct',
@@ -14556,7 +16159,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _descriptionMeta = const VerificationMeta('description');
+  static const VerificationMeta _descriptionMeta = const VerificationMeta(
+    'description',
+  );
   @override
   late final GeneratedColumn<String> description = GeneratedColumn<String>(
     'description',
@@ -14565,7 +16170,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -14574,7 +16181,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'created_by',
@@ -14583,7 +16192,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -14592,7 +16203,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta(
+    'correctsId',
+  );
   @override
   late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
     'corrects_id',
@@ -14601,7 +16214,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  static const VerificationMeta _isReversalMeta = const VerificationMeta(
+    'isReversal',
+  );
   @override
   late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
     'is_reversal',
@@ -14609,10 +16224,14 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_reversal" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -14630,7 +16249,9 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<RowSyncState>($LocalAlertsTable.$convertersyncState);
-  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta(
+    'rejectReason',
+  );
   @override
   late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
     'reject_reason',
@@ -14684,13 +16305,22 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
       context.missing(_tsMeta);
     }
     if (data.containsKey('lat')) {
-      context.handle(_latMeta, lat.isAcceptableOrUnknown(data['lat']!, _latMeta));
+      context.handle(
+        _latMeta,
+        lat.isAcceptableOrUnknown(data['lat']!, _latMeta),
+      );
     }
     if (data.containsKey('lon')) {
-      context.handle(_lonMeta, lon.isAcceptableOrUnknown(data['lon']!, _lonMeta));
+      context.handle(
+        _lonMeta,
+        lon.isAcceptableOrUnknown(data['lon']!, _lonMeta),
+      );
     }
     if (data.containsKey('plot_id')) {
-      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+      context.handle(
+        _plotIdMeta,
+        plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta),
+      );
     }
     if (data.containsKey('category')) {
       context.handle(
@@ -14709,7 +16339,10 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     if (data.containsKey('subtype_text')) {
       context.handle(
         _subtypeTextMeta,
-        subtypeText.isAcceptableOrUnknown(data['subtype_text']!, _subtypeTextMeta),
+        subtypeText.isAcceptableOrUnknown(
+          data['subtype_text']!,
+          _subtypeTextMeta,
+        ),
       );
     }
     if (data.containsKey('severity')) {
@@ -14721,13 +16354,19 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     if (data.containsKey('incidence_pct')) {
       context.handle(
         _incidencePctMeta,
-        incidencePct.isAcceptableOrUnknown(data['incidence_pct']!, _incidencePctMeta),
+        incidencePct.isAcceptableOrUnknown(
+          data['incidence_pct']!,
+          _incidencePctMeta,
+        ),
       );
     }
     if (data.containsKey('description')) {
       context.handle(
         _descriptionMeta,
-        description.isAcceptableOrUnknown(data['description']!, _descriptionMeta),
+        description.isAcceptableOrUnknown(
+          data['description']!,
+          _descriptionMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -14773,7 +16412,10 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
     if (data.containsKey('reject_reason')) {
       context.handle(
         _rejectReasonMeta,
-        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+        rejectReason.isAcceptableOrUnknown(
+          data['reject_reason']!,
+          _rejectReasonMeta,
+        ),
       );
     }
     return context;
@@ -14785,10 +16427,22 @@ class $LocalAlertsTable extends LocalAlerts with TableInfo<$LocalAlertsTable, Lo
   LocalAlert map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalAlert(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
-      ts: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ts'])!,
-      lat: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lat']),
-      lon: attachedDatabase.typeMapping.read(DriftSqlType.double, data['${effectivePrefix}lon']),
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      ts: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ts'],
+      )!,
+      lat: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lat'],
+      ),
+      lon: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}lon'],
+      ),
       plotId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}plot_id'],
@@ -14947,7 +16601,9 @@ class LocalAlert extends DataClass implements Insertable<LocalAlert> {
       map['server_seq'] = Variable<int>(serverSeq);
     }
     {
-      map['sync_state'] = Variable<String>($LocalAlertsTable.$convertersyncState.toSql(syncState));
+      map['sync_state'] = Variable<String>(
+        $LocalAlertsTable.$convertersyncState.toSql(syncState),
+      );
     }
     if (!nullToAbsent || rejectReason != null) {
       map['reject_reason'] = Variable<String>(rejectReason);
@@ -14961,21 +16617,37 @@ class LocalAlert extends DataClass implements Insertable<LocalAlert> {
       ts: Value(ts),
       lat: lat == null && nullToAbsent ? const Value.absent() : Value(lat),
       lon: lon == null && nullToAbsent ? const Value.absent() : Value(lon),
-      plotId: plotId == null && nullToAbsent ? const Value.absent() : Value(plotId),
+      plotId: plotId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(plotId),
       category: Value(category),
-      subtypeId: subtypeId == null && nullToAbsent ? const Value.absent() : Value(subtypeId),
-      subtypeText: subtypeText == null && nullToAbsent ? const Value.absent() : Value(subtypeText),
-      severity: severity == null && nullToAbsent ? const Value.absent() : Value(severity),
+      subtypeId: subtypeId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtypeId),
+      subtypeText: subtypeText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtypeText),
+      severity: severity == null && nullToAbsent
+          ? const Value.absent()
+          : Value(severity),
       incidencePct: incidencePct == null && nullToAbsent
           ? const Value.absent()
           : Value(incidencePct),
-      description: description == null && nullToAbsent ? const Value.absent() : Value(description),
+      description: description == null && nullToAbsent
+          ? const Value.absent()
+          : Value(description),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
-      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
-      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctsId),
       isReversal: Value(isReversal),
-      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
       syncState: Value(syncState),
       rejectReason: rejectReason == null && nullToAbsent
           ? const Value.absent()
@@ -14983,7 +16655,10 @@ class LocalAlert extends DataClass implements Insertable<LocalAlert> {
     );
   }
 
-  factory LocalAlert.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalAlert.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalAlert(
       id: serializer.fromJson<String>(json['id']),
@@ -15087,18 +16762,30 @@ class LocalAlert extends DataClass implements Insertable<LocalAlert> {
       plotId: data.plotId.present ? data.plotId.value : this.plotId,
       category: data.category.present ? data.category.value : this.category,
       subtypeId: data.subtypeId.present ? data.subtypeId.value : this.subtypeId,
-      subtypeText: data.subtypeText.present ? data.subtypeText.value : this.subtypeText,
+      subtypeText: data.subtypeText.present
+          ? data.subtypeText.value
+          : this.subtypeText,
       severity: data.severity.present ? data.severity.value : this.severity,
-      incidencePct: data.incidencePct.present ? data.incidencePct.value : this.incidencePct,
-      description: data.description.present ? data.description.value : this.description,
+      incidencePct: data.incidencePct.present
+          ? data.incidencePct.value
+          : this.incidencePct,
+      description: data.description.present
+          ? data.description.value
+          : this.description,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
-      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      correctsId: data.correctsId.present
+          ? data.correctsId.value
+          : this.correctsId,
+      isReversal: data.isReversal.present
+          ? data.isReversal.value
+          : this.isReversal,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+      rejectReason: data.rejectReason.present
+          ? data.rejectReason.value
+          : this.rejectReason,
     );
   }
 
@@ -15448,7 +17135,9 @@ class $LocalAlertEventsTable extends LocalAlertEvents
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _alertIdMeta = const VerificationMeta('alertId');
+  static const VerificationMeta _alertIdMeta = const VerificationMeta(
+    'alertId',
+  );
   @override
   late final GeneratedColumn<String> alertId = GeneratedColumn<String>(
     'alert_id',
@@ -15475,7 +17164,9 @@ class $LocalAlertEventsTable extends LocalAlertEvents
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _eventTextMeta = const VerificationMeta('eventText');
+  static const VerificationMeta _eventTextMeta = const VerificationMeta(
+    'eventText',
+  );
   @override
   late final GeneratedColumn<String> eventText = GeneratedColumn<String>(
     'text',
@@ -15484,7 +17175,9 @@ class $LocalAlertEventsTable extends LocalAlertEvents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -15493,7 +17186,9 @@ class $LocalAlertEventsTable extends LocalAlertEvents
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'created_by',
@@ -15502,7 +17197,9 @@ class $LocalAlertEventsTable extends LocalAlertEvents
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -15511,7 +17208,9 @@ class $LocalAlertEventsTable extends LocalAlertEvents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta(
+    'correctsId',
+  );
   @override
   late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
     'corrects_id',
@@ -15520,7 +17219,9 @@ class $LocalAlertEventsTable extends LocalAlertEvents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  static const VerificationMeta _isReversalMeta = const VerificationMeta(
+    'isReversal',
+  );
   @override
   late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
     'is_reversal',
@@ -15528,10 +17229,14 @@ class $LocalAlertEventsTable extends LocalAlertEvents
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_reversal" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -15549,7 +17254,9 @@ class $LocalAlertEventsTable extends LocalAlertEvents
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<RowSyncState>($LocalAlertEventsTable.$convertersyncState);
-  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta(
+    'rejectReason',
+  );
   @override
   late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
     'reject_reason',
@@ -15592,12 +17299,18 @@ class $LocalAlertEventsTable extends LocalAlertEvents
       context.missing(_idMeta);
     }
     if (data.containsKey('alert_id')) {
-      context.handle(_alertIdMeta, alertId.isAcceptableOrUnknown(data['alert_id']!, _alertIdMeta));
+      context.handle(
+        _alertIdMeta,
+        alertId.isAcceptableOrUnknown(data['alert_id']!, _alertIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_alertIdMeta);
     }
     if (data.containsKey('kind')) {
-      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
     } else if (isInserting) {
       context.missing(_kindMeta);
     }
@@ -15655,7 +17368,10 @@ class $LocalAlertEventsTable extends LocalAlertEvents
     if (data.containsKey('reject_reason')) {
       context.handle(
         _rejectReasonMeta,
-        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+        rejectReason.isAcceptableOrUnknown(
+          data['reject_reason']!,
+          _rejectReasonMeta,
+        ),
       );
     }
     return context;
@@ -15667,13 +17383,22 @@ class $LocalAlertEventsTable extends LocalAlertEvents
   LocalAlertEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalAlertEvent(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       alertId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}alert_id'],
       )!,
-      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
-      ts: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ts'])!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      ts: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ts'],
+      )!,
       eventText: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}text'],
@@ -15792,13 +17517,21 @@ class LocalAlertEvent extends DataClass implements Insertable<LocalAlertEvent> {
       alertId: Value(alertId),
       kind: Value(kind),
       ts: Value(ts),
-      eventText: eventText == null && nullToAbsent ? const Value.absent() : Value(eventText),
+      eventText: eventText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eventText),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
-      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
-      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctsId),
       isReversal: Value(isReversal),
-      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
       syncState: Value(syncState),
       rejectReason: rejectReason == null && nullToAbsent
           ? const Value.absent()
@@ -15806,7 +17539,10 @@ class LocalAlertEvent extends DataClass implements Insertable<LocalAlertEvent> {
     );
   }
 
-  factory LocalAlertEvent.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalAlertEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalAlertEvent(
       id: serializer.fromJson<String>(json['id']),
@@ -15887,11 +17623,17 @@ class LocalAlertEvent extends DataClass implements Insertable<LocalAlertEvent> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
-      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      correctsId: data.correctsId.present
+          ? data.correctsId.value
+          : this.correctsId,
+      isReversal: data.isReversal.present
+          ? data.isReversal.value
+          : this.isReversal,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+      rejectReason: data.rejectReason.present
+          ? data.rejectReason.value
+          : this.rejectReason,
     );
   }
 
@@ -16158,7 +17900,9 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _alertIdMeta = const VerificationMeta('alertId');
+  static const VerificationMeta _alertIdMeta = const VerificationMeta(
+    'alertId',
+  );
   @override
   late final GeneratedColumn<String> alertId = GeneratedColumn<String>(
     'alert_id',
@@ -16176,7 +17920,9 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _contentTypeMeta = const VerificationMeta('contentType');
+  static const VerificationMeta _contentTypeMeta = const VerificationMeta(
+    'contentType',
+  );
   @override
   late final GeneratedColumn<String> contentType = GeneratedColumn<String>(
     'content_type',
@@ -16185,7 +17931,9 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _sizeBytesMeta = const VerificationMeta('sizeBytes');
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
   @override
   late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
     'size_bytes',
@@ -16212,7 +17960,9 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _uploadedMeta = const VerificationMeta('uploaded');
+  static const VerificationMeta _uploadedMeta = const VerificationMeta(
+    'uploaded',
+  );
   @override
   late final GeneratedColumn<bool> uploaded = GeneratedColumn<bool>(
     'uploaded',
@@ -16220,10 +17970,14 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("uploaded" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("uploaded" IN (0, 1))',
+    ),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -16232,7 +17986,9 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'created_by',
@@ -16241,7 +17997,9 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -16250,7 +18008,9 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta(
+    'correctsId',
+  );
   @override
   late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
     'corrects_id',
@@ -16259,7 +18019,9 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  static const VerificationMeta _isReversalMeta = const VerificationMeta(
+    'isReversal',
+  );
   @override
   late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
     'is_reversal',
@@ -16267,10 +18029,14 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_reversal" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -16288,7 +18054,9 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
         type: DriftSqlType.string,
         requiredDuringInsert: true,
       ).withConverter<RowSyncState>($LocalAlertPhotosTable.$convertersyncState);
-  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta(
+    'rejectReason',
+  );
   @override
   late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
     'reject_reason',
@@ -16334,19 +18102,28 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
       context.missing(_idMeta);
     }
     if (data.containsKey('alert_id')) {
-      context.handle(_alertIdMeta, alertId.isAcceptableOrUnknown(data['alert_id']!, _alertIdMeta));
+      context.handle(
+        _alertIdMeta,
+        alertId.isAcceptableOrUnknown(data['alert_id']!, _alertIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_alertIdMeta);
     }
     if (data.containsKey('sha256')) {
-      context.handle(_sha256Meta, sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta));
+      context.handle(
+        _sha256Meta,
+        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
+      );
     } else if (isInserting) {
       context.missing(_sha256Meta);
     }
     if (data.containsKey('content_type')) {
       context.handle(
         _contentTypeMeta,
-        contentType.isAcceptableOrUnknown(data['content_type']!, _contentTypeMeta),
+        contentType.isAcceptableOrUnknown(
+          data['content_type']!,
+          _contentTypeMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_contentTypeMeta);
@@ -16360,12 +18137,18 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
       context.missing(_sizeBytesMeta);
     }
     if (data.containsKey('width')) {
-      context.handle(_widthMeta, width.isAcceptableOrUnknown(data['width']!, _widthMeta));
+      context.handle(
+        _widthMeta,
+        width.isAcceptableOrUnknown(data['width']!, _widthMeta),
+      );
     } else if (isInserting) {
       context.missing(_widthMeta);
     }
     if (data.containsKey('height')) {
-      context.handle(_heightMeta, height.isAcceptableOrUnknown(data['height']!, _heightMeta));
+      context.handle(
+        _heightMeta,
+        height.isAcceptableOrUnknown(data['height']!, _heightMeta),
+      );
     } else if (isInserting) {
       context.missing(_heightMeta);
     }
@@ -16418,7 +18201,10 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
     if (data.containsKey('reject_reason')) {
       context.handle(
         _rejectReasonMeta,
-        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+        rejectReason.isAcceptableOrUnknown(
+          data['reject_reason']!,
+          _rejectReasonMeta,
+        ),
       );
     }
     return context;
@@ -16430,7 +18216,10 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
   LocalAlertPhoto map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalAlertPhoto(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       alertId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}alert_id'],
@@ -16447,7 +18236,10 @@ class $LocalAlertPhotosTable extends LocalAlertPhotos
         DriftSqlType.int,
         data['${effectivePrefix}size_bytes'],
       )!,
-      width: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}width'])!,
+      width: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}width'],
+      )!,
       height: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}height'],
@@ -16583,10 +18375,16 @@ class LocalAlertPhoto extends DataClass implements Insertable<LocalAlertPhoto> {
       uploaded: Value(uploaded),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
-      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
-      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctsId),
       isReversal: Value(isReversal),
-      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
       syncState: Value(syncState),
       rejectReason: rejectReason == null && nullToAbsent
           ? const Value.absent()
@@ -16594,7 +18392,10 @@ class LocalAlertPhoto extends DataClass implements Insertable<LocalAlertPhoto> {
     );
   }
 
-  factory LocalAlertPhoto.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalAlertPhoto.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalAlertPhoto(
       id: serializer.fromJson<String>(json['id']),
@@ -16682,7 +18483,9 @@ class LocalAlertPhoto extends DataClass implements Insertable<LocalAlertPhoto> {
       id: data.id.present ? data.id.value : this.id,
       alertId: data.alertId.present ? data.alertId.value : this.alertId,
       sha256: data.sha256.present ? data.sha256.value : this.sha256,
-      contentType: data.contentType.present ? data.contentType.value : this.contentType,
+      contentType: data.contentType.present
+          ? data.contentType.value
+          : this.contentType,
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
       width: data.width.present ? data.width.value : this.width,
       height: data.height.present ? data.height.value : this.height,
@@ -16690,11 +18493,17 @@ class LocalAlertPhoto extends DataClass implements Insertable<LocalAlertPhoto> {
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
-      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      correctsId: data.correctsId.present
+          ? data.correctsId.value
+          : this.correctsId,
+      isReversal: data.isReversal.present
+          ? data.isReversal.value
+          : this.isReversal,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+      rejectReason: data.rejectReason.present
+          ? data.rejectReason.value
+          : this.rejectReason,
     );
   }
 
@@ -17006,7 +18815,9 @@ class $LocalMaintenanceItemsTable extends LocalMaintenanceItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _machineIdMeta = const VerificationMeta('machineId');
+  static const VerificationMeta _machineIdMeta = const VerificationMeta(
+    'machineId',
+  );
   @override
   late final GeneratedColumn<String> machineId = GeneratedColumn<String>(
     'machine_id',
@@ -17024,7 +18835,9 @@ class $LocalMaintenanceItemsTable extends LocalMaintenanceItems
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _intervalHoursMeta = const VerificationMeta('intervalHours');
+  static const VerificationMeta _intervalHoursMeta = const VerificationMeta(
+    'intervalHours',
+  );
   @override
   late final GeneratedColumn<double> intervalHours = GeneratedColumn<double>(
     'interval_hours',
@@ -17033,7 +18846,9 @@ class $LocalMaintenanceItemsTable extends LocalMaintenanceItems
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _intervalDaysMeta = const VerificationMeta('intervalDays');
+  static const VerificationMeta _intervalDaysMeta = const VerificationMeta(
+    'intervalDays',
+  );
   @override
   late final GeneratedColumn<int> intervalDays = GeneratedColumn<int>(
     'interval_days',
@@ -17050,9 +18865,13 @@ class $LocalMaintenanceItemsTable extends LocalMaintenanceItems
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -17061,7 +18880,9 @@ class $LocalMaintenanceItemsTable extends LocalMaintenanceItems
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -17107,29 +18928,44 @@ class $LocalMaintenanceItemsTable extends LocalMaintenanceItems
       context.missing(_machineIdMeta);
     }
     if (data.containsKey('title')) {
-      context.handle(_titleMeta, title.isAcceptableOrUnknown(data['title']!, _titleMeta));
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
     } else if (isInserting) {
       context.missing(_titleMeta);
     }
     if (data.containsKey('interval_hours')) {
       context.handle(
         _intervalHoursMeta,
-        intervalHours.isAcceptableOrUnknown(data['interval_hours']!, _intervalHoursMeta),
+        intervalHours.isAcceptableOrUnknown(
+          data['interval_hours']!,
+          _intervalHoursMeta,
+        ),
       );
     }
     if (data.containsKey('interval_days')) {
       context.handle(
         _intervalDaysMeta,
-        intervalDays.isAcceptableOrUnknown(data['interval_days']!, _intervalDaysMeta),
+        intervalDays.isAcceptableOrUnknown(
+          data['interval_days']!,
+          _intervalDaysMeta,
+        ),
       );
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -17150,7 +18986,10 @@ class $LocalMaintenanceItemsTable extends LocalMaintenanceItems
   LocalMaintenanceItem map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalMaintenanceItem(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       machineId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}machine_id'],
@@ -17188,7 +19027,8 @@ class $LocalMaintenanceItemsTable extends LocalMaintenanceItems
   }
 }
 
-class LocalMaintenanceItem extends DataClass implements Insertable<LocalMaintenanceItem> {
+class LocalMaintenanceItem extends DataClass
+    implements Insertable<LocalMaintenanceItem> {
   final String id;
   final String machineId;
   final String title;
@@ -17242,7 +19082,10 @@ class LocalMaintenanceItem extends DataClass implements Insertable<LocalMaintena
     );
   }
 
-  factory LocalMaintenanceItem.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalMaintenanceItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalMaintenanceItem(
       id: serializer.fromJson<String>(json['id']),
@@ -17283,7 +19126,9 @@ class LocalMaintenanceItem extends DataClass implements Insertable<LocalMaintena
     id: id ?? this.id,
     machineId: machineId ?? this.machineId,
     title: title ?? this.title,
-    intervalHours: intervalHours.present ? intervalHours.value : this.intervalHours,
+    intervalHours: intervalHours.present
+        ? intervalHours.value
+        : this.intervalHours,
     intervalDays: intervalDays.present ? intervalDays.value : this.intervalDays,
     active: active ?? this.active,
     version: version ?? this.version,
@@ -17294,8 +19139,12 @@ class LocalMaintenanceItem extends DataClass implements Insertable<LocalMaintena
       id: data.id.present ? data.id.value : this.id,
       machineId: data.machineId.present ? data.machineId.value : this.machineId,
       title: data.title.present ? data.title.value : this.title,
-      intervalHours: data.intervalHours.present ? data.intervalHours.value : this.intervalHours,
-      intervalDays: data.intervalDays.present ? data.intervalDays.value : this.intervalDays,
+      intervalHours: data.intervalHours.present
+          ? data.intervalHours.value
+          : this.intervalHours,
+      intervalDays: data.intervalDays.present
+          ? data.intervalDays.value
+          : this.intervalDays,
       active: data.active.present ? data.active.value : this.active,
       version: data.version.present ? data.version.value : this.version,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
@@ -17318,8 +19167,16 @@ class LocalMaintenanceItem extends DataClass implements Insertable<LocalMaintena
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, machineId, title, intervalHours, intervalDays, active, version, serverSeq);
+  int get hashCode => Object.hash(
+    id,
+    machineId,
+    title,
+    intervalHours,
+    intervalDays,
+    active,
+    version,
+    serverSeq,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -17334,7 +19191,8 @@ class LocalMaintenanceItem extends DataClass implements Insertable<LocalMaintena
           other.serverSeq == this.serverSeq);
 }
 
-class LocalMaintenanceItemsCompanion extends UpdateCompanion<LocalMaintenanceItem> {
+class LocalMaintenanceItemsCompanion
+    extends UpdateCompanion<LocalMaintenanceItem> {
   final Value<String> id;
   final Value<String> machineId;
   final Value<String> title;
@@ -17484,7 +19342,9 @@ class $LocalMachineEventsTable extends LocalMachineEvents
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _machineIdMeta = const VerificationMeta('machineId');
+  static const VerificationMeta _machineIdMeta = const VerificationMeta(
+    'machineId',
+  );
   @override
   late final GeneratedColumn<String> machineId = GeneratedColumn<String>(
     'machine_id',
@@ -17524,14 +19384,17 @@ class $LocalMachineEventsTable extends LocalMachineEvents
     'maintenanceItemId',
   );
   @override
-  late final GeneratedColumn<String> maintenanceItemId = GeneratedColumn<String>(
-    'maintenance_item_id',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
+  late final GeneratedColumn<String> maintenanceItemId =
+      GeneratedColumn<String>(
+        'maintenance_item_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _defectIdMeta = const VerificationMeta(
+    'defectId',
   );
-  static const VerificationMeta _defectIdMeta = const VerificationMeta('defectId');
   @override
   late final GeneratedColumn<String> defectId = GeneratedColumn<String>(
     'defect_id',
@@ -17540,7 +19403,9 @@ class $LocalMachineEventsTable extends LocalMachineEvents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _eventTextMeta = const VerificationMeta('eventText');
+  static const VerificationMeta _eventTextMeta = const VerificationMeta(
+    'eventText',
+  );
   @override
   late final GeneratedColumn<String> eventText = GeneratedColumn<String>(
     'text',
@@ -17549,7 +19414,9 @@ class $LocalMachineEventsTable extends LocalMachineEvents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -17558,7 +19425,9 @@ class $LocalMachineEventsTable extends LocalMachineEvents
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'created_by',
@@ -17567,7 +19436,9 @@ class $LocalMachineEventsTable extends LocalMachineEvents
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -17576,7 +19447,9 @@ class $LocalMachineEventsTable extends LocalMachineEvents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta(
+    'correctsId',
+  );
   @override
   late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
     'corrects_id',
@@ -17585,7 +19458,9 @@ class $LocalMachineEventsTable extends LocalMachineEvents
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  static const VerificationMeta _isReversalMeta = const VerificationMeta(
+    'isReversal',
+  );
   @override
   late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
     'is_reversal',
@@ -17593,10 +19468,14 @@ class $LocalMachineEventsTable extends LocalMachineEvents
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_reversal" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -17613,8 +19492,12 @@ class $LocalMachineEventsTable extends LocalMachineEvents
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: true,
-      ).withConverter<RowSyncState>($LocalMachineEventsTable.$convertersyncState);
-  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+      ).withConverter<RowSyncState>(
+        $LocalMachineEventsTable.$convertersyncState,
+      );
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta(
+    'rejectReason',
+  );
   @override
   late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
     'reject_reason',
@@ -17668,7 +19551,10 @@ class $LocalMachineEventsTable extends LocalMachineEvents
       context.missing(_machineIdMeta);
     }
     if (data.containsKey('kind')) {
-      context.handle(_kindMeta, kind.isAcceptableOrUnknown(data['kind']!, _kindMeta));
+      context.handle(
+        _kindMeta,
+        kind.isAcceptableOrUnknown(data['kind']!, _kindMeta),
+      );
     } else if (isInserting) {
       context.missing(_kindMeta);
     }
@@ -17678,7 +19564,10 @@ class $LocalMachineEventsTable extends LocalMachineEvents
       context.missing(_tsMeta);
     }
     if (data.containsKey('hours')) {
-      context.handle(_hoursMeta, hours.isAcceptableOrUnknown(data['hours']!, _hoursMeta));
+      context.handle(
+        _hoursMeta,
+        hours.isAcceptableOrUnknown(data['hours']!, _hoursMeta),
+      );
     }
     if (data.containsKey('maintenance_item_id')) {
       context.handle(
@@ -17744,7 +19633,10 @@ class $LocalMachineEventsTable extends LocalMachineEvents
     if (data.containsKey('reject_reason')) {
       context.handle(
         _rejectReasonMeta,
-        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+        rejectReason.isAcceptableOrUnknown(
+          data['reject_reason']!,
+          _rejectReasonMeta,
+        ),
       );
     }
     return context;
@@ -17756,13 +19648,22 @@ class $LocalMachineEventsTable extends LocalMachineEvents
   LocalMachineEvent map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalMachineEvent(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       machineId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}machine_id'],
       )!,
-      kind: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}kind'])!,
-      ts: attachedDatabase.typeMapping.read(DriftSqlType.dateTime, data['${effectivePrefix}ts'])!,
+      kind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}kind'],
+      )!,
+      ts: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}ts'],
+      )!,
       hours: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}hours'],
@@ -17825,7 +19726,8 @@ class $LocalMachineEventsTable extends LocalMachineEvents
       const EnumNameConverter<RowSyncState>(RowSyncState.values);
 }
 
-class LocalMachineEvent extends DataClass implements Insertable<LocalMachineEvent> {
+class LocalMachineEvent extends DataClass
+    implements Insertable<LocalMachineEvent> {
   final String id;
   final String machineId;
   final String kind;
@@ -17908,18 +19810,30 @@ class LocalMachineEvent extends DataClass implements Insertable<LocalMachineEven
       machineId: Value(machineId),
       kind: Value(kind),
       ts: Value(ts),
-      hours: hours == null && nullToAbsent ? const Value.absent() : Value(hours),
+      hours: hours == null && nullToAbsent
+          ? const Value.absent()
+          : Value(hours),
       maintenanceItemId: maintenanceItemId == null && nullToAbsent
           ? const Value.absent()
           : Value(maintenanceItemId),
-      defectId: defectId == null && nullToAbsent ? const Value.absent() : Value(defectId),
-      eventText: eventText == null && nullToAbsent ? const Value.absent() : Value(eventText),
+      defectId: defectId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(defectId),
+      eventText: eventText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(eventText),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
-      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
-      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctsId),
       isReversal: Value(isReversal),
-      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
       syncState: Value(syncState),
       rejectReason: rejectReason == null && nullToAbsent
           ? const Value.absent()
@@ -17927,7 +19841,10 @@ class LocalMachineEvent extends DataClass implements Insertable<LocalMachineEven
     );
   }
 
-  factory LocalMachineEvent.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalMachineEvent.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalMachineEvent(
       id: serializer.fromJson<String>(json['id']),
@@ -17935,7 +19852,9 @@ class LocalMachineEvent extends DataClass implements Insertable<LocalMachineEven
       kind: serializer.fromJson<String>(json['kind']),
       ts: serializer.fromJson<DateTime>(json['ts']),
       hours: serializer.fromJson<double?>(json['hours']),
-      maintenanceItemId: serializer.fromJson<String?>(json['maintenanceItemId']),
+      maintenanceItemId: serializer.fromJson<String?>(
+        json['maintenanceItemId'],
+      ),
       defectId: serializer.fromJson<String?>(json['defectId']),
       eventText: serializer.fromJson<String?>(json['eventText']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
@@ -17998,7 +19917,9 @@ class LocalMachineEvent extends DataClass implements Insertable<LocalMachineEven
     kind: kind ?? this.kind,
     ts: ts ?? this.ts,
     hours: hours.present ? hours.value : this.hours,
-    maintenanceItemId: maintenanceItemId.present ? maintenanceItemId.value : this.maintenanceItemId,
+    maintenanceItemId: maintenanceItemId.present
+        ? maintenanceItemId.value
+        : this.maintenanceItemId,
     defectId: defectId.present ? defectId.value : this.defectId,
     eventText: eventText.present ? eventText.value : this.eventText,
     createdAt: createdAt ?? this.createdAt,
@@ -18025,11 +19946,17 @@ class LocalMachineEvent extends DataClass implements Insertable<LocalMachineEven
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
-      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      correctsId: data.correctsId.present
+          ? data.correctsId.value
+          : this.correctsId,
+      isReversal: data.isReversal.present
+          ? data.isReversal.value
+          : this.isReversal,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+      rejectReason: data.rejectReason.present
+          ? data.rejectReason.value
+          : this.rejectReason,
     );
   }
 
@@ -18338,7 +20265,9 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _machineEventIdMeta = const VerificationMeta('machineEventId');
+  static const VerificationMeta _machineEventIdMeta = const VerificationMeta(
+    'machineEventId',
+  );
   @override
   late final GeneratedColumn<String> machineEventId = GeneratedColumn<String>(
     'machine_event_id',
@@ -18356,7 +20285,9 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _contentTypeMeta = const VerificationMeta('contentType');
+  static const VerificationMeta _contentTypeMeta = const VerificationMeta(
+    'contentType',
+  );
   @override
   late final GeneratedColumn<String> contentType = GeneratedColumn<String>(
     'content_type',
@@ -18365,7 +20296,9 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _sizeBytesMeta = const VerificationMeta('sizeBytes');
+  static const VerificationMeta _sizeBytesMeta = const VerificationMeta(
+    'sizeBytes',
+  );
   @override
   late final GeneratedColumn<int> sizeBytes = GeneratedColumn<int>(
     'size_bytes',
@@ -18392,7 +20325,9 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _uploadedMeta = const VerificationMeta('uploaded');
+  static const VerificationMeta _uploadedMeta = const VerificationMeta(
+    'uploaded',
+  );
   @override
   late final GeneratedColumn<bool> uploaded = GeneratedColumn<bool>(
     'uploaded',
@@ -18400,10 +20335,14 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("uploaded" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("uploaded" IN (0, 1))',
+    ),
     defaultValue: const Constant(true),
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -18412,7 +20351,9 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'created_by',
@@ -18421,7 +20362,9 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -18430,7 +20373,9 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta(
+    'correctsId',
+  );
   @override
   late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
     'corrects_id',
@@ -18439,7 +20384,9 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  static const VerificationMeta _isReversalMeta = const VerificationMeta(
+    'isReversal',
+  );
   @override
   late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
     'is_reversal',
@@ -18447,10 +20394,14 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_reversal" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -18467,8 +20418,12 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: true,
-      ).withConverter<RowSyncState>($LocalMachineEventPhotosTable.$convertersyncState);
-  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+      ).withConverter<RowSyncState>(
+        $LocalMachineEventPhotosTable.$convertersyncState,
+      );
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta(
+    'rejectReason',
+  );
   @override
   late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
     'reject_reason',
@@ -18516,20 +20471,29 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     if (data.containsKey('machine_event_id')) {
       context.handle(
         _machineEventIdMeta,
-        machineEventId.isAcceptableOrUnknown(data['machine_event_id']!, _machineEventIdMeta),
+        machineEventId.isAcceptableOrUnknown(
+          data['machine_event_id']!,
+          _machineEventIdMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_machineEventIdMeta);
     }
     if (data.containsKey('sha256')) {
-      context.handle(_sha256Meta, sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta));
+      context.handle(
+        _sha256Meta,
+        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
+      );
     } else if (isInserting) {
       context.missing(_sha256Meta);
     }
     if (data.containsKey('content_type')) {
       context.handle(
         _contentTypeMeta,
-        contentType.isAcceptableOrUnknown(data['content_type']!, _contentTypeMeta),
+        contentType.isAcceptableOrUnknown(
+          data['content_type']!,
+          _contentTypeMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_contentTypeMeta);
@@ -18543,12 +20507,18 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
       context.missing(_sizeBytesMeta);
     }
     if (data.containsKey('width')) {
-      context.handle(_widthMeta, width.isAcceptableOrUnknown(data['width']!, _widthMeta));
+      context.handle(
+        _widthMeta,
+        width.isAcceptableOrUnknown(data['width']!, _widthMeta),
+      );
     } else if (isInserting) {
       context.missing(_widthMeta);
     }
     if (data.containsKey('height')) {
-      context.handle(_heightMeta, height.isAcceptableOrUnknown(data['height']!, _heightMeta));
+      context.handle(
+        _heightMeta,
+        height.isAcceptableOrUnknown(data['height']!, _heightMeta),
+      );
     } else if (isInserting) {
       context.missing(_heightMeta);
     }
@@ -18601,7 +20571,10 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
     if (data.containsKey('reject_reason')) {
       context.handle(
         _rejectReasonMeta,
-        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+        rejectReason.isAcceptableOrUnknown(
+          data['reject_reason']!,
+          _rejectReasonMeta,
+        ),
       );
     }
     return context;
@@ -18613,7 +20586,10 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
   LocalMachineEventPhoto map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalMachineEventPhoto(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       machineEventId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}machine_event_id'],
@@ -18630,7 +20606,10 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
         DriftSqlType.int,
         data['${effectivePrefix}size_bytes'],
       )!,
-      width: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}width'])!,
+      width: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}width'],
+      )!,
       height: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}height'],
@@ -18685,7 +20664,8 @@ class $LocalMachineEventPhotosTable extends LocalMachineEventPhotos
       const EnumNameConverter<RowSyncState>(RowSyncState.values);
 }
 
-class LocalMachineEventPhoto extends DataClass implements Insertable<LocalMachineEventPhoto> {
+class LocalMachineEventPhoto extends DataClass
+    implements Insertable<LocalMachineEventPhoto> {
   final String id;
   final String machineEventId;
   final String sha256;
@@ -18766,10 +20746,16 @@ class LocalMachineEventPhoto extends DataClass implements Insertable<LocalMachin
       uploaded: Value(uploaded),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
-      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
-      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctsId),
       isReversal: Value(isReversal),
-      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
       syncState: Value(syncState),
       rejectReason: rejectReason == null && nullToAbsent
           ? const Value.absent()
@@ -18863,12 +20849,18 @@ class LocalMachineEventPhoto extends DataClass implements Insertable<LocalMachin
     syncState: syncState ?? this.syncState,
     rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
   );
-  LocalMachineEventPhoto copyWithCompanion(LocalMachineEventPhotosCompanion data) {
+  LocalMachineEventPhoto copyWithCompanion(
+    LocalMachineEventPhotosCompanion data,
+  ) {
     return LocalMachineEventPhoto(
       id: data.id.present ? data.id.value : this.id,
-      machineEventId: data.machineEventId.present ? data.machineEventId.value : this.machineEventId,
+      machineEventId: data.machineEventId.present
+          ? data.machineEventId.value
+          : this.machineEventId,
       sha256: data.sha256.present ? data.sha256.value : this.sha256,
-      contentType: data.contentType.present ? data.contentType.value : this.contentType,
+      contentType: data.contentType.present
+          ? data.contentType.value
+          : this.contentType,
       sizeBytes: data.sizeBytes.present ? data.sizeBytes.value : this.sizeBytes,
       width: data.width.present ? data.width.value : this.width,
       height: data.height.present ? data.height.value : this.height,
@@ -18876,11 +20868,17 @@ class LocalMachineEventPhoto extends DataClass implements Insertable<LocalMachin
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
-      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      correctsId: data.correctsId.present
+          ? data.correctsId.value
+          : this.correctsId,
+      isReversal: data.isReversal.present
+          ? data.isReversal.value
+          : this.isReversal,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+      rejectReason: data.rejectReason.present
+          ? data.rejectReason.value
+          : this.rejectReason,
     );
   }
 
@@ -18948,7 +20946,8 @@ class LocalMachineEventPhoto extends DataClass implements Insertable<LocalMachin
           other.rejectReason == this.rejectReason);
 }
 
-class LocalMachineEventPhotosCompanion extends UpdateCompanion<LocalMachineEventPhoto> {
+class LocalMachineEventPhotosCompanion
+    extends UpdateCompanion<LocalMachineEventPhoto> {
   final Value<String> id;
   final Value<String> machineEventId;
   final Value<String> sha256;
@@ -19140,7 +21139,9 @@ class LocalMachineEventPhotosCompanion extends UpdateCompanion<LocalMachineEvent
     }
     if (syncState.present) {
       map['sync_state'] = Variable<String>(
-        $LocalMachineEventPhotosTable.$convertersyncState.toSql(syncState.value),
+        $LocalMachineEventPhotosTable.$convertersyncState.toSql(
+          syncState.value,
+        ),
       );
     }
     if (rejectReason.present) {
@@ -19192,7 +21193,9 @@ class $LocalFertiliserPlansTable extends LocalFertiliserPlans
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _plannedDateMeta = const VerificationMeta('plannedDate');
+  static const VerificationMeta _plannedDateMeta = const VerificationMeta(
+    'plannedDate',
+  );
   @override
   late final GeneratedColumn<DateTime> plannedDate = GeneratedColumn<DateTime>(
     'planned_date',
@@ -19201,7 +21204,9 @@ class $LocalFertiliserPlansTable extends LocalFertiliserPlans
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _plotIdsMeta = const VerificationMeta('plotIds');
+  static const VerificationMeta _plotIdsMeta = const VerificationMeta(
+    'plotIds',
+  );
   @override
   late final GeneratedColumn<String> plotIds = GeneratedColumn<String>(
     'plot_ids',
@@ -19210,7 +21215,9 @@ class $LocalFertiliserPlansTable extends LocalFertiliserPlans
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productIdMeta = const VerificationMeta('productId');
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
   @override
   late final GeneratedColumn<String> productId = GeneratedColumn<String>(
     'product_id',
@@ -19219,7 +21226,9 @@ class $LocalFertiliserPlansTable extends LocalFertiliserPlans
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _amountKgPerHaMeta = const VerificationMeta('amountKgPerHa');
+  static const VerificationMeta _amountKgPerHaMeta = const VerificationMeta(
+    'amountKgPerHa',
+  );
   @override
   late final GeneratedColumn<double> amountKgPerHa = GeneratedColumn<double>(
     'amount_kg_per_ha',
@@ -19254,9 +21263,13 @@ class $LocalFertiliserPlansTable extends LocalFertiliserPlans
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: true,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("active" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("active" IN (0, 1))',
+    ),
   );
-  static const VerificationMeta _versionMeta = const VerificationMeta('version');
+  static const VerificationMeta _versionMeta = const VerificationMeta(
+    'version',
+  );
   @override
   late final GeneratedColumn<int> version = GeneratedColumn<int>(
     'version',
@@ -19265,7 +21278,9 @@ class $LocalFertiliserPlansTable extends LocalFertiliserPlans
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -19307,13 +21322,19 @@ class $LocalFertiliserPlansTable extends LocalFertiliserPlans
     if (data.containsKey('planned_date')) {
       context.handle(
         _plannedDateMeta,
-        plannedDate.isAcceptableOrUnknown(data['planned_date']!, _plannedDateMeta),
+        plannedDate.isAcceptableOrUnknown(
+          data['planned_date']!,
+          _plannedDateMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_plannedDateMeta);
     }
     if (data.containsKey('plot_ids')) {
-      context.handle(_plotIdsMeta, plotIds.isAcceptableOrUnknown(data['plot_ids']!, _plotIdsMeta));
+      context.handle(
+        _plotIdsMeta,
+        plotIds.isAcceptableOrUnknown(data['plot_ids']!, _plotIdsMeta),
+      );
     } else if (isInserting) {
       context.missing(_plotIdsMeta);
     }
@@ -19328,26 +21349,41 @@ class $LocalFertiliserPlansTable extends LocalFertiliserPlans
     if (data.containsKey('amount_kg_per_ha')) {
       context.handle(
         _amountKgPerHaMeta,
-        amountKgPerHa.isAcceptableOrUnknown(data['amount_kg_per_ha']!, _amountKgPerHaMeta),
+        amountKgPerHa.isAcceptableOrUnknown(
+          data['amount_kg_per_ha']!,
+          _amountKgPerHaMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_amountKgPerHaMeta);
     }
     if (data.containsKey('notes')) {
-      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
     }
     if (data.containsKey('status')) {
-      context.handle(_statusMeta, status.isAcceptableOrUnknown(data['status']!, _statusMeta));
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
     if (data.containsKey('active')) {
-      context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
+      context.handle(
+        _activeMeta,
+        active.isAcceptableOrUnknown(data['active']!, _activeMeta),
+      );
     } else if (isInserting) {
       context.missing(_activeMeta);
     }
     if (data.containsKey('version')) {
-      context.handle(_versionMeta, version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+      context.handle(
+        _versionMeta,
+        version.isAcceptableOrUnknown(data['version']!, _versionMeta),
+      );
     } else if (isInserting) {
       context.missing(_versionMeta);
     }
@@ -19368,7 +21404,10 @@ class $LocalFertiliserPlansTable extends LocalFertiliserPlans
   LocalFertiliserPlan map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalFertiliserPlan(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       plannedDate: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}planned_date'],
@@ -19414,7 +21453,8 @@ class $LocalFertiliserPlansTable extends LocalFertiliserPlans
   }
 }
 
-class LocalFertiliserPlan extends DataClass implements Insertable<LocalFertiliserPlan> {
+class LocalFertiliserPlan extends DataClass
+    implements Insertable<LocalFertiliserPlan> {
   final String id;
   final DateTime plannedDate;
   final String plotIds;
@@ -19462,7 +21502,9 @@ class LocalFertiliserPlan extends DataClass implements Insertable<LocalFertilise
       plotIds: Value(plotIds),
       productId: Value(productId),
       amountKgPerHa: Value(amountKgPerHa),
-      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
       status: Value(status),
       active: Value(active),
       version: Value(version),
@@ -19470,7 +21512,10 @@ class LocalFertiliserPlan extends DataClass implements Insertable<LocalFertilise
     );
   }
 
-  factory LocalFertiliserPlan.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalFertiliserPlan.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalFertiliserPlan(
       id: serializer.fromJson<String>(json['id']),
@@ -19528,10 +21573,14 @@ class LocalFertiliserPlan extends DataClass implements Insertable<LocalFertilise
   LocalFertiliserPlan copyWithCompanion(LocalFertiliserPlansCompanion data) {
     return LocalFertiliserPlan(
       id: data.id.present ? data.id.value : this.id,
-      plannedDate: data.plannedDate.present ? data.plannedDate.value : this.plannedDate,
+      plannedDate: data.plannedDate.present
+          ? data.plannedDate.value
+          : this.plannedDate,
       plotIds: data.plotIds.present ? data.plotIds.value : this.plotIds,
       productId: data.productId.present ? data.productId.value : this.productId,
-      amountKgPerHa: data.amountKgPerHa.present ? data.amountKgPerHa.value : this.amountKgPerHa,
+      amountKgPerHa: data.amountKgPerHa.present
+          ? data.amountKgPerHa.value
+          : this.amountKgPerHa,
       notes: data.notes.present ? data.notes.value : this.notes,
       status: data.status.present ? data.status.value : this.status,
       active: data.active.present ? data.active.value : this.active,
@@ -19586,7 +21635,8 @@ class LocalFertiliserPlan extends DataClass implements Insertable<LocalFertilise
           other.serverSeq == this.serverSeq);
 }
 
-class LocalFertiliserPlansCompanion extends UpdateCompanion<LocalFertiliserPlan> {
+class LocalFertiliserPlansCompanion
+    extends UpdateCompanion<LocalFertiliserPlan> {
   final Value<String> id;
   final Value<DateTime> plannedDate;
   final Value<String> plotIds;
@@ -19770,7 +21820,9 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _productIdMeta = const VerificationMeta('productId');
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
   @override
   late final GeneratedColumn<String> productId = GeneratedColumn<String>(
     'product_id',
@@ -19779,7 +21831,9 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _appliedOnMeta = const VerificationMeta('appliedOn');
+  static const VerificationMeta _appliedOnMeta = const VerificationMeta(
+    'appliedOn',
+  );
   @override
   late final GeneratedColumn<DateTime> appliedOn = GeneratedColumn<DateTime>(
     'applied_on',
@@ -19797,7 +21851,9 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _amountKgPerHaMeta = const VerificationMeta('amountKgPerHa');
+  static const VerificationMeta _amountKgPerHaMeta = const VerificationMeta(
+    'amountKgPerHa',
+  );
   @override
   late final GeneratedColumn<double> amountKgPerHa = GeneratedColumn<double>(
     'amount_kg_per_ha',
@@ -19833,7 +21889,9 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _applicatorUserIdMeta = const VerificationMeta('applicatorUserId');
+  static const VerificationMeta _applicatorUserIdMeta = const VerificationMeta(
+    'applicatorUserId',
+  );
   @override
   late final GeneratedColumn<String> applicatorUserId = GeneratedColumn<String>(
     'applicator_user_id',
@@ -19851,7 +21909,9 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _productNameMeta = const VerificationMeta('productName');
+  static const VerificationMeta _productNameMeta = const VerificationMeta(
+    'productName',
+  );
   @override
   late final GeneratedColumn<String> productName = GeneratedColumn<String>(
     'product_name',
@@ -19860,7 +21920,9 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -19869,7 +21931,9 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  static const VerificationMeta _createdByMeta = const VerificationMeta(
+    'createdBy',
+  );
   @override
   late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
     'created_by',
@@ -19878,7 +21942,9 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta('deviceId');
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
   @override
   late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
     'device_id',
@@ -19887,7 +21953,9 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta(
+    'correctsId',
+  );
   @override
   late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
     'corrects_id',
@@ -19896,7 +21964,9 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  static const VerificationMeta _isReversalMeta = const VerificationMeta(
+    'isReversal',
+  );
   @override
   late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
     'is_reversal',
@@ -19904,10 +21974,14 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     false,
     type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_reversal" IN (0, 1))',
+    ),
     defaultValue: const Constant(false),
   );
-  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta(
+    'serverSeq',
+  );
   @override
   late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
     'server_seq',
@@ -19924,8 +21998,12 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: true,
-      ).withConverter<RowSyncState>($LocalFertiliserRecordsTable.$convertersyncState);
-  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+      ).withConverter<RowSyncState>(
+        $LocalFertiliserRecordsTable.$convertersyncState,
+      );
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta(
+    'rejectReason',
+  );
   @override
   late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
     'reject_reason',
@@ -19975,7 +22053,10 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
       context.missing(_idMeta);
     }
     if (data.containsKey('plot_id')) {
-      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+      context.handle(
+        _plotIdMeta,
+        plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_plotIdMeta);
     }
@@ -19996,44 +22077,68 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
       context.missing(_appliedOnMeta);
     }
     if (data.containsKey('season')) {
-      context.handle(_seasonMeta, season.isAcceptableOrUnknown(data['season']!, _seasonMeta));
+      context.handle(
+        _seasonMeta,
+        season.isAcceptableOrUnknown(data['season']!, _seasonMeta),
+      );
     } else if (isInserting) {
       context.missing(_seasonMeta);
     }
     if (data.containsKey('amount_kg_per_ha')) {
       context.handle(
         _amountKgPerHaMeta,
-        amountKgPerHa.isAcceptableOrUnknown(data['amount_kg_per_ha']!, _amountKgPerHaMeta),
+        amountKgPerHa.isAcceptableOrUnknown(
+          data['amount_kg_per_ha']!,
+          _amountKgPerHaMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_amountKgPerHaMeta);
     }
     if (data.containsKey('area_m2')) {
-      context.handle(_areaM2Meta, areaM2.isAcceptableOrUnknown(data['area_m2']!, _areaM2Meta));
+      context.handle(
+        _areaM2Meta,
+        areaM2.isAcceptableOrUnknown(data['area_m2']!, _areaM2Meta),
+      );
     } else if (isInserting) {
       context.missing(_areaM2Meta);
     }
     if (data.containsKey('plan_id')) {
-      context.handle(_planIdMeta, planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta));
+      context.handle(
+        _planIdMeta,
+        planId.isAcceptableOrUnknown(data['plan_id']!, _planIdMeta),
+      );
     }
     if (data.containsKey('task_id')) {
-      context.handle(_taskIdMeta, taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta));
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
     }
     if (data.containsKey('applicator_user_id')) {
       context.handle(
         _applicatorUserIdMeta,
-        applicatorUserId.isAcceptableOrUnknown(data['applicator_user_id']!, _applicatorUserIdMeta),
+        applicatorUserId.isAcceptableOrUnknown(
+          data['applicator_user_id']!,
+          _applicatorUserIdMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_applicatorUserIdMeta);
     }
     if (data.containsKey('notes')) {
-      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
     }
     if (data.containsKey('product_name')) {
       context.handle(
         _productNameMeta,
-        productName.isAcceptableOrUnknown(data['product_name']!, _productNameMeta),
+        productName.isAcceptableOrUnknown(
+          data['product_name']!,
+          _productNameMeta,
+        ),
       );
     }
     if (data.containsKey('created_at')) {
@@ -20079,7 +22184,10 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
     if (data.containsKey('reject_reason')) {
       context.handle(
         _rejectReasonMeta,
-        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+        rejectReason.isAcceptableOrUnknown(
+          data['reject_reason']!,
+          _rejectReasonMeta,
+        ),
       );
     }
     return context;
@@ -20091,7 +22199,10 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
   LocalFertiliserRecord map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return LocalFertiliserRecord(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
       plotId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}plot_id'],
@@ -20182,7 +22293,8 @@ class $LocalFertiliserRecordsTable extends LocalFertiliserRecords
       const EnumNameConverter<RowSyncState>(RowSyncState.values);
 }
 
-class LocalFertiliserRecord extends DataClass implements Insertable<LocalFertiliserRecord> {
+class LocalFertiliserRecord extends DataClass
+    implements Insertable<LocalFertiliserRecord> {
   final String id;
   final String plotId;
   final String productId;
@@ -20280,17 +22392,31 @@ class LocalFertiliserRecord extends DataClass implements Insertable<LocalFertili
       season: Value(season),
       amountKgPerHa: Value(amountKgPerHa),
       areaM2: Value(areaM2),
-      planId: planId == null && nullToAbsent ? const Value.absent() : Value(planId),
-      taskId: taskId == null && nullToAbsent ? const Value.absent() : Value(taskId),
+      planId: planId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(planId),
+      taskId: taskId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(taskId),
       applicatorUserId: Value(applicatorUserId),
-      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
-      productName: productName == null && nullToAbsent ? const Value.absent() : Value(productName),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      productName: productName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(productName),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
-      deviceId: deviceId == null && nullToAbsent ? const Value.absent() : Value(deviceId),
-      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      deviceId: deviceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deviceId),
+      correctsId: correctsId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctsId),
       isReversal: Value(isReversal),
-      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      serverSeq: serverSeq == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverSeq),
       syncState: Value(syncState),
       rejectReason: rejectReason == null && nullToAbsent
           ? const Value.absent()
@@ -20298,7 +22424,10 @@ class LocalFertiliserRecord extends DataClass implements Insertable<LocalFertili
     );
   }
 
-  factory LocalFertiliserRecord.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory LocalFertiliserRecord.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return LocalFertiliserRecord(
       id: serializer.fromJson<String>(json['id']),
@@ -20397,14 +22526,18 @@ class LocalFertiliserRecord extends DataClass implements Insertable<LocalFertili
     syncState: syncState ?? this.syncState,
     rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
   );
-  LocalFertiliserRecord copyWithCompanion(LocalFertiliserRecordsCompanion data) {
+  LocalFertiliserRecord copyWithCompanion(
+    LocalFertiliserRecordsCompanion data,
+  ) {
     return LocalFertiliserRecord(
       id: data.id.present ? data.id.value : this.id,
       plotId: data.plotId.present ? data.plotId.value : this.plotId,
       productId: data.productId.present ? data.productId.value : this.productId,
       appliedOn: data.appliedOn.present ? data.appliedOn.value : this.appliedOn,
       season: data.season.present ? data.season.value : this.season,
-      amountKgPerHa: data.amountKgPerHa.present ? data.amountKgPerHa.value : this.amountKgPerHa,
+      amountKgPerHa: data.amountKgPerHa.present
+          ? data.amountKgPerHa.value
+          : this.amountKgPerHa,
       areaM2: data.areaM2.present ? data.areaM2.value : this.areaM2,
       planId: data.planId.present ? data.planId.value : this.planId,
       taskId: data.taskId.present ? data.taskId.value : this.taskId,
@@ -20412,15 +22545,23 @@ class LocalFertiliserRecord extends DataClass implements Insertable<LocalFertili
           ? data.applicatorUserId.value
           : this.applicatorUserId,
       notes: data.notes.present ? data.notes.value : this.notes,
-      productName: data.productName.present ? data.productName.value : this.productName,
+      productName: data.productName.present
+          ? data.productName.value
+          : this.productName,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
-      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      correctsId: data.correctsId.present
+          ? data.correctsId.value
+          : this.correctsId,
+      isReversal: data.isReversal.present
+          ? data.isReversal.value
+          : this.isReversal,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
       syncState: data.syncState.present ? data.syncState.value : this.syncState,
-      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+      rejectReason: data.rejectReason.present
+          ? data.rejectReason.value
+          : this.rejectReason,
     );
   }
 
@@ -20500,7 +22641,8 @@ class LocalFertiliserRecord extends DataClass implements Insertable<LocalFertili
           other.rejectReason == this.rejectReason);
 }
 
-class LocalFertiliserRecordsCompanion extends UpdateCompanion<LocalFertiliserRecord> {
+class LocalFertiliserRecordsCompanion
+    extends UpdateCompanion<LocalFertiliserRecord> {
   final Value<String> id;
   final Value<String> plotId;
   final Value<String> productId;
@@ -20788,9 +22930,13 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     hasAutoIncrement: true,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways('PRIMARY KEY AUTOINCREMENT'),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
   );
-  static const VerificationMeta _targetTableMeta = const VerificationMeta('targetTable');
+  static const VerificationMeta _targetTableMeta = const VerificationMeta(
+    'targetTable',
+  );
   @override
   late final GeneratedColumn<String> targetTable = GeneratedColumn<String>(
     'target_table',
@@ -20808,7 +22954,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _payloadMeta = const VerificationMeta('payload');
+  static const VerificationMeta _payloadMeta = const VerificationMeta(
+    'payload',
+  );
   @override
   late final GeneratedColumn<String> payload = GeneratedColumn<String>(
     'payload',
@@ -20817,7 +22965,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
   @override
   late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
     'created_at',
@@ -20844,7 +22994,9 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _attemptsMeta = const VerificationMeta('attempts');
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
+  );
   @override
   late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
     'attempts',
@@ -20883,18 +23035,27 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
     if (data.containsKey('target_table')) {
       context.handle(
         _targetTableMeta,
-        targetTable.isAcceptableOrUnknown(data['target_table']!, _targetTableMeta),
+        targetTable.isAcceptableOrUnknown(
+          data['target_table']!,
+          _targetTableMeta,
+        ),
       );
     } else if (isInserting) {
       context.missing(_targetTableMeta);
     }
     if (data.containsKey('row_id')) {
-      context.handle(_rowIdMeta, rowId.isAcceptableOrUnknown(data['row_id']!, _rowIdMeta));
+      context.handle(
+        _rowIdMeta,
+        rowId.isAcceptableOrUnknown(data['row_id']!, _rowIdMeta),
+      );
     } else if (isInserting) {
       context.missing(_rowIdMeta);
     }
     if (data.containsKey('payload')) {
-      context.handle(_payloadMeta, payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta));
+      context.handle(
+        _payloadMeta,
+        payload.isAcceptableOrUnknown(data['payload']!, _payloadMeta),
+      );
     } else if (isInserting) {
       context.missing(_payloadMeta);
     }
@@ -20907,7 +23068,10 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
       context.missing(_createdAtMeta);
     }
     if (data.containsKey('reason')) {
-      context.handle(_reasonMeta, reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta));
+      context.handle(
+        _reasonMeta,
+        reason.isAcceptableOrUnknown(data['reason']!, _reasonMeta),
+      );
     }
     if (data.containsKey('attempts')) {
       context.handle(
@@ -20924,7 +23088,10 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   OutboxData map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return OutboxData(
-      id: attachedDatabase.typeMapping.read(DriftSqlType.int, data['${effectivePrefix}id'])!,
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
       targetTable: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}target_table'],
@@ -20942,7 +23109,10 @@ class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
         data['${effectivePrefix}created_at'],
       )!,
       status: $OutboxTable.$converterstatus.fromSql(
-        attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}status'])!,
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}status'],
+        )!,
       ),
       reason: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -20992,7 +23162,9 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
     map['payload'] = Variable<String>(payload);
     map['created_at'] = Variable<DateTime>(createdAt);
     {
-      map['status'] = Variable<String>($OutboxTable.$converterstatus.toSql(status));
+      map['status'] = Variable<String>(
+        $OutboxTable.$converterstatus.toSql(status),
+      );
     }
     if (!nullToAbsent || reason != null) {
       map['reason'] = Variable<String>(reason);
@@ -21009,12 +23181,17 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
       payload: Value(payload),
       createdAt: Value(createdAt),
       status: Value(status),
-      reason: reason == null && nullToAbsent ? const Value.absent() : Value(reason),
+      reason: reason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reason),
       attempts: Value(attempts),
     );
   }
 
-  factory OutboxData.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory OutboxData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return OutboxData(
       id: serializer.fromJson<int>(json['id']),
@@ -21022,7 +23199,9 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
       rowId: serializer.fromJson<String>(json['rowId']),
       payload: serializer.fromJson<String>(json['payload']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      status: $OutboxTable.$converterstatus.fromJson(serializer.fromJson<String>(json['status'])),
+      status: $OutboxTable.$converterstatus.fromJson(
+        serializer.fromJson<String>(json['status']),
+      ),
       reason: serializer.fromJson<String?>(json['reason']),
       attempts: serializer.fromJson<int>(json['attempts']),
     );
@@ -21036,7 +23215,9 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
       'rowId': serializer.toJson<String>(rowId),
       'payload': serializer.toJson<String>(payload),
       'createdAt': serializer.toJson<DateTime>(createdAt),
-      'status': serializer.toJson<String>($OutboxTable.$converterstatus.toJson(status)),
+      'status': serializer.toJson<String>(
+        $OutboxTable.$converterstatus.toJson(status),
+      ),
       'reason': serializer.toJson<String?>(reason),
       'attempts': serializer.toJson<int>(attempts),
     };
@@ -21064,7 +23245,9 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
   OutboxData copyWithCompanion(OutboxCompanion data) {
     return OutboxData(
       id: data.id.present ? data.id.value : this.id,
-      targetTable: data.targetTable.present ? data.targetTable.value : this.targetTable,
+      targetTable: data.targetTable.present
+          ? data.targetTable.value
+          : this.targetTable,
       rowId: data.rowId.present ? data.rowId.value : this.rowId,
       payload: data.payload.present ? data.payload.value : this.payload,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -21090,8 +23273,16 @@ class OutboxData extends DataClass implements Insertable<OutboxData> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, targetTable, rowId, payload, createdAt, status, reason, attempts);
+  int get hashCode => Object.hash(
+    id,
+    targetTable,
+    rowId,
+    payload,
+    createdAt,
+    status,
+    reason,
+    attempts,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -21202,7 +23393,9 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
     if (status.present) {
-      map['status'] = Variable<String>($OutboxTable.$converterstatus.toSql(status.value));
+      map['status'] = Variable<String>(
+        $OutboxTable.$converterstatus.toSql(status.value),
+      );
     }
     if (reason.present) {
       map['reason'] = Variable<String>(reason.value);
@@ -21229,7 +23422,8 @@ class OutboxCompanion extends UpdateCompanion<OutboxData> {
   }
 }
 
-class $SyncKeyValuesTable extends SyncKeyValues with TableInfo<$SyncKeyValuesTable, SyncKeyValue> {
+class $SyncKeyValuesTable extends SyncKeyValues
+    with TableInfo<$SyncKeyValuesTable, SyncKeyValue> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
@@ -21267,12 +23461,18 @@ class $SyncKeyValuesTable extends SyncKeyValues with TableInfo<$SyncKeyValuesTab
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('key')) {
-      context.handle(_keyMeta, key.isAcceptableOrUnknown(data['key']!, _keyMeta));
+      context.handle(
+        _keyMeta,
+        key.isAcceptableOrUnknown(data['key']!, _keyMeta),
+      );
     } else if (isInserting) {
       context.missing(_keyMeta);
     }
     if (data.containsKey('value')) {
-      context.handle(_valueMeta, value.isAcceptableOrUnknown(data['value']!, _valueMeta));
+      context.handle(
+        _valueMeta,
+        value.isAcceptableOrUnknown(data['value']!, _valueMeta),
+      );
     } else if (isInserting) {
       context.missing(_valueMeta);
     }
@@ -21285,7 +23485,10 @@ class $SyncKeyValuesTable extends SyncKeyValues with TableInfo<$SyncKeyValuesTab
   SyncKeyValue map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return SyncKeyValue(
-      key: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}key'])!,
+      key: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}key'],
+      )!,
       value: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}value'],
@@ -21315,7 +23518,10 @@ class SyncKeyValue extends DataClass implements Insertable<SyncKeyValue> {
     return SyncKeyValuesCompanion(key: Value(key), value: Value(value));
   }
 
-  factory SyncKeyValue.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+  factory SyncKeyValue.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SyncKeyValue(
       key: serializer.fromJson<String>(json['key']),
@@ -21354,7 +23560,9 @@ class SyncKeyValue extends DataClass implements Insertable<SyncKeyValue> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is SyncKeyValue && other.key == this.key && other.value == this.value);
+      (other is SyncKeyValue &&
+          other.key == this.key &&
+          other.value == this.value);
 }
 
 class SyncKeyValuesCompanion extends UpdateCompanion<SyncKeyValue> {
@@ -21384,7 +23592,11 @@ class SyncKeyValuesCompanion extends UpdateCompanion<SyncKeyValue> {
     });
   }
 
-  SyncKeyValuesCompanion copyWith({Value<String>? key, Value<String>? value, Value<int>? rowid}) {
+  SyncKeyValuesCompanion copyWith({
+    Value<String>? key,
+    Value<String>? value,
+    Value<int>? rowid,
+  }) {
     return SyncKeyValuesCompanion(
       key: key ?? this.key,
       value: value ?? this.value,
@@ -21425,41 +23637,63 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalUsersTable localUsers = $LocalUsersTable(this);
   late final $LocalVarietiesTable localVarieties = $LocalVarietiesTable(this);
   late final $LocalPlotsTable localPlots = $LocalPlotsTable(this);
-  late final $LocalPlotParcelsTable localPlotParcels = $LocalPlotParcelsTable(this);
-  late final $LocalPlotCropsTable localPlotCrops = $LocalPlotCropsTable(this);
-  late final $LocalPlotSeasonsTable localPlotSeasons = $LocalPlotSeasonsTable(this);
-  late final $LocalPlotGroupsTable localPlotGroups = $LocalPlotGroupsTable(this);
-  late final $LocalProductsTable localProducts = $LocalProductsTable(this);
-  late final $LocalStockMovementsTable localStockMovements = $LocalStockMovementsTable(this);
-  late final $LocalSprayPlansTable localSprayPlans = $LocalSprayPlansTable(this);
-  late final $LocalSprayPlanItemsTable localSprayPlanItems = $LocalSprayPlanItemsTable(this);
-  late final $LocalSprayApplicationsTable localSprayApplications = $LocalSprayApplicationsTable(
+  late final $LocalPlotParcelsTable localPlotParcels = $LocalPlotParcelsTable(
     this,
   );
+  late final $LocalPlotCropsTable localPlotCrops = $LocalPlotCropsTable(this);
+  late final $LocalPlotSeasonsTable localPlotSeasons = $LocalPlotSeasonsTable(
+    this,
+  );
+  late final $LocalPlotGroupsTable localPlotGroups = $LocalPlotGroupsTable(
+    this,
+  );
+  late final $LocalProductsTable localProducts = $LocalProductsTable(this);
+  late final $LocalStockMovementsTable localStockMovements =
+      $LocalStockMovementsTable(this);
+  late final $LocalSprayPlansTable localSprayPlans = $LocalSprayPlansTable(
+    this,
+  );
+  late final $LocalSprayPlanItemsTable localSprayPlanItems =
+      $LocalSprayPlanItemsTable(this);
+  late final $LocalSprayApplicationsTable localSprayApplications =
+      $LocalSprayApplicationsTable(this);
   late final $LocalSprayApplicationPlotsTable localSprayApplicationPlots =
       $LocalSprayApplicationPlotsTable(this);
   late final $LocalSprayApplicationItemsTable localSprayApplicationItems =
       $LocalSprayApplicationItemsTable(this);
   late final $LocalWorkTypesTable localWorkTypes = $LocalWorkTypesTable(this);
   late final $LocalMachinesTable localMachines = $LocalMachinesTable(this);
-  late final $LocalWorkSessionsTable localWorkSessions = $LocalWorkSessionsTable(this);
-  late final $LocalWorkRecordsTable localWorkRecords = $LocalWorkRecordsTable(this);
+  late final $LocalWorkSessionsTable localWorkSessions =
+      $LocalWorkSessionsTable(this);
+  late final $LocalWorkRecordsTable localWorkRecords = $LocalWorkRecordsTable(
+    this,
+  );
   late final $LocalTasksTable localTasks = $LocalTasksTable(this);
-  late final $LocalTaskEventsTable localTaskEvents = $LocalTaskEventsTable(this);
-  late final $LocalTrackPointsTable localTrackPoints = $LocalTrackPointsTable(this);
-  late final $LocalAlertSubtypesTable localAlertSubtypes = $LocalAlertSubtypesTable(this);
+  late final $LocalTaskEventsTable localTaskEvents = $LocalTaskEventsTable(
+    this,
+  );
+  late final $LocalTrackPointsTable localTrackPoints = $LocalTrackPointsTable(
+    this,
+  );
+  late final $LocalAlertSubtypesTable localAlertSubtypes =
+      $LocalAlertSubtypesTable(this);
   late final $LocalAlertsTable localAlerts = $LocalAlertsTable(this);
-  late final $LocalAlertEventsTable localAlertEvents = $LocalAlertEventsTable(this);
-  late final $LocalAlertPhotosTable localAlertPhotos = $LocalAlertPhotosTable(this);
-  late final $LocalMaintenanceItemsTable localMaintenanceItems = $LocalMaintenanceItemsTable(this);
-  late final $LocalMachineEventsTable localMachineEvents = $LocalMachineEventsTable(this);
-  late final $LocalMachineEventPhotosTable localMachineEventPhotos = $LocalMachineEventPhotosTable(
+  late final $LocalAlertEventsTable localAlertEvents = $LocalAlertEventsTable(
     this,
   );
-  late final $LocalFertiliserPlansTable localFertiliserPlans = $LocalFertiliserPlansTable(this);
-  late final $LocalFertiliserRecordsTable localFertiliserRecords = $LocalFertiliserRecordsTable(
+  late final $LocalAlertPhotosTable localAlertPhotos = $LocalAlertPhotosTable(
     this,
   );
+  late final $LocalMaintenanceItemsTable localMaintenanceItems =
+      $LocalMaintenanceItemsTable(this);
+  late final $LocalMachineEventsTable localMachineEvents =
+      $LocalMachineEventsTable(this);
+  late final $LocalMachineEventPhotosTable localMachineEventPhotos =
+      $LocalMachineEventPhotosTable(this);
+  late final $LocalFertiliserPlansTable localFertiliserPlans =
+      $LocalFertiliserPlansTable(this);
+  late final $LocalFertiliserRecordsTable localFertiliserRecords =
+      $LocalFertiliserRecordsTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncKeyValuesTable syncKeyValues = $SyncKeyValuesTable(this);
   @override
@@ -21502,7 +23736,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     syncKeyValues,
   ];
   @override
-  DriftDatabaseOptions get options => const DriftDatabaseOptions(storeDateTimeAsText: true);
+  DriftDatabaseOptions get options =>
+      const DriftDatabaseOptions(storeDateTimeAsText: true);
 }
 
 typedef $$SyncProbesTableCreateCompanionBuilder = SyncProbesCompanion Function({
@@ -21534,7 +23769,8 @@ typedef $$SyncProbesTableUpdateCompanionBuilder = SyncProbesCompanion Function({
   Value<int> rowid,
 });
 
-class $$SyncProbesTableFilterComposer extends Composer<_$AppDatabase, $SyncProbesTable> {
+class $$SyncProbesTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncProbesTable> {
   $$SyncProbesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -21542,44 +23778,65 @@ class $$SyncProbesTableFilterComposer extends Composer<_$AppDatabase, $SyncProbe
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get recordedAt =>
-      $composableBuilder(column: $table.recordedAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
-      $composableBuilder(
-        column: $table.syncState,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String>
+  get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$SyncProbesTableOrderingComposer extends Composer<_$AppDatabase, $SyncProbesTable> {
+class $$SyncProbesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncProbesTable> {
   $$SyncProbesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -21587,41 +23844,64 @@ class $$SyncProbesTableOrderingComposer extends Composer<_$AppDatabase, $SyncPro
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get recordedAt =>
-      $composableBuilder(column: $table.recordedAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$SyncProbesTableAnnotationComposer extends Composer<_$AppDatabase, $SyncProbesTable> {
+class $$SyncProbesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncProbesTable> {
   $$SyncProbesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -21635,8 +23915,10 @@ class $$SyncProbesTableAnnotationComposer extends Composer<_$AppDatabase, $SyncP
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get recordedAt =>
-      $composableBuilder(column: $table.recordedAt, builder: (column) => column);
+  GeneratedColumn<DateTime> get recordedAt => $composableBuilder(
+    column: $table.recordedAt,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -21647,11 +23929,15 @@ class $$SyncProbesTableAnnotationComposer extends Composer<_$AppDatabase, $SyncP
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
 
-  GeneratedColumn<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+  GeneratedColumn<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+  GeneratedColumn<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get serverSeq =>
       $composableBuilder(column: $table.serverSeq, builder: (column) => column);
@@ -21659,8 +23945,10 @@ class $$SyncProbesTableAnnotationComposer extends Composer<_$AppDatabase, $SyncP
   GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+  GeneratedColumn<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => column,
+  );
 }
 
 class $$SyncProbesTableTableManager
@@ -21674,7 +23962,10 @@ class $$SyncProbesTableTableManager
           $$SyncProbesTableAnnotationComposer,
           $$SyncProbesTableCreateCompanionBuilder,
           $$SyncProbesTableUpdateCompanionBuilder,
-          (SyncProbe, BaseReferences<_$AppDatabase, $SyncProbesTable, SyncProbe>),
+          (
+            SyncProbe,
+            BaseReferences<_$AppDatabase, $SyncProbesTable, SyncProbe>,
+          ),
           SyncProbe,
           PrefetchHooks Function()
         > {
@@ -21683,8 +23974,10 @@ class $$SyncProbesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$SyncProbesTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$SyncProbesTableOrderingComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$SyncProbesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncProbesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$SyncProbesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
@@ -21747,7 +24040,11 @@ class $$SyncProbesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$SyncProbesTable, SyncProbe>(table),
-                  BaseReferences<_$AppDatabase, $SyncProbesTable, SyncProbe>(db, table, e),
+                  BaseReferences<_$AppDatabase, $SyncProbesTable, SyncProbe>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
@@ -21793,7 +24090,8 @@ typedef $$LocalUsersTableUpdateCompanionBuilder = LocalUsersCompanion Function({
   Value<int> rowid,
 });
 
-class $$LocalUsersTableFilterComposer extends Composer<_$AppDatabase, $LocalUsersTable> {
+class $$LocalUsersTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalUsersTable> {
   $$LocalUsersTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -21801,32 +24099,49 @@ class $$LocalUsersTableFilterComposer extends Composer<_$AppDatabase, $LocalUser
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get displayName =>
-      $composableBuilder(column: $table.displayName, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get role =>
-      $composableBuilder(column: $table.role, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get language =>
-      $composableBuilder(column: $table.language, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get canLeadCrew =>
-      $composableBuilder(column: $table.canLeadCrew, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get canLeadCrew => $composableBuilder(
+    column: $table.canLeadCrew,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$LocalUsersTableOrderingComposer extends Composer<_$AppDatabase, $LocalUsersTable> {
+class $$LocalUsersTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalUsersTable> {
   $$LocalUsersTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -21834,32 +24149,49 @@ class $$LocalUsersTableOrderingComposer extends Composer<_$AppDatabase, $LocalUs
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get displayName =>
-      $composableBuilder(column: $table.displayName, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get role =>
-      $composableBuilder(column: $table.role, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get role => $composableBuilder(
+    column: $table.role,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get language =>
-      $composableBuilder(column: $table.language, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get language => $composableBuilder(
+    column: $table.language,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get canLeadCrew =>
-      $composableBuilder(column: $table.canLeadCrew, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get canLeadCrew => $composableBuilder(
+    column: $table.canLeadCrew,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$LocalUsersTableAnnotationComposer extends Composer<_$AppDatabase, $LocalUsersTable> {
+class $$LocalUsersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalUsersTable> {
   $$LocalUsersTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -21870,8 +24202,10 @@ class $$LocalUsersTableAnnotationComposer extends Composer<_$AppDatabase, $Local
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get displayName =>
-      $composableBuilder(column: $table.displayName, builder: (column) => column);
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get role =>
       $composableBuilder(column: $table.role, builder: (column) => column);
@@ -21879,8 +24213,10 @@ class $$LocalUsersTableAnnotationComposer extends Composer<_$AppDatabase, $Local
   GeneratedColumn<String> get language =>
       $composableBuilder(column: $table.language, builder: (column) => column);
 
-  GeneratedColumn<bool> get canLeadCrew =>
-      $composableBuilder(column: $table.canLeadCrew, builder: (column) => column);
+  GeneratedColumn<bool> get canLeadCrew => $composableBuilder(
+    column: $table.canLeadCrew,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
@@ -21903,7 +24239,10 @@ class $$LocalUsersTableTableManager
           $$LocalUsersTableAnnotationComposer,
           $$LocalUsersTableCreateCompanionBuilder,
           $$LocalUsersTableUpdateCompanionBuilder,
-          (LocalUser, BaseReferences<_$AppDatabase, $LocalUsersTable, LocalUser>),
+          (
+            LocalUser,
+            BaseReferences<_$AppDatabase, $LocalUsersTable, LocalUser>,
+          ),
           LocalUser,
           PrefetchHooks Function()
         > {
@@ -21912,8 +24251,10 @@ class $$LocalUsersTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$LocalUsersTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$LocalUsersTableOrderingComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$LocalUsersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalUsersTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$LocalUsersTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
@@ -21964,7 +24305,11 @@ class $$LocalUsersTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalUsersTable, LocalUser>(table),
-                  BaseReferences<_$AppDatabase, $LocalUsersTable, LocalUser>(db, table, e),
+                  BaseReferences<_$AppDatabase, $LocalUsersTable, LocalUser>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
@@ -21987,26 +24332,29 @@ typedef $$LocalUsersTableProcessedTableManager =
       LocalUser,
       PrefetchHooks Function()
     >;
-typedef $$LocalVarietiesTableCreateCompanionBuilder = LocalVarietiesCompanion Function({
-  required String id,
-  required String name,
-  required String color,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalVarietiesTableUpdateCompanionBuilder = LocalVarietiesCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> color,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalVarietiesTableCreateCompanionBuilder =
+    LocalVarietiesCompanion Function({
+      required String id,
+      required String name,
+      required String color,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalVarietiesTableUpdateCompanionBuilder =
+    LocalVarietiesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> color,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
-class $$LocalVarietiesTableFilterComposer extends Composer<_$AppDatabase, $LocalVarietiesTable> {
+class $$LocalVarietiesTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalVarietiesTable> {
   $$LocalVarietiesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -22014,26 +24362,39 @@ class $$LocalVarietiesTableFilterComposer extends Composer<_$AppDatabase, $Local
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get color =>
-      $composableBuilder(column: $table.color, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$LocalVarietiesTableOrderingComposer extends Composer<_$AppDatabase, $LocalVarietiesTable> {
+class $$LocalVarietiesTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalVarietiesTable> {
   $$LocalVarietiesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -22041,23 +24402,35 @@ class $$LocalVarietiesTableOrderingComposer extends Composer<_$AppDatabase, $Loc
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get color =>
-      $composableBuilder(column: $table.color, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalVarietiesTableAnnotationComposer
@@ -22099,12 +24472,17 @@ class $$LocalVarietiesTableTableManager
           $$LocalVarietiesTableAnnotationComposer,
           $$LocalVarietiesTableCreateCompanionBuilder,
           $$LocalVarietiesTableUpdateCompanionBuilder,
-          (LocalVariety, BaseReferences<_$AppDatabase, $LocalVarietiesTable, LocalVariety>),
+          (
+            LocalVariety,
+            BaseReferences<_$AppDatabase, $LocalVarietiesTable, LocalVariety>,
+          ),
           LocalVariety,
           PrefetchHooks Function()
         > {
-  $$LocalVarietiesTableTableManager(_$AppDatabase db, $LocalVarietiesTable table)
-    : super(
+  $$LocalVarietiesTableTableManager(
+    _$AppDatabase db,
+    $LocalVarietiesTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -22154,7 +24532,11 @@ class $$LocalVarietiesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalVarietiesTable, LocalVariety>(table),
-                  BaseReferences<_$AppDatabase, $LocalVarietiesTable, LocalVariety>(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalVarietiesTable,
+                    LocalVariety
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -22173,7 +24555,10 @@ typedef $$LocalVarietiesTableProcessedTableManager =
       $$LocalVarietiesTableAnnotationComposer,
       $$LocalVarietiesTableCreateCompanionBuilder,
       $$LocalVarietiesTableUpdateCompanionBuilder,
-      (LocalVariety, BaseReferences<_$AppDatabase, $LocalVarietiesTable, LocalVariety>),
+      (
+        LocalVariety,
+        BaseReferences<_$AppDatabase, $LocalVarietiesTable, LocalVariety>,
+      ),
       LocalVariety,
       PrefetchHooks Function()
     >;
@@ -22236,7 +24621,8 @@ typedef $$LocalPlotsTableUpdateCompanionBuilder = LocalPlotsCompanion Function({
   Value<int> rowid,
 });
 
-class $$LocalPlotsTableFilterComposer extends Composer<_$AppDatabase, $LocalPlotsTable> {
+class $$LocalPlotsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalPlotsTable> {
   $$LocalPlotsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -22244,88 +24630,139 @@ class $$LocalPlotsTableFilterComposer extends Composer<_$AppDatabase, $LocalPlot
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get fieldName =>
-      $composableBuilder(column: $table.fieldName, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get fieldName => $composableBuilder(
+    column: $table.fieldName,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get fieldLabel =>
-      $composableBuilder(column: $table.fieldLabel, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get fieldLabel => $composableBuilder(
+    column: $table.fieldLabel,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get geometry =>
-      $composableBuilder(column: $table.geometry, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get geometry => $composableBuilder(
+    column: $table.geometry,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get areaM2Calc =>
-      $composableBuilder(column: $table.areaM2Calc, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get areaM2Calc => $composableBuilder(
+    column: $table.areaM2Calc,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get areaM2Official =>
-      $composableBuilder(column: $table.areaM2Official, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get areaM2Official => $composableBuilder(
+    column: $table.areaM2Official,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get varietyId =>
-      $composableBuilder(column: $table.varietyId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get varietyId => $composableBuilder(
+    column: $table.varietyId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get rootstock =>
-      $composableBuilder(column: $table.rootstock, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rootstock => $composableBuilder(
+    column: $table.rootstock,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get plantingYear =>
-      $composableBuilder(column: $table.plantingYear, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get plantingYear => $composableBuilder(
+    column: $table.plantingYear,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get rowSpacingM =>
-      $composableBuilder(column: $table.rowSpacingM, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get rowSpacingM => $composableBuilder(
+    column: $table.rowSpacingM,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get vineSpacingM =>
-      $composableBuilder(column: $table.vineSpacingM, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get vineSpacingM => $composableBuilder(
+    column: $table.vineSpacingM,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get rowCount =>
-      $composableBuilder(column: $table.rowCount, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get rowCount => $composableBuilder(
+    column: $table.rowCount,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get rowAzimuthDeg =>
-      $composableBuilder(column: $table.rowAzimuthDeg, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get rowAzimuthDeg => $composableBuilder(
+    column: $table.rowAzimuthDeg,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get trainingSystem =>
-      $composableBuilder(column: $table.trainingSystem, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get trainingSystem => $composableBuilder(
+    column: $table.trainingSystem,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get cropEppoCode =>
-      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get cropEppoCode => $composableBuilder(
+    column: $table.cropEppoCode,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get validFrom =>
-      $composableBuilder(column: $table.validFrom, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get validTo =>
-      $composableBuilder(column: $table.validTo, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get validTo => $composableBuilder(
+    column: $table.validTo,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get predecessorId =>
-      $composableBuilder(column: $table.predecessorId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get predecessorId => $composableBuilder(
+    column: $table.predecessorId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get geometryNeedsReview => $composableBuilder(
     column: $table.geometryNeedsReview,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$LocalPlotsTableOrderingComposer extends Composer<_$AppDatabase, $LocalPlotsTable> {
+class $$LocalPlotsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalPlotsTable> {
   $$LocalPlotsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -22333,49 +24770,75 @@ class $$LocalPlotsTableOrderingComposer extends Composer<_$AppDatabase, $LocalPl
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get fieldName =>
-      $composableBuilder(column: $table.fieldName, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get fieldName => $composableBuilder(
+    column: $table.fieldName,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get fieldLabel =>
-      $composableBuilder(column: $table.fieldLabel, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get fieldLabel => $composableBuilder(
+    column: $table.fieldLabel,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get geometry =>
-      $composableBuilder(column: $table.geometry, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get geometry => $composableBuilder(
+    column: $table.geometry,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get areaM2Calc =>
-      $composableBuilder(column: $table.areaM2Calc, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get areaM2Calc => $composableBuilder(
+    column: $table.areaM2Calc,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get areaM2Official => $composableBuilder(
     column: $table.areaM2Official,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get varietyId =>
-      $composableBuilder(column: $table.varietyId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get varietyId => $composableBuilder(
+    column: $table.varietyId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rootstock =>
-      $composableBuilder(column: $table.rootstock, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rootstock => $composableBuilder(
+    column: $table.rootstock,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get plantingYear =>
-      $composableBuilder(column: $table.plantingYear, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get plantingYear => $composableBuilder(
+    column: $table.plantingYear,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get rowSpacingM =>
-      $composableBuilder(column: $table.rowSpacingM, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get rowSpacingM => $composableBuilder(
+    column: $table.rowSpacingM,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get vineSpacingM =>
-      $composableBuilder(column: $table.vineSpacingM, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get vineSpacingM => $composableBuilder(
+    column: $table.vineSpacingM,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get rowCount =>
-      $composableBuilder(column: $table.rowCount, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get rowCount => $composableBuilder(
+    column: $table.rowCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get rowAzimuthDeg => $composableBuilder(
     column: $table.rowAzimuthDeg,
@@ -22387,17 +24850,25 @@ class $$LocalPlotsTableOrderingComposer extends Composer<_$AppDatabase, $LocalPl
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get cropEppoCode =>
-      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get cropEppoCode => $composableBuilder(
+    column: $table.cropEppoCode,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get validFrom =>
-      $composableBuilder(column: $table.validFrom, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get validFrom => $composableBuilder(
+    column: $table.validFrom,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get validTo =>
-      $composableBuilder(column: $table.validTo, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get validTo => $composableBuilder(
+    column: $table.validTo,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get predecessorId => $composableBuilder(
     column: $table.predecessorId,
@@ -22409,20 +24880,29 @@ class $$LocalPlotsTableOrderingComposer extends Composer<_$AppDatabase, $LocalPl
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$LocalPlotsTableAnnotationComposer extends Composer<_$AppDatabase, $LocalPlotsTable> {
+class $$LocalPlotsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalPlotsTable> {
   $$LocalPlotsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -22439,8 +24919,10 @@ class $$LocalPlotsTableAnnotationComposer extends Composer<_$AppDatabase, $Local
   GeneratedColumn<String> get fieldName =>
       $composableBuilder(column: $table.fieldName, builder: (column) => column);
 
-  GeneratedColumn<String> get fieldLabel =>
-      $composableBuilder(column: $table.fieldLabel, builder: (column) => column);
+  GeneratedColumn<String> get fieldLabel => $composableBuilder(
+    column: $table.fieldLabel,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
@@ -22448,11 +24930,15 @@ class $$LocalPlotsTableAnnotationComposer extends Composer<_$AppDatabase, $Local
   GeneratedColumn<String> get geometry =>
       $composableBuilder(column: $table.geometry, builder: (column) => column);
 
-  GeneratedColumn<double> get areaM2Calc =>
-      $composableBuilder(column: $table.areaM2Calc, builder: (column) => column);
+  GeneratedColumn<double> get areaM2Calc => $composableBuilder(
+    column: $table.areaM2Calc,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<double> get areaM2Official =>
-      $composableBuilder(column: $table.areaM2Official, builder: (column) => column);
+  GeneratedColumn<double> get areaM2Official => $composableBuilder(
+    column: $table.areaM2Official,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get varietyId =>
       $composableBuilder(column: $table.varietyId, builder: (column) => column);
@@ -22460,26 +24946,38 @@ class $$LocalPlotsTableAnnotationComposer extends Composer<_$AppDatabase, $Local
   GeneratedColumn<String> get rootstock =>
       $composableBuilder(column: $table.rootstock, builder: (column) => column);
 
-  GeneratedColumn<int> get plantingYear =>
-      $composableBuilder(column: $table.plantingYear, builder: (column) => column);
+  GeneratedColumn<int> get plantingYear => $composableBuilder(
+    column: $table.plantingYear,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<double> get rowSpacingM =>
-      $composableBuilder(column: $table.rowSpacingM, builder: (column) => column);
+  GeneratedColumn<double> get rowSpacingM => $composableBuilder(
+    column: $table.rowSpacingM,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<double> get vineSpacingM =>
-      $composableBuilder(column: $table.vineSpacingM, builder: (column) => column);
+  GeneratedColumn<double> get vineSpacingM => $composableBuilder(
+    column: $table.vineSpacingM,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get rowCount =>
       $composableBuilder(column: $table.rowCount, builder: (column) => column);
 
-  GeneratedColumn<double> get rowAzimuthDeg =>
-      $composableBuilder(column: $table.rowAzimuthDeg, builder: (column) => column);
+  GeneratedColumn<double> get rowAzimuthDeg => $composableBuilder(
+    column: $table.rowAzimuthDeg,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get trainingSystem =>
-      $composableBuilder(column: $table.trainingSystem, builder: (column) => column);
+  GeneratedColumn<String> get trainingSystem => $composableBuilder(
+    column: $table.trainingSystem,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get cropEppoCode =>
-      $composableBuilder(column: $table.cropEppoCode, builder: (column) => column);
+  GeneratedColumn<String> get cropEppoCode => $composableBuilder(
+    column: $table.cropEppoCode,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -22490,11 +24988,15 @@ class $$LocalPlotsTableAnnotationComposer extends Composer<_$AppDatabase, $Local
   GeneratedColumn<DateTime> get validTo =>
       $composableBuilder(column: $table.validTo, builder: (column) => column);
 
-  GeneratedColumn<String> get predecessorId =>
-      $composableBuilder(column: $table.predecessorId, builder: (column) => column);
+  GeneratedColumn<String> get predecessorId => $composableBuilder(
+    column: $table.predecessorId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get geometryNeedsReview =>
-      $composableBuilder(column: $table.geometryNeedsReview, builder: (column) => column);
+  GeneratedColumn<bool> get geometryNeedsReview => $composableBuilder(
+    column: $table.geometryNeedsReview,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
@@ -22520,7 +25022,10 @@ class $$LocalPlotsTableTableManager
           $$LocalPlotsTableAnnotationComposer,
           $$LocalPlotsTableCreateCompanionBuilder,
           $$LocalPlotsTableUpdateCompanionBuilder,
-          (LocalPlot, BaseReferences<_$AppDatabase, $LocalPlotsTable, LocalPlot>),
+          (
+            LocalPlot,
+            BaseReferences<_$AppDatabase, $LocalPlotsTable, LocalPlot>,
+          ),
           LocalPlot,
           PrefetchHooks Function()
         > {
@@ -22529,8 +25034,10 @@ class $$LocalPlotsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$LocalPlotsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$LocalPlotsTableOrderingComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$LocalPlotsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalPlotsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$LocalPlotsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
@@ -22653,7 +25160,11 @@ class $$LocalPlotsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalPlotsTable, LocalPlot>(table),
-                  BaseReferences<_$AppDatabase, $LocalPlotsTable, LocalPlot>(db, table, e),
+                  BaseReferences<_$AppDatabase, $LocalPlotsTable, LocalPlot>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
@@ -22676,46 +25187,48 @@ typedef $$LocalPlotsTableProcessedTableManager =
       LocalPlot,
       PrefetchHooks Function()
     >;
-typedef $$LocalPlotParcelsTableCreateCompanionBuilder = LocalPlotParcelsCompanion Function({
-  required String id,
-  required String plotId,
-  Value<String?> cadastralParcelId,
-  required String districtNumber,
-  required String district,
-  required int flur,
-  required String parcelNumber,
-  Value<double?> parcelAreaM2,
-  required double shareM2,
-  Value<String?> siteName,
-  Value<String?> siteNumber,
-  Value<bool?> owned,
-  Value<bool?> cooperativeDelivery,
-  Value<String?> geometry,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalPlotParcelsTableUpdateCompanionBuilder = LocalPlotParcelsCompanion Function({
-  Value<String> id,
-  Value<String> plotId,
-  Value<String?> cadastralParcelId,
-  Value<String> districtNumber,
-  Value<String> district,
-  Value<int> flur,
-  Value<String> parcelNumber,
-  Value<double?> parcelAreaM2,
-  Value<double> shareM2,
-  Value<String?> siteName,
-  Value<String?> siteNumber,
-  Value<bool?> owned,
-  Value<bool?> cooperativeDelivery,
-  Value<String?> geometry,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalPlotParcelsTableCreateCompanionBuilder =
+    LocalPlotParcelsCompanion Function({
+      required String id,
+      required String plotId,
+      Value<String?> cadastralParcelId,
+      required String districtNumber,
+      required String district,
+      required int flur,
+      required String parcelNumber,
+      Value<double?> parcelAreaM2,
+      required double shareM2,
+      Value<String?> siteName,
+      Value<String?> siteNumber,
+      Value<bool?> owned,
+      Value<bool?> cooperativeDelivery,
+      Value<String?> geometry,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalPlotParcelsTableUpdateCompanionBuilder =
+    LocalPlotParcelsCompanion Function({
+      Value<String> id,
+      Value<String> plotId,
+      Value<String?> cadastralParcelId,
+      Value<String> districtNumber,
+      Value<String> district,
+      Value<int> flur,
+      Value<String> parcelNumber,
+      Value<double?> parcelAreaM2,
+      Value<double> shareM2,
+      Value<String?> siteName,
+      Value<String?> siteNumber,
+      Value<bool?> owned,
+      Value<bool?> cooperativeDelivery,
+      Value<String?> geometry,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
 class $$LocalPlotParcelsTableFilterComposer
     extends Composer<_$AppDatabase, $LocalPlotParcelsTable> {
@@ -22726,60 +25239,90 @@ class $$LocalPlotParcelsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get cadastralParcelId => $composableBuilder(
     column: $table.cadastralParcelId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get districtNumber =>
-      $composableBuilder(column: $table.districtNumber, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get districtNumber => $composableBuilder(
+    column: $table.districtNumber,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get district =>
-      $composableBuilder(column: $table.district, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get district => $composableBuilder(
+    column: $table.district,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get flur =>
-      $composableBuilder(column: $table.flur, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get flur => $composableBuilder(
+    column: $table.flur,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get parcelNumber =>
-      $composableBuilder(column: $table.parcelNumber, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get parcelNumber => $composableBuilder(
+    column: $table.parcelNumber,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get parcelAreaM2 =>
-      $composableBuilder(column: $table.parcelAreaM2, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get parcelAreaM2 => $composableBuilder(
+    column: $table.parcelAreaM2,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get shareM2 =>
-      $composableBuilder(column: $table.shareM2, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get shareM2 => $composableBuilder(
+    column: $table.shareM2,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get siteName =>
-      $composableBuilder(column: $table.siteName, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get siteName => $composableBuilder(
+    column: $table.siteName,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get siteNumber =>
-      $composableBuilder(column: $table.siteNumber, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get siteNumber => $composableBuilder(
+    column: $table.siteNumber,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get owned =>
-      $composableBuilder(column: $table.owned, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get owned => $composableBuilder(
+    column: $table.owned,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<bool> get cooperativeDelivery => $composableBuilder(
     column: $table.cooperativeDelivery,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get geometry =>
-      $composableBuilder(column: $table.geometry, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get geometry => $composableBuilder(
+    column: $table.geometry,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalPlotParcelsTableOrderingComposer
@@ -22791,11 +25334,15 @@ class $$LocalPlotParcelsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get cadastralParcelId => $composableBuilder(
     column: $table.cadastralParcelId,
@@ -22807,46 +25354,70 @@ class $$LocalPlotParcelsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get district =>
-      $composableBuilder(column: $table.district, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get district => $composableBuilder(
+    column: $table.district,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get flur =>
-      $composableBuilder(column: $table.flur, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get flur => $composableBuilder(
+    column: $table.flur,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get parcelNumber =>
-      $composableBuilder(column: $table.parcelNumber, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get parcelNumber => $composableBuilder(
+    column: $table.parcelNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get parcelAreaM2 =>
-      $composableBuilder(column: $table.parcelAreaM2, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get parcelAreaM2 => $composableBuilder(
+    column: $table.parcelAreaM2,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get shareM2 =>
-      $composableBuilder(column: $table.shareM2, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get shareM2 => $composableBuilder(
+    column: $table.shareM2,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get siteName =>
-      $composableBuilder(column: $table.siteName, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get siteName => $composableBuilder(
+    column: $table.siteName,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get siteNumber =>
-      $composableBuilder(column: $table.siteNumber, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get siteNumber => $composableBuilder(
+    column: $table.siteNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get owned =>
-      $composableBuilder(column: $table.owned, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get owned => $composableBuilder(
+    column: $table.owned,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<bool> get cooperativeDelivery => $composableBuilder(
     column: $table.cooperativeDelivery,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get geometry =>
-      $composableBuilder(column: $table.geometry, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get geometry => $composableBuilder(
+    column: $table.geometry,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalPlotParcelsTableAnnotationComposer
@@ -22864,11 +25435,15 @@ class $$LocalPlotParcelsTableAnnotationComposer
   GeneratedColumn<String> get plotId =>
       $composableBuilder(column: $table.plotId, builder: (column) => column);
 
-  GeneratedColumn<String> get cadastralParcelId =>
-      $composableBuilder(column: $table.cadastralParcelId, builder: (column) => column);
+  GeneratedColumn<String> get cadastralParcelId => $composableBuilder(
+    column: $table.cadastralParcelId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get districtNumber =>
-      $composableBuilder(column: $table.districtNumber, builder: (column) => column);
+  GeneratedColumn<String> get districtNumber => $composableBuilder(
+    column: $table.districtNumber,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get district =>
       $composableBuilder(column: $table.district, builder: (column) => column);
@@ -22876,11 +25451,15 @@ class $$LocalPlotParcelsTableAnnotationComposer
   GeneratedColumn<int> get flur =>
       $composableBuilder(column: $table.flur, builder: (column) => column);
 
-  GeneratedColumn<String> get parcelNumber =>
-      $composableBuilder(column: $table.parcelNumber, builder: (column) => column);
+  GeneratedColumn<String> get parcelNumber => $composableBuilder(
+    column: $table.parcelNumber,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<double> get parcelAreaM2 =>
-      $composableBuilder(column: $table.parcelAreaM2, builder: (column) => column);
+  GeneratedColumn<double> get parcelAreaM2 => $composableBuilder(
+    column: $table.parcelAreaM2,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get shareM2 =>
       $composableBuilder(column: $table.shareM2, builder: (column) => column);
@@ -22888,14 +25467,18 @@ class $$LocalPlotParcelsTableAnnotationComposer
   GeneratedColumn<String> get siteName =>
       $composableBuilder(column: $table.siteName, builder: (column) => column);
 
-  GeneratedColumn<String> get siteNumber =>
-      $composableBuilder(column: $table.siteNumber, builder: (column) => column);
+  GeneratedColumn<String> get siteNumber => $composableBuilder(
+    column: $table.siteNumber,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get owned =>
       $composableBuilder(column: $table.owned, builder: (column) => column);
 
-  GeneratedColumn<bool> get cooperativeDelivery =>
-      $composableBuilder(column: $table.cooperativeDelivery, builder: (column) => column);
+  GeneratedColumn<bool> get cooperativeDelivery => $composableBuilder(
+    column: $table.cooperativeDelivery,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get geometry =>
       $composableBuilder(column: $table.geometry, builder: (column) => column);
@@ -22921,12 +25504,21 @@ class $$LocalPlotParcelsTableTableManager
           $$LocalPlotParcelsTableAnnotationComposer,
           $$LocalPlotParcelsTableCreateCompanionBuilder,
           $$LocalPlotParcelsTableUpdateCompanionBuilder,
-          (LocalPlotParcel, BaseReferences<_$AppDatabase, $LocalPlotParcelsTable, LocalPlotParcel>),
+          (
+            LocalPlotParcel,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalPlotParcelsTable,
+              LocalPlotParcel
+            >,
+          ),
           LocalPlotParcel,
           PrefetchHooks Function()
         > {
-  $$LocalPlotParcelsTableTableManager(_$AppDatabase db, $LocalPlotParcelsTable table)
-    : super(
+  $$LocalPlotParcelsTableTableManager(
+    _$AppDatabase db,
+    $LocalPlotParcelsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -23020,11 +25612,11 @@ class $$LocalPlotParcelsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalPlotParcelsTable, LocalPlotParcel>(table),
-                  BaseReferences<_$AppDatabase, $LocalPlotParcelsTable, LocalPlotParcel>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalPlotParcelsTable,
+                    LocalPlotParcel
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -23043,36 +25635,42 @@ typedef $$LocalPlotParcelsTableProcessedTableManager =
       $$LocalPlotParcelsTableAnnotationComposer,
       $$LocalPlotParcelsTableCreateCompanionBuilder,
       $$LocalPlotParcelsTableUpdateCompanionBuilder,
-      (LocalPlotParcel, BaseReferences<_$AppDatabase, $LocalPlotParcelsTable, LocalPlotParcel>),
+      (
+        LocalPlotParcel,
+        BaseReferences<_$AppDatabase, $LocalPlotParcelsTable, LocalPlotParcel>,
+      ),
       LocalPlotParcel,
       PrefetchHooks Function()
     >;
-typedef $$LocalPlotCropsTableCreateCompanionBuilder = LocalPlotCropsCompanion Function({
-  required String id,
-  required String plotId,
-  required int season,
-  required String cropEppoCode,
-  required String cropName,
-  Value<String?> notes,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalPlotCropsTableUpdateCompanionBuilder = LocalPlotCropsCompanion Function({
-  Value<String> id,
-  Value<String> plotId,
-  Value<int> season,
-  Value<String> cropEppoCode,
-  Value<String> cropName,
-  Value<String?> notes,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalPlotCropsTableCreateCompanionBuilder =
+    LocalPlotCropsCompanion Function({
+      required String id,
+      required String plotId,
+      required int season,
+      required String cropEppoCode,
+      required String cropName,
+      Value<String?> notes,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalPlotCropsTableUpdateCompanionBuilder =
+    LocalPlotCropsCompanion Function({
+      Value<String> id,
+      Value<String> plotId,
+      Value<int> season,
+      Value<String> cropEppoCode,
+      Value<String> cropName,
+      Value<String?> notes,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
-class $$LocalPlotCropsTableFilterComposer extends Composer<_$AppDatabase, $LocalPlotCropsTable> {
+class $$LocalPlotCropsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalPlotCropsTable> {
   $$LocalPlotCropsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -23080,35 +25678,54 @@ class $$LocalPlotCropsTableFilterComposer extends Composer<_$AppDatabase, $Local
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get season =>
-      $composableBuilder(column: $table.season, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get cropEppoCode =>
-      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get cropEppoCode => $composableBuilder(
+    column: $table.cropEppoCode,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get cropName =>
-      $composableBuilder(column: $table.cropName, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get cropName => $composableBuilder(
+    column: $table.cropName,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$LocalPlotCropsTableOrderingComposer extends Composer<_$AppDatabase, $LocalPlotCropsTable> {
+class $$LocalPlotCropsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalPlotCropsTable> {
   $$LocalPlotCropsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -23116,32 +25733,50 @@ class $$LocalPlotCropsTableOrderingComposer extends Composer<_$AppDatabase, $Loc
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get season =>
-      $composableBuilder(column: $table.season, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get cropEppoCode =>
-      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get cropEppoCode => $composableBuilder(
+    column: $table.cropEppoCode,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get cropName =>
-      $composableBuilder(column: $table.cropName, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get cropName => $composableBuilder(
+    column: $table.cropName,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalPlotCropsTableAnnotationComposer
@@ -23162,8 +25797,10 @@ class $$LocalPlotCropsTableAnnotationComposer
   GeneratedColumn<int> get season =>
       $composableBuilder(column: $table.season, builder: (column) => column);
 
-  GeneratedColumn<String> get cropEppoCode =>
-      $composableBuilder(column: $table.cropEppoCode, builder: (column) => column);
+  GeneratedColumn<String> get cropEppoCode => $composableBuilder(
+    column: $table.cropEppoCode,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get cropName =>
       $composableBuilder(column: $table.cropName, builder: (column) => column);
@@ -23192,12 +25829,17 @@ class $$LocalPlotCropsTableTableManager
           $$LocalPlotCropsTableAnnotationComposer,
           $$LocalPlotCropsTableCreateCompanionBuilder,
           $$LocalPlotCropsTableUpdateCompanionBuilder,
-          (LocalPlotCrop, BaseReferences<_$AppDatabase, $LocalPlotCropsTable, LocalPlotCrop>),
+          (
+            LocalPlotCrop,
+            BaseReferences<_$AppDatabase, $LocalPlotCropsTable, LocalPlotCrop>,
+          ),
           LocalPlotCrop,
           PrefetchHooks Function()
         > {
-  $$LocalPlotCropsTableTableManager(_$AppDatabase db, $LocalPlotCropsTable table)
-    : super(
+  $$LocalPlotCropsTableTableManager(
+    _$AppDatabase db,
+    $LocalPlotCropsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -23259,7 +25901,11 @@ class $$LocalPlotCropsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalPlotCropsTable, LocalPlotCrop>(table),
-                  BaseReferences<_$AppDatabase, $LocalPlotCropsTable, LocalPlotCrop>(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalPlotCropsTable,
+                    LocalPlotCrop
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -23278,38 +25924,43 @@ typedef $$LocalPlotCropsTableProcessedTableManager =
       $$LocalPlotCropsTableAnnotationComposer,
       $$LocalPlotCropsTableCreateCompanionBuilder,
       $$LocalPlotCropsTableUpdateCompanionBuilder,
-      (LocalPlotCrop, BaseReferences<_$AppDatabase, $LocalPlotCropsTable, LocalPlotCrop>),
+      (
+        LocalPlotCrop,
+        BaseReferences<_$AppDatabase, $LocalPlotCropsTable, LocalPlotCrop>,
+      ),
       LocalPlotCrop,
       PrefetchHooks Function()
     >;
-typedef $$LocalPlotSeasonsTableCreateCompanionBuilder = LocalPlotSeasonsCompanion Function({
-  required String id,
-  required String plotId,
-  required int season,
-  Value<String?> training,
-  Value<int?> trainingCanes,
-  Value<String?> soil,
-  Value<String?> catchCrop,
-  Value<String?> notes,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalPlotSeasonsTableUpdateCompanionBuilder = LocalPlotSeasonsCompanion Function({
-  Value<String> id,
-  Value<String> plotId,
-  Value<int> season,
-  Value<String?> training,
-  Value<int?> trainingCanes,
-  Value<String?> soil,
-  Value<String?> catchCrop,
-  Value<String?> notes,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalPlotSeasonsTableCreateCompanionBuilder =
+    LocalPlotSeasonsCompanion Function({
+      required String id,
+      required String plotId,
+      required int season,
+      Value<String?> training,
+      Value<int?> trainingCanes,
+      Value<String?> soil,
+      Value<String?> catchCrop,
+      Value<String?> notes,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalPlotSeasonsTableUpdateCompanionBuilder =
+    LocalPlotSeasonsCompanion Function({
+      Value<String> id,
+      Value<String> plotId,
+      Value<int> season,
+      Value<String?> training,
+      Value<int?> trainingCanes,
+      Value<String?> soil,
+      Value<String?> catchCrop,
+      Value<String?> notes,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
 class $$LocalPlotSeasonsTableFilterComposer
     extends Composer<_$AppDatabase, $LocalPlotSeasonsTable> {
@@ -23320,38 +25971,60 @@ class $$LocalPlotSeasonsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get season =>
-      $composableBuilder(column: $table.season, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get training =>
-      $composableBuilder(column: $table.training, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get training => $composableBuilder(
+    column: $table.training,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get trainingCanes =>
-      $composableBuilder(column: $table.trainingCanes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get trainingCanes => $composableBuilder(
+    column: $table.trainingCanes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get soil =>
-      $composableBuilder(column: $table.soil, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get soil => $composableBuilder(
+    column: $table.soil,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get catchCrop =>
-      $composableBuilder(column: $table.catchCrop, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get catchCrop => $composableBuilder(
+    column: $table.catchCrop,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalPlotSeasonsTableOrderingComposer
@@ -23363,40 +26036,60 @@ class $$LocalPlotSeasonsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get season =>
-      $composableBuilder(column: $table.season, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get training =>
-      $composableBuilder(column: $table.training, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get training => $composableBuilder(
+    column: $table.training,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<int> get trainingCanes => $composableBuilder(
     column: $table.trainingCanes,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get soil =>
-      $composableBuilder(column: $table.soil, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get soil => $composableBuilder(
+    column: $table.soil,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get catchCrop =>
-      $composableBuilder(column: $table.catchCrop, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get catchCrop => $composableBuilder(
+    column: $table.catchCrop,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalPlotSeasonsTableAnnotationComposer
@@ -23420,8 +26113,10 @@ class $$LocalPlotSeasonsTableAnnotationComposer
   GeneratedColumn<String> get training =>
       $composableBuilder(column: $table.training, builder: (column) => column);
 
-  GeneratedColumn<int> get trainingCanes =>
-      $composableBuilder(column: $table.trainingCanes, builder: (column) => column);
+  GeneratedColumn<int> get trainingCanes => $composableBuilder(
+    column: $table.trainingCanes,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get soil =>
       $composableBuilder(column: $table.soil, builder: (column) => column);
@@ -23453,12 +26148,21 @@ class $$LocalPlotSeasonsTableTableManager
           $$LocalPlotSeasonsTableAnnotationComposer,
           $$LocalPlotSeasonsTableCreateCompanionBuilder,
           $$LocalPlotSeasonsTableUpdateCompanionBuilder,
-          (LocalPlotSeason, BaseReferences<_$AppDatabase, $LocalPlotSeasonsTable, LocalPlotSeason>),
+          (
+            LocalPlotSeason,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalPlotSeasonsTable,
+              LocalPlotSeason
+            >,
+          ),
           LocalPlotSeason,
           PrefetchHooks Function()
         > {
-  $$LocalPlotSeasonsTableTableManager(_$AppDatabase db, $LocalPlotSeasonsTable table)
-    : super(
+  $$LocalPlotSeasonsTableTableManager(
+    _$AppDatabase db,
+    $LocalPlotSeasonsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -23528,11 +26232,11 @@ class $$LocalPlotSeasonsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalPlotSeasonsTable, LocalPlotSeason>(table),
-                  BaseReferences<_$AppDatabase, $LocalPlotSeasonsTable, LocalPlotSeason>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalPlotSeasonsTable,
+                    LocalPlotSeason
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -23551,32 +26255,38 @@ typedef $$LocalPlotSeasonsTableProcessedTableManager =
       $$LocalPlotSeasonsTableAnnotationComposer,
       $$LocalPlotSeasonsTableCreateCompanionBuilder,
       $$LocalPlotSeasonsTableUpdateCompanionBuilder,
-      (LocalPlotSeason, BaseReferences<_$AppDatabase, $LocalPlotSeasonsTable, LocalPlotSeason>),
+      (
+        LocalPlotSeason,
+        BaseReferences<_$AppDatabase, $LocalPlotSeasonsTable, LocalPlotSeason>,
+      ),
       LocalPlotSeason,
       PrefetchHooks Function()
     >;
-typedef $$LocalPlotGroupsTableCreateCompanionBuilder = LocalPlotGroupsCompanion Function({
-  required String id,
-  required String name,
-  required String color,
-  required String plotIds,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalPlotGroupsTableUpdateCompanionBuilder = LocalPlotGroupsCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String> color,
-  Value<String> plotIds,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalPlotGroupsTableCreateCompanionBuilder =
+    LocalPlotGroupsCompanion Function({
+      required String id,
+      required String name,
+      required String color,
+      required String plotIds,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalPlotGroupsTableUpdateCompanionBuilder =
+    LocalPlotGroupsCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String> color,
+      Value<String> plotIds,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
-class $$LocalPlotGroupsTableFilterComposer extends Composer<_$AppDatabase, $LocalPlotGroupsTable> {
+class $$LocalPlotGroupsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalPlotGroupsTable> {
   $$LocalPlotGroupsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -23584,26 +26294,40 @@ class $$LocalPlotGroupsTableFilterComposer extends Composer<_$AppDatabase, $Loca
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get color =>
-      $composableBuilder(column: $table.color, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get plotIds =>
-      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get plotIds => $composableBuilder(
+    column: $table.plotIds,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalPlotGroupsTableOrderingComposer
@@ -23615,26 +26339,40 @@ class $$LocalPlotGroupsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get color =>
-      $composableBuilder(column: $table.color, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get plotIds =>
-      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get plotIds => $composableBuilder(
+    column: $table.plotIds,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalPlotGroupsTableAnnotationComposer
@@ -23679,12 +26417,21 @@ class $$LocalPlotGroupsTableTableManager
           $$LocalPlotGroupsTableAnnotationComposer,
           $$LocalPlotGroupsTableCreateCompanionBuilder,
           $$LocalPlotGroupsTableUpdateCompanionBuilder,
-          (LocalPlotGroup, BaseReferences<_$AppDatabase, $LocalPlotGroupsTable, LocalPlotGroup>),
+          (
+            LocalPlotGroup,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalPlotGroupsTable,
+              LocalPlotGroup
+            >,
+          ),
           LocalPlotGroup,
           PrefetchHooks Function()
         > {
-  $$LocalPlotGroupsTableTableManager(_$AppDatabase db, $LocalPlotGroupsTable table)
-    : super(
+  $$LocalPlotGroupsTableTableManager(
+    _$AppDatabase db,
+    $LocalPlotGroupsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -23738,11 +26485,11 @@ class $$LocalPlotGroupsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalPlotGroupsTable, LocalPlotGroup>(table),
-                  BaseReferences<_$AppDatabase, $LocalPlotGroupsTable, LocalPlotGroup>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalPlotGroupsTable,
+                    LocalPlotGroup
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -23761,42 +26508,48 @@ typedef $$LocalPlotGroupsTableProcessedTableManager =
       $$LocalPlotGroupsTableAnnotationComposer,
       $$LocalPlotGroupsTableCreateCompanionBuilder,
       $$LocalPlotGroupsTableUpdateCompanionBuilder,
-      (LocalPlotGroup, BaseReferences<_$AppDatabase, $LocalPlotGroupsTable, LocalPlotGroup>),
+      (
+        LocalPlotGroup,
+        BaseReferences<_$AppDatabase, $LocalPlotGroupsTable, LocalPlotGroup>,
+      ),
       LocalPlotGroup,
       PrefetchHooks Function()
     >;
-typedef $$LocalProductsTableCreateCompanionBuilder = LocalProductsCompanion Function({
-  required String id,
-  required String kind,
-  required String name,
-  Value<String?> registrationNumber,
-  required String unit,
-  Value<String?> approvalStatus,
-  Value<DateTime?> authorizedUntil,
-  Value<DateTime?> useBy,
-  required String data,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalProductsTableUpdateCompanionBuilder = LocalProductsCompanion Function({
-  Value<String> id,
-  Value<String> kind,
-  Value<String> name,
-  Value<String?> registrationNumber,
-  Value<String> unit,
-  Value<String?> approvalStatus,
-  Value<DateTime?> authorizedUntil,
-  Value<DateTime?> useBy,
-  Value<String> data,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalProductsTableCreateCompanionBuilder =
+    LocalProductsCompanion Function({
+      required String id,
+      required String kind,
+      required String name,
+      Value<String?> registrationNumber,
+      required String unit,
+      Value<String?> approvalStatus,
+      Value<DateTime?> authorizedUntil,
+      Value<DateTime?> useBy,
+      required String data,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalProductsTableUpdateCompanionBuilder =
+    LocalProductsCompanion Function({
+      Value<String> id,
+      Value<String> kind,
+      Value<String> name,
+      Value<String?> registrationNumber,
+      Value<String> unit,
+      Value<String?> approvalStatus,
+      Value<DateTime?> authorizedUntil,
+      Value<DateTime?> useBy,
+      Value<String> data,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
-class $$LocalProductsTableFilterComposer extends Composer<_$AppDatabase, $LocalProductsTable> {
+class $$LocalProductsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalProductsTable> {
   $$LocalProductsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -23804,48 +26557,69 @@ class $$LocalProductsTableFilterComposer extends Composer<_$AppDatabase, $LocalP
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get registrationNumber => $composableBuilder(
     column: $table.registrationNumber,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get unit =>
-      $composableBuilder(column: $table.unit, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get approvalStatus =>
-      $composableBuilder(column: $table.approvalStatus, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get approvalStatus => $composableBuilder(
+    column: $table.approvalStatus,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<DateTime> get authorizedUntil => $composableBuilder(
     column: $table.authorizedUntil,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get useBy =>
-      $composableBuilder(column: $table.useBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get useBy => $composableBuilder(
+    column: $table.useBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get data =>
-      $composableBuilder(column: $table.data, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$LocalProductsTableOrderingComposer extends Composer<_$AppDatabase, $LocalProductsTable> {
+class $$LocalProductsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalProductsTable> {
   $$LocalProductsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -23853,22 +26627,30 @@ class $$LocalProductsTableOrderingComposer extends Composer<_$AppDatabase, $Loca
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get registrationNumber => $composableBuilder(
     column: $table.registrationNumber,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get unit =>
-      $composableBuilder(column: $table.unit, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get unit => $composableBuilder(
+    column: $table.unit,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get approvalStatus => $composableBuilder(
     column: $table.approvalStatus,
@@ -23880,23 +26662,34 @@ class $$LocalProductsTableOrderingComposer extends Composer<_$AppDatabase, $Loca
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get useBy =>
-      $composableBuilder(column: $table.useBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get useBy => $composableBuilder(
+    column: $table.useBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get data =>
-      $composableBuilder(column: $table.data, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$LocalProductsTableAnnotationComposer extends Composer<_$AppDatabase, $LocalProductsTable> {
+class $$LocalProductsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalProductsTable> {
   $$LocalProductsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -23913,17 +26706,23 @@ class $$LocalProductsTableAnnotationComposer extends Composer<_$AppDatabase, $Lo
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<String> get registrationNumber =>
-      $composableBuilder(column: $table.registrationNumber, builder: (column) => column);
+  GeneratedColumn<String> get registrationNumber => $composableBuilder(
+    column: $table.registrationNumber,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get unit =>
       $composableBuilder(column: $table.unit, builder: (column) => column);
 
-  GeneratedColumn<String> get approvalStatus =>
-      $composableBuilder(column: $table.approvalStatus, builder: (column) => column);
+  GeneratedColumn<String> get approvalStatus => $composableBuilder(
+    column: $table.approvalStatus,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<DateTime> get authorizedUntil =>
-      $composableBuilder(column: $table.authorizedUntil, builder: (column) => column);
+  GeneratedColumn<DateTime> get authorizedUntil => $composableBuilder(
+    column: $table.authorizedUntil,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get useBy =>
       $composableBuilder(column: $table.useBy, builder: (column) => column);
@@ -23952,7 +26751,10 @@ class $$LocalProductsTableTableManager
           $$LocalProductsTableAnnotationComposer,
           $$LocalProductsTableCreateCompanionBuilder,
           $$LocalProductsTableUpdateCompanionBuilder,
-          (LocalProduct, BaseReferences<_$AppDatabase, $LocalProductsTable, LocalProduct>),
+          (
+            LocalProduct,
+            BaseReferences<_$AppDatabase, $LocalProductsTable, LocalProduct>,
+          ),
           LocalProduct,
           PrefetchHooks Function()
         > {
@@ -23961,7 +26763,8 @@ class $$LocalProductsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$LocalProductsTableFilterComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$LocalProductsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
               $$LocalProductsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
@@ -24030,7 +26833,11 @@ class $$LocalProductsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalProductsTable, LocalProduct>(table),
-                  BaseReferences<_$AppDatabase, $LocalProductsTable, LocalProduct>(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalProductsTable,
+                    LocalProduct
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -24049,54 +26856,59 @@ typedef $$LocalProductsTableProcessedTableManager =
       $$LocalProductsTableAnnotationComposer,
       $$LocalProductsTableCreateCompanionBuilder,
       $$LocalProductsTableUpdateCompanionBuilder,
-      (LocalProduct, BaseReferences<_$AppDatabase, $LocalProductsTable, LocalProduct>),
+      (
+        LocalProduct,
+        BaseReferences<_$AppDatabase, $LocalProductsTable, LocalProduct>,
+      ),
       LocalProduct,
       PrefetchHooks Function()
     >;
-typedef $$LocalStockMovementsTableCreateCompanionBuilder = LocalStockMovementsCompanion Function({
-  required String id,
-  required String productId,
-  required String kind,
-  required double quantity,
-  Value<int?> packageCount,
-  Value<double?> packageSize,
-  Value<double?> unitPrice,
-  Value<double?> countedQuantity,
-  required DateTime ts,
-  Value<String?> notes,
-  Value<String?> sprayApplicationId,
-  required DateTime createdAt,
-  required String createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  required RowSyncState syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
-typedef $$LocalStockMovementsTableUpdateCompanionBuilder = LocalStockMovementsCompanion Function({
-  Value<String> id,
-  Value<String> productId,
-  Value<String> kind,
-  Value<double> quantity,
-  Value<int?> packageCount,
-  Value<double?> packageSize,
-  Value<double?> unitPrice,
-  Value<double?> countedQuantity,
-  Value<DateTime> ts,
-  Value<String?> notes,
-  Value<String?> sprayApplicationId,
-  Value<DateTime> createdAt,
-  Value<String> createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  Value<RowSyncState> syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
+typedef $$LocalStockMovementsTableCreateCompanionBuilder =
+    LocalStockMovementsCompanion Function({
+      required String id,
+      required String productId,
+      required String kind,
+      required double quantity,
+      Value<int?> packageCount,
+      Value<double?> packageSize,
+      Value<double?> unitPrice,
+      Value<double?> countedQuantity,
+      required DateTime ts,
+      Value<String?> notes,
+      Value<String?> sprayApplicationId,
+      required DateTime createdAt,
+      required String createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      required RowSyncState syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
+typedef $$LocalStockMovementsTableUpdateCompanionBuilder =
+    LocalStockMovementsCompanion Function({
+      Value<String> id,
+      Value<String> productId,
+      Value<String> kind,
+      Value<double> quantity,
+      Value<int?> packageCount,
+      Value<double?> packageSize,
+      Value<double?> unitPrice,
+      Value<double?> countedQuantity,
+      Value<DateTime> ts,
+      Value<String?> notes,
+      Value<String?> sprayApplicationId,
+      Value<DateTime> createdAt,
+      Value<String> createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      Value<RowSyncState> syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
 
 class $$LocalStockMovementsTableFilterComposer
     extends Composer<_$AppDatabase, $LocalStockMovementsTable> {
@@ -24107,69 +26919,101 @@ class $$LocalStockMovementsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get quantity =>
-      $composableBuilder(column: $table.quantity, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get packageCount =>
-      $composableBuilder(column: $table.packageCount, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get packageCount => $composableBuilder(
+    column: $table.packageCount,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get packageSize =>
-      $composableBuilder(column: $table.packageSize, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get packageSize => $composableBuilder(
+    column: $table.packageSize,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get unitPrice =>
-      $composableBuilder(column: $table.unitPrice, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get unitPrice => $composableBuilder(
+    column: $table.unitPrice,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<double> get countedQuantity => $composableBuilder(
     column: $table.countedQuantity,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get sprayApplicationId => $composableBuilder(
     column: $table.sprayApplicationId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
-      $composableBuilder(
-        column: $table.syncState,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String>
+  get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalStockMovementsTableOrderingComposer
@@ -24181,66 +27025,100 @@ class $$LocalStockMovementsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get quantity =>
-      $composableBuilder(column: $table.quantity, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get quantity => $composableBuilder(
+    column: $table.quantity,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get packageCount =>
-      $composableBuilder(column: $table.packageCount, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get packageCount => $composableBuilder(
+    column: $table.packageCount,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get packageSize =>
-      $composableBuilder(column: $table.packageSize, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get packageSize => $composableBuilder(
+    column: $table.packageSize,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get unitPrice =>
-      $composableBuilder(column: $table.unitPrice, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get unitPrice => $composableBuilder(
+    column: $table.unitPrice,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get countedQuantity => $composableBuilder(
     column: $table.countedQuantity,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get sprayApplicationId => $composableBuilder(
     column: $table.sprayApplicationId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalStockMovementsTableAnnotationComposer
@@ -24264,17 +27142,23 @@ class $$LocalStockMovementsTableAnnotationComposer
   GeneratedColumn<double> get quantity =>
       $composableBuilder(column: $table.quantity, builder: (column) => column);
 
-  GeneratedColumn<int> get packageCount =>
-      $composableBuilder(column: $table.packageCount, builder: (column) => column);
+  GeneratedColumn<int> get packageCount => $composableBuilder(
+    column: $table.packageCount,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<double> get packageSize =>
-      $composableBuilder(column: $table.packageSize, builder: (column) => column);
+  GeneratedColumn<double> get packageSize => $composableBuilder(
+    column: $table.packageSize,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get unitPrice =>
       $composableBuilder(column: $table.unitPrice, builder: (column) => column);
 
-  GeneratedColumn<double> get countedQuantity =>
-      $composableBuilder(column: $table.countedQuantity, builder: (column) => column);
+  GeneratedColumn<double> get countedQuantity => $composableBuilder(
+    column: $table.countedQuantity,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get ts =>
       $composableBuilder(column: $table.ts, builder: (column) => column);
@@ -24282,8 +27166,10 @@ class $$LocalStockMovementsTableAnnotationComposer
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
 
-  GeneratedColumn<String> get sprayApplicationId =>
-      $composableBuilder(column: $table.sprayApplicationId, builder: (column) => column);
+  GeneratedColumn<String> get sprayApplicationId => $composableBuilder(
+    column: $table.sprayApplicationId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -24294,11 +27180,15 @@ class $$LocalStockMovementsTableAnnotationComposer
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
 
-  GeneratedColumn<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+  GeneratedColumn<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+  GeneratedColumn<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get serverSeq =>
       $composableBuilder(column: $table.serverSeq, builder: (column) => column);
@@ -24306,8 +27196,10 @@ class $$LocalStockMovementsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+  GeneratedColumn<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalStockMovementsTableTableManager
@@ -24323,22 +27215,34 @@ class $$LocalStockMovementsTableTableManager
           $$LocalStockMovementsTableUpdateCompanionBuilder,
           (
             LocalStockMovement,
-            BaseReferences<_$AppDatabase, $LocalStockMovementsTable, LocalStockMovement>,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalStockMovementsTable,
+              LocalStockMovement
+            >,
           ),
           LocalStockMovement,
           PrefetchHooks Function()
         > {
-  $$LocalStockMovementsTableTableManager(_$AppDatabase db, $LocalStockMovementsTable table)
-    : super(
+  $$LocalStockMovementsTableTableManager(
+    _$AppDatabase db,
+    $LocalStockMovementsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$LocalStockMovementsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$LocalStockMovementsTableOrderingComposer($db: db, $table: table),
+              $$LocalStockMovementsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
-              $$LocalStockMovementsTableAnnotationComposer($db: db, $table: table),
+              $$LocalStockMovementsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -24430,12 +27334,14 @@ class $$LocalStockMovementsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalStockMovementsTable, LocalStockMovement>(table),
-                  BaseReferences<_$AppDatabase, $LocalStockMovementsTable, LocalStockMovement>(
-                    db,
+                  e.readTable<$LocalStockMovementsTable, LocalStockMovement>(
                     table,
-                    e,
                   ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalStockMovementsTable,
+                    LocalStockMovement
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -24456,33 +27362,40 @@ typedef $$LocalStockMovementsTableProcessedTableManager =
       $$LocalStockMovementsTableUpdateCompanionBuilder,
       (
         LocalStockMovement,
-        BaseReferences<_$AppDatabase, $LocalStockMovementsTable, LocalStockMovement>,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalStockMovementsTable,
+          LocalStockMovement
+        >,
       ),
       LocalStockMovement,
       PrefetchHooks Function()
     >;
-typedef $$LocalSprayPlansTableCreateCompanionBuilder = LocalSprayPlansCompanion Function({
-  required String id,
-  required DateTime plannedDate,
-  required String status,
-  required String data,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalSprayPlansTableUpdateCompanionBuilder = LocalSprayPlansCompanion Function({
-  Value<String> id,
-  Value<DateTime> plannedDate,
-  Value<String> status,
-  Value<String> data,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalSprayPlansTableCreateCompanionBuilder =
+    LocalSprayPlansCompanion Function({
+      required String id,
+      required DateTime plannedDate,
+      required String status,
+      required String data,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalSprayPlansTableUpdateCompanionBuilder =
+    LocalSprayPlansCompanion Function({
+      Value<String> id,
+      Value<DateTime> plannedDate,
+      Value<String> status,
+      Value<String> data,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
-class $$LocalSprayPlansTableFilterComposer extends Composer<_$AppDatabase, $LocalSprayPlansTable> {
+class $$LocalSprayPlansTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalSprayPlansTable> {
   $$LocalSprayPlansTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -24490,26 +27403,40 @@ class $$LocalSprayPlansTableFilterComposer extends Composer<_$AppDatabase, $Loca
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get plannedDate =>
-      $composableBuilder(column: $table.plannedDate, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get plannedDate => $composableBuilder(
+    column: $table.plannedDate,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get data =>
-      $composableBuilder(column: $table.data, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalSprayPlansTableOrderingComposer
@@ -24521,26 +27448,40 @@ class $$LocalSprayPlansTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get plannedDate =>
-      $composableBuilder(column: $table.plannedDate, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get plannedDate => $composableBuilder(
+    column: $table.plannedDate,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get data =>
-      $composableBuilder(column: $table.data, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get data => $composableBuilder(
+    column: $table.data,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalSprayPlansTableAnnotationComposer
@@ -24555,8 +27496,10 @@ class $$LocalSprayPlansTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get plannedDate =>
-      $composableBuilder(column: $table.plannedDate, builder: (column) => column);
+  GeneratedColumn<DateTime> get plannedDate => $composableBuilder(
+    column: $table.plannedDate,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
@@ -24585,12 +27528,21 @@ class $$LocalSprayPlansTableTableManager
           $$LocalSprayPlansTableAnnotationComposer,
           $$LocalSprayPlansTableCreateCompanionBuilder,
           $$LocalSprayPlansTableUpdateCompanionBuilder,
-          (LocalSprayPlan, BaseReferences<_$AppDatabase, $LocalSprayPlansTable, LocalSprayPlan>),
+          (
+            LocalSprayPlan,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalSprayPlansTable,
+              LocalSprayPlan
+            >,
+          ),
           LocalSprayPlan,
           PrefetchHooks Function()
         > {
-  $$LocalSprayPlansTableTableManager(_$AppDatabase db, $LocalSprayPlansTable table)
-    : super(
+  $$LocalSprayPlansTableTableManager(
+    _$AppDatabase db,
+    $LocalSprayPlansTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -24644,11 +27596,11 @@ class $$LocalSprayPlansTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalSprayPlansTable, LocalSprayPlan>(table),
-                  BaseReferences<_$AppDatabase, $LocalSprayPlansTable, LocalSprayPlan>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalSprayPlansTable,
+                    LocalSprayPlan
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -24667,32 +27619,37 @@ typedef $$LocalSprayPlansTableProcessedTableManager =
       $$LocalSprayPlansTableAnnotationComposer,
       $$LocalSprayPlansTableCreateCompanionBuilder,
       $$LocalSprayPlansTableUpdateCompanionBuilder,
-      (LocalSprayPlan, BaseReferences<_$AppDatabase, $LocalSprayPlansTable, LocalSprayPlan>),
+      (
+        LocalSprayPlan,
+        BaseReferences<_$AppDatabase, $LocalSprayPlansTable, LocalSprayPlan>,
+      ),
       LocalSprayPlan,
       PrefetchHooks Function()
     >;
-typedef $$LocalSprayPlanItemsTableCreateCompanionBuilder = LocalSprayPlanItemsCompanion Function({
-  required String id,
-  required String planId,
-  required String productId,
-  required double dosePerHa,
-  required int position,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalSprayPlanItemsTableUpdateCompanionBuilder = LocalSprayPlanItemsCompanion Function({
-  Value<String> id,
-  Value<String> planId,
-  Value<String> productId,
-  Value<double> dosePerHa,
-  Value<int> position,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalSprayPlanItemsTableCreateCompanionBuilder =
+    LocalSprayPlanItemsCompanion Function({
+      required String id,
+      required String planId,
+      required String productId,
+      required double dosePerHa,
+      required int position,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalSprayPlanItemsTableUpdateCompanionBuilder =
+    LocalSprayPlanItemsCompanion Function({
+      Value<String> id,
+      Value<String> planId,
+      Value<String> productId,
+      Value<double> dosePerHa,
+      Value<int> position,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
 class $$LocalSprayPlanItemsTableFilterComposer
     extends Composer<_$AppDatabase, $LocalSprayPlanItemsTable> {
@@ -24703,29 +27660,45 @@ class $$LocalSprayPlanItemsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get planId =>
-      $composableBuilder(column: $table.planId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get planId => $composableBuilder(
+    column: $table.planId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get dosePerHa =>
-      $composableBuilder(column: $table.dosePerHa, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get dosePerHa => $composableBuilder(
+    column: $table.dosePerHa,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get position =>
-      $composableBuilder(column: $table.position, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalSprayPlanItemsTableOrderingComposer
@@ -24737,29 +27710,45 @@ class $$LocalSprayPlanItemsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get planId =>
-      $composableBuilder(column: $table.planId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get planId => $composableBuilder(
+    column: $table.planId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get dosePerHa =>
-      $composableBuilder(column: $table.dosePerHa, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get dosePerHa => $composableBuilder(
+    column: $table.dosePerHa,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get position =>
-      $composableBuilder(column: $table.position, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalSprayPlanItemsTableAnnotationComposer
@@ -24809,22 +27798,34 @@ class $$LocalSprayPlanItemsTableTableManager
           $$LocalSprayPlanItemsTableUpdateCompanionBuilder,
           (
             LocalSprayPlanItem,
-            BaseReferences<_$AppDatabase, $LocalSprayPlanItemsTable, LocalSprayPlanItem>,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalSprayPlanItemsTable,
+              LocalSprayPlanItem
+            >,
           ),
           LocalSprayPlanItem,
           PrefetchHooks Function()
         > {
-  $$LocalSprayPlanItemsTableTableManager(_$AppDatabase db, $LocalSprayPlanItemsTable table)
-    : super(
+  $$LocalSprayPlanItemsTableTableManager(
+    _$AppDatabase db,
+    $LocalSprayPlanItemsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$LocalSprayPlanItemsTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$LocalSprayPlanItemsTableOrderingComposer($db: db, $table: table),
+              $$LocalSprayPlanItemsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
-              $$LocalSprayPlanItemsTableAnnotationComposer($db: db, $table: table),
+              $$LocalSprayPlanItemsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -24872,12 +27873,14 @@ class $$LocalSprayPlanItemsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalSprayPlanItemsTable, LocalSprayPlanItem>(table),
-                  BaseReferences<_$AppDatabase, $LocalSprayPlanItemsTable, LocalSprayPlanItem>(
-                    db,
+                  e.readTable<$LocalSprayPlanItemsTable, LocalSprayPlanItem>(
                     table,
-                    e,
                   ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalSprayPlanItemsTable,
+                    LocalSprayPlanItem
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -24898,7 +27901,11 @@ typedef $$LocalSprayPlanItemsTableProcessedTableManager =
       $$LocalSprayPlanItemsTableUpdateCompanionBuilder,
       (
         LocalSprayPlanItem,
-        BaseReferences<_$AppDatabase, $LocalSprayPlanItemsTable, LocalSprayPlanItem>,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalSprayPlanItemsTable,
+          LocalSprayPlanItem
+        >,
       ),
       LocalSprayPlanItem,
       PrefetchHooks Function()
@@ -24959,67 +27966,101 @@ class $$LocalSprayApplicationsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get planId =>
-      $composableBuilder(column: $table.planId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get planId => $composableBuilder(
+    column: $table.planId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get applicatorUserId => $composableBuilder(
     column: $table.applicatorUserId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<DateTime> get startedAt =>
-      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get endedAt =>
-      $composableBuilder(column: $table.endedAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get bbchStage =>
-      $composableBuilder(column: $table.bbchStage, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get bbchStage => $composableBuilder(
+    column: $table.bbchStage,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get waterLPerHa =>
-      $composableBuilder(column: $table.waterLPerHa, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get waterLPerHa => $composableBuilder(
+    column: $table.waterLPerHa,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get plantHeightCm =>
-      $composableBuilder(column: $table.plantHeightCm, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get plantHeightCm => $composableBuilder(
+    column: $table.plantHeightCm,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get target =>
-      $composableBuilder(column: $table.target, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get weatherNote =>
-      $composableBuilder(column: $table.weatherNote, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get weatherNote => $composableBuilder(
+    column: $table.weatherNote,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
-      $composableBuilder(
-        column: $table.syncState,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String>
+  get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalSprayApplicationsTableOrderingComposer
@@ -25031,66 +28072,100 @@ class $$LocalSprayApplicationsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get planId =>
-      $composableBuilder(column: $table.planId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get planId => $composableBuilder(
+    column: $table.planId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get applicatorUserId => $composableBuilder(
     column: $table.applicatorUserId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<DateTime> get startedAt =>
-      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get endedAt =>
-      $composableBuilder(column: $table.endedAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get bbchStage =>
-      $composableBuilder(column: $table.bbchStage, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get bbchStage => $composableBuilder(
+    column: $table.bbchStage,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get waterLPerHa =>
-      $composableBuilder(column: $table.waterLPerHa, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get waterLPerHa => $composableBuilder(
+    column: $table.waterLPerHa,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get plantHeightCm => $composableBuilder(
     column: $table.plantHeightCm,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get target =>
-      $composableBuilder(column: $table.target, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get weatherNote =>
-      $composableBuilder(column: $table.weatherNote, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get weatherNote => $composableBuilder(
+    column: $table.weatherNote,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalSprayApplicationsTableAnnotationComposer
@@ -25108,8 +28183,10 @@ class $$LocalSprayApplicationsTableAnnotationComposer
   GeneratedColumn<String> get planId =>
       $composableBuilder(column: $table.planId, builder: (column) => column);
 
-  GeneratedColumn<String> get applicatorUserId =>
-      $composableBuilder(column: $table.applicatorUserId, builder: (column) => column);
+  GeneratedColumn<String> get applicatorUserId => $composableBuilder(
+    column: $table.applicatorUserId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => column);
@@ -25120,17 +28197,23 @@ class $$LocalSprayApplicationsTableAnnotationComposer
   GeneratedColumn<String> get bbchStage =>
       $composableBuilder(column: $table.bbchStage, builder: (column) => column);
 
-  GeneratedColumn<double> get waterLPerHa =>
-      $composableBuilder(column: $table.waterLPerHa, builder: (column) => column);
+  GeneratedColumn<double> get waterLPerHa => $composableBuilder(
+    column: $table.waterLPerHa,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<double> get plantHeightCm =>
-      $composableBuilder(column: $table.plantHeightCm, builder: (column) => column);
+  GeneratedColumn<double> get plantHeightCm => $composableBuilder(
+    column: $table.plantHeightCm,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get target =>
       $composableBuilder(column: $table.target, builder: (column) => column);
 
-  GeneratedColumn<String> get weatherNote =>
-      $composableBuilder(column: $table.weatherNote, builder: (column) => column);
+  GeneratedColumn<String> get weatherNote => $composableBuilder(
+    column: $table.weatherNote,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
@@ -25144,11 +28227,15 @@ class $$LocalSprayApplicationsTableAnnotationComposer
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
 
-  GeneratedColumn<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+  GeneratedColumn<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+  GeneratedColumn<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get serverSeq =>
       $composableBuilder(column: $table.serverSeq, builder: (column) => column);
@@ -25156,8 +28243,10 @@ class $$LocalSprayApplicationsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+  GeneratedColumn<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalSprayApplicationsTableTableManager
@@ -25173,22 +28262,37 @@ class $$LocalSprayApplicationsTableTableManager
           $$LocalSprayApplicationsTableUpdateCompanionBuilder,
           (
             LocalSprayApplication,
-            BaseReferences<_$AppDatabase, $LocalSprayApplicationsTable, LocalSprayApplication>,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalSprayApplicationsTable,
+              LocalSprayApplication
+            >,
           ),
           LocalSprayApplication,
           PrefetchHooks Function()
         > {
-  $$LocalSprayApplicationsTableTableManager(_$AppDatabase db, $LocalSprayApplicationsTable table)
-    : super(
+  $$LocalSprayApplicationsTableTableManager(
+    _$AppDatabase db,
+    $LocalSprayApplicationsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$LocalSprayApplicationsTableFilterComposer($db: db, $table: table),
+              $$LocalSprayApplicationsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
-              $$LocalSprayApplicationsTableOrderingComposer($db: db, $table: table),
+              $$LocalSprayApplicationsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
-              $$LocalSprayApplicationsTableAnnotationComposer($db: db, $table: table),
+              $$LocalSprayApplicationsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -25280,7 +28384,10 @@ class $$LocalSprayApplicationsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalSprayApplicationsTable, LocalSprayApplication>(table),
+                  e.readTable<
+                    $LocalSprayApplicationsTable,
+                    LocalSprayApplication
+                  >(table),
                   BaseReferences<
                     _$AppDatabase,
                     $LocalSprayApplicationsTable,
@@ -25306,7 +28413,11 @@ typedef $$LocalSprayApplicationsTableProcessedTableManager =
       $$LocalSprayApplicationsTableUpdateCompanionBuilder,
       (
         LocalSprayApplication,
-        BaseReferences<_$AppDatabase, $LocalSprayApplicationsTable, LocalSprayApplication>,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalSprayApplicationsTable,
+          LocalSprayApplication
+        >,
       ),
       LocalSprayApplication,
       PrefetchHooks Function()
@@ -25339,20 +28450,30 @@ class $$LocalSprayApplicationPlotsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get applicationId =>
-      $composableBuilder(column: $table.applicationId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get applicationId => $composableBuilder(
+    column: $table.applicationId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get treatedAreaM2 =>
-      $composableBuilder(column: $table.treatedAreaM2, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get treatedAreaM2 => $composableBuilder(
+    column: $table.treatedAreaM2,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get cropEppoCode =>
-      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get cropEppoCode => $composableBuilder(
+    column: $table.cropEppoCode,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalSprayApplicationPlotsTableOrderingComposer
@@ -25364,24 +28485,30 @@ class $$LocalSprayApplicationPlotsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get applicationId => $composableBuilder(
     column: $table.applicationId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get treatedAreaM2 => $composableBuilder(
     column: $table.treatedAreaM2,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get cropEppoCode =>
-      $composableBuilder(column: $table.cropEppoCode, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get cropEppoCode => $composableBuilder(
+    column: $table.cropEppoCode,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalSprayApplicationPlotsTableAnnotationComposer
@@ -25396,17 +28523,23 @@ class $$LocalSprayApplicationPlotsTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get applicationId =>
-      $composableBuilder(column: $table.applicationId, builder: (column) => column);
+  GeneratedColumn<String> get applicationId => $composableBuilder(
+    column: $table.applicationId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get plotId =>
       $composableBuilder(column: $table.plotId, builder: (column) => column);
 
-  GeneratedColumn<double> get treatedAreaM2 =>
-      $composableBuilder(column: $table.treatedAreaM2, builder: (column) => column);
+  GeneratedColumn<double> get treatedAreaM2 => $composableBuilder(
+    column: $table.treatedAreaM2,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get cropEppoCode =>
-      $composableBuilder(column: $table.cropEppoCode, builder: (column) => column);
+  GeneratedColumn<String> get cropEppoCode => $composableBuilder(
+    column: $table.cropEppoCode,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalSprayApplicationPlotsTableTableManager
@@ -25439,11 +28572,20 @@ class $$LocalSprayApplicationPlotsTableTableManager
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$LocalSprayApplicationPlotsTableFilterComposer($db: db, $table: table),
+              $$LocalSprayApplicationPlotsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
-              $$LocalSprayApplicationPlotsTableOrderingComposer($db: db, $table: table),
+              $$LocalSprayApplicationPlotsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
-              $$LocalSprayApplicationPlotsTableAnnotationComposer($db: db, $table: table),
+              $$LocalSprayApplicationPlotsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -25479,7 +28621,10 @@ class $$LocalSprayApplicationPlotsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalSprayApplicationPlotsTable, LocalSprayApplicationPlot>(table),
+                  e.readTable<
+                    $LocalSprayApplicationPlotsTable,
+                    LocalSprayApplicationPlot
+                  >(table),
                   BaseReferences<
                     _$AppDatabase,
                     $LocalSprayApplicationPlotsTable,
@@ -25505,7 +28650,11 @@ typedef $$LocalSprayApplicationPlotsTableProcessedTableManager =
       $$LocalSprayApplicationPlotsTableUpdateCompanionBuilder,
       (
         LocalSprayApplicationPlot,
-        BaseReferences<_$AppDatabase, $LocalSprayApplicationPlotsTable, LocalSprayApplicationPlot>,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalSprayApplicationPlotsTable,
+          LocalSprayApplicationPlot
+        >,
       ),
       LocalSprayApplicationPlot,
       PrefetchHooks Function()
@@ -25542,23 +28691,35 @@ class $$LocalSprayApplicationItemsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get applicationId =>
-      $composableBuilder(column: $table.applicationId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get applicationId => $composableBuilder(
+    column: $table.applicationId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get dosePerHa =>
-      $composableBuilder(column: $table.dosePerHa, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get dosePerHa => $composableBuilder(
+    column: $table.dosePerHa,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get totalQuantity =>
-      $composableBuilder(column: $table.totalQuantity, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get totalQuantity => $composableBuilder(
+    column: $table.totalQuantity,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get productName =>
-      $composableBuilder(column: $table.productName, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get productName => $composableBuilder(
+    column: $table.productName,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get registrationNumber => $composableBuilder(
     column: $table.registrationNumber,
@@ -25575,27 +28736,35 @@ class $$LocalSprayApplicationItemsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get applicationId => $composableBuilder(
     column: $table.applicationId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get dosePerHa =>
-      $composableBuilder(column: $table.dosePerHa, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get dosePerHa => $composableBuilder(
+    column: $table.dosePerHa,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get totalQuantity => $composableBuilder(
     column: $table.totalQuantity,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get productName =>
-      $composableBuilder(column: $table.productName, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get productName => $composableBuilder(
+    column: $table.productName,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get registrationNumber => $composableBuilder(
     column: $table.registrationNumber,
@@ -25615,8 +28784,10 @@ class $$LocalSprayApplicationItemsTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get applicationId =>
-      $composableBuilder(column: $table.applicationId, builder: (column) => column);
+  GeneratedColumn<String> get applicationId => $composableBuilder(
+    column: $table.applicationId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get productId =>
       $composableBuilder(column: $table.productId, builder: (column) => column);
@@ -25624,14 +28795,20 @@ class $$LocalSprayApplicationItemsTableAnnotationComposer
   GeneratedColumn<double> get dosePerHa =>
       $composableBuilder(column: $table.dosePerHa, builder: (column) => column);
 
-  GeneratedColumn<double> get totalQuantity =>
-      $composableBuilder(column: $table.totalQuantity, builder: (column) => column);
+  GeneratedColumn<double> get totalQuantity => $composableBuilder(
+    column: $table.totalQuantity,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get productName =>
-      $composableBuilder(column: $table.productName, builder: (column) => column);
+  GeneratedColumn<String> get productName => $composableBuilder(
+    column: $table.productName,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get registrationNumber =>
-      $composableBuilder(column: $table.registrationNumber, builder: (column) => column);
+  GeneratedColumn<String> get registrationNumber => $composableBuilder(
+    column: $table.registrationNumber,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalSprayApplicationItemsTableTableManager
@@ -25664,11 +28841,20 @@ class $$LocalSprayApplicationItemsTableTableManager
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$LocalSprayApplicationItemsTableFilterComposer($db: db, $table: table),
+              $$LocalSprayApplicationItemsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
-              $$LocalSprayApplicationItemsTableOrderingComposer($db: db, $table: table),
+              $$LocalSprayApplicationItemsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
-              $$LocalSprayApplicationItemsTableAnnotationComposer($db: db, $table: table),
+              $$LocalSprayApplicationItemsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -25712,7 +28898,10 @@ class $$LocalSprayApplicationItemsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalSprayApplicationItemsTable, LocalSprayApplicationItem>(table),
+                  e.readTable<
+                    $LocalSprayApplicationItemsTable,
+                    LocalSprayApplicationItem
+                  >(table),
                   BaseReferences<
                     _$AppDatabase,
                     $LocalSprayApplicationItemsTable,
@@ -25738,39 +28927,46 @@ typedef $$LocalSprayApplicationItemsTableProcessedTableManager =
       $$LocalSprayApplicationItemsTableUpdateCompanionBuilder,
       (
         LocalSprayApplicationItem,
-        BaseReferences<_$AppDatabase, $LocalSprayApplicationItemsTable, LocalSprayApplicationItem>,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalSprayApplicationItemsTable,
+          LocalSprayApplicationItem
+        >,
       ),
       LocalSprayApplicationItem,
       PrefetchHooks Function()
     >;
-typedef $$LocalWorkTypesTableCreateCompanionBuilder = LocalWorkTypesCompanion Function({
-  required String id,
-  Value<String?> key,
-  required String nameL10n,
-  required String category,
-  required bool countsArea,
-  Value<String?> workGroup,
-  Value<String?> branch,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalWorkTypesTableUpdateCompanionBuilder = LocalWorkTypesCompanion Function({
-  Value<String> id,
-  Value<String?> key,
-  Value<String> nameL10n,
-  Value<String> category,
-  Value<bool> countsArea,
-  Value<String?> workGroup,
-  Value<String?> branch,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalWorkTypesTableCreateCompanionBuilder =
+    LocalWorkTypesCompanion Function({
+      required String id,
+      Value<String?> key,
+      required String nameL10n,
+      required String category,
+      required bool countsArea,
+      Value<String?> workGroup,
+      Value<String?> branch,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalWorkTypesTableUpdateCompanionBuilder =
+    LocalWorkTypesCompanion Function({
+      Value<String> id,
+      Value<String?> key,
+      Value<String> nameL10n,
+      Value<String> category,
+      Value<bool> countsArea,
+      Value<String?> workGroup,
+      Value<String?> branch,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
-class $$LocalWorkTypesTableFilterComposer extends Composer<_$AppDatabase, $LocalWorkTypesTable> {
+class $$LocalWorkTypesTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalWorkTypesTable> {
   $$LocalWorkTypesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -25778,38 +28974,59 @@ class $$LocalWorkTypesTableFilterComposer extends Composer<_$AppDatabase, $Local
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get key =>
-      $composableBuilder(column: $table.key, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get nameL10n =>
-      $composableBuilder(column: $table.nameL10n, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get nameL10n => $composableBuilder(
+    column: $table.nameL10n,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get countsArea =>
-      $composableBuilder(column: $table.countsArea, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get countsArea => $composableBuilder(
+    column: $table.countsArea,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get workGroup =>
-      $composableBuilder(column: $table.workGroup, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get workGroup => $composableBuilder(
+    column: $table.workGroup,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get branch =>
-      $composableBuilder(column: $table.branch, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get branch => $composableBuilder(
+    column: $table.branch,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$LocalWorkTypesTableOrderingComposer extends Composer<_$AppDatabase, $LocalWorkTypesTable> {
+class $$LocalWorkTypesTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalWorkTypesTable> {
   $$LocalWorkTypesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -25817,35 +29034,55 @@ class $$LocalWorkTypesTableOrderingComposer extends Composer<_$AppDatabase, $Loc
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get key =>
-      $composableBuilder(column: $table.key, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get nameL10n =>
-      $composableBuilder(column: $table.nameL10n, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get nameL10n => $composableBuilder(
+    column: $table.nameL10n,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get countsArea =>
-      $composableBuilder(column: $table.countsArea, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get countsArea => $composableBuilder(
+    column: $table.countsArea,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get workGroup =>
-      $composableBuilder(column: $table.workGroup, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get workGroup => $composableBuilder(
+    column: $table.workGroup,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get branch =>
-      $composableBuilder(column: $table.branch, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get branch => $composableBuilder(
+    column: $table.branch,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalWorkTypesTableAnnotationComposer
@@ -25869,8 +29106,10 @@ class $$LocalWorkTypesTableAnnotationComposer
   GeneratedColumn<String> get category =>
       $composableBuilder(column: $table.category, builder: (column) => column);
 
-  GeneratedColumn<bool> get countsArea =>
-      $composableBuilder(column: $table.countsArea, builder: (column) => column);
+  GeneratedColumn<bool> get countsArea => $composableBuilder(
+    column: $table.countsArea,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get workGroup =>
       $composableBuilder(column: $table.workGroup, builder: (column) => column);
@@ -25899,12 +29138,17 @@ class $$LocalWorkTypesTableTableManager
           $$LocalWorkTypesTableAnnotationComposer,
           $$LocalWorkTypesTableCreateCompanionBuilder,
           $$LocalWorkTypesTableUpdateCompanionBuilder,
-          (LocalWorkType, BaseReferences<_$AppDatabase, $LocalWorkTypesTable, LocalWorkType>),
+          (
+            LocalWorkType,
+            BaseReferences<_$AppDatabase, $LocalWorkTypesTable, LocalWorkType>,
+          ),
           LocalWorkType,
           PrefetchHooks Function()
         > {
-  $$LocalWorkTypesTableTableManager(_$AppDatabase db, $LocalWorkTypesTable table)
-    : super(
+  $$LocalWorkTypesTableTableManager(
+    _$AppDatabase db,
+    $LocalWorkTypesTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -25970,7 +29214,11 @@ class $$LocalWorkTypesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalWorkTypesTable, LocalWorkType>(table),
-                  BaseReferences<_$AppDatabase, $LocalWorkTypesTable, LocalWorkType>(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalWorkTypesTable,
+                    LocalWorkType
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -25989,34 +29237,40 @@ typedef $$LocalWorkTypesTableProcessedTableManager =
       $$LocalWorkTypesTableAnnotationComposer,
       $$LocalWorkTypesTableCreateCompanionBuilder,
       $$LocalWorkTypesTableUpdateCompanionBuilder,
-      (LocalWorkType, BaseReferences<_$AppDatabase, $LocalWorkTypesTable, LocalWorkType>),
+      (
+        LocalWorkType,
+        BaseReferences<_$AppDatabase, $LocalWorkTypesTable, LocalWorkType>,
+      ),
       LocalWorkType,
       PrefetchHooks Function()
     >;
-typedef $$LocalMachinesTableCreateCompanionBuilder = LocalMachinesCompanion Function({
-  required String id,
-  required String name,
-  Value<String?> kind,
-  Value<double?> hourMeterStart,
-  Value<String?> notes,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalMachinesTableUpdateCompanionBuilder = LocalMachinesCompanion Function({
-  Value<String> id,
-  Value<String> name,
-  Value<String?> kind,
-  Value<double?> hourMeterStart,
-  Value<String?> notes,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalMachinesTableCreateCompanionBuilder =
+    LocalMachinesCompanion Function({
+      required String id,
+      required String name,
+      Value<String?> kind,
+      Value<double?> hourMeterStart,
+      Value<String?> notes,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalMachinesTableUpdateCompanionBuilder =
+    LocalMachinesCompanion Function({
+      Value<String> id,
+      Value<String> name,
+      Value<String?> kind,
+      Value<double?> hourMeterStart,
+      Value<String?> notes,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
-class $$LocalMachinesTableFilterComposer extends Composer<_$AppDatabase, $LocalMachinesTable> {
+class $$LocalMachinesTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalMachinesTable> {
   $$LocalMachinesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -26024,32 +29278,49 @@ class $$LocalMachinesTableFilterComposer extends Composer<_$AppDatabase, $LocalM
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get hourMeterStart =>
-      $composableBuilder(column: $table.hourMeterStart, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get hourMeterStart => $composableBuilder(
+    column: $table.hourMeterStart,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$LocalMachinesTableOrderingComposer extends Composer<_$AppDatabase, $LocalMachinesTable> {
+class $$LocalMachinesTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalMachinesTable> {
   $$LocalMachinesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -26057,34 +29328,49 @@ class $$LocalMachinesTableOrderingComposer extends Composer<_$AppDatabase, $Loca
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get name =>
-      $composableBuilder(column: $table.name, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get hourMeterStart => $composableBuilder(
     column: $table.hourMeterStart,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$LocalMachinesTableAnnotationComposer extends Composer<_$AppDatabase, $LocalMachinesTable> {
+class $$LocalMachinesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalMachinesTable> {
   $$LocalMachinesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -26101,8 +29387,10 @@ class $$LocalMachinesTableAnnotationComposer extends Composer<_$AppDatabase, $Lo
   GeneratedColumn<String> get kind =>
       $composableBuilder(column: $table.kind, builder: (column) => column);
 
-  GeneratedColumn<double> get hourMeterStart =>
-      $composableBuilder(column: $table.hourMeterStart, builder: (column) => column);
+  GeneratedColumn<double> get hourMeterStart => $composableBuilder(
+    column: $table.hourMeterStart,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
@@ -26128,7 +29416,10 @@ class $$LocalMachinesTableTableManager
           $$LocalMachinesTableAnnotationComposer,
           $$LocalMachinesTableCreateCompanionBuilder,
           $$LocalMachinesTableUpdateCompanionBuilder,
-          (LocalMachine, BaseReferences<_$AppDatabase, $LocalMachinesTable, LocalMachine>),
+          (
+            LocalMachine,
+            BaseReferences<_$AppDatabase, $LocalMachinesTable, LocalMachine>,
+          ),
           LocalMachine,
           PrefetchHooks Function()
         > {
@@ -26137,7 +29428,8 @@ class $$LocalMachinesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$LocalMachinesTableFilterComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$LocalMachinesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
               $$LocalMachinesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
@@ -26190,7 +29482,11 @@ class $$LocalMachinesTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalMachinesTable, LocalMachine>(table),
-                  BaseReferences<_$AppDatabase, $LocalMachinesTable, LocalMachine>(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalMachinesTable,
+                    LocalMachine
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -26209,54 +29505,59 @@ typedef $$LocalMachinesTableProcessedTableManager =
       $$LocalMachinesTableAnnotationComposer,
       $$LocalMachinesTableCreateCompanionBuilder,
       $$LocalMachinesTableUpdateCompanionBuilder,
-      (LocalMachine, BaseReferences<_$AppDatabase, $LocalMachinesTable, LocalMachine>),
+      (
+        LocalMachine,
+        BaseReferences<_$AppDatabase, $LocalMachinesTable, LocalMachine>,
+      ),
       LocalMachine,
       PrefetchHooks Function()
     >;
-typedef $$LocalWorkSessionsTableCreateCompanionBuilder = LocalWorkSessionsCompanion Function({
-  required String id,
-  required String crewUserIds,
-  Value<int> helpers,
-  required String workTypeId,
-  Value<String?> machineId,
-  Value<String?> implementId,
-  Value<String?> taskId,
-  required DateTime startedAt,
-  required DateTime endedAt,
-  required String source,
-  Value<String?> note,
-  required DateTime createdAt,
-  required String createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  required RowSyncState syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
-typedef $$LocalWorkSessionsTableUpdateCompanionBuilder = LocalWorkSessionsCompanion Function({
-  Value<String> id,
-  Value<String> crewUserIds,
-  Value<int> helpers,
-  Value<String> workTypeId,
-  Value<String?> machineId,
-  Value<String?> implementId,
-  Value<String?> taskId,
-  Value<DateTime> startedAt,
-  Value<DateTime> endedAt,
-  Value<String> source,
-  Value<String?> note,
-  Value<DateTime> createdAt,
-  Value<String> createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  Value<RowSyncState> syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
+typedef $$LocalWorkSessionsTableCreateCompanionBuilder =
+    LocalWorkSessionsCompanion Function({
+      required String id,
+      required String crewUserIds,
+      Value<int> helpers,
+      required String workTypeId,
+      Value<String?> machineId,
+      Value<String?> implementId,
+      Value<String?> taskId,
+      required DateTime startedAt,
+      required DateTime endedAt,
+      required String source,
+      Value<String?> note,
+      required DateTime createdAt,
+      required String createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      required RowSyncState syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
+typedef $$LocalWorkSessionsTableUpdateCompanionBuilder =
+    LocalWorkSessionsCompanion Function({
+      Value<String> id,
+      Value<String> crewUserIds,
+      Value<int> helpers,
+      Value<String> workTypeId,
+      Value<String?> machineId,
+      Value<String?> implementId,
+      Value<String?> taskId,
+      Value<DateTime> startedAt,
+      Value<DateTime> endedAt,
+      Value<String> source,
+      Value<String?> note,
+      Value<DateTime> createdAt,
+      Value<String> createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      Value<RowSyncState> syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
 
 class $$LocalWorkSessionsTableFilterComposer
     extends Composer<_$AppDatabase, $LocalWorkSessionsTable> {
@@ -26267,65 +29568,101 @@ class $$LocalWorkSessionsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get crewUserIds =>
-      $composableBuilder(column: $table.crewUserIds, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get crewUserIds => $composableBuilder(
+    column: $table.crewUserIds,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get helpers =>
-      $composableBuilder(column: $table.helpers, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get helpers => $composableBuilder(
+    column: $table.helpers,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get workTypeId =>
-      $composableBuilder(column: $table.workTypeId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get workTypeId => $composableBuilder(
+    column: $table.workTypeId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get machineId =>
-      $composableBuilder(column: $table.machineId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get machineId => $composableBuilder(
+    column: $table.machineId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get implementId =>
-      $composableBuilder(column: $table.implementId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get implementId => $composableBuilder(
+    column: $table.implementId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get taskId =>
-      $composableBuilder(column: $table.taskId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get startedAt =>
-      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get endedAt =>
-      $composableBuilder(column: $table.endedAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get source =>
-      $composableBuilder(column: $table.source, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
-      $composableBuilder(
-        column: $table.syncState,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String>
+  get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalWorkSessionsTableOrderingComposer
@@ -26337,62 +29674,100 @@ class $$LocalWorkSessionsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get crewUserIds =>
-      $composableBuilder(column: $table.crewUserIds, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get crewUserIds => $composableBuilder(
+    column: $table.crewUserIds,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get helpers =>
-      $composableBuilder(column: $table.helpers, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get helpers => $composableBuilder(
+    column: $table.helpers,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get workTypeId =>
-      $composableBuilder(column: $table.workTypeId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get workTypeId => $composableBuilder(
+    column: $table.workTypeId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get machineId =>
-      $composableBuilder(column: $table.machineId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get machineId => $composableBuilder(
+    column: $table.machineId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get implementId =>
-      $composableBuilder(column: $table.implementId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get implementId => $composableBuilder(
+    column: $table.implementId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get taskId =>
-      $composableBuilder(column: $table.taskId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get startedAt =>
-      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get endedAt =>
-      $composableBuilder(column: $table.endedAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get source =>
-      $composableBuilder(column: $table.source, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get note =>
-      $composableBuilder(column: $table.note, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalWorkSessionsTableAnnotationComposer
@@ -26407,20 +29782,26 @@ class $$LocalWorkSessionsTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get crewUserIds =>
-      $composableBuilder(column: $table.crewUserIds, builder: (column) => column);
+  GeneratedColumn<String> get crewUserIds => $composableBuilder(
+    column: $table.crewUserIds,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get helpers =>
       $composableBuilder(column: $table.helpers, builder: (column) => column);
 
-  GeneratedColumn<String> get workTypeId =>
-      $composableBuilder(column: $table.workTypeId, builder: (column) => column);
+  GeneratedColumn<String> get workTypeId => $composableBuilder(
+    column: $table.workTypeId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get machineId =>
       $composableBuilder(column: $table.machineId, builder: (column) => column);
 
-  GeneratedColumn<String> get implementId =>
-      $composableBuilder(column: $table.implementId, builder: (column) => column);
+  GeneratedColumn<String> get implementId => $composableBuilder(
+    column: $table.implementId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get taskId =>
       $composableBuilder(column: $table.taskId, builder: (column) => column);
@@ -26446,11 +29827,15 @@ class $$LocalWorkSessionsTableAnnotationComposer
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
 
-  GeneratedColumn<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+  GeneratedColumn<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+  GeneratedColumn<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get serverSeq =>
       $composableBuilder(column: $table.serverSeq, builder: (column) => column);
@@ -26458,8 +29843,10 @@ class $$LocalWorkSessionsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+  GeneratedColumn<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalWorkSessionsTableTableManager
@@ -26475,13 +29862,19 @@ class $$LocalWorkSessionsTableTableManager
           $$LocalWorkSessionsTableUpdateCompanionBuilder,
           (
             LocalWorkSession,
-            BaseReferences<_$AppDatabase, $LocalWorkSessionsTable, LocalWorkSession>,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalWorkSessionsTable,
+              LocalWorkSession
+            >,
           ),
           LocalWorkSession,
           PrefetchHooks Function()
         > {
-  $$LocalWorkSessionsTableTableManager(_$AppDatabase db, $LocalWorkSessionsTable table)
-    : super(
+  $$LocalWorkSessionsTableTableManager(
+    _$AppDatabase db,
+    $LocalWorkSessionsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -26490,7 +29883,10 @@ class $$LocalWorkSessionsTableTableManager
           createOrderingComposer: () =>
               $$LocalWorkSessionsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$LocalWorkSessionsTableAnnotationComposer($db: db, $table: table),
+              $$LocalWorkSessionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -26583,11 +29979,11 @@ class $$LocalWorkSessionsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalWorkSessionsTable, LocalWorkSession>(table),
-                  BaseReferences<_$AppDatabase, $LocalWorkSessionsTable, LocalWorkSession>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalWorkSessionsTable,
+                    LocalWorkSession
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -26606,38 +30002,47 @@ typedef $$LocalWorkSessionsTableProcessedTableManager =
       $$LocalWorkSessionsTableAnnotationComposer,
       $$LocalWorkSessionsTableCreateCompanionBuilder,
       $$LocalWorkSessionsTableUpdateCompanionBuilder,
-      (LocalWorkSession, BaseReferences<_$AppDatabase, $LocalWorkSessionsTable, LocalWorkSession>),
+      (
+        LocalWorkSession,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalWorkSessionsTable,
+          LocalWorkSession
+        >,
+      ),
       LocalWorkSession,
       PrefetchHooks Function()
     >;
-typedef $$LocalWorkRecordsTableCreateCompanionBuilder = LocalWorkRecordsCompanion Function({
-  required String id,
-  required String sessionId,
-  required String userId,
-  Value<String?> plotId,
-  required DateTime startedAt,
-  required DateTime endedAt,
-  Value<double?> workedAreaM2,
-  Value<int?> workedRows,
-  Value<double?> workedSharePct,
-  Value<int?> fieldTimeS,
-  Value<int> transitTimeS,
-  Value<int> rowid,
-});
-typedef $$LocalWorkRecordsTableUpdateCompanionBuilder = LocalWorkRecordsCompanion Function({
-  Value<String> id,
-  Value<String> sessionId,
-  Value<String> userId,
-  Value<String?> plotId,
-  Value<DateTime> startedAt,
-  Value<DateTime> endedAt,
-  Value<double?> workedAreaM2,
-  Value<int?> workedRows,
-  Value<double?> workedSharePct,
-  Value<int?> fieldTimeS,
-  Value<int> transitTimeS,
-  Value<int> rowid,
-});
+typedef $$LocalWorkRecordsTableCreateCompanionBuilder =
+    LocalWorkRecordsCompanion Function({
+      required String id,
+      required String sessionId,
+      required String userId,
+      Value<String?> plotId,
+      required DateTime startedAt,
+      required DateTime endedAt,
+      Value<double?> workedAreaM2,
+      Value<int?> workedRows,
+      Value<double?> workedSharePct,
+      Value<int?> fieldTimeS,
+      Value<int> transitTimeS,
+      Value<int> rowid,
+    });
+typedef $$LocalWorkRecordsTableUpdateCompanionBuilder =
+    LocalWorkRecordsCompanion Function({
+      Value<String> id,
+      Value<String> sessionId,
+      Value<String> userId,
+      Value<String?> plotId,
+      Value<DateTime> startedAt,
+      Value<DateTime> endedAt,
+      Value<double?> workedAreaM2,
+      Value<int?> workedRows,
+      Value<double?> workedSharePct,
+      Value<int?> fieldTimeS,
+      Value<int> transitTimeS,
+      Value<int> rowid,
+    });
 
 class $$LocalWorkRecordsTableFilterComposer
     extends Composer<_$AppDatabase, $LocalWorkRecordsTable> {
@@ -26648,38 +30053,60 @@ class $$LocalWorkRecordsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get sessionId =>
-      $composableBuilder(column: $table.sessionId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get userId =>
-      $composableBuilder(column: $table.userId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get startedAt =>
-      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get endedAt =>
-      $composableBuilder(column: $table.endedAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get workedAreaM2 =>
-      $composableBuilder(column: $table.workedAreaM2, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get workedAreaM2 => $composableBuilder(
+    column: $table.workedAreaM2,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get workedRows =>
-      $composableBuilder(column: $table.workedRows, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get workedRows => $composableBuilder(
+    column: $table.workedRows,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get workedSharePct =>
-      $composableBuilder(column: $table.workedSharePct, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get workedSharePct => $composableBuilder(
+    column: $table.workedSharePct,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get fieldTimeS =>
-      $composableBuilder(column: $table.fieldTimeS, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get fieldTimeS => $composableBuilder(
+    column: $table.fieldTimeS,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get transitTimeS =>
-      $composableBuilder(column: $table.transitTimeS, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get transitTimeS => $composableBuilder(
+    column: $table.transitTimeS,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalWorkRecordsTableOrderingComposer
@@ -26691,40 +30118,60 @@ class $$LocalWorkRecordsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get sessionId =>
-      $composableBuilder(column: $table.sessionId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get userId =>
-      $composableBuilder(column: $table.userId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get startedAt =>
-      $composableBuilder(column: $table.startedAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get endedAt =>
-      $composableBuilder(column: $table.endedAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get workedAreaM2 =>
-      $composableBuilder(column: $table.workedAreaM2, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get workedAreaM2 => $composableBuilder(
+    column: $table.workedAreaM2,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get workedRows =>
-      $composableBuilder(column: $table.workedRows, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get workedRows => $composableBuilder(
+    column: $table.workedRows,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get workedSharePct => $composableBuilder(
     column: $table.workedSharePct,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get fieldTimeS =>
-      $composableBuilder(column: $table.fieldTimeS, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get fieldTimeS => $composableBuilder(
+    column: $table.fieldTimeS,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get transitTimeS =>
-      $composableBuilder(column: $table.transitTimeS, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get transitTimeS => $composableBuilder(
+    column: $table.transitTimeS,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalWorkRecordsTableAnnotationComposer
@@ -26754,20 +30201,30 @@ class $$LocalWorkRecordsTableAnnotationComposer
   GeneratedColumn<DateTime> get endedAt =>
       $composableBuilder(column: $table.endedAt, builder: (column) => column);
 
-  GeneratedColumn<double> get workedAreaM2 =>
-      $composableBuilder(column: $table.workedAreaM2, builder: (column) => column);
+  GeneratedColumn<double> get workedAreaM2 => $composableBuilder(
+    column: $table.workedAreaM2,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get workedRows =>
-      $composableBuilder(column: $table.workedRows, builder: (column) => column);
+  GeneratedColumn<int> get workedRows => $composableBuilder(
+    column: $table.workedRows,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<double> get workedSharePct =>
-      $composableBuilder(column: $table.workedSharePct, builder: (column) => column);
+  GeneratedColumn<double> get workedSharePct => $composableBuilder(
+    column: $table.workedSharePct,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get fieldTimeS =>
-      $composableBuilder(column: $table.fieldTimeS, builder: (column) => column);
+  GeneratedColumn<int> get fieldTimeS => $composableBuilder(
+    column: $table.fieldTimeS,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get transitTimeS =>
-      $composableBuilder(column: $table.transitTimeS, builder: (column) => column);
+  GeneratedColumn<int> get transitTimeS => $composableBuilder(
+    column: $table.transitTimeS,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalWorkRecordsTableTableManager
@@ -26781,12 +30238,21 @@ class $$LocalWorkRecordsTableTableManager
           $$LocalWorkRecordsTableAnnotationComposer,
           $$LocalWorkRecordsTableCreateCompanionBuilder,
           $$LocalWorkRecordsTableUpdateCompanionBuilder,
-          (LocalWorkRecord, BaseReferences<_$AppDatabase, $LocalWorkRecordsTable, LocalWorkRecord>),
+          (
+            LocalWorkRecord,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalWorkRecordsTable,
+              LocalWorkRecord
+            >,
+          ),
           LocalWorkRecord,
           PrefetchHooks Function()
         > {
-  $$LocalWorkRecordsTableTableManager(_$AppDatabase db, $LocalWorkRecordsTable table)
-    : super(
+  $$LocalWorkRecordsTableTableManager(
+    _$AppDatabase db,
+    $LocalWorkRecordsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -26856,11 +30322,11 @@ class $$LocalWorkRecordsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalWorkRecordsTable, LocalWorkRecord>(table),
-                  BaseReferences<_$AppDatabase, $LocalWorkRecordsTable, LocalWorkRecord>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalWorkRecordsTable,
+                    LocalWorkRecord
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -26879,7 +30345,10 @@ typedef $$LocalWorkRecordsTableProcessedTableManager =
       $$LocalWorkRecordsTableAnnotationComposer,
       $$LocalWorkRecordsTableCreateCompanionBuilder,
       $$LocalWorkRecordsTableUpdateCompanionBuilder,
-      (LocalWorkRecord, BaseReferences<_$AppDatabase, $LocalWorkRecordsTable, LocalWorkRecord>),
+      (
+        LocalWorkRecord,
+        BaseReferences<_$AppDatabase, $LocalWorkRecordsTable, LocalWorkRecord>,
+      ),
       LocalWorkRecord,
       PrefetchHooks Function()
     >;
@@ -26916,7 +30385,8 @@ typedef $$LocalTasksTableUpdateCompanionBuilder = LocalTasksCompanion Function({
   Value<int> rowid,
 });
 
-class $$LocalTasksTableFilterComposer extends Composer<_$AppDatabase, $LocalTasksTable> {
+class $$LocalTasksTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalTasksTable> {
   $$LocalTasksTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -26924,51 +30394,74 @@ class $$LocalTasksTableFilterComposer extends Composer<_$AppDatabase, $LocalTask
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get workTypeId =>
-      $composableBuilder(column: $table.workTypeId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get workTypeId => $composableBuilder(
+    column: $table.workTypeId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get plotIds =>
-      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get plotIds => $composableBuilder(
+    column: $table.plotIds,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get dueDate =>
-      $composableBuilder(column: $table.dueDate, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get priority =>
-      $composableBuilder(column: $table.priority, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get assignedUserIds => $composableBuilder(
     column: $table.assignedUserIds,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get sprayPlanId =>
-      $composableBuilder(column: $table.sprayPlanId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get sprayPlanId => $composableBuilder(
+    column: $table.sprayPlanId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get fertiliserPlanId => $composableBuilder(
     column: $table.fertiliserPlanId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$LocalTasksTableOrderingComposer extends Composer<_$AppDatabase, $LocalTasksTable> {
+class $$LocalTasksTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalTasksTable> {
   $$LocalTasksTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -26976,51 +30469,74 @@ class $$LocalTasksTableOrderingComposer extends Composer<_$AppDatabase, $LocalTa
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get workTypeId =>
-      $composableBuilder(column: $table.workTypeId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get workTypeId => $composableBuilder(
+    column: $table.workTypeId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get plotIds =>
-      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get plotIds => $composableBuilder(
+    column: $table.plotIds,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get dueDate =>
-      $composableBuilder(column: $table.dueDate, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get dueDate => $composableBuilder(
+    column: $table.dueDate,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get priority =>
-      $composableBuilder(column: $table.priority, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get priority => $composableBuilder(
+    column: $table.priority,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get assignedUserIds => $composableBuilder(
     column: $table.assignedUserIds,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get sprayPlanId =>
-      $composableBuilder(column: $table.sprayPlanId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get sprayPlanId => $composableBuilder(
+    column: $table.sprayPlanId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get fertiliserPlanId => $composableBuilder(
     column: $table.fertiliserPlanId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$LocalTasksTableAnnotationComposer extends Composer<_$AppDatabase, $LocalTasksTable> {
+class $$LocalTasksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalTasksTable> {
   $$LocalTasksTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -27034,8 +30550,10 @@ class $$LocalTasksTableAnnotationComposer extends Composer<_$AppDatabase, $Local
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<String> get workTypeId =>
-      $composableBuilder(column: $table.workTypeId, builder: (column) => column);
+  GeneratedColumn<String> get workTypeId => $composableBuilder(
+    column: $table.workTypeId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get plotIds =>
       $composableBuilder(column: $table.plotIds, builder: (column) => column);
@@ -27046,17 +30564,23 @@ class $$LocalTasksTableAnnotationComposer extends Composer<_$AppDatabase, $Local
   GeneratedColumn<String> get priority =>
       $composableBuilder(column: $table.priority, builder: (column) => column);
 
-  GeneratedColumn<String> get assignedUserIds =>
-      $composableBuilder(column: $table.assignedUserIds, builder: (column) => column);
+  GeneratedColumn<String> get assignedUserIds => $composableBuilder(
+    column: $table.assignedUserIds,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
 
-  GeneratedColumn<String> get sprayPlanId =>
-      $composableBuilder(column: $table.sprayPlanId, builder: (column) => column);
+  GeneratedColumn<String> get sprayPlanId => $composableBuilder(
+    column: $table.sprayPlanId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get fertiliserPlanId =>
-      $composableBuilder(column: $table.fertiliserPlanId, builder: (column) => column);
+  GeneratedColumn<String> get fertiliserPlanId => $composableBuilder(
+    column: $table.fertiliserPlanId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
@@ -27079,7 +30603,10 @@ class $$LocalTasksTableTableManager
           $$LocalTasksTableAnnotationComposer,
           $$LocalTasksTableCreateCompanionBuilder,
           $$LocalTasksTableUpdateCompanionBuilder,
-          (LocalTask, BaseReferences<_$AppDatabase, $LocalTasksTable, LocalTask>),
+          (
+            LocalTask,
+            BaseReferences<_$AppDatabase, $LocalTasksTable, LocalTask>,
+          ),
           LocalTask,
           PrefetchHooks Function()
         > {
@@ -27088,8 +30615,10 @@ class $$LocalTasksTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$LocalTasksTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$LocalTasksTableOrderingComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$LocalTasksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalTasksTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$LocalTasksTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
@@ -27160,7 +30689,11 @@ class $$LocalTasksTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalTasksTable, LocalTask>(table),
-                  BaseReferences<_$AppDatabase, $LocalTasksTable, LocalTask>(db, table, e),
+                  BaseReferences<_$AppDatabase, $LocalTasksTable, LocalTask>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
@@ -27183,42 +30716,45 @@ typedef $$LocalTasksTableProcessedTableManager =
       LocalTask,
       PrefetchHooks Function()
     >;
-typedef $$LocalTaskEventsTableCreateCompanionBuilder = LocalTaskEventsCompanion Function({
-  required String id,
-  required String taskId,
-  required String kind,
-  Value<String?> plotId,
-  required DateTime ts,
-  Value<String?> eventText,
-  required DateTime createdAt,
-  required String createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  required RowSyncState syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
-typedef $$LocalTaskEventsTableUpdateCompanionBuilder = LocalTaskEventsCompanion Function({
-  Value<String> id,
-  Value<String> taskId,
-  Value<String> kind,
-  Value<String?> plotId,
-  Value<DateTime> ts,
-  Value<String?> eventText,
-  Value<DateTime> createdAt,
-  Value<String> createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  Value<RowSyncState> syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
+typedef $$LocalTaskEventsTableCreateCompanionBuilder =
+    LocalTaskEventsCompanion Function({
+      required String id,
+      required String taskId,
+      required String kind,
+      Value<String?> plotId,
+      required DateTime ts,
+      Value<String?> eventText,
+      required DateTime createdAt,
+      required String createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      required RowSyncState syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
+typedef $$LocalTaskEventsTableUpdateCompanionBuilder =
+    LocalTaskEventsCompanion Function({
+      Value<String> id,
+      Value<String> taskId,
+      Value<String> kind,
+      Value<String?> plotId,
+      Value<DateTime> ts,
+      Value<String?> eventText,
+      Value<DateTime> createdAt,
+      Value<String> createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      Value<RowSyncState> syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
 
-class $$LocalTaskEventsTableFilterComposer extends Composer<_$AppDatabase, $LocalTaskEventsTable> {
+class $$LocalTaskEventsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalTaskEventsTable> {
   $$LocalTaskEventsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -27226,50 +30762,76 @@ class $$LocalTaskEventsTableFilterComposer extends Composer<_$AppDatabase, $Loca
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get taskId =>
-      $composableBuilder(column: $table.taskId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get eventText =>
-      $composableBuilder(column: $table.eventText, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get eventText => $composableBuilder(
+    column: $table.eventText,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
-      $composableBuilder(
-        column: $table.syncState,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String>
+  get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalTaskEventsTableOrderingComposer
@@ -27281,47 +30843,75 @@ class $$LocalTaskEventsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get taskId =>
-      $composableBuilder(column: $table.taskId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get eventText =>
-      $composableBuilder(column: $table.eventText, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get eventText => $composableBuilder(
+    column: $table.eventText,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalTaskEventsTableAnnotationComposer
@@ -27360,11 +30950,15 @@ class $$LocalTaskEventsTableAnnotationComposer
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
 
-  GeneratedColumn<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+  GeneratedColumn<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+  GeneratedColumn<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get serverSeq =>
       $composableBuilder(column: $table.serverSeq, builder: (column) => column);
@@ -27372,8 +30966,10 @@ class $$LocalTaskEventsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+  GeneratedColumn<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalTaskEventsTableTableManager
@@ -27387,12 +30983,21 @@ class $$LocalTaskEventsTableTableManager
           $$LocalTaskEventsTableAnnotationComposer,
           $$LocalTaskEventsTableCreateCompanionBuilder,
           $$LocalTaskEventsTableUpdateCompanionBuilder,
-          (LocalTaskEvent, BaseReferences<_$AppDatabase, $LocalTaskEventsTable, LocalTaskEvent>),
+          (
+            LocalTaskEvent,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalTaskEventsTable,
+              LocalTaskEvent
+            >,
+          ),
           LocalTaskEvent,
           PrefetchHooks Function()
         > {
-  $$LocalTaskEventsTableTableManager(_$AppDatabase db, $LocalTaskEventsTable table)
-    : super(
+  $$LocalTaskEventsTableTableManager(
+    _$AppDatabase db,
+    $LocalTaskEventsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -27474,11 +31079,11 @@ class $$LocalTaskEventsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalTaskEventsTable, LocalTaskEvent>(table),
-                  BaseReferences<_$AppDatabase, $LocalTaskEventsTable, LocalTaskEvent>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalTaskEventsTable,
+                    LocalTaskEvent
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -27497,28 +31102,41 @@ typedef $$LocalTaskEventsTableProcessedTableManager =
       $$LocalTaskEventsTableAnnotationComposer,
       $$LocalTaskEventsTableCreateCompanionBuilder,
       $$LocalTaskEventsTableUpdateCompanionBuilder,
-      (LocalTaskEvent, BaseReferences<_$AppDatabase, $LocalTaskEventsTable, LocalTaskEvent>),
+      (
+        LocalTaskEvent,
+        BaseReferences<_$AppDatabase, $LocalTaskEventsTable, LocalTaskEvent>,
+      ),
       LocalTaskEvent,
       PrefetchHooks Function()
     >;
-typedef $$LocalTrackPointsTableCreateCompanionBuilder = LocalTrackPointsCompanion Function({
-  Value<int> id,
-  required String sessionId,
-  required DateTime ts,
-  required double lat,
-  required double lon,
-  required double accuracyM,
-  Value<double?> speedMps,
-});
-typedef $$LocalTrackPointsTableUpdateCompanionBuilder = LocalTrackPointsCompanion Function({
-  Value<int> id,
-  Value<String> sessionId,
-  Value<DateTime> ts,
-  Value<double> lat,
-  Value<double> lon,
-  Value<double> accuracyM,
-  Value<double?> speedMps,
-});
+typedef $$LocalTrackPointsTableCreateCompanionBuilder =
+    LocalTrackPointsCompanion Function({
+      Value<int> id,
+      required String sessionId,
+      required DateTime ts,
+      required double lat,
+      required double lon,
+      required double accuracyM,
+      Value<double?> speedMps,
+      Value<double?> headingDeg,
+      Value<double?> yawRateDps,
+      Value<double?> vibrationMps2,
+      Value<bool> study,
+    });
+typedef $$LocalTrackPointsTableUpdateCompanionBuilder =
+    LocalTrackPointsCompanion Function({
+      Value<int> id,
+      Value<String> sessionId,
+      Value<DateTime> ts,
+      Value<double> lat,
+      Value<double> lon,
+      Value<double> accuracyM,
+      Value<double?> speedMps,
+      Value<double?> headingDeg,
+      Value<double?> yawRateDps,
+      Value<double?> vibrationMps2,
+      Value<bool> study,
+    });
 
 class $$LocalTrackPointsTableFilterComposer
     extends Composer<_$AppDatabase, $LocalTrackPointsTable> {
@@ -27529,26 +31147,60 @@ class $$LocalTrackPointsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get sessionId =>
-      $composableBuilder(column: $table.sessionId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get lat =>
-      $composableBuilder(column: $table.lat, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get lon =>
-      $composableBuilder(column: $table.lon, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get lon => $composableBuilder(
+    column: $table.lon,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get accuracyM =>
-      $composableBuilder(column: $table.accuracyM, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get accuracyM => $composableBuilder(
+    column: $table.accuracyM,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get speedMps =>
-      $composableBuilder(column: $table.speedMps, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get speedMps => $composableBuilder(
+    column: $table.speedMps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get headingDeg => $composableBuilder(
+    column: $table.headingDeg,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get yawRateDps => $composableBuilder(
+    column: $table.yawRateDps,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get vibrationMps2 => $composableBuilder(
+    column: $table.vibrationMps2,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get study => $composableBuilder(
+    column: $table.study,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalTrackPointsTableOrderingComposer
@@ -27560,26 +31212,60 @@ class $$LocalTrackPointsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get sessionId =>
-      $composableBuilder(column: $table.sessionId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get sessionId => $composableBuilder(
+    column: $table.sessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get lat =>
-      $composableBuilder(column: $table.lat, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get lon =>
-      $composableBuilder(column: $table.lon, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get lon => $composableBuilder(
+    column: $table.lon,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get accuracyM =>
-      $composableBuilder(column: $table.accuracyM, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get accuracyM => $composableBuilder(
+    column: $table.accuracyM,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get speedMps =>
-      $composableBuilder(column: $table.speedMps, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get speedMps => $composableBuilder(
+    column: $table.speedMps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get headingDeg => $composableBuilder(
+    column: $table.headingDeg,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get yawRateDps => $composableBuilder(
+    column: $table.yawRateDps,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get vibrationMps2 => $composableBuilder(
+    column: $table.vibrationMps2,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get study => $composableBuilder(
+    column: $table.study,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalTrackPointsTableAnnotationComposer
@@ -27591,7 +31277,8 @@ class $$LocalTrackPointsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get sessionId =>
       $composableBuilder(column: $table.sessionId, builder: (column) => column);
@@ -27610,6 +31297,24 @@ class $$LocalTrackPointsTableAnnotationComposer
 
   GeneratedColumn<double> get speedMps =>
       $composableBuilder(column: $table.speedMps, builder: (column) => column);
+
+  GeneratedColumn<double> get headingDeg => $composableBuilder(
+    column: $table.headingDeg,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get yawRateDps => $composableBuilder(
+    column: $table.yawRateDps,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get vibrationMps2 => $composableBuilder(
+    column: $table.vibrationMps2,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get study =>
+      $composableBuilder(column: $table.study, builder: (column) => column);
 }
 
 class $$LocalTrackPointsTableTableManager
@@ -27623,12 +31328,21 @@ class $$LocalTrackPointsTableTableManager
           $$LocalTrackPointsTableAnnotationComposer,
           $$LocalTrackPointsTableCreateCompanionBuilder,
           $$LocalTrackPointsTableUpdateCompanionBuilder,
-          (LocalTrackPoint, BaseReferences<_$AppDatabase, $LocalTrackPointsTable, LocalTrackPoint>),
+          (
+            LocalTrackPoint,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalTrackPointsTable,
+              LocalTrackPoint
+            >,
+          ),
           LocalTrackPoint,
           PrefetchHooks Function()
         > {
-  $$LocalTrackPointsTableTableManager(_$AppDatabase db, $LocalTrackPointsTable table)
-    : super(
+  $$LocalTrackPointsTableTableManager(
+    _$AppDatabase db,
+    $LocalTrackPointsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -27647,6 +31361,10 @@ class $$LocalTrackPointsTableTableManager
                 Value<double> lon = const Value.absent(),
                 Value<double> accuracyM = const Value.absent(),
                 Value<double?> speedMps = const Value.absent(),
+                Value<double?> headingDeg = const Value.absent(),
+                Value<double?> yawRateDps = const Value.absent(),
+                Value<double?> vibrationMps2 = const Value.absent(),
+                Value<bool> study = const Value.absent(),
               }) => LocalTrackPointsCompanion(
                 id: id,
                 sessionId: sessionId,
@@ -27655,6 +31373,10 @@ class $$LocalTrackPointsTableTableManager
                 lon: lon,
                 accuracyM: accuracyM,
                 speedMps: speedMps,
+                headingDeg: headingDeg,
+                yawRateDps: yawRateDps,
+                vibrationMps2: vibrationMps2,
+                study: study,
               ),
           createCompanionCallback:
               ({
@@ -27665,6 +31387,10 @@ class $$LocalTrackPointsTableTableManager
                 required double lon,
                 required double accuracyM,
                 Value<double?> speedMps = const Value.absent(),
+                Value<double?> headingDeg = const Value.absent(),
+                Value<double?> yawRateDps = const Value.absent(),
+                Value<double?> vibrationMps2 = const Value.absent(),
+                Value<bool> study = const Value.absent(),
               }) => LocalTrackPointsCompanion.insert(
                 id: id,
                 sessionId: sessionId,
@@ -27673,16 +31399,20 @@ class $$LocalTrackPointsTableTableManager
                 lon: lon,
                 accuracyM: accuracyM,
                 speedMps: speedMps,
+                headingDeg: headingDeg,
+                yawRateDps: yawRateDps,
+                vibrationMps2: vibrationMps2,
+                study: study,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$LocalTrackPointsTable, LocalTrackPoint>(table),
-                  BaseReferences<_$AppDatabase, $LocalTrackPointsTable, LocalTrackPoint>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalTrackPointsTable,
+                    LocalTrackPoint
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -27701,30 +31431,35 @@ typedef $$LocalTrackPointsTableProcessedTableManager =
       $$LocalTrackPointsTableAnnotationComposer,
       $$LocalTrackPointsTableCreateCompanionBuilder,
       $$LocalTrackPointsTableUpdateCompanionBuilder,
-      (LocalTrackPoint, BaseReferences<_$AppDatabase, $LocalTrackPointsTable, LocalTrackPoint>),
+      (
+        LocalTrackPoint,
+        BaseReferences<_$AppDatabase, $LocalTrackPointsTable, LocalTrackPoint>,
+      ),
       LocalTrackPoint,
       PrefetchHooks Function()
     >;
-typedef $$LocalAlertSubtypesTableCreateCompanionBuilder = LocalAlertSubtypesCompanion Function({
-  required String id,
-  required String category,
-  required String nameL10n,
-  required int sortOrder,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalAlertSubtypesTableUpdateCompanionBuilder = LocalAlertSubtypesCompanion Function({
-  Value<String> id,
-  Value<String> category,
-  Value<String> nameL10n,
-  Value<int> sortOrder,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalAlertSubtypesTableCreateCompanionBuilder =
+    LocalAlertSubtypesCompanion Function({
+      required String id,
+      required String category,
+      required String nameL10n,
+      required int sortOrder,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalAlertSubtypesTableUpdateCompanionBuilder =
+    LocalAlertSubtypesCompanion Function({
+      Value<String> id,
+      Value<String> category,
+      Value<String> nameL10n,
+      Value<int> sortOrder,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
 class $$LocalAlertSubtypesTableFilterComposer
     extends Composer<_$AppDatabase, $LocalAlertSubtypesTable> {
@@ -27735,26 +31470,40 @@ class $$LocalAlertSubtypesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get nameL10n =>
-      $composableBuilder(column: $table.nameL10n, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get nameL10n => $composableBuilder(
+    column: $table.nameL10n,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get sortOrder =>
-      $composableBuilder(column: $table.sortOrder, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalAlertSubtypesTableOrderingComposer
@@ -27766,26 +31515,40 @@ class $$LocalAlertSubtypesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get nameL10n =>
-      $composableBuilder(column: $table.nameL10n, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get nameL10n => $composableBuilder(
+    column: $table.nameL10n,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get sortOrder =>
-      $composableBuilder(column: $table.sortOrder, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get sortOrder => $composableBuilder(
+    column: $table.sortOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalAlertSubtypesTableAnnotationComposer
@@ -27832,13 +31595,19 @@ class $$LocalAlertSubtypesTableTableManager
           $$LocalAlertSubtypesTableUpdateCompanionBuilder,
           (
             LocalAlertSubtype,
-            BaseReferences<_$AppDatabase, $LocalAlertSubtypesTable, LocalAlertSubtype>,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalAlertSubtypesTable,
+              LocalAlertSubtype
+            >,
           ),
           LocalAlertSubtype,
           PrefetchHooks Function()
         > {
-  $$LocalAlertSubtypesTableTableManager(_$AppDatabase db, $LocalAlertSubtypesTable table)
-    : super(
+  $$LocalAlertSubtypesTableTableManager(
+    _$AppDatabase db,
+    $LocalAlertSubtypesTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -27847,7 +31616,10 @@ class $$LocalAlertSubtypesTableTableManager
           createOrderingComposer: () =>
               $$LocalAlertSubtypesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$LocalAlertSubtypesTableAnnotationComposer($db: db, $table: table),
+              $$LocalAlertSubtypesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -27891,12 +31663,14 @@ class $$LocalAlertSubtypesTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalAlertSubtypesTable, LocalAlertSubtype>(table),
-                  BaseReferences<_$AppDatabase, $LocalAlertSubtypesTable, LocalAlertSubtype>(
-                    db,
+                  e.readTable<$LocalAlertSubtypesTable, LocalAlertSubtype>(
                     table,
-                    e,
                   ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalAlertSubtypesTable,
+                    LocalAlertSubtype
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -27917,57 +31691,64 @@ typedef $$LocalAlertSubtypesTableProcessedTableManager =
       $$LocalAlertSubtypesTableUpdateCompanionBuilder,
       (
         LocalAlertSubtype,
-        BaseReferences<_$AppDatabase, $LocalAlertSubtypesTable, LocalAlertSubtype>,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalAlertSubtypesTable,
+          LocalAlertSubtype
+        >,
       ),
       LocalAlertSubtype,
       PrefetchHooks Function()
     >;
-typedef $$LocalAlertsTableCreateCompanionBuilder = LocalAlertsCompanion Function({
-  required String id,
-  required DateTime ts,
-  Value<double?> lat,
-  Value<double?> lon,
-  Value<String?> plotId,
-  required String category,
-  Value<String?> subtypeId,
-  Value<String?> subtypeText,
-  Value<int?> severity,
-  Value<double?> incidencePct,
-  Value<String?> description,
-  required DateTime createdAt,
-  required String createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  required RowSyncState syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
-typedef $$LocalAlertsTableUpdateCompanionBuilder = LocalAlertsCompanion Function({
-  Value<String> id,
-  Value<DateTime> ts,
-  Value<double?> lat,
-  Value<double?> lon,
-  Value<String?> plotId,
-  Value<String> category,
-  Value<String?> subtypeId,
-  Value<String?> subtypeText,
-  Value<int?> severity,
-  Value<double?> incidencePct,
-  Value<String?> description,
-  Value<DateTime> createdAt,
-  Value<String> createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  Value<RowSyncState> syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
+typedef $$LocalAlertsTableCreateCompanionBuilder =
+    LocalAlertsCompanion Function({
+      required String id,
+      required DateTime ts,
+      Value<double?> lat,
+      Value<double?> lon,
+      Value<String?> plotId,
+      required String category,
+      Value<String?> subtypeId,
+      Value<String?> subtypeText,
+      Value<int?> severity,
+      Value<double?> incidencePct,
+      Value<String?> description,
+      required DateTime createdAt,
+      required String createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      required RowSyncState syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
+typedef $$LocalAlertsTableUpdateCompanionBuilder =
+    LocalAlertsCompanion Function({
+      Value<String> id,
+      Value<DateTime> ts,
+      Value<double?> lat,
+      Value<double?> lon,
+      Value<String?> plotId,
+      Value<String> category,
+      Value<String?> subtypeId,
+      Value<String?> subtypeText,
+      Value<int?> severity,
+      Value<double?> incidencePct,
+      Value<String?> description,
+      Value<DateTime> createdAt,
+      Value<String> createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      Value<RowSyncState> syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
 
-class $$LocalAlertsTableFilterComposer extends Composer<_$AppDatabase, $LocalAlertsTable> {
+class $$LocalAlertsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalAlertsTable> {
   $$LocalAlertsTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -27975,68 +31756,105 @@ class $$LocalAlertsTableFilterComposer extends Composer<_$AppDatabase, $LocalAle
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get lat =>
-      $composableBuilder(column: $table.lat, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get lon =>
-      $composableBuilder(column: $table.lon, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get lon => $composableBuilder(
+    column: $table.lon,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get subtypeId =>
-      $composableBuilder(column: $table.subtypeId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get subtypeId => $composableBuilder(
+    column: $table.subtypeId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get subtypeText =>
-      $composableBuilder(column: $table.subtypeText, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get subtypeText => $composableBuilder(
+    column: $table.subtypeText,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get severity =>
-      $composableBuilder(column: $table.severity, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get severity => $composableBuilder(
+    column: $table.severity,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get incidencePct =>
-      $composableBuilder(column: $table.incidencePct, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get incidencePct => $composableBuilder(
+    column: $table.incidencePct,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get description =>
-      $composableBuilder(column: $table.description, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
-      $composableBuilder(
-        column: $table.syncState,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String>
+  get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$LocalAlertsTableOrderingComposer extends Composer<_$AppDatabase, $LocalAlertsTable> {
+class $$LocalAlertsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalAlertsTable> {
   $$LocalAlertsTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -28044,65 +31862,104 @@ class $$LocalAlertsTableOrderingComposer extends Composer<_$AppDatabase, $LocalA
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get lat =>
-      $composableBuilder(column: $table.lat, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get lat => $composableBuilder(
+    column: $table.lat,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get lon =>
-      $composableBuilder(column: $table.lon, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get lon => $composableBuilder(
+    column: $table.lon,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get subtypeId =>
-      $composableBuilder(column: $table.subtypeId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get subtypeId => $composableBuilder(
+    column: $table.subtypeId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get subtypeText =>
-      $composableBuilder(column: $table.subtypeText, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get subtypeText => $composableBuilder(
+    column: $table.subtypeText,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get severity =>
-      $composableBuilder(column: $table.severity, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get severity => $composableBuilder(
+    column: $table.severity,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get incidencePct =>
-      $composableBuilder(column: $table.incidencePct, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get incidencePct => $composableBuilder(
+    column: $table.incidencePct,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get description =>
-      $composableBuilder(column: $table.description, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$LocalAlertsTableAnnotationComposer extends Composer<_$AppDatabase, $LocalAlertsTable> {
+class $$LocalAlertsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalAlertsTable> {
   $$LocalAlertsTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -28131,17 +31988,23 @@ class $$LocalAlertsTableAnnotationComposer extends Composer<_$AppDatabase, $Loca
   GeneratedColumn<String> get subtypeId =>
       $composableBuilder(column: $table.subtypeId, builder: (column) => column);
 
-  GeneratedColumn<String> get subtypeText =>
-      $composableBuilder(column: $table.subtypeText, builder: (column) => column);
+  GeneratedColumn<String> get subtypeText => $composableBuilder(
+    column: $table.subtypeText,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get severity =>
       $composableBuilder(column: $table.severity, builder: (column) => column);
 
-  GeneratedColumn<double> get incidencePct =>
-      $composableBuilder(column: $table.incidencePct, builder: (column) => column);
+  GeneratedColumn<double> get incidencePct => $composableBuilder(
+    column: $table.incidencePct,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<String> get description =>
-      $composableBuilder(column: $table.description, builder: (column) => column);
+  GeneratedColumn<String> get description => $composableBuilder(
+    column: $table.description,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -28152,11 +32015,15 @@ class $$LocalAlertsTableAnnotationComposer extends Composer<_$AppDatabase, $Loca
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
 
-  GeneratedColumn<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+  GeneratedColumn<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+  GeneratedColumn<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get serverSeq =>
       $composableBuilder(column: $table.serverSeq, builder: (column) => column);
@@ -28164,8 +32031,10 @@ class $$LocalAlertsTableAnnotationComposer extends Composer<_$AppDatabase, $Loca
   GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+  GeneratedColumn<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalAlertsTableTableManager
@@ -28179,7 +32048,10 @@ class $$LocalAlertsTableTableManager
           $$LocalAlertsTableAnnotationComposer,
           $$LocalAlertsTableCreateCompanionBuilder,
           $$LocalAlertsTableUpdateCompanionBuilder,
-          (LocalAlert, BaseReferences<_$AppDatabase, $LocalAlertsTable, LocalAlert>),
+          (
+            LocalAlert,
+            BaseReferences<_$AppDatabase, $LocalAlertsTable, LocalAlert>,
+          ),
           LocalAlert,
           PrefetchHooks Function()
         > {
@@ -28188,8 +32060,10 @@ class $$LocalAlertsTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$LocalAlertsTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$LocalAlertsTableOrderingComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$LocalAlertsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalAlertsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$LocalAlertsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
@@ -28284,7 +32158,11 @@ class $$LocalAlertsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalAlertsTable, LocalAlert>(table),
-                  BaseReferences<_$AppDatabase, $LocalAlertsTable, LocalAlert>(db, table, e),
+                  BaseReferences<_$AppDatabase, $LocalAlertsTable, LocalAlert>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
@@ -28303,42 +32181,47 @@ typedef $$LocalAlertsTableProcessedTableManager =
       $$LocalAlertsTableAnnotationComposer,
       $$LocalAlertsTableCreateCompanionBuilder,
       $$LocalAlertsTableUpdateCompanionBuilder,
-      (LocalAlert, BaseReferences<_$AppDatabase, $LocalAlertsTable, LocalAlert>),
+      (
+        LocalAlert,
+        BaseReferences<_$AppDatabase, $LocalAlertsTable, LocalAlert>,
+      ),
       LocalAlert,
       PrefetchHooks Function()
     >;
-typedef $$LocalAlertEventsTableCreateCompanionBuilder = LocalAlertEventsCompanion Function({
-  required String id,
-  required String alertId,
-  required String kind,
-  required DateTime ts,
-  Value<String?> eventText,
-  required DateTime createdAt,
-  required String createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  required RowSyncState syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
-typedef $$LocalAlertEventsTableUpdateCompanionBuilder = LocalAlertEventsCompanion Function({
-  Value<String> id,
-  Value<String> alertId,
-  Value<String> kind,
-  Value<DateTime> ts,
-  Value<String?> eventText,
-  Value<DateTime> createdAt,
-  Value<String> createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  Value<RowSyncState> syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
+typedef $$LocalAlertEventsTableCreateCompanionBuilder =
+    LocalAlertEventsCompanion Function({
+      required String id,
+      required String alertId,
+      required String kind,
+      required DateTime ts,
+      Value<String?> eventText,
+      required DateTime createdAt,
+      required String createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      required RowSyncState syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
+typedef $$LocalAlertEventsTableUpdateCompanionBuilder =
+    LocalAlertEventsCompanion Function({
+      Value<String> id,
+      Value<String> alertId,
+      Value<String> kind,
+      Value<DateTime> ts,
+      Value<String?> eventText,
+      Value<DateTime> createdAt,
+      Value<String> createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      Value<RowSyncState> syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
 
 class $$LocalAlertEventsTableFilterComposer
     extends Composer<_$AppDatabase, $LocalAlertEventsTable> {
@@ -28349,47 +32232,71 @@ class $$LocalAlertEventsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get alertId =>
-      $composableBuilder(column: $table.alertId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get alertId => $composableBuilder(
+    column: $table.alertId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get eventText =>
-      $composableBuilder(column: $table.eventText, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get eventText => $composableBuilder(
+    column: $table.eventText,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
-      $composableBuilder(
-        column: $table.syncState,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String>
+  get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalAlertEventsTableOrderingComposer
@@ -28401,44 +32308,70 @@ class $$LocalAlertEventsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get alertId =>
-      $composableBuilder(column: $table.alertId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get alertId => $composableBuilder(
+    column: $table.alertId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get eventText =>
-      $composableBuilder(column: $table.eventText, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get eventText => $composableBuilder(
+    column: $table.eventText,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalAlertEventsTableAnnotationComposer
@@ -28474,11 +32407,15 @@ class $$LocalAlertEventsTableAnnotationComposer
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
 
-  GeneratedColumn<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+  GeneratedColumn<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+  GeneratedColumn<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get serverSeq =>
       $composableBuilder(column: $table.serverSeq, builder: (column) => column);
@@ -28486,8 +32423,10 @@ class $$LocalAlertEventsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+  GeneratedColumn<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalAlertEventsTableTableManager
@@ -28501,12 +32440,21 @@ class $$LocalAlertEventsTableTableManager
           $$LocalAlertEventsTableAnnotationComposer,
           $$LocalAlertEventsTableCreateCompanionBuilder,
           $$LocalAlertEventsTableUpdateCompanionBuilder,
-          (LocalAlertEvent, BaseReferences<_$AppDatabase, $LocalAlertEventsTable, LocalAlertEvent>),
+          (
+            LocalAlertEvent,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalAlertEventsTable,
+              LocalAlertEvent
+            >,
+          ),
           LocalAlertEvent,
           PrefetchHooks Function()
         > {
-  $$LocalAlertEventsTableTableManager(_$AppDatabase db, $LocalAlertEventsTable table)
-    : super(
+  $$LocalAlertEventsTableTableManager(
+    _$AppDatabase db,
+    $LocalAlertEventsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -28584,11 +32532,11 @@ class $$LocalAlertEventsTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalAlertEventsTable, LocalAlertEvent>(table),
-                  BaseReferences<_$AppDatabase, $LocalAlertEventsTable, LocalAlertEvent>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalAlertEventsTable,
+                    LocalAlertEvent
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -28607,48 +32555,53 @@ typedef $$LocalAlertEventsTableProcessedTableManager =
       $$LocalAlertEventsTableAnnotationComposer,
       $$LocalAlertEventsTableCreateCompanionBuilder,
       $$LocalAlertEventsTableUpdateCompanionBuilder,
-      (LocalAlertEvent, BaseReferences<_$AppDatabase, $LocalAlertEventsTable, LocalAlertEvent>),
+      (
+        LocalAlertEvent,
+        BaseReferences<_$AppDatabase, $LocalAlertEventsTable, LocalAlertEvent>,
+      ),
       LocalAlertEvent,
       PrefetchHooks Function()
     >;
-typedef $$LocalAlertPhotosTableCreateCompanionBuilder = LocalAlertPhotosCompanion Function({
-  required String id,
-  required String alertId,
-  required String sha256,
-  required String contentType,
-  required int sizeBytes,
-  required int width,
-  required int height,
-  Value<bool> uploaded,
-  required DateTime createdAt,
-  required String createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  required RowSyncState syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
-typedef $$LocalAlertPhotosTableUpdateCompanionBuilder = LocalAlertPhotosCompanion Function({
-  Value<String> id,
-  Value<String> alertId,
-  Value<String> sha256,
-  Value<String> contentType,
-  Value<int> sizeBytes,
-  Value<int> width,
-  Value<int> height,
-  Value<bool> uploaded,
-  Value<DateTime> createdAt,
-  Value<String> createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  Value<RowSyncState> syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
+typedef $$LocalAlertPhotosTableCreateCompanionBuilder =
+    LocalAlertPhotosCompanion Function({
+      required String id,
+      required String alertId,
+      required String sha256,
+      required String contentType,
+      required int sizeBytes,
+      required int width,
+      required int height,
+      Value<bool> uploaded,
+      required DateTime createdAt,
+      required String createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      required RowSyncState syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
+typedef $$LocalAlertPhotosTableUpdateCompanionBuilder =
+    LocalAlertPhotosCompanion Function({
+      Value<String> id,
+      Value<String> alertId,
+      Value<String> sha256,
+      Value<String> contentType,
+      Value<int> sizeBytes,
+      Value<int> width,
+      Value<int> height,
+      Value<bool> uploaded,
+      Value<DateTime> createdAt,
+      Value<String> createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      Value<RowSyncState> syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
 
 class $$LocalAlertPhotosTableFilterComposer
     extends Composer<_$AppDatabase, $LocalAlertPhotosTable> {
@@ -28659,56 +32612,86 @@ class $$LocalAlertPhotosTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get alertId =>
-      $composableBuilder(column: $table.alertId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get alertId => $composableBuilder(
+    column: $table.alertId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get sha256 =>
-      $composableBuilder(column: $table.sha256, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get contentType =>
-      $composableBuilder(column: $table.contentType, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get sizeBytes =>
-      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get width =>
-      $composableBuilder(column: $table.width, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get height =>
-      $composableBuilder(column: $table.height, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get uploaded =>
-      $composableBuilder(column: $table.uploaded, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get uploaded => $composableBuilder(
+    column: $table.uploaded,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
-      $composableBuilder(
-        column: $table.syncState,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String>
+  get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalAlertPhotosTableOrderingComposer
@@ -28720,53 +32703,85 @@ class $$LocalAlertPhotosTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get alertId =>
-      $composableBuilder(column: $table.alertId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get alertId => $composableBuilder(
+    column: $table.alertId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get sha256 =>
-      $composableBuilder(column: $table.sha256, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get contentType =>
-      $composableBuilder(column: $table.contentType, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get sizeBytes =>
-      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get width =>
-      $composableBuilder(column: $table.width, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get height =>
-      $composableBuilder(column: $table.height, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get uploaded =>
-      $composableBuilder(column: $table.uploaded, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get uploaded => $composableBuilder(
+    column: $table.uploaded,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalAlertPhotosTableAnnotationComposer
@@ -28787,8 +32802,10 @@ class $$LocalAlertPhotosTableAnnotationComposer
   GeneratedColumn<String> get sha256 =>
       $composableBuilder(column: $table.sha256, builder: (column) => column);
 
-  GeneratedColumn<String> get contentType =>
-      $composableBuilder(column: $table.contentType, builder: (column) => column);
+  GeneratedColumn<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get sizeBytes =>
       $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
@@ -28811,11 +32828,15 @@ class $$LocalAlertPhotosTableAnnotationComposer
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
 
-  GeneratedColumn<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+  GeneratedColumn<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+  GeneratedColumn<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get serverSeq =>
       $composableBuilder(column: $table.serverSeq, builder: (column) => column);
@@ -28823,8 +32844,10 @@ class $$LocalAlertPhotosTableAnnotationComposer
   GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+  GeneratedColumn<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalAlertPhotosTableTableManager
@@ -28838,12 +32861,21 @@ class $$LocalAlertPhotosTableTableManager
           $$LocalAlertPhotosTableAnnotationComposer,
           $$LocalAlertPhotosTableCreateCompanionBuilder,
           $$LocalAlertPhotosTableUpdateCompanionBuilder,
-          (LocalAlertPhoto, BaseReferences<_$AppDatabase, $LocalAlertPhotosTable, LocalAlertPhoto>),
+          (
+            LocalAlertPhoto,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalAlertPhotosTable,
+              LocalAlertPhoto
+            >,
+          ),
           LocalAlertPhoto,
           PrefetchHooks Function()
         > {
-  $$LocalAlertPhotosTableTableManager(_$AppDatabase db, $LocalAlertPhotosTable table)
-    : super(
+  $$LocalAlertPhotosTableTableManager(
+    _$AppDatabase db,
+    $LocalAlertPhotosTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -28933,11 +32965,11 @@ class $$LocalAlertPhotosTableTableManager
               .map(
                 (e) => (
                   e.readTable<$LocalAlertPhotosTable, LocalAlertPhoto>(table),
-                  BaseReferences<_$AppDatabase, $LocalAlertPhotosTable, LocalAlertPhoto>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalAlertPhotosTable,
+                    LocalAlertPhoto
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -28956,7 +32988,10 @@ typedef $$LocalAlertPhotosTableProcessedTableManager =
       $$LocalAlertPhotosTableAnnotationComposer,
       $$LocalAlertPhotosTableCreateCompanionBuilder,
       $$LocalAlertPhotosTableUpdateCompanionBuilder,
-      (LocalAlertPhoto, BaseReferences<_$AppDatabase, $LocalAlertPhotosTable, LocalAlertPhoto>),
+      (
+        LocalAlertPhoto,
+        BaseReferences<_$AppDatabase, $LocalAlertPhotosTable, LocalAlertPhoto>,
+      ),
       LocalAlertPhoto,
       PrefetchHooks Function()
     >;
@@ -28994,29 +33029,45 @@ class $$LocalMaintenanceItemsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get machineId =>
-      $composableBuilder(column: $table.machineId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get machineId => $composableBuilder(
+    column: $table.machineId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get intervalHours =>
-      $composableBuilder(column: $table.intervalHours, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get intervalHours => $composableBuilder(
+    column: $table.intervalHours,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get intervalDays =>
-      $composableBuilder(column: $table.intervalDays, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalMaintenanceItemsTableOrderingComposer
@@ -29028,31 +33079,45 @@ class $$LocalMaintenanceItemsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get machineId =>
-      $composableBuilder(column: $table.machineId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get machineId => $composableBuilder(
+    column: $table.machineId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get title =>
-      $composableBuilder(column: $table.title, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get intervalHours => $composableBuilder(
     column: $table.intervalHours,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get intervalDays =>
-      $composableBuilder(column: $table.intervalDays, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalMaintenanceItemsTableAnnotationComposer
@@ -29073,11 +33138,15 @@ class $$LocalMaintenanceItemsTableAnnotationComposer
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
 
-  GeneratedColumn<double> get intervalHours =>
-      $composableBuilder(column: $table.intervalHours, builder: (column) => column);
+  GeneratedColumn<double> get intervalHours => $composableBuilder(
+    column: $table.intervalHours,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<int> get intervalDays =>
-      $composableBuilder(column: $table.intervalDays, builder: (column) => column);
+  GeneratedColumn<int> get intervalDays => $composableBuilder(
+    column: $table.intervalDays,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
@@ -29102,22 +33171,37 @@ class $$LocalMaintenanceItemsTableTableManager
           $$LocalMaintenanceItemsTableUpdateCompanionBuilder,
           (
             LocalMaintenanceItem,
-            BaseReferences<_$AppDatabase, $LocalMaintenanceItemsTable, LocalMaintenanceItem>,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalMaintenanceItemsTable,
+              LocalMaintenanceItem
+            >,
           ),
           LocalMaintenanceItem,
           PrefetchHooks Function()
         > {
-  $$LocalMaintenanceItemsTableTableManager(_$AppDatabase db, $LocalMaintenanceItemsTable table)
-    : super(
+  $$LocalMaintenanceItemsTableTableManager(
+    _$AppDatabase db,
+    $LocalMaintenanceItemsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$LocalMaintenanceItemsTableFilterComposer($db: db, $table: table),
+              $$LocalMaintenanceItemsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
-              $$LocalMaintenanceItemsTableOrderingComposer($db: db, $table: table),
+              $$LocalMaintenanceItemsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
-              $$LocalMaintenanceItemsTableAnnotationComposer($db: db, $table: table),
+              $$LocalMaintenanceItemsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -29165,12 +33249,15 @@ class $$LocalMaintenanceItemsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalMaintenanceItemsTable, LocalMaintenanceItem>(table),
-                  BaseReferences<_$AppDatabase, $LocalMaintenanceItemsTable, LocalMaintenanceItem>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  e.readTable<
+                    $LocalMaintenanceItemsTable,
+                    LocalMaintenanceItem
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalMaintenanceItemsTable,
+                    LocalMaintenanceItem
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -29191,49 +33278,55 @@ typedef $$LocalMaintenanceItemsTableProcessedTableManager =
       $$LocalMaintenanceItemsTableUpdateCompanionBuilder,
       (
         LocalMaintenanceItem,
-        BaseReferences<_$AppDatabase, $LocalMaintenanceItemsTable, LocalMaintenanceItem>,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalMaintenanceItemsTable,
+          LocalMaintenanceItem
+        >,
       ),
       LocalMaintenanceItem,
       PrefetchHooks Function()
     >;
-typedef $$LocalMachineEventsTableCreateCompanionBuilder = LocalMachineEventsCompanion Function({
-  required String id,
-  required String machineId,
-  required String kind,
-  required DateTime ts,
-  Value<double?> hours,
-  Value<String?> maintenanceItemId,
-  Value<String?> defectId,
-  Value<String?> eventText,
-  required DateTime createdAt,
-  required String createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  required RowSyncState syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
-typedef $$LocalMachineEventsTableUpdateCompanionBuilder = LocalMachineEventsCompanion Function({
-  Value<String> id,
-  Value<String> machineId,
-  Value<String> kind,
-  Value<DateTime> ts,
-  Value<double?> hours,
-  Value<String?> maintenanceItemId,
-  Value<String?> defectId,
-  Value<String?> eventText,
-  Value<DateTime> createdAt,
-  Value<String> createdBy,
-  Value<String?> deviceId,
-  Value<String?> correctsId,
-  Value<bool> isReversal,
-  Value<int?> serverSeq,
-  Value<RowSyncState> syncState,
-  Value<String?> rejectReason,
-  Value<int> rowid,
-});
+typedef $$LocalMachineEventsTableCreateCompanionBuilder =
+    LocalMachineEventsCompanion Function({
+      required String id,
+      required String machineId,
+      required String kind,
+      required DateTime ts,
+      Value<double?> hours,
+      Value<String?> maintenanceItemId,
+      Value<String?> defectId,
+      Value<String?> eventText,
+      required DateTime createdAt,
+      required String createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      required RowSyncState syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
+typedef $$LocalMachineEventsTableUpdateCompanionBuilder =
+    LocalMachineEventsCompanion Function({
+      Value<String> id,
+      Value<String> machineId,
+      Value<String> kind,
+      Value<DateTime> ts,
+      Value<double?> hours,
+      Value<String?> maintenanceItemId,
+      Value<String?> defectId,
+      Value<String?> eventText,
+      Value<DateTime> createdAt,
+      Value<String> createdBy,
+      Value<String?> deviceId,
+      Value<String?> correctsId,
+      Value<bool> isReversal,
+      Value<int?> serverSeq,
+      Value<RowSyncState> syncState,
+      Value<String?> rejectReason,
+      Value<int> rowid,
+    });
 
 class $$LocalMachineEventsTableFilterComposer
     extends Composer<_$AppDatabase, $LocalMachineEventsTable> {
@@ -29244,58 +33337,86 @@ class $$LocalMachineEventsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get machineId =>
-      $composableBuilder(column: $table.machineId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get machineId => $composableBuilder(
+    column: $table.machineId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get hours =>
-      $composableBuilder(column: $table.hours, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get hours => $composableBuilder(
+    column: $table.hours,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get maintenanceItemId => $composableBuilder(
     column: $table.maintenanceItemId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get defectId =>
-      $composableBuilder(column: $table.defectId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get defectId => $composableBuilder(
+    column: $table.defectId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get eventText =>
-      $composableBuilder(column: $table.eventText, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get eventText => $composableBuilder(
+    column: $table.eventText,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
-      $composableBuilder(
-        column: $table.syncState,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String>
+  get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalMachineEventsTableOrderingComposer
@@ -29307,55 +33428,85 @@ class $$LocalMachineEventsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get machineId =>
-      $composableBuilder(column: $table.machineId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get machineId => $composableBuilder(
+    column: $table.machineId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get kind =>
-      $composableBuilder(column: $table.kind, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get kind => $composableBuilder(
+    column: $table.kind,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get ts =>
-      $composableBuilder(column: $table.ts, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get ts => $composableBuilder(
+    column: $table.ts,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<double> get hours =>
-      $composableBuilder(column: $table.hours, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get hours => $composableBuilder(
+    column: $table.hours,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get maintenanceItemId => $composableBuilder(
     column: $table.maintenanceItemId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get defectId =>
-      $composableBuilder(column: $table.defectId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get defectId => $composableBuilder(
+    column: $table.defectId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get eventText =>
-      $composableBuilder(column: $table.eventText, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get eventText => $composableBuilder(
+    column: $table.eventText,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalMachineEventsTableAnnotationComposer
@@ -29382,8 +33533,10 @@ class $$LocalMachineEventsTableAnnotationComposer
   GeneratedColumn<double> get hours =>
       $composableBuilder(column: $table.hours, builder: (column) => column);
 
-  GeneratedColumn<String> get maintenanceItemId =>
-      $composableBuilder(column: $table.maintenanceItemId, builder: (column) => column);
+  GeneratedColumn<String> get maintenanceItemId => $composableBuilder(
+    column: $table.maintenanceItemId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get defectId =>
       $composableBuilder(column: $table.defectId, builder: (column) => column);
@@ -29400,11 +33553,15 @@ class $$LocalMachineEventsTableAnnotationComposer
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
 
-  GeneratedColumn<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+  GeneratedColumn<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+  GeneratedColumn<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get serverSeq =>
       $composableBuilder(column: $table.serverSeq, builder: (column) => column);
@@ -29412,8 +33569,10 @@ class $$LocalMachineEventsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+  GeneratedColumn<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalMachineEventsTableTableManager
@@ -29429,13 +33588,19 @@ class $$LocalMachineEventsTableTableManager
           $$LocalMachineEventsTableUpdateCompanionBuilder,
           (
             LocalMachineEvent,
-            BaseReferences<_$AppDatabase, $LocalMachineEventsTable, LocalMachineEvent>,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalMachineEventsTable,
+              LocalMachineEvent
+            >,
           ),
           LocalMachineEvent,
           PrefetchHooks Function()
         > {
-  $$LocalMachineEventsTableTableManager(_$AppDatabase db, $LocalMachineEventsTable table)
-    : super(
+  $$LocalMachineEventsTableTableManager(
+    _$AppDatabase db,
+    $LocalMachineEventsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
@@ -29444,7 +33609,10 @@ class $$LocalMachineEventsTableTableManager
           createOrderingComposer: () =>
               $$LocalMachineEventsTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$LocalMachineEventsTableAnnotationComposer($db: db, $table: table),
+              $$LocalMachineEventsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -29524,12 +33692,14 @@ class $$LocalMachineEventsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalMachineEventsTable, LocalMachineEvent>(table),
-                  BaseReferences<_$AppDatabase, $LocalMachineEventsTable, LocalMachineEvent>(
-                    db,
+                  e.readTable<$LocalMachineEventsTable, LocalMachineEvent>(
                     table,
-                    e,
                   ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalMachineEventsTable,
+                    LocalMachineEvent
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -29550,7 +33720,11 @@ typedef $$LocalMachineEventsTableProcessedTableManager =
       $$LocalMachineEventsTableUpdateCompanionBuilder,
       (
         LocalMachineEvent,
-        BaseReferences<_$AppDatabase, $LocalMachineEventsTable, LocalMachineEvent>,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalMachineEventsTable,
+          LocalMachineEvent
+        >,
       ),
       LocalMachineEvent,
       PrefetchHooks Function()
@@ -29605,56 +33779,86 @@ class $$LocalMachineEventPhotosTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get machineEventId =>
-      $composableBuilder(column: $table.machineEventId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get machineEventId => $composableBuilder(
+    column: $table.machineEventId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get sha256 =>
-      $composableBuilder(column: $table.sha256, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get contentType =>
-      $composableBuilder(column: $table.contentType, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get sizeBytes =>
-      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get width =>
-      $composableBuilder(column: $table.width, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get height =>
-      $composableBuilder(column: $table.height, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get uploaded =>
-      $composableBuilder(column: $table.uploaded, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get uploaded => $composableBuilder(
+    column: $table.uploaded,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
-      $composableBuilder(
-        column: $table.syncState,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String>
+  get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalMachineEventPhotosTableOrderingComposer
@@ -29666,55 +33870,85 @@ class $$LocalMachineEventPhotosTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get machineEventId => $composableBuilder(
     column: $table.machineEventId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get sha256 =>
-      $composableBuilder(column: $table.sha256, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get sha256 => $composableBuilder(
+    column: $table.sha256,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get contentType =>
-      $composableBuilder(column: $table.contentType, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get sizeBytes =>
-      $composableBuilder(column: $table.sizeBytes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get sizeBytes => $composableBuilder(
+    column: $table.sizeBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get width =>
-      $composableBuilder(column: $table.width, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get width => $composableBuilder(
+    column: $table.width,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get height =>
-      $composableBuilder(column: $table.height, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get height => $composableBuilder(
+    column: $table.height,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get uploaded =>
-      $composableBuilder(column: $table.uploaded, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get uploaded => $composableBuilder(
+    column: $table.uploaded,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalMachineEventPhotosTableAnnotationComposer
@@ -29729,14 +33963,18 @@ class $$LocalMachineEventPhotosTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get machineEventId =>
-      $composableBuilder(column: $table.machineEventId, builder: (column) => column);
+  GeneratedColumn<String> get machineEventId => $composableBuilder(
+    column: $table.machineEventId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get sha256 =>
       $composableBuilder(column: $table.sha256, builder: (column) => column);
 
-  GeneratedColumn<String> get contentType =>
-      $composableBuilder(column: $table.contentType, builder: (column) => column);
+  GeneratedColumn<String> get contentType => $composableBuilder(
+    column: $table.contentType,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get sizeBytes =>
       $composableBuilder(column: $table.sizeBytes, builder: (column) => column);
@@ -29759,11 +33997,15 @@ class $$LocalMachineEventPhotosTableAnnotationComposer
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
 
-  GeneratedColumn<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+  GeneratedColumn<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+  GeneratedColumn<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get serverSeq =>
       $composableBuilder(column: $table.serverSeq, builder: (column) => column);
@@ -29771,8 +34013,10 @@ class $$LocalMachineEventPhotosTableAnnotationComposer
   GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+  GeneratedColumn<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalMachineEventPhotosTableTableManager
@@ -29788,22 +34032,37 @@ class $$LocalMachineEventPhotosTableTableManager
           $$LocalMachineEventPhotosTableUpdateCompanionBuilder,
           (
             LocalMachineEventPhoto,
-            BaseReferences<_$AppDatabase, $LocalMachineEventPhotosTable, LocalMachineEventPhoto>,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalMachineEventPhotosTable,
+              LocalMachineEventPhoto
+            >,
           ),
           LocalMachineEventPhoto,
           PrefetchHooks Function()
         > {
-  $$LocalMachineEventPhotosTableTableManager(_$AppDatabase db, $LocalMachineEventPhotosTable table)
-    : super(
+  $$LocalMachineEventPhotosTableTableManager(
+    _$AppDatabase db,
+    $LocalMachineEventPhotosTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$LocalMachineEventPhotosTableFilterComposer($db: db, $table: table),
+              $$LocalMachineEventPhotosTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
-              $$LocalMachineEventPhotosTableOrderingComposer($db: db, $table: table),
+              $$LocalMachineEventPhotosTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
-              $$LocalMachineEventPhotosTableAnnotationComposer($db: db, $table: table),
+              $$LocalMachineEventPhotosTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -29883,7 +34142,10 @@ class $$LocalMachineEventPhotosTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalMachineEventPhotosTable, LocalMachineEventPhoto>(table),
+                  e.readTable<
+                    $LocalMachineEventPhotosTable,
+                    LocalMachineEventPhoto
+                  >(table),
                   BaseReferences<
                     _$AppDatabase,
                     $LocalMachineEventPhotosTable,
@@ -29909,37 +34171,43 @@ typedef $$LocalMachineEventPhotosTableProcessedTableManager =
       $$LocalMachineEventPhotosTableUpdateCompanionBuilder,
       (
         LocalMachineEventPhoto,
-        BaseReferences<_$AppDatabase, $LocalMachineEventPhotosTable, LocalMachineEventPhoto>,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalMachineEventPhotosTable,
+          LocalMachineEventPhoto
+        >,
       ),
       LocalMachineEventPhoto,
       PrefetchHooks Function()
     >;
-typedef $$LocalFertiliserPlansTableCreateCompanionBuilder = LocalFertiliserPlansCompanion Function({
-  required String id,
-  required DateTime plannedDate,
-  required String plotIds,
-  required String productId,
-  required double amountKgPerHa,
-  Value<String?> notes,
-  required String status,
-  required bool active,
-  required int version,
-  required int serverSeq,
-  Value<int> rowid,
-});
-typedef $$LocalFertiliserPlansTableUpdateCompanionBuilder = LocalFertiliserPlansCompanion Function({
-  Value<String> id,
-  Value<DateTime> plannedDate,
-  Value<String> plotIds,
-  Value<String> productId,
-  Value<double> amountKgPerHa,
-  Value<String?> notes,
-  Value<String> status,
-  Value<bool> active,
-  Value<int> version,
-  Value<int> serverSeq,
-  Value<int> rowid,
-});
+typedef $$LocalFertiliserPlansTableCreateCompanionBuilder =
+    LocalFertiliserPlansCompanion Function({
+      required String id,
+      required DateTime plannedDate,
+      required String plotIds,
+      required String productId,
+      required double amountKgPerHa,
+      Value<String?> notes,
+      required String status,
+      required bool active,
+      required int version,
+      required int serverSeq,
+      Value<int> rowid,
+    });
+typedef $$LocalFertiliserPlansTableUpdateCompanionBuilder =
+    LocalFertiliserPlansCompanion Function({
+      Value<String> id,
+      Value<DateTime> plannedDate,
+      Value<String> plotIds,
+      Value<String> productId,
+      Value<double> amountKgPerHa,
+      Value<String?> notes,
+      Value<String> status,
+      Value<bool> active,
+      Value<int> version,
+      Value<int> serverSeq,
+      Value<int> rowid,
+    });
 
 class $$LocalFertiliserPlansTableFilterComposer
     extends Composer<_$AppDatabase, $LocalFertiliserPlansTable> {
@@ -29950,35 +34218,55 @@ class $$LocalFertiliserPlansTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get plannedDate =>
-      $composableBuilder(column: $table.plannedDate, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get plannedDate => $composableBuilder(
+    column: $table.plannedDate,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get plotIds =>
-      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get plotIds => $composableBuilder(
+    column: $table.plotIds,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get amountKgPerHa =>
-      $composableBuilder(column: $table.amountKgPerHa, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get amountKgPerHa => $composableBuilder(
+    column: $table.amountKgPerHa,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalFertiliserPlansTableOrderingComposer
@@ -29990,37 +34278,55 @@ class $$LocalFertiliserPlansTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get plannedDate =>
-      $composableBuilder(column: $table.plannedDate, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get plannedDate => $composableBuilder(
+    column: $table.plannedDate,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get plotIds =>
-      $composableBuilder(column: $table.plotIds, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get plotIds => $composableBuilder(
+    column: $table.plotIds,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get amountKgPerHa => $composableBuilder(
     column: $table.amountKgPerHa,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get active =>
-      $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get active => $composableBuilder(
+    column: $table.active,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get version =>
-      $composableBuilder(column: $table.version, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get version => $composableBuilder(
+    column: $table.version,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalFertiliserPlansTableAnnotationComposer
@@ -30035,8 +34341,10 @@ class $$LocalFertiliserPlansTableAnnotationComposer
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<DateTime> get plannedDate =>
-      $composableBuilder(column: $table.plannedDate, builder: (column) => column);
+  GeneratedColumn<DateTime> get plannedDate => $composableBuilder(
+    column: $table.plannedDate,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get plotIds =>
       $composableBuilder(column: $table.plotIds, builder: (column) => column);
@@ -30044,8 +34352,10 @@ class $$LocalFertiliserPlansTableAnnotationComposer
   GeneratedColumn<String> get productId =>
       $composableBuilder(column: $table.productId, builder: (column) => column);
 
-  GeneratedColumn<double> get amountKgPerHa =>
-      $composableBuilder(column: $table.amountKgPerHa, builder: (column) => column);
+  GeneratedColumn<double> get amountKgPerHa => $composableBuilder(
+    column: $table.amountKgPerHa,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
@@ -30076,22 +34386,34 @@ class $$LocalFertiliserPlansTableTableManager
           $$LocalFertiliserPlansTableUpdateCompanionBuilder,
           (
             LocalFertiliserPlan,
-            BaseReferences<_$AppDatabase, $LocalFertiliserPlansTable, LocalFertiliserPlan>,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalFertiliserPlansTable,
+              LocalFertiliserPlan
+            >,
           ),
           LocalFertiliserPlan,
           PrefetchHooks Function()
         > {
-  $$LocalFertiliserPlansTableTableManager(_$AppDatabase db, $LocalFertiliserPlansTable table)
-    : super(
+  $$LocalFertiliserPlansTableTableManager(
+    _$AppDatabase db,
+    $LocalFertiliserPlansTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
               $$LocalFertiliserPlansTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$LocalFertiliserPlansTableOrderingComposer($db: db, $table: table),
+              $$LocalFertiliserPlansTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
-              $$LocalFertiliserPlansTableAnnotationComposer($db: db, $table: table),
+              $$LocalFertiliserPlansTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -30147,12 +34469,14 @@ class $$LocalFertiliserPlansTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalFertiliserPlansTable, LocalFertiliserPlan>(table),
-                  BaseReferences<_$AppDatabase, $LocalFertiliserPlansTable, LocalFertiliserPlan>(
-                    db,
+                  e.readTable<$LocalFertiliserPlansTable, LocalFertiliserPlan>(
                     table,
-                    e,
                   ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $LocalFertiliserPlansTable,
+                    LocalFertiliserPlan
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -30173,7 +34497,11 @@ typedef $$LocalFertiliserPlansTableProcessedTableManager =
       $$LocalFertiliserPlansTableUpdateCompanionBuilder,
       (
         LocalFertiliserPlan,
-        BaseReferences<_$AppDatabase, $LocalFertiliserPlansTable, LocalFertiliserPlan>,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalFertiliserPlansTable,
+          LocalFertiliserPlan
+        >,
       ),
       LocalFertiliserPlan,
       PrefetchHooks Function()
@@ -30236,70 +34564,106 @@ class $$LocalFertiliserRecordsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get appliedOn =>
-      $composableBuilder(column: $table.appliedOn, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get appliedOn => $composableBuilder(
+    column: $table.appliedOn,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get season =>
-      $composableBuilder(column: $table.season, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get amountKgPerHa =>
-      $composableBuilder(column: $table.amountKgPerHa, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get amountKgPerHa => $composableBuilder(
+    column: $table.amountKgPerHa,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<double> get areaM2 =>
-      $composableBuilder(column: $table.areaM2, builder: (column) => ColumnFilters(column));
+  ColumnFilters<double> get areaM2 => $composableBuilder(
+    column: $table.areaM2,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get planId =>
-      $composableBuilder(column: $table.planId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get planId => $composableBuilder(
+    column: $table.planId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get taskId =>
-      $composableBuilder(column: $table.taskId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnFilters(column),
+  );
 
   ColumnFilters<String> get applicatorUserId => $composableBuilder(
     column: $table.applicatorUserId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get productName =>
-      $composableBuilder(column: $table.productName, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get productName => $composableBuilder(
+    column: $table.productName,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+  ColumnFilters<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
-      $composableBuilder(
-        column: $table.syncState,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String>
+  get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LocalFertiliserRecordsTableOrderingComposer
@@ -30311,69 +34675,105 @@ class $$LocalFertiliserRecordsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get plotId =>
-      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get plotId => $composableBuilder(
+    column: $table.plotId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get productId =>
-      $composableBuilder(column: $table.productId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get productId => $composableBuilder(
+    column: $table.productId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get appliedOn =>
-      $composableBuilder(column: $table.appliedOn, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get appliedOn => $composableBuilder(
+    column: $table.appliedOn,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get season =>
-      $composableBuilder(column: $table.season, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get season => $composableBuilder(
+    column: $table.season,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<double> get amountKgPerHa => $composableBuilder(
     column: $table.amountKgPerHa,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<double> get areaM2 =>
-      $composableBuilder(column: $table.areaM2, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<double> get areaM2 => $composableBuilder(
+    column: $table.areaM2,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get planId =>
-      $composableBuilder(column: $table.planId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get planId => $composableBuilder(
+    column: $table.planId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get taskId =>
-      $composableBuilder(column: $table.taskId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get taskId => $composableBuilder(
+    column: $table.taskId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
   ColumnOrderings<String> get applicatorUserId => $composableBuilder(
     column: $table.applicatorUserId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get notes =>
-      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get productName =>
-      $composableBuilder(column: $table.productName, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get productName => $composableBuilder(
+    column: $table.productName,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get createdBy =>
-      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get createdBy => $composableBuilder(
+    column: $table.createdBy,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get deviceId => $composableBuilder(
+    column: $table.deviceId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get serverSeq =>
-      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get serverSeq => $composableBuilder(
+    column: $table.serverSeq,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get syncState =>
-      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get syncState => $composableBuilder(
+    column: $table.syncState,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LocalFertiliserRecordsTableAnnotationComposer
@@ -30400,8 +34800,10 @@ class $$LocalFertiliserRecordsTableAnnotationComposer
   GeneratedColumn<int> get season =>
       $composableBuilder(column: $table.season, builder: (column) => column);
 
-  GeneratedColumn<double> get amountKgPerHa =>
-      $composableBuilder(column: $table.amountKgPerHa, builder: (column) => column);
+  GeneratedColumn<double> get amountKgPerHa => $composableBuilder(
+    column: $table.amountKgPerHa,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<double> get areaM2 =>
       $composableBuilder(column: $table.areaM2, builder: (column) => column);
@@ -30412,14 +34814,18 @@ class $$LocalFertiliserRecordsTableAnnotationComposer
   GeneratedColumn<String> get taskId =>
       $composableBuilder(column: $table.taskId, builder: (column) => column);
 
-  GeneratedColumn<String> get applicatorUserId =>
-      $composableBuilder(column: $table.applicatorUserId, builder: (column) => column);
+  GeneratedColumn<String> get applicatorUserId => $composableBuilder(
+    column: $table.applicatorUserId,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
 
-  GeneratedColumn<String> get productName =>
-      $composableBuilder(column: $table.productName, builder: (column) => column);
+  GeneratedColumn<String> get productName => $composableBuilder(
+    column: $table.productName,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -30430,11 +34836,15 @@ class $$LocalFertiliserRecordsTableAnnotationComposer
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
 
-  GeneratedColumn<String> get correctsId =>
-      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+  GeneratedColumn<String> get correctsId => $composableBuilder(
+    column: $table.correctsId,
+    builder: (column) => column,
+  );
 
-  GeneratedColumn<bool> get isReversal =>
-      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+  GeneratedColumn<bool> get isReversal => $composableBuilder(
+    column: $table.isReversal,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<int> get serverSeq =>
       $composableBuilder(column: $table.serverSeq, builder: (column) => column);
@@ -30442,8 +34852,10 @@ class $$LocalFertiliserRecordsTableAnnotationComposer
   GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
       $composableBuilder(column: $table.syncState, builder: (column) => column);
 
-  GeneratedColumn<String> get rejectReason =>
-      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+  GeneratedColumn<String> get rejectReason => $composableBuilder(
+    column: $table.rejectReason,
+    builder: (column) => column,
+  );
 }
 
 class $$LocalFertiliserRecordsTableTableManager
@@ -30459,22 +34871,37 @@ class $$LocalFertiliserRecordsTableTableManager
           $$LocalFertiliserRecordsTableUpdateCompanionBuilder,
           (
             LocalFertiliserRecord,
-            BaseReferences<_$AppDatabase, $LocalFertiliserRecordsTable, LocalFertiliserRecord>,
+            BaseReferences<
+              _$AppDatabase,
+              $LocalFertiliserRecordsTable,
+              LocalFertiliserRecord
+            >,
           ),
           LocalFertiliserRecord,
           PrefetchHooks Function()
         > {
-  $$LocalFertiliserRecordsTableTableManager(_$AppDatabase db, $LocalFertiliserRecordsTable table)
-    : super(
+  $$LocalFertiliserRecordsTableTableManager(
+    _$AppDatabase db,
+    $LocalFertiliserRecordsTable table,
+  ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$LocalFertiliserRecordsTableFilterComposer($db: db, $table: table),
+              $$LocalFertiliserRecordsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
           createOrderingComposer: () =>
-              $$LocalFertiliserRecordsTableOrderingComposer($db: db, $table: table),
+              $$LocalFertiliserRecordsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
           createComputedFieldComposer: () =>
-              $$LocalFertiliserRecordsTableAnnotationComposer($db: db, $table: table),
+              $$LocalFertiliserRecordsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
@@ -30570,7 +34997,10 @@ class $$LocalFertiliserRecordsTableTableManager
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$LocalFertiliserRecordsTable, LocalFertiliserRecord>(table),
+                  e.readTable<
+                    $LocalFertiliserRecordsTable,
+                    LocalFertiliserRecord
+                  >(table),
                   BaseReferences<
                     _$AppDatabase,
                     $LocalFertiliserRecordsTable,
@@ -30596,7 +35026,11 @@ typedef $$LocalFertiliserRecordsTableProcessedTableManager =
       $$LocalFertiliserRecordsTableUpdateCompanionBuilder,
       (
         LocalFertiliserRecord,
-        BaseReferences<_$AppDatabase, $LocalFertiliserRecordsTable, LocalFertiliserRecord>,
+        BaseReferences<
+          _$AppDatabase,
+          $LocalFertiliserRecordsTable,
+          LocalFertiliserRecord
+        >,
       ),
       LocalFertiliserRecord,
       PrefetchHooks Function()
@@ -30622,7 +35056,8 @@ typedef $$OutboxTableUpdateCompanionBuilder = OutboxCompanion Function({
   Value<int> attempts,
 });
 
-class $$OutboxTableFilterComposer extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableFilterComposer
+    extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -30630,35 +35065,50 @@ class $$OutboxTableFilterComposer extends Composer<_$AppDatabase, $OutboxTable> 
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get targetTable =>
-      $composableBuilder(column: $table.targetTable, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get targetTable => $composableBuilder(
+    column: $table.targetTable,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get rowId =>
-      $composableBuilder(column: $table.rowId, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get rowId => $composableBuilder(
+    column: $table.rowId,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get payload =>
-      $composableBuilder(column: $table.payload, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnWithTypeConverterFilters<OutboxStatus, OutboxStatus, String> get status =>
-      $composableBuilder(
-        column: $table.status,
-        builder: (column) => ColumnWithTypeConverterFilters(column),
-      );
+  ColumnWithTypeConverterFilters<OutboxStatus, OutboxStatus, String>
+  get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnWithTypeConverterFilters(column),
+  );
 
-  ColumnFilters<String> get reason =>
-      $composableBuilder(column: $table.reason, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<int> get attempts =>
-      $composableBuilder(column: $table.attempts, builder: (column) => ColumnFilters(column));
+  ColumnFilters<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$OutboxTableOrderingComposer extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableOrderingComposer
+    extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -30666,32 +35116,49 @@ class $$OutboxTableOrderingComposer extends Composer<_$AppDatabase, $OutboxTable
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get targetTable =>
-      $composableBuilder(column: $table.targetTable, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get targetTable => $composableBuilder(
+    column: $table.targetTable,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get rowId =>
-      $composableBuilder(column: $table.rowId, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get rowId => $composableBuilder(
+    column: $table.rowId,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get payload =>
-      $composableBuilder(column: $table.payload, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get payload => $composableBuilder(
+    column: $table.payload,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<DateTime> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get reason =>
-      $composableBuilder(column: $table.reason, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get reason => $composableBuilder(
+    column: $table.reason,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<int> get attempts =>
-      $composableBuilder(column: $table.attempts, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$OutboxTableAnnotationComposer extends Composer<_$AppDatabase, $OutboxTable> {
+class $$OutboxTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OutboxTable> {
   $$OutboxTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -30699,10 +35166,13 @@ class $$OutboxTableAnnotationComposer extends Composer<_$AppDatabase, $OutboxTab
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id => $composableBuilder(column: $table.id, builder: (column) => column);
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get targetTable =>
-      $composableBuilder(column: $table.targetTable, builder: (column) => column);
+  GeneratedColumn<String> get targetTable => $composableBuilder(
+    column: $table.targetTable,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get rowId =>
       $composableBuilder(column: $table.rowId, builder: (column) => column);
@@ -30743,8 +35213,10 @@ class $$OutboxTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$OutboxTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () => $$OutboxTableOrderingComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$OutboxTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OutboxTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
               $$OutboxTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
@@ -30791,7 +35263,11 @@ class $$OutboxTableTableManager
               .map(
                 (e) => (
                   e.readTable<$OutboxTable, OutboxData>(table),
-                  BaseReferences<_$AppDatabase, $OutboxTable, OutboxData>(db, table, e),
+                  BaseReferences<_$AppDatabase, $OutboxTable, OutboxData>(
+                    db,
+                    table,
+                    e,
+                  ),
                 ),
               )
               .toList(),
@@ -30814,18 +35290,21 @@ typedef $$OutboxTableProcessedTableManager =
       OutboxData,
       PrefetchHooks Function()
     >;
-typedef $$SyncKeyValuesTableCreateCompanionBuilder = SyncKeyValuesCompanion Function({
-  required String key,
-  required String value,
-  Value<int> rowid,
-});
-typedef $$SyncKeyValuesTableUpdateCompanionBuilder = SyncKeyValuesCompanion Function({
-  Value<String> key,
-  Value<String> value,
-  Value<int> rowid,
-});
+typedef $$SyncKeyValuesTableCreateCompanionBuilder =
+    SyncKeyValuesCompanion Function({
+      required String key,
+      required String value,
+      Value<int> rowid,
+    });
+typedef $$SyncKeyValuesTableUpdateCompanionBuilder =
+    SyncKeyValuesCompanion Function({
+      Value<String> key,
+      Value<String> value,
+      Value<int> rowid,
+    });
 
-class $$SyncKeyValuesTableFilterComposer extends Composer<_$AppDatabase, $SyncKeyValuesTable> {
+class $$SyncKeyValuesTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncKeyValuesTable> {
   $$SyncKeyValuesTableFilterComposer({
     required super.$db,
     required super.$table,
@@ -30833,14 +35312,19 @@ class $$SyncKeyValuesTableFilterComposer extends Composer<_$AppDatabase, $SyncKe
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get key =>
-      $composableBuilder(column: $table.key, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnFilters(column),
+  );
 
-  ColumnFilters<String> get value =>
-      $composableBuilder(column: $table.value, builder: (column) => ColumnFilters(column));
+  ColumnFilters<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
-class $$SyncKeyValuesTableOrderingComposer extends Composer<_$AppDatabase, $SyncKeyValuesTable> {
+class $$SyncKeyValuesTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncKeyValuesTable> {
   $$SyncKeyValuesTableOrderingComposer({
     required super.$db,
     required super.$table,
@@ -30848,14 +35332,19 @@ class $$SyncKeyValuesTableOrderingComposer extends Composer<_$AppDatabase, $Sync
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get key =>
-      $composableBuilder(column: $table.key, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get key => $composableBuilder(
+    column: $table.key,
+    builder: (column) => ColumnOrderings(column),
+  );
 
-  ColumnOrderings<String> get value =>
-      $composableBuilder(column: $table.value, builder: (column) => ColumnOrderings(column));
+  ColumnOrderings<String> get value => $composableBuilder(
+    column: $table.value,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
-class $$SyncKeyValuesTableAnnotationComposer extends Composer<_$AppDatabase, $SyncKeyValuesTable> {
+class $$SyncKeyValuesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncKeyValuesTable> {
   $$SyncKeyValuesTableAnnotationComposer({
     required super.$db,
     required super.$table,
@@ -30881,7 +35370,10 @@ class $$SyncKeyValuesTableTableManager
           $$SyncKeyValuesTableAnnotationComposer,
           $$SyncKeyValuesTableCreateCompanionBuilder,
           $$SyncKeyValuesTableUpdateCompanionBuilder,
-          (SyncKeyValue, BaseReferences<_$AppDatabase, $SyncKeyValuesTable, SyncKeyValue>),
+          (
+            SyncKeyValue,
+            BaseReferences<_$AppDatabase, $SyncKeyValuesTable, SyncKeyValue>,
+          ),
           SyncKeyValue,
           PrefetchHooks Function()
         > {
@@ -30890,7 +35382,8 @@ class $$SyncKeyValuesTableTableManager
         TableManagerState(
           db: db,
           table: table,
-          createFilteringComposer: () => $$SyncKeyValuesTableFilterComposer($db: db, $table: table),
+          createFilteringComposer: () =>
+              $$SyncKeyValuesTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
               $$SyncKeyValuesTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
@@ -30900,16 +35393,25 @@ class $$SyncKeyValuesTableTableManager
             Value<String> value = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) => SyncKeyValuesCompanion(key: key, value: value, rowid: rowid),
-          createCompanionCallback: ({
-            required String key,
-            required String value,
-            Value<int> rowid = const Value.absent(),
-          }) => SyncKeyValuesCompanion.insert(key: key, value: value, rowid: rowid),
+          createCompanionCallback:
+              ({
+                required String key,
+                required String value,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncKeyValuesCompanion.insert(
+                key: key,
+                value: value,
+                rowid: rowid,
+              ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
                   e.readTable<$SyncKeyValuesTable, SyncKeyValue>(table),
-                  BaseReferences<_$AppDatabase, $SyncKeyValuesTable, SyncKeyValue>(db, table, e),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $SyncKeyValuesTable,
+                    SyncKeyValue
+                  >(db, table, e),
                 ),
               )
               .toList(),
@@ -30928,7 +35430,10 @@ typedef $$SyncKeyValuesTableProcessedTableManager =
       $$SyncKeyValuesTableAnnotationComposer,
       $$SyncKeyValuesTableCreateCompanionBuilder,
       $$SyncKeyValuesTableUpdateCompanionBuilder,
-      (SyncKeyValue, BaseReferences<_$AppDatabase, $SyncKeyValuesTable, SyncKeyValue>),
+      (
+        SyncKeyValue,
+        BaseReferences<_$AppDatabase, $SyncKeyValuesTable, SyncKeyValue>,
+      ),
       SyncKeyValue,
       PrefetchHooks Function()
     >;
@@ -30961,11 +35466,22 @@ class $AppDatabaseManager {
   $$LocalSprayPlanItemsTableTableManager get localSprayPlanItems =>
       $$LocalSprayPlanItemsTableTableManager(_db, _db.localSprayPlanItems);
   $$LocalSprayApplicationsTableTableManager get localSprayApplications =>
-      $$LocalSprayApplicationsTableTableManager(_db, _db.localSprayApplications);
-  $$LocalSprayApplicationPlotsTableTableManager get localSprayApplicationPlots =>
-      $$LocalSprayApplicationPlotsTableTableManager(_db, _db.localSprayApplicationPlots);
-  $$LocalSprayApplicationItemsTableTableManager get localSprayApplicationItems =>
-      $$LocalSprayApplicationItemsTableTableManager(_db, _db.localSprayApplicationItems);
+      $$LocalSprayApplicationsTableTableManager(
+        _db,
+        _db.localSprayApplications,
+      );
+  $$LocalSprayApplicationPlotsTableTableManager
+  get localSprayApplicationPlots =>
+      $$LocalSprayApplicationPlotsTableTableManager(
+        _db,
+        _db.localSprayApplicationPlots,
+      );
+  $$LocalSprayApplicationItemsTableTableManager
+  get localSprayApplicationItems =>
+      $$LocalSprayApplicationItemsTableTableManager(
+        _db,
+        _db.localSprayApplicationItems,
+      );
   $$LocalWorkTypesTableTableManager get localWorkTypes =>
       $$LocalWorkTypesTableTableManager(_db, _db.localWorkTypes);
   $$LocalMachinesTableTableManager get localMachines =>
@@ -30993,12 +35509,19 @@ class $AppDatabaseManager {
   $$LocalMachineEventsTableTableManager get localMachineEvents =>
       $$LocalMachineEventsTableTableManager(_db, _db.localMachineEvents);
   $$LocalMachineEventPhotosTableTableManager get localMachineEventPhotos =>
-      $$LocalMachineEventPhotosTableTableManager(_db, _db.localMachineEventPhotos);
+      $$LocalMachineEventPhotosTableTableManager(
+        _db,
+        _db.localMachineEventPhotos,
+      );
   $$LocalFertiliserPlansTableTableManager get localFertiliserPlans =>
       $$LocalFertiliserPlansTableTableManager(_db, _db.localFertiliserPlans);
   $$LocalFertiliserRecordsTableTableManager get localFertiliserRecords =>
-      $$LocalFertiliserRecordsTableTableManager(_db, _db.localFertiliserRecords);
-  $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
+      $$LocalFertiliserRecordsTableTableManager(
+        _db,
+        _db.localFertiliserRecords,
+      );
+  $$OutboxTableTableManager get outbox =>
+      $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncKeyValuesTableTableManager get syncKeyValues =>
       $$SyncKeyValuesTableTableManager(_db, _db.syncKeyValues);
 }

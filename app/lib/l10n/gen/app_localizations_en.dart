@@ -2096,6 +2096,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gpsDistance => 'Recording: every metres';
 
   @override
+  String get gpsStudy => 'Study recording';
+
+  @override
+  String get gpsStudyHint =>
+      'A point every second, plus turn rate and vibration from the phone sensors. These points are not deleted after 90 days but kept for analysis until you release them. Please inform the staff first. Uses more battery.';
+
+  @override
+  String get gpsStudyRunning => 'Study recording';
+
+  @override
+  String gpsStudyKept(int sessions, int points) {
+    return 'Kept: $sessions work entries, $points points';
+  }
+
+  @override
+  String get gpsStudyExport => 'Export as CSV';
+
+  @override
+  String get gpsStudyRelease => 'Stop keeping';
+
+  @override
+  String get gpsStudyReleaseConfirm =>
+      'The study points then fall under the normal retention period again: points older than 90 days are deleted the next night. Export first?';
+
+  @override
   String gpsRange(String min, String max) {
     return 'Between $min and $max';
   }

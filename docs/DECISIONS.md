@@ -1476,3 +1476,16 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Das bisherige ISO-XML bleibt für Claas, Müller-Elektronik, Topcon und andere ISOBUS-Terminals.
 
 **Folgen:** Am Terminal noch zu testen. Kommt das Feld ohne `AGCOPROP.JSN` nicht an, wird diese Datei mit Vorgewende-Breite 0 ergänzt. Die Bedeutung von `TYPE=12` ist nicht dokumentiert; der Wert ist aus der Vorlage übernommen.
+
+## ADR-108 · Studienaufzeichnung: GPS jede Sekunde mit Handysensoren (26.12.2026)
+
+**Kontext:** Feld- und Wegzeit erkennt die App bisher nur daran, ob ein Punkt im Schlag liegt (§7). Wendezeit kennt sie nicht, und Wenden auf dem Vorgewende außerhalb des Flurstücks zählen als Wegzeit. Geplant ist eine Studie: Traktor-Telemetrie mit Kamera als Wahrheit teilt Fahrten in Feld-, Wende- und Wegzeit ein, und diese Einteilung wird über die Uhrzeit auf die gleichzeitig aufgezeichneten Handy-Punkte übertragen. Damit soll ein Modell lernen, das nur mit Handydaten in der App einteilt. Dafür sind die heutigen Punkte zu grob (alle 5 s bzw. 3 m, eine Wende im Weinberg dauert 10–25 s) und zu kurzlebig (90 Tage).
+
+**Entscheidung:**
+- Neuer Schalter **Studienaufzeichnung** in den GPS-Einstellungen (`study` in den GPS-Parametern, Standard aus). Ist er an, nimmt das Handy während GPS-Arbeit jeden Punkt, den das GPS liefert, etwa einen je Sekunde (Android: Intervall 1 s, Abstand 0; iOS: Abstand 0). Die eingestellten Werte für Intervall und Abstand gelten dann nicht.
+- Je Punkt kommen dazu: **Fahrtrichtung** vom GPS (nur ab 0,5 m/s), **Drehrate** um die senkrechte Achse seit dem vorigen Punkt in °/s (Kreiselsensor, auf die Schwerkraftrichtung aus dem Beschleunigungssensor projiziert, damit unabhängig davon, wie das Handy liegt; positiv = Linkskurve) und **Vibration** (Standardabweichung der Beschleunigung). Die Sensoren laufen mit etwa 50 Hz über das freie Paket `sensors_plus` und nur während GPS-Arbeit mit eingeschalteter Studie (Regel 6).
+- Pakete der Studie tragen `study: true` und sind von der 90-Tage-Löschung ausgenommen (Spalte `track_chunks.study`, Migration 0038). Unter den GPS-Einstellungen sieht `admin`, wie viel aufbewahrt ist, exportiert es als ZIP mit CSV (`punkte.csv`, `arbeitsgaenge.csv`, `schlaege.csv`, Zeiten in UTC, Personen nur als Kürzel) und beendet die Aufbewahrung („Nicht mehr aufbewahren“). Danach gilt wieder die normale Löschfrist.
+- Die neuen Felder schickt die App nur in Studienpaketen. Server ohne Studie bekommen dieselben Pakete wie bisher.
+- Während der Arbeit steht in der Statuszeile „Studienaufzeichnung“, damit die Fahrer sehen, dass ihre Punkte aufbewahrt werden.
+
+**Folgen:** Mehr Akkuverbrauch während der Studie. Die Betriebsleitung muss die Mitarbeiter vorher informieren, der Hinweis steht beim Schalter. Für iOS steht ein Zweck-Text für die Bewegungssensoren in der Info.plist. Die Einteilung in Feld-, Wende- und Wegzeit selbst ist noch nicht gebaut; sie folgt, wenn beschriftete Daten vorliegen.

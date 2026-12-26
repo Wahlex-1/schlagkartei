@@ -158,3 +158,81 @@ async def test_work_booked_to_a_task_afterwards_keeps_its_track(
     url = f"/api/v1/admin/work-sessions/{booked_id}/track"
     track = (await client.get(url, headers=admin.headers)).json()
     assert [p["ts"] for p in track] == ["2026-05-05T05:10:00Z", "2026-05-05T05:10:05Z"]
+
+
+async def test_study_points_are_kept_exported_and_released(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],  # noqa: F811
+    staff: dict[str, Any],
+    sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    """ADR-108: study points carry the motion values, outlive the retention period
+    and go out as CSV with people as codes only."""
+    import csv
+    import io
+    import zipfile
+
+    from app.api.v1.study import person_code
+
+    plot = refs["plots"][0]["id"]
+    me = staff["user"]["id"]
+    token = staff["access_token"]
+    gps = entry(work_types["pruning"], [me], [(plot, DAY)], source="gps")
+    gps["started_at"] = "2026-05-05T07:00:00+02:00"
+    gps_id, status, _ = await record(client, token, gps)
+    assert status == "accepted"
+
+    times = ["2026-05-05T07:00:00+02:00", "2026-05-05T07:00:01+02:00"]
+    study = {**chunk(gps_id, times), "study": True}
+    study["points"][0] |= {"heading_deg": 92.5, "yaw_rate_dps": -14.2, "vibration_mps2": 1.8}
+    plain = chunk(gps_id, ["2026-05-05T07:00:02+02:00", "2026-05-05T07:00:03+02:00"])
+    study_id = uuid7()
+    results = await push(
+        client, token, ("track_chunks", study_id, study), ("track_chunks", uuid7(), plain)
+    )
+    assert [r["status"] for r in results] == ["accepted", "accepted"], results
+    [again] = await push(client, token, ("track_chunks", study_id, study))
+    assert again["status"] == "duplicate"
+    bad = {**study, "points": [{**study["points"][0], "heading_deg": 400}]}
+    bad["ended_at"] = bad["started_at"]
+    [r] = await push(client, token, ("track_chunks", uuid7(), bad))
+    assert r["status"] == "rejected"
+
+    summary = (await client.get("/api/v1/admin/study", headers=admin.headers)).json()
+    assert (summary["sessions"], summary["points"]) == (1, 2)
+    headers = {"Authorization": f"Bearer {token}"}
+    assert (await client.get("/api/v1/admin/study/export", headers=headers)).status_code == 403
+
+    # The study chunk outlives the retention period, the other one does not.
+    async with sessionmaker() as session:
+        later = datetime(2026, 5, 5, 5, 0, 3, tzinfo=UTC) + timedelta(days=91)
+        assert await delete_old_tracks(session, later, 90) == 1
+
+    response = await client.get("/api/v1/admin/study/export", headers=admin.headers)
+    assert response.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
+        assert set(archive.namelist()) == {
+            "LIESMICH.txt",
+            "punkte.csv",
+            "arbeitsgaenge.csv",
+            "schlaege.csv",
+        }
+        points = list(csv.DictReader(io.StringIO(archive.read("punkte.csv").decode())))
+        sessions = list(csv.DictReader(io.StringIO(archive.read("arbeitsgaenge.csv").decode())))
+        plots = list(csv.DictReader(io.StringIO(archive.read("schlaege.csv").decode())))
+        everything = "".join(archive.read(n).decode() for n in archive.namelist())
+    assert [p["ts"] for p in points] == ["2026-05-05T05:00:00+00:00", "2026-05-05T05:00:01+00:00"]
+    assert (points[0]["heading_deg"], points[0]["yaw_rate_dps"]) == ("92.5", "-14.2")
+    assert points[1]["yaw_rate_dps"] == ""
+    import uuid
+
+    assert sessions[0]["persons"] == person_code(uuid.UUID(me))
+    assert me not in everything
+    assert plots[0]["session_id"] == str(gps_id)
+
+    released = await client.post("/api/v1/admin/study/release", headers=admin.headers)
+    assert released.status_code == 200
+    async with sessionmaker() as session:
+        assert await delete_old_tracks(session, later, 90) == 1

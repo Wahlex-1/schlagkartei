@@ -375,6 +375,11 @@ class LocalTrackPoints extends Table {
   RealColumn get lon => real()();
   RealColumn get accuracyM => real()();
   RealColumn get speedMps => real().nullable()();
+  // Study recording (ADR-108).
+  RealColumn get headingDeg => real().nullable()();
+  RealColumn get yawRateDps => real().nullable()();
+  RealColumn get vibrationMps2 => real().nullable()();
+  BoolColumn get study => boolean().withDefault(const Constant(false))();
 }
 
 /// Fertiliser plan (planning data, read-only on the client, ADR-091). Plot ids
@@ -675,7 +680,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 19;
+  int get schemaVersion => 20;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -759,6 +764,12 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(localWorkTypes, localWorkTypes.branch);
       }
       if (from < 19) await m.createTable(localPlotSeasons);
+      if (from >= 11 && from < 20 && !await _hasColumn('local_track_points', 'study')) {
+        await m.addColumn(localTrackPoints, localTrackPoints.headingDeg);
+        await m.addColumn(localTrackPoints, localTrackPoints.yawRateDps);
+        await m.addColumn(localTrackPoints, localTrackPoints.vibrationMps2);
+        await m.addColumn(localTrackPoints, localTrackPoints.study);
+      }
       if (from < 7) {
         await m.createTable(localSprayApplications);
         await m.createTable(localSprayApplicationPlots);

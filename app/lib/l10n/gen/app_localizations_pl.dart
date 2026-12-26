@@ -2124,6 +2124,31 @@ class AppLocalizationsPl extends AppLocalizations {
   String get gpsDistance => 'Zapis: co ile metrów';
 
   @override
+  String get gpsStudy => 'Nagrywanie do badania';
+
+  @override
+  String get gpsStudyHint =>
+      'Punkt co sekundę oraz prędkość obrotu i wibracje z czujników telefonu. Te punkty nie są usuwane po 90 dniach, lecz przechowywane do analizy, dopóki ich nie zwolnisz. Najpierw poinformuj pracowników. Zużywa więcej baterii.';
+
+  @override
+  String get gpsStudyRunning => 'Nagrywanie do badania';
+
+  @override
+  String gpsStudyKept(int sessions, int points) {
+    return 'Przechowywane: $sessions prac, $points punktów';
+  }
+
+  @override
+  String get gpsStudyExport => 'Eksportuj jako CSV';
+
+  @override
+  String get gpsStudyRelease => 'Nie przechowuj dłużej';
+
+  @override
+  String get gpsStudyReleaseConfirm =>
+      'Punkty badania znów podlegają zwykłemu terminowi usuwania: punkty starsze niż 90 dni zostaną usunięte następnej nocy. Najpierw wyeksportować?';
+
+  @override
   String gpsRange(String min, String max) {
     return 'Od $min do $max';
   }

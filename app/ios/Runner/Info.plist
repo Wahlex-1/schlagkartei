@@ -45,6 +45,8 @@
 	<string>Der Standort wird nur während einer gestarteten Arbeit mit GPS erfasst, auch wenn das Display aus ist, um die bearbeiteten Schläge zu erkennen. Außerhalb einer Arbeit wird er nie erfasst.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Der Standort wird nur während einer gestarteten Arbeit mit GPS erfasst, um die bearbeiteten Schläge zu erkennen. Auf der Karte wird er auf Wunsch angezeigt, aber nicht gespeichert.</string>
+	<key>NSMotionUsageDescription</key>
+	<string>Nur bei eingeschalteter Studienaufzeichnung werden während einer Arbeit mit GPS Drehrate und Vibration aus den Bewegungssensoren erfasst, um Wenden und Fahrten zu erkennen.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Fotos aus der Galerie können einem Hinweis beigefügt werden.</string>
 	<key>UIApplicationSceneManifest</key>

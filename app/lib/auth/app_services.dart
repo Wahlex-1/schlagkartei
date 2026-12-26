@@ -33,6 +33,7 @@ import '../tasks/task_repository.dart';
 import '../work/geolocator_source.dart';
 import '../work/gps_live.dart';
 import '../work/live_work.dart';
+import '../work/motion.dart';
 import '../work/task_tracks.dart';
 import '../work/work_repository.dart';
 import '../work/work_session_repository.dart';
@@ -215,7 +216,12 @@ class AppServices {
       notificationTitle: l10n.gpsNotificationTitle,
       notificationText: l10n.gpsNotificationText,
     );
-    final gpsRecorder = GpsRecorder(liveWork: liveWork, tracks: tracks, source: location)..start();
+    final gpsRecorder = GpsRecorder(
+      liveWork: liveWork,
+      tracks: tracks,
+      source: location,
+      motion: SensorsMotionSource(),
+    )..start();
     final liveTrackSharer = LiveTrackSharer(
       liveWork: liveWork,
       tracks: tracks,

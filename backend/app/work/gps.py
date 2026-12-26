@@ -30,12 +30,19 @@ class GpsParams(BaseModel):
     # Recording: a point every this many seconds or metres, whichever comes first.
     interval_s: int = Field(default=5, ge=1, le=60)
     distance_m: int = Field(default=3, ge=0, le=100)
+    # Study recording (ADR-108): a point every second with the phone's motion
+    # sensors; these raw points are kept beyond the retention period for export.
+    study: bool = False
 
 
 async def delete_old_tracks(session: AsyncSession, now: datetime, retention_days: int) -> int:
-    """Raw points are kept for the retention period only (§12)."""
+    """Raw points are kept for the retention period only (§12); points recorded for
+    the study stay until `admin` ends keeping them (ADR-108)."""
     result = await session.execute(
-        delete(TrackChunk).where(TrackChunk.ended_at < now - timedelta(days=retention_days))
+        delete(TrackChunk).where(
+            TrackChunk.ended_at < now - timedelta(days=retention_days),
+            TrackChunk.study.is_(False),
+        )
     )
     await session.commit()
     return int(result.rowcount or 0)  # type: ignore[attr-defined]

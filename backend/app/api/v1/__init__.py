@@ -26,6 +26,7 @@ from app.api.v1 import (
     spray_applications,
     spray_plans,
     stock,
+    study,
     sync,
     task_tracks,
     tasks,
@@ -67,5 +68,6 @@ router.include_router(assistant.admin_router)
 router.include_router(assistant.router)
 router.include_router(setup.public_router)
 router.include_router(setup.router)
+router.include_router(study.router)
 router.include_router(sync.router)
 router.include_router(weingut.router)

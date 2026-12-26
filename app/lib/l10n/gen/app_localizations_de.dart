@@ -2102,6 +2102,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get gpsDistance => 'Aufnahme: alle Meter';
 
   @override
+  String get gpsStudy => 'Studienaufzeichnung';
+
+  @override
+  String get gpsStudyHint =>
+      'Jede Sekunde ein Punkt, dazu Drehrate und Vibration aus den Handysensoren. Diese Punkte werden nicht nach 90 Tagen gelöscht, sondern für die Auswertung aufbewahrt, bis du sie freigibst. Bitte die Mitarbeiter vorher informieren. Braucht mehr Akku.';
+
+  @override
+  String get gpsStudyRunning => 'Studienaufzeichnung';
+
+  @override
+  String gpsStudyKept(int sessions, int points) {
+    return 'Aufbewahrt: $sessions Arbeitsgänge, $points Punkte';
+  }
+
+  @override
+  String get gpsStudyExport => 'Als CSV exportieren';
+
+  @override
+  String get gpsStudyRelease => 'Nicht mehr aufbewahren';
+
+  @override
+  String get gpsStudyReleaseConfirm =>
+      'Die Studienpunkte fallen dann wieder unter die normale Löschfrist: Punkte älter als 90 Tage werden in der nächsten Nacht gelöscht. Vorher exportieren?';
+
+  @override
   String gpsRange(String min, String max) {
     return 'Zwischen $min und $max';
   }

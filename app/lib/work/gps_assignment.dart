@@ -14,6 +14,7 @@ class GpsParams {
     this.exitAfter = const Duration(seconds: 30),
     this.interval = const Duration(seconds: 5),
     this.distanceM = 3,
+    this.study = false,
   });
 
   factory GpsParams.fromJson(Map<String, dynamic> j) => GpsParams(
@@ -24,6 +25,7 @@ class GpsParams {
     exitAfter: Duration(seconds: j['exit_after_s'] as int? ?? 30),
     interval: Duration(seconds: j['interval_s'] as int? ?? 5),
     distanceM: j['distance_m'] as int? ?? 3,
+    study: j['study'] as bool? ?? false,
   );
 
   /// Points less accurate than this are dropped.
@@ -45,6 +47,14 @@ class GpsParams {
   final Duration interval;
   final int distanceM;
 
+  /// Study recording (ADR-108): a point every second with the motion sensors;
+  /// the server keeps these points beyond the retention period.
+  final bool study;
+
+  /// What the phone records: every second in the study, otherwise as set.
+  Duration get recordInterval => study ? const Duration(seconds: 1) : interval;
+  int get recordDistanceM => study ? 0 : distanceM;
+
   Map<String, Object> toJson() => {
     'max_accuracy_m': maxAccuracyM,
     'buffer_m': bufferM,
@@ -53,6 +63,7 @@ class GpsParams {
     'exit_after_s': exitAfter.inSeconds,
     'interval_s': interval.inSeconds,
     'distance_m': distanceM,
+    'study': study,
   };
 }
 
@@ -63,6 +74,10 @@ class TrackPoint {
     required this.lon,
     required this.accuracyM,
     this.speedMps,
+    this.headingDeg,
+    this.yawRateDps,
+    this.vibrationMps2,
+    this.study = false,
   });
 
   /// A point as the server returns it (`/admin/work-sessions/{id}/track`).
@@ -72,6 +87,9 @@ class TrackPoint {
     lon: (j['lon'] as num).toDouble(),
     accuracyM: (j['accuracy_m'] as num).toDouble(),
     speedMps: (j['speed_mps'] as num?)?.toDouble(),
+    headingDeg: (j['heading_deg'] as num?)?.toDouble(),
+    yawRateDps: (j['yaw_rate_dps'] as num?)?.toDouble(),
+    vibrationMps2: (j['vibration_mps2'] as num?)?.toDouble(),
   );
 
   final DateTime ts;
@@ -79,6 +97,29 @@ class TrackPoint {
   final double lon;
   final double accuracyM;
   final double? speedMps;
+
+  /// Direction of travel from the GPS, 0 = north, clockwise; null when standing.
+  final double? headingDeg;
+
+  /// Study recording (ADR-108): mean turn rate about the vertical axis since the
+  /// previous point (positive = left) and the spread of the acceleration.
+  final double? yawRateDps;
+  final double? vibrationMps2;
+
+  /// Recorded for the study, so the server keeps it (ADR-108).
+  final bool study;
+
+  TrackPoint withMotion(({double? yawRateDps, double? vibrationMps2}) m) => TrackPoint(
+    ts: ts,
+    lat: lat,
+    lon: lon,
+    accuracyM: accuracyM,
+    speedMps: speedMps,
+    headingDeg: headingDeg,
+    yawRateDps: m.yawRateDps,
+    vibrationMps2: m.vibrationMps2,
+    study: true,
+  );
 }
 
 /// A plot outline in UTM metres, for point tests with a buffer.

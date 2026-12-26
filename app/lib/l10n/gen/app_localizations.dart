@@ -3700,6 +3700,48 @@ abstract class AppLocalizations {
   /// **'Aufnahme: alle Meter'**
   String get gpsDistance;
 
+  /// No description provided for @gpsStudy.
+  ///
+  /// In de, this message translates to:
+  /// **'Studienaufzeichnung'**
+  String get gpsStudy;
+
+  /// No description provided for @gpsStudyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Jede Sekunde ein Punkt, dazu Drehrate und Vibration aus den Handysensoren. Diese Punkte werden nicht nach 90 Tagen gelöscht, sondern für die Auswertung aufbewahrt, bis du sie freigibst. Bitte die Mitarbeiter vorher informieren. Braucht mehr Akku.'**
+  String get gpsStudyHint;
+
+  /// No description provided for @gpsStudyRunning.
+  ///
+  /// In de, this message translates to:
+  /// **'Studienaufzeichnung'**
+  String get gpsStudyRunning;
+
+  /// No description provided for @gpsStudyKept.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufbewahrt: {sessions} Arbeitsgänge, {points} Punkte'**
+  String gpsStudyKept(int sessions, int points);
+
+  /// No description provided for @gpsStudyExport.
+  ///
+  /// In de, this message translates to:
+  /// **'Als CSV exportieren'**
+  String get gpsStudyExport;
+
+  /// No description provided for @gpsStudyRelease.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht mehr aufbewahren'**
+  String get gpsStudyRelease;
+
+  /// No description provided for @gpsStudyReleaseConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Studienpunkte fallen dann wieder unter die normale Löschfrist: Punkte älter als 90 Tage werden in der nächsten Nacht gelöscht. Vorher exportieren?'**
+  String get gpsStudyReleaseConfirm;
+
   /// No description provided for @gpsRange.
   ///
   /// In de, this message translates to:

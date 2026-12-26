@@ -403,6 +403,12 @@ class TrackPointPayload(PushPayload):
     lon: float = Field(ge=-180, le=180)
     accuracy_m: float = Field(ge=0)
     speed_mps: float | None = Field(default=None, ge=0)
+    # Direction of travel from the GPS, 0 = north, clockwise (ADR-108).
+    heading_deg: float | None = Field(default=None, ge=0, le=360)
+    # Study recording: mean turn rate about the vertical axis since the previous
+    # point, positive = left turn, and the spread of the acceleration (ADR-108).
+    yaw_rate_dps: float | None = Field(default=None, ge=-1000, le=1000)
+    vibration_mps2: float | None = Field(default=None, ge=0, le=500)
 
 
 class TrackChunkPayload(MovementPayload):
@@ -412,6 +418,7 @@ class TrackChunkPayload(MovementPayload):
     started_at: AwareDatetime
     ended_at: AwareDatetime
     points: list[TrackPointPayload] = Field(min_length=1, max_length=2000)
+    study: bool = False
 
     @model_validator(mode="after")
     def _consistent(self) -> "TrackChunkPayload":

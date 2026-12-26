@@ -2113,6 +2113,31 @@ class AppLocalizationsRo extends AppLocalizations {
   String get gpsDistance => 'Înregistrare: la fiecare metri';
 
   @override
+  String get gpsStudy => 'Înregistrare pentru studiu';
+
+  @override
+  String get gpsStudyHint =>
+      'Un punct pe secundă, plus viteza de rotație și vibrațiile de la senzorii telefonului. Aceste puncte nu se șterg după 90 de zile, ci se păstrează pentru analiză până le eliberați. Informați mai întâi angajații. Consumă mai multă baterie.';
+
+  @override
+  String get gpsStudyRunning => 'Înregistrare pentru studiu';
+
+  @override
+  String gpsStudyKept(int sessions, int points) {
+    return 'Păstrate: $sessions lucrări, $points puncte';
+  }
+
+  @override
+  String get gpsStudyExport => 'Exportă ca CSV';
+
+  @override
+  String get gpsStudyRelease => 'Nu mai păstra';
+
+  @override
+  String get gpsStudyReleaseConfirm =>
+      'Punctele studiului intră din nou sub termenul normal de ștergere: punctele mai vechi de 90 de zile se șterg în noaptea următoare. Exportați mai întâi?';
+
+  @override
   String gpsRange(String min, String max) {
     return 'Între $min și $max';
   }

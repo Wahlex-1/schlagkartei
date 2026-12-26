@@ -180,8 +180,11 @@ class TrackChunk(MovementMixin, Base):
     session_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("work_sessions.id"), index=True)
     started_at: Mapped[datetime]
     ended_at: Mapped[datetime] = mapped_column(index=True)
-    # [{"ts": ISO time, "lat", "lon", "accuracy_m", "speed_mps"}, ...] in time order.
+    # [{"ts": ISO time, "lat", "lon", "accuracy_m", "speed_mps", "heading_deg",
+    #   "yaw_rate_dps", "vibration_mps2"}, ...] in time order.
     points: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
+    # Recorded for the study (ADR-108): kept beyond the retention period.
+    study: Mapped[bool] = mapped_column(server_default=text("false"))
 
 
 class LiveTrack(Base):

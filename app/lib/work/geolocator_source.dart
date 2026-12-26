@@ -41,12 +41,14 @@ class GeolocatorSource implements LocationSource {
     lon: p.longitude,
     accuracyM: p.accuracy,
     speedMps: p.speed >= 0 ? p.speed : null,
+    // Only while moving: standing, the platforms report 0 or a stale direction.
+    headingDeg: p.speed >= 0.5 && p.heading >= 0 && p.heading <= 360 ? p.heading : null,
   );
 
   LocationSettings _settings(GpsParams params) => switch (defaultTargetPlatform) {
     TargetPlatform.android => AndroidSettings(
-      distanceFilter: params.distanceM,
-      intervalDuration: params.interval,
+      distanceFilter: params.recordDistanceM,
+      intervalDuration: params.recordInterval,
       foregroundNotificationConfig: ForegroundNotificationConfig(
         notificationTitle: notificationTitle,
         notificationText: notificationText,
@@ -55,12 +57,13 @@ class GeolocatorSource implements LocationSource {
       ),
     ),
     TargetPlatform.iOS => AppleSettings(
-      distanceFilter: params.distanceM,
+      // 0 = every update, about one a second (study recording).
+      distanceFilter: params.recordDistanceM,
       activityType: ActivityType.otherNavigation,
       pauseLocationUpdatesAutomatically: false,
       allowBackgroundLocationUpdates: true,
       showBackgroundLocationIndicator: true,
     ),
-    _ => LocationSettings(distanceFilter: params.distanceM),
+    _ => LocationSettings(distanceFilter: params.recordDistanceM),
   };
 }

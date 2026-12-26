@@ -8,6 +8,7 @@ import '../data/database.dart';
 import '../plots/plot.dart';
 import 'gps_assignment.dart';
 import 'live_work.dart';
+import 'motion.dart';
 
 /// Whether the device may record the position for a session.
 enum LocationAccess { granted, denied, serviceOff }
@@ -45,6 +46,10 @@ class TrackStore {
           lon: p.lon,
           accuracyM: p.accuracyM,
           speedMps: Value(p.speedMps),
+          headingDeg: Value(p.headingDeg),
+          yawRateDps: Value(p.yawRateDps),
+          vibrationMps2: Value(p.vibrationMps2),
+          study: Value(p.study),
         ),
       );
 
@@ -102,24 +107,37 @@ class TrackStore {
     lon: r.lon,
     accuracyM: r.accuracyM,
     speedMps: r.speedMps,
+    headingDeg: r.headingDeg,
+    yawRateDps: r.yawRateDps,
+    vibrationMps2: r.vibrationMps2,
+    study: r.study,
   );
 }
 
-Map<String, Object?> trackChunkPayload(String sessionId, List<TrackPoint> points) => {
-  'session_id': sessionId,
-  'started_at': points.first.ts.toUtc().toIso8601String(),
-  'ended_at': points.last.ts.toUtc().toIso8601String(),
-  'points': [
-    for (final p in points)
-      {
-        'ts': p.ts.toUtc().toIso8601String(),
-        'lat': p.lat,
-        'lon': p.lon,
-        'accuracy_m': p.accuracyM,
-        'speed_mps': p.speedMps,
-      },
-  ],
-};
+/// The study fields go only to a server that asked for the study recording, so
+/// servers without them never see unknown fields (ADR-108).
+Map<String, Object?> trackChunkPayload(String sessionId, List<TrackPoint> points) {
+  final study = points.any((p) => p.study);
+  return {
+    'session_id': sessionId,
+    'started_at': points.first.ts.toUtc().toIso8601String(),
+    'ended_at': points.last.ts.toUtc().toIso8601String(),
+    'points': [
+      for (final p in points)
+        {
+          'ts': p.ts.toUtc().toIso8601String(),
+          'lat': p.lat,
+          'lon': p.lon,
+          'accuracy_m': p.accuracyM,
+          'speed_mps': p.speedMps,
+          if (study && p.headingDeg != null) 'heading_deg': p.headingDeg,
+          if (study && p.yawRateDps != null) 'yaw_rate_dps': p.yawRateDps,
+          if (study && p.vibrationMps2 != null) 'vibration_mps2': p.vibrationMps2,
+        },
+    ],
+    if (study) 'study': true,
+  };
+}
 
 /// The GPS parameters of the farm, or the defaults (ADR-035).
 Future<GpsParams> loadGpsParams(AppDatabase db) async {
@@ -171,15 +189,25 @@ GpsLiveState gpsState({
 }
 
 /// Records points while GPS live work is running and stops otherwise (rule 6).
+///
+/// In the study recording the motion sensors run alongside, and each point gets
+/// the turn rate and shaking since the previous one (ADR-108).
 class GpsRecorder {
-  GpsRecorder({required this.liveWork, required this.tracks, required this.source});
+  GpsRecorder({
+    required this.liveWork,
+    required this.tracks,
+    required this.source,
+    this.motion,
+  });
 
   final LiveWorkStore liveWork;
   final TrackStore tracks;
   final LocationSource source;
+  final MotionSource? motion;
 
   StreamSubscription<LiveWork?>? _work;
   StreamSubscription<TrackPoint>? _positions;
+  Future<void> Function()? _stopMotion;
   String? _recording;
 
   void start() => _work ??= liveWork.watch().listen(_follow);
@@ -187,16 +215,28 @@ class GpsRecorder {
   Future<void> _follow(LiveWork? work) async {
     final wanted = work != null && work.gps && work.running ? work.sessionId : null;
     if (wanted == _recording) return;
-    await _positions?.cancel();
-    _positions = null;
+    await _stop();
     _recording = wanted;
     if (wanted == null || work == null) return;
     final params = await loadGpsParams(tracks.db);
-    _positions = source.positions(params).listen((p) => unawaited(tracks.add(wanted, p)));
+    final motion = params.study ? this.motion : null;
+    final window = MotionWindow();
+    _stopMotion = motion?.feed(window);
+    _positions = source.positions(params).listen((p) {
+      final point = params.study ? p.withMotion(window.take()) : p;
+      unawaited(tracks.add(wanted, point));
+    });
+  }
+
+  Future<void> _stop() async {
+    await _positions?.cancel();
+    _positions = null;
+    await _stopMotion?.call();
+    _stopMotion = null;
   }
 
   Future<void> dispose() async {
     await _work?.cancel();
-    await _positions?.cancel();
+    await _stop();
   }
 }

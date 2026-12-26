@@ -193,11 +193,17 @@ async def store_track(
             session_id=payload.session_id,
             started_at=payload.started_at,
             ended_at=payload.ended_at,
-            # Stored in UTC like every time (rule 7).
+            # Stored in UTC like every time (rule 7); fields the device did not
+            # send stay out, so older chunks look the same.
             points=[
-                {**p.model_dump(mode="json"), "ts": p.ts.astimezone(UTC).isoformat()}
+                {
+                    **p.model_dump(mode="json", exclude_none=True),
+                    "speed_mps": p.speed_mps,
+                    "ts": p.ts.astimezone(UTC).isoformat(),
+                }
                 for p in payload.points
             ],
+            study=payload.study,
         )
     )
     await session.flush()

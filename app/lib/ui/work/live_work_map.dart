@@ -426,6 +426,8 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                                                   last.accuracyM.round(),
                                                   AppTime.formatTime(last.ts, locale),
                                                 ),
+                                        // People see that the study keeps their points (ADR-108).
+                                        if (work.gps && params.study) l10n.gpsStudyRunning,
                                       ].join(' · '),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,

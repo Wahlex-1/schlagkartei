@@ -210,6 +210,8 @@ Grundprinzip: Der Client hält eine vollständige lokale Datenbank für seinen B
 
 **Umsetzung (ADR-035):** GPS ist eine Option des Live-Modus mit dem freien Paket `geolocator`. Am Ende prüft die Person die erkannten Schläge und speichert. Die Rohpunkte gehen in Paketen an den Server und werden nach 90 Tagen gelöscht. Die Parameter stellt `admin` unter „GPS-Einstellungen“ ein.
 
+**Studienaufzeichnung (ADR-108):** Schaltet `admin` sie in den GPS-Einstellungen ein, nimmt das Handy während GPS-Arbeit jede Sekunde einen Punkt auf, dazu Fahrtrichtung, Drehrate um die senkrechte Achse (Kreiselsensor) und Vibration (Beschleunigungssensor). Diese Punkte sind von der 90-Tage-Löschung ausgenommen und lassen sich als CSV exportieren, bis `admin` sie freigibt. Sie dienen dazu, eine Einteilung in Feld-, Wende- und Wegzeit zu trainieren.
+
 **Offen:** Test auf den Geräten (Energiesparmodi), Kalibrierung gegen Stoppuhr, Anzeige der Spur auf der Karte.
 
 ## 8. Pflanzenschutz-Dokumentation
@@ -317,7 +319,7 @@ Hinweis: Dies ist ein technisches Konzept und keine Rechtsberatung. Vor dem Echt
 - **Zweck:** Dokumentation von Arbeiten und Pflanzenschutzanwendungen, betriebliche Kostenrechnung. Keine Leistungs- oder Verhaltenskontrolle außerhalb dieses Zwecks.
 - **Standortdaten:** nur während einer aktiv gestarteten Arbeitssitzung, mit sichtbarer Anzeige auf dem Gerät. Keine Erfassung von Pausen oder Fahrten außerhalb einer Sitzung. GPS-Arbeit für eine Aufgabe wird währenddessen an den Server gesendet (ADR-087).
 - **Information:** Ein eigenes Merkblatt in der App entfällt (Entscheidung der Betriebsleitung, 02.11.2026); die Betriebsleitung informiert die Personen selbst.
-- **Löschfristen (Vorschlag):** GPS-Rohpunkte 90 Tage, danach nur noch die aggregierten Arbeitsgänge. Konten von Saisonkräften nach Saisonende deaktivieren. Pflanzenschutz-Aufzeichnungen gemäß gesetzlicher Aufbewahrungsfrist.
+- **Löschfristen (Vorschlag):** GPS-Rohpunkte 90 Tage, danach nur noch die aggregierten Arbeitsgänge. Ausnahme: Punkte der Studienaufzeichnung bleiben, bis `admin` sie freigibt (ADR-108). Konten von Saisonkräften nach Saisonende deaktivieren. Pflanzenschutz-Aufzeichnungen gemäß gesetzlicher Aufbewahrungsfrist.
 - **Zugriff:** Rohspuren nur für `admin`. Ausnahme (ADR-087): Solange eine Aufgabe offen ist, sehen alle, die daran arbeiten dürfen, auf ihrer Arbeitskarte die Fahrlinien der Aufgabe und den aktuellen Standort der anderen (Maschinensymbol und Vorname).
 - **Private Geräte:** keine Geräteverwaltung; beim Abmelden oder Sperren werden alle lokalen Daten gelöscht.
 
