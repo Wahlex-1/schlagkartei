@@ -7288,6 +7288,48 @@ abstract class AppLocalizations {
   /// **'Aus Erntejahr {year} übernehmen'**
   String fertNeedsCopy(int year);
 
+  /// No description provided for @fertSkippedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Einheit neu eintragen} other{{count} Einheiten neu eintragen}}'**
+  String fertSkippedTitle(int count);
+
+  /// No description provided for @fertSkippedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Einheiten wurden nicht übernommen, weil die Kulturen für das neue Jahr nicht eindeutig sind:'**
+  String get fertSkippedHint;
+
+  /// No description provided for @fertSkippedMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'{field}: nicht bei allen Schlägen eingetragen'**
+  String fertSkippedMissing(String field);
+
+  /// No description provided for @fertSkippedDifferent.
+  ///
+  /// In de, this message translates to:
+  /// **'{field}: die Schläge unterscheiden sich'**
+  String fertSkippedDifferent(String field);
+
+  /// No description provided for @fertSkippedChoose.
+  ///
+  /// In de, this message translates to:
+  /// **'{field}: bitte genauer auswählen'**
+  String fertSkippedChoose(String field);
+
+  /// No description provided for @fertSkippedKind.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Schläge gehören jetzt in eine andere Ermittlung'**
+  String get fertSkippedKind;
+
+  /// No description provided for @fertSkippedYearly.
+  ///
+  /// In de, this message translates to:
+  /// **'Zweit- und Zwischenfrüchte werden jedes Jahr neu eingetragen'**
+  String get fertSkippedYearly;
+
   /// No description provided for @fertNeedsHeader.
   ///
   /// In de, this message translates to:

@@ -222,3 +222,45 @@ Future<bool> fertConfirm(
       ) ??
       false;
 }
+
+String skippedReasonText(AppLocalizations l10n, String reason) {
+  if (reason == 'kind_changed') return l10n.fertSkippedKind;
+  if (reason == 'catch_crop_yearly') return l10n.fertSkippedYearly;
+  for (final field in const ['previous_crop', 'catch_crop', 'crop']) {
+    if (!reason.startsWith('${field}_')) continue;
+    final label = needFieldText(l10n, field);
+    return switch (reason.substring(field.length + 1)) {
+      'missing' || 'incomplete' => l10n.fertSkippedMissing(label),
+      'different' => l10n.fertSkippedDifferent(label),
+      _ => l10n.fertSkippedChoose(label),
+    };
+  }
+  return reason;
+}
+
+/// Which units of last year must be entered anew, and why (ADR-109).
+Future<void> showSkippedNeeds(BuildContext context, List<SkippedNeed> skipped) {
+  final l10n = AppLocalizations.of(context);
+  return showDialog<void>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Text(l10n.fertSkippedTitle(skipped.length)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.fertSkippedHint),
+            for (final s in skipped)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(s.name),
+                subtitle: Text([for (final r in s.reasons) skippedReasonText(l10n, r)].join('\n')),
+              ),
+          ],
+        ),
+      ),
+      actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.close))],
+    ),
+  );
+}

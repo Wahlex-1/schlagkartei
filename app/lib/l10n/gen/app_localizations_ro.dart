@@ -4266,6 +4266,44 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String fertSkippedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Introduceți din nou $count de unități',
+      few: 'Introduceți din nou $count unități',
+      one: 'Introduceți din nou 1 unitate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fertSkippedHint =>
+      'Aceste unități nu au fost preluate, deoarece culturile pentru noul an nu sunt clare:';
+
+  @override
+  String fertSkippedMissing(String field) {
+    return '$field: nu este introdus la toate parcelele';
+  }
+
+  @override
+  String fertSkippedDifferent(String field) {
+    return '$field: parcelele diferă';
+  }
+
+  @override
+  String fertSkippedChoose(String field) {
+    return '$field: alegeți mai precis';
+  }
+
+  @override
+  String get fertSkippedKind => 'Parcelele aparțin acum altei determinări';
+
+  @override
+  String get fertSkippedYearly =>
+      'Culturile succesive și intermediare se introduc din nou în fiecare an';
+
+  @override
   String fertNeedsHeader(int count, String area) {
     return '$count unități · $area';
   }

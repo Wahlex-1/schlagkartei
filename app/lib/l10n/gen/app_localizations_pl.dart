@@ -4286,6 +4286,43 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String fertSkippedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Wpisz na nowo $count jednostek',
+      few: 'Wpisz na nowo $count jednostki',
+      one: 'Wpisz na nowo 1 jednostkę',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fertSkippedHint =>
+      'Tych jednostek nie przejęto, ponieważ uprawy na nowy rok nie są jednoznaczne:';
+
+  @override
+  String fertSkippedMissing(String field) {
+    return '$field: nie wpisano dla wszystkich działek';
+  }
+
+  @override
+  String fertSkippedDifferent(String field) {
+    return '$field: działki się różnią';
+  }
+
+  @override
+  String fertSkippedChoose(String field) {
+    return '$field: wybierz dokładniej';
+  }
+
+  @override
+  String get fertSkippedKind => 'Działki należą teraz do innego ustalenia';
+
+  @override
+  String get fertSkippedYearly => 'Poplony i międzyplony wpisuje się co roku na nowo';
+
+  @override
   String fertNeedsHeader(int count, String area) {
     return '$count jednostek · $area';
   }

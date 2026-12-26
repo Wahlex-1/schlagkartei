@@ -4245,6 +4245,42 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String fertSkippedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Einheiten neu eintragen',
+      one: '1 Einheit neu eintragen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fertSkippedHint =>
+      'Diese Einheiten wurden nicht übernommen, weil die Kulturen für das neue Jahr nicht eindeutig sind:';
+
+  @override
+  String fertSkippedMissing(String field) {
+    return '$field: nicht bei allen Schlägen eingetragen';
+  }
+
+  @override
+  String fertSkippedDifferent(String field) {
+    return '$field: die Schläge unterscheiden sich';
+  }
+
+  @override
+  String fertSkippedChoose(String field) {
+    return '$field: bitte genauer auswählen';
+  }
+
+  @override
+  String get fertSkippedKind => 'Die Schläge gehören jetzt in eine andere Ermittlung';
+
+  @override
+  String get fertSkippedYearly => 'Zweit- und Zwischenfrüchte werden jedes Jahr neu eingetragen';
+
+  @override
   String fertNeedsHeader(int count, String area) {
     return '$count Einheiten · $area';
   }

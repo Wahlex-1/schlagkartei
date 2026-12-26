@@ -2802,6 +2802,41 @@
       }
     }
   },
+  "fertSkippedTitle": "{count, plural, =1{1 Einheit neu eintragen} other{{count} Einheiten neu eintragen}}",
+  "@fertSkippedTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fertSkippedHint": "Diese Einheiten wurden nicht übernommen, weil die Kulturen für das neue Jahr nicht eindeutig sind:",
+  "fertSkippedMissing": "{field}: nicht bei allen Schlägen eingetragen",
+  "@fertSkippedMissing": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "fertSkippedDifferent": "{field}: die Schläge unterscheiden sich",
+  "@fertSkippedDifferent": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "fertSkippedChoose": "{field}: bitte genauer auswählen",
+  "@fertSkippedChoose": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "fertSkippedKind": "Die Schläge gehören jetzt in eine andere Ermittlung",
+  "fertSkippedYearly": "Zweit- und Zwischenfrüchte werden jedes Jahr neu eingetragen",
   "fertNeedsHeader": "{count} Einheiten · {area}",
   "@fertNeedsHeader": {
     "placeholders": {

@@ -4236,6 +4236,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String fertSkippedTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Enter $count units anew',
+      one: 'Enter 1 unit anew',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get fertSkippedHint =>
+      'These units were not taken over because their crops for the new year are not clear:';
+
+  @override
+  String fertSkippedMissing(String field) {
+    return '$field: not entered for all plots';
+  }
+
+  @override
+  String fertSkippedDifferent(String field) {
+    return '$field: the plots differ';
+  }
+
+  @override
+  String fertSkippedChoose(String field) {
+    return '$field: please choose more precisely';
+  }
+
+  @override
+  String get fertSkippedKind => 'The plots now belong in another determination';
+
+  @override
+  String get fertSkippedYearly => 'Second and catch crops are entered anew each year';
+
+  @override
   String fertNeedsHeader(int count, String area) {
     return '$count units · $area';
   }

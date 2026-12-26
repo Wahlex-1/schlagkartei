@@ -239,7 +239,11 @@ class _NeedsList extends ConsumerWidget {
   Future<void> _copy(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     try {
-      await ref.read(fertilisingApiProvider)?.copyNeeds(season - 1, season);
+      final skipped = await ref.read(fertilisingApiProvider)?.copyNeeds(season - 1, season);
+      // Before the refresh: with the first need the list replaces this button.
+      if (context.mounted && skipped != null && skipped.isNotEmpty) {
+        await showSkippedNeeds(context, skipped);
+      }
       refreshFertilising(ref);
     } on Object catch (e) {
       if (context.mounted) showSnack(context, errorText(l10n, e));

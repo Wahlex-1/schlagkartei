@@ -72,8 +72,19 @@ class FertilisingApi {
 
   Future<void> deleteNeed(String id) => api.delete('$_base/needs/$id');
 
-  Future<void> copyNeeds(int from, int to) =>
-      api.post('$_base/needs/copy', body: {'from_season': from, 'to_season': to});
+  /// Returns the units that were not taken over and must be entered anew.
+  Future<List<SkippedNeed>> copyNeeds(int from, int to) async {
+    final result = await api.post(
+      '$_base/needs/copy',
+      body: {'from_season': from, 'to_season': to, 'report': true},
+    );
+    // A server before ADR-109 answers with the plain list and copies everything.
+    if (result is! Map<String, dynamic>) return const [];
+    return [
+      for (final s in result['skipped'] as List<dynamic>)
+        SkippedNeed.fromJson(s as Map<String, dynamic>),
+    ];
+  }
 
   // rules
 
@@ -255,6 +266,21 @@ class NeedSuggestion {
   /// Null when the plots belong to different sheets.
   final String? kind;
   final Map<String, FieldSuggestion> fields;
+}
+
+/// A unit of last year whose crops are not clear for the new one (ADR-109).
+class SkippedNeed {
+  const SkippedNeed({required this.name, required this.reasons});
+
+  factory SkippedNeed.fromJson(Map<String, dynamic> j) => SkippedNeed(
+    name: j['name'] as String,
+    reasons: [for (final r in j['reasons'] as List<dynamic>) r as String],
+  );
+
+  final String name;
+
+  /// Such as "crop_missing", "previous_crop_choose" or "kind_changed".
+  final List<String> reasons;
 }
 
 class NeedCatalog {

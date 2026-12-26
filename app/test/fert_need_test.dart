@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:schlagkartei/api/api_client.dart';
 import 'package:schlagkartei/api/api_exception.dart';
 import 'package:schlagkartei/auth/auth_controller.dart';
 import 'package:schlagkartei/fertilising/fertilising_api.dart';
@@ -84,6 +85,20 @@ final _field = PlotInfo(
   needsReview: false,
   version: 1,
 );
+
+class _Client implements ApiClient {
+  _Client(this.answer);
+
+  final Object answer;
+  Object? sent;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) {
+    if (invocation.memberName != #post) return super.noSuchMethod(invocation);
+    sent = invocation.namedArguments[#body];
+    return Future<dynamic>.value(answer);
+  }
+}
 
 Future<void> _open(WidgetTester tester, _Api api) async {
   tester.view.physicalSize = const Size(700, 1600);
@@ -201,5 +216,53 @@ void main() {
     await _open(tester, api);
     expect(find.text('jede zweite'), findsOneWidget);
     expect(api.previews.last, {'alleys': 'jede zweite'});
+  });
+
+  testWidgets('units not taken over from last year are named with the reason', (tester) async {
+    final client = _Client({
+      'needs': <Object>[],
+      'skipped': [
+        {
+          'name': 'Weizen Süd',
+          'reasons': ['crop_choose', 'catch_crop_missing'],
+        },
+        {
+          'name': 'Hinten',
+          'reasons': ['kind_changed'],
+        },
+      ],
+    });
+    final skipped = await FertilisingApi(client).copyNeeds(2026, 2027);
+    expect(client.sent, {'from_season': 2026, 'to_season': 2027, 'report': true});
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showSkippedNeeds(context, skipped),
+            child: const Text('los'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('los'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 Einheiten neu eintragen'), findsOneWidget);
+    expect(find.text('Weizen Süd'), findsOneWidget);
+    expect(
+      find.text(
+        'Kultur: bitte genauer auswählen\n'
+        'Zwischenfrucht: nicht bei allen Schlägen eingetragen',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Die Schläge gehören jetzt in eine andere Ermittlung'), findsOneWidget);
+  });
+
+  test('an older server answers a copy with the plain list', () async {
+    expect(await FertilisingApi(_Client(<Object>[])).copyNeeds(2026, 2027), isEmpty);
   });
 }

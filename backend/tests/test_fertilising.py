@@ -389,9 +389,11 @@ async def test_need_plan_task_record_and_export(
     copied = await _post(
         client, admin, "needs/copy", {"from_season": season, "to_season": season + 1}, 200
     )
-    wheat_next = next(n for n in copied if n["name"] == "Im Niederwadenfeld")
-    assert "nmin" not in wheat_next["inputs"]
-    assert wheat_next["determined_on"] is None
+    vine_next = next(n for n in copied if n["name"] == "Weinberge 1")
+    assert vine_next["inputs"] == vine["inputs"]
+    assert vine_next["determined_on"] is None
+    # No crop is entered for the new year, so the wheat is not taken over (ADR-109).
+    assert "Im Niederwadenfeld" not in {n["name"] for n in copied}
 
 
 @pytest.mark.usefixtures("cadastre", "module")
@@ -560,3 +562,105 @@ async def test_need_suggestion_picks_the_sheet(fields: Fields) -> None:
     assert result["fields"]["alleys"]["value"] == "jede zweite"
     # Vines and arable land have no common sheet.
     assert await fields.suggest(vines, clover) == {"kind": None, "fields": {}}
+
+
+# a new year from the last one (ADR-109)
+
+
+async def _copied(
+    fields: Fields, kind: str, inputs: dict[str, Any], *plot_ids: str
+) -> tuple[dict[str, Any] | None, list[str]]:
+    """A need of 2051 copied to 2052: the new one, or the reasons it was left out."""
+    name = f"Einheit {uuid.uuid4().hex[:8]}"
+    need = {"name": name, "kind": kind, "plot_ids": list(plot_ids), "inputs": inputs}
+    await _post(fields.client, fields.admin, "needs", {"season": 2051, **need})
+    body = {"from_season": 2051, "to_season": 2052, "report": True}
+    result = await _post(fields.client, fields.admin, "needs/copy", body, 200)
+    new = next((n for n in result["needs"] if n["name"] == name), None)
+    return new, next((s["reasons"] for s in result["skipped"] if s["name"] == name), [])
+
+
+BARLEY = {
+    "crop": "Wintergerste",
+    "target_yield_dt": 85,
+    "previous_crop": "Z´Rüben ohne Blatternte",  # noqa: RUF001 - as in the sheet
+    "catch_crop": "Frühjahr-eingearb. Nichtlegumin.",
+    "humus": "ab 4 %",
+    "nmin": 43,
+}
+
+
+async def test_copied_need_takes_the_rotation_of_the_new_year(fields: Fields) -> None:
+    plot = await fields.add(
+        {2051: ("HORVW", "Wintergerste"), 2052: ("HORVW", "Wintergerste")}, "keine"
+    )
+    need, reasons = await _copied(fields, "arable", BARLEY, plot)
+    assert (reasons, need and need["inputs"]) == (
+        [],
+        {
+            "crop": "Wintergerste",
+            "target_yield_dt": 85,
+            "previous_crop": "Getreide, Mais",
+            "catch_crop": "keine",
+            "humus": "ab 4 %",
+        },
+    )
+
+
+async def test_copied_need_drops_the_yield_of_another_crop(fields: Fields) -> None:
+    plot = await fields.add({2051: ("HORVW", "Wintergerste"), 2052: ("AVESA", "Hafer")}, "keine")
+    need, _ = await _copied(fields, "arable", BARLEY, plot)
+    assert need is not None
+    assert need["inputs"] == {
+        "crop": "Hafer",
+        "previous_crop": "Getreide, Mais",
+        "catch_crop": "keine",
+        "humus": "ab 4 %",
+    }
+
+
+async def test_unclear_crops_are_not_copied_but_named(fields: Fields) -> None:
+    barley = ("HORVW", "Wintergerste")
+    unknown = await fields.add({2051: barley})
+    wheat = await fields.add({2051: barley, 2052: ("TRZAW", "Winterweichweizen")}, "keine")
+    no_catch_crop = await fields.add({2051: barley, 2052: barley})
+    oats = await fields.add({2051: barley, 2052: ("AVESA", "Hafer")}, "keine")
+    same = await fields.add({2051: barley, 2052: barley}, "keine")
+
+    async def reasons(*plots: str) -> list[str]:
+        need, found = await _copied(fields, "arable", BARLEY, *plots)
+        assert need is None
+        return found
+
+    assert await reasons(unknown) == ["crop_missing"]
+    assert await reasons(wheat) == ["crop_choose"]
+    assert await reasons(no_catch_crop) == ["catch_crop_missing"]
+    assert await reasons(oats, same) == ["crop_different"]
+
+
+async def test_copy_leaves_vineyards_as_before_and_existing_needs_alone(fields: Fields) -> None:
+    hill = await fields.add(kind="vineyard")
+    need, reasons = await _copied(fields, "vineyard", VINE_2026, hill)
+    assert reasons == []
+    assert need is not None
+    assert {k: need["inputs"][k] for k in VINE_2026} == VINE_2026
+
+    plot = await fields.add({2051: ("HORVW", "Wintergerste")})
+    name = f"Bestand {uuid.uuid4().hex[:8]}"
+    unit = {"name": name, "kind": "arable", "plot_ids": [plot], "inputs": BARLEY}
+    await _post(fields.client, fields.admin, "needs", {"season": 2051, **unit})
+    kept = await _post(fields.client, fields.admin, "needs", {"season": 2052, **unit})
+    body = {"from_season": 2051, "to_season": 2052}
+    # Without `report` the answer stays the plain list for older apps.
+    plain = await _post(fields.client, fields.admin, "needs/copy", body, 200)
+    assert [n for n in plain if n["name"] == name] == [kept]
+    told = await _post(fields.client, fields.admin, "needs/copy", {**body, "report": True}, 200)
+    assert name not in {s["name"] for s in told["skipped"]}
+
+
+async def test_catch_crop_and_changed_kind_are_entered_anew(fields: Fields) -> None:
+    plot = await fields.add({2052: ("NNNFW", "Grünland")})
+    assert (await _copied(fields, "arable", BARLEY, plot))[1] == ["kind_changed"]
+    crop = next(iter(catalog.CATCH_CROPS)).label
+    reasons = (await _copied(fields, "catch_crop", {"crop": crop}, plot))[1]
+    assert reasons == ["catch_crop_yearly"]

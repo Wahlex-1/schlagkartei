@@ -36,7 +36,7 @@ from app.fertilising.evaluation import (
     valid_records,
 )
 from app.fertilising.export import to_pdf, to_xlsx, warning_text
-from app.fertilising.from_plots import SuggestionStatus, suggest
+from app.fertilising.from_plots import SuggestionStatus, inputs_for_season, suggest
 from app.fertilising.need import InvalidInputs, NeedKind, catalog, compute
 from app.fertilising.service import (
     apply_content,
@@ -575,12 +575,29 @@ async def delete_need(need_id: uuid.UUID, _: FertDep, session: SessionDep) -> No
 class NeedCopy(BaseModel):
     from_season: int = Field(ge=2000, le=2100)
     to_season: int = Field(ge=2000, le=2100)
+    # Asks for `NeedCopyOut`; apps before ADR-109 get the plain list.
+    report: bool = False
+
+
+class NeedSkipped(BaseModel):
+    name: str
+    # E.g. "crop_missing", "previous_crop_choose", "kind_changed".
+    reasons: list[str]
+
+
+class NeedCopyOut(BaseModel):
+    needs: list[NeedOut]
+    # Units of the old year that must be entered anew.
+    skipped: list[NeedSkipped]
 
 
 @router.post("/needs/copy")
-async def copy_needs(body: NeedCopy, _: FertDep, session: SessionDep) -> list[NeedOut]:
+async def copy_needs(
+    body: NeedCopy, _: FertDep, session: SessionDep
+) -> list[NeedOut] | NeedCopyOut:
     """Starts a harvest year from the units of another; Nmin and dates are left empty
-    because they must be determined anew."""
+    because they must be determined anew. Crops come from the plots' data of the new
+    year; a unit where they are not clear is not copied (ADR-109)."""
     taken = set(
         await session.scalars(
             select(FertiliserNeed.name).where(
@@ -588,18 +605,28 @@ async def copy_needs(body: NeedCopy, _: FertDep, session: SessionDep) -> list[Ne
             )
         )
     )
-    current = {p.id for p in await _current_plots(session)}
+    current = {p.id: p for p in await _current_plots(session)}
+    skipped = []
     for old in await session.scalars(
-        select(FertiliserNeed).where(
-            FertiliserNeed.season == body.from_season, FertiliserNeed.active
-        )
+        select(FertiliserNeed)
+        .where(FertiliserNeed.season == body.from_season, FertiliserNeed.active)
+        .order_by(FertiliserNeed.name)
     ):
         if old.name in taken:
             continue
         plot_ids = [p for p in old.plot_ids if p in current]
         if not plot_ids:
             continue
-        inputs = {k: v for k, v in old.inputs.items() if k not in ("nmin", "organic_prev")}
+        inputs, reasons = await inputs_for_season(
+            session,
+            body.to_season,
+            NeedKind(old.kind),
+            old.inputs,
+            [current[p] for p in plot_ids],
+        )
+        if reasons:
+            skipped.append(NeedSkipped(name=old.name, reasons=reasons))
+            continue
         session.add(
             FertiliserNeed(
                 season=body.to_season,
@@ -611,7 +638,8 @@ async def copy_needs(body: NeedCopy, _: FertDep, session: SessionDep) -> list[Ne
             )
         )
     await session.commit()
-    return await list_needs(body.to_season, _, session)
+    needs = await list_needs(body.to_season, _, session)
+    return NeedCopyOut(needs=needs, skipped=skipped) if body.report else needs
 
 
 # plans

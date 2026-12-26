@@ -6,9 +6,10 @@ value is suggested only where exactly one option fits; otherwise the farm choose
 """
 
 import uuid
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -203,6 +204,66 @@ def combine(entries: Sequence[_Entry | None]) -> Suggestion:
     if len(options) == 1:
         return Suggestion(SuggestionStatus.value, value=options[0], found=found)
     return Suggestion(SuggestionStatus.choose, candidates=options, found=found)
+
+
+# What stays true for another crop on the same land, and what only for the same crop.
+_SOIL_INPUTS = ("humus",)
+_CROP_INPUTS = {
+    NeedKind.arable: ("target_yield_dt",),
+    NeedKind.field_forage: (
+        "target_yield_dt_dm",
+        "crude_protein_pct",
+        "legume_pct",
+        "pure_stand",
+    ),
+}
+
+
+async def inputs_for_season(
+    session: AsyncSession,
+    season: int,
+    kind: NeedKind,
+    old: Mapping[str, Any],
+    plots: Sequence[Plot],
+) -> tuple[dict[str, Any], list[str]]:
+    """Inputs of last year's need for `season`, or why it cannot be taken over.
+
+    What follows the rotation comes from the plots' data of the new season. Unless every
+    such value is unambiguous the reasons come back ("crop_choose", "kind_changed", ...)
+    and the need has to be entered anew. Nmin and last year's organic fertiliser are
+    never taken over.
+    """
+    kept = {k: v for k, v in old.items() if k not in ("nmin", "organic_prev")}
+    if kind == NeedKind.vineyard:
+        return kept, []
+    if kind == NeedKind.catch_crop:
+        # A second or catch crop is another one each year and not known from the plots.
+        return {}, ["catch_crop_yearly"]
+    suggestion = await suggest(session, season, plots)
+    crop = suggestion.fields.get("crop")
+    if kind == NeedKind.grassland:
+        # Permanent; only a crop entered since then speaks against it.
+        nothing_entered = crop is not None and crop.status == SuggestionStatus.missing
+        if suggestion.kind == NeedKind.grassland or nothing_entered:
+            return kept, []
+        return {}, ["kind_changed"]
+    if crop is not None and crop.status == SuggestionStatus.missing:
+        return {}, ["crop_missing"]
+    if suggestion.kind is None and crop is not None:
+        return {}, [f"crop_{crop.status}"]
+    if suggestion.kind != kind:
+        return {}, ["kind_changed"]
+    reasons = [
+        f"{key}_{s.status}"
+        for key, s in suggestion.fields.items()
+        if s.status != SuggestionStatus.value
+    ]
+    if reasons:
+        return {}, reasons
+    values = {key: s.value for key, s in suggestion.fields.items()}
+    same_crop = values["crop"] == old.get("crop")
+    keep = (*_SOIL_INPUTS, *(_CROP_INPUTS[kind] if same_crop else ()))
+    return {**{k: old[k] for k in keep if k in old}, **values}, []
 
 
 async def suggest(session: AsyncSession, season: int, plots: Sequence[Plot]) -> NeedSuggestion:
