@@ -1789,6 +1789,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fertTwice => 'This fertiliser is already listed.';
 
   @override
+  String get recordDueTitle => 'A record belongs to this';
+
+  @override
+  String get recordDueSpray =>
+      'What is known is filled in. You enter the BBCH stage, and the start if it is missing.';
+
+  @override
+  String get recordDueFert =>
+      'What is known is filled in. You enter the fertiliser and the amount.';
+
+  @override
+  String recordForPlots(String plots) {
+    return 'Enter record: $plots';
+  }
+
+  @override
+  String recordForAllOpen(int count) {
+    return 'For all $count open plots together';
+  }
+
+  @override
+  String get recordWithout => 'Tick off without a record';
+
+  @override
+  String get recordWithoutHint =>
+      'For example if it is kept elsewhere. The task then says “Record missing”.';
+
+  @override
+  String get recordLater => 'Enter later';
+
+  @override
+  String get recordMissing => 'Record missing';
+
+  @override
+  String recordMissingFor(String plots) {
+    return 'Not recorded yet: $plots';
+  }
+
+  @override
+  String get recordAddMissing => 'Add the record';
+
+  @override
+  String recordMaybeThere(String day, String plots) {
+    return 'There already is a record without a task on $day for: $plots. Please do not enter it twice.';
+  }
+
+  @override
+  String get recordTickHint => 'Ticking a plot leads straight to its record.';
+
+  @override
+  String get recordMoreDetails => 'More details';
+
+  @override
   String get taskDueNone => 'No due date';
 
   @override

@@ -1812,6 +1812,58 @@ class AppLocalizationsPl extends AppLocalizations {
   String get fertTwice => 'Ten nawóz jest już na liście.';
 
   @override
+  String get recordDueTitle => 'Do tego należy dokumentacja';
+
+  @override
+  String get recordDueSpray =>
+      'Znane dane są już wpisane. Fazę BBCH oraz brakujący początek podajesz samodzielnie.';
+
+  @override
+  String get recordDueFert => 'Znane dane są już wpisane. Podajesz nawóz i ilość.';
+
+  @override
+  String recordForPlots(String plots) {
+    return 'Wpisz dokumentację: $plots';
+  }
+
+  @override
+  String recordForAllOpen(int count) {
+    return 'Dla wszystkich otwartych działek razem ($count)';
+  }
+
+  @override
+  String get recordWithout => 'Odhacz bez dokumentacji';
+
+  @override
+  String get recordWithoutHint =>
+      'Na przykład gdy jest prowadzona gdzie indziej. Przy zadaniu pojawi się „Brak dokumentacji”.';
+
+  @override
+  String get recordLater => 'Wpisz później';
+
+  @override
+  String get recordMissing => 'Brak dokumentacji';
+
+  @override
+  String recordMissingFor(String plots) {
+    return 'Jeszcze bez dokumentacji: $plots';
+  }
+
+  @override
+  String get recordAddMissing => 'Uzupełnij dokumentację';
+
+  @override
+  String recordMaybeThere(String day, String plots) {
+    return 'W dniu $day istnieje już dokumentacja bez zadania dla: $plots. Nie wpisuj jej podwójnie.';
+  }
+
+  @override
+  String get recordTickHint => 'Odhaczenie prowadzi od razu do dokumentacji.';
+
+  @override
+  String get recordMoreDetails => 'Więcej danych';
+
+  @override
   String get taskDueNone => 'Bez terminu';
 
   @override

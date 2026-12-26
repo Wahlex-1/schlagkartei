@@ -24,6 +24,7 @@ import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
+import 'record_flow.dart';
 import 'task_texts.dart';
 import 'task_track_map.dart';
 
@@ -82,6 +83,13 @@ class TaskScreen extends ConsumerWidget {
           if (a.taskId == task.id) a,
     ];
     final open = status != TaskStatus.done && status != TaskStatus.cancelled;
+    final records = ref.watch(taskRecordsProvider)[task.id];
+    final missing = ref.watch(missingRecordsProvider)[task.id] ?? const <String>[];
+    final unrecorded = [
+      for (final id in task.plotIds)
+        if (progress?.plots[id] != PlotProgress.done && !(records?.recorded.contains(id) ?? false))
+          id,
+    ];
     String person(String id) => names[id] ?? l10n.sprayUnknown;
 
     final facts = <(String, String)>[
@@ -117,7 +125,7 @@ class TaskScreen extends ConsumerWidget {
           PopupMenuButton<String>(
             onSelected: (v) => switch (v) {
               'edit' => context.push('/tasks/${task.id}/edit'),
-              'done' => _event(context, ref, task, TaskEventKind.done),
+              'done' => _finish(context, ref, task, progress),
               'cancel' => _event(context, ref, task, TaskEventKind.cancelled),
               'reopen' => _reopen(context, ref, closing),
               'delete' => _delete(context, ref, task),
@@ -138,6 +146,26 @@ class TaskScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
+          // Finished without the record that belongs to it (ADR-114).
+          if (missing.isNotEmpty && records != null)
+            InsetGroup(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.warning_amber, color: Theme.of(context).colorScheme.error),
+                  title: Text(l10n.recordMissing),
+                  subtitle: Text(
+                    l10n.recordMissingFor(
+                      [for (final id in missing) plots[id]?.name ?? l10n.sprayUnknown].join(', '),
+                    ),
+                  ),
+                ),
+                InsetRow(
+                  icon: Icons.assignment_outlined,
+                  title: l10n.recordAddMissing,
+                  onTap: () => openRecord(context, ref, task, records.kind, missing),
+                ),
+              ],
+            ),
           FactGroup(facts),
           // What to spread per hectare and per plot (ADR-091).
           if (task.fertiliserPlanId case final planId?)
@@ -158,9 +186,11 @@ class TaskScreen extends ConsumerWidget {
                     FilledButton.icon(
                       icon: const Icon(Icons.water_drop_outlined),
                       label: Text(l10n.taskRecordApplication),
-                      onPressed: me.role == Role.seasonal
+                      onPressed: !mayRecord(services)
                           ? null
-                          : () => context.push('/spray-applications/new?plan=${task.sprayPlanId}'),
+                          : records == null
+                          ? () => context.push('/spray-applications/new?plan=${task.sprayPlanId}')
+                          : () => openRecord(context, ref, task, records.kind, unrecorded),
                     )
                   else ...[
                     // Done again only with its record (ADR-112).
@@ -188,11 +218,11 @@ class TaskScreen extends ConsumerWidget {
                       label: Text(l10n.workAdd),
                       onPressed: () => context.push('/work/new?task=${task.id}'),
                     ),
-                    if (task.fertiliserPlanId case final planId? when me.role != Role.seasonal)
+                    if (records != null && !task.needsRecord && unrecorded.isNotEmpty)
                       OutlinedButton.icon(
-                        icon: const Icon(Icons.grass_outlined),
-                        label: Text(l10n.fertRecordAdd),
-                        onPressed: () => recordFromTask(context, planId: planId, taskId: task.id),
+                        icon: Icon(fertilising ? Icons.grass_outlined : Icons.water_drop_outlined),
+                        label: Text(fertilising ? l10n.fertRecordAdd : l10n.taskRecordApplication),
+                        onPressed: () => openRecord(context, ref, task, records.kind, unrecorded),
                       ),
                   ],
                 ],
@@ -204,7 +234,9 @@ class TaskScreen extends ConsumerWidget {
                 ? null
                 : task.needsRecord
                 ? l10n.taskNeedsRecordHint
-                : l10n.taskTickHint,
+                : records == null
+                ? l10n.taskTickHint
+                : '${l10n.taskTickHint} ${l10n.recordTickHint}',
             children: [
               for (final id in task.plotIds)
                 () {
@@ -221,6 +253,8 @@ class TaskScreen extends ConsumerWidget {
                       (PlotProgress.done, DoneBy.work) => l10n.taskPlotDoneByWork,
                       (PlotProgress.done, DoneBy.application) => l10n.taskPlotDoneByApplication,
                       (PlotProgress.done, DoneBy.record) => l10n.taskPlotDoneByRecord,
+                      (PlotProgress.done, _) when records?.recorded.contains(id) ?? false =>
+                        l10n.taskPlotDoneByRecord,
                       (PlotProgress.done, _) => l10n.taskPlotDoneByHand(
                         tick == null ? '' : person(tick.createdBy),
                       ),
@@ -236,7 +270,7 @@ class TaskScreen extends ConsumerWidget {
                         ? null
                         : state == PlotProgress.done
                         ? (canUntick ? (_) => _untick(context, ref, tick) : null)
-                        : (_) => _event(context, ref, task, TaskEventKind.plotDone, plotId: id),
+                        : (_) => _tick(context, ref, task, id),
                   );
                 }(),
             ],
@@ -307,6 +341,26 @@ class TaskScreen extends ConsumerWidget {
     TaskEventKind kind, {
     String? plotId,
   }) => _record(context, ref, (b) => b.event(task.id, kind, ts: AppTime.nowUtc(), plotId: plotId));
+
+  /// Leads to the record first where one belongs to the task (ADR-114).
+  Future<void> _tick(BuildContext context, WidgetRef ref, TaskInfo task, String plotId) async {
+    if (!await recordBeforeTick(context, ref, task, [plotId]) || !context.mounted) return;
+    await _event(context, ref, task, TaskEventKind.plotDone, plotId: plotId);
+  }
+
+  Future<void> _finish(
+    BuildContext context,
+    WidgetRef ref,
+    TaskInfo task,
+    TaskProgressInfo? progress,
+  ) async {
+    final open = [
+      for (final id in task.plotIds)
+        if (progress?.plots[id] != PlotProgress.done) id,
+    ];
+    if (!await recordBeforeTick(context, ref, task, open) || !context.mounted) return;
+    await _event(context, ref, task, TaskEventKind.done);
+  }
 
   Future<void> _untick(BuildContext context, WidgetRef ref, TaskEventInfo tick) =>
       _record(context, ref, (b) => b.reversal(tick, ts: AppTime.nowUtc()));

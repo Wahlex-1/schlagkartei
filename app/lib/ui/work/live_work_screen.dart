@@ -25,6 +25,7 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../spray/spray_texts.dart';
+import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
@@ -690,7 +691,12 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
       ref.invalidate(workSessionsProvider);
       if (!mounted) return;
       showSnack(context, l10n.workSaved);
-      context.go(sessions.length == 1 ? '/work/${sessions.single.id}' : '/work');
+      // Plant protection and fertilising: on to the record (ADR-114).
+      final router = GoRouter.of(context);
+      final openRecord = await recordAfterWork(context, ref, sessions);
+      if (!mounted) return;
+      router.go(sessions.length == 1 ? '/work/${sessions.single.id}' : '/work');
+      openRecord?.call();
     } on Object catch (e) {
       if (mounted) showSnack(context, workSessionErrorText(l10n, e));
     } finally {
@@ -710,6 +716,8 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     final plots = {for (final p in plotList) p.id: p};
     final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
     final work = live.value;
+    // Loaded by the time the work is saved and may lead on to a record.
+    ref.watch(taskRecordsProvider);
 
     if (work == null) {
       return Scaffold(

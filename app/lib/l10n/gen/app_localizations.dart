@@ -3154,6 +3154,90 @@ abstract class AppLocalizations {
   /// **'Dieser Dünger ist schon dabei.'**
   String get fertTwice;
 
+  /// No description provided for @recordDueTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Dazu gehört eine Aufzeichnung'**
+  String get recordDueTitle;
+
+  /// No description provided for @recordDueSpray.
+  ///
+  /// In de, this message translates to:
+  /// **'Was schon bekannt ist, wird eingetragen. BBCH-Stadium und Beginn geben Sie selbst an, wenn sie fehlen.'**
+  String get recordDueSpray;
+
+  /// No description provided for @recordDueFert.
+  ///
+  /// In de, this message translates to:
+  /// **'Was schon bekannt ist, wird eingetragen. Dünger und Menge geben Sie an.'**
+  String get recordDueFert;
+
+  /// No description provided for @recordForPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufzeichnung erfassen: {plots}'**
+  String recordForPlots(String plots);
+
+  /// No description provided for @recordForAllOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Für alle {count} offenen Schläge zusammen'**
+  String recordForAllOpen(int count);
+
+  /// No description provided for @recordWithout.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Aufzeichnung abhaken'**
+  String get recordWithout;
+
+  /// No description provided for @recordWithoutHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Beispiel, wenn sie schon woanders steht. An der Aufgabe steht dann „Aufzeichnung fehlt“.'**
+  String get recordWithoutHint;
+
+  /// No description provided for @recordLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Später erfassen'**
+  String get recordLater;
+
+  /// No description provided for @recordMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufzeichnung fehlt'**
+  String get recordMissing;
+
+  /// No description provided for @recordMissingFor.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht aufgezeichnet: {plots}'**
+  String recordMissingFor(String plots);
+
+  /// No description provided for @recordAddMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufzeichnung nachtragen'**
+  String get recordAddMissing;
+
+  /// No description provided for @recordMaybeThere.
+  ///
+  /// In de, this message translates to:
+  /// **'Am {day} gibt es schon eine Aufzeichnung ohne Aufgabe für: {plots}. Bitte nicht doppelt erfassen.'**
+  String recordMaybeThere(String day, String plots);
+
+  /// No description provided for @recordTickHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim Abhaken geht es gleich zur Aufzeichnung.'**
+  String get recordTickHint;
+
+  /// No description provided for @recordMoreDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Angaben'**
+  String get recordMoreDetails;
+
   /// No description provided for @taskDueNone.
   ///
   /// In de, this message translates to:

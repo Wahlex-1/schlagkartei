@@ -353,11 +353,12 @@ TaskProgressInfo taskProgress(
     doneBy: doneBy,
     manualDone: manualDone,
     workTime: workTime,
-    doneOn: status == TaskStatus.done && last != null ? _berlinDay(last!) : null,
+    doneOn: status == TaskStatus.done && last != null ? berlinDay(last!) : null,
   );
 }
 
-DateTime _berlinDay(DateTime utc) {
+/// Calendar day in Berlin as UTC midnight.
+DateTime berlinDay(DateTime utc) {
   final t = AppTime.toBerlin(utc);
   return DateTime.utc(t.year, t.month, t.day);
 }

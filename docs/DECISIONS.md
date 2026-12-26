@@ -1674,3 +1674,32 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Vom Update des Servers bis zum nächsten BVL-Abgleich fehlt der Zweck in den Mitteldaten; so lange steht das bei jedem Mittel.
 - Die Forschungsdaten bleiben unverändert, ohne Zweck.
 - Migration 0043, Drift-Schema 25.
+
+## ADR-114 · Vom Erledigen zur Aufzeichnung (26.12.2026)
+
+**Kontext:** Wer eine Pflanzenschutz- oder Düngeaufgabe abhakt, erwartet, dass die Aufzeichnung damit entsteht. Bisher entstand keine, und niemand wurde darauf hingewiesen. Ganz von selbst geht es nicht: BBCH-Stadium und Beginn sind Pflichtangaben und dürfen nicht geraten werden (Regel 8).
+
+**Entscheidung:**
+
+*Beim Erledigen geht es zur Aufzeichnung.* Das gilt für Aufgaben der Arbeitsarten Pflanzenschutz und Düngung mit eingeschaltetem Modul, aus einem Plan oder von Hand angelegt: beim Haken an einem Schlag, bei „Als erledigt markieren“ und wenn Live-Arbeit oder ein Arbeitseintrag Schläge fertig macht.
+- Eine Düngung nach Plan braucht nur eine kurze Bestätigung mit Tag, Menge je ha und Schlägen; alles lässt sich ändern.
+- Sonst öffnet sich das vorhandene Formular, ausgefüllt mit Schlägen, Mitteln und Aufwand des Plans. Tag, Beginn, Ende und Person kommen aus der erfassten Arbeit. Gibt es keine mit Uhrzeit, muss der Beginn gewählt werden, auch bei einer Anwendung direkt aus dem Spritzplan; dort war bisher eine Zeit vorbelegt. Das BBCH-Stadium bleibt immer leer, das geplante steht darunter.
+- Wurde an mehreren Tagen gearbeitet, ist nur der letzte Tag angehakt: Jeder Tag braucht seine eigene Aufzeichnung.
+
+*Die Aufzeichnung erledigt die Aufgabe.* Die App schreibt nach dem Speichern je Schlag ein gewöhnliches `plot_done`. So sehen es auch alle, die Aufzeichnungen nicht bekommen (Saisonkräfte, Mitarbeiter im Browser, ältere Apps), und der Server bleibt unverändert. Erst kommt die Aufzeichnung, dann der Haken. Bricht es dazwischen ab, bleibt höchstens der Schlag offen, und beim nächsten Haken wird nicht noch einmal gefragt. Bei `needs_record` bleibt es bei ADR-112: Dort setzt der Server die Haken.
+
+*Ohne Aufzeichnung* geht es nach ausdrücklicher Wahl weiter („Ohne Aufzeichnung abhaken“, nach einer Arbeit „Später erfassen“).
+
+*„Aufzeichnung fehlt“ wird abgeleitet, nicht gespeichert:* Die Aufgabe ist erledigt, und Schläge haben keine gültige Anwendung oder Düngeaufzeichnung der Aufgabe oder ihres Plans. Nach einem Storno erscheint der Hinweis deshalb von selbst wieder; die Aufgabe bleibt erledigt, denn die Arbeit ist getan. An der Aufgabe lässt sich die Aufzeichnung nachtragen.
+- Der Hinweis gilt nur für Aufgaben, die **ab dem 26.12.2026** erledigt wurden. Ein fester Tag statt eines gleitenden Zeitraums, weil eine Pflichtaufzeichnung nicht dadurch entbehrlich wird, dass Zeit vergeht. Ältere Aufgaben wurden abgehakt, ohne dass die App danach fragte.
+- In der Aufgabenliste stehen solche Aufgaben 30 Tage lang in einer eigenen Gruppe, danach mit dem Hinweis unter den erledigten. So füllt sich die Liste nicht, wenn jemand seine Aufzeichnungen woanders führt.
+- Behauptet wird es nur, wo das Gerät die Aufzeichnungen hat und sie geladen sind: `admin` überall, `staff` in der App. Saisonkräfte dürfen keine Aufzeichnung machen und haken ab wie bisher; `admin` sieht dann, dass sie fehlt.
+
+*Nichts doppelt.* Schläge mit Aufzeichnung werden nicht noch einmal angeboten. Den Verbrauch bucht nur die Aufzeichnung, nie Haken oder Arbeit. Gibt es am selben Tag eine Aufzeichnung ohne Aufgabe und Plan für den Schlag, weist die App vor dem Erfassen darauf hin. Ob sie gemeint ist, entscheidet der Mensch; der Hinweis „fehlt“ unterbleibt dann.
+
+**Kompatibilität:** Keine Migration, kein neues Feld, keine Änderung am Server. Ein Server ohne `done_tasks` kann eine Anwendung nicht mit einer von Hand angelegten Aufgabe verknüpfen; dort wird abgehakt wie bisher.
+
+**Folgen:**
+- Erfassen zwei Personen denselben Schlag, ohne dass ihre Geräte dazwischen synchronisiert haben, entstehen zwei Aufzeichnungen, und der Verbrauch wird zweimal gebucht. Eine davon ist zu stornieren. Automatisch verwerfen darf der Server keine, denn zwei Durchgänge am selben Schlag sind möglich.
+- Wurde bei einer Aufgabe nur ein Teil gemacht und sie trotzdem abgeschlossen, fehlt die Aufzeichnung für die übrigen Schläge. Dann ist die Aufgabe zu ändern oder abzubrechen.
+- Im Browser werden Düngeaufzeichnungen je Erntejahr gelesen, für den Hinweis das Jahr der Erledigung und je eines davor und danach.

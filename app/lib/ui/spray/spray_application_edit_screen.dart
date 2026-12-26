@@ -18,6 +18,7 @@ import '../../stock/stock.dart';
 import '../../sync/server_features.dart';
 import '../../tasks/done_task.dart';
 import '../../tasks/task.dart';
+import '../../tasks/task_record.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
@@ -28,10 +29,13 @@ import '../products/products_screen.dart';
 import '../stock/material_need_view.dart';
 import '../stock/stock_section.dart';
 import '../tasks/done_task_save.dart';
+import '../tasks/record_flow.dart';
+import '../tasks/record_tick.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
+import '../work/work_session_texts.dart';
 import 'application_crop_choice.dart';
 import 'application_texts.dart';
 import 'bbch_field.dart';
@@ -44,12 +48,16 @@ import 'use_rules_view.dart';
 /// Records a plant protection application, prefilled from [planId] if given
 /// (docs/SPEC.md §8, ADR-028). Writes locally on mobile (rule 1).
 class SprayApplicationEditScreen extends ConsumerWidget {
-  const SprayApplicationEditScreen({this.planId, this.taskId, this.draft, super.key});
+  const SprayApplicationEditScreen({this.planId, this.taskId, this.plotIds, this.draft, super.key});
 
   final String? planId;
 
-  /// An open task that needs this record (ADR-112); its open plots are filled in.
+  /// The task this record belongs to (ADR-112, ADR-114); its plots without one and
+  /// what recorded work tells are filled in.
   final String? taskId;
+
+  /// Plots to tick; else all of the plan or task without a record.
+  final List<String>? plotIds;
 
   /// A finished task to store together with the application (ADR-112).
   final DoneTaskDraft? draft;
@@ -62,14 +70,20 @@ class SprayApplicationEditScreen extends ConsumerWidget {
     final products = ref.watch(productsProvider);
     final applications = ref.watch(sprayApplicationsProvider);
     final tasks = taskId == null ? null : ref.watch(tasksProvider);
-    final applicators = draft == null ? null : ref.watch(applicatorsProvider);
+    // The task of the plan is ticked with the record (ADR-114).
+    if (planId != null || taskId != null) ref.watch(taskRecordsProvider);
+    final sessions = tasks == null ? null : ref.watch(workSessionsProvider);
+    final applicators = draft == null && tasks == null ? null : ref.watch(applicatorsProvider);
     final ready =
         plans.hasValue &&
         plots.hasValue &&
         products.hasValue &&
         applications.hasValue &&
         (tasks?.hasValue ?? true) &&
-        (applicators?.hasValue ?? true);
+        (draft == null || (applicators?.hasValue ?? true)) &&
+        // Only a help for filling in.
+        !(draft == null && (applicators?.isLoading ?? false)) &&
+        !(sessions?.isLoading ?? false);
     final plan = plans.value?.where((p) => p.id == planId).firstOrNull;
     final error = plans.error ?? plots.error ?? products.error ?? applications.error;
 
@@ -77,18 +91,32 @@ class SprayApplicationEditScreen extends ConsumerWidget {
       return SprayFormLoading(title: l10n.applAdd, ready: ready, error: error);
     }
     final task = tasks?.value?.where((t) => t.id == taskId).firstOrNull;
+    final recorded = {
+      if (plan != null) ...recordedPlots(applications.value!, plan.id),
+      if (task != null) ...TaskRecords.spray(task, applications.value!).recorded,
+    };
+    final progress = task == null ? null : ref.read(taskProgressProvider)[task.id];
+    final wanted = [
+      for (final id in plotIds ?? plan?.plotIds ?? task?.plotIds ?? const <String>[])
+        if (!recorded.contains(id) &&
+            !((task?.needsRecord ?? false) && progress?.plots[id] == PlotProgress.done))
+          id,
+    ];
+    final work = task == null ? null : taskWork(task.id, sessions?.value ?? const [], wanted);
+    final me = ref.read(servicesProvider)?.session;
+    final crew = draft?.crewIds ?? work?.crewIds ?? const <String>[];
     final form = _ApplicationForm(
       plan: plan,
       task: task,
-      taskPlotIds: [
-        for (final id in task?.plotIds ?? const <String>[])
-          if (ref.read(taskProgressProvider)[task!.id]?.plots[id] != PlotProgress.done) id,
-      ],
+      work: work,
+      wanted: task == null && plotIds == null ? null : wanted.toSet(),
+      taskPlotIds: plan == null ? wanted : const [],
       draft: draft,
-      draftApplicatorId: draft?.crewIds
-          .where((id) => applicators?.value?.any((a) => a.id == id) ?? false)
-          .firstOrNull,
-      recorded: plan == null ? const {} : recordedPlots(applications.value!, plan.id),
+      // Others may only be entered by `admin`; whoever fills it in goes first.
+      draftApplicatorId: draft == null && (!(me?.isAdmin ?? false) || crew.contains(me?.user.id))
+          ? null
+          : crew.where((id) => applicators?.value?.any((a) => a.id == id) ?? false).firstOrNull,
+      recorded: recorded,
       plots: plots.value!,
       products: products.value!,
     );
@@ -126,6 +154,8 @@ class _ApplicationForm extends ConsumerStatefulWidget {
     required this.plots,
     required this.products,
     this.task,
+    this.work,
+    this.wanted,
     this.taskPlotIds = const [],
     this.draft,
     this.draftApplicatorId,
@@ -133,11 +163,17 @@ class _ApplicationForm extends ConsumerStatefulWidget {
 
   final SprayPlanInfo? plan;
   final TaskInfo? task;
+
+  /// What recorded work tells about the day, the time and the person.
+  final TaskWork? work;
+
+  /// Plots ticked at first; null for all without a record.
+  final Set<String>? wanted;
   final List<String> taskPlotIds;
   final DoneTaskDraft? draft;
   final String? draftApplicatorId;
 
-  /// Plots of the plan that already have an application.
+  /// Plots of the plan or task that already have an application.
   final Set<String> recorded;
   final List<PlotInfo> plots;
   final List<ProductInfo> products;
@@ -151,10 +187,14 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   late String _applicatorId =
       widget.draftApplicatorId ?? ref.read(servicesProvider)!.session.user.id;
   late DateTime _start = _initialStart();
-  DateTime? _end;
+  late DateTime? _end = widget.draft == null ? widget.work?.end : null;
 
-  /// The start of a finished task is never guessed: it is part of the record (§8).
-  late var _startChosen = widget.draft == null || widget.draft!.time is DoneSpan;
+  /// The start is part of the record (§8) and never guessed: known from the work,
+  /// or to be chosen. Only a new application without plan and task starts with now.
+  late var _startChosen = switch (widget.draft) {
+    final draft? => draft.time is DoneSpan,
+    null => widget.work?.start != null || (widget.plan == null && widget.task == null),
+  };
   late final _plotIds = <String>[
     ...?widget.plan?.plotIds,
     ...widget.taskPlotIds,
@@ -162,7 +202,11 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   ];
   late final _checked = <String>{
     for (final id in _plotIds)
-      if (!widget.recorded.contains(id)) id,
+      if (!widget.recorded.contains(id) &&
+          (widget.wanted?.contains(id) ?? true) &&
+          // Plots of another day need an application of their own.
+          !(widget.work?.otherDays.contains(id) ?? false))
+        id,
   };
   late final _share = TextEditingController(text: plainNumber(widget.plan?.treatedSharePct ?? 100));
   late final _water = TextEditingController(
@@ -214,9 +258,11 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
         _ => draft.noon,
       };
     }
-    final t = switch (widget.plan) {
-      final plan? => AppTime.onDay(plan.plannedDate),
-      null => AppTime.nowUtc(),
+    final t = switch ((widget.work, widget.plan)) {
+      (TaskWork(:final start?), _) => start,
+      (final work?, _) => AppTime.onDay(work.day),
+      (_, final plan?) => AppTime.onDay(plan.plannedDate),
+      _ => AppTime.nowUtc(),
     };
     return DateTime.utc(t.year, t.month, t.day, t.hour, t.minute);
   }
@@ -295,7 +341,8 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     if (services == null) return;
     final record = ApplicationBookings(userId: services.session.user.id).create(
       planId: widget.plan?.id,
-      taskId: widget.draft?.taskId ?? widget.task?.id,
+      // The application of a plan finds its task by the plan, also on older servers.
+      taskId: widget.draft?.taskId ?? (widget.plan == null ? widget.task?.id : null),
       applicatorUserId: _applicatorId,
       startedAt: _start,
       endedAt: _end,
@@ -339,12 +386,19 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
         if (id != null && mounted) context.pop(id);
         return;
       }
+      final ticks = recordTicks(
+        ref,
+        taskOfRecord(ref, task: widget.task, sprayPlanId: widget.plan?.id),
+        _checked,
+        day: berlinDay(_start),
+      );
       await services.sprayApplications.record(record);
+      final failed = await storeTicks(services, ticks);
       // The server ticks the plots of the task; the web has to ask for it.
-      if (widget.task != null) await services.tasks.refresh();
+      if (widget.task != null && ticks.isEmpty) await services.tasks.refresh();
       if (!mounted) return;
       refreshStock(ref);
-      showSnack(context, l10n.applSaved);
+      showSnack(context, failed == null ? l10n.applSaved : taskErrorText(l10n, failed));
       context.pushReplacement('/spray-applications/${record.application.id}');
     } on Object catch (e) {
       if (mounted) showSnack(context, applicationErrorText(l10n, e));
