@@ -150,7 +150,7 @@ class PlotSeason(MasterDataMixin, Base):
 
     Training and soil hold a built-in key (`TRAINING_KEYS`, `SOIL_KEYS`) or the
     farm's own wording. A successor period starts without rows; the yearly question
-    in March offers the predecessor's last values.
+    offers the predecessor's last values.
     """
 
     __tablename__ = "plot_seasons"
@@ -173,7 +173,8 @@ class PlotSeason(MasterDataMixin, Base):
     # Vineyards: all_green, alternate_green, all_open; arable: plough, mulch_till,
     # direct_drill; or the farm's own text.
     soil: Mapped[str | None] = mapped_column(String(100))
-    # Arable: catch crop or undersown crop of this season.
+    # Arable: catch crop before this season's crop, or undersown: a choice of the need
+    # sheet (`fertilising.catalog.ARABLE_CATCH_CROP`, "keine" included) or own text.
     catch_crop: Mapped[str | None] = mapped_column(String(200))
     notes: Mapped[str | None] = mapped_column(Text)
 

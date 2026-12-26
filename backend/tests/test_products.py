@@ -284,6 +284,24 @@ async def test_product_is_listed_once_until_deactivated(
 
 
 @pytest.mark.usefixtures("bvl")
+async def test_bvl_crops_are_found_by_name_and_code(
+    client: AsyncClient, admin: AdminLogin, sessionmaker: async_sessionmaker[AsyncSession]
+) -> None:
+    await run_sync(sessionmaker, FakeFetcher(), force=True)
+
+    async def search(q: str) -> list[dict[str, str]]:
+        response = await client.get(f"{ADMIN}/bvl/crops", params={"q": q}, headers=admin.headers)
+        assert response.status_code == 200, response.text
+        result: list[dict[str, str]] = response.json()
+        return result
+
+    by_code = await search(bvl_data.WINTER_WHEAT.lower())
+    assert [c["code"] for c in by_code] == [bvl_data.WINTER_WHEAT]
+    name = by_code[0]["name"]
+    assert by_code[0] in await search(name[1:].upper())
+    assert await search("gibt es nicht") == []
+
+
 async def test_manual_products_need_registration_for_plant_protection(
     client: AsyncClient, admin: AdminLogin
 ) -> None:

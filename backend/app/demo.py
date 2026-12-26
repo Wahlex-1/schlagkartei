@@ -630,6 +630,7 @@ async def _descriptions(session: AsyncSession, plots: list[Plot], today: date) -
                     training=None if arable else training,
                     training_canes=None if arable else canes,
                     soil="mulch_till" if arable else DEMO_SOILS[i % len(DEMO_SOILS)],
+                    catch_crop="keine" if arable else None,
                 )
             )
 

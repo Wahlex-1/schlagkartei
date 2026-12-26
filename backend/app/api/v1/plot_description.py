@@ -1,7 +1,8 @@
-"""Plot description (ADR-099): yearly values per wine year and estimated rows.
+"""Plot description (ADR-099, ADR-109): yearly values per season and estimated rows.
 
 An optional module for `admin`; while it is off every request answers 404
-`module_off`. The yearly values reach the devices by pull (`plot_seasons`).
+`module_off`. The yearly values reach the devices by pull (`plot_seasons`); the crop of
+an arable plot is part of the question but stays in `plot_crops`, its only source.
 """
 
 import uuid
@@ -14,7 +15,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.api.v1.plots import SeasonOut
+from app.api.v1.plots import EPPO_PATTERN, CropOut, SeasonOut, crop_out
 from app.auth.deps import AdminDep, Principal, SessionDep
 from app.errors import ApiError
 from app.farm import load_modules
@@ -24,9 +25,6 @@ from app.plots.shape import plot_shape
 from app.reports.service import season_of
 
 BERLIN = ZoneInfo("Europe/Berlin")
-# The yearly question opens on 1 March for the running wine year.
-SURVEY_MONTH = 3
-SEASON_LAST_MONTH = 10
 
 router = APIRouter(prefix="/admin", tags=["plot-description"])
 
@@ -116,9 +114,18 @@ class SeasonValues(BaseModel):
     notes: str | None = Field(default=None, max_length=2000)
 
 
+class CropValue(BaseModel):
+    crop_eppo_code: str = Field(pattern=EPPO_PATTERN)
+    crop_name: str = Field(min_length=1, max_length=200)
+
+
 class SeasonIn(SeasonValues):
     # Null to create; the stored version to change.
     version: int | None = None
+    # Arable: the crop of the season; left out, it stays as it is.
+    crop: CropValue | None = None
+    # Version of the season's crop as shown; null when there was none.
+    crop_version: int | None = None
 
 
 def _clean(value: str | None) -> str | None:
@@ -135,6 +142,27 @@ def _apply(row: PlotSeason, kind: PlotKind, values: dict[str, object]) -> None:
         row.catch_crop = None
     if row.training not in CANE_TRAININGS:
         row.training_canes = None
+
+
+async def _season_crop(session: SessionDep, plot_id: uuid.UUID, season: int) -> PlotCrop | None:
+    crop: PlotCrop | None = await session.scalar(
+        select(PlotCrop).where(
+            PlotCrop.plot_id == plot_id, PlotCrop.season == season, PlotCrop.active
+        )
+    )
+    return crop
+
+
+def _set_crop(
+    session: SessionDep, plot: Plot, season: int, current: PlotCrop | None, value: CropValue
+) -> None:
+    if plot.kind != PlotKind.arable:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "crops_only_for_arable")
+    if current is None:
+        session.add(PlotCrop(plot_id=plot.id, season=season, **value.model_dump()))
+    else:
+        current.crop_eppo_code = value.crop_eppo_code
+        current.crop_name = value.crop_name
 
 
 async def _commit(session: SessionDep) -> None:
@@ -170,7 +198,12 @@ async def put_season(
         session.add(row)
     elif body.version != row.version:
         raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
-    _apply(row, plot.kind, body.model_dump(exclude={"version"}))
+    _apply(row, plot.kind, body.model_dump(exclude={"version", "crop", "crop_version"}))
+    if body.crop is not None:
+        crop = await _season_crop(session, plot_id, season)
+        if (crop.version if crop else None) != body.crop_version:
+            raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
+        _set_crop(session, plot, season, crop, body.crop)
     await _commit(session)
     await session.refresh(row)
     return SeasonOut.of(row)
@@ -185,14 +218,28 @@ class SurveyPlot(BaseModel):
     previous: SeasonOut | None
     # Arable: the crop of the season, if one is set.
     crop_name: str | None
+    crop: CropOut | None
+    # Arable: the last crop before the season (Vorfrucht), for information only.
+    previous_crop: CropOut | None
+    open: bool
+
+
+def is_open(kind: PlotKind, entry: PlotSeason | None, crop: PlotCrop | None) -> bool:
+    """Whether the season's question is unanswered: a vineyard needs an entry, an arable
+    plot its crop and an answer about the catch crop, which may be "keine"."""
+    if kind == PlotKind.arable:
+        return crop is None or entry is None or not entry.catch_crop
+    return entry is None
 
 
 class SurveyOut(BaseModel):
     season: int
-    # The running wine year, asked for from March on.
+    # The running season, asked for from its first day.
     current_season: int
     due: bool
     open: int
+    open_vineyard: int
+    open_arable: int
     plots: list[SurveyPlot]
     # Own wording used so far, offered next to the built-in choices.
     own_training: list[str]
@@ -215,14 +262,13 @@ async def _survey(session: SessionDep, season: int) -> SurveyOut:
     for r in rows:
         by_plot.setdefault(r.plot_id, []).append(r)
     kinds = {p.id: p.kind for p in await session.scalars(select(Plot))}
-    crops = {
-        c.plot_id: c.crop_name
-        for c in await session.scalars(
-            select(PlotCrop).where(PlotCrop.active, PlotCrop.season == season)
-        )
-    }
+    crops: dict[uuid.UUID, list[PlotCrop]] = {}
+    for c in await session.scalars(select(PlotCrop).where(PlotCrop.active)):
+        crops.setdefault(c.plot_id, []).append(c)
 
-    def previous(plot_id: uuid.UUID) -> PlotSeason | None:
+    def previous[T: (PlotSeason, PlotCrop)](
+        by_plot: dict[uuid.UUID, list[T]], plot_id: uuid.UUID
+    ) -> T | None:
         seen: set[uuid.UUID] = set()
         current: uuid.UUID | None = plot_id
         while current is not None and current not in seen:
@@ -236,7 +282,9 @@ async def _survey(session: SessionDep, season: int) -> SurveyOut:
     out = []
     for p in plots:
         entry = next((r for r in by_plot.get(p.id, []) if r.season == season), None)
-        before = previous(p.id)
+        before = previous(by_plot, p.id)
+        crop = next((c for c in crops.get(p.id, []) if c.season == season), None)
+        crop_before = previous(crops, p.id) if p.kind == PlotKind.arable else None
         out.append(
             SurveyPlot(
                 plot_id=p.id,
@@ -244,10 +292,14 @@ async def _survey(session: SessionDep, season: int) -> SurveyOut:
                 kind=p.kind,
                 entry=SeasonOut.of(entry) if entry else None,
                 previous=SeasonOut.of(before) if before else None,
-                crop_name=crops.get(p.id),
+                crop_name=crop.crop_name if crop else None,
+                crop=crop_out(crop) if crop else None,
+                previous_crop=crop_out(crop_before) if crop_before else None,
+                open=is_open(p.kind, entry, crop),
             )
         )
-    open_count = sum(1 for p in out if p.entry is None)
+    open_arable = sum(1 for p in out if p.open and p.kind == PlotKind.arable)
+    open_count = sum(1 for p in out if p.open)
     running = current_season(_today())
 
     def own(values: set[str | None], keys: tuple[str, ...]) -> list[str]:
@@ -258,6 +310,8 @@ async def _survey(session: SessionDep, season: int) -> SurveyOut:
         current_season=running,
         due=season == running and open_count > 0,
         open=open_count,
+        open_vineyard=open_count - open_arable,
+        open_arable=open_arable,
         plots=out,
         own_training=own({r.training for r in rows}, TRAINING_KEYS),
         own_soil=own({r.soil for r in rows if kinds.get(r.plot_id) != PlotKind.arable}, SOIL_KEYS),
@@ -284,12 +338,8 @@ class DueOut(BaseModel):
 
 @router.get("/plot-seasons/due")
 async def get_due(_: DescriptionDep, session: SessionDep) -> DueOut:
-    """For the card on the overview: from 1 March until every plot has its entry."""
-    today = _today()
-    season = current_season(today)
-    # Asked from March, once training and soil care of the year are known.
-    if not SURVEY_MONTH <= today.month <= SEASON_LAST_MONTH:
-        return DueOut(season=season, open=0, due=False)
+    """For the card on the overview: from 1 November until every plot is answered."""
+    season = current_season(_today())
     survey = await _survey(session, season)
     return DueOut(season=season, open=survey.open, due=survey.due)
 
@@ -297,10 +347,13 @@ async def get_due(_: DescriptionDep, session: SessionDep) -> DueOut:
 class BulkIn(BaseModel):
     season: Season
     plot_ids: list[uuid.UUID] = Field(min_length=1, max_length=2000)
-    # Start from last year's values where the season has no entry yet.
+    # Start from last year's values where the season has no entry yet. An arable plot
+    # takes over its tillage only: crop and catch crop follow the rotation (ADR-109).
     copy_previous: bool = False
     # Set for all; fields left out stay as they are.
     values: SeasonValues = Field(default_factory=SeasonValues)
+    # Arable: the crop of the season for all; replaces one already set.
+    crop: CropValue | None = None
 
 
 @router.post("/plot-seasons/bulk")
@@ -312,19 +365,26 @@ async def bulk(body: BulkIn, _: DescriptionDep, session: SessionDep) -> SurveyOu
     for item in survey.plots:
         if item.plot_id not in wanted or item.plot_id not in plots:
             continue
+        if body.crop is not None:
+            current = await _season_crop(session, item.plot_id, body.season)
+            _set_crop(session, plots[item.plot_id], body.season, current, body.crop)
+        start: dict[str, object] = {}
+        if body.copy_previous and item.previous is not None:
+            if item.kind == PlotKind.arable:
+                soil = item.previous.soil
+                if soil and (item.entry is None or item.entry.soil is None):
+                    start = {"soil": soil}
+            elif item.entry is None:
+                start = item.previous.model_dump(include={"training", "training_canes", "soil"})
         if item.entry is not None:
             row = await session.get(PlotSeason, item.entry.id)
             assert row is not None  # noqa: S101  # listed just now
         else:
-            start: dict[str, object] = {}
-            if body.copy_previous and item.previous is not None:
-                start = item.previous.model_dump(
-                    include={"training", "training_canes", "soil", "catch_crop"}
-                )
             if not start and not given:
                 continue
             row = PlotSeason(plot_id=item.plot_id, season=body.season)
             session.add(row)
+        if start:
             _apply(row, item.kind, start)
         if given:
             _apply(row, item.kind, given)

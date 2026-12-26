@@ -13,11 +13,13 @@ from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 
+from app.api.v1.plots import EPPO_PATTERN
 from app.auth.deps import AdminDep, SessionDep
 from app.bvl import reference, service
 from app.errors import ApiError
 from app.models import (
     ApprovalStatus,
+    BvlCrop,
     BvlProduct,
     BvlState,
     Product,
@@ -145,6 +147,36 @@ async def get_bvl_product(
         restrictions=values["restrictions"],
         farm_uses=values["uses"],
     )
+
+
+class BvlCropOut(BaseModel):
+    code: str
+    name: str
+
+
+@router.get("/bvl/crops")
+async def search_bvl_crops(
+    _: AdminDep,
+    session: SessionDep,
+    q: Annotated[str, Query(min_length=2, max_length=100)],
+) -> list[BvlCropOut]:
+    """Crops by German name or EPPO code; names starting with the term first (ADR-109)."""
+    term = q.strip()
+    name = func.lower(BvlCrop.name)
+    rows = await session.scalars(
+        select(BvlCrop)
+        .where(
+            or_(
+                name.contains(term.lower(), autoescape=True),
+                BvlCrop.code.startswith(term.upper(), autoescape=True),
+            ),
+            # The list also holds placeholders that no plot could carry.
+            BvlCrop.code.regexp_match(EPPO_PATTERN),
+        )
+        .order_by(name.startswith(term.lower(), autoescape=True).desc(), name)
+        .limit(SEARCH_LIMIT)
+    )
+    return [BvlCropOut(code=c.code, name=c.name) for c in rows]
 
 
 # --- farm products ------------------------------------------------------------------

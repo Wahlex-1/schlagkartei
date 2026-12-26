@@ -273,18 +273,164 @@ async def test_yearly_values_survey_and_copy(
     assert refused.status_code == 403
 
 
+async def _crop(
+    client: AsyncClient, admin: AdminLogin, plot_id: str, season: int, code: str, name: str
+) -> None:
+    response = await client.post(
+        f"/api/v1/admin/plots/{plot_id}/crops",
+        json={"season": season, "crop_eppo_code": code, "crop_name": name},
+        headers=admin.headers,
+    )
+    assert response.status_code == 201, response.text
+
+
+async def _survey_plot(
+    client: AsyncClient, admin: AdminLogin, season: int, plot_id: str
+) -> dict[str, Any]:
+    response = await client.get(
+        f"/api/v1/admin/plot-seasons?season={season}", headers=admin.headers
+    )
+    row: dict[str, Any] = next(p for p in response.json()["plots"] if p["plot_id"] == plot_id)
+    return row
+
+
 @pytest.mark.usefixtures("module_on")
-async def test_nothing_due_before_march(
+async def test_due_from_the_first_day_of_the_season(
     client: AsyncClient, admin: AdminLogin, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     await _plot(client, admin, "Winter")
     url = "/api/v1/admin/plot-seasons/due"
 
-    # The wine year runs November to October; asked only from March (ADR-105).
-    for today, season in ((date(2031, 12, 15), 2032), (date(2032, 2, 20), 2032)):
+    # The season runs November to October and is asked for all year (ADR-109).
+    for today, season in (
+        (date(2031, 10, 31), 2031),
+        (date(2031, 11, 1), 2032),
+        (date(2032, 2, 20), 2032),
+    ):
         monkeypatch.setattr(plot_description, "_today", lambda today=today: today)
         due = (await client.get(url, headers=admin.headers)).json()
-        assert due == {"season": season, "open": 0, "due": False}, today
+        assert (due["season"], due["due"]) == (season, True), today
+        assert due["open"] >= 1
+
+
+@pytest.mark.usefixtures("module_on")
+async def test_an_arable_plot_needs_its_crop_and_the_catch_crop(
+    client: AsyncClient, admin: AdminLogin
+) -> None:
+    acre = await _plot(client, admin, "Offen Acker", kind="arable")
+    h = admin.headers
+    url = f"/api/v1/admin/plots/{acre['id']}/seasons/2033"
+
+    # An entry from before with the tillage only is no answer about the catch crop.
+    first = await client.put(url, json={"soil": "plough"}, headers=h)
+    assert first.status_code == 200, first.text
+    await _crop(client, admin, acre["id"], 2033, "TRZAW", "Winterweichweizen")
+    row = await _survey_plot(client, admin, 2033, acre["id"])
+    assert row["open"] is True
+    assert row["entry"]["catch_crop"] is None
+    assert row["crop"]["crop_eppo_code"] == "TRZAW"
+
+    done = await client.put(
+        url,
+        json={"version": first.json()["version"], "soil": "plough", "catch_crop": "keine"},
+        headers=h,
+    )
+    assert done.status_code == 200, done.text
+    assert (await _survey_plot(client, admin, 2033, acre["id"]))["open"] is False
+    # The catch crop alone is not enough either.
+    survey = await client.post(
+        "/api/v1/admin/plot-seasons/bulk",
+        json={"season": 2034, "plot_ids": [acre["id"]], "values": {"catch_crop": "keine"}},
+        headers=h,
+    )
+    row = next(p for p in survey.json()["plots"] if p["plot_id"] == acre["id"])
+    assert row["open"] is True
+    assert row["crop"] is None
+    assert row["previous_crop"]["crop_name"] == "Winterweichweizen"
+    body = survey.json()
+    assert body["open"] == body["open_vineyard"] + body["open_arable"]
+    assert body["open_arable"] == sum(p["open"] for p in body["plots"] if p["kind"] == "arable")
+
+
+@pytest.mark.usefixtures("module_on")
+async def test_as_last_year_takes_only_the_tillage_of_arable_plots(
+    client: AsyncClient, admin: AdminLogin
+) -> None:
+    a = await _plot(client, admin, "Folge A", kind="arable")
+    b = await _plot(client, admin, "Folge B", kind="arable")
+    h = admin.headers
+    for plot in (a, b):
+        await _crop(client, admin, plot["id"], 2035, "BEAVA", "Zuckerrübe")
+        put = await client.put(
+            f"/api/v1/admin/plots/{plot['id']}/seasons/2035",
+            json={"soil": "mulch_till", "catch_crop": "abgefrorene Nichtleguminose"},
+            headers=h,
+        )
+        assert put.status_code == 200, put.text
+    # B already has its catch crop for the new season.
+    put = await client.put(
+        f"/api/v1/admin/plots/{b['id']}/seasons/2036", json={"catch_crop": "keine"}, headers=h
+    )
+    assert put.status_code == 200, put.text
+
+    copied = await client.post(
+        "/api/v1/admin/plot-seasons/bulk",
+        json={"season": 2036, "plot_ids": [a["id"], b["id"]], "copy_previous": True},
+        headers=h,
+    )
+    rows = {p["plot_id"]: p for p in copied.json()["plots"]}
+    assert rows[a["id"]]["entry"]["soil"] == "mulch_till"
+    assert rows[a["id"]]["entry"]["catch_crop"] is None
+    assert rows[b["id"]]["entry"]["soil"] == "mulch_till"
+    assert rows[b["id"]]["entry"]["catch_crop"] == "keine"
+    for plot in (a, b):
+        assert rows[plot["id"]]["crop"] is None
+        assert rows[plot["id"]]["previous_crop"]["crop_eppo_code"] == "BEAVA"
+        assert rows[plot["id"]]["open"] is True
+
+
+@pytest.mark.usefixtures("module_on")
+async def test_crops_are_set_in_the_question_and_stay_in_plot_crops(
+    client: AsyncClient, admin: AdminLogin
+) -> None:
+    a = await _plot(client, admin, "Kultur A", kind="arable")
+    b = await _plot(client, admin, "Kultur B", kind="arable")
+    vines = await _plot(client, admin, "Kultur Reben")
+    h = admin.headers
+    wheat = {"crop_eppo_code": "TRZAW", "crop_name": "Winterweichweizen"}
+    beet = {"crop_eppo_code": "BEAVA", "crop_name": "Zuckerrübe"}
+    bulk = "/api/v1/admin/plot-seasons/bulk"
+
+    both = await client.post(
+        bulk, json={"season": 2037, "plot_ids": [a["id"], b["id"]], "crop": wheat}, headers=h
+    )
+    assert both.status_code == 200, both.text
+    rows = {p["plot_id"]: p for p in both.json()["plots"]}
+    assert [rows[p["id"]]["crop_name"] for p in (a, b)] == ["Winterweichweizen"] * 2
+    # No empty yearly entry appears next to the crop.
+    assert rows[a["id"]]["entry"] is None
+
+    # One plot: crop and catch crop together; a stale crop version is refused.
+    url = f"/api/v1/admin/plots/{a['id']}/seasons/2037"
+    stale = await client.put(url, json={"catch_crop": "keine", "crop": beet}, headers=h)
+    assert stale.status_code == 409
+    version = rows[a["id"]]["crop"]["version"]
+    saved = await client.put(
+        url, json={"catch_crop": "keine", "crop": beet, "crop_version": version}, headers=h
+    )
+    assert saved.status_code == 200, saved.text
+    plot = (await client.get(f"/api/v1/admin/plots/{a['id']}", headers=h)).json()
+    crops = [(c["season"], c["crop_eppo_code"]) for c in plot["crops"]]
+    assert crops == [(2037, "BEAVA")]
+    assert (await _survey_plot(client, admin, 2037, a["id"]))["open"] is False
+
+    refused = await client.post(
+        bulk, json={"season": 2037, "plot_ids": [b["id"], vines["id"]], "crop": beet}, headers=h
+    )
+    assert refused.status_code == 422
+    assert refused.json()["code"] == "crops_only_for_arable"
+    # Nothing of the refused call stays.
+    assert (await _survey_plot(client, admin, 2037, b["id"]))["crop_name"] == "Winterweichweizen"
 
 
 def test_modules_default_off() -> None:

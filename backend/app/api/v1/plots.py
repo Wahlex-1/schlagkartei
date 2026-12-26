@@ -426,7 +426,7 @@ def _parcel_out(p: PlotParcel) -> ParcelOut:
     )
 
 
-def _crop_out(c: PlotCrop) -> CropOut:
+def crop_out(c: PlotCrop) -> CropOut:
     return CropOut(
         id=c.id,
         season=c.season,
@@ -474,7 +474,7 @@ def _plot_out(
         version=plot.version,
         updated_at=plot.updated_at,
         parcels=[_parcel_out(p) for p in parcels],
-        crops=[_crop_out(c) for c in crops],
+        crops=[crop_out(c) for c in crops],
         seasons=[SeasonOut.of(s) for s in seasons or [] if s.active],
     )
 
@@ -665,7 +665,7 @@ async def _commit_crop(session: SessionDep, crop: PlotCrop) -> CropOut:
         await session.rollback()
         raise ApiError(status.HTTP_409_CONFLICT, "season_taken") from exc
     await session.refresh(crop)
-    return _crop_out(crop)
+    return crop_out(crop)
 
 
 @router.post("/plots/{plot_id}/crops", status_code=status.HTTP_201_CREATED)
