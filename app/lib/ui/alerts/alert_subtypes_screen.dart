@@ -9,7 +9,7 @@ import '../../core/languages.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
@@ -162,6 +162,7 @@ class _SubtypeDialogState extends State<_SubtypeDialog> {
         width: 400,
         child: Form(
           key: _form,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

@@ -14,7 +14,7 @@ import '../products/product_texts.dart';
 import '../reports/cost_providers.dart';
 import '../reports/machine_rate_view.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/sheet.dart';
 import 'work_texts.dart';
@@ -204,6 +204,7 @@ class _MachineDialogState extends ConsumerState<_MachineDialog> {
         width: 420,
         child: Form(
           key: _form,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

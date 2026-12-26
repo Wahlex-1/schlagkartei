@@ -11,7 +11,7 @@ import '../alerts/photo_picker.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/readable.dart';
 import '../work/work_session_texts.dart';
 

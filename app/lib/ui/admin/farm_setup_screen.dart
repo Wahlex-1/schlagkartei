@@ -9,7 +9,7 @@ import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import 'farm_details_form.dart';
 import 'module_switches.dart';
 

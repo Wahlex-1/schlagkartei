@@ -8,7 +8,7 @@ import '../../tasks/done_task.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session_repository.dart';
 import '../products/product_texts.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/sheet.dart';
 import '../work/crew_field.dart';
 import '../work/work_session_edit_screen.dart';
@@ -192,6 +192,7 @@ class DoneFields extends ConsumerWidget {
                       onTap: () => _pickTime(context, start: false),
                       onClear: clear(input.to),
                     ),
+                    narrowest: 120,
                   )
                 else
                   TextField(

@@ -6,7 +6,7 @@ import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../messages.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/sheet.dart';
 import 'crop_picker.dart';
 import 'plot_fields_form.dart';

@@ -22,7 +22,7 @@ import '../products/product_texts.dart';
 import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../work/work_session_texts.dart';
 import '../work/work_type_menu.dart';
 import 'done_fields.dart';

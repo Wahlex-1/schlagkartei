@@ -28,7 +28,7 @@ import '../spray/spray_texts.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'crew_field.dart';

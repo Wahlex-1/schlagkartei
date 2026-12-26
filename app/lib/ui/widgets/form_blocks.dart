@@ -363,7 +363,7 @@ class DateField extends StatelessWidget {
 
 /// Two short fields next to each other where there is room, else below.
 class FieldPair extends StatelessWidget {
-  const FieldPair(this.first, this.second, {this.narrowest = 150, super.key});
+  const FieldPair(this.first, this.second, {this.narrowest = 165, super.key});
 
   final Widget first;
   final Widget second;

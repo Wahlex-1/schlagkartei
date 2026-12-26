@@ -11,7 +11,7 @@ import '../../map/base_map.dart';
 import '../../plots/geometry.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import 'parcel_picker.dart';
 import 'plot_fields_form.dart';
 import 'plots_screen.dart';

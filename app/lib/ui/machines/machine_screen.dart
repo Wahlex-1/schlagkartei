@@ -16,7 +16,7 @@ import '../alerts/photo_picker.dart';
 import '../day_text.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
@@ -433,6 +433,7 @@ class _EntryDialogState extends State<_EntryDialog> {
         width: 400,
         child: Form(
           key: _form,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: spaced([
@@ -528,6 +529,7 @@ class _ItemDialogState extends State<_ItemDialog> {
         width: 400,
         child: Form(
           key: _form,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

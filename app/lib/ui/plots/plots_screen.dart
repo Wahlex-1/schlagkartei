@@ -23,7 +23,7 @@ import '../messages.dart';
 import '../shell/app_shell.dart';
 import '../theme.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/glass.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/readable.dart';

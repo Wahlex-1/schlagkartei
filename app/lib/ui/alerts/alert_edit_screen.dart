@@ -19,7 +19,7 @@ import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/readable.dart';
 import 'alert_texts.dart';
 import 'photo_picker.dart';

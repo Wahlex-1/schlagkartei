@@ -4,7 +4,7 @@ import 'package:schlagkartei/core/time.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations_de.dart';
 import 'package:schlagkartei/ui/day_text.dart';
-import 'package:schlagkartei/ui/widgets/form_parts.dart';
+import 'package:schlagkartei/ui/widgets/form_blocks.dart';
 
 /// The shared parts of a form (ADR-118).
 void main() {

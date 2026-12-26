@@ -7,7 +7,7 @@ import '../auth/auth_controller.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'login_screen.dart';
 import 'messages.dart';
-import 'widgets/form_parts.dart';
+import 'widgets/form_blocks.dart';
 
 /// Minimum length of a web password, same as the server (app/api/v1/admin.py).
 const _passwordMinLength = 12;
@@ -121,6 +121,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
               ),
               true => Form(
                 key: _form,
+                autovalidateMode: AutovalidateMode.onUserInteractionIfError,
                 child: AutofillGroup(
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

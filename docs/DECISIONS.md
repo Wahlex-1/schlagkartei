@@ -1791,7 +1791,7 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 
 **Entscheidung:**
 
-*Ein Aufbau für alle Formulare* (`lib/ui/widgets/form_parts.dart`), in der Reihenfolge was, wo, wann, wer, womit:
+*Ein Aufbau für alle Formulare* (`lib/ui/widgets/form_blocks.dart`), in der Reihenfolge was, wo, wann, wer, womit:
 - Seltene freiwillige Felder stehen unter „Weitere Angaben“. Der Teil ist offen, wenn ein Feld darin etwas enthält, und geht beim Speichern auf, wenn dort ein Fehler ist. Pflichtfelder stehen nie darin.
 - Speichern bleibt anwählbar, nennt den Fehler am Feld und springt zum ersten. Alle Felder werden aufgebaut (keine träge Liste), sonst würden weiter unten liegende nicht geprüft.
 - Ein Zeichenzähler erscheint erst kurz vor der Grenze.

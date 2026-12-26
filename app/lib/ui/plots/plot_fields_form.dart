@@ -8,7 +8,7 @@ import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import 'plot_texts.dart';
 import 'variety_picker.dart';
 
@@ -177,6 +177,7 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
 
     return Form(
       key: _form,
+      autovalidateMode: AutovalidateMode.onUserInteractionIfError,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -11,7 +11,7 @@ import '../../plots/plot_group.dart';
 import '../messages.dart';
 import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
 import 'plot_picker_dialog.dart';
@@ -227,6 +227,7 @@ class _GroupDialogState extends ConsumerState<_GroupDialog> {
         width: 480,
         child: Form(
           key: _form,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,

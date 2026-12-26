@@ -8,7 +8,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
 import '../messages.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 
 /// A parcel chosen for a plot, with its outline for the map preview.
 class PickedParcel {

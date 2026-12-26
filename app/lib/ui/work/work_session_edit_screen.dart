@@ -25,7 +25,7 @@ import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'crew_field.dart';
@@ -718,6 +718,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                   helper: duration > Duration.zero ? formatHours(duration) : null,
                   onTap: () => _pickTime(s, start: false),
                 ),
+                narrowest: 120,
               ),
             for (final p in problems)
               Padding(

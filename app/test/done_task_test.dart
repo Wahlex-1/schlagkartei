@@ -366,8 +366,9 @@ void main() {
       String at = '/tasks/new',
       TaskPrefill? prefill,
       Set<String> features = const {ServerFeature.doneTasks},
+      Size size = const Size(900, 2600),
     }) async {
-      tester.view.physicalSize = const Size(900, 2600);
+      tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final services = await http.runWithClient(
@@ -487,6 +488,45 @@ void main() {
       expect(find.text(l10n.workTypeRequired), findsOneWidget);
       expect(find.text(l10n.sprayPlotsRequired), findsOneWidget);
       expect(server.done, isEmpty);
+    });
+
+    testWidgets('forms and details fit a small phone with large text', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final work = _draft(
+        crew: const ['u'],
+        time: const DoneHours(Duration(hours: 2)),
+      ).work([_plot('p1', 20000)], userId: 'u', hasRecord: false)!;
+      server
+        ..tasks = [
+          {
+            'id': 't1',
+            'work_type_id': 'pruning',
+            'title': 'Rebschnitt am Kirchberg fertigstellen',
+            'plot_ids': ['p1', 'p2'],
+            'due_date': '2026-06-02',
+            'version': 1,
+          },
+        ]
+        ..sessions = [
+          {...work.toPayload(), 'id': work.id, 'created_by': 'u'},
+        ];
+      // An overflow anywhere fails the test by itself.
+      for (final at in ['/tasks/new', '/tasks/t1', '/tasks/t1/edit', '/entry/${work.id}']) {
+        await open(tester, at: at, size: const Size(360, 740));
+        expect(find.byType(Scaffold), findsWidgets);
+        await tester.pumpWidget(const SizedBox());
+      }
+      await open(
+        tester,
+        size: const Size(360, 740),
+        prefill: const TaskPrefill(done: true, workTypeId: 'pruning', plotIds: ['p1', 'p2']),
+      );
+      await tester.scrollUntilVisible(
+        find.text(l10n.formMoreDetails),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
     });
 
     testWidgets('ordinary work with hours is stored at once', (tester) async {

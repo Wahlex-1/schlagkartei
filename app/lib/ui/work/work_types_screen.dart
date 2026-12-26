@@ -9,7 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../work/work_master.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
+import '../widgets/form_blocks.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
 import 'work_texts.dart';
@@ -130,6 +130,7 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
         width: 400,
         child: Form(
           key: _form,
+          autovalidateMode: AutovalidateMode.onUserInteractionIfError,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
