@@ -85,3 +85,18 @@ class MachineHoursAdded(MasterDataMixin, Base):
     day: Mapped[date] = mapped_column(Date)
     hours: Mapped[Decimal] = mapped_column(Numeric(8, 1))
     note: Mapped[str | None] = mapped_column(Text)
+
+
+class ProductPrice(MasterDataMixin, Base):
+    """Fixed price of a product, for products bought without a price (ADR-110).
+
+    Kept by `admin` online like the rates and never sent to the devices. A new price
+    from a date is a new row; a purchase price always goes first.
+    """
+
+    __tablename__ = "product_prices"
+
+    product_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("products.id"), index=True)
+    # EUR per unit of the product.
+    price: Mapped[Decimal] = mapped_column(Numeric(10, 4))
+    valid_from: Mapped[date] = mapped_column(Date)

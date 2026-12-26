@@ -7,19 +7,23 @@ import 'package:go_router/go_router.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/ids.dart';
 import '../../core/units.dart';
+import '../../farm/modules.dart';
 import '../../fertilising/fertilising.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/spray_application_repository.dart';
+import '../../sync/server_features.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../stock/material_need_view.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart' show pickDate;
 import 'fert_texts.dart';
+import 'fertiliser_field.dart';
 
 /// Records a fertiliser on one or more plots, offline on mobile (ADR-091).
 /// With [recordId] the record is changed: reversal plus the record as it
@@ -103,7 +107,10 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     else if (widget.plan case final p?)
       ...p.plotIds.where((id) => !widget.recorded.contains(id)),
   ];
-  late String? _productId = widget.record?.productId ?? widget.plan?.productId;
+
+  /// Chosen in this form, perhaps just added and not in the product list yet.
+  ProductInfo? _chosen;
+  String? get _productId => _chosen?.id ?? widget.record?.productId ?? widget.plan?.productId;
   late final _amount = TextEditingController(
     text: plainNumber(widget.record?.amountKgPerHa ?? widget.plan?.amountKgPerHa, digits: 2),
   );
@@ -253,6 +260,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final theme = Theme.of(context);
     final fertilisers = ref.watch(fertiliserProductsProvider);
+    final product = fertilisers.where((p) => p.id == _productId).firstOrNull ?? _chosen;
     final amount = Units.parse(_amount.text) ?? 0;
     final editing = widget.record != null;
     final total = _plotIds.fold(0.0, (s, id) => s + amount * _areaOf(id) / 10000);
@@ -318,17 +326,20 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
               ],
             ),
             const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: fertilisers.any((p) => p.id == _productId) ? _productId : null,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.fertFertiliser),
-              items: [
-                for (final ProductInfo p in fertilisers)
-                  DropdownMenuItem(value: p.id, child: Text(p.name)),
-              ],
-              validator: (v) => v == null ? l10n.fertFertiliserRequired : null,
-              onChanged: (v) => setState(() => _productId = v),
+            FertiliserField(
+              options: fertilisers,
+              value: _productId,
+              onChanged: (p) => setState(() => _chosen = p),
             ),
+            if (product != null &&
+                product.fromKg(1) == null &&
+                (ref.watch(farmModulesProvider).value ?? FarmModules.defaults).stock &&
+                (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.materialCosts) ??
+                    false))
+              Text(
+                unconvertibleText(l10n, product),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+              ),
             if (fertilisers.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: 4),

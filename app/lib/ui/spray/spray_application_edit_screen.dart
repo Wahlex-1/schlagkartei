@@ -20,6 +20,7 @@ import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
+import '../stock/material_need_view.dart';
 import '../stock/stock_section.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
@@ -128,6 +129,15 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
 
   late final _productById = {for (final p in widget.products) p.id: p};
   late final _plotById = {for (final p in widget.plots) p.id: p};
+
+  @override
+  void didUpdateWidget(_ApplicationForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Products added or changed while the form is open (ADR-110).
+    for (final p in widget.products) {
+      _productById[p.id] = p;
+    }
+  }
 
   bool get _heightAllowed =>
       ref.read(serverFeaturesProvider).value?.contains(ServerFeature.plantHeight) ?? false;
@@ -240,6 +250,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     try {
       await services.sprayApplications.record(record);
       if (!mounted) return;
+      refreshStock(ref);
       showSnack(context, l10n.applSaved);
       context.pushReplacement('/spray-applications/${record.application.id}');
     } on Object catch (e) {
@@ -279,7 +290,9 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
         ],
       ),
     );
-    if (product == null) return;
+    // From the search one already chosen may come back.
+    if (product == null || taken.contains(product.id)) return;
+    _productById[product.id] = product;
     final crops = {for (final p in _checkedPlots) ?cropOf(p, _start, season: _cropSeasons[p.id])};
     final suggestions = doseSuggestions(product, crops);
     setState(() {
@@ -316,7 +329,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     final services = ref.watch(servicesProvider);
     final isAdmin = services?.session.isAdmin ?? false;
     final applicators = ref.watch(applicatorsProvider).value ?? const [];
-    final stock = ref.watch(stockProvider).value ?? const <String, double>{};
+    final stock = ref.watch(stockVisibleProvider) ? ref.watch(stockProvider).value : null;
     final plan = widget.plan;
     final checkedPlots = _checkedPlots;
     final totalArea = _totalAreaM2;

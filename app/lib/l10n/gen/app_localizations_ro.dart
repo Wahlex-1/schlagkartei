@@ -2069,7 +2069,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String reportProductsWithoutPrice(int count) {
-    return 'Produse fără preț de achiziție: $count – costuri incomplete';
+    return 'Produse fără preț: $count – costuri incomplete';
   }
 
   @override
@@ -6073,4 +6073,91 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get workBookedToTask => 'Sarcina a fost creată și lucrarea atribuită ei.';
+
+  @override
+  String get productAddNew => 'Adaugă unul nou';
+
+  @override
+  String get productAddOffline =>
+      'Produsele noi se pot adăuga doar cu conexiune la server. Datele introduse se păstrează.';
+
+  @override
+  String get productDensity => 'Densitate (kg pe litru)';
+
+  @override
+  String get productDensityHint =>
+      'Se găsește în fișa produsului, de ex. 1,28 pentru UAN. Folosită pentru a converti kg în litri.';
+
+  @override
+  String get productDensityMissing =>
+      'Lipsește densitatea: kg nu se pot converti în litri, consumul nu se scade din stoc.';
+
+  @override
+  String get productPiecesNoStock =>
+      'Ținut la bucată: kg nu se pot converti, consumul nu se scade din stoc.';
+
+  @override
+  String get needTitle => 'Necesar de material';
+
+  @override
+  String get needOpenPlots => 'Pentru toate parcelele planului care nu au încă o înregistrare.';
+
+  @override
+  String get needNeeded => 'Necesar';
+
+  @override
+  String get needStock => 'În stoc';
+
+  @override
+  String get needOthers => 'Pentru alte planuri deschise';
+
+  @override
+  String get needToBuy => 'De cumpărat';
+
+  @override
+  String get needEnough => 'Nimic, stocul ajunge';
+
+  @override
+  String get needOthersIncomplete =>
+      'Necesarul altor planuri de fertilizare lipsește aici, deoarece lipsește densitatea.';
+
+  @override
+  String get fertStockUnit => 'Unitate în stoc';
+
+  @override
+  String get stockFromFertRecord => 'din înregistrarea fertilizării';
+
+  @override
+  String get priceTitle => 'Prețuri fixe';
+
+  @override
+  String get priceHint =>
+      'Se aplică atât timp cât nu există o achiziție cu preț. Prețul de achiziție are mereu prioritate.';
+
+  @override
+  String get priceNone => 'Niciun preț fix introdus';
+
+  @override
+  String get priceAdd => 'Adaugă preț';
+
+  @override
+  String get priceEdit => 'Modifică prețul';
+
+  @override
+  String get priceExists => 'Există deja un preț pentru această zi.';
+
+  @override
+  String needPackages(String quantity, int count, String size) {
+    return '$quantity ($count × $size)';
+  }
+
+  @override
+  String priceLabel(String unit) {
+    return 'Preț (€ pe $unit)';
+  }
+
+  @override
+  String reportProductsWithoutDensity(int count) {
+    return 'Îngrășăminte fără densitate: $count, lipsesc cantitatea și costurile – costuri incomplete';
+  }
 }

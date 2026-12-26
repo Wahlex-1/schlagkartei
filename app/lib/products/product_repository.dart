@@ -18,6 +18,14 @@ abstract class ProductRepository {
   void dispose() {}
 }
 
+/// A product as kept on the device.
+ProductInfo productOf(LocalProduct row) => ProductInfo.fromJson({
+  ...jsonDecode(row.data) as Map<String, dynamic>,
+  'id': row.id,
+  'version': row.version,
+  'active': row.active,
+});
+
 /// Mobile: products come from the local database, filled by pull (rule 1).
 class LocalProductRepository implements ProductRepository {
   LocalProductRepository(this.db);
@@ -30,16 +38,9 @@ class LocalProductRepository implements ProductRepository {
             ..where((p) => p.active.equals(true))
             ..orderBy([(p) => OrderingTerm.asc(p.name.lower())]))
           .watch()
-          .map((rows) => [for (final r in rows) _info(r)]);
+          .map((rows) => [for (final r in rows) productOf(r)]);
 
   Future<List<ProductInfo>> load() => watchActive().first;
-
-  ProductInfo _info(LocalProduct row) => ProductInfo.fromJson({
-    ...jsonDecode(row.data) as Map<String, dynamic>,
-    'id': row.id,
-    'version': row.version,
-    'active': row.active,
-  });
 
   @override
   Future<void> refresh() async {}

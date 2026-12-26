@@ -45,4 +45,9 @@ class StockMovement(MovementMixin, Base):
     spray_application_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("spray_applications.id"), index=True
     )
+    # Consumption booked by the server for this fertiliser record (ADR-110); unique, so
+    # it can never be booked twice.
+    fertiliser_record_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("fertiliser_records.id"), index=True, unique=True
+    )
     notes: Mapped[str | None] = mapped_column(Text)

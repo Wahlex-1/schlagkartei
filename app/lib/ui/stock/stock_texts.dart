@@ -43,6 +43,7 @@ String movementDetails(AppLocalizations l10n, StockMovement m, ProductUnit unit,
       ),
     if (m.countedQuantity != null)
       l10n.stockCountedText(quantityText(m.countedQuantity!, unit, l10n, locale)),
+    if (m.fertiliserRecordId != null) l10n.stockFromFertRecord,
     ?m.notes,
   ].join(' · ');
 }

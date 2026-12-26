@@ -34,6 +34,8 @@ SEARCH_LIMIT = 50
 
 # Usual package in the product's unit, e.g. 5 for a 5 l can.
 PackageSize = Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=3)]
+# kg per litre of a fertiliser kept in litres (ADR-110); beyond 0.1 to 10 it is a typo.
+Density = Annotated[Decimal, Field(ge=Decimal("0.1"), le=10, max_digits=6, decimal_places=3)]
 
 
 # --- BVL reference data ---------------------------------------------------------
@@ -190,6 +192,7 @@ class ProductOut(BaseModel):
     manufacturer: str | None
     unit: ProductUnit
     package_size: float | None
+    density_kg_per_l: float | None
     source: ProductSource
     approval_status: ApprovalStatus | None
     authorized_until: date | None
@@ -218,6 +221,7 @@ class ProductCreate(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     unit: ProductUnit
     package_size: PackageSize | None = None
+    density_kg_per_l: Density | None = None
     registration_number: str | None = Field(default=None, min_length=1, max_length=16)
     manufacturer: str | None = Field(default=None, max_length=200)
     notes: str | None = Field(default=None, max_length=5000)
@@ -235,6 +239,7 @@ class ProductUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=200)
     unit: ProductUnit | None = None
     package_size: PackageSize | None = None
+    density_kg_per_l: Density | None = None
     manufacturer: str | None = Field(default=None, max_length=200)
     notes: str | None = Field(default=None, max_length=5000)
     active: bool | None = None
@@ -308,7 +313,7 @@ async def update_product(
         value = getattr(body, field)
         if value is not None:
             setattr(product, field, value)
-    for field in ("package_size", "manufacturer", "notes"):
+    for field in ("package_size", "density_kg_per_l", "manufacturer", "notes"):
         if field in body.model_fields_set:
             setattr(product, field, getattr(body, field))
     if body.active and product.source == ProductSource.bvl:

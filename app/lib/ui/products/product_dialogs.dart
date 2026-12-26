@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/api_exception.dart';
 import '../../api/product_admin_api.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
+import '../../sync/server_features.dart';
 import '../messages.dart';
 import '../widgets/sheet.dart';
 import 'product_texts.dart';
@@ -33,17 +35,17 @@ Future<bool?> showProductEditDialog(
   return result != null;
 }
 
-class _ProductDialog extends StatefulWidget {
+class _ProductDialog extends ConsumerStatefulWidget {
   const _ProductDialog({required this.api, this.product});
 
   final ProductAdminApi api;
   final ProductInfo? product;
 
   @override
-  State<_ProductDialog> createState() => _ProductDialogState();
+  ConsumerState<_ProductDialog> createState() => _ProductDialogState();
 }
 
-class _ProductDialogState extends State<_ProductDialog> {
+class _ProductDialogState extends ConsumerState<_ProductDialog> {
   final _form = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.product?.name);
   late final _registration = TextEditingController(text: widget.product?.registrationNumber);
@@ -55,11 +57,20 @@ class _ProductDialogState extends State<_ProductDialog> {
         .replaceFirst(RegExp(r'\.0$'), '')
         .replaceAll('.', ','),
   );
+  late final _density = TextEditingController(
+    text: plainNumber(widget.product?.densityKgPerL, digits: 3),
+  );
   late var _kind = widget.product?.kind ?? ProductKind.fertilizer;
   late var _unit = widget.product?.unit ?? ProductUnit.kg;
   var _busy = false;
 
   bool get _editing => widget.product != null;
+
+  /// Fertiliser in litres is planned in kg: its density converts it (ADR-110).
+  bool get _withDensity =>
+      _kind == ProductKind.fertilizer &&
+      _unit == ProductUnit.l &&
+      (ref.read(serverFeaturesProvider).value?.contains(ServerFeature.materialCosts) ?? false);
 
   @override
   void dispose() {
@@ -68,6 +79,7 @@ class _ProductDialogState extends State<_ProductDialog> {
     _manufacturer.dispose();
     _notes.dispose();
     _packageSize.dispose();
+    _density.dispose();
     super.dispose();
   }
 
@@ -85,6 +97,7 @@ class _ProductDialogState extends State<_ProductDialog> {
               name: _name.text.trim(),
               unit: _unit,
               packageSize: Units.parse(_packageSize.text),
+              densityKgPerL: _withDensity ? Units.parse(_density.text) : null,
               registrationNumber: _trimmed(_registration),
               manufacturer: _trimmed(_manufacturer),
               notes: _trimmed(_notes),
@@ -93,6 +106,7 @@ class _ProductDialogState extends State<_ProductDialog> {
               'name': _name.text.trim(),
               'unit': _unit.name,
               'package_size': Units.parse(_packageSize.text),
+              if (_withDensity) 'density_kg_per_l': Units.parse(_density.text),
               'manufacturer': _trimmed(_manufacturer),
               'notes': _trimmed(_notes),
             });
@@ -108,6 +122,7 @@ class _ProductDialogState extends State<_ProductDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final fromBvl = widget.product?.isFromBvl ?? false;
+    ref.watch(serverFeaturesProvider);
     return SheetForm(
       title: Text(_editing ? l10n.productEdit : l10n.productAddManual),
       content: SizedBox(
@@ -178,6 +193,7 @@ class _ProductDialogState extends State<_ProductDialog> {
                     return size == null || size <= 0 ? l10n.stockInvalidNumber : null;
                   },
                 ),
+                if (_withDensity) DensityField(controller: _density),
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _notes,
@@ -194,6 +210,33 @@ class _ProductDialogState extends State<_ProductDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(onPressed: _busy ? null : _save, child: Text(l10n.save)),
       ],
+    );
+  }
+}
+
+/// Density of a fertiliser kept in litres, optional (ADR-110).
+class DensityField extends StatelessWidget {
+  const DensityField({required this.controller, super.key});
+
+  final TextEditingController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return TextFormField(
+      controller: controller,
+      decoration: InputDecoration(
+        labelText: l10n.productDensity,
+        helperText: l10n.productDensityHint,
+        helperMaxLines: 3,
+      ),
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      validator: (v) {
+        if ((v ?? '').trim().isEmpty) return null;
+        final value = Units.parse(v!);
+        // The server's limits: beyond them it is a typo, such as 1280 for 1.28.
+        return value == null || value < 0.1 || value > 10 ? l10n.stockInvalidNumber : null;
+      },
     );
   }
 }

@@ -106,9 +106,10 @@ Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (big
 | `plot_groups` | `name`, `color` (`#RRGGBB`), `plot_ids` (ein Schlag kann in mehreren Gruppen sein; Nachfolge-Zeiträume werden übernommen, ADR-027) |
 | `work_types` | `key` (optional, fest für vom Code genutzte Arten), `name_l10n` (JSON je Sprache, Deutsch Pflicht), `category` (`manual`/`machine`/`spray`/`harvest`/`other`), `counts_area` (ADR-030) |
 | `machines` | `name`, `kind` (`tractor`/`implement`/`sprayer`/`harvester`/`vehicle`/`other`, leer bis gesetzt), `hour_meter_start`, `purchase_date`, `purchase_price`, `service_life_years`, `annual_hours` (geschätzte Stunden je Jahr; Kaufdaten nur auf dem Server), `notes` (ADR-030, ADR-034) |
-| `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `package_size` (übliche Gebindegröße in `unit`), `source` (`bvl`/`manual`), `approval_status` (`authorized`/`expired`/`unknown`), `authorized_until`, `use_by` (Aufbrauchfrist), `active_substances` (JSON), `restrictions` (JSON, Auflagen zum Mittel), `uses` (JSON, Anwendungen für die Kulturen des Betriebs mit Aufwand, BBCH, Wartezeit, Auflagen), `bvl_synced_at`, `notes` (ADR-024) |
+| `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `package_size` (übliche Gebindegröße in `unit`), `density_kg_per_l` (nur Dünger in Litern, optional, ADR-110), `source` (`bvl`/`manual`), `approval_status` (`authorized`/`expired`/`unknown`), `authorized_until`, `use_by` (Aufbrauchfrist), `active_substances` (JSON), `restrictions` (JSON, Auflagen zum Mittel), `uses` (JSON, Anwendungen für die Kulturen des Betriebs mit Aufwand, BBCH, Wartezeit, Auflagen), `bvl_synced_at`, `notes` (ADR-024) |
 | `bvl_products`, `bvl_crops`, `bvl_restrictions` | Zulassungsdaten des BVL, nur auf dem Server (ADR-024) |
 | `cost_rates` | `subject_type` (`role`/`user`/`machine`), genau eins von `role`/`user_id`/`machine_id`, `rate_per_hour` (€/h), `valid_from`; nur `admin`, nie auf den Geräten (ADR-034) |
+| `product_prices` | Feste Preise: `product_id`, `price` (€ je Einheit), `valid_from`; nur `admin`, nie auf den Geräten (ADR-110) |
 
 Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geänderte Fläche bilden einen neuen Gültigkeitszeitraum (`valid_from`/`valid_to`, Nachfolger über `predecessor_id`), damit alte Arbeitsgänge auswertbar bleiben. Korrekturen des Umrisses oder der Flurstücksliste ändern den laufenden Zeitraum (ADR-021).
 
@@ -137,7 +138,7 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 | `spray_applications` | `plan_id` (optional), `applicator_user_id`, `machine_id` (folgt in Phase 2), `started_at`, `ended_at` (optional), `bbch_stage` (zweistellig, Pflicht), `water_l_per_ha`, `target` (Schaderreger, optional), `weather_note`, `notes` (ADR-028) |
 | `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code`; IDs vom Client |
 | `spray_application_items` | `application_id`, `product_id`, `dose_per_ha`, `total_quantity`, `product_name` und `registration_number` (Stand bei der Aufzeichnung, vom Server); IDs vom Client |
-| `stock_movements` | `product_id`, `kind` (`purchase`/`consumption`/`inventory_correction`/`return` = Rückgabe an den Händler/`disposal`), `quantity` (mit Vorzeichen, in der Einheit des Mittels), `package_count` und `package_size` (Eingabe als Gebinde × Größe), `unit_price` (€ je Einheit, optional), `counted_quantity` (bei Inventur), `ts`, `notes`, `spray_application_id` (Verbrauch einer Anwendung, ADR-028) (ADR-025) |
+| `stock_movements` | `product_id`, `kind` (`purchase`/`consumption`/`inventory_correction`/`return` = Rückgabe an den Händler/`disposal`), `quantity` (mit Vorzeichen, in der Einheit des Mittels), `package_count` und `package_size` (Eingabe als Gebinde × Größe), `unit_price` (€ je Einheit, optional), `counted_quantity` (bei Inventur), `ts`, `notes`, `spray_application_id` (Verbrauch einer Anwendung, ADR-028), `fertiliser_record_id` (Verbrauch einer Düngeaufzeichnung, bucht nur der Server, ADR-110) (ADR-025) |
 
 ### Meldungen und Maschinen
 
@@ -258,8 +259,12 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 **Plausibilitätsprüfungen (Warnungen, keine Sperren):**
 - Mittel nicht zugelassen oder Zulassung abgelaufen (`authorized_until`).
 - Aufwandmenge über der zugelassenen Höchstmenge, sofern aus den BVL-Daten verfügbar.
-- Lagerbestand würde negativ.
+- Lagerbestand würde negativ (nur beim Erfassen einer Anwendung; bei Plänen steht stattdessen die Tabelle „Materialbedarf“).
 - Wartezeit bis zum geplanten Lesetermin unterschritten (ab Phase 2, wenn Lesetermine erfasst sind).
+
+**Materialbedarf (ADR-110):** Spritzpläne, Düngepläne und ihre Aufgaben zeigen je Mittel: gebraucht (nur Schläge ohne Anwendung bzw. Aufzeichnung), im Lager, für andere offene Pläne, noch zu kaufen, mit Gebindegröße auch in ganzen Gebinden. Bestandszahlen erscheinen nur mit Lager-Modul und nur für `admin` und `staff`, im Browser nur für `admin`; Saisonkräfte sehen die Tabelle nicht. Fehlt beim Planen oder Erfassen ein Mittel, legt `admin` es über „Neu hinzufügen“ an, ohne das Formular zu verlassen (nur online).
+
+**Düngeaufzeichnungen und Lager (ADR-110):** Der Server bucht mit jeder Düngeaufzeichnung den Verbrauch ab und mit ihrem Storno zurück. Dünger in Litern braucht dafür die Dichte; ohne sie und bei Stück wird nichts gebucht und darauf hingewiesen. Aufzeichnungen von vor dieser Änderung buchen nichts, auch nicht bei Korrektur oder Löschung.
 
 ## 9. Auswertungen und Kosten
 
@@ -279,7 +284,7 @@ Es gibt keine Auswertung je Person (§12).
 - Arbeitsstunden (AKh) = Σ `field_time_s` aller Personen. Bei einer Kolonne zählt jede Person, die bearbeitete Fläche aber nur einmal je Eintrag. Bei GPS-Einträgen, die sich überschneiden, wird die geteilte Feldzeit summiert, nicht Ende − Beginn (ADR-033).
 - Wegzeitanteil = Wegzeit / (Feldzeit + Wegzeit).
 - Maschinenstunden = Feldzeit (und je nach Schalter Wegzeit) eines Eintrags, einmal je Eintrag, nicht je Person.
-- Mittelverbrauch je Schlag = Gesamtmenge der Anwendung, aufgeteilt nach behandelter Fläche.
+- Mittelverbrauch je Schlag = Gesamtmenge der Anwendung, aufgeteilt nach behandelter Fläche, dazu die Menge der Düngeaufzeichnungen des Schlags (ADR-110).
 
 **Kosten:**
 - Arbeitskosten = Σ Zeit × Stundensatz. Der Satz der Person geht dem Satz ihrer Rolle vor; es gilt der Satz, der am Tag der Arbeit gültig ist. Die Rolle ist die heutige Rolle der Person.
@@ -291,12 +296,12 @@ Es gibt keine Auswertung je Person (§12).
 - **Stunden nachtragen:** `admin` kann je Maschine Stunden mit Tag und Bemerkung nachtragen, z. B. wenn der Zähler am Jahresende mehr zeigt als erfasst. Sie zählen zu Maschinenstunden und -kosten (Satz am Tag des Eintrags), aber zu keinem Schlag und keiner Arbeitsart. Entfernen statt Ändern.
 - **Auslastung:** Feste Kosten im Zeitraum = feste Kosten je Jahr × Anteil des Jahres; tatsächliche Kosten = feste Kosten im Zeitraum + variable Kosten × (erfasste + nachgetragene Stunden). Verrechnet minus tatsächlich ergibt die Über- bzw. Unterdeckung. Bei eingetragenem Satz werden nur die Stunden verglichen.
 - Ein Schalter „Wegzeit in Kosten“ (Standard: an) gilt für Arbeits- und Maschinenkosten.
-- Materialkosten = Σ Verbrauch × gleitender Durchschnittspreis der Einkäufe zum Zeitpunkt der Anwendung. Gibt es vorher keinen Einkauf mit Preis, gilt der erste spätere Preis.
-- Stunden ohne Satz und Mittel ohne Preis werden als Hinweis angezeigt, damit unvollständige Kosten auffallen.
+- Materialkosten = Σ Verbrauch × gleitender Durchschnittspreis der Einkäufe zum Zeitpunkt der Anwendung. Gibt es bis dahin keinen Einkauf mit Preis, gilt der feste Preis, der an dem Tag gültig ist, sonst der erste spätere Einkaufspreis (ADR-110).
+- Stunden ohne Satz, Mittel ohne Preis und Dünger ohne Dichte werden als Hinweis angezeigt, damit unvollständige Kosten auffallen.
 
 **Offen:** Arbeitszeit und Maschine einer PSM-Anwendung fließen nur ein, wenn dafür auch ein Arbeitseintrag erfasst ist.
 
-**Übersicht** (Startseite, ADR-067): offene Hinweise, Aufgaben nach Dringlichkeit, offene Spritzpläne, Lager und Maschinen, für `admin` dazu die Kennzahlen der laufenden Saison bis heute (Arbeitsstunden, Kosten gesamt und je ha, Wegzeitanteil). Alles außer den Kennzahlen funktioniert offline.
+**Übersicht** (Startseite, ADR-067): offene Hinweise, Aufgaben nach Dringlichkeit, offene Spritzpläne, Lager (Bedarf aller offenen Spritz- und Düngepläne) und Maschinen, für `admin` dazu die Kennzahlen der laufenden Saison bis heute (Arbeitsstunden, Kosten gesamt und je ha, Wegzeitanteil). Alles außer den Kennzahlen funktioniert offline.
 
 ## 10. Karten und Stammdatenquellen
 

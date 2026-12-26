@@ -5,7 +5,11 @@ import 'package:drift/drift.dart';
 
 import '../api/api_client.dart';
 import '../data/database.dart';
+import '../fertilising/fertilising_repository.dart' show fertiliserRecordOf;
+import '../products/product_repository.dart' show productOf;
+import '../sync/server_features.dart';
 import '../sync/sync_api.dart';
+import 'fertiliser_bookings.dart';
 import 'stock.dart';
 
 /// Stock and bookings, independent of the platform (ADR-013, ADR-025).
@@ -32,26 +36,61 @@ class LocalStockRepository implements StockRepository {
   final void Function() onWritten;
 
   @override
-  Stream<Map<String, double>> watchStock() => db.select(db.localStockMovements).watch().map((rows) {
+  Stream<Map<String, double>> watchStock() => _changes().asyncMap((_) async {
     final byProduct = <String, List<StockMovement>>{};
-    for (final r in rows) {
-      (byProduct[r.productId] ??= []).add(_movement(r, null));
+    final booked = [
+      for (final r in await db.select(db.localStockMovements).get()) _movement(r, null),
+    ];
+    for (final m in [...booked, ...await _pending(booked)]) {
+      (byProduct[m.productId] ??= []).add(m);
     }
     return {for (final e in byProduct.entries) e.key: stockOf(e.value)};
   });
 
   @override
-  Stream<List<StockMovement>> watchMovements(String productId) {
-    final m = db.localStockMovements;
-    final query =
-        db.select(m).join([leftOuterJoin(db.localUsers, db.localUsers.id.equalsExp(m.createdBy))])
-          ..where(m.productId.equals(productId))
-          ..orderBy([OrderingTerm.desc(m.ts), OrderingTerm.desc(m.id)]);
-    return query.watch().map(
-      (rows) => [
-        for (final r in rows)
-          _movement(r.readTable(m), r.readTableOrNull(db.localUsers)?.displayName),
-      ],
+  Stream<List<StockMovement>> watchMovements(String productId) => _changes().asyncMap((_) async {
+    final names = {for (final u in await db.select(db.localUsers).get()) u.id: u.displayName};
+    final booked = [
+      for (final r in await db.select(db.localStockMovements).get())
+        _movement(r, names[r.createdBy]),
+    ];
+    return [
+      for (final m in [...booked, ...await _pending(booked)])
+        if (m.productId == productId) m,
+    ]..sort((a, b) {
+      final byTime = b.ts.compareTo(a.ts);
+      return byTime != 0 ? byTime : b.id.compareTo(a.id);
+    });
+  });
+
+  /// Fires at once and whenever something the stock depends on has changed.
+  Stream<void> _changes() => db
+      .customSelect(
+        'SELECT 1',
+        readsFrom: {
+          db.localStockMovements,
+          db.localFertiliserRecords,
+          db.localProducts,
+          db.localUsers,
+          db.syncKeyValues,
+        },
+      )
+      .watch();
+
+  /// Consumption of own fertiliser records the server has not booked yet (ADR-110).
+  Future<List<StockMovement>> _pending(List<StockMovement> booked) async {
+    final query = db.select(db.localFertiliserRecords)
+      ..where((r) => r.serverSeq.isNull())
+      ..orderBy([(r) => OrderingTerm.asc(r.id)]);
+    final unsynced = await query.get();
+    if (unsynced.isEmpty) return const [];
+    // An older server does not book them at all.
+    final features = parseServerFeatures(await db.keyValue(AppDatabase.serverFeaturesKey));
+    if (!features.contains(ServerFeature.materialCosts)) return const [];
+    return pendingFertiliserBookings(
+      unsynced: unsynced.map(fertiliserRecordOf),
+      booked: booked,
+      products: {for (final p in await db.select(db.localProducts).get()) p.id: productOf(p)},
     );
   }
 
@@ -69,6 +108,7 @@ class LocalStockRepository implements StockRepository {
     isReversal: r.isReversal,
     correctsId: r.correctsId,
     sprayApplicationId: r.sprayApplicationId,
+    fertiliserRecordId: r.fertiliserRecordId,
     createdBy: r.createdBy,
     createdByName: author,
     syncState: r.syncState,

@@ -21,6 +21,7 @@ from app.models import (
     UserRole,
     WorkType,
 )
+from app.stock.service import book_fertiliser, booked_consumption, record_kg, stock_quantity
 
 RECORDER_ROLES = (UserRole.admin, UserRole.staff)
 FERTILISING = "fertilising"
@@ -88,22 +89,29 @@ async def store_record(
 ) -> None:
     product = await session.get(Product, payload.product_id)
     assert product is not None  # noqa: S101 - checked in check_record
+    # A correction of a record from before the bookings (ADR-110) books nothing either.
+    replaced = (
+        await session.get(FertiliserRecord, payload.corrects_id)
+        if payload.corrects_id is not None
+        else None
+    )
+    books_stock = replaced.books_stock if replaced is not None else True
     if payload.is_reversal:
-        original = await session.get(FertiliserRecord, payload.corrects_id)
-        assert original is not None  # noqa: S101
-        content = {k: getattr(original, k) for k in _content(product)}
+        assert replaced is not None  # noqa: S101
+        content = {k: getattr(replaced, k) for k in _content(product)}
     else:
         content = _content(product)
-    session.add(
-        FertiliserRecord(
-            id=row_id,
-            created_by=principal.user.id,
-            device_id=principal.device.id,
-            **payload.model_dump(),
-            **content,
-        )
+    record = FertiliserRecord(
+        id=row_id,
+        created_by=principal.user.id,
+        device_id=principal.device.id,
+        books_stock=books_stock,
+        **payload.model_dump(),
+        **content,
     )
+    session.add(record)
     await session.flush()
+    await book_fertiliser(session, record, product)
     if payload.plan_id is not None:
         await update_plan_status(session, payload.plan_id)
 
@@ -160,11 +168,22 @@ async def sync_plan_task(session: AsyncSession, plan: FertiliserPlan) -> None:
     await session.flush()
 
 
+async def _booking_differs(
+    session: AsyncSession, record: FertiliserRecord, product: Product
+) -> bool:
+    """Whether the stock would be booked differently today, e.g. the density was
+    entered after the record."""
+    booked = await booked_consumption(session, record.id)
+    wanted = stock_quantity(product, record_kg(record)) or Decimal(0)
+    return wanted != (-booked.quantity if booked is not None else Decimal(0))
+
+
 async def apply_content(
     session: AsyncSession, principal: Principal, product: Product, season: int | None
 ) -> int:
-    """Rewrites the records of a fertiliser with its current content, as reversal plus
-    new row each (rule 2); returns how many records changed."""
+    """Rewrites the records of a fertiliser with its current content and density, as
+    reversal plus new row each (rule 2); returns how many records changed. The stock
+    follows; records from before the bookings (ADR-110) still book nothing."""
     content = _content(product)
     changed = 0
     query = select(FertiliserRecord).where(FertiliserRecord.product_id == product.id)
@@ -174,25 +193,21 @@ async def apply_content(
     for record in await valid_records(session, season):
         if record.id not in ids:
             continue
-        if all(getattr(record, k) == v for k, v in content.items()):
+        if all(getattr(record, k) == v for k, v in content.items()) and not (
+            record.books_stock and await _booking_differs(session, record, product)
+        ):
             continue
         fields = {f: getattr(record, f) for f in (*SAME_FIELDS, "task_id", "notes")}
         fields["applicator_user_id"] = record.applicator_user_id
         old = {k: getattr(record, k) for k in content}
-        session.add(
-            FertiliserRecord(
-                corrects_id=record.id,
-                is_reversal=True,
-                created_by=principal.user.id,
-                **fields,
-                **old,
-            )
-        )
-        session.add(
-            FertiliserRecord(
-                corrects_id=record.id, created_by=principal.user.id, **fields, **content
-            )
-        )
+        fields |= {"books_stock": record.books_stock, "corrects_id": record.id}
+        for row in (
+            FertiliserRecord(is_reversal=True, created_by=principal.user.id, **fields, **old),
+            FertiliserRecord(created_by=principal.user.id, **fields, **content),
+        ):
+            session.add(row)
+            await session.flush()
+            await book_fertiliser(session, row, product)
         changed += 1
     await session.flush()
     return changed

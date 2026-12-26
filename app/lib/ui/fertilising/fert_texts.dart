@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
+import '../stock/stock_section.dart';
 
 /// Harvest year shown in the fertilising area; starts with the current one.
 class FertSeason extends Notifier<int> {
@@ -34,6 +35,12 @@ final fertPlansProvider = StreamProvider<List<FertiliserPlanInfo>>((ref) {
 final fertRecordsProvider = StreamProvider.family<List<FertiliserRecordInfo>, int>((ref, season) {
   final repo = ref.watch(servicesProvider)?.fertilising;
   return repo?.watchRecords(season) ?? Stream.value(const []);
+});
+
+/// Plots with a record per fertiliser plan.
+final fertRecordedPlotsProvider = StreamProvider<Map<String, Set<String>>>((ref) {
+  final repo = ref.watch(servicesProvider)?.fertilising;
+  return repo?.watchRecordedPlots() ?? Stream.value(const {});
 });
 
 /// Fertilisers of the product list (offline on mobile).
@@ -97,6 +104,7 @@ void refreshFertilising(WidgetRef ref) {
   // The web reads records from the server and does not see changes made there.
   if (ref.read(servicesProvider)?.fertilising case final RemoteFertilisingRepository r) {
     r.refresh();
+    refreshStock(ref);
   }
 }
 

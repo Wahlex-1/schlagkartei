@@ -16,11 +16,35 @@ abstract class FertilisingRepository {
   /// All records of a harvest year including reversals.
   Stream<List<FertiliserRecordInfo>> watchRecords(int season);
 
+  /// Plots with a record per plan, over all harvest years.
+  Stream<Map<String, Set<String>>> watchRecordedPlots();
+
   /// Stores rows together, in the given order (a reversal before its new row).
   Future<void> save(List<FertiliserRecordInfo> rows);
 
   void dispose() {}
 }
+
+/// A record as kept on the device.
+FertiliserRecordInfo fertiliserRecordOf(LocalFertiliserRecord r) => FertiliserRecordInfo(
+  id: r.id,
+  plotId: r.plotId,
+  productId: r.productId,
+  appliedOn: r.appliedOn.toUtc(),
+  season: r.season,
+  amountKgPerHa: r.amountKgPerHa,
+  areaM2: r.areaM2,
+  planId: r.planId,
+  taskId: r.taskId,
+  applicatorUserId: r.applicatorUserId,
+  notes: r.notes,
+  productName: r.productName,
+  isReversal: r.isReversal,
+  correctsId: r.correctsId,
+  createdBy: r.createdBy,
+  syncState: r.syncState,
+  rejectReason: r.rejectReason,
+);
 
 /// Mobile: everything lands in the local database and the outbox (rule 1).
 class LocalFertilisingRepository implements FertilisingRepository {
@@ -58,29 +82,14 @@ class LocalFertilisingRepository implements FertilisingRepository {
   @override
   Stream<List<FertiliserRecordInfo>> watchRecords(int season) =>
       (db.select(db.localFertiliserRecords)..where((r) => r.season.equals(season))).watch().map(
-        (rows) => [
-          for (final r in rows)
-            FertiliserRecordInfo(
-              id: r.id,
-              plotId: r.plotId,
-              productId: r.productId,
-              appliedOn: r.appliedOn.toUtc(),
-              season: r.season,
-              amountKgPerHa: r.amountKgPerHa,
-              areaM2: r.areaM2,
-              planId: r.planId,
-              taskId: r.taskId,
-              applicatorUserId: r.applicatorUserId,
-              notes: r.notes,
-              productName: r.productName,
-              isReversal: r.isReversal,
-              correctsId: r.correctsId,
-              createdBy: r.createdBy,
-              syncState: r.syncState,
-              rejectReason: r.rejectReason,
-            ),
-        ],
+        (rows) => [for (final r in rows) fertiliserRecordOf(r)],
       );
+
+  @override
+  Stream<Map<String, Set<String>>> watchRecordedPlots() => db
+      .select(db.localFertiliserRecords)
+      .watch()
+      .map((rows) => recordedFertiliserPlots(rows.map(fertiliserRecordOf)));
 
   @override
   Future<void> save(List<FertiliserRecordInfo> rows) async {
@@ -176,6 +185,18 @@ class RemoteFertilisingRepository implements FertilisingRepository {
           in await api.get('/api/v1/admin/fertilising/records?season=$season') as List<dynamic>)
         FertiliserRecordInfo.fromJson(r as Map<String, dynamic>),
     ];
+  });
+
+  @override
+  Stream<Map<String, Set<String>>> watchRecordedPlots() => _watch(() async {
+    if (!enabled) return const <String, Set<String>>{};
+    return {
+      for (final p in await api.get('/api/v1/admin/fertilising/plans') as List<dynamic>)
+        (p as Map<String, dynamic>)['id'] as String: {
+          for (final plot in p['plots'] as List<dynamic>? ?? const [])
+            if ((plot as Map<String, dynamic>)['recorded'] == true) plot['plot_id'] as String,
+        },
+    };
   });
 
   /// Something changed on the server (e.g. by the admin screens): read again.

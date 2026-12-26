@@ -146,6 +146,7 @@ SeasonFigures seasonFigures(ReportData d) {
     incomplete:
         totals.hoursWithoutRate > 0 ||
         totals.machineHoursWithoutRate > 0 ||
-        totals.productsWithoutPrice > 0,
+        totals.productsWithoutPrice > 0 ||
+        totals.productsWithoutDensity > 0,
   );
 }

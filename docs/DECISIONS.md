@@ -1524,3 +1524,34 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Keine Schemaänderung. Neue Felder der Schnittstelle sind freiwillig: Ältere Apps laufen weiter. Neuere Apps erkennen an der Antwort einen älteren Server und bieten die Kultur in der Abfrage dann nicht an, sondern nur am Schlag.
 - Die Datenspende schickte die Zwischenfrucht bisher als freien Text, entgegen ADR-099. Jetzt gehen nur die festen Bezeichnungen hinaus, alles andere als `own`.
 - Der Spritzplan speichert noch keine Kultur je Schlag und rechnet vor November mit der laufenden Kultur.
+
+## ADR-110 · Materialbedarf, Dünger aus dem Lager, feste Preise (26.12.2026)
+
+**Kontext:** Beim Planen fehlte der Blick aufs Material: was wird gebraucht, was liegt im Lager, was muss gekauft werden. Ein neues Mittel ließ sich nur außerhalb des Formulars anlegen. Düngeaufzeichnungen (ADR-091) buchten nichts vom Lager ab und fehlten in den Kosten. Mittel ohne gebuchten Einkauf hatten keinen Preis.
+
+**Entscheidung:**
+
+*Verbrauch von Dünger bucht der Server.*
+- Beim Speichern einer Aufzeichnung legt der Server in derselben Transaktion den Verbrauch an, beim Storno die Gegenbuchung (`stock_movements.fertiliser_record_id`, eindeutig). Das unterscheidet sich von den Spritzanwendungen (ADR-028), bei denen das Gerät bucht. Grund sind ältere Apps: Sie schicken Aufzeichnungen ohne Lagerbuchung. Würde das Gerät buchen, fehlte deren Verbrauch, und würden beide buchen, zählte er doppelt. So führt jede App zu genau einer Buchung. Eine wiederholte Übertragung ist ein Duplikat und bucht nicht noch einmal.
+- Geräte können `fertiliser_record_id` nicht schicken (unbekanntes Feld, abgelehnt) und die Buchung nicht einzeln stornieren (`belongs_to_fertiliser_record`). Wer aufzeichnen darf, prüft wie bisher `check_record`; Mittel und Menge kommen aus der Aufzeichnung selbst.
+- Offline rechnet die App den Verbrauch noch nicht übertragener Aufzeichnungen nach derselben Regel dazu und zeigt ihn als ausstehend. Gespeichert wird davon nichts.
+- **Bestehende Aufzeichnungen** buchen nichts nach (`fertiliser_records.books_stock` = false nach der Migration). Ihre Korrekturen erben das, und ihr Storno bringt nichts zurück. Der heutige Bestand ändert sich also nicht von selbst.
+- „Aufzeichnungen anpassen“ (Gehalt eines Düngers geändert) schreibt Storno und neue Zeile und bucht jeweils mit. Es erfasst jetzt auch Aufzeichnungen, deren Buchung nicht zur heutigen Dichte passt. So lässt sich der Verbrauch nachholen, wenn die Dichte erst später eingetragen wird.
+- **Einheiten:** Mengen stehen in kg/ha. Für Dünger in Litern gibt es `density_kg_per_l` (0,1–10). Ohne Dichte und bei Stück wird nichts gebucht. Formular, Bedarfstabelle und Auswertung sagen das.
+
+*Materialbedarf.* Eine gemeinsame Tabelle (`MaterialNeedCard`, Rechnung in `stock/material_need.dart`) für Spritzpläne, Düngepläne und Aufgaben, live beim Eintippen. Noch zu kaufen = gebraucht + andere offene Pläne − Bestand, mindestens 0. Es zählen nur Schläge ohne Anwendung bzw. Aufzeichnung, denn deren Verbrauch ist schon gebucht. Offen sind Entwürfe und freigegebene Pläne. Die Bestandswarnung am Spritzplan entfällt dafür. Die Übersicht rechnet mit denselben Zahlen.
+
+*Neu hinzufügen.* Mittel und Dünger lassen sich aus dem Formular heraus anlegen, nur `admin` und nur online (Regel 4). Die App fragt den Server zuerst, damit ohne Verbindung nichts umsonst eingetippt wird.
+
+*Feste Preise* (`product_prices`, € je Einheit, gültig ab). Nur `admin`, nur online, nicht im Sync, wie `cost_rates`. Reihenfolge des Preises: gleitender Durchschnitt der Einkäufe bis zu dem Tag, dann der an dem Tag gültige feste Preis, dann der erste spätere Einkaufspreis. Ein Einkauf am selben Tag geht dem festen Preis vor. Ohne feste Preise rechnet alles wie vorher.
+
+*Düngerkosten.* Gültige Aufzeichnungen zählen als Material je Schlag und Mittel, mit der gebuchten Menge, sonst mit der umgerechneten. Mengen ohne Dichte stehen in `kg_not_converted`.
+
+**Kompatibilität:** Alle neuen Felder sind zusätzlich. Der Server meldet `material_costs` in `features`; nur dann zeigt und schickt die App Einheit, Gebinde, Dichte und Preise und rechnet ausstehenden Verbrauch dazu. Beim Ändern eines Düngers bleiben Felder, die eine ältere App nicht schickt, wie sie sind.
+
+**Folgen:**
+- Auswertungen vergangener Jahre enthalten jetzt auch Düngerkosten, sobald Preis und Einheit bekannt sind, sonst einen Hinweis.
+- Betriebsvergleich und Forschungsdaten (ADR-094) enthalten nur Arbeitszeiten und ändern sich nicht. Ein Test sichert das ab.
+- Ein Blattdünger, der als Spritzanwendung und als Düngeaufzeichnung erfasst wird, zählt doppelt, im Lager wie in den Kosten.
+- Beim gleitenden Durchschnitt verteilte ein Einkauf bei negativem Bestand seinen Betrag bisher auf zu wenig Menge, der Preis wurde zu hoch. Für Mittel mit Verbrauch aus Düngeaufzeichnungen ist das behoben. Für alle anderen bleibt es, damit sich bestehende Auswertungen nicht ändern; das ist noch zu entscheiden.
+- Migration 0040, Drift-Schema 22 (Spalte `fertiliser_record_id`).

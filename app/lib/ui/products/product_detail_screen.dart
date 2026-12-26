@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../api/product_admin_api.dart';
 import '../../auth/auth_controller.dart';
+import '../../core/units.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
+import '../../sync/server_features.dart';
 import '../messages.dart';
 import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
@@ -16,6 +18,7 @@ import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
 import '../widgets/sheet.dart';
 import 'product_dialogs.dart';
+import 'product_prices.dart';
 import 'product_texts.dart';
 import 'products_screen.dart';
 
@@ -31,6 +34,8 @@ class ProductDetailScreen extends ConsumerWidget {
     final products = ref.watch(productsProvider);
     final isAdmin = ref.watch(servicesProvider)?.session.isAdmin ?? false;
     final product = products.value?.where((p) => p.id == productId).firstOrNull;
+    final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
+    final features = ref.watch(serverFeaturesProvider).value ?? const <String>{};
 
     return AppPage(
       title: product?.name ?? l10n.productsTitle,
@@ -42,7 +47,8 @@ class ProductDetailScreen extends ConsumerWidget {
         _ when product == null => const Center(child: CircularProgressIndicator()),
         _ => ProductBody(
           product: product,
-          showStock: (ref.watch(farmModulesProvider).value ?? FarmModules.defaults).stock,
+          showStock: modules.stock,
+          showPrices: isAdmin && modules.costs && features.contains(ServerFeature.materialCosts),
         ),
       },
     );
@@ -106,12 +112,20 @@ class _AdminActions extends ConsumerWidget {
 
 /// Facts, uses and conditions of a product; also used for the BVL preview.
 class ProductBody extends StatelessWidget {
-  const ProductBody({required this.product, this.showStock = false, super.key});
+  const ProductBody({
+    required this.product,
+    this.showStock = false,
+    this.showPrices = false,
+    super.key,
+  });
 
   final ProductInfo product;
 
   /// Stock section for products of the farm's list (not in the BVL preview).
   final bool showStock;
+
+  /// Fixed prices, for `admin` (ADR-110).
+  final bool showPrices;
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +144,7 @@ class ProductBody extends StatelessWidget {
           l10n.stockPackageSize(productUnitText(l10n, p.unit)),
           quantityText(p.packageSize!, p.unit, l10n, locale),
         ),
+      if (p.densityKgPerL != null) (l10n.productDensity, plainNumber(p.densityKgPerL, digits: 3)),
       if (p.activeSubstances.isNotEmpty)
         (
           l10n.productActiveSubstances,
@@ -158,6 +173,7 @@ class ProductBody extends StatelessWidget {
           ),
         FactGroup(facts),
         if (showStock) StockSection(product: p),
+        if (showPrices) ProductPricesSection(product: p),
         if (p.isFromBvl) ...[
           GroupHeader(l10n.productUses),
           if (p.uses.isEmpty) Padding(padding: inset, child: Text(l10n.productNoUses)),

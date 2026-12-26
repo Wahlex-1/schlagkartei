@@ -61,13 +61,18 @@ class MaterialLine {
       productId = j['product_id'] as String,
       quantity = _num(j['quantity']),
       cost = _num(j['cost']),
-      quantityWithoutPrice = _num(j['quantity_without_price']);
+      quantityWithoutPrice = _num(j['quantity_without_price']),
+      // Missing on older servers.
+      kgNotConverted = _num(j['kg_not_converted'] ?? 0);
 
   final String plotId;
   final String productId;
   final double quantity;
   final double cost;
   final double quantityWithoutPrice;
+
+  /// kg of fertiliser left out because its density is missing (ADR-110).
+  final double kgNotConverted;
 }
 
 class ReportPlot {
@@ -405,6 +410,7 @@ class ReportTotals {
     required this.hoursWithoutRate,
     required this.machineHoursWithoutRate,
     required this.productsWithoutPrice,
+    required this.productsWithoutDensity,
     this.estimatedCost = 0,
   });
 
@@ -417,6 +423,9 @@ class ReportTotals {
   final double hoursWithoutRate;
   final double machineHoursWithoutRate;
   final int productsWithoutPrice;
+
+  /// Fertilisers whose kg cannot be told in their unit.
+  final int productsWithoutDensity;
 
   /// Part of the costs estimated for work only ticked off (ADR-080).
   final double estimatedCost;
@@ -437,6 +446,10 @@ ReportTotals reportTotals(ReportData d) {
     machineHoursWithoutRate:
         sum(d.machines, (x) => x.hoursWithoutRate) +
         sum(d.machineYears, (y) => y.addedHoursWithoutRate),
+    productsWithoutDensity: {
+      for (final x in d.material)
+        if (x.kgNotConverted > 0) x.productId,
+    }.length,
     productsWithoutPrice: {
       for (final x in d.material)
         if (x.quantityWithoutPrice > 0) x.productId,

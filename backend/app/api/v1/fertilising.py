@@ -17,6 +17,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response, status
 from pydantic import BaseModel, Field, ValidationError, field_validator
 from sqlalchemy import select
 
+from app.api.v1.products import Density, PackageSize
 from app.auth.deps import AdminDep, Principal, SessionDep, SettingsDep
 from app.errors import ApiError
 from app.farm import load_farm, load_modules
@@ -175,6 +176,13 @@ class FertiliserIn(BaseModel):
     solid_organic: bool = False
     manufacturer: str | None = Field(default=None, max_length=200)
     notes: Text | None = None
+    # How it is stocked (ADR-110); left as it is when not sent, as older apps do.
+    unit: ProductUnit | None = None
+    package_size: PackageSize | None = None
+    density_kg_per_l: Density | None = None
+
+
+STOCK_FIELDS = {"unit", "package_size", "density_kg_per_l"}
 
 
 class FertiliserUpdate(FertiliserIn):
@@ -194,6 +202,9 @@ class FertiliserOut(BaseModel):
     k2o_per_dt: Decimal | None
     solid_organic: bool
     notes: str | None
+    unit: ProductUnit
+    package_size: float | None
+    density_kg_per_l: float | None
     active: bool
     version: int
     # Records rewritten by the last change.
@@ -218,9 +229,9 @@ async def list_fertilisers(_: FertDep, session: SessionDep) -> list[FertiliserOu
 async def create_fertiliser(body: FertiliserIn, _: FertDep, session: SessionDep) -> FertiliserOut:
     product = Product(
         kind=ProductKind.fertilizer,
-        unit=ProductUnit.kg,
+        unit=body.unit or ProductUnit.kg,
         source=ProductSource.manual,
-        **body.model_dump(),
+        **body.model_dump(exclude={"unit"}),
     )
     session.add(product)
     await session.commit()
@@ -282,7 +293,10 @@ async def update_fertiliser(
     if product is None or product.kind != ProductKind.fertilizer:
         raise ApiError(status.HTTP_404_NOT_FOUND, "product_not_found")
     _check_version(product, body.version)
-    values = body.model_dump(exclude={"version", "active", "apply_to_season"})
+    keep = STOCK_FIELDS - body.model_fields_set
+    if body.unit is None:
+        keep.add("unit")
+    values = body.model_dump(exclude={"version", "active", "apply_to_season", *keep})
     for key, value in values.items():
         if getattr(product, key) != value:
             setattr(product, key, value)
@@ -715,7 +729,12 @@ async def _plan_plots(
     plots = await _plots(session, plot_ids)
     needs = await needs_for(session, season, plot_ids)
     records = await valid_records(session, season, plot_ids)
-    recorded = {x.plot_id for x in records if plan_id is not None and x.plan_id == plan_id}
+    # Of any harvest year, like the plan's status: a record may count for the next one.
+    recorded = (
+        {x.plot_id for x in await valid_records(session, None, plot_ids) if x.plan_id == plan_id}
+        if plan_id is not None
+        else set()
+    )
     applied: dict[uuid.UUID, Nutrients] = {p: Nutrients() for p in plot_ids}
     for x in records:
         if plan_id is None or x.plan_id != plan_id:

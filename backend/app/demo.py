@@ -57,6 +57,7 @@ from app.models import (
     PloughSwap,
     Product,
     ProductKind,
+    ProductPrice,
     ProductSource,
     ProductUnit,
     SprayApplication,
@@ -403,6 +404,7 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
     await _fertilising(session, today)
     await _descriptions(session, [plot for _, plot in plots], today)
     await _costs(session)
+    await _fixed_prices(session)
     await session.commit()
     return (
         f"{len(plots)} Schläge, {len(people) + 1} Personen, {entries} Arbeitseinträge, "
@@ -601,6 +603,7 @@ async def extras(
     if not await session.scalar(select(func.count()).select_from(CostRate)):
         await _costs(session)
         done.append("Kosten")
+    await _fixed_prices(session)
     if not await session.scalar(select(func.count()).select_from(PlotSeason)):
         await _descriptions(session, list(by_name.values()), today)
         done.append("Schlagbeschreibung")
@@ -712,6 +715,30 @@ DEMO_FERTILISERS = {
     "NPK 15+15+15": ("15", "100", "15", "15"),
     "Rindergülle 7,5% TM": ("0.36", "60", "0.15", "0.47"),
 }
+# Fixed prices of the fertilisers, EUR per kg (ADR-110).
+DEMO_FERTILISER_PRICES = {
+    "KAS": "0.36", "NPK 15+15+15": "0.52", "Rindergülle 7,5% TM": "0.004",
+}  # fmt: skip
+
+
+async def _fixed_prices(session: AsyncSession) -> None:
+    """Nothing was bought into the demo stock, so the fertilisers get a fixed price;
+    without one the reports would show them as missing in the costs."""
+    if await session.scalar(select(func.count()).select_from(ProductPrice)):
+        return
+    for product in await session.scalars(
+        select(Product).where(Product.name.in_(DEMO_FERTILISER_PRICES))
+    ):
+        session.add(
+            ProductPrice(
+                product_id=product.id,
+                price=Decimal(DEMO_FERTILISER_PRICES[product.name]),
+                valid_from=date(2000, 1, 1),
+            )
+        )
+    await session.flush()
+
+
 DEMO_VINE_NEED = {
     "yield_class": "bis 14 t/ha",
     "soil": "mittel-schwer, 1,8 bis 3 % Humus",

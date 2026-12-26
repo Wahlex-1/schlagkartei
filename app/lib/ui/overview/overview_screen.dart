@@ -23,6 +23,7 @@ import '../products/products_screen.dart';
 import '../reports/reports_screen.dart';
 import '../shell/farm_switcher.dart';
 import '../spray/spray_texts.dart';
+import '../stock/material_need_view.dart';
 import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
 import '../tasks/task_texts.dart';
@@ -240,16 +241,15 @@ class _StockBlock extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final stock = ref.watch(stockProvider).value;
+    final stock = ref.watch(stockVisibleProvider) ? ref.watch(stockProvider).value : null;
     if (stock == null) return const SizedBox.shrink();
-    final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
     final products = {
       for (final p in ref.watch(productsProvider).value ?? const <ProductInfo>[]) p.id: p,
     };
-    final plans = openSprayPlans(ref.watch(sprayPlansProvider).value ?? const []);
     final shortages = [
+      // Spray and fertiliser plans, without what is recorded already (ADR-110).
       for (final s in stockShortages(stock, [
-        for (final p in plans) tankOf(draftOf(p), plots).products,
+        for (final need in ref.watch(openPlanNeedsProvider)) need.quantities,
       ]))
         if (products.containsKey(s.productId)) s,
     ];

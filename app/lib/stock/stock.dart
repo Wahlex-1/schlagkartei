@@ -36,6 +36,7 @@ class StockMovement {
     this.isReversal = false,
     this.correctsId,
     this.sprayApplicationId,
+    this.fertiliserRecordId,
     this.createdByName,
     this.syncState = RowSyncState.synced,
     this.rejectReason,
@@ -55,6 +56,7 @@ class StockMovement {
     isReversal: j['is_reversal'] as bool? ?? false,
     correctsId: j['corrects_id'] as String?,
     sprayApplicationId: j['spray_application_id'] as String?,
+    fertiliserRecordId: j['fertiliser_record_id'] as String?,
     createdBy: j['created_by'] as String,
     createdByName: j['created_by_name'] as String?,
   );
@@ -80,6 +82,10 @@ class StockMovement {
 
   /// Consumption booked for this spray application (ADR-028).
   final String? sprayApplicationId;
+
+  /// Consumption the server booked for this fertiliser record (ADR-110). It follows
+  /// the record, so it is neither sent nor reversed on its own.
+  final String? fertiliserRecordId;
   final String createdBy;
   final String? createdByName;
   final RowSyncState syncState;

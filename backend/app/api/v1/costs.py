@@ -17,6 +17,8 @@ from app.models import (
     CostSubject,
     Machine,
     MachineHoursAdded,
+    Product,
+    ProductPrice,
     User,
     UserRole,
 )
@@ -321,3 +323,90 @@ async def update_machine_hours(
     await session.commit()
     await session.refresh(row)
     return MachineHoursOut.model_validate(row, from_attributes=True)
+
+
+# --- fixed prices of products (ADR-110) -------------------------------------------
+
+
+class ProductPriceCreate(BaseModel):
+    product_id: uuid.UUID
+    price: Decimal = Field(ge=0, max_digits=10, decimal_places=4)
+    valid_from: date
+
+
+class ProductPriceUpdate(BaseModel):
+    version: int
+    price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=4)
+    valid_from: date | None = None
+    active: bool | None = None
+
+
+class ProductPriceOut(BaseModel):
+    id: uuid.UUID
+    product_id: uuid.UUID
+    price: float
+    valid_from: date
+    version: int
+
+
+def _price_out(row: ProductPrice) -> ProductPriceOut:
+    return ProductPriceOut.model_validate(row, from_attributes=True)
+
+
+async def _check_price_unique(session: SessionDep, row: ProductPrice) -> None:
+    """One active price per product and day."""
+    clash = await session.scalar(
+        select(ProductPrice.id).where(
+            ProductPrice.active,
+            ProductPrice.id != row.id,
+            ProductPrice.product_id == row.product_id,
+            ProductPrice.valid_from == row.valid_from,
+        )
+    )
+    if clash is not None:
+        raise ApiError(status.HTTP_409_CONFLICT, "price_exists")
+
+
+@router.get("/product-prices")
+async def list_product_prices(
+    _: AdminDep, session: SessionDep, product_id: uuid.UUID | None = None
+) -> list[ProductPriceOut]:
+    """Newest first."""
+    query = select(ProductPrice).where(ProductPrice.active)
+    if product_id is not None:
+        query = query.where(ProductPrice.product_id == product_id)
+    return [
+        _price_out(r) for r in await session.scalars(query.order_by(ProductPrice.valid_from.desc()))
+    ]
+
+
+@router.post("/product-prices", status_code=status.HTTP_201_CREATED)
+async def create_product_price(
+    body: ProductPriceCreate, _: AdminDep, session: SessionDep
+) -> ProductPriceOut:
+    if await session.get(Product, body.product_id) is None:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_ENTITY, "product_unknown")
+    row = ProductPrice(id=uuid7(), **body.model_dump())
+    await _check_price_unique(session, row)
+    session.add(row)
+    await session.commit()
+    await session.refresh(row)
+    return _price_out(row)
+
+
+@router.patch("/product-prices/{row_id}")
+async def update_product_price(
+    row_id: uuid.UUID, body: ProductPriceUpdate, _: AdminDep, session: SessionDep
+) -> ProductPriceOut:
+    row = await session.get(ProductPrice, row_id)
+    if row is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "not_found")
+    if row.version != body.version:
+        raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
+    for name, value in body.model_dump(exclude={"version"}, exclude_none=True).items():
+        setattr(row, name, value)
+    if row.active:
+        await _check_price_unique(session, row)
+    await session.commit()
+    await session.refresh(row)
+    return _price_out(row)

@@ -142,3 +142,5 @@ class Product(MasterDataMixin, Base):
     p2o5_per_dt: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
     k2o_per_dt: Mapped[Decimal | None] = mapped_column(Numeric(8, 3))
     solid_organic: Mapped[bool] = mapped_column(server_default=text("false"))
+    # Fertilisers kept in litres: kg per litre, to book amounts given in kg (ADR-110).
+    density_kg_per_l: Mapped[Decimal | None] = mapped_column(Numeric(6, 3))

@@ -12,6 +12,7 @@ import '../messages.dart';
 import '../widgets/sheet.dart';
 import 'product_dialogs.dart';
 import 'product_texts.dart';
+import 'products_screen.dart';
 
 final _bvlStatusProvider = FutureProvider.autoDispose<BvlStatus?>((ref) async {
   final api = ref.watch(servicesProvider)?.productAdmin;
@@ -20,7 +21,11 @@ final _bvlStatusProvider = FutureProvider.autoDispose<BvlStatus?>((ref) async {
 
 /// Search the BVL authorisation data and add products to the farm's list (admin, online).
 class BvlSearchScreen extends ConsumerStatefulWidget {
-  const BvlSearchScreen({super.key});
+  const BvlSearchScreen({this.pick = false, super.key});
+
+  /// Opened from a form: closes with the chosen product, new or already in the
+  /// list, instead of showing it (ADR-110).
+  final bool pick;
 
   @override
   ConsumerState<BvlSearchScreen> createState() => _BvlSearchScreenState();
@@ -107,7 +112,7 @@ class _BvlSearchScreenState extends ConsumerState<BvlSearchScreen> {
                           itemCount: items.length,
                           separatorBuilder: (_, _) => const Divider(height: 1),
                           itemBuilder: (context, i) =>
-                              _ResultTile(product: items[i], onAdded: _reload),
+                              _ResultTile(product: items[i], onAdded: _reload, pick: widget.pick),
                         );
                       },
                     ),
@@ -120,10 +125,27 @@ class _BvlSearchScreenState extends ConsumerState<BvlSearchScreen> {
 }
 
 class _ResultTile extends ConsumerWidget {
-  const _ResultTile({required this.product, required this.onAdded});
+  const _ResultTile({required this.product, required this.onAdded, required this.pick});
 
   final BvlProduct product;
   final VoidCallback onAdded;
+  final bool pick;
+
+  /// Closes the search with the product [id] of the farm's list.
+  Future<void> _pickExisting(BuildContext context, WidgetRef ref, String id) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final known = ref.read(productsProvider).value?.where((p) => p.id == id).firstOrNull;
+      final product =
+          known ??
+          (await ref.read(servicesProvider)!.productAdmin.products())
+              .where((p) => p.id == id)
+              .firstOrNull;
+      if (product != null && context.mounted) Navigator.pop(context, product);
+    } on Object catch (e) {
+      if (context.mounted) showSnack(context, errorText(l10n, e));
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -154,6 +176,7 @@ class _ResultTile extends ConsumerWidget {
       isThreeLine: true,
       trailing: p.productId != null ? Chip(label: Text(l10n.bvlInList)) : null,
       onTap: () async {
+        if (pick && p.productId != null) return _pickExisting(context, ref, p.productId!);
         if (p.productId != null) {
           unawaited(context.push('/products/${p.productId}'));
           return;
@@ -163,6 +186,10 @@ class _ResultTile extends ConsumerWidget {
           builder: (context) => _PreviewDialog(registrationNumber: p.registrationNumber),
         );
         if (added == null) return;
+        if (pick) {
+          if (context.mounted) Navigator.pop(context, added);
+          return;
+        }
         final services = ref.read(servicesProvider);
         await services?.products.refresh();
         await services?.scheduler?.runNow();

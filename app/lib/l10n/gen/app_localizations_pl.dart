@@ -2080,7 +2080,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String reportProductsWithoutPrice(int count) {
-    return 'Środki bez ceny zakupu: $count – koszty niepełne';
+    return 'Środki bez ceny: $count – koszty niepełne';
   }
 
   @override
@@ -6091,4 +6091,91 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get workBookedToTask => 'Zadanie utworzone, praca do niego przypisana.';
+
+  @override
+  String get productAddNew => 'Dodaj nowy';
+
+  @override
+  String get productAddOffline =>
+      'Nowe środki można dodać tylko przy połączeniu z serwerem. Wpisane dane zostają zachowane.';
+
+  @override
+  String get productDensity => 'Gęstość (kg na litr)';
+
+  @override
+  String get productDensityHint =>
+      'Podana w karcie produktu, np. 1,28 dla RSM. Służy do przeliczania kg na litry.';
+
+  @override
+  String get productDensityMissing =>
+      'Brak gęstości: nie można przeliczyć kg na litry, zużycie nie jest odejmowane z magazynu.';
+
+  @override
+  String get productPiecesNoStock =>
+      'Prowadzony w sztukach: nie można przeliczyć kg, zużycie nie jest odejmowane z magazynu.';
+
+  @override
+  String get needTitle => 'Zapotrzebowanie na materiał';
+
+  @override
+  String get needOpenPlots => 'Dla wszystkich działek planu, które nie mają jeszcze zapisu.';
+
+  @override
+  String get needNeeded => 'Potrzeba';
+
+  @override
+  String get needStock => 'W magazynie';
+
+  @override
+  String get needOthers => 'Na inne otwarte plany';
+
+  @override
+  String get needToBuy => 'Do dokupienia';
+
+  @override
+  String get needEnough => 'Nic, zapas wystarczy';
+
+  @override
+  String get needOthersIncomplete =>
+      'Brakuje tu zapotrzebowania innych planów nawożenia, bo nie podano gęstości.';
+
+  @override
+  String get fertStockUnit => 'Jednostka w magazynie';
+
+  @override
+  String get stockFromFertRecord => 'z zapisu nawożenia';
+
+  @override
+  String get priceTitle => 'Stałe ceny';
+
+  @override
+  String get priceHint =>
+      'Obowiązuje, dopóki nie zaksięgowano zakupu z ceną. Cena zakupu ma zawsze pierwszeństwo.';
+
+  @override
+  String get priceNone => 'Brak stałej ceny';
+
+  @override
+  String get priceAdd => 'Dodaj cenę';
+
+  @override
+  String get priceEdit => 'Zmień cenę';
+
+  @override
+  String get priceExists => 'Na ten dzień jest już cena.';
+
+  @override
+  String needPackages(String quantity, int count, String size) {
+    return '$quantity ($count × $size)';
+  }
+
+  @override
+  String priceLabel(String unit) {
+    return 'Cena (€ za $unit)';
+  }
+
+  @override
+  String reportProductsWithoutDensity(int count) {
+    return 'Nawozy bez gęstości: $count, brak ilości i kosztów – koszty niepełne';
+  }
 }

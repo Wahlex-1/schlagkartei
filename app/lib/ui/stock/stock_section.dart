@@ -24,6 +24,12 @@ final movementsProvider = StreamProvider.family<List<StockMovement>, String>((re
   return stock?.watchMovements(productId) ?? Stream.value(const []);
 });
 
+/// After a change that booked consumption: the browser reads the stock again
+/// (devices follow their database).
+void refreshStock(WidgetRef ref) => ref
+  ..invalidate(stockProvider)
+  ..invalidate(movementsProvider);
+
 String bookingErrorText(AppLocalizations l10n, Object error) => switch (error) {
   StockBookingRejected(:final reason) => l10n.stockRejected(reason),
   _ => errorText(l10n, error),
@@ -46,6 +52,9 @@ class StockSection extends ConsumerWidget {
     final all = movements.value ?? const <StockMovement>[];
     final stock = stockOf(all);
     final reversed = reversedIds(all);
+    // Consumption of a fertiliser record is reversed with the record (ADR-110).
+    bool reversible(StockMovement m) =>
+        isAdmin && !m.isReversal && m.fertiliserRecordId == null && !reversed.contains(m.id);
 
     Future<void> book(BookingMode mode) async {
       if (services == null) return;
@@ -116,15 +125,13 @@ class StockSection extends ConsumerWidget {
                     if (i > 0) const Divider(indent: 56, height: 0.5),
                     SwipeToReverse(
                       key: ValueKey('reverse-${m.id}'),
-                      enabled: isAdmin && !m.isReversal && !reversed.contains(m.id),
+                      enabled: reversible(m),
                       onReverse: () => reverse(m),
                       child: _MovementTile(
                         movement: m,
                         unit: product.unit,
                         isReversed: reversed.contains(m.id),
-                        onReverse: isAdmin && !m.isReversal && !reversed.contains(m.id)
-                            ? () => reverse(m)
-                            : null,
+                        onReverse: reversible(m) ? () => reverse(m) : null,
                       ),
                     ),
                   ],

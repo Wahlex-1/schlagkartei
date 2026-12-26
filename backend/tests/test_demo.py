@@ -29,6 +29,7 @@ from app.models import (
     Plot,
     Product,
     ProductKind,
+    ProductPrice,
     SprayApplication,
     SprayApplicationItem,
     SprayPlan,
@@ -220,6 +221,7 @@ async def test_seed_shows_fertilising_with_a_task(demo_settings: Settings) -> No
         assert await session.scalar(select(func.count()).select_from(CostRate)) == 4
         priced = select(func.count()).select_from(StockMovement)
         assert await session.scalar(priced.where(StockMovement.unit_price.is_not(None))) == 6
+        assert await session.scalar(select(func.count()).select_from(ProductPrice)) == 3
     await engine.dispose()
 
 
