@@ -13,6 +13,7 @@ import '../messages.dart';
 import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
@@ -35,12 +36,20 @@ class ProductDetailScreen extends ConsumerWidget {
     final isAdmin = ref.watch(servicesProvider)?.session.isAdmin ?? false;
     final product = products.value?.where((p) => p.id == productId).firstOrNull;
     final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
-    final features = ref.watch(serverFeaturesProvider).value ?? const <String>{};
 
     return AppPage(
       title: product?.name ?? l10n.productsTitle,
       large: false,
-      actions: [if (product != null && isAdmin) _AdminActions(product: product)],
+      actions: [
+        if (product != null && isAdmin) ...[
+          PageAction(
+            label: l10n.productEdit,
+            icon: Icons.edit_outlined,
+            onPressed: () => editProduct(context, ref, product),
+          ),
+          _AdminActions(product: product),
+        ],
+      ],
       body: switch (products) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
         AsyncData() when product == null => const NotFoundView(fallback: '/products'),
@@ -48,7 +57,7 @@ class ProductDetailScreen extends ConsumerWidget {
         _ => ProductBody(
           product: product,
           showStock: modules.stock,
-          showPrices: isAdmin && modules.costs && features.contains(ServerFeature.materialCosts),
+          showPrices: ref.watch(pricesVisibleProvider),
         ),
       },
     );
@@ -64,25 +73,21 @@ class _AdminActions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return PopupMenuButton<String>(
-      onSelected: (action) async {
+      onSelected: (_) async {
         final services = ref.read(servicesProvider);
         if (services == null) return;
         try {
-          final changed = action == 'edit'
-              ? await showProductEditDialog(context, services.productAdmin, product)
-              : await _deactivate(context, services.productAdmin);
-          if (!(changed ?? false)) return;
+          if (!await _deactivate(context, services.productAdmin)) return;
           await services.products.refresh();
           await services.scheduler?.runNow();
           if (!context.mounted) return;
           showSnack(context, l10n.saved);
-          if (action == 'deactivate') context.pop();
+          context.pop();
         } on Object catch (e) {
           if (context.mounted) showSnack(context, productErrorText(l10n, e));
         }
       },
       itemBuilder: (context) => [
-        PopupMenuItem(value: 'edit', child: Text(l10n.productEdit)),
         PopupMenuItem(value: 'deactivate', child: Text(l10n.productDeactivate)),
       ],
     );
@@ -107,6 +112,41 @@ class _AdminActions extends ConsumerWidget {
     if (!(confirmed ?? false)) return false;
     await api.update(product.id, product.version, {'active': false});
     return true;
+  }
+}
+
+/// What keeps the costs from being right, with the way to enter it (ADR-119).
+class _Missing extends ConsumerWidget {
+  const _Missing({required this.product, required this.showPrices});
+
+  final ProductInfo product;
+  final bool showPrices;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final notices = <Widget>[
+      if (densityMissing(product) &&
+          (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.materialCosts) ?? false))
+        DensityNotice(product: product),
+      if (showPrices)
+        if (ref.watch(productPriceProvider(product.id)) case (known: true, price: null))
+          FieldNotice(
+            l10n.priceMissingHint,
+            action: TextButton(
+              onPressed: () => addProductPrice(context, ref, product),
+              child: Text(l10n.priceAdd),
+            ),
+          ),
+    ];
+    if (notices.isEmpty) return const SizedBox.shrink();
+    return InsetGroup(
+      dividerIndent: 16,
+      children: [
+        for (final n in notices)
+          Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 8), child: n),
+      ],
+    );
   }
 }
 
@@ -169,11 +209,15 @@ class ProductBody extends StatelessWidget {
         else
           Padding(
             padding: inset,
-            child: Row(children: [Chip(label: Text(l10n.productOwn))]),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Chip(label: Text(l10n.productOwn)),
+            ),
           ),
-        FactGroup(facts),
+        if (showPrices || showStock) _Missing(product: p, showPrices: showPrices),
         if (showStock) StockSection(product: p),
         if (showPrices) ProductPricesSection(product: p),
+        FactGroup(facts),
         if (p.isFromBvl) ...[
           GroupHeader(l10n.productUses),
           if (p.uses.isEmpty) Padding(padding: inset, child: Text(l10n.productNoUses)),

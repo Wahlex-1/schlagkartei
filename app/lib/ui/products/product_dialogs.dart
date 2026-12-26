@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../api/api_exception.dart';
 import '../../api/product_admin_api.dart';
+import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../../sync/server_features.dart';
 import '../messages.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import 'product_texts.dart';
 
@@ -22,24 +24,64 @@ String productErrorText(AppLocalizations l10n, Object error) => switch (error) {
 Future<ProductInfo?> showManualProductDialog(BuildContext context, ProductAdminApi api) =>
     showAppSheet<ProductInfo>(context, builder: (context) => _ProductDialog(api: api));
 
-/// Edits name, unit, manufacturer and notes; returns true if saved.
-Future<bool?> showProductEditDialog(
+/// `admin` edits name, unit, density and notes, then the lists read it again.
+Future<void> editProduct(
   BuildContext context,
-  ProductAdminApi api,
-  ProductInfo product,
-) async {
-  final result = await showAppSheet<ProductInfo>(
+  WidgetRef ref,
+  ProductInfo product, {
+  bool focusDensity = false,
+}) async {
+  final services = ref.read(servicesProvider);
+  if (services == null) return;
+  final l10n = AppLocalizations.of(context);
+  final saved = await showAppSheet<ProductInfo>(
     context,
-    builder: (context) => _ProductDialog(api: api, product: product),
+    builder: (_) =>
+        _ProductDialog(api: services.productAdmin, product: product, focusDensity: focusDensity),
   );
-  return result != null;
+  if (saved == null) return;
+  try {
+    await services.products.refresh();
+    await services.scheduler?.runNow();
+    if (context.mounted) showSnack(context, l10n.saved);
+  } on Object catch (e) {
+    if (context.mounted) showSnack(context, productErrorText(l10n, e));
+  }
+}
+
+/// Whether the amounts of this fertiliser stay without stock and cost for want of
+/// its density (ADR-110).
+bool densityMissing(ProductInfo p) =>
+    p.kind == ProductKind.fertilizer && p.unit == ProductUnit.l && p.densityKgPerL == null;
+
+/// Says that kg of [product] cannot be converted; `admin` can enter the density here.
+class DensityNotice extends ConsumerWidget {
+  const DensityNotice({required this.product, super.key});
+
+  final ProductInfo product;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final isAdmin = ref.watch(servicesProvider)?.session.isAdmin ?? false;
+    return FieldNotice(
+      product.unit == ProductUnit.pcs ? l10n.productPiecesNoStock : l10n.productDensityMissing,
+      action: isAdmin && densityMissing(product)
+          ? TextButton(
+              onPressed: () => editProduct(context, ref, product, focusDensity: true),
+              child: Text(l10n.productDensityEnter),
+            )
+          : null,
+    );
+  }
 }
 
 class _ProductDialog extends ConsumerStatefulWidget {
-  const _ProductDialog({required this.api, this.product});
+  const _ProductDialog({required this.api, this.product, this.focusDensity = false});
 
   final ProductAdminApi api;
   final ProductInfo? product;
+  final bool focusDensity;
 
   @override
   ConsumerState<_ProductDialog> createState() => _ProductDialogState();
@@ -151,24 +193,31 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
                   controller: _name,
                   decoration: InputDecoration(labelText: l10n.productName),
                   maxLength: 200,
+                  buildCounter: counterNearLimit,
                   validator: (v) => (v ?? '').trim().isEmpty ? l10n.productNameRequired : null,
                 ),
-                if (!_editing && _kind == ProductKind.ppp)
+                if (!_editing && _kind == ProductKind.ppp) ...[
+                  const SizedBox(height: 12),
                   TextFormField(
                     controller: _registration,
                     decoration: InputDecoration(labelText: l10n.productRegistrationNumber),
                     maxLength: 16,
+                    buildCounter: counterNearLimit,
                     // Mandatory record field (docs/SPEC.md §8, CLAUDE.md rule 8).
                     validator: (v) =>
                         (v ?? '').trim().isEmpty ? l10n.productRegistrationRequired : null,
                   ),
-                if (!fromBvl)
+                ],
+                if (!fromBvl) ...[
+                  const SizedBox(height: 12),
                   TextFormField(
                     controller: _manufacturer,
                     decoration: InputDecoration(labelText: l10n.productManufacturer),
                     maxLength: 200,
+                    buildCounter: counterNearLimit,
                   ),
-                const SizedBox(height: 8),
+                ],
+                const SizedBox(height: 16),
                 Text(l10n.productUnit, style: Theme.of(context).textTheme.bodySmall),
                 const SizedBox(height: 4),
                 SegmentedButton<ProductUnit>(
@@ -179,7 +228,7 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
                   selected: {_unit},
                   onSelectionChanged: (v) => setState(() => _unit = v.single),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 16),
                 TextFormField(
                   controller: _packageSize,
                   decoration: InputDecoration(
@@ -193,7 +242,10 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
                     return size == null || size <= 0 ? l10n.stockInvalidNumber : null;
                   },
                 ),
-                if (_withDensity) DensityField(controller: _density),
+                if (_withDensity) ...[
+                  const SizedBox(height: 12),
+                  DensityField(controller: _density, autofocus: widget.focusDensity),
+                ],
                 const SizedBox(height: 12),
                 TextFormField(
                   controller: _notes,
@@ -216,15 +268,17 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
 
 /// Density of a fertiliser kept in litres, optional (ADR-110).
 class DensityField extends StatelessWidget {
-  const DensityField({required this.controller, super.key});
+  const DensityField({required this.controller, this.autofocus = false, super.key});
 
   final TextEditingController controller;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return TextFormField(
       controller: controller,
+      autofocus: autofocus,
       decoration: InputDecoration(
         labelText: l10n.productDensity,
         helperText: l10n.productDensityHint,

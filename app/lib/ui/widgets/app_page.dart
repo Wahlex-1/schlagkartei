@@ -411,6 +411,8 @@ class ChoiceFilter<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Wrap(
     spacing: 8,
+    // Without it the rows touch in the browser, where chips have no margin.
+    runSpacing: 6,
     children: [
       for (final MapEntry(:key, :value) in choices.entries)
         ChoiceChip(

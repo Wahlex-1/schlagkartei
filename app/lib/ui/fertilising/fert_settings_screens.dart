@@ -11,8 +11,8 @@ import '../products/add_product.dart';
 import '../products/product_dialogs.dart';
 import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
-import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'fert_texts.dart';
 
@@ -208,6 +208,7 @@ class _FertiliserFormState extends ConsumerState<FertiliserForm> {
   late var _active = f?.active ?? true;
   var _apply = false;
   var _busy = false;
+  var _submitted = false;
 
   @override
   void dispose() {
@@ -237,7 +238,8 @@ class _FertiliserFormState extends ConsumerState<FertiliserForm> {
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     final api = ref.read(fertilisingApiProvider);
-    if (!_form.currentState!.validate() || api == null) return;
+    setState(() => _submitted = true);
+    if (!checkForm(context, _form) || api == null) return;
     final body = <String, Object?>{
       'name': _name.text.trim(),
       'n_per_dt': Units.parse(_n.text),
@@ -288,13 +290,11 @@ class _FertiliserFormState extends ConsumerState<FertiliserForm> {
       return x < 0 || x > max ? l10n.fertNumber : null;
     }
 
-    Widget field(TextEditingController c, String label, {bool required = false}) => Expanded(
-      child: TextFormField(
-        controller: c,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(labelText: label, suffixText: '%'),
-        validator: (v) => number(v, required: required),
-      ),
+    Widget field(TextEditingController c, String label, {bool required = false}) => TextFormField(
+      controller: c,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      decoration: InputDecoration(labelText: label, suffixText: '%'),
+      validator: (v) => number(v, required: required),
     );
 
     return Scaffold(
@@ -305,72 +305,66 @@ class _FertiliserFormState extends ConsumerState<FertiliserForm> {
       body: Form(
         key: _form,
         onChanged: () => setState(() {}),
-        child: ListView(
-          padding: Readable.padding(context, const EdgeInsets.all(16)),
+        autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.disabled,
+        child: FormBody(
           children: [
+            const SizedBox(height: 8),
             TextFormField(
               controller: _name,
               decoration: InputDecoration(labelText: l10n.fertName),
               validator: (v) => (v ?? '').trim().isEmpty ? l10n.fertRequired : null,
             ),
-            const SizedBox(height: 12),
-            Row(
+            FormSection(
+              title: l10n.fertContent,
               children: [
-                field(_n, l10n.fertN, required: true),
-                const SizedBox(width: 12),
-                field(_effect, l10n.fertEffect, required: true),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                field(_p, l10n.fertP2o5),
-                const SizedBox(width: 12),
-                field(_k, l10n.fertK2o),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(l10n.fertContentHint, style: Theme.of(context).textTheme.bodySmall),
-            if (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.materialCosts) ??
-                false) ...[
-              const SizedBox(height: 12),
-              Text(l10n.fertStockUnit, style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 4),
-              SegmentedButton<ProductUnit>(
-                segments: [
-                  for (final u in ProductUnit.values)
-                    ButtonSegment(value: u, label: Text(productUnitText(l10n, u))),
-                ],
-                selected: {_unit},
-                onSelectionChanged: (v) => setState(() => _unit = v.single),
-              ),
-              if (_unit == ProductUnit.l) DensityField(controller: _density),
-              TextFormField(
-                controller: _package,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  labelText: l10n.productPackageSize(productUnitText(l10n, _unit)),
+                FieldRow(
+                  minWidth: 140,
+                  children: [
+                    field(_n, l10n.fertN, required: true),
+                    field(_effect, l10n.fertEffect, required: true),
+                  ],
                 ),
-                validator: (v) {
-                  if ((v ?? '').trim().isEmpty) return null;
-                  final size = Units.parse(v!);
-                  return size == null || size <= 0 ? l10n.stockInvalidNumber : null;
-                },
-              ),
-            ],
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.fertSolid),
-              subtitle: Text(l10n.fertSolidHint),
-              value: _solid,
-              onChanged: (v) => setState(() => _solid = v),
+                FieldRow(
+                  minWidth: 140,
+                  children: [field(_p, l10n.fertP2o5), field(_k, l10n.fertK2o)],
+                ),
+                Text(l10n.fertContentHint, style: Theme.of(context).textTheme.bodySmall),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.fertSolid),
+                  subtitle: Text(l10n.fertSolidHint),
+                  value: _solid,
+                  onChanged: (v) => setState(() => _solid = v),
+                ),
+              ],
             ),
-            if (f != null)
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.fertActive),
-                value: _active,
-                onChanged: (v) => setState(() => _active = v),
+            if (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.materialCosts) ??
+                false)
+              FormSection(
+                title: l10n.fertStockUnit,
+                children: [
+                  SegmentedButton<ProductUnit>(
+                    segments: [
+                      for (final u in ProductUnit.values)
+                        ButtonSegment(value: u, label: Text(productUnitText(l10n, u))),
+                    ],
+                    selected: {_unit},
+                    onSelectionChanged: (v) => setState(() => _unit = v.single),
+                  ),
+                  if (_unit == ProductUnit.l) DensityField(controller: _density),
+                  TextFormField(
+                    controller: _package,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: l10n.productPackageSize(productUnitText(l10n, _unit)),
+                    ),
+                    validator: (v) {
+                      if ((v ?? '').trim().isEmpty) return null;
+                      final size = Units.parse(v!);
+                      return size == null || size <= 0 ? l10n.stockInvalidNumber : null;
+                    },
+                  ),
+                ],
               ),
             if (_canApply)
               CheckboxListTile(
@@ -380,11 +374,25 @@ class _FertiliserFormState extends ConsumerState<FertiliserForm> {
                 value: _apply,
                 onChanged: (v) => setState(() => _apply = v ?? false),
               ),
-            TextFormField(
-              controller: _notes,
-              maxLines: 2,
-              decoration: InputDecoration(labelText: l10n.sprayNotes),
+            MoreDetails(
+              filled: _notes.text.isNotEmpty || !_active,
+              children: [
+                if (f != null)
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(l10n.fertActive),
+                    value: _active,
+                    onChanged: (v) => setState(() => _active = v),
+                  ),
+                TextFormField(
+                  controller: _notes,
+                  minLines: 1,
+                  maxLines: 4,
+                  decoration: InputDecoration(labelText: l10n.sprayNotes),
+                ),
+              ],
             ),
+            SaveAtEnd(label: l10n.save, onPressed: _busy ? null : _save),
           ],
         ),
       ),
@@ -446,9 +454,9 @@ class _FertZonesScreenState extends ConsumerState<FertZonesScreen> {
       appBar: PageBar(
         title: Text(l10n.fertZones),
         actions: [
-          IconButton(
-            tooltip: l10n.fertZonesRefresh,
-            icon: const Icon(Icons.sync),
+          PageAction(
+            label: l10n.fertZonesRefresh,
+            icon: Icons.sync,
             onPressed: _busy ? null : () => _run((api) => api.refreshZones()),
           ),
         ],
@@ -479,10 +487,19 @@ class _FertZonesScreenState extends ConsumerState<FertZonesScreen> {
                       spacing: 4,
                       children: [
                         if (z.nitrate)
-                          Chip(label: Text(l10n.fertRed), backgroundColor: Colors.red.shade100),
+                          Chip(
+                            label: Text(
+                              l10n.fertRed,
+                              style: const TextStyle(color: Colors.black87),
+                            ),
+                            backgroundColor: Colors.red.shade100,
+                          ),
                         if (z.phosphate)
                           Chip(
-                            label: Text(l10n.fertYellow),
+                            label: Text(
+                              l10n.fertYellow,
+                              style: const TextStyle(color: Colors.black87),
+                            ),
                             backgroundColor: Colors.yellow.shade200,
                           ),
                       ],
@@ -567,6 +584,8 @@ class FertRulesScreen extends ConsumerStatefulWidget {
 }
 
 class _FertRulesScreenState extends ConsumerState<FertRulesScreen> {
+  final _form = GlobalKey<FormState>();
+  var _submitted = false;
   RulesState? _state;
   Object? _error;
   final _fields = <String, TextEditingController>{};
@@ -649,31 +668,24 @@ class _FertRulesScreenState extends ConsumerState<FertRulesScreen> {
     if (api == null || state == null || season == null) return;
     final overrides = <String, Object?>{};
     if (!reset) {
+      setState(() => _submitted = true);
+      if (!checkForm(context, _form)) return;
       for (final key in _numbers) {
         final v = Units.parse(_controller(key).text);
-        if (v == null) {
-          showSnack(context, l10n.fertNumber);
-          return;
-        }
+        if (v == null) return;
         if (v != (state.defaults[key] as num).toDouble()) {
           overrides[key] = key == 'record_days' ? v.round() : v;
         }
       }
       for (final key in _days) {
         final v = _monthDay(_controller(key).text);
-        if (v == null) {
-          showSnack(context, l10n.fertMonthDay);
-          return;
-        }
+        if (v == null) return;
         if (v != state.defaults[key]) overrides[key] = v;
       }
       for (final key in _periods) {
         final start = _monthDay(_controller('$key.start').text);
         final end = _monthDay(_controller('$key.end').text);
-        if (start == null || end == null) {
-          showSnack(context, l10n.fertMonthDay);
-          return;
-        }
+        if (start == null || end == null) return;
         final d = state.defaults[key] as Map<String, dynamic>;
         if (start != d['start'] || end != d['end']) overrides[key] = {'start': start, 'end': end};
       }
@@ -732,6 +744,16 @@ class _FertRulesScreenState extends ConsumerState<FertRulesScreen> {
       );
     }
 
+    Widget withHint(String key, Widget field) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [field, const SizedBox(height: 4), hint(key)],
+    );
+    Widget day(String key, String label) => TextFormField(
+      controller: _controller(key),
+      decoration: InputDecoration(labelText: label, hintText: 'TT.MM.'),
+      validator: (v) => _monthDay(v ?? '') == null ? l10n.fertMonthDay : null,
+    );
+
     return Scaffold(
       appBar: PageBar(
         title: Text('${l10n.fertRules} · ${l10n.fertSeasonShort(season)}'),
@@ -748,59 +770,62 @@ class _FertRulesScreenState extends ConsumerState<FertRulesScreen> {
           ? Center(child: Text(errorText(l10n, _error!)))
           : state == null
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: Readable.padding(context, const EdgeInsets.all(16)),
-              children: [
-                Text(l10n.fertRulesHint, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 8),
-                for (final key in _numbers) ...[
-                  TextField(
-                    controller: _controller(key),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      labelText: _ruleText(l10n, key),
-                      suffixText: unit(key),
-                    ),
-                  ),
-                  hint(key),
-                  const SizedBox(height: 8),
-                ],
-                for (final key in _days) ...[
-                  TextField(
-                    controller: _controller(key),
-                    decoration: InputDecoration(
-                      labelText: _ruleText(l10n, key),
-                      hintText: 'TT.MM.',
-                    ),
-                  ),
-                  hint(key),
-                  const SizedBox(height: 8),
-                ],
-                const SizedBox(height: 8),
-                Text(l10n.fertClosedPeriods, style: Theme.of(context).textTheme.titleSmall),
-                for (final key in _periods) ...[
-                  Row(
+          : Form(
+              key: _form,
+              autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.disabled,
+              child: FormBody(
+                children: [
+                  Text(l10n.fertRulesHint, style: Theme.of(context).textTheme.bodySmall),
+                  FormSection(
+                    title: l10n.fertLimits,
                     children: [
-                      Expanded(flex: 2, child: Text(_ruleText(l10n, key))),
-                      Expanded(
-                        child: TextField(
-                          controller: _controller('$key.start'),
-                          decoration: InputDecoration(labelText: l10n.fertFrom),
+                      for (final key in _numbers)
+                        withHint(
+                          key,
+                          TextFormField(
+                            controller: _controller(key),
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            decoration: InputDecoration(
+                              labelText: _ruleText(l10n, key),
+                              suffixText: unit(key),
+                            ),
+                            validator: (v) => Units.parse(v ?? '') == null ? l10n.fertNumber : null,
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextField(
-                          controller: _controller('$key.end'),
-                          decoration: InputDecoration(labelText: l10n.fertTo),
-                        ),
-                      ),
                     ],
                   ),
-                  hint(key),
-                  const SizedBox(height: 8),
+                  FormSection(
+                    title: l10n.fertDeadlines,
+                    children: [
+                      for (final key in _days) withHint(key, day(key, _ruleText(l10n, key))),
+                    ],
+                  ),
+                  FormSection(
+                    title: l10n.fertClosedPeriods,
+                    children: [
+                      for (final key in _periods)
+                        withHint(
+                          key,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(_ruleText(l10n, key)),
+                              const SizedBox(height: 8),
+                              FieldRow(
+                                minWidth: 120,
+                                children: [
+                                  day('$key.start', l10n.fertFrom),
+                                  day('$key.end', l10n.fertTo),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                  SaveAtEnd(label: l10n.save, onPressed: _busy ? null : _save),
                 ],
-              ],
+              ),
             ),
     );
   }

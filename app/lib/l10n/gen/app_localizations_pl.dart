@@ -19,6 +19,37 @@ class AppLocalizationsPl extends AppLocalizations {
   String get save => 'Zapisz';
 
   @override
+  String get formMore => 'Więcej danych';
+
+  @override
+  String formCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Sprawdź jeszcze $count pola, są zaznaczone na czerwono.',
+      many: 'Sprawdź jeszcze $count pól, są zaznaczone na czerwono.',
+      few: 'Sprawdź jeszcze $count pola, są zaznaczone na czerwono.',
+      one: 'Sprawdź jeszcze jedno pole, jest zaznaczone na czerwono.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get formWhenWho => 'Kiedy i kto';
+
+  @override
+  String get formWhen => 'Kiedy';
+
+  @override
+  String get dayToday => 'Dzisiaj';
+
+  @override
+  String get dayYesterday => 'Wczoraj';
+
+  @override
+  String get dayTomorrow => 'Jutro';
+
+  @override
   String get cancel => 'Anuluj';
 
   @override
@@ -179,6 +210,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get adminDisplayName => 'Imię i nazwisko';
+
+  @override
+  String get adminNameRequired => 'Podaj imię i nazwisko';
 
   @override
   String get adminRole => 'Rola';
@@ -806,6 +840,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get stockTitle => 'Magazyn';
 
   @override
+  String stockInStore(String quantity) {
+    return '$quantity w magazynie';
+  }
+
+  @override
+  String get stockMovements => 'Księgowania';
+
+  @override
   String stockQuantity(String quantity) {
     return 'Stan: $quantity';
   }
@@ -992,6 +1034,14 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sprayPlotsChoose => 'Wybierz działki';
 
   @override
+  String get sprayWaterTank => 'Woda i zbiornik';
+
+  @override
+  String sprayProductRemove(String product) {
+    return 'Usuń $product';
+  }
+
+  @override
   String sprayPlotsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1126,6 +1176,9 @@ class AppLocalizationsPl extends AppLocalizations {
       '„Wykonany” zostanie ustawione automatycznie, gdy zabiegi zostaną wpisane.';
 
   @override
+  String get sprayDraftHint => 'Dopiero zwolniony plan pojawia się jako zadanie.';
+
+  @override
   String get sprayAll => 'Wszystkie';
 
   @override
@@ -1237,6 +1290,22 @@ class AppLocalizationsPl extends AppLocalizations {
   String get applAdd => 'Wpisz zabieg';
 
   @override
+  String get applStageWeather => 'Faza rozwojowa i pogoda';
+
+  @override
+  String applWarningsOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count uwagi znajdują się wyżej przy środkach.',
+      many: '$count uwag znajduje się wyżej przy środkach.',
+      few: '$count uwagi znajdują się wyżej przy środkach.',
+      one: '1 uwaga znajduje się wyżej przy środku.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String applTitleOne(String date) {
     return 'Zabieg z $date';
   }
@@ -1280,6 +1349,12 @@ class AppLocalizationsPl extends AppLocalizations {
   String get applWeather => 'Pogoda (opcjonalnie)';
 
   @override
+  String get applWater => 'Woda w l/ha (opcjonalnie)';
+
+  @override
+  String get applStartHint => 'Dzień i godzina należą do ewidencji.';
+
+  @override
   String get applCrop => 'Uprawa';
 
   @override
@@ -1295,6 +1370,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get applTotalReset => 'Oblicz ponownie';
+
+  @override
+  String get applTotalNoArea => 'Obliczy się po wybraniu działek.';
 
   @override
   String applNoCrop(String plot) {
@@ -1888,9 +1966,6 @@ class AppLocalizationsPl extends AppLocalizations {
       'Tu liczy się tylko dokumentacja: działka jest gotowa, gdy ją ma. Po anulowaniu działka jest znów otwarta.';
 
   @override
-  String get applStartChoose => 'wybierz godzinę';
-
-  @override
   String get applStartRequired => 'Początek zabiegu należy do dokumentacji. Podaj godzinę.';
 
   @override
@@ -1898,6 +1973,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get fertMore => 'Kolejny nawóz';
+
+  @override
+  String fertPlotRemove(String plot) {
+    return 'Usuń $plot';
+  }
 
   @override
   String get fertMoreRemove => 'Usuń nawóz';
@@ -1984,9 +2064,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get formWhere => 'Gdzie';
 
   @override
-  String get formWhen => 'Kiedy';
-
-  @override
   String get formWho => 'Kto';
 
   @override
@@ -2014,15 +2091,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get noteLabel => 'Notatka';
-
-  @override
-  String get dayToday => 'Dzisiaj';
-
-  @override
-  String get dayYesterday => 'Wczoraj';
-
-  @override
-  String get dayTomorrow => 'Jutro';
 
   @override
   String get taskDueNone => 'Bez terminu';
@@ -2300,6 +2368,9 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get costRateValidFromLabel => 'Ważne od';
+
+  @override
   String get costRateExists => 'Na ten dzień jest już stawka.';
 
   @override
@@ -2326,6 +2397,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get reportEmpty => 'Brak wpisów w tym okresie.';
+
+  @override
+  String get reportTableMore => 'Więcej kolumn: przesuń w prawo';
+
+  @override
+  String get reportEnterRates => 'Wpisz stawki godzinowe';
 
   @override
   String get reportViewPlots => 'Działki';
@@ -3014,6 +3091,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sprayTabPlans => 'Plany';
+
+  @override
+  String get sprayPlansOpen => 'Jeszcze otwarte';
 
   @override
   String get navMore => 'Więcej';
@@ -3970,11 +4050,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get machineHoursField => 'Godziny';
 
   @override
-  String machineHoursDay(String date) {
-    return 'Dzień: $date';
-  }
-
-  @override
   String get machineHoursNote => 'Uwaga (opcjonalnie)';
 
   @override
@@ -4625,6 +4700,9 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get fertSeasonLabel => 'Rok zbioru';
+
+  @override
   String get fertRecords => 'Ewidencja';
 
   @override
@@ -4692,6 +4770,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get fertFertiliser => 'Nawóz';
 
   @override
+  String get fertWhat => 'Nawóz i ilość';
+
+  @override
   String get fertFertiliserRequired => 'Wybierz nawóz';
 
   @override
@@ -4710,6 +4791,10 @@ class AppLocalizationsPl extends AppLocalizations {
   String get fertAreaHa => 'Powierzchnia';
 
   @override
+  String get fertAreaInvalid =>
+      'Podaj powierzchnię większą od 0 albo zostaw puste dla całej działki';
+
+  @override
   String get fertApplicator => 'Wysiał';
 
   @override
@@ -4717,6 +4802,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get fertNeedAdd => 'Ustal zapotrzebowanie';
+
+  @override
+  String get fertNeedInputs => 'Dane do obliczenia';
+
+  @override
+  String get fertNeedResult => 'Wynik';
 
   @override
   String get fertNeedDelete => 'Usuń zapotrzebowanie';
@@ -4786,7 +4877,7 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get fertDeterminedOnSet => 'Ustaw datę ustalenia';
+  String get fertDeterminedLabel => 'Ustalono dnia (opcjonalnie)';
 
   @override
   String get fertUnitName => 'Jednostka / działka';
@@ -5079,6 +5170,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get fertName => 'Nazwa';
 
   @override
+  String get fertContent => 'Zawartość składników';
+
+  @override
   String get fertFertiliserAdd => 'Dodaj własny nawóz';
 
   @override
@@ -5200,6 +5294,12 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get fertClosedPeriods => 'Okresy zakazu dla nawozów N';
+
+  @override
+  String get fertLimits => 'Wartości graniczne';
+
+  @override
+  String get fertDeadlines => 'Terminy';
 
   @override
   String get fertRuleClosedArable => 'Grunty orne';
@@ -6455,6 +6555,9 @@ class AppLocalizationsPl extends AppLocalizations {
   String get cadastreSearch => 'Szukaj obrębu';
 
   @override
+  String get cadastreSearchHint => 'Wpisz nazwę i wybierz ją z listy';
+
+  @override
   String get cadastreLoad => 'Wczytaj';
 
   @override
@@ -6501,6 +6604,16 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get serverBoxConnect => 'Połącz i wykonaj kopię próbną';
+
+  @override
+  String get serverBoxMissing => 'Wpisz użytkownika i hasło Storage Box.';
+
+  @override
+  String get serverUnavailable =>
+      'Działa dopiero, gdy na serwerze uruchomiony jest pomocnik (patrz wyżej).';
+
+  @override
+  String get serverRefresh => 'Odśwież';
 
   @override
   String get farmSwitchTitle => 'Gospodarstwo';
@@ -6634,6 +6747,12 @@ class AppLocalizationsPl extends AppLocalizations {
       'Brak gęstości: nie można przeliczyć kg na litry, zużycie nie jest odejmowane z magazynu.';
 
   @override
+  String get productDensityEnter => 'Podaj gęstość';
+
+  @override
+  String get productDensityShort => 'Brak gęstości';
+
+  @override
   String get productPiecesNoStock =>
       'Prowadzony w sztukach: nie można przeliczyć kg, zużycie nie jest odejmowane z magazynu.';
 
@@ -6677,6 +6796,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get priceNone => 'Brak stałej ceny';
+
+  @override
+  String get priceMissing => 'Brak ceny';
+
+  @override
+  String get priceMissingHint =>
+      'Bez ceny ten środek nie jest ujęty w kosztach. Wpisz stałą cenę albo zaksięguj zakup z ceną.';
 
   @override
   String get priceAdd => 'Dodaj cenę';

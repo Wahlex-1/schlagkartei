@@ -163,7 +163,12 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
     return Scaffold(
       appBar: PageBar(title: Text(l10n.connectorTitle), backTo: '/settings'),
       body: _error != null
-          ? Center(child: Text(connectorErrorText(l10n, _error!)))
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(connectorErrorText(l10n, _error!), textAlign: TextAlign.center),
+              ),
+            )
           : RefreshIndicator(
               onRefresh: _load,
               child: ListView(

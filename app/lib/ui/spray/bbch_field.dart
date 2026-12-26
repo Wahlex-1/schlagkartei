@@ -75,27 +75,27 @@ class _BbchFieldState extends State<BbchField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 260,
-          child: TextFormField(
-            controller: widget.controller,
-            decoration: InputDecoration(
-              labelText: widget.label,
-              helperText: l10n.applBbchHint,
-              suffixIcon: IconButton(
-                tooltip: l10n.bbchPick,
-                icon: const Icon(Icons.arrow_drop_down),
-                onPressed: _pick,
-              ),
+        TextFormField(
+          controller: widget.controller,
+          decoration: InputDecoration(
+            labelText: widget.label,
+            helperText: l10n.applBbchHint,
+            suffixIcon: IconButton(
+              tooltip: l10n.bbchPick,
+              icon: const Icon(Icons.arrow_drop_down),
+              onPressed: _pick,
             ),
-            keyboardType: TextInputType.number,
-            maxLength: 2,
-            validator: (v) {
-              final text = (v ?? '').trim();
-              if (text.isEmpty && !widget.required) return null;
-              return RegExp(r'^\d{2}$').hasMatch(text) ? null : l10n.applBbchInvalid;
-            },
           ),
+          keyboardType: TextInputType.number,
+          maxLength: 2,
+          // Two digits need no counter.
+          buildCounter: (_, {required currentLength, required isFocused, required maxLength}) =>
+              null,
+          validator: (v) {
+            final text = (v ?? '').trim();
+            if (text.isEmpty && !widget.required) return null;
+            return RegExp(r'^\d{2}$').hasMatch(text) ? null : l10n.applBbchInvalid;
+          },
         ),
         if (valid)
           Text(bbchText(_scale, code) ?? l10n.bbchNotListed(code, bbchScaleText(l10n, _scale))),

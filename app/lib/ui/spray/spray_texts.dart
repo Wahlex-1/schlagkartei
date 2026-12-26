@@ -272,6 +272,44 @@ class WarningsView extends StatelessWidget {
   }
 }
 
+/// What the checks say about [plan], with the plots they looked at: only what is
+/// still to come, the records themselves stay as they are.
+({List<PlotInfo> plots, List<PlanWarning> warnings}) checkedPlan(
+  SprayPlanDraft plan,
+  Map<String, PlotInfo> plots,
+  Map<String, ProductInfo> products,
+  List<SprayApplicationInfo> applications,
+  SprayHistory? history, {
+  SprayPlanInfo? saved,
+}) {
+  final planPlots = [for (final id in plan.plotIds) ?plots[id]];
+  final recorded = saved == null ? const <String>{} : recordedPlots(applications, saved.id);
+  final open = [
+    for (final p in planPlots)
+      if (!recorded.contains(p.id)) p,
+  ];
+  final checked = open.isEmpty ? planPlots : open;
+  return (
+    plots: checked,
+    warnings: checkPlan(
+      day: plan.plannedDate,
+      plots: checked,
+      cropSeasons: plan.cropSeasons,
+      bbchStage: plan.bbchStage,
+      useIds: {for (final i in plan.items) i.productId: i.useIds},
+      history: history,
+      exceptPlanId: saved?.id,
+      items: [
+        for (final i in plan.items)
+          if (products[i.productId] case final p?) (p, i.dosePerHa),
+      ],
+      totals: tankOf(plan, plots).products,
+      // The table of the material need shows what is missing.
+      stock: null,
+    ),
+  );
+}
+
 /// Tank mix, warnings and material need of [plan], from the data on this device.
 class PlanEvaluation extends ConsumerWidget {
   const PlanEvaluation({
@@ -280,6 +318,7 @@ class PlanEvaluation extends ConsumerWidget {
     required this.products,
     this.saved,
     this.showRules = false,
+    this.showWarnings = true,
     super.key,
   });
 
@@ -290,6 +329,9 @@ class PlanEvaluation extends ConsumerWidget {
 
   /// Lists the rules of every product; the form shows them at the product.
   final bool showRules;
+
+  /// False in the form, which shows them at the amount of each product.
+  final bool showWarnings;
   final Map<String, PlotInfo> plots;
   final Map<String, ProductInfo> products;
 
@@ -304,32 +346,18 @@ class PlanEvaluation extends ConsumerWidget {
     final history = ref.watch(sprayHistoryProvider);
     final crops = cropsOfPlots(l10n, planPlots, plan.plannedDate, plan.cropSeasons);
     final recorded = saved == null ? const <String>{} : recordedPlots(applications, saved!.id);
-    // Only what is still to come is checked; the records themselves stay as they are.
-    final open = [
-      for (final p in planPlots)
-        if (!recorded.contains(p.id)) p,
-    ];
-    final checked = open.isEmpty ? planPlots : open;
-    final warnings = checkPlan(
-      day: plan.plannedDate,
-      plots: checked,
-      cropSeasons: plan.cropSeasons,
-      bbchStage: plan.bbchStage,
-      useIds: {for (final i in plan.items) i.productId: i.useIds},
-      history: history,
-      exceptPlanId: saved?.id,
-      items: [
-        for (final i in plan.items)
-          if (products[i.productId] case final p?) (p, i.dosePerHa),
-      ],
-      totals: result.products,
-      // The table below shows what is missing.
-      stock: null,
+    final (plots: checked, :warnings) = checkedPlan(
+      plan,
+      plots,
+      products,
+      applications,
+      history,
+      saved: saved,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        WarningsView(warnings: warnings),
+        if (showWarnings) WarningsView(warnings: warnings),
         if (showRules)
           for (final i in plan.items)
             if (products[i.productId] case final p? when p.kind == ProductKind.ppp)
@@ -360,7 +388,7 @@ class PlanEvaluation extends ConsumerWidget {
                   ),
                 ),
               ),
-        if (plan.items.any((i) => products[i.productId]?.kind == ProductKind.ppp))
+        if (showWarnings && plan.items.any((i) => products[i.productId]?.kind == ProductKind.ppp))
           const RulesFooter(),
         if (showNeed)
           MaterialNeedCard(

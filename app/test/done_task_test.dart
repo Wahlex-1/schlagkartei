@@ -595,7 +595,7 @@ void main() {
       expect(find.text(l10n.applStartRequired), findsOneWidget);
       expect(server.done, isEmpty);
 
-      await tester.tap(find.textContaining(l10n.applStartChoose));
+      await tester.tap(find.text(l10n.applStart));
       await tester.pumpAndSettle();
       await tap(tester, 'OK');
       server.refusal = (422, 'applicator_unknown');

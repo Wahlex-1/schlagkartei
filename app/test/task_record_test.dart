@@ -37,6 +37,7 @@ import 'package:schlagkartei/ui/tasks/task_screen.dart';
 import 'package:schlagkartei/ui/tasks/task_texts.dart';
 import 'package:schlagkartei/ui/tasks/tasks_screen.dart';
 import 'package:schlagkartei/ui/theme.dart';
+import 'package:schlagkartei/ui/widgets/form_parts.dart';
 import 'package:schlagkartei/ui/work/live_work_screen.dart';
 import 'package:schlagkartei/ui/work/work_session_edit_screen.dart';
 import 'package:schlagkartei/ui/work/work_session_texts.dart';
@@ -624,7 +625,7 @@ void main() {
       expect(find.text(l10n.applStartRequired), findsOneWidget);
       expect(server.pushed, isEmpty);
 
-      await tester.tap(find.textContaining(l10n.applStartChoose));
+      await tester.tap(find.text(l10n.applStart));
       await tester.pumpAndSettle();
       await tap(tester, 'OK');
       await tap(tester, 'OK');
@@ -765,7 +766,7 @@ void main() {
         '500',
       );
       await tester.enterText(field(l10n.applBbch), '12');
-      await tester.tap(find.textContaining(l10n.applStartChoose));
+      await tester.tap(find.text(l10n.applStart));
       await tester.pumpAndSettle();
       await tap(tester, 'OK');
       await tap(tester, 'OK');
@@ -811,12 +812,16 @@ void main() {
       final work = _work({'p1': start});
       server.add('work_sessions', work.id, work.toPayload());
       await open(tester, at: '/spray-applications/new?task=t1');
-      expect(find.textContaining(l10n.applStartChoose), findsNothing);
+      expect(find.text(l10n.applStartHint), findsNothing);
       expect(
-        find.text('${l10n.applStart}: ${AppTime.formatDateTime(start, 'de')}'),
+        find.descendant(
+          of: find.widgetWithText(PickField, l10n.applStart),
+          matching: find.textContaining(AppTime.formatDateTime(start, 'de')),
+        ),
         findsOneWidget,
       );
-      expect(find.textContaining('${l10n.applEnd}: '), findsOneWidget);
+      final end = tester.widget<PickField>(find.widgetWithText(PickField, l10n.applEndNone));
+      expect(end.value, isNotNull);
       // Never guessed: the stage stays empty.
       expect(tester.widget<TextFormField>(field(l10n.applBbch)).controller!.text, isEmpty);
     });
@@ -837,7 +842,7 @@ void main() {
           await tester.tap(find.textContaining('Aufzeichnung erfassen:'));
           await tester.pumpAndSettle();
           expect(find.text(l10n.applAdd), findsOneWidget);
-          expect(find.textContaining(l10n.applStartChoose), findsNothing);
+          expect(find.text(l10n.applStartHint), findsNothing);
         }
         // No tick beside the work.
         expect(server.pushedTo('task_events'), isEmpty);

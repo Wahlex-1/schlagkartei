@@ -118,6 +118,48 @@ abstract class AppLocalizations {
   /// **'Speichern'**
   String get save;
 
+  /// No description provided for @formMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Angaben'**
+  String get formMore;
+
+  /// No description provided for @formCheck.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Bitte noch eine Angabe prüfen, sie ist rot markiert.} other{Bitte noch {count} Angaben prüfen, sie sind rot markiert.}}'**
+  String formCheck(int count);
+
+  /// No description provided for @formWhenWho.
+  ///
+  /// In de, this message translates to:
+  /// **'Wann und wer'**
+  String get formWhenWho;
+
+  /// No description provided for @formWhen.
+  ///
+  /// In de, this message translates to:
+  /// **'Wann'**
+  String get formWhen;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute'**
+  String get dayToday;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In de, this message translates to:
+  /// **'Gestern'**
+  String get dayYesterday;
+
+  /// No description provided for @dayTomorrow.
+  ///
+  /// In de, this message translates to:
+  /// **'Morgen'**
+  String get dayTomorrow;
+
   /// No description provided for @cancel.
   ///
   /// In de, this message translates to:
@@ -381,6 +423,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Name'**
   String get adminDisplayName;
+
+  /// No description provided for @adminNameRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen eingeben'**
+  String get adminNameRequired;
 
   /// No description provided for @adminRole.
   ///
@@ -1456,6 +1504,18 @@ abstract class AppLocalizations {
   /// **'Lager'**
   String get stockTitle;
 
+  /// No description provided for @stockInStore.
+  ///
+  /// In de, this message translates to:
+  /// **'{quantity} im Lager'**
+  String stockInStore(String quantity);
+
+  /// No description provided for @stockMovements.
+  ///
+  /// In de, this message translates to:
+  /// **'Buchungen'**
+  String get stockMovements;
+
   /// No description provided for @stockQuantity.
   ///
   /// In de, this message translates to:
@@ -1768,6 +1828,18 @@ abstract class AppLocalizations {
   /// **'Schläge wählen'**
   String get sprayPlotsChoose;
 
+  /// No description provided for @sprayWaterTank.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasser und Tank'**
+  String get sprayWaterTank;
+
+  /// No description provided for @sprayProductRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'{product} entfernen'**
+  String sprayProductRemove(String product);
+
   /// No description provided for @sprayPlotsCount.
   ///
   /// In de, this message translates to:
@@ -1947,6 +2019,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'„Erledigt“ wird später automatisch gesetzt, sobald die Anwendungen erfasst sind.'**
   String get sprayDoneLater;
+
+  /// No description provided for @sprayDraftHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Erst nach der Freigabe erscheint der Plan als Aufgabe.'**
+  String get sprayDraftHint;
 
   /// No description provided for @sprayAll.
   ///
@@ -2134,6 +2212,18 @@ abstract class AppLocalizations {
   /// **'Anwendung erfassen'**
   String get applAdd;
 
+  /// No description provided for @applStageWeather.
+  ///
+  /// In de, this message translates to:
+  /// **'Stadium und Wetter'**
+  String get applStageWeather;
+
+  /// No description provided for @applWarningsOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Hinweis steht oben beim Mittel.} other{{count} Hinweise stehen oben bei den Mitteln.}}'**
+  String applWarningsOpen(int count);
+
   /// No description provided for @applTitleOne.
   ///
   /// In de, this message translates to:
@@ -2212,6 +2302,18 @@ abstract class AppLocalizations {
   /// **'Wetter (optional)'**
   String get applWeather;
 
+  /// No description provided for @applWater.
+  ///
+  /// In de, this message translates to:
+  /// **'Wasser in l/ha (optional)'**
+  String get applWater;
+
+  /// No description provided for @applStartHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag und Uhrzeit gehören in die Aufzeichnung.'**
+  String get applStartHint;
+
   /// No description provided for @applCrop.
   ///
   /// In de, this message translates to:
@@ -2241,6 +2343,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wieder berechnen'**
   String get applTotalReset;
+
+  /// No description provided for @applTotalNoArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird berechnet, sobald Schläge gewählt sind.'**
+  String get applTotalNoArea;
 
   /// No description provided for @applNoCrop.
   ///
@@ -3286,12 +3394,6 @@ abstract class AppLocalizations {
   /// **'Hier zählt nur die Aufzeichnung: Ein Schlag ist fertig, sobald sie für ihn erfasst ist. Wird sie storniert, ist er wieder offen.'**
   String get taskNeedsRecordHint;
 
-  /// No description provided for @applStartChoose.
-  ///
-  /// In de, this message translates to:
-  /// **'Uhrzeit wählen'**
-  String get applStartChoose;
-
   /// No description provided for @applStartRequired.
   ///
   /// In de, this message translates to:
@@ -3309,6 +3411,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Weiterer Dünger'**
   String get fertMore;
+
+  /// No description provided for @fertPlotRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'{plot} entfernen'**
+  String fertPlotRemove(String plot);
 
   /// No description provided for @fertMoreRemove.
   ///
@@ -3454,12 +3562,6 @@ abstract class AppLocalizations {
   /// **'Wo'**
   String get formWhere;
 
-  /// No description provided for @formWhen.
-  ///
-  /// In de, this message translates to:
-  /// **'Wann'**
-  String get formWhen;
-
   /// No description provided for @formWho.
   ///
   /// In de, this message translates to:
@@ -3513,24 +3615,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Notiz'**
   String get noteLabel;
-
-  /// No description provided for @dayToday.
-  ///
-  /// In de, this message translates to:
-  /// **'Heute'**
-  String get dayToday;
-
-  /// No description provided for @dayYesterday.
-  ///
-  /// In de, this message translates to:
-  /// **'Gestern'**
-  String get dayYesterday;
-
-  /// No description provided for @dayTomorrow.
-  ///
-  /// In de, this message translates to:
-  /// **'Morgen'**
-  String get dayTomorrow;
 
   /// No description provided for @taskDueNone.
   ///
@@ -4018,6 +4102,12 @@ abstract class AppLocalizations {
   /// **'Gültig ab {date}'**
   String costRateValidFrom(String date);
 
+  /// No description provided for @costRateValidFromLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Gültig ab'**
+  String get costRateValidFromLabel;
+
   /// No description provided for @costRateExists.
   ///
   /// In de, this message translates to:
@@ -4065,6 +4155,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Keine Einträge in diesem Zeitraum.'**
   String get reportEmpty;
+
+  /// No description provided for @reportTableMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Spalten: nach rechts wischen'**
+  String get reportTableMore;
+
+  /// No description provided for @reportEnterRates.
+  ///
+  /// In de, this message translates to:
+  /// **'Stundensätze eintragen'**
+  String get reportEnterRates;
 
   /// No description provided for @reportViewPlots.
   ///
@@ -5199,6 +5301,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Pläne'**
   String get sprayTabPlans;
+
+  /// No description provided for @sprayPlansOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch offen'**
+  String get sprayPlansOpen;
 
   /// No description provided for @navMore.
   ///
@@ -6736,12 +6844,6 @@ abstract class AppLocalizations {
   /// **'Stunden'**
   String get machineHoursField;
 
-  /// No description provided for @machineHoursDay.
-  ///
-  /// In de, this message translates to:
-  /// **'Tag: {date}'**
-  String machineHoursDay(String date);
-
   /// No description provided for @machineHoursNote.
   ///
   /// In de, this message translates to:
@@ -7816,6 +7918,12 @@ abstract class AppLocalizations {
   /// **'Erntejahr {year}'**
   String fertSeasonShort(int year);
 
+  /// No description provided for @fertSeasonLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Erntejahr'**
+  String get fertSeasonLabel;
+
   /// No description provided for @fertRecords.
   ///
   /// In de, this message translates to:
@@ -7942,6 +8050,12 @@ abstract class AppLocalizations {
   /// **'Dünger'**
   String get fertFertiliser;
 
+  /// No description provided for @fertWhat.
+  ///
+  /// In de, this message translates to:
+  /// **'Dünger und Menge'**
+  String get fertWhat;
+
   /// No description provided for @fertFertiliserRequired.
   ///
   /// In de, this message translates to:
@@ -7978,6 +8092,12 @@ abstract class AppLocalizations {
   /// **'Fläche'**
   String get fertAreaHa;
 
+  /// No description provided for @fertAreaInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Fläche größer als 0 eingeben oder leer lassen für den ganzen Schlag'**
+  String get fertAreaInvalid;
+
   /// No description provided for @fertApplicator.
   ///
   /// In de, this message translates to:
@@ -7995,6 +8115,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bedarf ermitteln'**
   String get fertNeedAdd;
+
+  /// No description provided for @fertNeedInputs.
+  ///
+  /// In de, this message translates to:
+  /// **'Angaben zur Berechnung'**
+  String get fertNeedInputs;
+
+  /// No description provided for @fertNeedResult.
+  ///
+  /// In de, this message translates to:
+  /// **'Ergebnis'**
+  String get fertNeedResult;
 
   /// No description provided for @fertNeedDelete.
   ///
@@ -8080,11 +8212,11 @@ abstract class AppLocalizations {
   /// **'Ermittelt am {date}'**
   String fertDeterminedOn(String date);
 
-  /// No description provided for @fertDeterminedOnSet.
+  /// No description provided for @fertDeterminedLabel.
   ///
   /// In de, this message translates to:
-  /// **'Datum der Ermittlung setzen'**
-  String get fertDeterminedOnSet;
+  /// **'Ermittelt am (optional)'**
+  String get fertDeterminedLabel;
 
   /// No description provided for @fertUnitName.
   ///
@@ -8596,6 +8728,12 @@ abstract class AppLocalizations {
   /// **'Name'**
   String get fertName;
 
+  /// No description provided for @fertContent.
+  ///
+  /// In de, this message translates to:
+  /// **'Gehalte'**
+  String get fertContent;
+
   /// No description provided for @fertFertiliserAdd.
   ///
   /// In de, this message translates to:
@@ -8805,6 +8943,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Sperrfristen für N-Dünger'**
   String get fertClosedPeriods;
+
+  /// No description provided for @fertLimits.
+  ///
+  /// In de, this message translates to:
+  /// **'Grenzwerte'**
+  String get fertLimits;
+
+  /// No description provided for @fertDeadlines.
+  ///
+  /// In de, this message translates to:
+  /// **'Fristen'**
+  String get fertDeadlines;
 
   /// No description provided for @fertRuleClosedArable.
   ///
@@ -10858,6 +11008,12 @@ abstract class AppLocalizations {
   /// **'Gemarkung suchen'**
   String get cadastreSearch;
 
+  /// No description provided for @cadastreSearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Namen eintippen und aus der Liste wählen'**
+  String get cadastreSearchHint;
+
   /// No description provided for @cadastreLoad.
   ///
   /// In de, this message translates to:
@@ -10941,6 +11097,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Verbinden und Probesicherung'**
   String get serverBoxConnect;
+
+  /// No description provided for @serverBoxMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Tragen Sie Benutzerkennung und Passwort der Storage Box ein.'**
+  String get serverBoxMissing;
+
+  /// No description provided for @serverUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Geht erst, wenn der Helfer auf dem Server läuft (siehe oben).'**
+  String get serverUnavailable;
+
+  /// No description provided for @serverRefresh.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu laden'**
+  String get serverRefresh;
 
   /// No description provided for @farmSwitchTitle.
   ///
@@ -11158,6 +11332,18 @@ abstract class AppLocalizations {
   /// **'Dichte fehlt: kg lassen sich nicht in Liter umrechnen, der Verbrauch geht nicht vom Lager ab.'**
   String get productDensityMissing;
 
+  /// No description provided for @productDensityEnter.
+  ///
+  /// In de, this message translates to:
+  /// **'Dichte eintragen'**
+  String get productDensityEnter;
+
+  /// No description provided for @productDensityShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Dichte fehlt'**
+  String get productDensityShort;
+
   /// No description provided for @productPiecesNoStock.
   ///
   /// In de, this message translates to:
@@ -11241,6 +11427,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Kein fester Preis hinterlegt'**
   String get priceNone;
+
+  /// No description provided for @priceMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Preis fehlt'**
+  String get priceMissing;
+
+  /// No description provided for @priceMissingHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Preis fehlt dieses Mittel in den Kosten. Tragen Sie einen festen Preis ein oder buchen Sie den Einkauf mit Preis.'**
+  String get priceMissingHint;
 
   /// No description provided for @priceAdd.
   ///

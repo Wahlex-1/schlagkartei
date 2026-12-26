@@ -6,6 +6,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../../stock/stock.dart';
 import '../products/product_texts.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import 'stock_texts.dart';
 
@@ -165,24 +166,6 @@ class _BookingDialogState extends State<_BookingDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.event),
-                  label: Text('${l10n.stockDate}: ${formatDate(_day, locale)}'),
-                  onPressed: () async {
-                    final today = berlinToday();
-                    final picked = await pickDate(
-                      context: context,
-                      initialDate: _day,
-                      firstDate: DateTime(today.year - 2),
-                      lastDate: today,
-                      locale: Locale(locale.split('-').first),
-                    );
-                    if (picked != null) {
-                      setState(() => _day = DateTime.utc(picked.year, picked.month, picked.day));
-                    }
-                  },
-                ),
-                const SizedBox(height: 12),
                 if (_withPackages) ...[
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -217,6 +200,7 @@ class _BookingDialogState extends State<_BookingDialog> {
                     ),
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
+                  const SizedBox(height: 12),
                   TextFormField(
                     controller: _price,
                     decoration: InputDecoration(labelText: l10n.stockUnitPrice(unit)),
@@ -228,12 +212,14 @@ class _BookingDialogState extends State<_BookingDialog> {
                     },
                   ),
                 ] else ...[
-                  if (widget.mode == BookingMode.inventory)
+                  if (widget.mode == BookingMode.inventory) ...[
                     Text(
                       l10n.stockBooked(
                         quantityText(widget.booked, widget.product.unit, l10n, locale),
                       ),
                     ),
+                    const SizedBox(height: 12),
+                  ],
                   TextFormField(
                     controller: _amount,
                     autofocus: true,
@@ -262,12 +248,32 @@ class _BookingDialogState extends State<_BookingDialog> {
                     ),
                   ],
                 ],
+                const SizedBox(height: 12),
+                PickField(
+                  label: l10n.stockDate,
+                  value: fullDayText(l10n, _day, locale),
+                  onTap: () async {
+                    final today = berlinToday();
+                    final picked = await pickDate(
+                      context: context,
+                      initialDate: _day,
+                      firstDate: DateTime(today.year - 2),
+                      lastDate: today,
+                      locale: Locale(locale.split('-').first),
+                    );
+                    if (picked != null) {
+                      setState(() => _day = DateTime.utc(picked.year, picked.month, picked.day));
+                    }
+                  },
+                ),
+                const SizedBox(height: 12),
                 TextFormField(
                   controller: _notes,
                   decoration: InputDecoration(labelText: l10n.stockNotes),
                   minLines: 1,
                   maxLines: 3,
                   maxLength: 2000,
+                  buildCounter: counterNearLimit,
                 ),
               ],
             ),

@@ -173,6 +173,9 @@ String _p(Map<String, dynamic> params, String key, String locale) => switch (par
     DateTime.parse(s),
     locale,
   ),
+  // Month and day of a deadline: "10-01" is the 1st of October.
+  final String s when RegExp(r'^\d{2}-\d{2}$').hasMatch(s) =>
+    '${s.substring(3)}.${s.substring(0, 2)}.',
   final Object o => o.toString(),
   null => '',
 };

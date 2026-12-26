@@ -11,6 +11,7 @@ import '../../research/research.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'research_consent.dart';
 
@@ -139,7 +140,10 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
       ];
     } else if (!state.available) {
       children = [
-        Padding(padding: const EdgeInsets.all(20), child: Text(l10n.researchUnavailable)),
+        Padding(
+          padding: Readable.padding(context, const EdgeInsets.all(20)),
+          child: Text(l10n.researchUnavailable),
+        ),
       ];
     } else {
       final status = switch (state.status) {
@@ -234,11 +238,14 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
         ),
         if (researcher != null && researcher.isNamed)
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+            padding: Readable.padding(context, const EdgeInsets.fromLTRB(20, 8, 20, 8)),
             child: ResearchConsentText(researcher: researcher),
           )
         else
-          Padding(padding: const EdgeInsets.all(20), child: Text(l10n.researchUnreachable)),
+          Padding(
+            padding: Readable.padding(context, const EdgeInsets.all(20)),
+            child: Text(l10n.researchUnreachable),
+          ),
       ];
     }
 

@@ -16,6 +16,7 @@ import '../stock/stock_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
 import 'product_dialogs.dart';
+import 'product_prices.dart';
 import 'product_texts.dart';
 
 final productsProvider = StreamProvider<List<ProductInfo>>((ref) {
@@ -122,7 +123,14 @@ class _ProductTile extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final p = product;
     final approval = approvalText(l10n, p, locale);
-    final error = Theme.of(context).colorScheme.error;
+    final theme = Theme.of(context);
+    final error = theme.colorScheme.error;
+    final price = ref.watch(pricesVisibleProvider) ? ref.watch(productPriceProvider(p.id)) : null;
+    final unit = productUnitText(l10n, p.unit);
+    final missing = [
+      if (price case (known: true, price: null)) l10n.priceMissing,
+      if (price != null && densityMissing(p)) l10n.productDensityShort,
+    ];
     return ListTile(
       leading: Icon(switch (p.kind) {
         ProductKind.ppp => Icons.science_outlined,
@@ -130,36 +138,65 @@ class _ProductTile extends ConsumerWidget {
         ProductKind.other => Icons.inventory_2_outlined,
       }),
       title: Text(p.name),
-      subtitle: Text(
-        [
-          ?p.registrationNumber,
-          if (p.activeSubstances.isNotEmpty)
-            p.activeSubstances.map((s) => substanceText(s, locale)).join(', ')
-          else
-            productKindText(l10n, p.kind),
-          productUnitText(l10n, p.unit),
-        ].join(' · '),
-      ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (stock != null)
-            Text(
-              quantityText(stock, p.unit, l10n, locale),
-              style: TextStyle(color: stock < 0 ? error : null),
+          // What is there and what it costs, then what it is.
+          Text.rich(
+            TextSpan(
+              children: [
+                if (stock != null)
+                  TextSpan(
+                    text: l10n.stockInStore(quantityText(stock, p.unit, l10n, locale)),
+                    style: TextStyle(
+                      color: stock < 0 ? error : theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  )
+                else if (price?.price == null)
+                  TextSpan(text: unit),
+                if (price?.price case final value?)
+                  TextSpan(
+                    text:
+                        '${stock == null ? '' : ' · '}'
+                        '${productPriceText(l10n, value, p.unit, locale)}',
+                  ),
+              ],
             ),
-          if (approval != null) ...[
-            const SizedBox(width: 12),
-            Tooltip(
+          ),
+          Text(
+            [
+              ?p.registrationNumber,
+              if (p.activeSubstances.isNotEmpty)
+                p.activeSubstances.map((s) => substanceText(s, locale)).join(', ')
+              else
+                productKindText(l10n, p.kind),
+            ].join(' · '),
+          ),
+          if (missing.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Row(
+                children: [
+                  Icon(Icons.warning_amber, size: 16, color: error),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(missing.join(' · '), style: TextStyle(color: error)),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+      trailing: approval == null
+          ? const Icon(Icons.chevron_right)
+          : Tooltip(
               message: approval.text,
               child: Icon(
                 approval.warn ? Icons.block : Icons.verified_outlined,
                 color: approval.warn ? error : null,
               ),
             ),
-          ],
-        ],
-      ),
       onTap: () => context.push('/products/${p.id}'),
     );
   }

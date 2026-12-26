@@ -94,6 +94,7 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
   final _name = TextEditingController();
   String _role = 'seasonal';
   String _language = 'de';
+  var _missing = false;
 
   @override
   void dispose() {
@@ -112,7 +113,13 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
           TextField(
             controller: _name,
             autofocus: true,
-            decoration: InputDecoration(labelText: l10n.adminDisplayName),
+            decoration: InputDecoration(
+              labelText: l10n.adminDisplayName,
+              errorText: _missing ? l10n.adminNameRequired : null,
+            ),
+            onChanged: (_) {
+              if (_missing) setState(() => _missing = false);
+            },
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
@@ -142,7 +149,11 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
         FilledButton(
           onPressed: () {
             final name = _name.text.trim();
-            if (name.isNotEmpty) Navigator.pop(context, (name, _role, _language));
+            if (name.isEmpty) {
+              setState(() => _missing = true);
+            } else {
+              Navigator.pop(context, (name, _role, _language));
+            }
           },
           child: Text(l10n.save),
         ),
