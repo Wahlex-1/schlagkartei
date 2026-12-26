@@ -22,6 +22,7 @@ import '../plots/purpose_texts.dart';
 import '../products/add_product.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'application_crop_choice.dart';
@@ -345,9 +346,9 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     final stage = _bbch.text.trim();
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(widget.plan == null ? l10n.sprayPlanAdd : l10n.sprayEdit),
-        actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
+        actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
       ),
       body: Form(
         key: _form,

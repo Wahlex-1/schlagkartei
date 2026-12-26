@@ -32,6 +32,7 @@ import '../tasks/done_task_save.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/record_tick.dart';
 import '../tasks/task_texts.dart';
+import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
@@ -554,9 +555,9 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     );
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(l10n.applAdd),
-        actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
+        actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
       ),
       body: Form(
         key: _form,

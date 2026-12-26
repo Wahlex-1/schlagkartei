@@ -13,6 +13,7 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart' show pickDate;
 import 'fert_texts.dart';
@@ -34,7 +35,7 @@ class FertNeedScreen extends ConsumerWidget {
     final error = catalog.error ?? needs.error ?? plots.error;
     if (!catalog.hasValue || !needs.hasValue || !plots.hasValue) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.fertNeedAdd)),
+        appBar: PageBar(title: Text(l10n.fertNeedAdd)),
         body: Center(
           child: error == null ? const CircularProgressIndicator() : Text(errorText(l10n, error)),
         ),
@@ -403,7 +404,7 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
     final nOverride = Units.parse(_nOverride.text);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(widget.need == null ? l10n.fertNeedAdd : widget.need!.name),
         actions: [
           if (widget.need != null)
@@ -412,7 +413,7 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
               icon: const Icon(Icons.delete_outline),
               onPressed: _busy ? null : _delete,
             ),
-          TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save)),
+          SaveAction(label: l10n.save, onPressed: _busy ? null : _save),
         ],
       ),
       body: Form(

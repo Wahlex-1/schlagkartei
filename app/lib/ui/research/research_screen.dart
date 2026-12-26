@@ -244,6 +244,7 @@ class _ResearchScreenState extends ConsumerState<ResearchScreen> {
 
     return AppPage(
       title: l10n.researchTitle,
+      backTo: '/settings',
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(

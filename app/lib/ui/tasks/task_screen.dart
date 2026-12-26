@@ -52,7 +52,7 @@ class TaskScreen extends ConsumerWidget {
 
     if (task == null || me == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.tasksTitle)),
+        appBar: PageBar(title: Text(l10n.tasksTitle)),
         body: Center(
           child: switch (tasks) {
             AsyncError(:final error) => Text(errorText(l10n, error)),

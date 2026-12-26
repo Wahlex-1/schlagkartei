@@ -17,6 +17,7 @@ import '../../sync/server_features.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../work/work_session_texts.dart';
 import 'fert_texts.dart';
@@ -70,93 +71,83 @@ class _FertilisingScreenState extends ConsumerState<FertilisingScreen> {
     final now = seasonOf(DateTime.now());
     final tab = isAdmin ? _tab : _Tab.records;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.fertTitle),
-        actions: [
-          DropdownButton<int>(
-            value: season,
-            underline: const SizedBox.shrink(),
-            items: [
-              for (var y = now + 1; y >= now - 4; y--)
-                DropdownMenuItem(value: y, child: Text(l10n.fertSeasonShort(y))),
-            ],
-            onChanged: (v) => ref.read(fertSeasonProvider.notifier).set(v ?? season),
-          ),
-          if (isAdmin)
-            PopupMenuButton<String>(
-              enabled: !_busy,
-              onSelected: (v) => switch (v) {
-                'pdf' || 'xlsx' => _export(v),
-                'done' => context.push(
-                  '/tasks/new',
-                  extra: const TaskPrefill(done: true, workTypeKey: 'fertilising'),
-                ),
-                final path => context.push(path),
-              },
-              itemBuilder: (_) => [
-                // A finished task with its records and working hours (ADR-112).
-                if (ref.read(serverFeaturesProvider).value?.contains(ServerFeature.doneTasks) ??
-                    false) ...[
-                  PopupMenuItem(value: 'done', child: Text(l10n.taskAddDone)),
-                  const PopupMenuDivider(),
-                ],
-                PopupMenuItem(value: '/fertilising/fertilisers', child: Text(l10n.fertFertilisers)),
-                PopupMenuItem(value: '/fertilising/zones', child: Text(l10n.fertZones)),
-                PopupMenuItem(value: '/fertilising/rules', child: Text(l10n.fertRules)),
+    // One main action per part, as on the other pages (ADR-116).
+    final add = switch (tab) {
+      _Tab.records => (l10n.fertRecordAdd, '/fertilising/records/new'),
+      _Tab.needs => (l10n.fertNeedAdd, '/fertilising/needs/new'),
+      _Tab.plans => (l10n.fertPlanAdd, '/fertilising/plans/new'),
+      _Tab.evaluation => null,
+    };
+
+    return AppPage(
+      title: l10n.fertTitle,
+      actions: [
+        if (isAdmin)
+          PopupMenuButton<String>(
+            enabled: !_busy,
+            onSelected: (v) => switch (v) {
+              'pdf' || 'xlsx' => _export(v),
+              'done' => context.push(
+                '/tasks/new',
+                extra: const TaskPrefill(done: true, workTypeKey: 'fertilising'),
+              ),
+              final path => context.push(path),
+            },
+            itemBuilder: (_) => [
+              // A finished task with its records and working hours (ADR-112).
+              if (ref.read(serverFeaturesProvider).value?.contains(ServerFeature.doneTasks) ??
+                  false) ...[
+                PopupMenuItem(value: 'done', child: Text(l10n.taskAddDone)),
                 const PopupMenuDivider(),
-                PopupMenuItem(value: 'pdf', child: Text(l10n.fertExportPdf)),
-                PopupMenuItem(value: 'xlsx', child: Text(l10n.fertExportXlsx)),
               ],
-            ),
+              PopupMenuItem(value: '/fertilising/fertilisers', child: Text(l10n.fertFertilisers)),
+              PopupMenuItem(value: '/fertilising/zones', child: Text(l10n.fertZones)),
+              PopupMenuItem(value: '/fertilising/rules', child: Text(l10n.fertRules)),
+              const PopupMenuDivider(),
+              PopupMenuItem(value: 'pdf', child: Text(l10n.fertExportPdf)),
+              PopupMenuItem(value: 'xlsx', child: Text(l10n.fertExportXlsx)),
+            ],
+          ),
+        if (add case (final label, final path))
+          AddAction(tooltip: label, onPressed: () => context.push(path)),
+      ],
+      bottom: isAdmin
+          ? PageTabs<_Tab>(
+              tabs: {
+                _Tab.records: l10n.fertRecords,
+                _Tab.needs: l10n.fertNeeds,
+                _Tab.plans: l10n.fertPlans,
+                _Tab.evaluation: l10n.fertEvaluation,
+              },
+              current: tab,
+              onChanged: (t) => setState(() => _tab = t),
+            )
+          : null,
+      body: Column(
+        children: [
+          FilterBar(
+            children: [
+              DropdownButton<int>(
+                value: season,
+                underline: const SizedBox.shrink(),
+                items: [
+                  for (var y = now + 1; y >= now - 4; y--)
+                    DropdownMenuItem(value: y, child: Text(l10n.fertSeasonShort(y))),
+                ],
+                onChanged: (v) => ref.read(fertSeasonProvider.notifier).set(v ?? season),
+              ),
+            ],
+          ),
+          Expanded(
+            child: switch (tab) {
+              _Tab.records => _RecordsList(season: season),
+              _Tab.needs => _NeedsList(season: season),
+              _Tab.plans => const _PlansList(),
+              _Tab.evaluation => _EvaluationView(season: season),
+            },
+          ),
         ],
-        bottom: isAdmin
-            ? PreferredSize(
-                preferredSize: const Size.fromHeight(52),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: SegmentedButton<_Tab>(
-                      showSelectedIcon: false,
-                      segments: [
-                        ButtonSegment(value: _Tab.records, label: Text(l10n.fertRecords)),
-                        ButtonSegment(value: _Tab.needs, label: Text(l10n.fertNeeds)),
-                        ButtonSegment(value: _Tab.plans, label: Text(l10n.fertPlans)),
-                        ButtonSegment(value: _Tab.evaluation, label: Text(l10n.fertEvaluation)),
-                      ],
-                      selected: {tab},
-                      onSelectionChanged: (s) => setState(() => _tab = s.single),
-                    ),
-                  ),
-                ),
-              )
-            : null,
       ),
-      floatingActionButton: switch (tab) {
-        _Tab.records => FloatingActionButton.extended(
-          icon: const Icon(Icons.add),
-          label: Text(l10n.fertRecordAdd),
-          onPressed: () => context.push('/fertilising/records/new'),
-        ),
-        _Tab.needs => FloatingActionButton.extended(
-          icon: const Icon(Icons.add),
-          label: Text(l10n.fertNeedAdd),
-          onPressed: () => context.push('/fertilising/needs/new'),
-        ),
-        _Tab.plans => FloatingActionButton.extended(
-          icon: const Icon(Icons.add),
-          label: Text(l10n.fertPlanAdd),
-          onPressed: () => context.push('/fertilising/plans/new'),
-        ),
-        _Tab.evaluation => null,
-      },
-      body: switch (tab) {
-        _Tab.records => _RecordsList(season: season),
-        _Tab.needs => _NeedsList(season: season),
-        _Tab.plans => const _PlansList(),
-        _Tab.evaluation => _EvaluationView(season: season),
-      },
     );
   }
 }
@@ -169,13 +160,6 @@ Widget _loading<T>(AsyncValue<T> value, AppLocalizations l10n, Widget Function(T
       ),
       _ => const Center(child: CircularProgressIndicator()),
     };
-
-Widget _empty(String text) => Center(
-  child: Padding(
-    padding: const EdgeInsets.all(32),
-    child: Text(text, textAlign: TextAlign.center),
-  ),
-);
 
 class _RecordsList extends ConsumerWidget {
   const _RecordsList({required this.season});
@@ -191,10 +175,17 @@ class _RecordsList extends ConsumerWidget {
     final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
     return _loading(ref.watch(fertRecordsProvider(season)), l10n, (all) {
       final records = validFertiliserRecords(all);
-      if (records.isEmpty) return _empty(l10n.fertRecordsEmpty);
+      if (records.isEmpty) {
+        return EmptyState(
+          icon: Icons.grass_outlined,
+          text: l10n.fertRecordsEmpty,
+          actionLabel: l10n.fertRecordAdd,
+          onAction: () => context.push('/fertilising/records/new'),
+        );
+      }
       final total = records.fold(0.0, (s, r) => s + r.amountKg);
       return ListView(
-        padding: const EdgeInsets.only(top: 8, bottom: 96),
+        padding: EdgeInsets.only(top: 8, bottom: 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           InsetGroup(
             header: l10n.fertRecordsHeader(records.length, kg(total, locale)),
@@ -323,7 +314,7 @@ class _NeedsList extends ConsumerWidget {
           if (!names.contains(n.name) && n.plotIds.any(current.contains)) n.name,
       ];
       return ListView(
-        padding: const EdgeInsets.only(top: 8, bottom: 96),
+        padding: EdgeInsets.only(top: 8, bottom: 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           if (missing.isNotEmpty)
             InsetGroup(
@@ -376,9 +367,16 @@ class _PlansList extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     return _loading(ref.watch(fertAdminPlansProvider), l10n, (plans) {
-      if (plans.isEmpty) return _empty(l10n.fertPlansEmpty);
+      if (plans.isEmpty) {
+        return EmptyState(
+          icon: Icons.grass_outlined,
+          text: l10n.fertPlansEmpty,
+          actionLabel: l10n.fertPlanAdd,
+          onAction: () => context.push('/fertilising/plans/new'),
+        );
+      }
       return ListView(
-        padding: const EdgeInsets.only(top: 8, bottom: 96),
+        padding: EdgeInsets.only(top: 8, bottom: 24 + MediaQuery.paddingOf(context).bottom),
         children: [
           InsetGroup(
             dividerIndent: 16,

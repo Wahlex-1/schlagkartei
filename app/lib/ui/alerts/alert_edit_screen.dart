@@ -17,6 +17,7 @@ import '../../work/gps_assignment.dart';
 import '../messages.dart';
 import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
+import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
 import 'alert_texts.dart';
@@ -163,9 +164,9 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
     return DiscardGuard(
       dirty: _dirty,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: PageBar(
           title: Text(l10n.alertNew),
-          actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
+          actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
         ),
         body: ListView(
           padding: Readable.padding(context, const EdgeInsets.all(16)),
@@ -284,6 +285,7 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
                   ),
               ],
             ),
+            const SizedBox(height: 12),
             TextField(
               controller: _incidence,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),

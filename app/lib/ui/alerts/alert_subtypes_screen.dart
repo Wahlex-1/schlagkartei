@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'alert_texts.dart';
 
@@ -37,6 +38,7 @@ class AlertSubtypesScreen extends ConsumerWidget {
 
     return AppPage(
       title: l10n.alertSubtypesTitle,
+      backTo: '/settings',
       actions: [
         AddAction(
           tooltip: l10n.alertSubtypeAdd,
@@ -49,7 +51,7 @@ class AlertSubtypesScreen extends ConsumerWidget {
           padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(32, 8, 32, 0),
+              padding: Readable.padding(context, const EdgeInsets.fromLTRB(32, 8, 32, 0)),
               child: Text(l10n.alertSubtypesHint, style: Theme.of(context).textTheme.bodySmall),
             ),
             for (final category in AlertCategory.values)

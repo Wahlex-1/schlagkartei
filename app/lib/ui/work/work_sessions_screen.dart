@@ -34,6 +34,11 @@ class WorkSessionsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final services = ref.watch(servicesProvider);
     final sessions = ref.watch(workSessionsProvider);
+    // On the phone work can be started right away, also without a task
+    // (ADR-106); the web has no live work and books afterwards only.
+    void add() => services?.liveWork == null
+        ? unawaited(context.push('/work/new'))
+        : unawaited(_chooseAdd(context));
 
     return AppPage(
       title: l10n.navWork,
@@ -45,18 +50,11 @@ class WorkSessionsScreen extends ConsumerWidget {
             icon: const Icon(Icons.sync),
             onPressed: () => unawaited(services!.scheduler!.runNow()),
           ),
-        AddAction(
-          tooltip: l10n.workAdd,
-          // On the phone work can be started right away, also without a task
-          // (ADR-106); the web has no live work and books afterwards only.
-          onPressed: () => services?.liveWork == null
-              ? context.push('/work/new')
-              : unawaited(_chooseAdd(context)),
-        ),
         PopupMenuButton<String>(
           onSelected: (v) => context.push('/work/deleted'),
           itemBuilder: (_) => [PopupMenuItem(value: 'deleted', child: Text(l10n.workDeleted))],
         ),
+        AddAction(tooltip: l10n.workAdd, onPressed: add),
       ],
       body: Column(
         children: [
@@ -65,8 +63,11 @@ class WorkSessionsScreen extends ConsumerWidget {
           Expanded(
             child: switch (sessions) {
               AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
-              AsyncData(:final value) when visibleSessions(value).isEmpty => Center(
-                child: Text(l10n.workEmpty),
+              AsyncData(:final value) when visibleSessions(value).isEmpty => EmptyState(
+                icon: Icons.history,
+                text: l10n.workIntro,
+                actionLabel: l10n.workAdd,
+                onAction: add,
               ),
               AsyncData(:final value) => _SessionList(all: value, shown: visibleSessions(value)),
               _ => const Center(child: CircularProgressIndicator()),
@@ -88,6 +89,7 @@ class DeletedWorkScreen extends ConsumerWidget {
     final sessions = ref.watch(workSessionsProvider);
     return AppPage(
       title: l10n.workDeleted,
+      backTo: '/work',
       large: false,
       body: switch (sessions) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),

@@ -9,6 +9,7 @@ import '../../machines/machine_upkeep.dart';
 import '../alerts/alert_texts.dart';
 import '../alerts/photo_picker.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 import '../work/work_session_texts.dart';
 
@@ -65,9 +66,9 @@ class _DefectEditScreenState extends ConsumerState<DefectEditScreen> {
         ?.where((m) => m.id == widget.machineId)
         .firstOrNull;
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(l10n.machineDefectReport),
-        actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
+        actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
       ),
       body: ListView(
         padding: Readable.padding(context, const EdgeInsets.all(16)),

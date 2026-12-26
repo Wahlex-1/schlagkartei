@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../assistant/assistant.dart';
 import '../../assistant/prefill.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 
 /// A link from Claude or ChatGPT (ADR-098): the suggestion rides in the link itself
@@ -98,7 +99,7 @@ class _AssistantDraftScreenState extends ConsumerState<AssistantDraftScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.assistantTitle)),
+      appBar: PageBar(title: Text(l10n.assistantTitle)),
       body: Center(
         child: _failed
             ? Padding(

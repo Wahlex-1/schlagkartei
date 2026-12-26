@@ -8,6 +8,7 @@ import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
 
 /// Text for the error codes of the assistant (ADR-095).
 String assistantErrorText(AppLocalizations l10n, Object error) => switch (error) {
@@ -159,7 +160,7 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
     final status = ref.watch(assistantStatusProvider).value;
     final remaining = status?.remaining;
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(l10n.assistantTitle),
         actions: [
           if (turns.isNotEmpty)

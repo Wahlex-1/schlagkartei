@@ -9,6 +9,7 @@ import '../../auth/session.dart';
 import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'assistant_chat.dart';
@@ -160,7 +161,7 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.connectorTitle)),
+      appBar: PageBar(title: Text(l10n.connectorTitle), backTo: '/settings'),
       body: _error != null
           ? Center(child: Text(connectorErrorText(l10n, _error!)))
           : RefreshIndicator(

@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/geometry.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 import 'parcel_picker.dart';
 import 'plot_fields_form.dart';
@@ -143,14 +144,9 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
     final api = ref.watch(servicesProvider)?.plotAdmin;
     final varieties = _varieties;
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(l10n.plotAdd),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
-          ),
-        ],
+        actions: [SaveAction(label: l10n.save, onPressed: _saving ? null : _save)],
       ),
       body: api == null || varieties == null
           ? const Center(child: CircularProgressIndicator())
@@ -217,14 +213,9 @@ class _PlotParcelsScreenState extends ConsumerState<PlotParcelsScreen> {
     final api = ref.watch(servicesProvider)?.plotAdmin;
     final parcels = _parcels;
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(l10n.plotEditParcels),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
-          ),
-        ],
+        actions: [SaveAction(label: l10n.save, onPressed: _saving ? null : _save)],
       ),
       body: api == null || parcels == null
           ? const Center(child: CircularProgressIndicator())

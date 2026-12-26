@@ -35,18 +35,24 @@ class MachineListScreen extends ConsumerWidget {
 
     return AppPage(
       title: l10n.machinesTitle,
+      backTo: '/more',
       actions: [
         if (services?.session.isAdmin ?? false)
-          IconButton(
-            tooltip: l10n.machinesMasterData,
-            icon: const Icon(Icons.edit_note),
+          PageAction(
+            label: l10n.machinesMasterData,
+            icon: Icons.edit_note,
             onPressed: () => context.push('/admin/machines'),
           ),
       ],
       body: machines.value == null
           ? const Center(child: CircularProgressIndicator())
           : list.isEmpty
-          ? Center(child: Text(l10n.machinesEmpty))
+          ? EmptyState(
+              icon: Icons.agriculture_outlined,
+              text: l10n.machinesIntro,
+              actionLabel: (services?.session.isAdmin ?? false) ? l10n.machineAdd : null,
+              onAction: () => context.push('/admin/machines'),
+            )
           : GroupedList(
               itemCount: list.length,
               itemBuilder: (context, i) {

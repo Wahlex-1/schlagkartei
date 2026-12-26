@@ -46,7 +46,7 @@ class SprayApplicationScreen extends ConsumerWidget {
 
     if (a == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.applTitle)),
+        appBar: PageBar(title: Text(l10n.applTitle)),
         body: Center(
           child: switch (all) {
             AsyncError(:final error) => Text(errorText(l10n, error)),

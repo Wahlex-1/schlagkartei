@@ -14,6 +14,7 @@ import '../../map/base_map.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
 import 'plot_layers.dart';
 import 'plots_screen.dart';
 
@@ -138,23 +139,21 @@ class _OutlineEditorScreenState extends ConsumerState<OutlineEditorScreen> {
     final plot = _plot;
     if (plot == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: PageBar(),
         body: Center(child: Text(l10n.plotsEmpty)),
       );
     }
     final drawing = _drawing;
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
+        fullWidth: true,
         title: Text('${l10n.outlineTitle}: ${plot.name}'),
         actions: [
           TextButton(
             onPressed: _saving ? null : () => _save(reset: true),
             child: Text(l10n.outlineReset),
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
-          ),
+          SaveAction(label: l10n.save, onPressed: _saving ? null : _save),
         ],
       ),
       body: Column(

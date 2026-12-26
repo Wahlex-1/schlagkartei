@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../widgets/app_page.dart';
 
 enum SprayPart { plans, applications, products }
 
@@ -13,7 +14,7 @@ class SprayAreaSwitcher extends StatelessWidget implements PreferredSizeWidget {
   final SprayPart current;
 
   @override
-  Size get preferredSize => const Size.fromHeight(52);
+  Size get preferredSize => const Size.fromHeight(60);
 
   static String _path(SprayPart part) => switch (part) {
     SprayPart.plans => '/spray-plans',
@@ -24,33 +25,14 @@ class SprayAreaSwitcher extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-      child: SizedBox(
-        width: double.infinity,
-        child: SegmentedButton<SprayPart>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: SprayPart.plans, label: _OneLine(l10n.sprayTabPlans)),
-            ButtonSegment(value: SprayPart.applications, label: _OneLine(l10n.navApplications)),
-            ButtonSegment(value: SprayPart.products, label: _OneLine(l10n.navProducts)),
-          ],
-          selected: {current},
-          onSelectionChanged: (s) => context.go(_path(s.first)),
-        ),
-      ),
+    return PageTabs<SprayPart>(
+      tabs: {
+        SprayPart.plans: l10n.sprayTabPlans,
+        SprayPart.applications: l10n.navApplications,
+        SprayPart.products: l10n.navProducts,
+      },
+      current: current,
+      onChanged: (part) => context.go(_path(part)),
     );
   }
-}
-
-/// Narrow phones: shrinks a long label ("Anwendungen", "Aplicări") instead of
-/// breaking it inside the word.
-class _OneLine extends StatelessWidget {
-  const _OneLine(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) =>
-      FittedBox(fit: BoxFit.scaleDown, child: Text(text, maxLines: 1, softWrap: false));
 }

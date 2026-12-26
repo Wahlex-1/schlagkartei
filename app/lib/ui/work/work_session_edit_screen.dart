@@ -24,6 +24,7 @@ import '../products/product_texts.dart';
 import '../spray/spray_texts.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
+import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
@@ -69,7 +70,7 @@ class WorkSessionEditScreen extends ConsumerWidget {
 
     if (!ready) {
       return Scaffold(
-        appBar: AppBar(title: Text(correctsId == null ? l10n.workAdd : l10n.workChange)),
+        appBar: PageBar(title: Text(correctsId == null ? l10n.workAdd : l10n.workChange)),
         body: Center(
           child: error != null ? Text(errorText(l10n, error)) : const CircularProgressIndicator(),
         ),
@@ -485,9 +486,9 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     return DiscardGuard(
       dirty: !_busy && _fingerprint() != _initial,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: PageBar(
           title: Text(widget.original == null ? l10n.workAdd : l10n.workChange),
-          actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
+          actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
         ),
         body: ListView(
           padding: Readable.padding(context, const EdgeInsets.all(16)),

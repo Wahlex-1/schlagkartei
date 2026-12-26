@@ -59,23 +59,17 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
       body: Column(
         children: [
           if (services?.sync != null) const SyncStatusBar(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: SegmentedButton<SprayPlanStatus?>(
-                  segments: [
-                    ButtonSegment(value: null, label: Text(l10n.sprayAll)),
-                    for (final s in SprayPlanStatus.values)
-                      ButtonSegment(value: s, label: Text(sprayStatusText(l10n, s))),
-                  ],
-                  selected: {_status},
-                  onSelectionChanged: (v) => setState(() => _status = v.single),
-                ),
+          FilterBar(
+            children: [
+              ChoiceFilter<SprayPlanStatus?>(
+                choices: {
+                  null: l10n.sprayAll,
+                  for (final s in SprayPlanStatus.values) s: sprayStatusText(l10n, s),
+                },
+                current: _status,
+                onChanged: (s) => setState(() => _status = s),
               ),
-            ),
+            ],
           ),
           Expanded(
             child: plans.when(
@@ -86,7 +80,17 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
                   for (final p in all)
                     if (_status == null || p.status == _status) p,
                 ];
-                if (shown.isEmpty) return Center(child: Text(l10n.sprayPlansEmpty));
+                if (all.isEmpty) {
+                  return EmptyState(
+                    icon: Icons.water_drop_outlined,
+                    text: isAdmin ? l10n.sprayPlansIntro : l10n.sprayPlansIntroOthers,
+                    actionLabel: isAdmin ? l10n.sprayPlanAdd : null,
+                    onAction: () => context.push('/spray-plans/new'),
+                  );
+                }
+                if (shown.isEmpty) {
+                  return EmptyState(icon: Icons.filter_alt_outlined, text: l10n.listNoMatch);
+                }
                 return GroupedList(
                   itemCount: shown.length,
                   itemBuilder: (context, i) {

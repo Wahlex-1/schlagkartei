@@ -17,6 +17,7 @@ import '../../work/work_session.dart';
 import '../plots/plots_screen.dart';
 import '../spray/application_texts.dart';
 import '../spray/spray_texts.dart';
+import '../widgets/app_page.dart';
 import '../work/work_session_texts.dart';
 
 /// Active tasks; seasonal workers only see those assigned to them (§2, ADR-032).
@@ -106,33 +107,15 @@ class WorkAreaSwitch extends StatelessWidget implements PreferredSizeWidget {
   final bool tasks;
 
   @override
-  Size get preferredSize => const Size.fromHeight(56);
+  Size get preferredSize => const Size.fromHeight(60);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: SizedBox(
-        width: double.infinity,
-        child: SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: true,
-              label: Text(l10n.tasksTitle),
-              icon: const Icon(Icons.task_alt),
-            ),
-            ButtonSegment(
-              value: false,
-              label: Text(l10n.workTitle),
-              icon: const Icon(Icons.history),
-            ),
-          ],
-          selected: {tasks},
-          onSelectionChanged: (v) => context.go(v.single ? '/tasks' : '/work'),
-        ),
-      ),
+    return PageTabs<bool>(
+      tabs: {true: l10n.tasksTitle, false: l10n.workTitle},
+      current: tasks,
+      onChanged: (tasks) => context.go(tasks ? '/tasks' : '/work'),
     );
   }
 }

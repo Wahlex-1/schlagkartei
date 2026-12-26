@@ -10,6 +10,7 @@ import '../messages.dart';
 import '../products/add_product.dart';
 import '../products/product_dialogs.dart';
 import '../products/product_texts.dart';
+import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
@@ -53,23 +54,22 @@ class FertilisersScreen extends ConsumerWidget {
     final fertilisers = ref.watch(fertilisersProvider);
     String c(double? v) => v == null ? '–' : Units.decimal(v, locale, digits: v % 1 == 0 ? 0 : 2);
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(l10n.fertFertilisers),
         actions: [
-          IconButton(
-            tooltip: l10n.fertFromCatalog,
-            icon: const Icon(Icons.library_add_outlined),
+          PageAction(
+            label: l10n.fertFromCatalog,
+            icon: Icons.library_add_outlined,
             onPressed: () => _fromCatalog(context, ref, fertilisers.value ?? const []),
           ),
+          AddAction(
+            tooltip: l10n.fertFertiliserAdd,
+            onPressed: () => showAppSheet<Fertiliser>(
+              context,
+              builder: (_) => const FertiliserForm(fertiliser: null),
+            ),
+          ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.add),
-        label: Text(l10n.fertFertiliserAdd),
-        onPressed: () => showAppSheet<Fertiliser>(
-          context,
-          builder: (_) => const FertiliserForm(fertiliser: null),
-        ),
       ),
       body: switch (fertilisers) {
         AsyncData(:final value) when value.isEmpty => Center(
@@ -138,7 +138,7 @@ class _CatalogPickerState extends State<CatalogPicker> {
         if (_query.isEmpty || f.name.toLowerCase().contains(_query)) f,
     ];
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(l10n.fertFromCatalog),
         actions: [
           if (!widget.single)
@@ -298,9 +298,9 @@ class _FertiliserFormState extends ConsumerState<FertiliserForm> {
     );
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(f == null ? l10n.fertFertiliserAdd : f!.name),
-        actions: [TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save))],
+        actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
       ),
       body: Form(
         key: _form,
@@ -443,7 +443,7 @@ class _FertZonesScreenState extends ConsumerState<FertZonesScreen> {
         .whereType<DateTime>()
         .fold<DateTime?>(null, (a, b) => a == null || b.isAfter(a) ? b : a);
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(l10n.fertZones),
         actions: [
           IconButton(
@@ -733,7 +733,7 @@ class _FertRulesScreenState extends ConsumerState<FertRulesScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text('${l10n.fertRules} · ${l10n.fertSeasonShort(season)}'),
         actions: [
           PopupMenuButton<String>(
@@ -741,7 +741,7 @@ class _FertRulesScreenState extends ConsumerState<FertRulesScreen> {
             onSelected: (_) => _save(reset: true),
             itemBuilder: (_) => [PopupMenuItem(value: 'reset', child: Text(l10n.fertRulesReset))],
           ),
-          TextButton(onPressed: _busy || state == null ? null : _save, child: Text(l10n.save)),
+          SaveAction(label: l10n.save, onPressed: _busy || state == null ? null : _save),
         ],
       ),
       body: _error != null

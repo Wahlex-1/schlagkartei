@@ -40,9 +40,10 @@ class SprayApplicationsScreen extends ConsumerWidget {
       bottom: const SprayAreaSwitcher(current: SprayPart.applications),
       actions: [
         if (services?.session.isAdmin ?? false)
-          IconButton(
-            tooltip: l10n.exportTitle,
-            icon: const Icon(Icons.download_outlined),
+          PageAction(
+            label: l10n.exportTitle,
+            shortLabel: l10n.exportShort,
+            icon: Icons.download_outlined,
             onPressed: () => showExportDialog(context),
           ),
         if (services?.scheduler != null)
@@ -70,7 +71,12 @@ class SprayApplicationsScreen extends ConsumerWidget {
           Expanded(
             child: switch (applications) {
               AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
-              AsyncData(:final value) when value.isEmpty => Center(child: Text(l10n.applEmpty)),
+              AsyncData(:final value) when value.isEmpty => EmptyState(
+                icon: Icons.water_drop_outlined,
+                text: l10n.applIntro,
+                actionLabel: l10n.applAdd,
+                onAction: () => context.push('/spray-applications/new'),
+              ),
               AsyncData(:final value) => _ApplicationList(applications: value),
               _ => const Center(child: CircularProgressIndicator()),
             },

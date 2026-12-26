@@ -127,7 +127,7 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
 
     if (a == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.alertsTitle)),
+        appBar: PageBar(title: Text(l10n.alertsTitle)),
         body: Center(
           child: switch (all) {
             AsyncError(:final error) => Text(alertErrorText(l10n, error)),

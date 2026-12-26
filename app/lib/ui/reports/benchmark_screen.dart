@@ -136,6 +136,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
 
     return AppPage(
       title: l10n.benchmarkTitle,
+      backTo: '/reports',
       body: RefreshIndicator(
         onRefresh: _load,
         child: ListView(

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../assistant/assistant.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'assistant_chat.dart';
@@ -150,11 +151,10 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
     final saved = _saved;
     final models = saved?.models[_provider] ?? const <String>[];
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(l10n.assistantTitle),
-        actions: [
-          TextButton(onPressed: _busy || saved == null ? null : _save, child: Text(l10n.save)),
-        ],
+        backTo: '/settings',
+        actions: [SaveAction(label: l10n.save, onPressed: _busy || saved == null ? null : _save)],
       ),
       body: _error != null
           ? Center(child: Text(assistantErrorText(l10n, _error!)))

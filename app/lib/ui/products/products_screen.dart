@@ -59,35 +59,21 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       body: Column(
         children: [
           if (services?.sync != null) const SyncStatusBar(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                SegmentedButton<ProductKind?>(
-                  segments: [
-                    ButtonSegment(value: null, label: Text(l10n.plotsFilterAll)),
-                    for (final k in ProductKind.values)
-                      ButtonSegment(value: k, label: Text(productKindText(l10n, k))),
-                  ],
-                  selected: {_kind},
-                  onSelectionChanged: (v) => setState(() => _kind = v.single),
-                ),
-                SizedBox(
-                  width: 260,
-                  child: TextField(
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
-                      hintText: l10n.productsSearch,
-                      isDense: true,
-                    ),
-                    onChanged: (q) => setState(() => _query = q.trim().toLowerCase()),
-                  ),
-                ),
-              ],
-            ),
+          FilterBar(
+            children: [
+              ChoiceFilter<ProductKind?>(
+                choices: {
+                  null: l10n.plotsFilterAll,
+                  for (final k in ProductKind.values) k: productKindText(l10n, k),
+                },
+                current: _kind,
+                onChanged: (k) => setState(() => _kind = k),
+              ),
+              SearchField(
+                hint: l10n.productsSearch,
+                onChanged: (q) => setState(() => _query = q.trim().toLowerCase()),
+              ),
+            ],
           ),
           Expanded(
             child: products.when(
@@ -98,7 +84,13 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                   for (final p in all)
                     if ((_kind == null || p.kind == _kind) && _matches(p)) p,
                 ];
-                if (shown.isEmpty) return Center(child: Text(l10n.productsEmpty));
+                // Two ways to add one, behind the button at the top.
+                if (all.isEmpty) {
+                  return EmptyState(icon: Icons.inventory_2_outlined, text: l10n.productsIntro);
+                }
+                if (shown.isEmpty) {
+                  return EmptyState(icon: Icons.filter_alt_outlined, text: l10n.listNoMatch);
+                }
                 return GroupedList(
                   itemCount: shown.length,
                   itemBuilder: (context, i) => _ProductTile(product: shown[i]),

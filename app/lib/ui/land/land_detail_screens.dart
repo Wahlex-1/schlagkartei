@@ -29,11 +29,11 @@ class LandParcelScreen extends ConsumerWidget {
         parcel: value.parcel(parcelId)!,
       ),
       AsyncData() => Scaffold(
-        appBar: AppBar(),
+        appBar: PageBar(),
         body: Center(child: Text(l10n.landParcelUnknown)),
       ),
       AsyncError(:final error) => Scaffold(
-        appBar: AppBar(),
+        appBar: PageBar(),
         body: Center(child: Text(landErrorText(l10n, error))),
       ),
       _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
@@ -365,7 +365,7 @@ class LessorScreen extends ConsumerWidget {
     final lessor = data?.lessor(lessorId);
     if (data == null || lessor == null) {
       return Scaffold(
-        appBar: AppBar(),
+        appBar: PageBar(),
         body: const Center(child: CircularProgressIndicator()),
       );
     }

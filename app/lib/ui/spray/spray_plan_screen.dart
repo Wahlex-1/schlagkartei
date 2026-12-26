@@ -41,7 +41,7 @@ class SprayPlanScreen extends ConsumerWidget {
 
     if (plan == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.sprayPlansTitle)),
+        appBar: PageBar(title: Text(l10n.sprayPlansTitle)),
         body: Center(
           child: switch (plans) {
             AsyncError(:final error) => Text(errorText(l10n, error)),

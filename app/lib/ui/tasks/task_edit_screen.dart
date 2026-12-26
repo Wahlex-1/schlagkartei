@@ -18,6 +18,7 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
@@ -48,7 +49,7 @@ class TaskEditScreen extends ConsumerWidget {
     if (!ready || (taskId != null && task == null)) {
       final error = tasks.error ?? types.error ?? plots.error ?? people.error;
       return Scaffold(
-        appBar: AppBar(title: Text(taskId == null ? l10n.taskAdd : l10n.taskEdit)),
+        appBar: PageBar(title: Text(taskId == null ? l10n.taskAdd : l10n.taskEdit)),
         body: Center(
           child: error != null
               ? Text(errorText(l10n, error))
@@ -329,16 +330,16 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     return DiscardGuard(
       dirty: !_busy && _fingerprint() != _initial,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: PageBar(
           title: Text(widget.task == null ? l10n.taskAdd : l10n.taskEdit),
           actions: [
-            TextButton(
+            SaveAction(
+              label: done && hasRecord ? l10n.taskDoneNext : l10n.save,
               onPressed: _busy
                   ? null
                   : done
                   ? _saveDone
                   : _save,
-              child: Text(done && hasRecord ? l10n.taskDoneNext : l10n.save),
             ),
           ],
         ),

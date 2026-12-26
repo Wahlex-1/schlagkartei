@@ -79,12 +79,22 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   for (final t in value)
                     if (finished(t) && !noRecord.contains(t)) t,
                 ];
-                if (value.isEmpty) return Center(child: Text(l10n.tasksEmpty));
+                if (value.isEmpty) {
+                  return EmptyState(
+                    icon: Icons.task_alt,
+                    text: isAdmin ? l10n.tasksIntro : l10n.tasksIntroOthers,
+                    actionLabel: isAdmin ? l10n.taskAdd : null,
+                    onAction: () => context.push('/tasks/new'),
+                  );
+                }
                 return ListView(
                   padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
                   children: [
                     if (open.isEmpty)
-                      Padding(padding: const EdgeInsets.all(32), child: Text(l10n.tasksAllDone))
+                      Padding(
+                        padding: const EdgeInsets.all(32),
+                        child: Text(l10n.tasksAllDone, textAlign: TextAlign.center),
+                      )
                     else
                       InsetGroup(children: [for (final t in open) _TaskTile(task: t)]),
                     if (noRecord.isNotEmpty)

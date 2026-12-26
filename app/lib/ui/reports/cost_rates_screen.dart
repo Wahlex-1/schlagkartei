@@ -80,6 +80,7 @@ class CostRatesScreen extends ConsumerWidget {
 
     return AppPage(
       title: l10n.costRatesTitle,
+      backTo: '/settings',
       actions: [
         AddAction(tooltip: l10n.costRateAdd, onPressed: () => _add(context, ref, users, machines)),
       ],

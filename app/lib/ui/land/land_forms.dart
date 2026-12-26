@@ -14,6 +14,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../land/land.dart';
 import '../messages.dart';
 import '../plots/parcel_picker.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 import 'land_texts.dart';
 
@@ -52,7 +53,7 @@ class _FormPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(title),
         actions: [
           if (onDelete != null)
@@ -61,7 +62,7 @@ class _FormPage extends StatelessWidget {
               icon: const Icon(Icons.delete_outline),
               onPressed: busy ? null : onDelete,
             ),
-          TextButton(onPressed: busy ? null : onSave, child: Text(l10n.save)),
+          SaveAction(label: l10n.save, onPressed: busy ? null : onSave),
         ],
       ),
       body: ListView(
@@ -1005,7 +1006,7 @@ class _Loaded extends ConsumerWidget {
     return switch (ref.watch(landDataProvider)) {
       AsyncData() => child(),
       AsyncError(:final error) => Scaffold(
-        appBar: AppBar(),
+        appBar: PageBar(),
         body: Center(child: Text(landErrorText(l10n, error))),
       ),
       _ => const Scaffold(body: Center(child: CircularProgressIndicator())),

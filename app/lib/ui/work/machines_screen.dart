@@ -41,10 +41,16 @@ class MachinesScreen extends ConsumerWidget {
 
     return AppPage(
       title: l10n.machinesTitle,
+      backTo: '/machines',
       actions: [AddAction(tooltip: l10n.machineAdd, onPressed: () => _edit(context, ref, null))],
       body: switch (machines) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
-        AsyncData(:final value) when value.isEmpty => Center(child: Text(l10n.machinesEmpty)),
+        AsyncData(:final value) when value.isEmpty => EmptyState(
+          icon: Icons.agriculture_outlined,
+          text: l10n.machinesIntro,
+          actionLabel: l10n.machineAdd,
+          onAction: () => _edit(context, ref, null),
+        ),
         AsyncData(:final value) => GroupedList(
           itemCount: value.length,
           itemBuilder: (context, i) {

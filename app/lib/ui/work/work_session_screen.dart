@@ -46,7 +46,7 @@ class WorkSessionScreen extends ConsumerWidget {
 
     if (s == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.workTitle)),
+        appBar: PageBar(title: Text(l10n.workTitle)),
         body: Center(
           child: switch (all) {
             AsyncError(:final error) => Text(errorText(l10n, error)),

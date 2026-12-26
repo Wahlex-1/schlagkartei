@@ -16,6 +16,7 @@ import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../stock/material_need_view.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart' show pickDate;
 import 'fert_texts.dart';
@@ -37,7 +38,7 @@ class FertPlanScreen extends ConsumerWidget {
     final error = plans.error ?? fertilisers.error ?? plots.error;
     if (!plans.hasValue || !fertilisers.hasValue || !plots.hasValue) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.fertPlanAdd)),
+        appBar: PageBar(title: Text(l10n.fertPlanAdd)),
         body: Center(
           child: error == null ? const CircularProgressIndicator() : Text(errorText(l10n, error)),
         ),
@@ -222,7 +223,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     final product = fertiliser?.toProduct() ?? _chosen;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(plan == null ? l10n.fertPlanAdd : l10n.fertPlan),
         actions: [
           if (plan != null)
@@ -239,7 +240,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
                 PopupMenuItem(value: 'delete', child: Text(l10n.fertPlanDelete)),
               ],
             ),
-          TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save)),
+          SaveAction(label: l10n.save, onPressed: _busy ? null : _save),
         ],
       ),
       body: Form(

@@ -30,6 +30,7 @@ class WorkTypesScreen extends ConsumerWidget {
 
     return AppPage(
       title: l10n.workTypesTitle,
+      backTo: '/settings',
       actions: [AddAction(tooltip: l10n.workTypeAdd, onPressed: () => _edit(context, ref, null))],
       body: switch (types) {
         AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),

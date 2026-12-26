@@ -9,6 +9,7 @@ import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../messages.dart';
+import '../widgets/app_page.dart';
 import '../widgets/sheet.dart';
 import 'product_dialogs.dart';
 import 'product_texts.dart';
@@ -72,7 +73,7 @@ class _BvlSearchScreenState extends ConsumerState<BvlSearchScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.bvlSearchTitle)),
+      appBar: PageBar(title: Text(l10n.bvlSearchTitle)),
       // With the keyboard open on a small phone little height is left: the
       // field with its status line scrolls within half of it, so the page
       // never overflows and the results keep the rest.

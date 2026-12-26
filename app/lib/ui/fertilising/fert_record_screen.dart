@@ -27,6 +27,7 @@ import '../tasks/done_task_save.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/record_tick.dart';
 import '../tasks/task_texts.dart';
+import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart' show pickDate;
@@ -79,7 +80,7 @@ class FertRecordScreen extends ConsumerWidget {
     if (!ready) {
       final error = plots.error ?? plans.error ?? records.error;
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.fertRecordAdd)),
+        appBar: PageBar(title: Text(l10n.fertRecordAdd)),
         body: Center(
           child: error == null ? const CircularProgressIndicator() : Text(errorText(l10n, error)),
         ),
@@ -90,7 +91,7 @@ class FertRecordScreen extends ConsumerWidget {
         : validFertiliserRecords(records.value!).where((r) => r.id == recordId).firstOrNull;
     if (recordId != null && record == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.fertRecordEdit)),
+        appBar: PageBar(title: Text(l10n.fertRecordEdit)),
         body: Center(child: Text(l10n.fertRecordGone)),
       );
     }
@@ -438,7 +439,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     final now = seasonOf(DateTime.now());
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(editing ? l10n.fertRecordEdit : l10n.fertRecordAdd),
         actions: [
           if (editing)
@@ -447,7 +448,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
               icon: const Icon(Icons.delete_outline),
               onPressed: _busy ? null : _delete,
             ),
-          TextButton(onPressed: _busy ? null : _save, child: Text(l10n.save)),
+          SaveAction(label: l10n.save, onPressed: _busy ? null : _save),
         ],
       ),
       body: Form(

@@ -27,6 +27,7 @@ import '../plots/plots_screen.dart';
 import '../spray/spray_texts.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
+import '../widgets/app_page.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
@@ -222,7 +223,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
 
     if (running != null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.liveStart)),
+        appBar: PageBar(title: Text(l10n.liveStart)),
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -237,7 +238,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.liveStart)),
+      appBar: PageBar(title: Text(l10n.liveStart)),
       body: ListView(
         padding: Readable.padding(context, const EdgeInsets.all(16)),
         children: [
@@ -721,7 +722,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
 
     if (work == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(l10n.liveTitle)),
+        appBar: PageBar(title: Text(l10n.liveTitle)),
         body: Center(
           child: live.isLoading
               ? const CircularProgressIndicator()
@@ -779,7 +780,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: PageBar(
         title: Text(workTypeName(types, work.workTypeId, language, l10n)),
         actions: [
           IconButton(
