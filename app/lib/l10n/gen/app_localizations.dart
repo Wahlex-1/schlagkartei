@@ -4057,7 +4057,7 @@ abstract class AppLocalizations {
   /// No description provided for @gpsStudyHint.
   ///
   /// In de, this message translates to:
-  /// **'Jede Sekunde ein Punkt, dazu Drehrate und Vibration aus den Handysensoren. Diese Punkte werden nicht nach 90 Tagen gelöscht, sondern für die Auswertung aufbewahrt, bis du sie freigibst. Bitte die Mitarbeiter vorher informieren. Braucht mehr Akku.'**
+  /// **'Jede Sekunde ein Punkt, dazu Drehrate und Vibration aus den Handysensoren. Diese Punkte werden nicht nach 90 Tagen gelöscht, sondern für die Auswertung aufbewahrt, bis Sie sie freigeben. Bitte die Mitarbeiter vorher informieren. Braucht mehr Akku.'**
   String get gpsStudyHint;
 
   /// No description provided for @gpsStudyRunning.
@@ -5746,29 +5746,11 @@ abstract class AppLocalizations {
   /// **'Übersicht'**
   String get navOverview;
 
-  /// No description provided for @overviewNewAlerts.
-  ///
-  /// In de, this message translates to:
-  /// **'Neu seit gestern: {count}'**
-  String overviewNewAlerts(int count);
-
   /// No description provided for @overviewSeenAlerts.
   ///
   /// In de, this message translates to:
   /// **'Gesehen, nicht erledigt: {count}'**
   String overviewSeenAlerts(int count);
-
-  /// No description provided for @overviewNoAlerts.
-  ///
-  /// In de, this message translates to:
-  /// **'Keine offenen Hinweise'**
-  String get overviewNoAlerts;
-
-  /// No description provided for @overviewAllAlerts.
-  ///
-  /// In de, this message translates to:
-  /// **'Alle offenen Hinweise ({count})'**
-  String overviewAllAlerts(int count);
 
   /// No description provided for @overviewReportAlert.
   ///
@@ -5776,41 +5758,11 @@ abstract class AppLocalizations {
   /// **'Hinweis melden'**
   String get overviewReportAlert;
 
-  /// No description provided for @overviewOverdue.
-  ///
-  /// In de, this message translates to:
-  /// **'Überfällig: {count}'**
-  String overviewOverdue(int count);
-
-  /// No description provided for @overviewDueToday.
-  ///
-  /// In de, this message translates to:
-  /// **'Heute: {count}'**
-  String overviewDueToday(int count);
-
-  /// No description provided for @overviewDueThisWeek.
-  ///
-  /// In de, this message translates to:
-  /// **'Diese Woche: {count}'**
-  String overviewDueThisWeek(int count);
-
-  /// No description provided for @overviewNoTasks.
-  ///
-  /// In de, this message translates to:
-  /// **'Keine offenen Aufgaben'**
-  String get overviewNoTasks;
-
   /// No description provided for @overviewAllTasks.
   ///
   /// In de, this message translates to:
   /// **'Alle offenen Aufgaben ({count})'**
   String overviewAllTasks(int count);
-
-  /// No description provided for @overviewNoSprayPlans.
-  ///
-  /// In de, this message translates to:
-  /// **'Keine offenen Spritzpläne'**
-  String get overviewNoSprayPlans;
 
   /// No description provided for @overviewAllSprayPlans.
   ///
@@ -5830,12 +5782,6 @@ abstract class AppLocalizations {
   /// **'Bestand {available}, für offene Pläne nötig {needed}'**
   String overviewStockShort(String available, String needed);
 
-  /// No description provided for @overviewStockOk.
-  ///
-  /// In de, this message translates to:
-  /// **'Bestand reicht für alle offenen Pläne'**
-  String get overviewStockOk;
-
   /// No description provided for @overviewMaintenanceDue.
   ///
   /// In de, this message translates to:
@@ -5853,12 +5799,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Offene Mängel: {count}'**
   String overviewOpenDefects(int count);
-
-  /// No description provided for @overviewMachinesOk.
-  ///
-  /// In de, this message translates to:
-  /// **'Keine Wartung fällig, keine offenen Mängel'**
-  String get overviewMachinesOk;
 
   /// No description provided for @overviewSeasonSoFar.
   ///
@@ -5883,6 +5823,156 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Zu den Auswertungen'**
   String get overviewToReports;
+
+  /// No description provided for @overviewAttention.
+  ///
+  /// In de, this message translates to:
+  /// **'Das steht an'**
+  String get overviewAttention;
+
+  /// No description provided for @overviewNothingDue.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade ist nichts fällig'**
+  String get overviewNothingDue;
+
+  /// No description provided for @overviewChecked.
+  ///
+  /// In de, this message translates to:
+  /// **'Geprüft: {areas}'**
+  String overviewChecked(String areas);
+
+  /// No description provided for @overviewNotLoaded.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht geladen: {areas}'**
+  String overviewNotLoaded(String areas);
+
+  /// No description provided for @overviewNotLoadedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Hier kann deshalb etwas fehlen.'**
+  String get overviewNotLoadedHint;
+
+  /// No description provided for @overviewRetry.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut versuchen'**
+  String get overviewRetry;
+
+  /// No description provided for @overviewNeverSynced.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Daten vom Server'**
+  String get overviewNeverSynced;
+
+  /// No description provided for @overviewNeverSyncedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Sie kommen, sobald dieses Gerät einmal Internet hat.'**
+  String get overviewNeverSyncedHint;
+
+  /// No description provided for @overviewOverdueSince.
+  ///
+  /// In de, this message translates to:
+  /// **'{days, plural, =1{Seit gestern überfällig} other{Seit {days} Tagen überfällig}}'**
+  String overviewOverdueSince(int days);
+
+  /// No description provided for @overviewDueNow.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute fällig'**
+  String get overviewDueNow;
+
+  /// No description provided for @overviewDueIn.
+  ///
+  /// In de, this message translates to:
+  /// **'{days, plural, =1{Morgen fällig} other{In {days} Tagen fällig}}'**
+  String overviewDueIn(int days);
+
+  /// No description provided for @overviewKindOverdue.
+  ///
+  /// In de, this message translates to:
+  /// **'Überfällig'**
+  String get overviewKindOverdue;
+
+  /// No description provided for @overviewKindDueSoon.
+  ///
+  /// In de, this message translates to:
+  /// **'In den nächsten Tagen fällig'**
+  String get overviewKindDueSoon;
+
+  /// No description provided for @overviewAlertOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Offener Hinweis'**
+  String get overviewAlertOpen;
+
+  /// No description provided for @overviewAlertNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neuer Hinweis'**
+  String get overviewAlertNew;
+
+  /// No description provided for @overviewStockTooLow.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand reicht nicht'**
+  String get overviewStockTooLow;
+
+  /// No description provided for @overviewStockBelowZero.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestand unter null'**
+  String get overviewStockBelowZero;
+
+  /// No description provided for @overviewMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch {count} weitere'**
+  String overviewMore(int count);
+
+  /// No description provided for @overviewShowAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle anzeigen ({count})'**
+  String overviewShowAll(int count);
+
+  /// No description provided for @overviewShowLess.
+  ///
+  /// In de, this message translates to:
+  /// **'Weniger anzeigen'**
+  String get overviewShowLess;
+
+  /// No description provided for @overviewOtherTasks.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Aufgaben'**
+  String get overviewOtherTasks;
+
+  /// No description provided for @overviewOpenSprayPlans.
+  ///
+  /// In de, this message translates to:
+  /// **'Offene Spritzpläne'**
+  String get overviewOpenSprayPlans;
+
+  /// No description provided for @overviewRecords.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufzeichnungen'**
+  String get overviewRecords;
+
+  /// No description provided for @overviewRecordSpray.
+  ///
+  /// In de, this message translates to:
+  /// **'Pflanzenschutz aufzeichnen'**
+  String get overviewRecordSpray;
+
+  /// No description provided for @overviewSetupAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Schritte anzeigen'**
+  String get overviewSetupAll;
 
   /// No description provided for @mapDownloadTitle.
   ///

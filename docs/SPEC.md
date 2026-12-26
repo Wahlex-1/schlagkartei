@@ -315,7 +315,14 @@ Es gibt keine Auswertung je Person (§12).
 
 **Offen:** Arbeitszeit und Maschine einer PSM-Anwendung fließen nur ein, wenn dafür auch ein Arbeitseintrag erfasst ist. Bei einer schon erledigt angelegten Aufgabe entsteht er mit, sobald eine Arbeitszeit angegeben ist (ADR-112). Anwendung und Düngeaufzeichnung liefern nur Mittel, die Arbeit nur Stunden, Maschine und Fläche; nichts zählt doppelt.
 
-**Übersicht** (Startseite, ADR-067): offene Hinweise, Aufgaben nach Dringlichkeit, offene Spritzpläne, Lager (Bedarf aller offenen Spritz- und Düngepläne) und Maschinen, für `admin` dazu die Kennzahlen der laufenden Saison bis heute (Arbeitsstunden, Kosten gesamt und je ha, Wegzeitanteil). Alles außer den Kennzahlen funktioniert offline.
+**Übersicht** (Startseite, ADR-067, ADR-117), von oben nach unten:
+
+1. **Schnellzugriffe:** Arbeit starten (nur in der App; läuft schon Arbeit, steht sie hier), Arbeit nachtragen, Pflanzenschutz aufzeichnen, Düngung aufzeichnen, Aufgabe anlegen (`admin`), Hinweis melden. Was Rolle, Module oder Gerät nicht erlauben, fehlt.
+2. **Das steht an**, das Dringendste zuerst, je Zeile mit dem Grund in Worten: überfällige Aufgaben, gescheiterte Sicherung (`admin`, Web), Hinweise ab Stufe 4, heute fällige Aufgaben, übrige offene Hinweise, fehlende Aufzeichnungen, Mängel und fällige Wartungen, zu wenig im Lager (Bedarf aller offenen Spritz- und Düngepläne), Aufgaben der nächsten sechs Tage, bald fällige Wartungen, gesehene Hinweise. Ist nichts fällig, steht das da, mit dem, was geprüft wurde. Was noch lädt, nicht geladen werden konnte oder auf dem Gerät noch nie ankam, gilt nie als erledigt.
+3. **Jahresabfrage** (`admin`), bis sie vollständig ist, und **Einrichtung** (`admin`, Web) mit Fortschritt und nächstem Schritt.
+4. **Weitere Aufgaben** ohne oder mit späterem Datum, **offene Spritzpläne** und für `admin` die Kennzahlen der laufenden Saison bis heute (Arbeitsstunden, Fläche, Wegzeitanteil, mit dem Modul Kosten auch Kosten gesamt und je ha).
+
+Lager, Maschinen und Spritzpläne sehen `admin` und in der App `staff`; Saisonkräfte sehen ihre Aufgaben und die Hinweise. Ab 900 Punkten Seitenbreite neben der Seitenleiste zweispaltig. Alles außer den Kennzahlen funktioniert offline.
 
 ## 10. Karten und Stammdatenquellen
 

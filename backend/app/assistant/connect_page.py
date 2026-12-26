@@ -55,7 +55,7 @@ async def connect_page(session: SessionDep, r: str = Query(default="", max_lengt
         "zugreifen.</p>"
         f'<div class="code">{escape(state.code or "")}</div>'
         "<ol><li>Schlagkartei-App oder Web-Oberfläche öffnen und anmelden.</li>"
-        "<li><strong>Mehr → KI-Verbindungen → Code eingeben</strong>.</li>"
+        "<li><strong>Einstellungen → KI-Verbindungen → Code eingeben</strong>.</li>"
         "<li>Diesen Code eingeben und <strong>Zulassen</strong> wählen.</li></ol>"
         '<p class="muted">Diese Seite geht danach von selbst weiter. Der Code gilt 10 Minuten. '
         "Haben Sie die Verbindung nicht selbst gestartet, geben Sie den Code nirgends ein.</p>",

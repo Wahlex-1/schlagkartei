@@ -3346,51 +3346,17 @@ class AppLocalizationsPl extends AppLocalizations {
   String get navOverview => 'Przegląd';
 
   @override
-  String overviewNewAlerts(int count) {
-    return 'Nowe od wczoraj: $count';
-  }
-
-  @override
   String overviewSeenAlerts(int count) {
     return 'Widziane, nie załatwione: $count';
-  }
-
-  @override
-  String get overviewNoAlerts => 'Brak otwartych zgłoszeń';
-
-  @override
-  String overviewAllAlerts(int count) {
-    return 'Wszystkie otwarte zgłoszenia ($count)';
   }
 
   @override
   String get overviewReportAlert => 'Zgłoś problem';
 
   @override
-  String overviewOverdue(int count) {
-    return 'Zaległe: $count';
-  }
-
-  @override
-  String overviewDueToday(int count) {
-    return 'Dziś: $count';
-  }
-
-  @override
-  String overviewDueThisWeek(int count) {
-    return 'W tym tygodniu: $count';
-  }
-
-  @override
-  String get overviewNoTasks => 'Brak otwartych zadań';
-
-  @override
   String overviewAllTasks(int count) {
     return 'Wszystkie otwarte zadania ($count)';
   }
-
-  @override
-  String get overviewNoSprayPlans => 'Brak otwartych planów oprysków';
 
   @override
   String overviewAllSprayPlans(int count) {
@@ -3408,9 +3374,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get overviewStockOk => 'Stan wystarcza na wszystkie otwarte plany';
-
-  @override
   String overviewMaintenanceDue(int count) {
     return 'Przegląd wymagany: $count';
   }
@@ -3426,9 +3389,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get overviewMachinesOk => 'Brak wymaganych przeglądów i usterek';
-
-  @override
   String overviewSeasonSoFar(int season) {
     return 'Sezon $season do dziś';
   }
@@ -3441,6 +3401,110 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get overviewToReports => 'Przejdź do analiz';
+
+  @override
+  String get overviewAttention => 'Do zrobienia';
+
+  @override
+  String get overviewNothingDue => 'Teraz nic nie jest pilne';
+
+  @override
+  String overviewChecked(String areas) {
+    return 'Sprawdzono: $areas';
+  }
+
+  @override
+  String overviewNotLoaded(String areas) {
+    return 'Nie wczytano: $areas';
+  }
+
+  @override
+  String get overviewNotLoadedHint => 'Dlatego może tu czegoś brakować.';
+
+  @override
+  String get overviewRetry => 'Spróbuj ponownie';
+
+  @override
+  String get overviewNeverSynced => 'Brak jeszcze danych z serwera';
+
+  @override
+  String get overviewNeverSyncedHint =>
+      'Pojawią się, gdy to urządzenie połączy się raz z internetem.';
+
+  @override
+  String overviewOverdueSince(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Zaległe od $days dnia',
+      many: 'Zaległe od $days dni',
+      few: 'Zaległe od $days dni',
+      one: 'Zaległe od wczoraj',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewDueNow => 'Termin dzisiaj';
+
+  @override
+  String overviewDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Termin za $days dnia',
+      many: 'Termin za $days dni',
+      few: 'Termin za $days dni',
+      one: 'Termin jutro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewKindOverdue => 'Zaległe';
+
+  @override
+  String get overviewKindDueSoon => 'Termin w najbliższych dniach';
+
+  @override
+  String get overviewAlertOpen => 'Otwarte zgłoszenie';
+
+  @override
+  String get overviewAlertNew => 'Nowe zgłoszenie';
+
+  @override
+  String get overviewStockTooLow => 'Za mało w magazynie';
+
+  @override
+  String get overviewStockBelowZero => 'Stan poniżej zera';
+
+  @override
+  String overviewMore(int count) {
+    return 'Jeszcze $count';
+  }
+
+  @override
+  String overviewShowAll(int count) {
+    return 'Pokaż wszystko ($count)';
+  }
+
+  @override
+  String get overviewShowLess => 'Pokaż mniej';
+
+  @override
+  String get overviewOtherTasks => 'Inne zadania';
+
+  @override
+  String get overviewOpenSprayPlans => 'Otwarte plany oprysków';
+
+  @override
+  String get overviewRecords => 'Dokumentacja';
+
+  @override
+  String get overviewRecordSpray => 'Zapisz ochronę roślin';
+
+  @override
+  String get overviewSetupAll => 'Pokaż wszystkie kroki';
 
   @override
   String get mapDownloadTitle => 'Zapisz mapy offline';

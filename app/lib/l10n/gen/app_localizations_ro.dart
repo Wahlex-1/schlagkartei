@@ -3333,51 +3333,17 @@ class AppLocalizationsRo extends AppLocalizations {
   String get navOverview => 'Prezentare';
 
   @override
-  String overviewNewAlerts(int count) {
-    return 'Noi de ieri: $count';
-  }
-
-  @override
   String overviewSeenAlerts(int count) {
     return 'Văzute, nerezolvate: $count';
-  }
-
-  @override
-  String get overviewNoAlerts => 'Nicio semnalare deschisă';
-
-  @override
-  String overviewAllAlerts(int count) {
-    return 'Toate semnalările deschise ($count)';
   }
 
   @override
   String get overviewReportAlert => 'Semnalează o problemă';
 
   @override
-  String overviewOverdue(int count) {
-    return 'Restante: $count';
-  }
-
-  @override
-  String overviewDueToday(int count) {
-    return 'Azi: $count';
-  }
-
-  @override
-  String overviewDueThisWeek(int count) {
-    return 'Săptămâna aceasta: $count';
-  }
-
-  @override
-  String get overviewNoTasks => 'Nicio sarcină deschisă';
-
-  @override
   String overviewAllTasks(int count) {
     return 'Toate sarcinile deschise ($count)';
   }
-
-  @override
-  String get overviewNoSprayPlans => 'Niciun plan de stropire deschis';
 
   @override
   String overviewAllSprayPlans(int count) {
@@ -3395,9 +3361,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get overviewStockOk => 'Stocul acoperă toate planurile deschise';
-
-  @override
   String overviewMaintenanceDue(int count) {
     return 'Întreținere scadentă: $count';
   }
@@ -3413,9 +3376,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get overviewMachinesOk => 'Nicio întreținere scadentă, niciun defect deschis';
-
-  @override
   String overviewSeasonSoFar(int season) {
     return 'Sezonul $season până azi';
   }
@@ -3428,6 +3388,108 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get overviewToReports => 'Mergi la rapoarte';
+
+  @override
+  String get overviewAttention => 'De făcut';
+
+  @override
+  String get overviewNothingDue => 'Acum nu este nimic scadent';
+
+  @override
+  String overviewChecked(String areas) {
+    return 'Verificat: $areas';
+  }
+
+  @override
+  String overviewNotLoaded(String areas) {
+    return 'Nu s-au încărcat: $areas';
+  }
+
+  @override
+  String get overviewNotLoadedHint => 'De aceea aici poate lipsi ceva.';
+
+  @override
+  String get overviewRetry => 'Încercați din nou';
+
+  @override
+  String get overviewNeverSynced => 'Încă nu există date de la server';
+
+  @override
+  String get overviewNeverSyncedHint =>
+      'Apar după ce acest dispozitiv se conectează o dată la internet.';
+
+  @override
+  String overviewOverdueSince(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Restantă de $days de zile',
+      few: 'Restantă de $days zile',
+      one: 'Restantă de ieri',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewDueNow => 'Scadentă azi';
+
+  @override
+  String overviewDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Scadentă în $days de zile',
+      few: 'Scadentă în $days zile',
+      one: 'Scadentă mâine',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewKindOverdue => 'Restante';
+
+  @override
+  String get overviewKindDueSoon => 'Scadente în zilele următoare';
+
+  @override
+  String get overviewAlertOpen => 'Semnalare deschisă';
+
+  @override
+  String get overviewAlertNew => 'Semnalare nouă';
+
+  @override
+  String get overviewStockTooLow => 'Stoc insuficient';
+
+  @override
+  String get overviewStockBelowZero => 'Stoc sub zero';
+
+  @override
+  String overviewMore(int count) {
+    return 'Încă $count';
+  }
+
+  @override
+  String overviewShowAll(int count) {
+    return 'Afișați tot ($count)';
+  }
+
+  @override
+  String get overviewShowLess => 'Afișați mai puțin';
+
+  @override
+  String get overviewOtherTasks => 'Alte sarcini';
+
+  @override
+  String get overviewOpenSprayPlans => 'Planuri de stropire deschise';
+
+  @override
+  String get overviewRecords => 'Evidențe';
+
+  @override
+  String get overviewRecordSpray => 'Înregistrați tratamentul';
+
+  @override
+  String get overviewSetupAll => 'Afișați toți pașii';
 
   @override
   String get mapDownloadTitle => 'Salvează hărțile offline';

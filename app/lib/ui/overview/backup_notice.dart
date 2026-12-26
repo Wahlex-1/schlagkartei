@@ -1,12 +1,8 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
-import '../../core/time.dart';
-import '../../l10n/gen/app_localizations.dart';
-import '../widgets/inset_group.dart';
 
 /// The nightly backup is failing (ADR-078): since when, and the last good one.
 @immutable
@@ -27,7 +23,8 @@ BackupTrouble? backupTroubleFromJson(Map<String, dynamic> j) {
   );
 }
 
-final backupTroubleProvider = FutureProvider.autoDispose<BackupTrouble?>((ref) async {
+/// Kept, so that coming back to the overview shows it at once; the page asks again.
+final backupTroubleProvider = FutureProvider<BackupTrouble?>((ref) async {
   final services = ref.watch(servicesProvider);
   if (services == null || services.session.user.role != Role.admin) return null;
   try {
@@ -38,35 +35,3 @@ final backupTroubleProvider = FutureProvider.autoDispose<BackupTrouble?>((ref) a
     return null;
   }
 });
-
-/// Small notice on the overview of the web app for the farm manager; the phones
-/// do not show it, the farm manager looks after the server from the browser.
-class BackupNotice extends ConsumerWidget {
-  const BackupNotice({super.key, this.web = kIsWeb});
-
-  final bool web;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final trouble = web ? ref.watch(backupTroubleProvider).value : null;
-    if (trouble == null) return const SizedBox.shrink();
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final colors = Theme.of(context).colorScheme;
-    final last = trouble.lastSuccess;
-    return InsetGroup(
-      children: [
-        ListTile(
-          dense: true,
-          leading: Icon(Icons.cloud_off, color: colors.error),
-          title: Text(l10n.backupFailingSince(AppTime.formatDate(trouble.since, locale))),
-          subtitle: Text(
-            last == null
-                ? l10n.backupNeverSucceeded
-                : l10n.backupLastSuccess(AppTime.formatDate(last, locale)),
-          ),
-        ),
-      ],
-    );
-  }
-}
