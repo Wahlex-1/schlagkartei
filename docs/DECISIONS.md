@@ -1543,7 +1543,7 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 
 *Neu hinzufügen.* Mittel und Dünger lassen sich aus dem Formular heraus anlegen, nur `admin` und nur online (Regel 4). Die App fragt den Server zuerst, damit ohne Verbindung nichts umsonst eingetippt wird.
 
-*Feste Preise* (`product_prices`, € je Einheit, gültig ab). Nur `admin`, nur online, nicht im Sync, wie `cost_rates`. Reihenfolge des Preises: gleitender Durchschnitt der Einkäufe bis zu dem Tag, dann der an dem Tag gültige feste Preis, dann der erste spätere Einkaufspreis. Ein Einkauf am selben Tag geht dem festen Preis vor. Ohne feste Preise rechnet alles wie vorher.
+*Feste Preise* (`product_prices`, € je Einheit, gültig ab). Nur `admin`, nur online, nicht im Sync, wie `cost_rates`. Reihenfolge des Preises: gleitender Durchschnitt der Einkäufe bis zu dem Tag, dann der an dem Tag gültige feste Preis, dann der erste spätere Einkaufspreis. Ein Einkauf am selben Tag geht dem festen Preis vor. Ohne feste Preise bleibt diese Reihenfolge wie vorher.
 
 *Düngerkosten.* Gültige Aufzeichnungen zählen als Material je Schlag und Mittel, mit der gebuchten Menge, sonst mit der umgerechneten. Mengen ohne Dichte stehen in `kg_not_converted`.
 
@@ -1553,7 +1553,7 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Auswertungen vergangener Jahre enthalten jetzt auch Düngerkosten, sobald Preis und Einheit bekannt sind, sonst einen Hinweis.
 - Betriebsvergleich und Forschungsdaten (ADR-094) enthalten nur Arbeitszeiten und ändern sich nicht. Ein Test sichert das ab.
 - Ein Blattdünger, der als Spritzanwendung und als Düngeaufzeichnung erfasst wird, zählt doppelt, im Lager wie in den Kosten.
-- Beim gleitenden Durchschnitt verteilte ein Einkauf bei negativem Bestand seinen Betrag bisher auf zu wenig Menge, der Preis wurde zu hoch. Für Mittel mit Verbrauch aus Düngeaufzeichnungen ist das behoben. Für alle anderen bleibt es, damit sich bestehende Auswertungen nicht ändern; das ist noch zu entscheiden.
+- Beim gleitenden Durchschnitt verteilte ein Einkauf bei negativem Bestand seinen Betrag bisher auf zu wenig Menge, der Preis wurde zu hoch. Beispiel: Bestand −4 l, Einkauf 10 l zu 12 €/l ergab 20 €/l statt 12 €/l. Das ist für alle Mittel behoben: Ein negativer Bestand zählt beim Mitteln als 0, es gilt also der bezahlte Preis. Die Betriebsleitung hat das am 26.12.2026 so entschieden. Auswertungen vergangener Jahre können sich dadurch ändern, wenn ein Mittel vor dem Einkauf ins Minus gebucht war; die Mittelkosten sinken dann.
 - Migration 0040, Drift-Schema 22 (Spalte `fertiliser_record_id`).
 
 ## ADR-111 · Spritzplan nach Kultur, BBCH-Listen, Anwendungsbestimmungen prüfen (26.12.2026)

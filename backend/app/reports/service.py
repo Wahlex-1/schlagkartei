@@ -137,18 +137,16 @@ class AveragePrices:
         for p in sorted(fixed or [], key=lambda p: p.valid_from):
             self._fixed[p.product_id].append((p.valid_from, p.price))
         self._history: dict[uuid.UUID, list[tuple[datetime, Decimal | None]]] = defaultdict(list)
-        # Bought after more was spread than was in stock: the price paid counts as it is.
-        # Without fertiliser bookings the old way stays, which spreads the purchase over
-        # less than was bought; past evaluations must not change by themselves (ADR-110).
-        fertilised = {m.product_id for m in movements if m.fertiliser_record_id is not None}
         state: dict[uuid.UUID, tuple[Decimal, Decimal | None]] = {}
         for m in sorted(movements, key=lambda m: (m.ts, m.created_at)):
             stock, avg = state.get(m.product_id, (Decimal(0), None))
             if m.kind == StockMovementKind.purchase and m.unit_price is not None:
-                value = (stock * avg if avg is not None and stock > 0 else Decimal(0)) + (
+                # Bought after more was used than was in stock: nothing is held then, and
+                # the price paid counts as it is (ADR-110).
+                held = max(stock, Decimal(0))
+                value = (held * avg if avg is not None else Decimal(0)) + (
                     m.quantity * m.unit_price
                 )
-                held = max(stock, Decimal(0)) if m.product_id in fertilised else stock
                 priced = held + m.quantity
                 stock += m.quantity
                 avg = value / priced if priced > 0 else m.unit_price
