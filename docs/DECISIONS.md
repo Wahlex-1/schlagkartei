@@ -1709,3 +1709,20 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Erfassen zwei Personen denselben Schlag, ohne dass ihre Geräte dazwischen synchronisiert haben, entstehen zwei Aufzeichnungen, und der Verbrauch wird zweimal gebucht. Eine davon ist zu stornieren. Automatisch verwerfen darf der Server keine, denn zwei Durchgänge am selben Schlag sind möglich.
 - Wurde bei einer Aufgabe nur ein Teil gemacht und sie trotzdem abgeschlossen, fehlt die Aufzeichnung für die übrigen Schläge. Dann ist die Aufgabe zu ändern oder abzubrechen.
 - Im Browser werden Düngeaufzeichnungen je Erntejahr gelesen, für den Hinweis das Jahr der Erledigung und je eines davor und danach.
+
+## ADR-115 · Jahresabfrage auf der Karte und nach Gruppen (26.12.2026)
+
+**Kontext:** Die Jahresabfrage (ADR-109) gab es nur als Liste. Wer weiß, wo seine Schläge liegen, findet sie auf der Karte schneller, und viele Schläge bekommen dieselben Angaben. Außerdem ersetzte „setzen“ für mehrere Schläge schon eingetragene Werte ohne Hinweis.
+
+**Entscheidung:**
+- **Karte und Liste** lassen sich jederzeit umschalten, im Weinbau und im Ackerbau. Auswahl und Aktionen sind in beiden dieselben. Die Teile dafür (Umschalter, Gruppen, Karte) teilt sich die Abfrage mit der Schlagauswahl (`plot_choice.dart`).
+  - Die Abfrage beginnt wie bisher mit der Liste. Gemerkt wird die Ansicht nur, solange die Seite offen ist, wie in der Schlagauswahl.
+  - Offen, eingetragen und ausgewählt unterscheiden sich durch Zeichen und Rand, nicht nur durch die Farbe.
+  - Schläge ohne Umriss werden über der Karte gezählt; ein Tipp zeigt genau sie in der Liste.
+- **Gruppen:** Ein Tipp wählt alle Schläge, ein weiterer nimmt sie heraus. Zur Wahl stehen die offenen Schläge, die eigenen Gruppen, auf Äckern Kultur und Vorfrucht, in Weinbergen Rebsorte und Pflanzjahr. Es zählen nur Schläge des gewählten Zweigs. An jeder Gruppe steht, wie viele gewählt und wie viele noch offen sind.
+- **Nichts wird ungefragt ersetzt.** Vor dem Setzen liest die App den Stand vom Server neu. Steht irgendwo etwas anderes, nennt sie die Werte mit den Schlägen und fragt: nur leere füllen, überschreiben oder abbrechen. Schläge, bei denen es schon so steht, bleiben unberührt. Ein Verwendungszweck, der zur selben Kultur dazukommt, ist eine Ergänzung und wird nicht nachgefragt.
+- **Die Auswahl bleibt nach dem Setzen stehen**, jetzt auch in Weinbergen, damit Erziehung und Bodenpflege für eine Gruppe nacheinander gehen. Ein Kreuz hebt sie auf. Beim Wechsel von Zweig oder Jahr ist sie leer.
+
+**Folgen:**
+- Keine Änderung am Server. Ändert ein zweites Gerät einen Wert in den Sekunden zwischen Rückfrage und Speichern, gewinnt der letzte; die Sammeländerung prüft keine Versionen.
+- Im Weinbau übernimmt „setzen“ bei Schlägen ohne Eintrag wie bisher auch die übrigen Angaben des Vorjahrs.
