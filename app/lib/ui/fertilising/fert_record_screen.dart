@@ -16,6 +16,7 @@ import '../../spray/spray_application_repository.dart';
 import '../../sync/server_features.dart';
 import '../../tasks/done_task.dart';
 import '../../tasks/task.dart';
+import '../../tasks/task_record.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
@@ -23,10 +24,13 @@ import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../stock/material_need_view.dart';
 import '../tasks/done_task_save.dart';
+import '../tasks/record_flow.dart';
+import '../tasks/record_tick.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart' show pickDate;
+import '../work/work_session_texts.dart';
 import 'fert_texts.dart';
 import 'fertiliser_field.dart';
 
@@ -39,6 +43,7 @@ class FertRecordScreen extends ConsumerWidget {
     this.season,
     this.planId,
     this.taskId,
+    this.plotIds,
     this.draft,
     super.key,
   });
@@ -47,6 +52,9 @@ class FertRecordScreen extends ConsumerWidget {
   final int? season;
   final String? planId;
   final String? taskId;
+
+  /// Plots to fill in; else those of the plan or task without a record.
+  final List<String>? plotIds;
 
   /// A finished task to store together with its records (ADR-112).
   final DoneTaskDraft? draft;
@@ -58,7 +66,16 @@ class FertRecordScreen extends ConsumerWidget {
     final plans = ref.watch(fertPlansProvider);
     final records = ref.watch(fertRecordsProvider(season ?? seasonOf(DateTime.now())));
     final tasks = taskId == null ? null : ref.watch(tasksProvider);
-    final ready = plots.hasValue && plans.hasValue && records.hasValue && (tasks?.hasValue ?? true);
+    // The task of the plan is ticked with the record (ADR-114).
+    if (planId != null || taskId != null) ref.watch(taskRecordsProvider);
+    final sessions = taskId == null ? null : ref.watch(workSessionsProvider);
+    final ready =
+        plots.hasValue &&
+        plans.hasValue &&
+        records.hasValue &&
+        (tasks?.hasValue ?? true) &&
+        // Only a help for filling in.
+        !(sessions?.isLoading ?? false);
     if (!ready) {
       final error = plots.error ?? plans.error ?? records.error;
       return Scaffold(
@@ -79,15 +96,25 @@ class FertRecordScreen extends ConsumerWidget {
     }
     final plan = plans.value!.where((p) => p.id == (record?.planId ?? planId)).firstOrNull;
     final task = tasks?.value?.where((t) => t.id == taskId).firstOrNull;
+    final done = {
+      for (final r in validFertiliserRecords(records.value!))
+        if (task != null && r.taskId == task.id) r.plotId,
+      ...?ref.read(taskRecordsProvider)[task?.id]?.recorded,
+    };
+    final open = [
+      for (final id in plotIds ?? task?.plotIds ?? const <String>[])
+        if (!done.contains(id) &&
+            !((task?.needsRecord ?? false) &&
+                ref.read(taskProgressProvider)[task!.id]?.plots[id] == PlotProgress.done))
+          id,
+    ];
     final form = _RecordForm(
       plots: plots.value!,
       draft: draft,
-      taskPlotIds: [
-        // Those of a plan come from the plan.
-        if (task != null && task.needsRecord)
-          for (final id in task.plotIds)
-            if (ref.read(taskProgressProvider)[task.id]?.plots[id] != PlotProgress.done) id,
-      ],
+      task: task,
+      work: task == null ? null : taskWork(task.id, sessions?.value ?? const [], open),
+      // Those of a plan come from the plan, unless they were chosen.
+      taskPlotIds: plan == null || plotIds != null ? open : null,
       record: record,
       plan: plan,
       taskId: record?.taskId ?? taskId,
@@ -113,7 +140,9 @@ class _RecordForm extends ConsumerStatefulWidget {
     this.record,
     this.plan,
     this.taskId,
-    this.taskPlotIds = const [],
+    this.task,
+    this.work,
+    this.taskPlotIds,
     this.draft,
   });
 
@@ -121,7 +150,11 @@ class _RecordForm extends ConsumerStatefulWidget {
   final FertiliserRecordInfo? record;
   final FertiliserPlanInfo? plan;
   final String? taskId;
-  final List<String> taskPlotIds;
+  final TaskInfo? task;
+
+  /// What recorded work tells about the day and the person.
+  final TaskWork? work;
+  final List<String>? taskPlotIds;
   final DoneTaskDraft? draft;
 
   /// Plots of [plan] that already have a record.
@@ -134,15 +167,18 @@ class _RecordForm extends ConsumerStatefulWidget {
 class _RecordFormState extends ConsumerState<_RecordForm> {
   final _form = GlobalKey<FormState>();
   late final _plotById = {for (final p in widget.plots) p.id: p};
-  late var _day = widget.record?.appliedOn ?? widget.draft?.day ?? _today();
+  late var _day = widget.record?.appliedOn ?? widget.draft?.day ?? widget.work?.day ?? _today();
   late var _season = widget.record?.season ?? seasonOf(_day);
   late final _plotIds = <String>[
     if (widget.record case final r?)
       r.plotId
+    else if (widget.taskPlotIds case final ids? when widget.draft == null)
+      // Plots of another day need a record of their own.
+      ...ids.where((id) => !(widget.work?.otherDays.contains(id) ?? false))
     else if (widget.plan case final p?)
       ...p.plotIds.where((id) => !widget.recorded.contains(id))
     else
-      ...widget.draft?.plotIds ?? widget.taskPlotIds,
+      ...?widget.draft?.plotIds,
   ];
   final _more = <_MoreFertiliser>[];
 
@@ -181,9 +217,11 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
           setState(() {
             _applicators = a;
             // The first of the crew who may be entered, else the farm manager.
-            final crew = widget.draft?.crewIds ?? const <String>[];
-            _applicatorId =
-                crew.where((id) => a.any((x) => x.id == id)).firstOrNull ?? _applicatorId;
+            final crew = widget.draft?.crewIds ?? widget.work?.crewIds ?? const <String>[];
+            if (widget.record != null) return;
+            _applicatorId = widget.draft == null && crew.contains(_applicatorId)
+                ? _applicatorId
+                : crew.where((id) => a.any((x) => x.id == id)).firstOrNull ?? _applicatorId;
           });
         }),
       );
@@ -288,12 +326,22 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
         if (id != null && mounted) context.pop(id);
         return;
       }
+      final ticks = old != null
+          ? const <TaskEventInfo>[]
+          : recordTicks(
+              ref,
+              taskOfRecord(ref, task: widget.task, fertiliserPlanId: widget.plan?.id),
+              _plotIds,
+              day: _day,
+            );
       await services.fertilising.save(rows);
+      final failed = await storeTicks(services, ticks);
+      if (!mounted) return;
       refreshFertilising(ref);
       // The server ticks the plots of the task; the web has to ask for it.
-      if (widget.taskId != null) await services.tasks.refresh();
+      if (widget.taskId != null && ticks.isEmpty) await services.tasks.refresh();
       if (mounted) {
-        showSnack(context, l10n.saved);
+        showSnack(context, failed == null ? l10n.saved : taskErrorText(l10n, failed));
         context.pop();
       }
     } on Object catch (e) {

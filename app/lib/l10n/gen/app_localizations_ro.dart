@@ -1804,6 +1804,59 @@ class AppLocalizationsRo extends AppLocalizations {
   String get fertTwice => 'Acest îngrășământ este deja în listă.';
 
   @override
+  String get recordDueTitle => 'Este necesară o evidență';
+
+  @override
+  String get recordDueSpray =>
+      'Datele cunoscute sunt completate. Stadiul BBCH și începutul, dacă lipsește, le introduceți dvs.';
+
+  @override
+  String get recordDueFert =>
+      'Datele cunoscute sunt completate. Introduceți îngrășământul și cantitatea.';
+
+  @override
+  String recordForPlots(String plots) {
+    return 'Introduceți evidența: $plots';
+  }
+
+  @override
+  String recordForAllOpen(int count) {
+    return 'Pentru toate parcelele deschise împreună ($count)';
+  }
+
+  @override
+  String get recordWithout => 'Bifați fără evidență';
+
+  @override
+  String get recordWithoutHint =>
+      'De exemplu, dacă există deja în altă parte. La sarcină va apărea „Evidența lipsește”.';
+
+  @override
+  String get recordLater => 'Introduceți mai târziu';
+
+  @override
+  String get recordMissing => 'Evidența lipsește';
+
+  @override
+  String recordMissingFor(String plots) {
+    return 'Încă fără evidență: $plots';
+  }
+
+  @override
+  String get recordAddMissing => 'Adăugați evidența';
+
+  @override
+  String recordMaybeThere(String day, String plots) {
+    return 'Pe $day există deja o evidență fără sarcină pentru: $plots. Nu o introduceți de două ori.';
+  }
+
+  @override
+  String get recordTickHint => 'La bifare se deschide direct evidența.';
+
+  @override
+  String get recordMoreDetails => 'Mai multe date';
+
+  @override
   String get taskDueNone => 'Fără termen';
 
   @override

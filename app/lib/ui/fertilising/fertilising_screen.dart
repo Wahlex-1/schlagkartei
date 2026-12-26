@@ -541,7 +541,3 @@ class FertiliserPlanCard extends ConsumerWidget {
     ]);
   }
 }
-
-/// Starts recording a plan's dose from its task.
-void recordFromTask(BuildContext context, {required String planId, required String taskId}) =>
-    unawaited(context.push('/fertilising/records/new?plan=$planId&task=$taskId'));

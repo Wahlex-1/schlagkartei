@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +22,7 @@ import '../plots/plot_map_picker.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../spray/spray_texts.dart';
+import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/readable.dart';
@@ -433,13 +436,20 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     setState(() => _busy = true);
     try {
       // First the reversal, so the changed entry never counts twice (rule 2).
-      if (original != null) await services.workSessions.record(bookings.reversal(original));
+      final reversal = original == null ? null : bookings.reversal(original);
+      if (reversal != null) await services.workSessions.record(reversal);
       await services.workSessions.record(session);
+      if (!mounted) return;
       // A fresh read, so the list and the entry show it at once.
       ref.invalidate(workSessionsProvider);
       if (!mounted) return;
       showSnack(context, l10n.workSaved);
-      context.pushReplacement('/work/${session.id}');
+      // Plant protection and fertilising: on to the record (ADR-114).
+      final router = GoRouter.of(context);
+      final openRecord = await recordAfterWork(context, ref, [?reversal, session]);
+      if (!mounted) return;
+      unawaited(router.pushReplacement('/work/${session.id}'));
+      openRecord?.call();
     } on Object catch (e) {
       if (mounted) showSnack(context, workSessionErrorText(l10n, e));
     } finally {
@@ -468,6 +478,8 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
       for (final x in segments) (plotId: x.plotId, m2: x.workedAreaM2, plotM2: x.plotAreaM2),
     ]);
     final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
+    // Loaded by the time the entry is saved and may lead on to a record.
+    ref.watch(taskRecordsProvider);
     final typeMenu = WorkTypeMenu(context, farm.pickable(widget.types, keep: _type?.id), (t) => t);
 
     return DiscardGuard(

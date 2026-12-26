@@ -204,6 +204,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, state) => FertRecordScreen(
                   planId: state.uri.queryParameters['plan'],
                   taskId: state.uri.queryParameters['task'],
+                  plotIds: state.uri.queryParameters['plots']?.split(','),
                   draft: state.extra is DoneTaskDraft ? state.extra! as DoneTaskDraft : null,
                 ),
               ),
@@ -258,6 +259,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, state) => SprayApplicationEditScreen(
                   planId: state.uri.queryParameters['plan'],
                   taskId: state.uri.queryParameters['task'],
+                  plotIds: state.uri.queryParameters['plots']?.split(','),
                   draft: state.extra is DoneTaskDraft ? state.extra! as DoneTaskDraft : null,
                 ),
               ),

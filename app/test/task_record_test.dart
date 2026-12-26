@@ -1,0 +1,819 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show driftRuntimeOptions;
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:schlagkartei/auth/app_services.dart';
+import 'package:schlagkartei/auth/auth_controller.dart';
+import 'package:schlagkartei/auth/farm_profiles.dart';
+import 'package:schlagkartei/auth/session.dart';
+import 'package:schlagkartei/auth/token_store.dart';
+import 'package:schlagkartei/core/time.dart';
+import 'package:schlagkartei/data/database.dart';
+import 'package:schlagkartei/farm/modules.dart';
+import 'package:schlagkartei/fertilising/fertilising.dart';
+import 'package:schlagkartei/fertilising/fertilising_repository.dart';
+import 'package:schlagkartei/l10n/gen/app_localizations.dart';
+import 'package:schlagkartei/l10n/gen/app_localizations_de.dart';
+import 'package:schlagkartei/plots/plot.dart';
+import 'package:schlagkartei/products/product.dart';
+import 'package:schlagkartei/spray/spray_application.dart';
+import 'package:schlagkartei/spray/spray_application_repository.dart';
+import 'package:schlagkartei/stock/stock_repository.dart';
+import 'package:schlagkartei/sync/server_features.dart';
+import 'package:schlagkartei/tasks/task.dart';
+import 'package:schlagkartei/tasks/task_record.dart';
+import 'package:schlagkartei/tasks/task_repository.dart';
+import 'package:schlagkartei/ui/fertilising/fert_record_screen.dart';
+import 'package:schlagkartei/ui/fertilising/fert_texts.dart';
+import 'package:schlagkartei/ui/plots/plots_screen.dart';
+import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
+import 'package:schlagkartei/ui/tasks/task_screen.dart';
+import 'package:schlagkartei/ui/tasks/task_texts.dart';
+import 'package:schlagkartei/ui/tasks/tasks_screen.dart';
+import 'package:schlagkartei/ui/theme.dart';
+import 'package:schlagkartei/ui/work/live_work_screen.dart';
+import 'package:schlagkartei/ui/work/work_session_edit_screen.dart';
+import 'package:schlagkartei/ui/work/work_session_texts.dart';
+import 'package:schlagkartei/work/live_work.dart';
+import 'package:schlagkartei/work/work_master.dart';
+import 'package:schlagkartei/work/work_session.dart';
+import 'package:schlagkartei/work/work_session_repository.dart';
+
+/// Finishing a plant protection or fertilising task leads to its record (ADR-114).
+
+typedef Json = Map<String, Object?>;
+
+Json _task(String id, String type, {String? spray, String? fert, bool needsRecord = false}) => {
+  'id': id,
+  'work_type_id': type,
+  'plot_ids': ['p1', 'p2'],
+  'spray_plan_id': spray,
+  'fertiliser_plan_id': fert,
+  'needs_record': needsRecord,
+  'version': 1,
+};
+
+/// A farm in memory for the browser: what is pushed can be read back.
+class _Server {
+  var tasks = <Json>[];
+  final rows = <String, List<Json>>{};
+  final pushed = <(String, Json)>[];
+
+  List<Json> of(String table) => rows[table] ??= [];
+  List<Json> pushedTo(String table) => [
+    for (final (t, row) in pushed)
+      if (t == table) row,
+  ];
+
+  void add(String table, String id, Json payload) =>
+      of(table).add({...payload, 'id': id, 'created_by': 'u', 'version': 1});
+
+  void tick(String task, String plot, DateTime ts) => add('task_events', 'tick-$plot', {
+    'task_id': task,
+    'kind': 'plot_done',
+    'plot_id': plot,
+    'ts': ts.toIso8601String(),
+  });
+
+  static Json _plot(String id, String name, double m2) => {
+    'id': id,
+    'name': name,
+    'kind': 'vineyard',
+    'geometry': {'type': 'MultiPolygon', 'coordinates': <Object?>[]},
+    'area_m2_calc': m2,
+    'area_m2_official': m2,
+    'crop_eppo_code': 'VITVI',
+    'status': 'active',
+    'valid_from': '2020-01-01',
+    'geometry_needs_review': false,
+    'version': 1,
+    'parcels': <Object?>[],
+    'crops': <Object?>[],
+  };
+
+  static Json _type(String key, String name) => {
+    'id': key,
+    'key': key,
+    'name_l10n': {'de': name},
+    'category': 'manual',
+    'counts_area': true,
+    'active': true,
+    'version': 1,
+  };
+
+  static Json _product(String id, String name, String kind) => {
+    'id': id,
+    'kind': kind,
+    'name': name,
+    'unit': 'kg',
+    'source': 'manual',
+    'registration_number': kind == 'ppp' ? '1' : null,
+    'version': 1,
+    'active': true,
+  };
+
+  /// As the server: only what counts.
+  List<Json> get _fertiliserRecords {
+    final reversed = {for (final r in of('fertiliser_records')) r['corrects_id']};
+    return [
+      for (final r in of('fertiliser_records'))
+        if (r['is_reversal'] != true && !reversed.contains(r['id'])) r,
+    ];
+  }
+
+  bool _recorded(String plan, String plot) =>
+      _fertiliserRecords.any((r) => r['plan_id'] == plan && r['plot_id'] == plot);
+
+  Object? _answer(Uri url, Object? body) {
+    switch (url.path) {
+      case '/api/v1/auth/refresh':
+        return {'access_token': 'a', 'expires_in': 3600, 'refresh_token': 'r'};
+      case '/api/v1/settings/modules':
+        return {'spray': true, 'stock': true, 'fertilising': true, 'version': 1};
+      case '/api/v1/admin/plots':
+        return [_plot('p1', 'Kirchberg', 20000), _plot('p2', 'Sonnenhang', 10000)];
+      case '/api/v1/work-types' || '/api/v1/admin/work-types':
+        return [
+          _type('pruning', 'Rebschnitt'),
+          _type('plant_protection', 'Pflanzenschutz'),
+          _type('fertilising', 'Düngung'),
+        ];
+      case '/api/v1/admin/products':
+        return [_product('sulphur', 'Netzschwefel', 'ppp'), _product('kas', 'KAS', 'fertilizer')];
+      case '/api/v1/admin/fertilising/plans':
+        return [
+          {
+            'id': 'f1',
+            'planned_date': '2027-03-01',
+            'plot_ids': ['p1', 'p2'],
+            'product_id': 'kas',
+            'amount_kg_per_ha': 100,
+            'status': 'released',
+            'active': true,
+            'version': 1,
+            'plots': [
+              for (final p in ['p1', 'p2']) {'plot_id': p, 'recorded': _recorded('f1', p)},
+            ],
+          },
+        ];
+      case '/api/v1/admin/fertilising/records':
+        return [
+          for (final r in _fertiliserRecords)
+            if ('${r['season']}' == url.queryParameters['season']) r,
+        ];
+      case '/api/v1/admin/spray-applications':
+        return of('spray_applications');
+      case '/api/v1/tasks':
+        return tasks;
+      case '/api/v1/tasks/events':
+        return of('task_events');
+      case '/api/v1/work-sessions':
+        return of('work_sessions');
+      case '/api/v1/sync/push':
+        final changes = ((body! as Map)['changes'] as List).cast<Map<String, dynamic>>();
+        for (final c in changes) {
+          final payload = c['payload'] as Json;
+          pushed.add((c['table'] as String, payload));
+          add(c['table'] as String, c['id'] as String, payload);
+        }
+        return {
+          'results': [
+            for (final c in changes) {'id': c['id'], 'status': 'accepted'},
+          ],
+        };
+      default:
+        return const <Object?>[];
+    }
+  }
+
+  http.Client get client => MockClient(
+    (request) async => http.Response(
+      jsonEncode(
+        _answer(request.url, request.body.isEmpty ? null : jsonDecode(request.body) as Object?),
+      ),
+      200,
+      headers: {'content-type': 'application/json; charset=utf-8'},
+    ),
+  );
+}
+
+/// The app of a staff member: everything goes to the local database.
+class _Mobile extends Fake implements AppServices {
+  _Mobile(this.db);
+
+  @override
+  final AppDatabase db;
+  void _written() {}
+  @override
+  final session = Session(
+    server: Uri.parse('https://hof.invalid'),
+    deviceId: 'd',
+    user: const SessionUser(id: 'u', displayName: 'Anna', role: Role.staff, language: 'de'),
+  );
+  @override
+  late final tasks = LocalTaskRepository(db: db, deviceId: 'd', onWritten: _written);
+  @override
+  late final fertilising = LocalFertilisingRepository(db: db, deviceId: 'd', onWritten: _written);
+  @override
+  late final LocalStockRepository stock = LocalStockRepository(
+    db: db,
+    deviceId: 'd',
+    onWritten: _written,
+  );
+  @override
+  late final sprayApplications = LocalSprayApplicationRepository(
+    db: db,
+    deviceId: 'd',
+    stock: stock,
+    onWritten: _written,
+  );
+  @override
+  late final workSessions = LocalWorkSessionRepository(
+    db: db,
+    userId: 'u',
+    deviceId: 'd',
+    onWritten: _written,
+  );
+  @override
+  late final LiveWorkStore liveWork = LiveWorkStore(db);
+  @override
+  Null get tracks => null;
+  @override
+  Null get liveTrackSharer => null;
+}
+
+PlotInfo _plotInfo(String id, String name, double m2) => PlotInfo(
+  id: id,
+  name: name,
+  kind: PlotKind.vineyard,
+  polygons: const [],
+  areaM2Calc: m2,
+  status: PlotStatus.active,
+  validFrom: DateTime.utc(2020),
+  needsReview: false,
+  version: 1,
+);
+
+WorkTypeInfo _typeInfo(String key) => WorkTypeInfo(
+  id: key,
+  key: key,
+  names: {'de': key},
+  category: WorkCategory.manual,
+  countsArea: true,
+  active: true,
+  version: 1,
+);
+
+WorkSessionInfo _work(
+  Map<String, DateTime> plots, {
+  String type = 'plant_protection',
+  String source = 'manual',
+  List<String> crew = const ['u'],
+}) => const WorkBookings(userId: 'u').create(
+  crewUserIds: crew,
+  workTypeId: type,
+  taskId: 't1',
+  source: source,
+  segments: [
+    for (final MapEntry(:key, :value) in plots.entries)
+      WorkSegment(
+        plotId: key,
+        plotAreaM2: 1000,
+        startedAt: value,
+        endedAt: value.add(const Duration(hours: 1)),
+      ),
+  ],
+);
+
+void main() {
+  setUpAll(() {
+    AppTime.init();
+    driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  });
+  final l10n = AppLocalizationsDe();
+  final day = DateTime.utc(2027, 3, 2);
+
+  group('derived', () {
+    const byHand = TaskInfo(
+      id: 't1',
+      workTypeId: 'plant_protection',
+      plotIds: ['p1', 'p2'],
+      active: true,
+      version: 1,
+    );
+    final types = [
+      for (final k in ['pruning', 'plant_protection', 'fertilising']) _typeInfo(k),
+    ];
+    TaskInfo ofType(String type) =>
+        TaskInfo(id: 't', workTypeId: type, plotIds: const ['p1'], active: true, version: 1);
+
+    test('only plant protection and fertilising with their module need a record', () {
+      const on = FarmModules(fertilising: true);
+      const off = FarmModules(spray: false);
+      expect(recordKindOf(ofType('pruning'), types, on), isNull);
+      expect(recordKindOf(ofType('plant_protection'), types, on), RecordKind.spray);
+      expect(recordKindOf(ofType('fertilising'), types, on), RecordKind.fertiliser);
+      expect(recordKindOf(ofType('plant_protection'), types, off), isNull);
+      expect(recordKindOf(ofType('fertilising'), types, off), isNull);
+    });
+
+    TaskProgressInfo done(DateTime? on, {TaskStatus status = TaskStatus.done}) => TaskProgressInfo(
+      status: status,
+      plots: const {'p1': PlotProgress.done, 'p2': PlotProgress.done},
+      doneBy: const {},
+      manualDone: const {},
+      workTime: Duration.zero,
+      doneOn: on,
+    );
+    const none = TaskRecords(kind: RecordKind.spray);
+
+    test('a finished task without a record says so, not one from before the change', () {
+      expect(missingRecordPlots(byHand, done(day), none), ['p1', 'p2']);
+      expect(missingRecordPlots(byHand, done(recordNoticeFrom), none), ['p1', 'p2']);
+      final before = recordNoticeFrom.subtract(const Duration(days: 1));
+      expect(missingRecordPlots(byHand, done(before), none), isEmpty);
+      expect(missingRecordPlots(byHand, done(null, status: TaskStatus.cancelled), none), isEmpty);
+    });
+
+    test('nothing is claimed where the device cannot know', () {
+      expect(missingRecordPlots(byHand, done(day), null), isEmpty);
+      const loading = TaskRecords(kind: RecordKind.spray, known: false);
+      expect(missingRecordPlots(byHand, done(day), loading), isEmpty);
+      // A record without a task on the same day may be the one.
+      final unlinked = TaskRecords(kind: RecordKind.spray, unlinked: {(day, 'p1')});
+      expect(missingRecordPlots(byHand, done(day), unlinked), ['p2']);
+      expect(unlinked.maybeRecorded(['p1', 'p2'], day), ['p1']);
+    });
+
+    test('records of the task or its plan count until they are reversed', () {
+      const bookings = ApplicationBookings(userId: 'u');
+      ApplicationRecord application({String? plan, String? task}) => bookings.create(
+        planId: plan,
+        taskId: task,
+        applicatorUserId: 'u',
+        startedAt: DateTime.utc(2027, 3, 2, 8),
+        bbchStage: '61',
+        plots: [(plotId: 'p1', areaM2: 1000, crop: 'VITVI')],
+        items: [(productId: 'x', dosePerHa: 1, total: 1)],
+      );
+      final own = application(task: 't1');
+      final reversal = bookings.reversal(own.application, own.stock).application;
+      expect(TaskRecords.spray(byHand, [own.application]).recorded, {'p1'});
+      expect(TaskRecords.spray(byHand, [own.application, reversal]).recorded, isEmpty);
+      final foreign = TaskRecords.spray(byHand, [
+        application(plan: 's9').application,
+        application().application,
+      ]);
+      expect(foreign.recorded, isEmpty);
+      expect(foreign.unlinked, {(day, 'p1')});
+    });
+
+    test('recorded work tells day, time and people of its last day', () {
+      final work = _work({'p1': DateTime.utc(2027, 3, 1, 8), 'p2': DateTime.utc(2027, 3, 2, 9)});
+      final w = taskWork('t1', [work], ['p1', 'p2'])!;
+      expect((w.day, w.plotIds.single, w.otherDays.single), (day, 'p2', 'p1'));
+      expect((w.start, w.end), (DateTime.utc(2027, 3, 2, 9), DateTime.utc(2027, 3, 2, 10)));
+      expect(w.crewIds, ['u']);
+      final reversal = const WorkBookings(userId: 'u').reversal(work);
+      expect(taskWork('t1', [work, reversal], ['p1', 'p2']), isNull);
+      // Ticked work stands at noon, which is no start.
+      final ticked = taskWork(
+        't1',
+        [
+          _work({'p1': DateTime.utc(2027, 3, 2, 11)}, source: checkSource),
+        ],
+        ['p1'],
+      )!;
+      expect((ticked.day, ticked.start, ticked.end), (day, null, null));
+    });
+  });
+
+  Future<void> show(
+    WidgetTester tester,
+    AppServices services,
+    String at, {
+    Set<String> features = const {ServerFeature.doneTasks},
+  }) async {
+    tester.view.physicalSize = const Size(900, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    List<String>? plots(GoRouterState s) => s.uri.queryParameters['plots']?.split(',');
+    final router = GoRouter(
+      initialLocation: at,
+      routes: [
+        GoRoute(path: '/tasks', builder: (_, _) => const TasksScreen()),
+        GoRoute(
+          path: '/tasks/:id',
+          builder: (_, s) => TaskScreen(taskId: s.pathParameters['id']!),
+        ),
+        GoRoute(path: '/live', builder: (_, _) => const LiveWorkScreen()),
+        GoRoute(
+          path: '/spray-applications/new',
+          builder: (_, s) => SprayApplicationEditScreen(
+            planId: s.uri.queryParameters['plan'],
+            taskId: s.uri.queryParameters['task'],
+            plotIds: plots(s),
+          ),
+        ),
+        GoRoute(
+          path: '/spray-applications/:id',
+          builder: (_, _) => const Scaffold(body: Text('Anwendung')),
+        ),
+        GoRoute(
+          path: '/fertilising/records/new',
+          builder: (_, s) => FertRecordScreen(
+            planId: s.uri.queryParameters['plan'],
+            taskId: s.uri.queryParameters['task'],
+            plotIds: plots(s),
+          ),
+        ),
+        GoRoute(
+          path: '/work/:id/edit',
+          builder: (_, s) => WorkSessionEditScreen(correctsId: s.pathParameters['id']),
+        ),
+        GoRoute(
+          path: '/work/:id',
+          builder: (_, _) => const Scaffold(body: Text('Arbeit')),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          servicesProvider.overrideWithValue(services),
+          serverFeaturesProvider.overrideWith((ref) => Stream.value(features)),
+          if (services.db != null) ...[
+            farmModulesProvider.overrideWith(
+              (ref) => Stream.value(const FarmModules(fertilising: true)),
+            ),
+            plotsProvider.overrideWith(
+              (ref) => AsyncData([
+                _plotInfo('p1', 'Kirchberg', 20000),
+                _plotInfo('p2', 'Sonnenhang', 10000),
+              ]),
+            ),
+            workTypesProvider.overrideWith(
+              (ref) => Stream.value([_typeInfo('plant_protection'), _typeInfo('fertilising')]),
+            ),
+            fertiliserProductsProvider.overrideWithValue(const <ProductInfo>[]),
+            personNamesProvider.overrideWith((ref) async => {'u': 'Anna'}),
+            tasksProvider.overrideWith(
+              (ref) => Stream.value(const [
+                TaskInfo(
+                  id: 't1',
+                  workTypeId: 'fertilising',
+                  plotIds: ['p1', 'p2'],
+                  fertiliserPlanId: 'f1',
+                  active: true,
+                  version: 1,
+                ),
+              ]),
+            ),
+            fertPlansProvider.overrideWith(
+              (ref) => Stream.value([
+                FertiliserPlanInfo(
+                  id: 'f1',
+                  plannedDate: DateTime.utc(2027, 3),
+                  plotIds: const ['p1', 'p2'],
+                  productId: 'kas',
+                  amountKgPerHa: 100,
+                  status: FertiliserPlanStatus.released,
+                  active: true,
+                  version: 1,
+                ),
+              ]),
+            ),
+          ],
+        ],
+        child: MaterialApp.router(
+          theme: AppTheme.light(),
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> tap(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text).last);
+    await tester.pumpAndSettle();
+  }
+
+  Finder field(String label) => find.widgetWithText(TextFormField, label);
+
+  group('in the browser', () {
+    late _Server server;
+    setUp(() => server = _Server());
+
+    Future<void> open(
+      WidgetTester tester, {
+      String at = '/tasks/t1',
+      Role role = Role.admin,
+      Set<String> features = const {ServerFeature.doneTasks},
+    }) async {
+      final services = await http.runWithClient(
+        () => AppServices.create(
+          profileId: legacyId,
+          session: Session(
+            server: Uri.parse('https://hof.invalid'),
+            deviceId: 'd',
+            user: SessionUser(id: 'u', displayName: 'Anna', role: role, language: 'de'),
+          ),
+          tokens: SecureTokenStore(MemorySecretStorage(), legacyId),
+          onRevoked: () async {},
+          accessToken: 'a',
+          expiresIn: 3600,
+          remoteOnly: true,
+        ),
+        () => server.client,
+      );
+      await show(tester, services, at, features: features);
+    }
+
+    Future<void> menuDone(WidgetTester tester) async {
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.taskMarkDone);
+    }
+
+    testWidgets('ticking plant protection asks; closing changes nothing, without ticks', (
+      tester,
+    ) async {
+      server.tasks = [_task('t1', 'plant_protection')];
+      await open(tester);
+      await tap(tester, 'Kirchberg');
+      expect(find.text(l10n.recordDueTitle), findsOneWidget);
+      await tap(tester, l10n.cancel);
+      expect(server.pushed, isEmpty);
+      await tap(tester, 'Kirchberg');
+      await tap(tester, l10n.recordWithout);
+      final [event] = server.pushedTo('task_events');
+      expect((event['kind'], event['plot_id']), ('plot_done', 'p1'));
+      expect(server.pushed, hasLength(1));
+    });
+
+    testWidgets('the record of all open plots finishes the task, the start is asked for', (
+      tester,
+    ) async {
+      server.tasks = [_task('t1', 'plant_protection')];
+      await open(tester);
+      await tap(tester, 'Kirchberg');
+      await tap(tester, l10n.recordForAllOpen(2));
+      await tap(tester, l10n.sprayProductAdd);
+      await tap(tester, 'Netzschwefel');
+      await tester.enterText(field(l10n.sprayDose('kg')), '2');
+      await tester.enterText(field(l10n.applBbch), '61');
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.save);
+      expect(find.text(l10n.applStartRequired), findsOneWidget);
+      expect(server.pushed, isEmpty);
+
+      await tester.tap(find.textContaining(l10n.applStartChoose));
+      await tester.pumpAndSettle();
+      await tap(tester, 'OK');
+      await tap(tester, 'OK');
+      await tap(tester, l10n.save);
+      expect(find.text('Anwendung'), findsOneWidget);
+      final [application] = server.pushedTo('spray_applications');
+      expect(application['task_id'], 't1');
+      expect(application['plots'], hasLength(2));
+      expect(server.pushedTo('stock_movements').single['quantity'], -6);
+      expect(
+        [for (final e in server.pushedTo('task_events')) (e['kind'], e['plot_id'])],
+        [('plot_done', 'p1'), ('plot_done', 'p2')],
+      );
+    });
+
+    testWidgets('a planned fertilising is confirmed with changed amount', (tester) async {
+      server.tasks = [_task('t1', 'fertilising', fert: 'f1')];
+      await open(tester);
+      await menuDone(tester);
+      expect(find.text('KAS'), findsWidgets);
+      await tester.enterText(find.widgetWithText(TextField, l10n.fertAmountPerHa), '120');
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.save);
+
+      final records = server.pushedTo('fertiliser_records');
+      expect(
+        [for (final r in records) (r['plot_id'], r['plan_id'], r['task_id'])],
+        [('p1', 'f1', 't1'), ('p2', 'f1', 't1')],
+      );
+      expect(records.every((r) => double.parse('${r['amount_kg_per_ha']}') == 120), isTrue);
+      expect(server.pushedTo('task_events').map((e) => e['kind']), ['plot_done', 'plot_done']);
+      expect(find.text(l10n.taskStatusDone), findsOneWidget);
+      expect(find.text(l10n.recordMissing), findsNothing);
+      expect(find.text(l10n.taskPlotDoneByRecord), findsNWidgets(2));
+    });
+
+    testWidgets('only plots without a record are offered', (tester) async {
+      server.tasks = [_task('t1', 'fertilising', fert: 'f1')];
+      final now = AppTime.nowUtc();
+      server.add('fertiliser_records', 'r1', {
+        'plot_id': 'p1',
+        'product_id': 'kas',
+        'applied_on': dayText(now),
+        'season': seasonOf(now),
+        'amount_kg_per_ha': 100,
+        'area_m2': 20000,
+        'plan_id': 'f1',
+        'applicator_user_id': 'u',
+      });
+      await open(tester);
+      // Recorded already: a plain tick.
+      await tap(tester, 'Kirchberg');
+      expect(server.pushedTo('task_events').single['plot_id'], 'p1');
+      await menuDone(tester);
+      await tap(tester, l10n.save);
+      expect(server.pushedTo('fertiliser_records').single['plot_id'], 'p2');
+    });
+
+    testWidgets('finished without a record can be made up for, and a reversal shows it again', (
+      tester,
+    ) async {
+      server.tasks = [_task('t1', 'fertilising', fert: 'f1')];
+      final now = AppTime.nowUtc();
+      server
+        ..tick('t1', 'p1', now)
+        ..tick('t1', 'p2', now);
+      await open(tester);
+      expect(find.text(l10n.recordMissing), findsOneWidget);
+      expect(find.text(l10n.recordMissingFor('Kirchberg, Sonnenhang')), findsOneWidget);
+      await tap(tester, l10n.recordAddMissing);
+      expect(find.text(l10n.recordWithout), findsNothing);
+      await tap(tester, l10n.save);
+      expect(find.text(l10n.recordMissing), findsNothing);
+      // The ticks were there already.
+      expect(server.pushedTo('task_events'), isEmpty);
+
+      final first = server.of('fertiliser_records').first;
+      server.add('fertiliser_records', 'rev', {
+        ...first,
+        'is_reversal': true,
+        'corrects_id': first['id'],
+      });
+      await tester.pumpWidget(const SizedBox());
+      await open(tester);
+      expect(find.text(l10n.recordMissingFor('Kirchberg')), findsOneWidget);
+    });
+
+    testWidgets('the list puts a missing record on top, not one from before', (tester) async {
+      server.tasks = [_task('t1', 'plant_protection')];
+      final now = AppTime.nowUtc();
+      server
+        ..tick('t1', 'p1', now)
+        ..tick('t1', 'p2', now);
+      await open(tester, at: '/tasks');
+      expect(find.text(l10n.recordMissing.toUpperCase()), findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+
+      server.of('task_events').clear();
+      final before = DateTime.utc(2026, 8, 1, 10);
+      server
+        ..tick('t1', 'p1', before)
+        ..tick('t1', 'p2', before);
+      await open(tester, at: '/tasks');
+      expect(find.text(l10n.recordMissing.toUpperCase()), findsNothing);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(l10n.recordMissing), findsNothing);
+    });
+
+    testWidgets('staff in the browser and seasonal workers just tick', (tester) async {
+      for (final role in [Role.staff, Role.seasonal]) {
+        server = _Server()
+          ..tasks = [
+            {
+              ..._task('t1', 'plant_protection'),
+              'assigned_user_ids': ['u'],
+            },
+          ];
+        await open(tester, role: role);
+        for (final box in [0, 1]) {
+          await tester.tap(find.byType(Checkbox).at(box));
+          await tester.pumpAndSettle();
+        }
+        expect(server.pushedTo('task_events'), hasLength(2));
+        expect(find.text(l10n.taskStatusDone), findsOneWidget);
+        expect(find.text(l10n.recordMissing), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('an older server cannot link the record: ticked as before', (tester) async {
+      server.tasks = [_task('t1', 'plant_protection')];
+      await open(tester, features: const {});
+      await tap(tester, 'Kirchberg');
+      expect(server.pushedTo('task_events'), hasLength(1));
+    });
+
+    testWidgets('the form takes day, start and end from the work', (tester) async {
+      server.tasks = [_task('t1', 'plant_protection')];
+      final start = DateTime.utc(2026, 12, 20, 8);
+      final work = _work({'p1': start});
+      server.add('work_sessions', work.id, work.toPayload());
+      await open(tester, at: '/spray-applications/new?task=t1');
+      expect(find.textContaining(l10n.applStartChoose), findsNothing);
+      expect(
+        find.text('${l10n.applStart}: ${AppTime.formatDateTime(start, 'de')}'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('${l10n.applEnd}: '), findsOneWidget);
+      // Never guessed: the stage stays empty.
+      expect(tester.widget<TextFormField>(field(l10n.applBbch)).controller!.text, isEmpty);
+    });
+
+    testWidgets('a work entry that finishes plots leads on to the record', (tester) async {
+      server.tasks = [_task('t1', 'plant_protection')];
+      for (final later in [true, false]) {
+        server.rows.clear();
+        final work = _work({'p1': DateTime.utc(2026, 12, 20, 8)});
+        server.add('work_sessions', work.id, work.toPayload());
+        await open(tester, at: '/work/${work.id}/edit');
+        await tap(tester, l10n.save);
+        expect(find.text(l10n.recordDueTitle), findsOneWidget);
+        if (later) {
+          await tap(tester, l10n.recordLater);
+          expect(find.text('Arbeit'), findsOneWidget);
+        } else {
+          await tester.tap(find.textContaining('Aufzeichnung erfassen:'));
+          await tester.pumpAndSettle();
+          expect(find.text(l10n.applAdd), findsOneWidget);
+          expect(find.textContaining(l10n.applStartChoose), findsNothing);
+        }
+        // No tick beside the work.
+        expect(server.pushedTo('task_events'), isEmpty);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+  });
+
+  group('in the app, offline', () {
+    late AppDatabase db;
+    late _Mobile services;
+    setUp(() {
+      db = AppDatabase(NativeDatabase.memory());
+      services = _Mobile(db);
+    });
+
+    Future<List<(String, Json)>> outbox() async => [
+      for (final o in await db.select(db.outbox).get())
+        (o.targetTable, jsonDecode(o.payload) as Json),
+    ];
+
+    Future<void> close(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      await db.close();
+    }
+
+    testWidgets('staff confirm a planned fertilising, the records go first', (tester) async {
+      await show(tester, services, '/tasks/t1');
+      await tester.tap(find.byType(Checkbox).first);
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.save);
+      final rows = await outbox();
+      expect([for (final (t, _) in rows) t], ['fertiliser_records', 'task_events']);
+      expect(rows.every((r) => r.$2['plot_id'] == 'p1'), isTrue);
+      // Again on the other plot; the first is not offered any more.
+      await tester.tap(find.byType(Checkbox).last);
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.save);
+      expect((await outbox()).skip(2).every((r) => r.$2['plot_id'] == 'p2'), isTrue);
+      expect(find.text(l10n.taskStatusDone), findsOneWidget);
+      expect(find.text(l10n.recordMissing), findsNothing);
+      await close(tester);
+    });
+
+    testWidgets('finishing live work leads on to the confirmation', (tester) async {
+      final now = AppTime.nowUtc();
+      await services.liveWork.save(
+        LiveWork.start(
+          crewUserIds: const ['u'],
+          workTypeId: 'fertilising',
+          taskId: 't1',
+          now: now.subtract(const Duration(minutes: 5)),
+          check: true,
+        ).toggle('p1', now.subtract(const Duration(minutes: 2))),
+      );
+      await show(tester, services, '/live');
+      await tap(tester, l10n.checkFinish);
+      await tap(tester, l10n.save);
+      expect(find.text(l10n.recordLater), findsOneWidget);
+      await tap(tester, l10n.save);
+      expect([for (final (t, _) in await outbox()) t], ['work_sessions', 'fertiliser_records']);
+      expect(find.text('Arbeit'), findsOneWidget);
+      await close(tester);
+    });
+  });
+}

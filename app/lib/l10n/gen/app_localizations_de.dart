@@ -1795,6 +1795,59 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fertTwice => 'Dieser Dünger ist schon dabei.';
 
   @override
+  String get recordDueTitle => 'Dazu gehört eine Aufzeichnung';
+
+  @override
+  String get recordDueSpray =>
+      'Was schon bekannt ist, wird eingetragen. BBCH-Stadium und Beginn geben Sie selbst an, wenn sie fehlen.';
+
+  @override
+  String get recordDueFert =>
+      'Was schon bekannt ist, wird eingetragen. Dünger und Menge geben Sie an.';
+
+  @override
+  String recordForPlots(String plots) {
+    return 'Aufzeichnung erfassen: $plots';
+  }
+
+  @override
+  String recordForAllOpen(int count) {
+    return 'Für alle $count offenen Schläge zusammen';
+  }
+
+  @override
+  String get recordWithout => 'Ohne Aufzeichnung abhaken';
+
+  @override
+  String get recordWithoutHint =>
+      'Zum Beispiel, wenn sie schon woanders steht. An der Aufgabe steht dann „Aufzeichnung fehlt“.';
+
+  @override
+  String get recordLater => 'Später erfassen';
+
+  @override
+  String get recordMissing => 'Aufzeichnung fehlt';
+
+  @override
+  String recordMissingFor(String plots) {
+    return 'Noch nicht aufgezeichnet: $plots';
+  }
+
+  @override
+  String get recordAddMissing => 'Aufzeichnung nachtragen';
+
+  @override
+  String recordMaybeThere(String day, String plots) {
+    return 'Am $day gibt es schon eine Aufzeichnung ohne Aufgabe für: $plots. Bitte nicht doppelt erfassen.';
+  }
+
+  @override
+  String get recordTickHint => 'Beim Abhaken geht es gleich zur Aufzeichnung.';
+
+  @override
+  String get recordMoreDetails => 'Weitere Angaben';
+
+  @override
   String get taskDueNone => 'Kein Fälligkeitsdatum';
 
   @override

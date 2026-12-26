@@ -8,6 +8,7 @@ import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../tasks/task.dart';
+import '../../tasks/task_record.dart';
 import '../../work/work_master.dart';
 import '../home_screen.dart';
 import '../messages.dart';
@@ -17,6 +18,7 @@ import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../work/live_work_banner.dart';
 import '../work/work_session_texts.dart';
+import 'record_flow.dart';
 import 'task_texts.dart';
 
 /// Tasks with their progress, open ones first (docs/SPEC.md §4, ADR-032).
@@ -37,6 +39,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
     final isAdmin = services?.session.isAdmin ?? false;
     final tasks = ref.watch(tasksProvider);
     final progress = ref.watch(taskProgressProvider);
+    final missing = ref.watch(missingRecordsProvider);
+    final since = berlinToday().subtract(recordNoticeOnTop);
     bool finished(TaskInfo t) => switch (progress[t.id]?.status) {
       TaskStatus.done || TaskStatus.cancelled => true,
       _ => false,
@@ -66,9 +70,14 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                   for (final t in value)
                     if (!finished(t)) t,
                 ];
+                // On top for a while, so that nobody has to look for them (ADR-114).
+                final noRecord = [
+                  for (final t in value)
+                    if (missing.containsKey(t.id) && !progress[t.id]!.doneOn!.isBefore(since)) t,
+                ];
                 final done = [
                   for (final t in value)
-                    if (finished(t)) t,
+                    if (finished(t) && !noRecord.contains(t)) t,
                 ];
                 if (value.isEmpty) return Center(child: Text(l10n.tasksEmpty));
                 return ListView(
@@ -78,6 +87,13 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                       Padding(padding: const EdgeInsets.all(32), child: Text(l10n.tasksAllDone))
                     else
                       InsetGroup(children: [for (final t in open) _TaskTile(task: t)]),
+                    if (noRecord.isNotEmpty)
+                      InsetGroup(
+                        header: l10n.recordMissing,
+                        children: [
+                          for (final t in noRecord) _TaskTile(task: t, showMissing: false),
+                        ],
+                      ),
                     if (done.isNotEmpty)
                       InsetGroup(
                         children: [
@@ -103,9 +119,12 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
 }
 
 class _TaskTile extends ConsumerWidget {
-  const _TaskTile({required this.task});
+  const _TaskTile({required this.task, this.showMissing = true});
 
   final TaskInfo task;
+
+  /// False below a heading that says so already.
+  final bool showMissing;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -118,6 +137,7 @@ class _TaskTile extends ConsumerWidget {
     final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
     final p = ref.watch(taskProgressProvider)[task.id];
     final status = p?.status ?? TaskStatus.open;
+    final noRecord = ref.watch(missingRecordsProvider).containsKey(task.id);
     final due = task.dueDate;
     final overdue =
         due != null &&
@@ -146,6 +166,7 @@ class _TaskTile extends ConsumerWidget {
               l10n.taskDue(formatDate(due, locale)),
             taskAreaText(l10n, p, locale),
             taskStatusText(l10n, status),
+            if (showMissing && noRecord) l10n.recordMissing,
           ].join(' · '),
           plotNames.join(', '),
           if (task.assignedUserIds.isNotEmpty)
