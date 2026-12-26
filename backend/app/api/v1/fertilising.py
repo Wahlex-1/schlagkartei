@@ -36,6 +36,7 @@ from app.fertilising.evaluation import (
     valid_records,
 )
 from app.fertilising.export import to_pdf, to_xlsx, warning_text
+from app.fertilising.from_plots import SuggestionStatus, suggest
 from app.fertilising.need import InvalidInputs, NeedKind, catalog, compute
 from app.fertilising.service import (
     apply_content,
@@ -477,6 +478,41 @@ async def preview_need(body: NeedPreview, _: FertDep, session: SessionDep) -> di
         "steps": result.steps,
         "nmin_depth_cm": result.nmin_depth_cm,
     }
+
+
+class NeedSuggestIn(BaseModel):
+    season: int = Field(ge=2000, le=2100)
+    plot_ids: list[uuid.UUID] = Field(min_length=1)
+
+    _plots_unique = field_validator("plot_ids")(_unique)
+
+
+class SuggestionOut(BaseModel):
+    status: SuggestionStatus
+    value: str | None
+    candidates: list[str]
+    found: list[str]
+
+
+class NeedSuggestOut(BaseModel):
+    kind: NeedKind | None
+    fields: dict[str, SuggestionOut]
+
+
+@router.post("/needs/suggest")
+async def suggest_need(body: NeedSuggestIn, _: FertDep, session: SessionDep) -> NeedSuggestOut:
+    """What the plots' crops and yearly values say about a new need (ADR-109)."""
+    plots = await _plots(session, body.plot_ids)
+    result = await suggest(session, body.season, list(plots.values()))
+    return NeedSuggestOut(
+        kind=result.kind,
+        fields={
+            key: SuggestionOut(
+                status=s.status, value=s.value, candidates=s.candidates, found=s.found
+            )
+            for key, s in result.fields.items()
+        },
+    )
 
 
 @router.get("/needs")
