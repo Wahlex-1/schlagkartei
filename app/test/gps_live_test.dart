@@ -236,12 +236,8 @@ void main() {
       final tracks = TrackStore(db);
       final source = _FakeSource();
       final motion = _FakeMotion();
-      final recorder = GpsRecorder(
-        liveWork: store,
-        tracks: tracks,
-        source: source,
-        motion: motion,
-      )..start();
+      final recorder = GpsRecorder(liveWork: store, tracks: tracks, source: source, motion: motion)
+        ..start();
       final work = LiveWork.start(crewUserIds: const ['u'], workTypeId: 'w', gps: true, now: _t0);
       await store.save(work);
       await pumpEventQueue();
@@ -264,13 +260,7 @@ void main() {
     });
 
     test('without the study nothing new goes to the server', () {
-      final plain = TrackPoint(
-        ts: _t0,
-        lat: _lat0,
-        lon: _lon0,
-        accuracyM: 4,
-        headingDeg: 90,
-      );
+      final plain = TrackPoint(ts: _t0, lat: _lat0, lon: _lon0, accuracyM: 4, headingDeg: 90);
       final payload = trackChunkPayload('S', [plain]);
       expect(payload.containsKey('study'), isFalse);
       expect((payload['points']! as List).single, isNot(contains('heading_deg')));

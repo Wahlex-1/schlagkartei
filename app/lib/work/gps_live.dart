@@ -193,12 +193,7 @@ GpsLiveState gpsState({
 /// In the study recording the motion sensors run alongside, and each point gets
 /// the turn rate and shaking since the previous one (ADR-108).
 class GpsRecorder {
-  GpsRecorder({
-    required this.liveWork,
-    required this.tracks,
-    required this.source,
-    this.motion,
-  });
+  GpsRecorder({required this.liveWork, required this.tracks, required this.source, this.motion});
 
   final LiveWorkStore liveWork;
   final TrackStore tracks;

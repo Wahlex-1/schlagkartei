@@ -80,12 +80,10 @@ class SensorsMotionSource implements MotionSource {
 
   @override
   Future<void> Function() feed(MotionWindow window) {
-    final acceleration = accelerometerEventStream(
-      samplingPeriod: period,
-    ).listen((e) => window.addAcceleration(e.x, e.y, e.z), onError: (Object _) {});
-    final rotation = gyroscopeEventStream(
-      samplingPeriod: period,
-    ).listen((e) => window.addRotation(e.x, e.y, e.z), onError: (Object _) {});
+    final acceleration = accelerometerEventStream(samplingPeriod: period)
+        .listen((e) => window.addAcceleration(e.x, e.y, e.z), onError: (Object _) {});
+    final rotation = gyroscopeEventStream(samplingPeriod: period)
+        .listen((e) => window.addRotation(e.x, e.y, e.z), onError: (Object _) {});
     return () async {
       await acceleration.cancel();
       await rotation.cancel();

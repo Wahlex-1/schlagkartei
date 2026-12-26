@@ -108,7 +108,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Noch kein Schlag ausgewählt'), findsOneWidget);
-    expect(find.textContaining('FendtONE – Feld je Schlag'), findsOneWidget, reason: 'Fendt by default');
+    expect(
+      find.textContaining('FendtONE – Feld je Schlag'),
+      findsOneWidget,
+      reason: 'Fendt by default',
+    );
     final export = find.widgetWithText(FilledButton, 'Exportieren');
     expect(tester.widget<FilledButton>(export).onPressed, isNull);
 
