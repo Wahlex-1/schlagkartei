@@ -47,6 +47,14 @@ final dataSources = <DataSource>[
         'Quelle: Bundesamt für Verbraucherschutz und Lebensmittelsicherheit (BVL), '
         'Datenbank der zugelassenen Pflanzenschutzmittel',
   ),
+  DataSource(
+    use: (l10n) => l10n.sourceBbch,
+    notice: (_) =>
+        'U. Meier (Bearb.): Entwicklungsstadien mono- und dikotyler Pflanzen. BBCH Monografie. '
+        'Julius Kühn-Institut, Quedlinburg 2018, doi:10.5073/20180906-075119, CC BY 4.0 '
+        '[gekürzt und neu formuliert]',
+    licence: Uri.parse('https://creativecommons.org/licenses/by/4.0/deed.de'),
+  ),
 ];
 
 /// Where public data in the app comes from, with the required notices (ADR-085).

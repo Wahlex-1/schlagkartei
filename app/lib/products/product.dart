@@ -106,6 +106,8 @@ class ProductUse {
     this.bbchFrom,
     this.bbchTo,
     this.applicationsMax,
+    this.applicationsPerInfestation,
+    this.maxPerYear,
     this.intervalFrom,
     this.intervalTo,
     this.intervalUnit,
@@ -130,6 +132,11 @@ class ProductUse {
     bbchFrom: j['bbch_from'] as String?,
     bbchTo: j['bbch_to'] as String?,
     applicationsMax: j['applications_max'] as int?,
+    applicationsPerInfestation: j['applications_per_infestation'] as int?,
+    maxPerYear: switch (j['max_per_year']) {
+      final Map<String, dynamic> m => (amount: _num(m['amount']), unit: m['unit'] as String?),
+      _ => null,
+    },
     intervalFrom: j['interval_from'] as int?,
     intervalTo: j['interval_to'] as int?,
     intervalUnit: j['interval_unit'] as String?,
@@ -150,7 +157,13 @@ class ProductUse {
   final String? technique;
   final String? bbchFrom;
   final String? bbchTo;
+
+  /// In the crop, for perennial crops in the calendar year, against all pests together.
   final int? applicationsMax;
+  final int? applicationsPerInfestation;
+
+  /// Highest amount of the product in the crop or calendar year.
+  final ({double? amount, String? unit})? maxPerYear;
   final int? intervalFrom;
   final int? intervalTo;
   final String? intervalUnit;

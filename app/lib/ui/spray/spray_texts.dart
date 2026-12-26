@@ -11,11 +11,15 @@ import '../../spray/plan_checks.dart';
 import '../../spray/spray_application.dart';
 import '../../spray/spray_plan.dart';
 import '../../spray/tank_calculator.dart';
+import '../../spray/use_rules.dart';
 import '../messages.dart';
 import '../products/product_texts.dart';
+import '../products/products_screen.dart';
 import '../stock/material_need_view.dart';
 import '../stock/stock_texts.dart';
 import 'application_texts.dart';
+import 'treatment_choice_view.dart';
+import 'use_rules_view.dart';
 
 /// Upper bound for tank volume, water and dose in the forms: far above any
 /// real value, low enough to catch extra digits.
@@ -24,6 +28,17 @@ const sprayValueMax = 100000;
 final sprayPlansProvider = StreamProvider<List<SprayPlanInfo>>((ref) {
   final plans = ref.watch(servicesProvider)?.sprayPlans;
   return plans?.watchAll() ?? Stream.value(const []);
+});
+
+/// The farm's valid applications to count against (ADR-111); null where this device
+/// does not have them: in the browser the server gives them to `admin` only.
+final sprayHistoryProvider = Provider<SprayHistory?>((ref) {
+  final services = ref.watch(servicesProvider);
+  if (services == null || (services.db == null && !services.session.isAdmin)) return null;
+  final applications = ref.watch(sprayApplicationsProvider).value;
+  if (applications == null) return null;
+  final products = ref.watch(productsProvider).value ?? const <ProductInfo>[];
+  return SprayHistory(applications, {for (final p in products) p.id: p});
 });
 
 String sprayErrorText(AppLocalizations l10n, Object error) => switch (error) {
@@ -59,6 +74,8 @@ SprayPlanDraft draftOf(SprayPlanInfo p) => SprayPlanDraft(
   waterLPerHa: p.waterLPerHa,
   tankVolumeL: p.tankVolumeL,
   items: p.items,
+  plotCrops: p.plotCrops,
+  bbchStage: p.bbchStage,
   notes: p.notes,
 );
 
@@ -183,6 +200,31 @@ String warningText(AppLocalizations l10n, PlanWarning w, String locale) {
       stage,
       ranges.join(', '),
     ),
+    TooManyApplicationsWarning(:final plots, :final count, :final max) => l10n.warnCount(
+      p.name,
+      count,
+      max,
+      plots.map((pl) => pl.name).join(', '),
+    ),
+    IntervalWarning(:final plots, :final use) => l10n.warnInterval(
+      p.name,
+      rangeText(use.intervalFrom, null, use.intervalUnit, locale),
+      plots.map((pl) => pl.name).join(', '),
+    ),
+    ClosedSeasonWarning(:final restriction) => l10n.warnClosed(
+      p.name,
+      restriction.code,
+      restriction.text ?? '',
+    ),
+    ConditionalSeasonHint(:final restriction) => l10n.warnConditional(
+      p.name,
+      restriction.code,
+      restriction.text ?? '',
+    ),
+    UseDependsWarning(:final aspects) => l10n.warnDepends(
+      p.name,
+      [for (final a in aspects) aspectText(l10n, a)].join(', '),
+    ),
   };
 }
 
@@ -231,6 +273,7 @@ class PlanEvaluation extends ConsumerWidget {
     required this.plots,
     required this.products,
     this.saved,
+    this.showRules = false,
     super.key,
   });
 
@@ -238,18 +281,37 @@ class PlanEvaluation extends ConsumerWidget {
 
   /// The plan as it is stored; null while it is new.
   final SprayPlanInfo? saved;
+
+  /// Lists the rules of every product; the form shows them at the product.
+  final bool showRules;
   final Map<String, PlotInfo> plots;
   final Map<String, ProductInfo> products;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final applications = ref.watch(sprayApplicationsProvider).value ?? const [];
     // The tank mix lists the quantities already: without the stock the table adds nothing.
     final showNeed = ref.watch(stockVisibleProvider) && saved?.status != SprayPlanStatus.done;
     final result = tankOf(plan, plots);
+    final planPlots = [for (final id in plan.plotIds) ?plots[id]];
+    final history = ref.watch(sprayHistoryProvider);
+    final crops = cropsOfPlots(l10n, planPlots, plan.plannedDate, plan.cropSeasons);
+    final recorded = saved == null ? const <String>{} : recordedPlots(applications, saved!.id);
+    // Only what is still to come is checked; the records themselves stay as they are.
+    final open = [
+      for (final p in planPlots)
+        if (!recorded.contains(p.id)) p,
+    ];
+    final checked = open.isEmpty ? planPlots : open;
     final warnings = checkPlan(
       day: plan.plannedDate,
-      plots: [for (final id in plan.plotIds) ?plots[id]],
+      plots: checked,
+      cropSeasons: plan.cropSeasons,
+      bbchStage: plan.bbchStage,
+      useIds: {for (final i in plan.items) i.productId: i.useIds},
+      history: history,
+      exceptPlanId: saved?.id,
       items: [
         for (final i in plan.items)
           if (products[i.productId] case final p?) (p, i.dosePerHa),
@@ -262,14 +324,41 @@ class PlanEvaluation extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WarningsView(warnings: warnings),
+        if (showRules)
+          for (final i in plan.items)
+            if (products[i.productId] case final p? when p.kind == ProductKind.ppp)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(p.name, style: Theme.of(context).textTheme.titleSmall),
+                      UseRulesView(
+                        product: p,
+                        crops: crops,
+                        useIds: i.useIds,
+                        unchecked: checkUses(
+                          day: plan.plannedDate,
+                          plots: checked,
+                          product: p,
+                          dose: i.dosePerHa,
+                          cropSeasons: plan.cropSeasons,
+                          bbchStage: plan.bbchStage,
+                          useIds: i.useIds,
+                          history: history,
+                          exceptPlanId: saved?.id,
+                        ).unchecked,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+        if (plan.items.any((i) => products[i.productId]?.kind == ProductKind.ppp))
+          const RulesFooter(),
         if (showNeed)
           MaterialNeedCard(
-            need: sprayPlanNeed(
-              plan,
-              plots,
-              planId: saved?.id,
-              recorded: saved == null ? const {} : recordedPlots(applications, saved!.id),
-            ),
+            need: sprayPlanNeed(plan, plots, planId: saved?.id, recorded: recorded),
             products: products,
           ),
         TankView(plan: plan, result: result, plots: plots, products: products),
@@ -278,9 +367,29 @@ class PlanEvaluation extends ConsumerWidget {
   }
 }
 
+/// What the checks cannot do, once per form or plan (ADR-111).
+class RulesFooter extends StatelessWidget {
+  const RulesFooter({super.key});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Text(
+      AppLocalizations.of(context).rulesFooter,
+      style: Theme.of(context).textTheme.bodySmall,
+    ),
+  );
+}
+
 /// "3,2 kg/ha" chip texts for the authorised doses of [product] on [crops].
-List<double> doseSuggestions(ProductInfo product, Set<String> crops) {
-  final doses = authorisedDoses(product, crops).toSet().toList()..sort();
+List<double> doseSuggestions(
+  ProductInfo product,
+  Set<String> crops, {
+  Iterable<String> useIds = const [],
+  String? stage,
+}) {
+  final doses = authorisedDoses(product, crops, useIds: useIds, stage: stage).toSet().toList()
+    ..sort();
   return doses;
 }
 

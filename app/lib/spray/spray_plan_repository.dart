@@ -51,6 +51,7 @@ class LocalSprayPlanRepository implements SprayPlanRepository {
                 'id': i.id,
                 'product_id': i.productId,
                 'dose_per_ha': i.dosePerHa,
+                'use_ids': jsonDecode(i.useIds),
                 'position': i.position,
               },
           ],

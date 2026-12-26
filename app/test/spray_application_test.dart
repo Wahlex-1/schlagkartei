@@ -345,7 +345,7 @@ void main() {
 
   group('checks', () {
     test('BBCH outside every authorised range warns, inside or without range does not', () {
-      List<PlanWarning> check(String stage, ProductInfo p) => checkApplication(
+      List<PlanWarning> check(String stage, ProductInfo p) => checkPlan(
         day: _start,
         bbchStage: stage,
         plots: [_plot('a')],

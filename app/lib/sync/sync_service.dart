@@ -380,6 +380,7 @@ class SyncService {
                 planId: d['plan_id'] as String,
                 productId: d['product_id'] as String,
                 dosePerHa: _double(d['dose_per_ha'])!,
+                useIds: Value(jsonEncode(d['use_ids'] ?? const <String>[])),
                 position: d['position'] as int,
                 active: d['active'] as bool,
                 version: d['version'] as int,

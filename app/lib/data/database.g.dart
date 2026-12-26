@@ -8092,6 +8092,16 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _useIdsMeta = const VerificationMeta('useIds');
+  @override
+  late final GeneratedColumn<String> useIds = GeneratedColumn<String>(
+    'use_ids',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   static const VerificationMeta _positionMeta = const VerificationMeta(
     'position',
   );
@@ -8143,6 +8153,7 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
     planId,
     productId,
     dosePerHa,
+    useIds,
     position,
     active,
     version,
@@ -8188,6 +8199,12 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
       );
     } else if (isInserting) {
       context.missing(_dosePerHaMeta);
+    }
+    if (data.containsKey('use_ids')) {
+      context.handle(
+        _useIdsMeta,
+        useIds.isAcceptableOrUnknown(data['use_ids']!, _useIdsMeta),
+      );
     }
     if (data.containsKey('position')) {
       context.handle(
@@ -8246,6 +8263,10 @@ class $LocalSprayPlanItemsTable extends LocalSprayPlanItems
         DriftSqlType.double,
         data['${effectivePrefix}dose_per_ha'],
       )!,
+      useIds: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}use_ids'],
+      )!,
       position: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}position'],
@@ -8277,6 +8298,9 @@ class LocalSprayPlanItem extends DataClass
   final String planId;
   final String productId;
   final double dosePerHa;
+
+  /// Authorised uses chosen for the product, as JSON (ADR-111).
+  final String useIds;
   final int position;
   final bool active;
   final int version;
@@ -8286,6 +8310,7 @@ class LocalSprayPlanItem extends DataClass
     required this.planId,
     required this.productId,
     required this.dosePerHa,
+    required this.useIds,
     required this.position,
     required this.active,
     required this.version,
@@ -8298,6 +8323,7 @@ class LocalSprayPlanItem extends DataClass
     map['plan_id'] = Variable<String>(planId);
     map['product_id'] = Variable<String>(productId);
     map['dose_per_ha'] = Variable<double>(dosePerHa);
+    map['use_ids'] = Variable<String>(useIds);
     map['position'] = Variable<int>(position);
     map['active'] = Variable<bool>(active);
     map['version'] = Variable<int>(version);
@@ -8311,6 +8337,7 @@ class LocalSprayPlanItem extends DataClass
       planId: Value(planId),
       productId: Value(productId),
       dosePerHa: Value(dosePerHa),
+      useIds: Value(useIds),
       position: Value(position),
       active: Value(active),
       version: Value(version),
@@ -8328,6 +8355,7 @@ class LocalSprayPlanItem extends DataClass
       planId: serializer.fromJson<String>(json['planId']),
       productId: serializer.fromJson<String>(json['productId']),
       dosePerHa: serializer.fromJson<double>(json['dosePerHa']),
+      useIds: serializer.fromJson<String>(json['useIds']),
       position: serializer.fromJson<int>(json['position']),
       active: serializer.fromJson<bool>(json['active']),
       version: serializer.fromJson<int>(json['version']),
@@ -8342,6 +8370,7 @@ class LocalSprayPlanItem extends DataClass
       'planId': serializer.toJson<String>(planId),
       'productId': serializer.toJson<String>(productId),
       'dosePerHa': serializer.toJson<double>(dosePerHa),
+      'useIds': serializer.toJson<String>(useIds),
       'position': serializer.toJson<int>(position),
       'active': serializer.toJson<bool>(active),
       'version': serializer.toJson<int>(version),
@@ -8354,6 +8383,7 @@ class LocalSprayPlanItem extends DataClass
     String? planId,
     String? productId,
     double? dosePerHa,
+    String? useIds,
     int? position,
     bool? active,
     int? version,
@@ -8363,6 +8393,7 @@ class LocalSprayPlanItem extends DataClass
     planId: planId ?? this.planId,
     productId: productId ?? this.productId,
     dosePerHa: dosePerHa ?? this.dosePerHa,
+    useIds: useIds ?? this.useIds,
     position: position ?? this.position,
     active: active ?? this.active,
     version: version ?? this.version,
@@ -8374,6 +8405,7 @@ class LocalSprayPlanItem extends DataClass
       planId: data.planId.present ? data.planId.value : this.planId,
       productId: data.productId.present ? data.productId.value : this.productId,
       dosePerHa: data.dosePerHa.present ? data.dosePerHa.value : this.dosePerHa,
+      useIds: data.useIds.present ? data.useIds.value : this.useIds,
       position: data.position.present ? data.position.value : this.position,
       active: data.active.present ? data.active.value : this.active,
       version: data.version.present ? data.version.value : this.version,
@@ -8388,6 +8420,7 @@ class LocalSprayPlanItem extends DataClass
           ..write('planId: $planId, ')
           ..write('productId: $productId, ')
           ..write('dosePerHa: $dosePerHa, ')
+          ..write('useIds: $useIds, ')
           ..write('position: $position, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
@@ -8402,6 +8435,7 @@ class LocalSprayPlanItem extends DataClass
     planId,
     productId,
     dosePerHa,
+    useIds,
     position,
     active,
     version,
@@ -8415,6 +8449,7 @@ class LocalSprayPlanItem extends DataClass
           other.planId == this.planId &&
           other.productId == this.productId &&
           other.dosePerHa == this.dosePerHa &&
+          other.useIds == this.useIds &&
           other.position == this.position &&
           other.active == this.active &&
           other.version == this.version &&
@@ -8426,6 +8461,7 @@ class LocalSprayPlanItemsCompanion extends UpdateCompanion<LocalSprayPlanItem> {
   final Value<String> planId;
   final Value<String> productId;
   final Value<double> dosePerHa;
+  final Value<String> useIds;
   final Value<int> position;
   final Value<bool> active;
   final Value<int> version;
@@ -8436,6 +8472,7 @@ class LocalSprayPlanItemsCompanion extends UpdateCompanion<LocalSprayPlanItem> {
     this.planId = const Value.absent(),
     this.productId = const Value.absent(),
     this.dosePerHa = const Value.absent(),
+    this.useIds = const Value.absent(),
     this.position = const Value.absent(),
     this.active = const Value.absent(),
     this.version = const Value.absent(),
@@ -8447,6 +8484,7 @@ class LocalSprayPlanItemsCompanion extends UpdateCompanion<LocalSprayPlanItem> {
     required String planId,
     required String productId,
     required double dosePerHa,
+    this.useIds = const Value.absent(),
     required int position,
     required bool active,
     required int version,
@@ -8465,6 +8503,7 @@ class LocalSprayPlanItemsCompanion extends UpdateCompanion<LocalSprayPlanItem> {
     Expression<String>? planId,
     Expression<String>? productId,
     Expression<double>? dosePerHa,
+    Expression<String>? useIds,
     Expression<int>? position,
     Expression<bool>? active,
     Expression<int>? version,
@@ -8476,6 +8515,7 @@ class LocalSprayPlanItemsCompanion extends UpdateCompanion<LocalSprayPlanItem> {
       if (planId != null) 'plan_id': planId,
       if (productId != null) 'product_id': productId,
       if (dosePerHa != null) 'dose_per_ha': dosePerHa,
+      if (useIds != null) 'use_ids': useIds,
       if (position != null) 'position': position,
       if (active != null) 'active': active,
       if (version != null) 'version': version,
@@ -8489,6 +8529,7 @@ class LocalSprayPlanItemsCompanion extends UpdateCompanion<LocalSprayPlanItem> {
     Value<String>? planId,
     Value<String>? productId,
     Value<double>? dosePerHa,
+    Value<String>? useIds,
     Value<int>? position,
     Value<bool>? active,
     Value<int>? version,
@@ -8500,6 +8541,7 @@ class LocalSprayPlanItemsCompanion extends UpdateCompanion<LocalSprayPlanItem> {
       planId: planId ?? this.planId,
       productId: productId ?? this.productId,
       dosePerHa: dosePerHa ?? this.dosePerHa,
+      useIds: useIds ?? this.useIds,
       position: position ?? this.position,
       active: active ?? this.active,
       version: version ?? this.version,
@@ -8522,6 +8564,9 @@ class LocalSprayPlanItemsCompanion extends UpdateCompanion<LocalSprayPlanItem> {
     }
     if (dosePerHa.present) {
       map['dose_per_ha'] = Variable<double>(dosePerHa.value);
+    }
+    if (useIds.present) {
+      map['use_ids'] = Variable<String>(useIds.value);
     }
     if (position.present) {
       map['position'] = Variable<int>(position.value);
@@ -8548,6 +8593,7 @@ class LocalSprayPlanItemsCompanion extends UpdateCompanion<LocalSprayPlanItem> {
           ..write('planId: $planId, ')
           ..write('productId: $productId, ')
           ..write('dosePerHa: $dosePerHa, ')
+          ..write('useIds: $useIds, ')
           ..write('position: $position, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
@@ -27714,6 +27760,7 @@ typedef $$LocalSprayPlanItemsTableCreateCompanionBuilder =
       required String planId,
       required String productId,
       required double dosePerHa,
+      Value<String> useIds,
       required int position,
       required bool active,
       required int version,
@@ -27726,6 +27773,7 @@ typedef $$LocalSprayPlanItemsTableUpdateCompanionBuilder =
       Value<String> planId,
       Value<String> productId,
       Value<double> dosePerHa,
+      Value<String> useIds,
       Value<int> position,
       Value<bool> active,
       Value<int> version,
@@ -27759,6 +27807,11 @@ class $$LocalSprayPlanItemsTableFilterComposer
 
   ColumnFilters<double> get dosePerHa => $composableBuilder(
     column: $table.dosePerHa,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get useIds => $composableBuilder(
+    column: $table.useIds,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -27812,6 +27865,11 @@ class $$LocalSprayPlanItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get useIds => $composableBuilder(
+    column: $table.useIds,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get position => $composableBuilder(
     column: $table.position,
     builder: (column) => ColumnOrderings(column),
@@ -27853,6 +27911,9 @@ class $$LocalSprayPlanItemsTableAnnotationComposer
 
   GeneratedColumn<double> get dosePerHa =>
       $composableBuilder(column: $table.dosePerHa, builder: (column) => column);
+
+  GeneratedColumn<String> get useIds =>
+      $composableBuilder(column: $table.useIds, builder: (column) => column);
 
   GeneratedColumn<int> get position =>
       $composableBuilder(column: $table.position, builder: (column) => column);
@@ -27914,6 +27975,7 @@ class $$LocalSprayPlanItemsTableTableManager
                 Value<String> planId = const Value.absent(),
                 Value<String> productId = const Value.absent(),
                 Value<double> dosePerHa = const Value.absent(),
+                Value<String> useIds = const Value.absent(),
                 Value<int> position = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<int> version = const Value.absent(),
@@ -27924,6 +27986,7 @@ class $$LocalSprayPlanItemsTableTableManager
                 planId: planId,
                 productId: productId,
                 dosePerHa: dosePerHa,
+                useIds: useIds,
                 position: position,
                 active: active,
                 version: version,
@@ -27936,6 +27999,7 @@ class $$LocalSprayPlanItemsTableTableManager
                 required String planId,
                 required String productId,
                 required double dosePerHa,
+                Value<String> useIds = const Value.absent(),
                 required int position,
                 required bool active,
                 required int version,
@@ -27946,6 +28010,7 @@ class $$LocalSprayPlanItemsTableTableManager
                 planId: planId,
                 productId: productId,
                 dosePerHa: dosePerHa,
+                useIds: useIds,
                 position: position,
                 active: active,
                 version: version,

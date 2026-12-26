@@ -197,6 +197,9 @@ class LocalSprayPlanItems extends Table {
   TextColumn get planId => text()();
   TextColumn get productId => text()();
   RealColumn get dosePerHa => real()();
+
+  /// Authorised uses chosen for the product, as JSON (ADR-111).
+  TextColumn get useIds => text().withDefault(const Constant('[]'))();
   IntColumn get position => integer()();
   BoolColumn get active => boolean()();
   IntColumn get version => integer()();
@@ -683,7 +686,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 22;
+  int get schemaVersion => 23;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -777,6 +780,9 @@ class AppDatabase extends _$AppDatabase {
           from < 22 &&
           !await _hasColumn('local_stock_movements', 'fertiliser_record_id')) {
         await m.addColumn(localStockMovements, localStockMovements.fertiliserRecordId);
+      }
+      if (from >= 5 && from < 23 && !await _hasColumn('local_spray_plan_items', 'use_ids')) {
+        await m.addColumn(localSprayPlanItems, localSprayPlanItems.useIds);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

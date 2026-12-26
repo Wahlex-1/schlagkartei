@@ -11,7 +11,7 @@ import 'package:schlagkartei/spray/spray_plan_repository.dart';
 import 'package:schlagkartei/spray/tank_calculator.dart';
 import 'package:schlagkartei/sync/sync_api.dart';
 import 'package:schlagkartei/sync/sync_service.dart';
-import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
+import 'package:schlagkartei/ui/spray/application_crop_choice.dart';
 
 PlotInfo _plot(
   String id, {
@@ -334,6 +334,58 @@ void main() {
       expect(plan.items.map((i) => (i.productId, i.dosePerHa)), [('p', 3.2), ('q', 0.4)]);
     });
 
+    test('crop, stage and use come with the plan (ADR-111)', () async {
+      final row = item(2, 'i-1', 'p', 3.2);
+      final server = _Server([
+        PulledChange(
+          table: 'spray_plans',
+          id: 'plan-1',
+          serverSeq: 1,
+          data: {
+            'version': 2,
+            'active': true,
+            'planned_date': '2026-10-05',
+            'plot_ids': ['b'],
+            'treated_share_pct': 100.0,
+            'water_l_per_ha': 400.0,
+            'tank_volume_l': 1000.0,
+            'plot_crops': [
+              {'plot_id': 'b', 'season': 2027, 'crop_eppo_code': 'TRZAW'},
+            ],
+            'bbch_stage': '09',
+            'status': 'released',
+          },
+        ),
+        PulledChange(
+          table: row.table,
+          id: row.id,
+          serverSeq: 2,
+          data: {
+            ...row.data,
+            'use_ids': ['u1'],
+          },
+        ),
+      ]);
+      final sync = SyncService(db: db, api: server);
+      await sync.run();
+      await sync.dispose();
+
+      final plan = (await LocalSprayPlanRepository(db).load()).single;
+      expect(plan.plotCrops.single.season, 2027);
+      expect(plan.bbchStage, '09');
+      expect(plan.items.single.useIds, ['u1']);
+    });
+
+    test('an update from schema 22 adds the uses and pulls again', () async {
+      await db.setPullCursor(42);
+      await db.customStatement('ALTER TABLE local_spray_plan_items DROP COLUMN use_ids');
+      await db.migration.onUpgrade(db.createMigrator(), 22, 23);
+
+      final columns = await db.customSelect('PRAGMA table_info(local_spray_plan_items)').get();
+      expect(columns.map((c) => c.read<String>('name')), contains('use_ids'));
+      expect(await db.pullCursor(), 0);
+    });
+
     test('an update from schema 4 adds the plan tables and pulls everything again', () async {
       await db.setPullCursor(42);
       final migrator = db.createMigrator();
@@ -362,9 +414,11 @@ void main() {
       'treated_share_pct': 33.0,
       'water_l_per_ha': 400.0,
       'tank_volume_l': 1000.0,
+      'plot_crops': <Object>[],
+      'bbch_stage': null,
       'notes': null,
       'items': [
-        {'product_id': 'p', 'dose_per_ha': 0.4},
+        {'product_id': 'p', 'dose_per_ha': 0.4, 'use_ids': <String>[]},
       ],
     });
   });

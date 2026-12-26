@@ -4,11 +4,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
+import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/plan_checks.dart';
 import '../../spray/spray_plan.dart';
+import '../../spray/treatment_choice.dart';
+import '../../spray/use_rules.dart';
+import '../../sync/server_features.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
@@ -18,8 +22,12 @@ import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
+import 'application_crop_choice.dart';
+import 'bbch_field.dart';
 import 'spray_form_loading.dart';
 import 'spray_texts.dart';
+import 'treatment_choice_view.dart';
+import 'use_rules_view.dart';
 
 /// Creates ([planId] null) or edits a spray plan; online, admin only (ADR-026).
 class SprayPlanEditScreen extends ConsumerWidget {
@@ -50,11 +58,14 @@ class SprayPlanEditScreen extends ConsumerWidget {
 }
 
 class _Item {
-  _Item(this.product, double? dose)
+  _Item(this.product, double? dose, [this.useIds = const []])
     : dose = TextEditingController(text: dose == null ? '' : plainNumber(dose));
 
   final ProductInfo product;
   final TextEditingController dose;
+
+  /// Authorised uses chosen, at most one per crop.
+  List<String> useIds;
 }
 
 class _PlanForm extends ConsumerStatefulWidget {
@@ -89,9 +100,21 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     },
   );
   late final _notes = TextEditingController(text: widget.plan?.notes);
+  late final _bbch = TextEditingController(text: widget.plan?.bbchStage);
+
+  /// Harvest year of the crop per arable plot (ADR-111).
+  late final _cropSeasons = <String, int>{
+    for (final c in widget.plan?.plotCrops ?? const <PlanPlotCrop>[]) c.plotId: c.season,
+  };
+  late TreatmentChoice _choice = TreatmentChoice.of(
+    _plots,
+    _day,
+    onlyKind: ref.read(farmTypeProvider).value?.onlyKind,
+    cropSeasons: _cropSeasons,
+  );
   late final List<_Item> _items = [
     for (final i in widget.plan?.items ?? const <SprayPlanItemInfo>[])
-      if (_productById[i.productId] case final p?) _Item(p, i.dosePerHa),
+      if (_productById[i.productId] case final p?) _Item(p, i.dosePerHa, i.useIds),
   ];
   var _busy = false;
   var _submitted = false;
@@ -110,7 +133,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
 
   @override
   void dispose() {
-    for (final c in [_share, _water, _tank, _notes, for (final i in _items) i.dose]) {
+    for (final c in [_share, _water, _tank, _notes, _bbch, for (final i in _items) i.dose]) {
       c.dispose();
     }
     super.dispose();
@@ -125,15 +148,55 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     tankVolumeL: Units.parse(_tank.text) ?? 0,
     items: [
       for (final i in _items)
-        SprayPlanItemInfo(productId: i.product.id, dosePerHa: Units.parse(i.dose.text) ?? 0),
+        SprayPlanItemInfo(
+          productId: i.product.id,
+          dosePerHa: Units.parse(i.dose.text) ?? 0,
+          useIds: i.useIds,
+        ),
     ],
+    plotCrops: [
+      for (final p in _plots)
+        if (cropInfoOf(p, _day, season: _cropSeasons[p.id]) case final c?
+            when p.kind == PlotKind.arable)
+          PlanPlotCrop(plotId: p.id, season: c.season, cropEppoCode: c.cropEppoCode),
+    ],
+    bbchStage: _bbch.text.trim().isEmpty ? null : _bbch.text.trim(),
     notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
   );
 
-  Set<String> get _crops => {
-    for (final id in _plotIds)
-      if (_plotById[id] case final plot?) ?cropOf(plot, _day),
-  };
+  List<PlotInfo> get _plots => [for (final id in _plotIds) ?_plotById[id]];
+
+  Set<String> get _crops => {for (final p in _plots) ?cropOf(p, _day, season: _cropSeasons[p.id])};
+
+  void _choose(TreatmentChoice choice) => setState(() {
+    // A new harvest year holds for the plots chosen already, too.
+    if (choice.season != null && choice.season != _choice.season) {
+      for (final p in _plots) {
+        if (p.kind == PlotKind.arable) _cropSeasons[p.id] = choice.season!;
+      }
+    }
+    _choice = choice;
+  });
+
+  /// Where the day fits the standing and the next crop of a plot.
+  Future<void> _chooseCrop(PlotInfo plot) async {
+    final season = await showDialog<int>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(plot.name),
+        contentPadding: const EdgeInsets.all(16),
+        children: [
+          ApplicationCropChoice(
+            plot: plot,
+            day: _day,
+            season: _cropSeasons[plot.id],
+            onChanged: (season) => Navigator.pop(context, season),
+          ),
+        ],
+      ),
+    );
+    if (season != null) setState(() => _cropSeasons[plot.id] = season);
+  }
 
   String? _positive(String? v) {
     final l10n = AppLocalizations.of(context);
@@ -175,17 +238,43 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
   Future<void> _choosePlots() async {
     final chosen = await showPlotPicker(
       context,
-      plots: widget.plots,
+      // Plots chosen already stay, also where they do not match the choice.
+      plots: [
+        for (final p in widget.plots)
+          if (_choice.fits(p, _day) || _plotIds.contains(p.id)) p,
+      ],
       selected: _plotIds,
       groups: ref.read(allPlotGroupsProvider),
     );
     if (chosen != null) {
       setState(() {
+        for (final id in chosen) {
+          if (_choice.season case final season? when !_plotIds.contains(id)) {
+            _cropSeasons[id] = season;
+          }
+        }
+        // The picker does not know plots that were cleared since.
+        final gone = [
+          for (final id in _plotIds)
+            if (!_plotById.containsKey(id)) id,
+        ];
         _plotIds
           ..clear()
-          ..addAll(chosen);
+          ..addAll({...gone, ...chosen});
       });
     }
+  }
+
+  /// Crops to look for products: the chosen ones, else those of the plots.
+  Set<String> get _wanted => _choice.codes.isEmpty ? _crops : _choice.codes;
+
+  String get _wantedNames {
+    final l10n = AppLocalizations.of(context);
+    if (_choice.isArable && _choice.crops.isNotEmpty) {
+      return _choice.crops.map((c) => c.name).join(', ');
+    }
+    if (_choice.branch == PlotKind.vineyard) return l10n.bbchScaleVine;
+    return cropsOfPlots(l10n, _plots, _day, _cropSeasons).map((c) => c.name).join(', ');
   }
 
   Future<void> _addProduct() async {
@@ -197,6 +286,9 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
           for (final p in widget.products)
             if (!taken.contains(p.id)) p,
         ],
+        codes: _wanted,
+        grown: grownCodes(widget.plots, berlinToday()),
+        cropNames: _wantedNames,
       ),
     );
     // From the search one already chosen may come back.
@@ -206,6 +298,25 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     setState(() => _items.add(_Item(product, suggestions.length == 1 ? suggestions.single : null)));
   }
 
+  /// Arable plots say which crop is meant; a tap changes it where two are possible.
+  Widget _plotChip(String id, AppLocalizations l10n) {
+    final plot = _plotById[id];
+    final crop = plot == null ? null : cropInfoOf(plot, _day, season: _cropSeasons[id]);
+    final choices = plot == null ? const <PlotCropInfo>[] : cropChoices(plot, _day);
+    return InputChip(
+      label: Text(
+        [
+          plot?.name ?? l10n.sprayUnknown,
+          if (crop != null)
+            choices.length > 1 ? l10n.applCropOption(crop.cropName, crop.season) : crop.cropName,
+        ].join(' · '),
+      ),
+      avatar: choices.length > 1 ? const Icon(Icons.swap_horiz, size: 18) : null,
+      onPressed: choices.length > 1 ? () => _chooseCrop(plot!) : null,
+      onDeleted: () => setState(() => _plotIds.remove(id)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -213,6 +324,19 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     final theme = Theme.of(context);
     final error = theme.colorScheme.error;
     final crops = _crops;
+    final cropList = cropsOfPlots(l10n, _plots, _day, _cropSeasons);
+    final misplaced = [
+      for (final p in _plots)
+        if (!_choice.fits(p, _day, own: _cropSeasons[p.id])) p,
+    ];
+    final grown = grownCodes(widget.plots, berlinToday());
+    final unfit = [
+      for (final i in _items)
+        if (productFit(i.product, _choice.codes, grown) == ProductFit.none) i,
+    ];
+    final history = ref.watch(sprayHistoryProvider);
+    final features = ref.watch(serverFeaturesProvider).value;
+    final stage = _bbch.text.trim();
 
     return Scaffold(
       appBar: AppBar(
@@ -245,6 +369,14 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
               ),
             ),
             const SizedBox(height: 16),
+            TreatmentChoiceView(
+              plots: widget.plots,
+              day: _day,
+              choice: _choice,
+              onChanged: _choose,
+            ),
+            if (features != null && !features.contains(ServerFeature.sprayPlanCrops))
+              Text(l10n.treatNotStored, style: theme.textTheme.bodySmall),
             Row(
               children: [
                 Text(l10n.sprayPlots, style: theme.textTheme.titleMedium),
@@ -261,13 +393,21 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
             Wrap(
               spacing: 6,
               runSpacing: 4,
-              children: [
-                for (final id in _plotIds)
-                  InputChip(
-                    label: Text(_plotById[id]?.name ?? l10n.sprayUnknown),
-                    onDeleted: () => setState(() => _plotIds.remove(id)),
-                  ),
-              ],
+              children: [for (final id in _plotIds) _plotChip(id, l10n)],
+            ),
+            if (misplaced.isNotEmpty)
+              MismatchNotice(
+                text: l10n.treatPlotMismatch(misplaced.map((p) => p.name).join(', ')),
+                onRemove: () =>
+                    setState(() => _plotIds.removeWhere((id) => misplaced.any((p) => p.id == id))),
+              ),
+            const SizedBox(height: 16),
+            BbchField(
+              controller: _bbch,
+              crops: cropList,
+              label: l10n.bbchPlanned,
+              required: false,
+              onChanged: () => setState(() {}),
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -325,6 +465,16 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
             ),
             if (_items.isEmpty && _submitted)
               Text(l10n.sprayProductsRequired, style: TextStyle(color: error)),
+            if (unfit.isNotEmpty)
+              MismatchNotice(
+                text: l10n.treatProductMismatch(unfit.map((i) => i.product.name).join(', ')),
+                onRemove: () => setState(() {
+                  for (final i in unfit) {
+                    _items.remove(i);
+                    i.dose.dispose();
+                  }
+                }),
+              ),
             for (final item in _items)
               Card(
                 child: Padding(
@@ -357,8 +507,8 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
                           validator: _positive,
                         ),
                       ),
-                      if (doseSuggestions(item.product, crops) case final doses
-                          when doses.isNotEmpty) ...[
+                      if (doseSuggestions(item.product, crops, useIds: item.useIds, stage: stage)
+                          case final doses when doses.isNotEmpty) ...[
                         const SizedBox(height: 6),
                         Wrap(
                           spacing: 6,
@@ -375,6 +525,23 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
                           ],
                         ),
                       ],
+                      UseRulesView(
+                        product: item.product,
+                        crops: cropList,
+                        useIds: item.useIds,
+                        unchecked: checkUses(
+                          day: _day,
+                          plots: _plots,
+                          product: item.product,
+                          dose: Units.parse(item.dose.text) ?? 0,
+                          cropSeasons: _cropSeasons,
+                          bbchStage: stage,
+                          useIds: item.useIds,
+                          history: history,
+                          exceptPlanId: widget.plan?.id,
+                        ).unchecked,
+                        onChanged: (ids) => setState(() => item.useIds = ids),
+                      ),
                     ],
                   ),
                 ),
@@ -402,11 +569,25 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
 }
 
 /// Picks one of [products] or, for `admin`, a new one (ADR-110); returns null if
-/// cancelled.
+/// cancelled. With [codes] (EPPO) those without an authorised use for them stay hidden
+/// until asked for (ADR-111).
 class ProductPickerDialog extends StatefulWidget {
-  const ProductPickerDialog({required this.products, super.key});
+  const ProductPickerDialog({
+    required this.products,
+    this.codes = const {},
+    this.grown = const {},
+    this.cropNames = '',
+    super.key,
+  });
 
   final List<ProductInfo> products;
+  final Set<String> codes;
+
+  /// Crops this device has the authorised uses for.
+  final Set<String> grown;
+
+  /// [codes] in words.
+  final String cropNames;
 
   @override
   State<ProductPickerDialog> createState() => _ProductPickerDialogState();
@@ -414,13 +595,17 @@ class ProductPickerDialog extends StatefulWidget {
 
 class _ProductPickerDialogState extends State<ProductPickerDialog> {
   var _query = '';
+  var _onlyFitting = true;
+
+  ProductFit _fit(ProductInfo p) => productFit(p, widget.codes, widget.grown);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final shown = [
       for (final p in widget.products)
-        if (_query.isEmpty || p.name.toLowerCase().contains(_query)) p,
+        if (_query.isEmpty || p.name.toLowerCase().contains(_query))
+          if (!_onlyFitting || _fit(p) != ProductFit.none) p,
     ];
     return SheetForm(
       title: Text(l10n.sprayPickProduct),
@@ -442,6 +627,14 @@ class _ProductPickerDialogState extends State<ProductPickerDialog> {
               alignment: Alignment.centerLeft,
               child: AddProductButton(onAdded: (p) => Navigator.pop(context, p)),
             ),
+            if (widget.codes.isNotEmpty)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(l10n.pickFitting(widget.cropNames)),
+                value: _onlyFitting,
+                onChanged: (v) => setState(() => _onlyFitting = v),
+              ),
             Expanded(
               child: shown.isEmpty
                   ? Center(child: Text(l10n.productsEmpty))
@@ -451,7 +644,16 @@ class _ProductPickerDialogState extends State<ProductPickerDialog> {
                           ListTile(
                             title: Text(p.name),
                             subtitle: Text(
-                              [?p.registrationNumber, productKindText(l10n, p.kind)].join(' · '),
+                              [
+                                ?p.registrationNumber,
+                                productKindText(l10n, p.kind),
+                                ?switch (_fit(p)) {
+                                  ProductFit.all => null,
+                                  ProductFit.some => l10n.pickSome,
+                                  ProductFit.none => l10n.pickNone,
+                                  ProductFit.unknown => l10n.pickUnknown,
+                                },
+                              ].join(' · '),
                             ),
                             onTap: () => Navigator.pop(context, p),
                           ),

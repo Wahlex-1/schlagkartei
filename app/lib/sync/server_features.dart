@@ -11,6 +11,9 @@ abstract final class ServerFeature {
   /// Fertiliser records take their consumption out of the stock, fertilisers have a
   /// density, products fixed prices (ADR-110).
   static const materialCosts = 'material_costs';
+
+  /// Spray plans keep crop per plot, growth stage and authorised use (ADR-111).
+  static const sprayPlanCrops = 'spray_plan_crops';
 }
 
 /// What the server understands: on mobile from the last pull, on the web always all,
@@ -19,7 +22,11 @@ final serverFeaturesProvider = StreamProvider<Set<String>>((ref) {
   final services = ref.watch(servicesProvider);
   final db = services?.db;
   if (db == null) {
-    return Stream.value(const {ServerFeature.plantHeight, ServerFeature.materialCosts});
+    return Stream.value(const {
+      ServerFeature.plantHeight,
+      ServerFeature.materialCosts,
+      ServerFeature.sprayPlanCrops,
+    });
   }
   return db.watchKeyValue(AppDatabase.serverFeaturesKey).map(parseServerFeatures);
 });

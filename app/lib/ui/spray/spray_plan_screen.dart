@@ -18,6 +18,7 @@ import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
 import 'application_texts.dart';
 import 'spray_texts.dart';
+import 'treatment_choice_view.dart';
 
 /// One spray plan with tank calculator and warnings.
 class SprayPlanScreen extends ConsumerWidget {
@@ -56,6 +57,15 @@ class SprayPlanScreen extends ConsumerWidget {
       (l10n.sprayShare, Units.decimal(plan.treatedSharePct, locale, digits: 0)),
       (l10n.sprayWater, Units.decimal(plan.waterLPerHa, locale, digits: 0)),
       (l10n.sprayTank, Units.decimal(plan.tankVolumeL, locale, digits: 0)),
+      if (cropsOfPlots(
+            l10n,
+            [for (final id in plan.plotIds) ?plots[id]],
+            plan.plannedDate,
+            {for (final c in plan.plotCrops) c.plotId: c.season},
+          )
+          case final crops when crops.isNotEmpty)
+        (l10n.applCrop, crops.map((c) => c.name).join(', ')),
+      if (plan.bbchStage case final stage?) (l10n.applBbch, stage),
       if (plan.notes != null) (l10n.sprayNotes, plan.notes!),
     ];
     return AppPage(
@@ -101,6 +111,7 @@ class SprayPlanScreen extends ConsumerWidget {
             child: PlanEvaluation(
               plan: draftOf(plan),
               saved: plan,
+              showRules: true,
               plots: plots,
               products: products,
             ),

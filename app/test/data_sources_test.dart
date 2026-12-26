@@ -21,5 +21,6 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('basemap.de © GeoBasis-DE / BKG $year, CC BY 4.0'), findsOneWidget);
+    expect(find.textContaining('doi:10.5073/20180906-075119'), findsOneWidget);
   });
 }
