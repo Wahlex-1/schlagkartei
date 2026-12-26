@@ -3,6 +3,20 @@
   "appTitle": "Open-Schlagkartei",
   "loading": "Wird geladen …",
   "save": "Speichern",
+  "formMore": "Weitere Angaben",
+  "formCheck": "{count, plural, =1{Bitte noch eine Angabe prüfen, sie ist rot markiert.} other{Bitte noch {count} Angaben prüfen, sie sind rot markiert.}}",
+  "@formCheck": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "formWhenWho": "Wann und wer",
+  "formWhen": "Wann",
+  "dayToday": "Heute",
+  "dayYesterday": "Gestern",
+  "dayTomorrow": "Morgen",
   "cancel": "Abbrechen",
   "close": "Schließen",
   "errorNetwork": "Keine Verbindung zum Server.",
@@ -88,6 +102,7 @@
   "adminUsersTitle": "Personen und Geräte",
   "adminAddUser": "Person anlegen",
   "adminDisplayName": "Name",
+  "adminNameRequired": "Bitte einen Namen eingeben",
   "adminRole": "Rolle",
   "adminLanguage": "Sprache",
   "roleAdmin": "Betriebsleitung",
@@ -426,6 +441,15 @@
   },
   "productPackageSizeHint": "z. B. 5 für einen 5-l-Kanister",
   "stockTitle": "Lager",
+  "stockInStore": "{quantity} im Lager",
+  "@stockInStore": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      }
+    }
+  },
+  "stockMovements": "Buchungen",
   "stockQuantity": "Bestand: {quantity}",
   "@stockQuantity": {
     "placeholders": {
@@ -589,6 +613,15 @@
   "sprayDate": "Geplant am",
   "sprayPlots": "Schläge",
   "sprayPlotsChoose": "Schläge wählen",
+  "sprayWaterTank": "Wasser und Tank",
+  "sprayProductRemove": "{product} entfernen",
+  "@sprayProductRemove": {
+    "placeholders": {
+      "product": {
+        "type": "String"
+      }
+    }
+  },
   "sprayPlotsCount": "{count, plural, =1{1 Schlag} other{{count} Schläge}}",
   "@sprayPlotsCount": {
     "placeholders": {
@@ -731,6 +764,7 @@
   "sprayUnknown": "Unbekannt",
   "sprayVersionConflict": "Jemand hat den Plan inzwischen geändert. Bitte neu laden.",
   "sprayDoneLater": "„Erledigt“ wird später automatisch gesetzt, sobald die Anwendungen erfasst sind.",
+  "sprayDraftHint": "Erst nach der Freigabe erscheint der Plan als Aufgabe.",
   "sprayAll": "Alle",
   "sprayDone": "Fertig",
   "sprayPlotsSearch": "Schlag suchen",
@@ -793,6 +827,15 @@
   "applTitle": "Pflanzenschutz-Anwendungen",
   "applEmpty": "Noch keine Anwendungen erfasst.",
   "applAdd": "Anwendung erfassen",
+  "applStageWeather": "Stadium und Wetter",
+  "applWarningsOpen": "{count, plural, =1{1 Hinweis steht oben beim Mittel.} other{{count} Hinweise stehen oben bei den Mitteln.}}",
+  "@applWarningsOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "applTitleOne": "Anwendung vom {date}",
   "@applTitleOne": {
     "placeholders": {
@@ -820,6 +863,8 @@
   "applBbchInvalid": "Bitte ein zweistelliges BBCH-Stadium eingeben.",
   "applTarget": "Schaderreger (optional)",
   "applWeather": "Wetter (optional)",
+  "applWater": "Wasser in l/ha (optional)",
+  "applStartHint": "Tag und Uhrzeit gehören in die Aufzeichnung.",
   "applCrop": "Kultur",
   "applPlotRecorded": "bereits erfasst",
   "applTotal": "Verbrauch gesamt ({unit})",
@@ -832,6 +877,7 @@
   },
   "applTotalHint": "berechnet, änderbar",
   "applTotalReset": "Wieder berechnen",
+  "applTotalNoArea": "Wird berechnet, sobald Schläge gewählt sind.",
   "applNoCrop": "{plot}: Für diese Saison ist keine Kultur eingetragen. Bitte zuerst am Schlag die Kultur erfassen.",
   "@applNoCrop": {
     "placeholders": {
@@ -1151,10 +1197,17 @@
   "taskDoneRecordRequired": "Zu dieser Arbeit gehört eine Aufzeichnung. Bitte die Aufgabe neu öffnen und die Aufzeichnung ausfüllen.",
   "taskPlotDoneByRecord": "fertig (Aufzeichnung erfasst)",
   "taskNeedsRecordHint": "Hier zählt nur die Aufzeichnung: Ein Schlag ist fertig, sobald sie für ihn erfasst ist. Wird sie storniert, ist er wieder offen.",
-  "applStartChoose": "Uhrzeit wählen",
   "applStartRequired": "Der Beginn der Anwendung gehört in die Aufzeichnung. Bitte die Uhrzeit angeben.",
   "applOpenTask": "Zur Aufgabe",
   "fertMore": "Weiterer Dünger",
+  "fertPlotRemove": "{plot} entfernen",
+  "@fertPlotRemove": {
+    "placeholders": {
+      "plot": {
+        "type": "String"
+      }
+    }
+  },
   "fertMoreRemove": "Dünger entfernen",
   "fertTwice": "Dieser Dünger ist schon dabei.",
   "recordDueTitle": "Dazu gehört eine Aufzeichnung",
@@ -1311,6 +1364,7 @@
       }
     }
   },
+  "costRateValidFromLabel": "Gültig ab",
   "costRateExists": "Für diesen Tag gibt es schon einen Satz.",
   "reportsTitle": "Auswertungen",
   "reportSeason": "Saison {season}",
@@ -1336,6 +1390,8 @@
   "reportIncludeTransit": "Wegzeit in Kosten",
   "reportExportCsv": "Als CSV speichern",
   "reportEmpty": "Keine Einträge in diesem Zeitraum.",
+  "reportTableMore": "Weitere Spalten: nach rechts wischen",
+  "reportEnterRates": "Stundensätze eintragen",
   "reportViewPlots": "Schläge",
   "reportViewVarieties": "Sorten",
   "reportViewWorkTypes": "Arbeitsarten",
@@ -1730,6 +1786,7 @@
   "navSpray": "Pflanzenschutz",
   "sprayAreaTitle": "Pflanzenschutz",
   "sprayTabPlans": "Pläne",
+  "sprayPlansOpen": "Noch offen",
   "navMore": "Mehr",
   "sourcesTitle": "Datenquellen",
   "sourcesIntro": "Die App nutzt offene Daten von Behörden. Deren Lizenzen verlangen diese Quellenvermerke.",
@@ -2447,14 +2504,6 @@
   },
   "machineHoursAddHint": "Z. B. Arbeiten, die nicht erfasst wurden. Die Stunden zählen zu den Maschinenkosten, aber zu keinem Schlag.",
   "machineHoursField": "Stunden",
-  "machineHoursDay": "Tag: {date}",
-  "@machineHoursDay": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "machineHoursNote": "Bemerkung (optional)",
   "machineHoursRemove": "Nachgetragene Stunden entfernen",
   "machineDefaultPercent": "{pct} % vom Neuwert",
@@ -2817,6 +2866,7 @@
       }
     }
   },
+  "fertSeasonLabel": "Erntejahr",
   "fertRecords": "Aufzeichnung",
   "fertNeeds": "Bedarf",
   "fertPlans": "Pläne",
@@ -2855,15 +2905,19 @@
   },
   "fertDate": "Datum",
   "fertFertiliser": "Dünger",
+  "fertWhat": "Dünger und Menge",
   "fertFertiliserRequired": "Dünger wählen",
   "fertNoFertilisers": "Die Betriebsleitung legt Dünger unter Düngung → Dünger an.",
   "fertAmountPerHa": "Menge je ha",
   "fertAmountRequired": "Menge in kg/ha eingeben",
   "fertAmountTotal": "Menge gesamt",
   "fertAreaHa": "Fläche",
+  "fertAreaInvalid": "Fläche größer als 0 eingeben oder leer lassen für den ganzen Schlag",
   "fertApplicator": "Ausgebracht von",
   "fertTaskHeader": "Düngung nach Plan",
   "fertNeedAdd": "Bedarf ermitteln",
+  "fertNeedInputs": "Angaben zur Berechnung",
+  "fertNeedResult": "Ergebnis",
   "fertNeedDelete": "Bedarfsermittlung löschen",
   "fertNeedDeleteHint": "„{name}“ wird gelöscht.",
   "@fertNeedDeleteHint": {
@@ -2938,6 +2992,7 @@
     }
   },
   "fertDeterminedOnSet": "Datum der Ermittlung setzen",
+  "fertDeterminedLabel": "Ermittelt am (optional)",
   "fertUnitName": "Bewirtschaftungseinheit / Schlag",
   "fertKind": "Nutzung",
   "fertKindVineyard": "Weinbau",
@@ -3123,6 +3178,7 @@
   "fertN": "N gesamt",
   "fertEffect": "N-Wirksamkeit",
   "fertName": "Name",
+  "fertContent": "Gehalte",
   "fertFertiliserAdd": "Eigenen Dünger anlegen",
   "fertFertilisersEmpty": "Noch keine Dünger. Eigene anlegen oder aus der RLP-Liste übernehmen.",
   "fertFromCatalog": "Aus RLP-Liste übernehmen",
@@ -3216,6 +3272,8 @@
   "fertRuleNeedDeadline": "Rote Gebiete: Bedarf ermittelt bis",
   "fertRuleSummary": "Jahressumme bis (Folgejahr)",
   "fertClosedPeriods": "Sperrfristen für N-Dünger",
+  "fertLimits": "Grenzwerte",
+  "fertDeadlines": "Fristen",
   "fertRuleClosedArable": "Ackerland",
   "fertRuleClosedVineyard": "Weinberg",
   "fertRuleClosedGrassland": "Grünland und Feldfutter",
@@ -4054,6 +4112,7 @@
   "cadastreHint": "Gemarkungen laden oder nach Teilungen neu laden",
   "cadastreIntro": "Flurstücke mit Umriss kommen vom Vermessungsamt Rheinland-Pfalz. Gemarkungen aus dem Agrarantrag lädt die Schlagkartei von selbst. Hier laden Sie weitere oder holen nach Teilungen den neuen Stand.",
   "cadastreSearch": "Gemarkung suchen",
+  "cadastreSearchHint": "Namen eintippen und aus der Liste wählen",
   "cadastreLoad": "Laden",
   "cadastreReload": "Neu laden",
   "cadastreNone": "Noch keine Gemarkung geladen.",
@@ -4091,6 +4150,9 @@
   "serverBoxPassword": "Passwort der Storage Box",
   "serverBoxHint": "Vorher im Hetzner-Kundenkonto bei der Storage Box „SSH-Unterstützung“ und „Externe Erreichbarkeit“ einschalten. Das Passwort der Box braucht der Server nur einmal, um seinen Schlüssel dort zu hinterlegen. Gespeichert wird es nicht.",
   "serverBoxConnect": "Verbinden und Probesicherung",
+  "serverBoxMissing": "Tragen Sie Benutzerkennung und Passwort der Storage Box ein.",
+  "serverUnavailable": "Geht erst, wenn der Helfer auf dem Server läuft (siehe oben).",
+  "serverRefresh": "Neu laden",
   "farmSwitchTitle": "Betrieb",
   "farmAdd": "Weiteren Betrieb hinzufügen",
   "farmAddHint": "Scannen Sie den Anmeldecode des anderen Betriebs. Der bisherige Betrieb bleibt auf diesem Gerät angemeldet.",
@@ -4162,6 +4224,8 @@
   "productDensity": "Dichte (kg je Liter)",
   "productDensityHint": "Steht auf dem Datenblatt, z. B. 1,28 für AHL. Damit wird die Menge in kg in Liter umgerechnet.",
   "productDensityMissing": "Dichte fehlt: kg lassen sich nicht in Liter umrechnen, der Verbrauch geht nicht vom Lager ab.",
+  "productDensityEnter": "Dichte eintragen",
+  "productDensityShort": "Dichte fehlt",
   "productPiecesNoStock": "In Stück geführt: kg lassen sich nicht umrechnen, der Verbrauch geht nicht vom Lager ab.",
   "needTitle": "Materialbedarf",
   "needOpenPlots": "Für alle Schläge des Plans, die noch keine Aufzeichnung haben.",
@@ -4176,6 +4240,8 @@
   "priceTitle": "Feste Preise",
   "priceHint": "Gilt, solange für das Mittel noch kein Einkauf mit Preis gebucht ist. Ein Einkaufspreis geht immer vor.",
   "priceNone": "Kein fester Preis hinterlegt",
+  "priceMissing": "Preis fehlt",
+  "priceMissingHint": "Ohne Preis fehlt dieses Mittel in den Kosten. Tragen Sie einen festen Preis ein oder buchen Sie den Einkauf mit Preis.",
   "priceAdd": "Preis hinzufügen",
   "priceEdit": "Preis ändern",
   "priceExists": "Für diesen Tag gibt es schon einen Preis.",

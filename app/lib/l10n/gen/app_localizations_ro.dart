@@ -19,6 +19,36 @@ class AppLocalizationsRo extends AppLocalizations {
   String get save => 'Salvați';
 
   @override
+  String get formMore => 'Mai multe detalii';
+
+  @override
+  String formCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Verificați încă $count de câmpuri, sunt marcate cu roșu.',
+      few: 'Verificați încă $count câmpuri, sunt marcate cu roșu.',
+      one: 'Verificați încă un câmp, este marcat cu roșu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get formWhenWho => 'Când și cine';
+
+  @override
+  String get formWhen => 'Când';
+
+  @override
+  String get dayToday => 'Astăzi';
+
+  @override
+  String get dayYesterday => 'Ieri';
+
+  @override
+  String get dayTomorrow => 'Mâine';
+
+  @override
   String get cancel => 'Anulați';
 
   @override
@@ -165,6 +195,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get adminDisplayName => 'Nume';
+
+  @override
+  String get adminNameRequired => 'Introduceți un nume';
 
   @override
   String get adminRole => 'Rol';
@@ -763,6 +796,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get stockTitle => 'Depozit';
 
   @override
+  String stockInStore(String quantity) {
+    return '$quantity în stoc';
+  }
+
+  @override
+  String get stockMovements => 'Înregistrări';
+
+  @override
   String stockQuantity(String quantity) {
     return 'Stoc: $quantity';
   }
@@ -949,6 +990,14 @@ class AppLocalizationsRo extends AppLocalizations {
   String get sprayPlotsChoose => 'Alegeți parcelele';
 
   @override
+  String get sprayWaterTank => 'Apă și rezervor';
+
+  @override
+  String sprayProductRemove(String product) {
+    return 'Eliminați $product';
+  }
+
+  @override
   String sprayPlotsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1081,6 +1130,9 @@ class AppLocalizationsRo extends AppLocalizations {
       '„Efectuat” se setează automat mai târziu, după ce tratamentele sunt înregistrate.';
 
   @override
+  String get sprayDraftHint => 'Planul apare ca sarcină abia după aprobare.';
+
+  @override
   String get sprayAll => 'Toate';
 
   @override
@@ -1191,6 +1243,21 @@ class AppLocalizationsRo extends AppLocalizations {
   String get applAdd => 'Înregistrați tratament';
 
   @override
+  String get applStageWeather => 'Stadiu și vreme';
+
+  @override
+  String applWarningsOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de observații apar mai sus, la produse.',
+      few: '$count observații apar mai sus, la produse.',
+      one: '1 observație apare mai sus, la produs.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String applTitleOne(String date) {
     return 'Tratament din $date';
   }
@@ -1234,6 +1301,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get applWeather => 'Vremea (opțional)';
 
   @override
+  String get applWater => 'Apă în l/ha (opțional)';
+
+  @override
+  String get applStartHint => 'Ziua și ora fac parte din evidență.';
+
+  @override
   String get applCrop => 'Cultură';
 
   @override
@@ -1249,6 +1322,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get applTotalReset => 'Recalculați';
+
+  @override
+  String get applTotalNoArea => 'Se calculează după alegerea parcelelor.';
 
   @override
   String applNoCrop(String plot) {
@@ -1782,9 +1858,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Aici contează doar evidența: o parcelă este gata când are una. Dacă este anulată, parcela este din nou deschisă.';
 
   @override
-  String get applStartChoose => 'alegeți ora';
-
-  @override
   String get applStartRequired =>
       'Începutul tratamentului face parte din evidență. Introduceți ora.';
 
@@ -1793,6 +1866,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get fertMore => 'Alt îngrășământ';
+
+  @override
+  String fertPlotRemove(String plot) {
+    return 'Eliminați $plot';
+  }
 
   @override
   String get fertMoreRemove => 'Elimină îngrășământul';
@@ -2127,6 +2205,9 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get costRateValidFromLabel => 'Valabil de la';
+
+  @override
   String get costRateExists => 'Pentru această zi există deja un tarif.';
 
   @override
@@ -2153,6 +2234,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get reportEmpty => 'Nicio înregistrare în această perioadă.';
+
+  @override
+  String get reportTableMore => 'Mai multe coloane: glisați spre dreapta';
+
+  @override
+  String get reportEnterRates => 'Introduceți tarifele orare';
 
   @override
   String get reportViewPlots => 'Parcele';
@@ -2795,6 +2882,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get sprayTabPlans => 'Planuri';
+
+  @override
+  String get sprayPlansOpen => 'Încă deschise';
 
   @override
   String get navMore => 'Mai mult';
@@ -3745,11 +3835,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get machineHoursField => 'Ore';
 
   @override
-  String machineHoursDay(String date) {
-    return 'Ziua: $date';
-  }
-
-  @override
   String get machineHoursNote => 'Notă (opțional)';
 
   @override
@@ -4368,6 +4453,9 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get fertSeasonLabel => 'Anul recoltei';
+
+  @override
   String get fertRecords => 'Evidență';
 
   @override
@@ -4435,6 +4523,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get fertFertiliser => 'Îngrășământ';
 
   @override
+  String get fertWhat => 'Îngrășământ și cantitate';
+
+  @override
   String get fertFertiliserRequired => 'Alege îngrășământul';
 
   @override
@@ -4454,6 +4545,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get fertAreaHa => 'Suprafață';
 
   @override
+  String get fertAreaInvalid =>
+      'Introduceți o suprafață mai mare de 0 sau lăsați gol pentru toată parcela';
+
+  @override
   String get fertApplicator => 'Aplicat de';
 
   @override
@@ -4461,6 +4556,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get fertNeedAdd => 'Determină necesarul';
+
+  @override
+  String get fertNeedInputs => 'Date pentru calcul';
+
+  @override
+  String get fertNeedResult => 'Rezultat';
 
   @override
   String get fertNeedDelete => 'Șterge necesarul';
@@ -4532,6 +4633,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get fertDeterminedOnSet => 'Setează data determinării';
+
+  @override
+  String get fertDeterminedLabel => 'Stabilit la (opțional)';
 
   @override
   String get fertUnitName => 'Unitate / parcelă';
@@ -4823,6 +4927,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get fertName => 'Denumire';
 
   @override
+  String get fertContent => 'Conținut de nutrienți';
+
+  @override
   String get fertFertiliserAdd => 'Adaugă îngrășământ propriu';
 
   @override
@@ -4945,6 +5052,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get fertClosedPeriods => 'Perioade de interdicție pentru îngrășăminte cu N';
+
+  @override
+  String get fertLimits => 'Valori limită';
+
+  @override
+  String get fertDeadlines => 'Termene';
 
   @override
   String get fertRuleClosedArable => 'Teren arabil';
@@ -6202,6 +6315,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get cadastreSearch => 'Căutați zona cadastrală';
 
   @override
+  String get cadastreSearchHint => 'Scrieți numele și alegeți-l din listă';
+
+  @override
   String get cadastreLoad => 'Încărcați';
 
   @override
@@ -6248,6 +6364,16 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get serverBoxConnect => 'Conectați și faceți o copie de probă';
+
+  @override
+  String get serverBoxMissing => 'Introduceți utilizatorul și parola Storage Box.';
+
+  @override
+  String get serverUnavailable =>
+      'Funcționează abia după ce asistentul rulează pe server (vezi mai sus).';
+
+  @override
+  String get serverRefresh => 'Reîncărcați';
 
   @override
   String get farmSwitchTitle => 'Fermă';
@@ -6381,6 +6507,12 @@ class AppLocalizationsRo extends AppLocalizations {
       'Lipsește densitatea: kg nu se pot converti în litri, consumul nu se scade din stoc.';
 
   @override
+  String get productDensityEnter => 'Introduceți densitatea';
+
+  @override
+  String get productDensityShort => 'Lipsește densitatea';
+
+  @override
   String get productPiecesNoStock =>
       'Ținut la bucată: kg nu se pot converti, consumul nu se scade din stoc.';
 
@@ -6424,6 +6556,13 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get priceNone => 'Niciun preț fix introdus';
+
+  @override
+  String get priceMissing => 'Lipsește prețul';
+
+  @override
+  String get priceMissingHint =>
+      'Fără preț, acest produs lipsește din costuri. Introduceți un preț fix sau înregistrați achiziția cu preț.';
 
   @override
   String get priceAdd => 'Adaugă preț';

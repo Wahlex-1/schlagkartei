@@ -19,6 +19,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String get save => 'Speichern';
 
   @override
+  String get formMore => 'Weitere Angaben';
+
+  @override
+  String formCheck(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bitte noch $count Angaben prüfen, sie sind rot markiert.',
+      one: 'Bitte noch eine Angabe prüfen, sie ist rot markiert.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get formWhenWho => 'Wann und wer';
+
+  @override
+  String get formWhen => 'Wann';
+
+  @override
+  String get dayToday => 'Heute';
+
+  @override
+  String get dayYesterday => 'Gestern';
+
+  @override
+  String get dayTomorrow => 'Morgen';
+
+  @override
   String get cancel => 'Abbrechen';
 
   @override
@@ -163,6 +192,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get adminDisplayName => 'Name';
+
+  @override
+  String get adminNameRequired => 'Bitte einen Namen eingeben';
 
   @override
   String get adminRole => 'Rolle';
@@ -756,6 +788,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stockTitle => 'Lager';
 
   @override
+  String stockInStore(String quantity) {
+    return '$quantity im Lager';
+  }
+
+  @override
+  String get stockMovements => 'Buchungen';
+
+  @override
   String stockQuantity(String quantity) {
     return 'Bestand: $quantity';
   }
@@ -942,6 +982,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sprayPlotsChoose => 'Schläge wählen';
 
   @override
+  String get sprayWaterTank => 'Wasser und Tank';
+
+  @override
+  String sprayProductRemove(String product) {
+    return '$product entfernen';
+  }
+
+  @override
   String sprayPlotsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1072,6 +1120,9 @@ class AppLocalizationsDe extends AppLocalizations {
       '„Erledigt“ wird später automatisch gesetzt, sobald die Anwendungen erfasst sind.';
 
   @override
+  String get sprayDraftHint => 'Erst nach der Freigabe erscheint der Plan als Aufgabe.';
+
+  @override
   String get sprayAll => 'Alle';
 
   @override
@@ -1181,6 +1232,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get applAdd => 'Anwendung erfassen';
 
   @override
+  String get applStageWeather => 'Stadium und Wetter';
+
+  @override
+  String applWarningsOpen(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Hinweise stehen oben bei den Mitteln.',
+      one: '1 Hinweis steht oben beim Mittel.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String applTitleOne(String date) {
     return 'Anwendung vom $date';
   }
@@ -1224,6 +1289,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get applWeather => 'Wetter (optional)';
 
   @override
+  String get applWater => 'Wasser in l/ha (optional)';
+
+  @override
+  String get applStartHint => 'Tag und Uhrzeit gehören in die Aufzeichnung.';
+
+  @override
   String get applCrop => 'Kultur';
 
   @override
@@ -1239,6 +1310,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get applTotalReset => 'Wieder berechnen';
+
+  @override
+  String get applTotalNoArea => 'Wird berechnet, sobald Schläge gewählt sind.';
 
   @override
   String applNoCrop(String plot) {
@@ -1773,9 +1847,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hier zählt nur die Aufzeichnung: Ein Schlag ist fertig, sobald sie für ihn erfasst ist. Wird sie storniert, ist er wieder offen.';
 
   @override
-  String get applStartChoose => 'Uhrzeit wählen';
-
-  @override
   String get applStartRequired =>
       'Der Beginn der Anwendung gehört in die Aufzeichnung. Bitte die Uhrzeit angeben.';
 
@@ -1784,6 +1855,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fertMore => 'Weiterer Dünger';
+
+  @override
+  String fertPlotRemove(String plot) {
+    return '$plot entfernen';
+  }
 
   @override
   String get fertMoreRemove => 'Dünger entfernen';
@@ -2116,6 +2192,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get costRateValidFromLabel => 'Gültig ab';
+
+  @override
   String get costRateExists => 'Für diesen Tag gibt es schon einen Satz.';
 
   @override
@@ -2142,6 +2221,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reportEmpty => 'Keine Einträge in diesem Zeitraum.';
+
+  @override
+  String get reportTableMore => 'Weitere Spalten: nach rechts wischen';
+
+  @override
+  String get reportEnterRates => 'Stundensätze eintragen';
 
   @override
   String get reportViewPlots => 'Schläge';
@@ -2782,6 +2867,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sprayTabPlans => 'Pläne';
+
+  @override
+  String get sprayPlansOpen => 'Noch offen';
 
   @override
   String get navMore => 'Mehr';
@@ -3729,11 +3817,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get machineHoursField => 'Stunden';
 
   @override
-  String machineHoursDay(String date) {
-    return 'Tag: $date';
-  }
-
-  @override
   String get machineHoursNote => 'Bemerkung (optional)';
 
   @override
@@ -4345,6 +4428,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get fertSeasonLabel => 'Erntejahr';
+
+  @override
   String get fertRecords => 'Aufzeichnung';
 
   @override
@@ -4412,6 +4498,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fertFertiliser => 'Dünger';
 
   @override
+  String get fertWhat => 'Dünger und Menge';
+
+  @override
   String get fertFertiliserRequired => 'Dünger wählen';
 
   @override
@@ -4430,6 +4519,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fertAreaHa => 'Fläche';
 
   @override
+  String get fertAreaInvalid =>
+      'Fläche größer als 0 eingeben oder leer lassen für den ganzen Schlag';
+
+  @override
   String get fertApplicator => 'Ausgebracht von';
 
   @override
@@ -4437,6 +4530,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fertNeedAdd => 'Bedarf ermitteln';
+
+  @override
+  String get fertNeedInputs => 'Angaben zur Berechnung';
+
+  @override
+  String get fertNeedResult => 'Ergebnis';
 
   @override
   String get fertNeedDelete => 'Bedarfsermittlung löschen';
@@ -4506,6 +4605,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fertDeterminedOnSet => 'Datum der Ermittlung setzen';
+
+  @override
+  String get fertDeterminedLabel => 'Ermittelt am (optional)';
 
   @override
   String get fertUnitName => 'Bewirtschaftungseinheit / Schlag';
@@ -4798,6 +4900,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fertName => 'Name';
 
   @override
+  String get fertContent => 'Gehalte';
+
+  @override
   String get fertFertiliserAdd => 'Eigenen Dünger anlegen';
 
   @override
@@ -4920,6 +5025,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fertClosedPeriods => 'Sperrfristen für N-Dünger';
+
+  @override
+  String get fertLimits => 'Grenzwerte';
+
+  @override
+  String get fertDeadlines => 'Fristen';
 
   @override
   String get fertRuleClosedArable => 'Ackerland';
@@ -6180,6 +6291,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cadastreSearch => 'Gemarkung suchen';
 
   @override
+  String get cadastreSearchHint => 'Namen eintippen und aus der Liste wählen';
+
+  @override
   String get cadastreLoad => 'Laden';
 
   @override
@@ -6226,6 +6340,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get serverBoxConnect => 'Verbinden und Probesicherung';
+
+  @override
+  String get serverBoxMissing => 'Tragen Sie Benutzerkennung und Passwort der Storage Box ein.';
+
+  @override
+  String get serverUnavailable => 'Geht erst, wenn der Helfer auf dem Server läuft (siehe oben).';
+
+  @override
+  String get serverRefresh => 'Neu laden';
 
   @override
   String get farmSwitchTitle => 'Betrieb';
@@ -6360,6 +6483,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dichte fehlt: kg lassen sich nicht in Liter umrechnen, der Verbrauch geht nicht vom Lager ab.';
 
   @override
+  String get productDensityEnter => 'Dichte eintragen';
+
+  @override
+  String get productDensityShort => 'Dichte fehlt';
+
+  @override
   String get productPiecesNoStock =>
       'In Stück geführt: kg lassen sich nicht umrechnen, der Verbrauch geht nicht vom Lager ab.';
 
@@ -6403,6 +6532,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get priceNone => 'Kein fester Preis hinterlegt';
+
+  @override
+  String get priceMissing => 'Preis fehlt';
+
+  @override
+  String get priceMissingHint =>
+      'Ohne Preis fehlt dieses Mittel in den Kosten. Tragen Sie einen festen Preis ein oder buchen Sie den Einkauf mit Preis.';
 
   @override
   String get priceAdd => 'Preis hinzufügen';
