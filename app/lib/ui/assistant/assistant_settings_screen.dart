@@ -157,7 +157,12 @@ class _AssistantSettingsScreenState extends ConsumerState<AssistantSettingsScree
         actions: [SaveAction(label: l10n.save, onPressed: _busy || saved == null ? null : _save)],
       ),
       body: _error != null
-          ? Center(child: Text(assistantErrorText(l10n, _error!)))
+          ? Center(
+              child: Padding(
+                padding: const EdgeInsets.all(32),
+                child: Text(assistantErrorText(l10n, _error!), textAlign: TextAlign.center),
+              ),
+            )
           : saved == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(

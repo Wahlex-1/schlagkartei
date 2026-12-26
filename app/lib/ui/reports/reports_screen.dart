@@ -16,6 +16,8 @@ import '../../reports/report.dart';
 import '../messages.dart';
 import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
+import '../widgets/sideways_scroll.dart';
 import 'machine_usage.dart';
 
 typedef ReportQuery = ({DateTime from, DateTime to, bool includeTransit});
@@ -247,25 +249,26 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
           const SizedBox(height: 16),
           switch (report) {
             AsyncError(:final error) => Text(errorText(l10n, error)),
-            AsyncData() when data != null => _Summary(data: data, costs: modules.costs),
+            AsyncData() when data != null => _Summary(
+              data: data,
+              costs: modules.costs,
+              onChanged: () => ref.invalidate(reportProvider),
+            ),
             _ => const Center(child: CircularProgressIndicator()),
           },
           const SizedBox(height: 16),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: SegmentedButton<ReportView>(
-              showSelectedIcon: false,
-              segments: [
-                for (final v in reportViewsFor(machines: modules.machines))
-                  ButtonSegment(value: v, label: Text(reportViewText(l10n, v))),
-              ],
-              selected: {_view},
-              onSelectionChanged: (v) => setState(() {
-                _view = v.single;
-                _sortBy = null;
-                _ascending = true;
-              }),
-            ),
+          // Chips wrap: every view is in sight, also on a narrow phone.
+          ChoiceFilter<ReportView>(
+            choices: {
+              for (final v in reportViewsFor(machines: modules.machines))
+                v: reportViewText(l10n, v),
+            },
+            current: _view,
+            onChanged: (v) => setState(() {
+              _view = v;
+              _sortBy = null;
+              _ascending = true;
+            }),
           ),
           const SizedBox(height: 16),
           if (data != null && rows.isEmpty && _view != ReportView.machines) Text(l10n.reportEmpty),
@@ -315,11 +318,16 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 /// Costs that include work only ticked off, marked with "*" (ADR-080).
 bool _withEstimate(ReportMetric m) => isCost(m) && m != ReportMetric.materialCost;
 
+/// The figures of the period close together, the sum of the costs first; below them
+/// what is missing for the costs, with the way to enter it (ADR-119).
 class _Summary extends StatelessWidget {
-  const _Summary({required this.data, required this.costs});
+  const _Summary({required this.data, required this.costs, required this.onChanged});
 
   final ReportData data;
   final bool costs;
+
+  /// Something missing may have been entered.
+  final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -327,65 +335,130 @@ class _Summary extends StatelessWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final theme = Theme.of(context);
     final t = reportTotals(data);
-    final tiles = [
-      (l10n.reportHours, formatMetric(ReportMetric.hours, t.hours, locale)),
-      (l10n.reportTransitHours, formatMetric(ReportMetric.hours, t.transitHours, locale)),
-      (l10n.reportMachineHours, formatMetric(ReportMetric.hours, t.machineHours, locale)),
+    String hours(double v) => formatMetric(ReportMetric.hours, v, locale);
+    final time = [
+      (l10n.reportHours, hours(t.hours)),
+      (l10n.reportMachineHours, hours(t.machineHours)),
+      (l10n.reportTransitHours, hours(t.transitHours)),
+    ];
+    final money = [
       if (costs) ...[
         (l10n.reportLabourCost, _euro(t.labourCost, locale)),
         (l10n.reportMachineCost, _euro(t.machineCost, locale)),
         (l10n.reportMaterialCost, _euro(t.materialCost, locale)),
-        (l10n.reportTotalCost, _euro(t.totalCost, locale)),
       ],
     ];
-    final gaps = [
+
+    Future<void> go(String path) async {
+      await context.push(path);
+      onChanged();
+    }
+
+    Widget rates() =>
+        TextButton(onPressed: () => go('/admin/cost-rates'), child: Text(l10n.reportEnterRates));
+    Widget products(bool Function(MaterialLine x) missing) => Wrap(
+      spacing: 4,
+      children: [
+        for (final id in {
+          for (final x in data.material)
+            if (missing(x)) x.productId,
+        })
+          TextButton(
+            onPressed: () => go('/products/$id'),
+            child: Text(data.products[id]?.name ?? l10n.sprayUnknown),
+          ),
+      ],
+    );
+    final gaps = <(String, Widget)>[
       if (costs) ...[
         if (t.hoursWithoutRate > 0)
-          l10n.reportHoursWithoutRate(Units.decimal(t.hoursWithoutRate, locale, digits: 1)),
-        if (t.machineHoursWithoutRate > 0)
-          l10n.reportMachineHoursWithoutRate(
-            Units.decimal(t.machineHoursWithoutRate, locale, digits: 1),
+          (
+            l10n.reportHoursWithoutRate(Units.decimal(t.hoursWithoutRate, locale, digits: 1)),
+            rates(),
           ),
-        if (t.productsWithoutPrice > 0) l10n.reportProductsWithoutPrice(t.productsWithoutPrice),
+        if (t.machineHoursWithoutRate > 0)
+          (
+            l10n.reportMachineHoursWithoutRate(
+              Units.decimal(t.machineHoursWithoutRate, locale, digits: 1),
+            ),
+            rates(),
+          ),
+        if (t.productsWithoutPrice > 0)
+          (
+            l10n.reportProductsWithoutPrice(t.productsWithoutPrice),
+            products((x) => x.quantityWithoutPrice > 0),
+          ),
         if (t.productsWithoutDensity > 0)
-          l10n.reportProductsWithoutDensity(t.productsWithoutDensity),
+          (
+            l10n.reportProductsWithoutDensity(t.productsWithoutDensity),
+            products((x) => x.kgNotConverted > 0),
+          ),
       ],
     ];
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final (label, value) in tiles)
-              Card(
-                margin: EdgeInsets.zero,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        Card(
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (costs) ...[
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
                     children: [
-                      Text(label, style: theme.textTheme.bodySmall),
-                      Text(value, style: theme.textTheme.titleMedium),
+                      Text(l10n.reportTotalCost, style: theme.textTheme.titleSmall),
+                      Text(_euro(t.totalCost, locale), style: theme.textTheme.titleLarge),
                     ],
                   ),
-                ),
-              ),
-          ],
-        ),
-        for (final g in gaps)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Row(
-              children: [
-                Icon(Icons.warning_amber, size: 18, color: theme.colorScheme.error),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(g, style: TextStyle(color: theme.colorScheme.error)),
+                  const Divider(height: 20),
+                ],
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final least = MediaQuery.textScalerOf(context).scale(125);
+                    final fit = constraints.maxWidth ~/ least;
+                    final wide = fit >= time.length + money.length;
+                    // Else two columns: the hours, and beside them what they cost.
+                    final columns = wide ? time.length + money.length : (fit < 2 ? 1 : 2);
+                    final figures = columns == 2 && money.isNotEmpty
+                        ? [
+                            for (var i = 0; i < time.length; i++) ...[time[i], money[i]],
+                          ]
+                        : [...time, ...money];
+                    final width = constraints.maxWidth / columns - 0.01;
+                    return Wrap(
+                      runSpacing: 8,
+                      children: [
+                        for (final (label, value) in figures)
+                          SizedBox(
+                            width: width,
+                            child: Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(label, style: theme.textTheme.bodySmall),
+                                  Text(value, style: theme.textTheme.titleSmall),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                    );
+                  },
                 ),
               ],
             ),
+          ),
+        ),
+        for (final (text, action) in gaps)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: FieldNotice(text, action: action),
           ),
         // Only there for whoever looks: no icon, no colour.
         if (costs && t.estimatedCost > 0)
@@ -502,38 +575,80 @@ class _Table extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final columns = reportColumnsFor(view, costs: costs);
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        sortColumnIndex: sortBy == null ? 0 : columns.indexOf(sortBy!) + 1,
-        sortAscending: ascending,
-        columnSpacing: 20,
-        columns: [
-          DataColumn(
-            label: Text(reportViewText(l10n, view)),
-            onSort: (_, asc) => onSort(null, asc),
-          ),
-          for (final c in columns)
-            DataColumn(
-              label: Text(reportMetricText(l10n, c)),
-              numeric: true,
-              onSort: (_, asc) => onSort(c, asc),
-            ),
-        ],
-        rows: [
-          for (final r in rows)
-            DataRow(
-              cells: [
-                DataCell(Text(r.label)),
-                for (final c in columns)
-                  DataCell(
-                    Text(
-                      formatMetric(c, r.values[c], locale, unit: r.unit) +
-                          (r.estimated && _withEstimate(c) && r.values[c] != null ? '*' : ''),
+    final height = MediaQuery.textScalerOf(context).scale(48);
+    // The names stay in place while the figures move beside them.
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          DataTable(
+            sortColumnIndex: sortBy == null ? 0 : null,
+            sortAscending: ascending,
+            columnSpacing: 0,
+            horizontalMargin: 12,
+            headingRowHeight: height,
+            dataRowMinHeight: height,
+            dataRowMaxHeight: height,
+            columns: [
+              DataColumn(
+                label: Text(reportViewText(l10n, view)),
+                onSort: (_, asc) => onSort(null, asc),
+              ),
+            ],
+            rows: [
+              for (final r in rows)
+                DataRow(
+                  cells: [
+                    DataCell(
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: math.max(80, constraints.maxWidth * 0.36),
+                        ),
+                        child: Text(r.label, maxLines: 2, overflow: TextOverflow.ellipsis),
+                      ),
                     ),
-                  ),
-              ],
+                  ],
+                ),
+            ],
+          ),
+          Expanded(
+            child: SidewaysScroll(
+              hint: l10n.reportTableMore,
+              child: DataTable(
+                sortColumnIndex: sortBy == null ? null : columns.indexOf(sortBy!),
+                sortAscending: ascending,
+                columnSpacing: 20,
+                horizontalMargin: 12,
+                headingRowHeight: height,
+                dataRowMinHeight: height,
+                dataRowMaxHeight: height,
+                columns: [
+                  for (final c in columns)
+                    DataColumn(
+                      label: Text(reportMetricText(l10n, c)),
+                      numeric: true,
+                      onSort: (_, asc) => onSort(c, asc),
+                    ),
+                ],
+                rows: [
+                  for (final r in rows)
+                    DataRow(
+                      cells: [
+                        for (final c in columns)
+                          DataCell(
+                            Text(
+                              formatMetric(c, r.values[c], locale, unit: r.unit) +
+                                  (r.estimated && _withEstimate(c) && r.values[c] != null
+                                      ? '*'
+                                      : ''),
+                            ),
+                          ),
+                      ],
+                    ),
+                ],
+              ),
             ),
+          ),
         ],
       ),
     );

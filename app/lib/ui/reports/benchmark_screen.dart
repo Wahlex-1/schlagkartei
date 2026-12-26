@@ -14,6 +14,7 @@ import '../plots/description_texts.dart';
 import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/readable.dart';
 
 /// The farm's AKh/ha next to other farms, the master's thesis and KTBL; admin
 /// (ADR-059).
@@ -143,7 +144,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
           padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 8, 16, 0)),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: DropdownButton<int>(
@@ -161,11 +162,14 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              padding: Readable.padding(context, const EdgeInsets.fromLTRB(20, 4, 20, 8)),
               child: Text(l10n.benchmarkHint, style: Theme.of(context).textTheme.bodySmall),
             ),
             if (_error != null)
-              Padding(padding: const EdgeInsets.all(20), child: Text(errorText(l10n, _error!)))
+              Padding(
+                padding: Readable.padding(context, const EdgeInsets.all(20)),
+                child: Text(errorText(l10n, _error!)),
+              )
             else if (data == null)
               const Padding(
                 padding: EdgeInsets.all(24),
@@ -174,23 +178,23 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
             else ...[
               if (!data.joined)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  padding: Readable.padding(context, const EdgeInsets.fromLTRB(20, 0, 20, 8)),
                   child: Text(l10n.benchmarkJoinHint),
                 )
               else if (!data.othersReachable)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  padding: Readable.padding(context, const EdgeInsets.fromLTRB(20, 0, 20, 8)),
                   child: Text(l10n.benchmarkUnreachable),
                 ),
               if (data.joined && data.othersReachable && !data.approved)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  padding: Readable.padding(context, const EdgeInsets.fromLTRB(20, 0, 20, 8)),
                   child: Text(l10n.benchmarkAwaitingApproval),
                 ),
               InsetGroup(dividerIndent: 16, children: [for (final r in data.rows) row(r)]),
               if (data.rows.any((r) => r.byTraining.isNotEmpty))
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                  padding: Readable.padding(context, const EdgeInsets.fromLTRB(20, 8, 20, 0)),
                   child: Text(
                     l10n.benchmarkTrainingHint,
                     style: Theme.of(context).textTheme.bodySmall,
@@ -198,7 +202,7 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
                 ),
               if (data.joined && data.minFarms != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                  padding: Readable.padding(context, const EdgeInsets.fromLTRB(20, 8, 20, 8)),
                   child: Text(
                     l10n.benchmarkPrivacy(data.minFarms!),
                     style: Theme.of(context).textTheme.bodySmall,

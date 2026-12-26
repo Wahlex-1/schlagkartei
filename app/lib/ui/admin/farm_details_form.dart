@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/gen/app_localizations.dart';
+import '../widgets/form_parts.dart';
 
 /// Name, address and Betriebsleitung of the farm (ADR-041, no Betriebsnummer since ADR-070,
 /// Betriebsleitung as the person responsible since ADR-076), as entered on the farm screen
@@ -32,11 +33,13 @@ class FarmDetailsForm {
     TextField(
       controller: name,
       maxLength: 200,
+      buildCounter: counterNearLimit,
       decoration: InputDecoration(labelText: l10n.farmName),
     ),
     TextField(
       controller: address,
       maxLength: 500,
+      buildCounter: counterNearLimit,
       minLines: 2,
       maxLines: 4,
       decoration: InputDecoration(labelText: l10n.farmAddress),
@@ -44,6 +47,7 @@ class FarmDetailsForm {
     TextField(
       controller: manager,
       maxLength: 200,
+      buildCounter: counterNearLimit,
       decoration: InputDecoration(labelText: l10n.farmManager, helperText: l10n.farmManagerHint),
     ),
   ];

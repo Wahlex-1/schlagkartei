@@ -14,6 +14,7 @@ import '../admin/users_screen.dart';
 import '../messages.dart';
 import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
 import '../work/machines_screen.dart';
@@ -207,25 +208,22 @@ class _RateDialogState extends State<_RateDialog> {
                 if (editing)
                   Text(widget.subjectName ?? '', style: Theme.of(context).textTheme.titleMedium)
                 else ...[
-                  SegmentedButton<CostSubject>(
-                    showSelectedIcon: false,
-                    segments: [
-                      ButtonSegment(value: CostSubject.role, label: Text(l10n.costSubjectRole)),
-                      ButtonSegment(value: CostSubject.user, label: Text(l10n.costSubjectPerson)),
-                      ButtonSegment(
-                        value: CostSubject.machine,
-                        label: Text(l10n.costSubjectMachine),
-                      ),
-                      ButtonSegment(value: CostSubject.helper, label: Text(l10n.costSubjectHelper)),
-                    ],
-                    selected: {_type},
-                    onSelectionChanged: (v) => setState(() {
-                      _type = v.single;
+                  ChoiceFilter<CostSubject>(
+                    choices: {
+                      CostSubject.role: l10n.costSubjectRole,
+                      CostSubject.user: l10n.costSubjectPerson,
+                      CostSubject.machine: l10n.costSubjectMachine,
+                      CostSubject.helper: l10n.costSubjectHelper,
+                    },
+                    current: _type,
+                    onChanged: (v) => setState(() {
+                      _type = v;
                       _subject = null;
                     }),
                   ),
                   // The helper rate has no subject to choose.
-                  if (_type != CostSubject.helper)
+                  if (_type != CostSubject.helper) ...[
+                    const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
                       key: ValueKey(_type),
                       initialValue: _subject,
@@ -237,7 +235,9 @@ class _RateDialogState extends State<_RateDialog> {
                       onChanged: (v) => setState(() => _subject = v),
                       validator: (v) => v == null ? l10n.costRateSubjectRequired : null,
                     ),
+                  ],
                 ],
+                const SizedBox(height: 12),
                 TextFormField(
                   controller: _rate,
                   autofocus: editing,
@@ -249,10 +249,10 @@ class _RateDialogState extends State<_RateDialog> {
                   },
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.event),
-                  label: Text(l10n.costRateValidFrom(formatDate(_from, locale))),
-                  onPressed: () async {
+                PickField(
+                  label: l10n.costRateValidFromLabel,
+                  value: formatDate(_from, locale),
+                  onTap: () async {
                     final picked = await pickDate(
                       context: context,
                       initialDate: _from,
@@ -414,7 +414,8 @@ class _DefaultsDialogState extends State<_DefaultsDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final (i, key) in costDefaultKeys.indexed)
+                for (final (i, key) in costDefaultKeys.indexed) ...[
+                  if (i > 0) const SizedBox(height: 12),
                   TextFormField(
                     controller: _fields[key],
                     decoration: InputDecoration(labelText: labels[i]),
@@ -424,11 +425,12 @@ class _DefaultsDialogState extends State<_DefaultsDialog> {
                       return value == null || value < 0 ? l10n.stockInvalidNumber : null;
                     },
                   ),
+                ],
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.event),
-                  label: Text(l10n.costDefaultsFrom(formatDate(_from, locale))),
-                  onPressed: () async {
+                PickField(
+                  label: l10n.costRateValidFromLabel,
+                  value: formatDate(_from, locale),
+                  onTap: () async {
                     final picked = await pickDate(
                       context: context,
                       initialDate: _from,

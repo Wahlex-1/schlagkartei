@@ -9,6 +9,7 @@ import '../../reports/machine_costs.dart';
 import '../../reports/report.dart';
 import '../messages.dart';
 import '../products/product_texts.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import 'machine_rate_view.dart';
 
@@ -236,6 +237,7 @@ class _HoursDialogState extends State<_HoursDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(l10n.machineHoursAddHint, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _hours,
                 autofocus: widget.hours == null,
@@ -246,15 +248,18 @@ class _HoursDialogState extends State<_HoursDialog> {
                   return value == null || value <= 0 ? l10n.stockInvalidNumber : null;
                 },
               ),
+              const SizedBox(height: 12),
               TextFormField(
                 controller: _note,
                 decoration: InputDecoration(labelText: l10n.machineHoursNote),
                 maxLength: 500,
+                buildCounter: counterNearLimit,
               ),
-              OutlinedButton.icon(
-                icon: const Icon(Icons.event),
-                label: Text(l10n.machineHoursDay(formatDate(_day, locale))),
-                onPressed: () async {
+              const SizedBox(height: 12),
+              PickField(
+                label: l10n.stockDate,
+                value: fullDayText(l10n, _day, locale),
+                onTap: () async {
                   final picked = await pickDate(
                     context: context,
                     initialDate: _day,

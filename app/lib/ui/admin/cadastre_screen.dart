@@ -137,7 +137,7 @@ class _CadastreScreenState extends ConsumerState<CadastreScreen> {
                       decoration: InputDecoration(
                         labelText: l10n.cadastreSearch,
                         helperText: _chosen == null
-                            ? null
+                            ? l10n.cadastreSearchHint
                             : '${_chosen!.number} · ${_chosen!.county}',
                       ),
                     ),

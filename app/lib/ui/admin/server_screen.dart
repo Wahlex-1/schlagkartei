@@ -253,7 +253,13 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
       appBar: PageBar(
         title: Text(l10n.serverTitle),
         backTo: '/settings',
-        actions: [IconButton(onPressed: _load, icon: const Icon(Icons.refresh))],
+        actions: [
+          IconButton(
+            tooltip: l10n.serverRefresh,
+            onPressed: _load,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
       ),
       body: state == null
           ? Center(
@@ -347,17 +353,18 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
                 const SizedBox(height: 12),
                 if (box) ...[
                   Text(l10n.serverBoxHint, style: theme.textTheme.bodySmall),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
                   TextField(
                     controller: _boxUser,
                     autocorrect: false,
                     decoration: InputDecoration(
                       labelText: l10n.serverBoxUser,
                       helperText: l10n.serverBoxUserHint,
+                      helperMaxLines: 3,
                     ),
                     onChanged: (_) => setState(() {}),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
                   TextField(
                     controller: _boxPassword,
                     obscureText: true,
@@ -375,26 +382,26 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
                     onChanged: (_) => setState(() {}),
                   ),
                 if (!box && _usesKeys) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
                   TextField(
                     controller: _keyId,
                     decoration: InputDecoration(labelText: l10n.serverKeyId),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 16),
                   TextField(
                     controller: _secret,
                     obscureText: true,
                     decoration: InputDecoration(labelText: l10n.serverKeySecret),
                   ),
                   if (_repository.text.trim().startsWith('s3:')) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 16),
                     TextField(
                       controller: _region,
                       decoration: InputDecoration(labelText: l10n.serverRegion),
                     ),
                   ],
                 ],
-                const SizedBox(height: 8),
+                const SizedBox(height: 24),
                 TextField(
                   controller: _password,
                   obscureText: true,
@@ -402,9 +409,21 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
                   decoration: InputDecoration(
                     labelText: l10n.serverOwnPassword,
                     helperText: l10n.serverOwnPasswordHint,
+                    helperMaxLines: 3,
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
+                // Why the button below does nothing yet.
+                if (!state.available)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(l10n.serverUnavailable),
+                  )
+                else if (box && (_boxUser.text.trim().isEmpty || _boxPassword.text.isEmpty))
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(l10n.serverBoxMissing),
+                  ),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
