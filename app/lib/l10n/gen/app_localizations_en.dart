@@ -5975,6 +5975,79 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get surveyAsLastYear => 'As last year';
+
+  @override
+  String get surveyClear => 'Clear selection';
+
+  @override
+  String get surveyShortcutOpen => 'Open ones';
+
+  @override
+  String surveyShortcut(String name, int chosen, int total) {
+    return '$name · $chosen/$total';
+  }
+
+  @override
+  String surveyShortcutWithOpen(String name, int chosen, int total, int open) {
+    return '$name · $chosen/$total · $open open';
+  }
+
+  @override
+  String surveyShortcutHint(int chosen, int total, int open) {
+    return '$chosen of $total plots selected, $open still open';
+  }
+
+  @override
+  String get surveyMarkOpen => 'open';
+
+  @override
+  String get surveyMarkDone => 'entered';
+
+  @override
+  String get surveyMarkChosen => 'selected';
+
+  @override
+  String surveyNoOutline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plots are not on the map. Show in the list',
+      one: '1 plot is not on the map. Show in the list',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyNoOutlineFilter => 'Only plots without an outline';
+
+  @override
+  String get surveyOverwriteTitle => 'Something is already entered';
+
+  @override
+  String surveyOverwriteBody(int count, int total, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count of $total plots already have something else. “Overwrite” replaces it with “$value”.',
+      one: '1 of $total plots already has something else. “Overwrite” replaces it with “$value”.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyOverwrite => 'Overwrite';
+
+  @override
+  String surveyOnlyEmpty(int count) {
+    return 'Only fill empty ones ($count)';
+  }
+
+  @override
+  String get surveyNothingToChange => 'It is already entered everywhere.';
+
+  @override
   String get surveyCropsNeedUpdate =>
       'The crop can be entered here once the server is updated; until then in the plot itself.';
 

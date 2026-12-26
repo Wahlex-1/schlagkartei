@@ -5992,6 +5992,80 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get surveyAsLastYear => 'Wie im Vorjahr';
+
+  @override
+  String get surveyClear => 'Auswahl aufheben';
+
+  @override
+  String get surveyShortcutOpen => 'Offene';
+
+  @override
+  String surveyShortcut(String name, int chosen, int total) {
+    return '$name · $chosen/$total';
+  }
+
+  @override
+  String surveyShortcutWithOpen(String name, int chosen, int total, int open) {
+    return '$name · $chosen/$total · $open offen';
+  }
+
+  @override
+  String surveyShortcutHint(int chosen, int total, int open) {
+    return '$chosen von $total Schlägen gewählt, $open noch offen';
+  }
+
+  @override
+  String get surveyMarkOpen => 'offen';
+
+  @override
+  String get surveyMarkDone => 'eingetragen';
+
+  @override
+  String get surveyMarkChosen => 'ausgewählt';
+
+  @override
+  String surveyNoOutline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Schläge fehlen auf der Karte. In der Liste zeigen',
+      one: '1 Schlag fehlt auf der Karte. In der Liste zeigen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyNoOutlineFilter => 'Nur Schläge ohne Umriss';
+
+  @override
+  String get surveyOverwriteTitle => 'Schon etwas eingetragen';
+
+  @override
+  String surveyOverwriteBody(int count, int total, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bei $count von $total Schlägen steht schon etwas anderes. „Überschreiben“ ersetzt es durch „$value“.',
+      one:
+          'Bei 1 von $total Schlägen steht schon etwas anderes. „Überschreiben“ ersetzt es durch „$value“.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyOverwrite => 'Überschreiben';
+
+  @override
+  String surveyOnlyEmpty(int count) {
+    return 'Nur leere füllen ($count)';
+  }
+
+  @override
+  String get surveyNothingToChange => 'Das steht dort schon überall.';
+
+  @override
   String get surveyCropsNeedUpdate =>
       'Die Kultur lässt sich hier erst nach einem Update des Servers eintragen, bis dahin im Schlag selbst.';
 

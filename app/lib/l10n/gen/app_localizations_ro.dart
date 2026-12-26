@@ -6009,6 +6009,81 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get surveyAsLastYear => 'Ca anul trecut';
+
+  @override
+  String get surveyClear => 'Anulați selecția';
+
+  @override
+  String get surveyShortcutOpen => 'Deschise';
+
+  @override
+  String surveyShortcut(String name, int chosen, int total) {
+    return '$name · $chosen/$total';
+  }
+
+  @override
+  String surveyShortcutWithOpen(String name, int chosen, int total, int open) {
+    return '$name · $chosen/$total · deschise: $open';
+  }
+
+  @override
+  String surveyShortcutHint(int chosen, int total, int open) {
+    return '$chosen din $total parcele selectate, încă deschise: $open';
+  }
+
+  @override
+  String get surveyMarkOpen => 'deschis';
+
+  @override
+  String get surveyMarkDone => 'introdus';
+
+  @override
+  String get surveyMarkChosen => 'selectat';
+
+  @override
+  String surveyNoOutline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de parcele lipsesc de pe hartă. Arată în listă',
+      few: '$count parcele lipsesc de pe hartă. Arată în listă',
+      one: '1 parcelă lipsește de pe hartă. Arată în listă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyNoOutlineFilter => 'Doar parcele fără contur';
+
+  @override
+  String get surveyOverwriteTitle => 'Există deja date introduse';
+
+  @override
+  String surveyOverwriteBody(int count, int total, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'La $count din $total parcele este deja introdus altceva. „Suprascrie” înlocuiește cu „$value”.',
+      one:
+          'La 1 din $total parcele este deja introdus altceva. „Suprascrie” înlocuiește cu „$value”.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyOverwrite => 'Suprascrie';
+
+  @override
+  String surveyOnlyEmpty(int count) {
+    return 'Completează doar cele goale ($count)';
+  }
+
+  @override
+  String get surveyNothingToChange => 'Este deja introdus peste tot.';
+
+  @override
   String get surveyCropsNeedUpdate =>
       'Cultura se poate introduce aici abia după actualizarea serverului; până atunci în parcelă.';
 

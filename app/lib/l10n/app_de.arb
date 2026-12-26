@@ -3914,6 +3914,91 @@
       }
     }
   },
+  "surveyAsLastYear": "Wie im Vorjahr",
+  "surveyClear": "Auswahl aufheben",
+  "surveyShortcutOpen": "Offene",
+  "surveyShortcut": "{name} · {chosen}/{total}",
+  "@surveyShortcut": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyShortcutWithOpen": "{name} · {chosen}/{total} · {open} offen",
+  "@surveyShortcutWithOpen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyShortcutHint": "{chosen} von {total} Schlägen gewählt, {open} noch offen",
+  "@surveyShortcutHint": {
+    "placeholders": {
+      "chosen": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "open": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyMarkOpen": "offen",
+  "surveyMarkDone": "eingetragen",
+  "surveyMarkChosen": "ausgewählt",
+  "surveyNoOutline": "{count, plural, =1{1 Schlag fehlt auf der Karte. In der Liste zeigen} other{{count} Schläge fehlen auf der Karte. In der Liste zeigen}}",
+  "@surveyNoOutline": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyNoOutlineFilter": "Nur Schläge ohne Umriss",
+  "surveyOverwriteTitle": "Schon etwas eingetragen",
+  "surveyOverwriteBody": "{count, plural, =1{Bei 1 von {total} Schlägen steht schon etwas anderes. „Überschreiben“ ersetzt es durch „{value}“.} other{Bei {count} von {total} Schlägen steht schon etwas anderes. „Überschreiben“ ersetzt es durch „{value}“.}}",
+  "@surveyOverwriteBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "surveyOverwrite": "Überschreiben",
+  "surveyOnlyEmpty": "Nur leere füllen ({count})",
+  "@surveyOnlyEmpty": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "surveyNothingToChange": "Das steht dort schon überall.",
   "surveyCropsNeedUpdate": "Die Kultur lässt sich hier erst nach einem Update des Servers eintragen, bis dahin im Schlag selbst.",
   "catchCropNone": "Keine Zwischenfrucht",
   "catchCropFrozen": "abgefrorene Nichtleguminose",

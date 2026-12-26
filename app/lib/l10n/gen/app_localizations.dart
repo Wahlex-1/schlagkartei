@@ -10192,6 +10192,102 @@ abstract class AppLocalizations {
   /// **'Vorfrucht {year}: {crop}'**
   String surveyPreviousCrop(int year, String crop);
 
+  /// No description provided for @surveyAsLastYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie im Vorjahr'**
+  String get surveyAsLastYear;
+
+  /// No description provided for @surveyClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Auswahl aufheben'**
+  String get surveyClear;
+
+  /// No description provided for @surveyShortcutOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Offene'**
+  String get surveyShortcutOpen;
+
+  /// No description provided for @surveyShortcut.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} · {chosen}/{total}'**
+  String surveyShortcut(String name, int chosen, int total);
+
+  /// No description provided for @surveyShortcutWithOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} · {chosen}/{total} · {open} offen'**
+  String surveyShortcutWithOpen(String name, int chosen, int total, int open);
+
+  /// No description provided for @surveyShortcutHint.
+  ///
+  /// In de, this message translates to:
+  /// **'{chosen} von {total} Schlägen gewählt, {open} noch offen'**
+  String surveyShortcutHint(int chosen, int total, int open);
+
+  /// No description provided for @surveyMarkOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'offen'**
+  String get surveyMarkOpen;
+
+  /// No description provided for @surveyMarkDone.
+  ///
+  /// In de, this message translates to:
+  /// **'eingetragen'**
+  String get surveyMarkDone;
+
+  /// No description provided for @surveyMarkChosen.
+  ///
+  /// In de, this message translates to:
+  /// **'ausgewählt'**
+  String get surveyMarkChosen;
+
+  /// No description provided for @surveyNoOutline.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Schlag fehlt auf der Karte. In der Liste zeigen} other{{count} Schläge fehlen auf der Karte. In der Liste zeigen}}'**
+  String surveyNoOutline(int count);
+
+  /// No description provided for @surveyNoOutlineFilter.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur Schläge ohne Umriss'**
+  String get surveyNoOutlineFilter;
+
+  /// No description provided for @surveyOverwriteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Schon etwas eingetragen'**
+  String get surveyOverwriteTitle;
+
+  /// No description provided for @surveyOverwriteBody.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Bei 1 von {total} Schlägen steht schon etwas anderes. „Überschreiben“ ersetzt es durch „{value}“.} other{Bei {count} von {total} Schlägen steht schon etwas anderes. „Überschreiben“ ersetzt es durch „{value}“.}}'**
+  String surveyOverwriteBody(int count, int total, String value);
+
+  /// No description provided for @surveyOverwrite.
+  ///
+  /// In de, this message translates to:
+  /// **'Überschreiben'**
+  String get surveyOverwrite;
+
+  /// No description provided for @surveyOnlyEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur leere füllen ({count})'**
+  String surveyOnlyEmpty(int count);
+
+  /// No description provided for @surveyNothingToChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Das steht dort schon überall.'**
+  String get surveyNothingToChange;
+
   /// No description provided for @surveyCropsNeedUpdate.
   ///
   /// In de, this message translates to:

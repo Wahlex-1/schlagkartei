@@ -186,9 +186,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Speichern'));
     await tester.pumpAndSettle();
+    // "Keine" is entered already and is only replaced after asking (ADR-115).
+    expect(api.calls.last, 'bulk 2027 [f] copy=false {} ZEAMX');
+    await tester.tap(find.text('Überschreiben'));
+    await tester.pumpAndSettle();
     expect(api.calls.last, 'bulk 2027 [f] copy=false {catch_crop: abgefrorene Leguminose} null');
 
-    await tester.tap(find.text('Bodenbearbeitung wie im Vorjahr'));
+    await tester.tap(find.text('Bodenbearbeitung wie im Vorjahr').first);
     await tester.pumpAndSettle();
     expect(api.calls.last, 'bulk 2027 [f] copy=true {} null');
   });

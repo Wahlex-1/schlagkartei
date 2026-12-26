@@ -6026,6 +6026,80 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get surveyAsLastYear => 'Jak w zeszłym roku';
+
+  @override
+  String get surveyClear => 'Wyczyść wybór';
+
+  @override
+  String get surveyShortcutOpen => 'Otwarte';
+
+  @override
+  String surveyShortcut(String name, int chosen, int total) {
+    return '$name · $chosen/$total';
+  }
+
+  @override
+  String surveyShortcutWithOpen(String name, int chosen, int total, int open) {
+    return '$name · $chosen/$total · otwarte: $open';
+  }
+
+  @override
+  String surveyShortcutHint(int chosen, int total, int open) {
+    return 'Wybrano $chosen z $total działek, jeszcze otwarte: $open';
+  }
+
+  @override
+  String get surveyMarkOpen => 'otwarte';
+
+  @override
+  String get surveyMarkDone => 'wpisane';
+
+  @override
+  String get surveyMarkChosen => 'wybrane';
+
+  @override
+  String surveyNoOutline(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Na mapie brakuje $count działek. Pokaż na liście',
+      few: 'Na mapie brakuje $count działek. Pokaż na liście',
+      one: 'Na mapie brakuje 1 działki. Pokaż na liście',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyNoOutlineFilter => 'Tylko działki bez obrysu';
+
+  @override
+  String get surveyOverwriteTitle => 'Coś jest już wpisane';
+
+  @override
+  String surveyOverwriteBody(int count, int total, String value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Na $count z $total działek wpisano już coś innego. „Nadpisz” zastąpi to przez „$value”.',
+      one: 'Na 1 z $total działek wpisano już coś innego. „Nadpisz” zastąpi to przez „$value”.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get surveyOverwrite => 'Nadpisz';
+
+  @override
+  String surveyOnlyEmpty(int count) {
+    return 'Wypełnij tylko puste ($count)';
+  }
+
+  @override
+  String get surveyNothingToChange => 'To jest już wszędzie wpisane.';
+
+  @override
   String get surveyCropsNeedUpdate =>
       'Uprawę można tu wpisać dopiero po aktualizacji serwera; do tego czasu w samej działce.';
 
