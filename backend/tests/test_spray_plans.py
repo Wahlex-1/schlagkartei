@@ -180,3 +180,71 @@ async def test_staff_pull_plans_and_seasonal_workers_do_not(
     assert {i["id"] for i in plan["items"]} <= {i["id"] for i in items}
     seasonal_rows = await pull_all(client, seasonal["access_token"])
     assert not [c for c in seasonal_rows if c["table"].startswith("spray_plan")]
+
+
+async def test_plan_keeps_crop_stage_and_use(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    """ADR-111: the choice comes back to every device, and older apps do not erase it."""
+    first, second = (p["id"] for p in refs["plots"])
+    product = refs["products"][0]["id"]
+    crop = {"plot_id": first, "season": 2027, "crop_eppo_code": "TRZAW"}
+    item = {"product_id": product, "dose_per_ha": 1.5}
+    plan = await create_plan(
+        client,
+        admin,
+        plan_body(
+            refs,
+            plot_crops=[crop],
+            bbch_stage="13",
+            items=[{**item, "use_ids": ["024613-00/00-001"]}],
+        ),
+    )
+    assert (plan["plot_crops"], plan["bbch_stage"]) == ([crop], "13")
+    assert plan["items"][0]["use_ids"] == ["024613-00/00-001"]
+
+    staff = await enrolled_device(client, admin, sessionmaker, role=UserRole.staff)
+    rows = {c["id"]: c["data"] for c in await pull_all(client, staff["access_token"])}
+    assert rows[plan["id"]]["plot_crops"] == [crop]
+    assert rows[plan["id"]]["bbch_stage"] == "13"
+    assert rows[plan["items"][0]["id"]]["use_ids"] == ["024613-00/00-001"]
+
+    async def put(version: int, **extra: Any) -> dict[str, Any]:
+        response = await client.put(
+            f"{PLANS}/{plan['id']}",
+            json={**plan_body(refs, items=[item]), **extra, "version": version},
+            headers=admin.headers,
+        )
+        assert response.status_code == 200, response.text
+        result: dict[str, Any] = response.json()
+        return result
+
+    old_app = await put(plan["version"])
+    assert (old_app["plot_crops"], old_app["bbch_stage"]) == ([crop], "13")
+    assert old_app["items"][0]["use_ids"] == ["024613-00/00-001"]
+    # A plot taken out takes its crop along.
+    without = await put(old_app["version"], plot_ids=[second])
+    assert without["plot_crops"] == []
+    cleared = await put(
+        without["version"], plot_crops=[], bbch_stage=None, items=[{**item, "use_ids": []}]
+    )
+    assert cleared["bbch_stage"] is None
+    assert cleared["items"][0]["use_ids"] == []
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"bbch_stage": "7"},
+        {"bbch_stage": "1a"},
+        {"plot_crops": [{"plot_id": str(uuid7()), "season": 1, "crop_eppo_code": "TRZAW"}]},
+    ],
+)
+async def test_invalid_stage_or_crop_is_rejected(
+    client: AsyncClient, admin: AdminLogin, refs: dict[str, Any], change: dict[str, Any]
+) -> None:
+    response = await client.post(PLANS, json=plan_body(refs, **change), headers=admin.headers)
+    assert response.status_code == 422

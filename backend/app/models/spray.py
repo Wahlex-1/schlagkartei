@@ -11,8 +11,10 @@ import uuid
 from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import ARRAY, Date, ForeignKey, Integer, Numeric, String, Text, Uuid, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, MasterDataMixin, MovementMixin, SyncedMixin, str_enum
@@ -34,6 +36,13 @@ class SprayPlan(MasterDataMixin, Base):
     treated_share_pct: Mapped[Decimal] = mapped_column(Numeric(5, 2), server_default=text("100"))
     water_l_per_ha: Mapped[Decimal] = mapped_column(Numeric(7, 1))
     tank_volume_l: Mapped[Decimal] = mapped_column(Numeric(7, 1))
+    # Crop each arable plot is treated for, as {"plot_id", "season", "crop_eppo_code"}:
+    # before November the day alone cannot tell it (ADR-111).
+    plot_crops: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
+    # Expected BBCH code, two digits, optional; the record needs its own (rule 8).
+    bbch_stage: Mapped[str | None] = mapped_column(String(2))
     notes: Mapped[str | None] = mapped_column(Text)
     status: Mapped[SprayPlanStatus] = mapped_column(
         str_enum(SprayPlanStatus, "status"), server_default=text("'draft'")
@@ -46,6 +55,10 @@ class SprayPlanItem(MasterDataMixin, Base):
     plan_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("spray_plans.id"), index=True)
     product_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("products.id"))
     dose_per_ha: Mapped[Decimal] = mapped_column(Numeric(10, 4))
+    # Authorised uses (BVL awg_id) the product is applied for, at most one per crop.
+    use_ids: Mapped[list[str]] = mapped_column(
+        ARRAY(String(32)), default=list, server_default=text("'{}'")
+    )
     position: Mapped[int] = mapped_column(Integer, server_default=text("0"))
 
 

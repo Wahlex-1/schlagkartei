@@ -758,6 +758,8 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "treated_share_pct",
                 "water_l_per_ha",
                 "tank_volume_l",
+                "plot_crops",
+                "bbch_stage",
                 "notes",
                 "status",
             ),
@@ -766,7 +768,14 @@ SYNC_TABLES: dict[str, SyncTable] = {
         SyncTable(
             name="spray_plan_items",
             model=SprayPlanItem,
-            pull_fields=(*MASTER_FIELDS, "plan_id", "product_id", "dose_per_ha", "position"),
+            pull_fields=(
+                *MASTER_FIELDS,
+                "plan_id",
+                "product_id",
+                "dose_per_ha",
+                "use_ids",
+                "position",
+            ),
             visible=_not_for_seasonal,
         ),
         SyncTable(

@@ -7,7 +7,7 @@ by pull and compute the tank mix themselves.
 import uuid
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, status
 from pydantic import BaseModel, Field, field_validator
@@ -26,6 +26,16 @@ Positive = Annotated[Decimal, Field(gt=0, max_digits=7, decimal_places=1)]
 class SprayPlanItemIn(BaseModel):
     product_id: uuid.UUID
     dose_per_ha: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=4)]
+    # Not sent by apps before ADR-111: the stored choice then stays.
+    use_ids: list[Annotated[str, Field(min_length=1, max_length=32)]] = Field(
+        default_factory=list, max_length=20
+    )
+
+
+class PlotCropIn(BaseModel):
+    plot_id: uuid.UUID
+    season: int = Field(ge=2000, le=2100)
+    crop_eppo_code: str = Field(min_length=1, max_length=8)
 
 
 class SprayPlanIn(BaseModel):
@@ -35,6 +45,9 @@ class SprayPlanIn(BaseModel):
     water_l_per_ha: Positive
     tank_volume_l: Positive
     notes: str | None = Field(default=None, max_length=5000)
+    # Like `use_ids`, both are left as they are when an older app does not send them.
+    plot_crops: list[PlotCropIn] = Field(default_factory=list)
+    bbch_stage: str | None = Field(default=None, pattern=r"^[0-9]{2}$")
     items: list[SprayPlanItemIn] = Field(min_length=1)
 
     @field_validator("plot_ids")
@@ -49,6 +62,13 @@ class SprayPlanIn(BaseModel):
     def _unique_products(cls, v: list[SprayPlanItemIn]) -> list[SprayPlanItemIn]:
         if len({i.product_id for i in v}) != len(v):
             raise ValueError("products must be unique")
+        return v
+
+    @field_validator("plot_crops")
+    @classmethod
+    def _one_crop_per_plot(cls, v: list[PlotCropIn]) -> list[PlotCropIn]:
+        if len({c.plot_id for c in v}) != len(v):
+            raise ValueError("plots must be unique")
         return v
 
 
@@ -66,6 +86,7 @@ class SprayPlanItemOut(BaseModel):
     id: uuid.UUID
     product_id: uuid.UUID
     dose_per_ha: float
+    use_ids: list[str]
     position: int
 
 
@@ -76,6 +97,8 @@ class SprayPlanOut(BaseModel):
     treated_share_pct: float
     water_l_per_ha: float
     tank_volume_l: float
+    plot_crops: list[dict[str, Any]]
+    bbch_stage: str | None
     notes: str | None
     status: SprayPlanStatus
     items: list[SprayPlanItemOut]
@@ -132,6 +155,15 @@ def _set_fields(plan: SprayPlan, body: SprayPlanIn) -> None:
         "notes",
     ):
         setattr(plan, field, getattr(body, field))
+    if "bbch_stage" in body.model_fields_set:
+        plan.bbch_stage = body.bbch_stage
+    crops = (
+        [c.model_dump(mode="json") for c in body.plot_crops]
+        if "plot_crops" in body.model_fields_set
+        else plan.plot_crops or []
+    )
+    plots = {str(p) for p in body.plot_ids}
+    plan.plot_crops = [c for c in crops if c["plot_id"] in plots]
 
 
 async def _get_plan(session: SessionDep, plan_id: uuid.UUID, version: int) -> SprayPlan:
@@ -173,6 +205,7 @@ async def create_spray_plan(body: SprayPlanIn, _: AdminDep, session: SessionDep)
                 plan_id=plan.id,
                 product_id=item.product_id,
                 dose_per_ha=item.dose_per_ha,
+                use_ids=item.use_ids,
                 position=position,
             )
         )
@@ -211,6 +244,7 @@ async def update_spray_plan(
                     plan_id=plan.id,
                     product_id=product_id,
                     dose_per_ha=item.dose_per_ha,
+                    use_ids=item.use_ids,
                     position=position,
                 )
             )
@@ -218,6 +252,9 @@ async def update_spray_plan(
         # Only touch rows that change, so unchanged items keep their version.
         if not row.active:
             row.active = True
+            row.use_ids = item.use_ids
+        if "use_ids" in item.model_fields_set and row.use_ids != item.use_ids:
+            row.use_ids = item.use_ids
         if row.dose_per_ha != item.dose_per_ha:
             row.dose_per_ha = item.dose_per_ha
         if row.position != position:
