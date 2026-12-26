@@ -43,11 +43,15 @@ class SetupChecklist {
 
   int get done => steps.where((s) => s.done).length;
   bool get complete => done == steps.length;
+
+  /// The first step still to do.
+  SetupStep? get next => steps.where((s) => !s.done).firstOrNull;
 }
 
 const checklistPath = '/api/v1/admin/setup/checklist';
 
-final setupChecklistProvider = FutureProvider.autoDispose<SetupChecklist?>((ref) async {
+/// Kept, so that coming back to the overview shows it at once; the page asks again.
+final setupChecklistProvider = FutureProvider<SetupChecklist?>((ref) async {
   final services = ref.watch(servicesProvider);
   if (services == null || services.session.user.role != Role.admin) return null;
   try {
@@ -97,7 +101,8 @@ String setupStepHint(AppLocalizations l10n, String key) => switch (key) {
 };
 
 /// The first steps of a new farm on the overview of the web app, until all are done
-/// or the farm manager hides them (ADR-092).
+/// or the farm manager hides them (ADR-092): progress and the next step, the others
+/// on tap (ADR-117).
 class SetupChecklistCard extends ConsumerStatefulWidget {
   const SetupChecklistCard({super.key, this.web = kIsWeb});
 
@@ -108,12 +113,7 @@ class SetupChecklistCard extends ConsumerStatefulWidget {
 }
 
 class _SetupChecklistCardState extends ConsumerState<SetupChecklistCard> {
-  @override
-  void initState() {
-    super.initState();
-    // Back on the overview after a step: ask again what is done.
-    if (widget.web) Future.microtask(() => ref.invalidate(setupChecklistProvider));
-  }
+  var _all = false;
 
   Future<void> _update(BuildContext context, Map<String, Object> body) async {
     final api = ref.read(servicesProvider)?.api;
@@ -132,6 +132,7 @@ class _SetupChecklistCardState extends ConsumerState<SetupChecklistCard> {
     if (list == null || list.hidden || list.complete) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final next = list.next;
     return InsetGroup(
       children: [
         ListTile(
@@ -140,33 +141,59 @@ class _SetupChecklistCardState extends ConsumerState<SetupChecklistCard> {
             l10n.setupChecklistTitle(list.done, list.steps.length),
             style: theme.textTheme.titleMedium,
           ),
-          subtitle: LinearProgressIndicator(value: list.done / list.steps.length),
-          trailing: TextButton(
-            onPressed: () => _update(context, {'hidden': true}),
-            child: Text(l10n.setupChecklistHide),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            // The title says it already.
+            child: ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: list.done / list.steps.length,
+                minHeight: 6,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
           ),
         ),
         for (final step in list.steps)
-          ListTile(
-            leading: step.manual
-                ? Checkbox(
-                    value: step.done,
-                    onChanged: (v) => _update(context, {
-                      'ticked': {step.key: v ?? false},
-                    }),
-                  )
-                : Icon(
-                    step.done ? Icons.check_circle : Icons.radio_button_unchecked,
-                    color: step.done ? theme.colorScheme.primary : theme.colorScheme.outline,
-                  ),
-            title: Text(
-              setupStepTitle(l10n, step),
-              style: step.done ? TextStyle(color: theme.colorScheme.onSurfaceVariant) : null,
+          if (_all || step == next)
+            ListTile(
+              leading: step.manual
+                  ? Checkbox(
+                      value: step.done,
+                      onChanged: (v) => _update(context, {
+                        'ticked': {step.key: v ?? false},
+                      }),
+                    )
+                  : Icon(
+                      step.done ? Icons.check_circle : Icons.radio_button_unchecked,
+                      color: step.done ? theme.colorScheme.primary : theme.colorScheme.outline,
+                    ),
+              title: Text(
+                setupStepTitle(l10n, step),
+                style: step.done ? TextStyle(color: theme.colorScheme.onSurfaceVariant) : null,
+              ),
+              subtitle: step.done ? null : Text(setupStepHint(l10n, step.key)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.go(setupStepRoute(step.key)),
             ),
-            subtitle: step.done ? null : Text(setupStepHint(l10n, step.key)),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.go(setupStepRoute(step.key)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              children: [
+                TextButton(
+                  onPressed: () => setState(() => _all = !_all),
+                  child: Text(_all ? l10n.overviewShowLess : l10n.overviewSetupAll),
+                ),
+                TextButton(
+                  onPressed: () => _update(context, {'hidden': true}),
+                  child: Text(l10n.setupChecklistHide),
+                ),
+              ],
+            ),
           ),
+        ),
       ],
     );
   }

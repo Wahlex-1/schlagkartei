@@ -3318,51 +3318,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navOverview => 'Overview';
 
   @override
-  String overviewNewAlerts(int count) {
-    return 'New since yesterday: $count';
-  }
-
-  @override
   String overviewSeenAlerts(int count) {
     return 'Seen, not resolved: $count';
-  }
-
-  @override
-  String get overviewNoAlerts => 'No open alerts';
-
-  @override
-  String overviewAllAlerts(int count) {
-    return 'All open alerts ($count)';
   }
 
   @override
   String get overviewReportAlert => 'Report an alert';
 
   @override
-  String overviewOverdue(int count) {
-    return 'Overdue: $count';
-  }
-
-  @override
-  String overviewDueToday(int count) {
-    return 'Today: $count';
-  }
-
-  @override
-  String overviewDueThisWeek(int count) {
-    return 'This week: $count';
-  }
-
-  @override
-  String get overviewNoTasks => 'No open tasks';
-
-  @override
   String overviewAllTasks(int count) {
     return 'All open tasks ($count)';
   }
-
-  @override
-  String get overviewNoSprayPlans => 'No open spray plans';
 
   @override
   String overviewAllSprayPlans(int count) {
@@ -3380,9 +3346,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get overviewStockOk => 'Stock covers all open plans';
-
-  @override
   String overviewMaintenanceDue(int count) {
     return 'Maintenance due: $count';
   }
@@ -3398,9 +3361,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get overviewMachinesOk => 'No maintenance due, no open defects';
-
-  @override
   String overviewSeasonSoFar(int season) {
     return 'Season $season to date';
   }
@@ -3413,6 +3373,105 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overviewToReports => 'Go to reports';
+
+  @override
+  String get overviewAttention => 'What needs doing';
+
+  @override
+  String get overviewNothingDue => 'Nothing is due right now';
+
+  @override
+  String overviewChecked(String areas) {
+    return 'Checked: $areas';
+  }
+
+  @override
+  String overviewNotLoaded(String areas) {
+    return 'Not loaded: $areas';
+  }
+
+  @override
+  String get overviewNotLoadedHint => 'Something may be missing here.';
+
+  @override
+  String get overviewRetry => 'Try again';
+
+  @override
+  String get overviewNeverSynced => 'No data from the server yet';
+
+  @override
+  String get overviewNeverSyncedHint => 'It arrives as soon as this device has been online once.';
+
+  @override
+  String overviewOverdueSince(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Overdue for $days days',
+      one: 'Overdue since yesterday',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewDueNow => 'Due today';
+
+  @override
+  String overviewDueIn(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Due in $days days',
+      one: 'Due tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewKindOverdue => 'Overdue';
+
+  @override
+  String get overviewKindDueSoon => 'Due in the next days';
+
+  @override
+  String get overviewAlertOpen => 'Open note';
+
+  @override
+  String get overviewAlertNew => 'New note';
+
+  @override
+  String get overviewStockTooLow => 'Not enough in stock';
+
+  @override
+  String get overviewStockBelowZero => 'Stock below zero';
+
+  @override
+  String overviewMore(int count) {
+    return '$count more';
+  }
+
+  @override
+  String overviewShowAll(int count) {
+    return 'Show all ($count)';
+  }
+
+  @override
+  String get overviewShowLess => 'Show less';
+
+  @override
+  String get overviewOtherTasks => 'Other tasks';
+
+  @override
+  String get overviewOpenSprayPlans => 'Open spray plans';
+
+  @override
+  String get overviewRecords => 'Records';
+
+  @override
+  String get overviewRecordSpray => 'Record plant protection';
+
+  @override
+  String get overviewSetupAll => 'Show all steps';
 
   @override
   String get mapDownloadTitle => 'Save maps offline';

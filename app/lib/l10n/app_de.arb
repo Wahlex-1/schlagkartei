@@ -2112,14 +2112,6 @@
   "farmTypeLabel": "Der Betrieb nutzt die Schlagkartei für",
   "farmTypeChangeHint": "Bestehende Schläge und Einträge bleiben erhalten, sie werden nur ein- oder ausgeblendet.",
   "navOverview": "Übersicht",
-  "overviewNewAlerts": "Neu seit gestern: {count}",
-  "@overviewNewAlerts": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "overviewSeenAlerts": "Gesehen, nicht erledigt: {count}",
   "@overviewSeenAlerts": {
     "placeholders": {
@@ -2128,41 +2120,7 @@
       }
     }
   },
-  "overviewNoAlerts": "Keine offenen Hinweise",
-  "overviewAllAlerts": "Alle offenen Hinweise ({count})",
-  "@overviewAllAlerts": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "overviewReportAlert": "Hinweis melden",
-  "overviewOverdue": "Überfällig: {count}",
-  "@overviewOverdue": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "overviewDueToday": "Heute: {count}",
-  "@overviewDueToday": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "overviewDueThisWeek": "Diese Woche: {count}",
-  "@overviewDueThisWeek": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "overviewNoTasks": "Keine offenen Aufgaben",
   "overviewAllTasks": "Alle offenen Aufgaben ({count})",
   "@overviewAllTasks": {
     "placeholders": {
@@ -2171,7 +2129,6 @@
       }
     }
   },
-  "overviewNoSprayPlans": "Keine offenen Spritzpläne",
   "overviewAllSprayPlans": "Alle offenen Spritzpläne ({count})",
   "@overviewAllSprayPlans": {
     "placeholders": {
@@ -2199,7 +2156,6 @@
       }
     }
   },
-  "overviewStockOk": "Bestand reicht für alle offenen Pläne",
   "overviewMaintenanceDue": "Wartung fällig: {count}",
   "@overviewMaintenanceDue": {
     "placeholders": {
@@ -2224,7 +2180,6 @@
       }
     }
   },
-  "overviewMachinesOk": "Keine Wartung fällig, keine offenen Mängel",
   "overviewSeasonSoFar": "Saison {season} bis heute",
   "@overviewSeasonSoFar": {
     "placeholders": {
@@ -2236,6 +2191,73 @@
   "overviewIncomplete": "Kosten unvollständig: Stundensätze oder Preise fehlen",
   "overviewOnlineOnly": "Die Zahlen der Saison gibt es nur mit Verbindung zum Server.",
   "overviewToReports": "Zu den Auswertungen",
+  "overviewAttention": "Das steht an",
+  "overviewNothingDue": "Gerade ist nichts fällig",
+  "overviewChecked": "Geprüft: {areas}",
+  "@overviewChecked": {
+    "placeholders": {
+      "areas": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewNotLoaded": "Nicht geladen: {areas}",
+  "@overviewNotLoaded": {
+    "placeholders": {
+      "areas": {
+        "type": "String"
+      }
+    }
+  },
+  "overviewNotLoadedHint": "Hier kann deshalb etwas fehlen.",
+  "overviewRetry": "Erneut versuchen",
+  "overviewNeverSynced": "Noch keine Daten vom Server",
+  "overviewNeverSyncedHint": "Sie kommen, sobald dieses Gerät einmal Internet hat.",
+  "overviewOverdueSince": "{days, plural, =1{Seit gestern überfällig} other{Seit {days} Tagen überfällig}}",
+  "@overviewOverdueSince": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewDueNow": "Heute fällig",
+  "overviewDueIn": "{days, plural, =1{Morgen fällig} other{In {days} Tagen fällig}}",
+  "@overviewDueIn": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewKindOverdue": "Überfällig",
+  "overviewKindDueSoon": "In den nächsten Tagen fällig",
+  "overviewAlertOpen": "Offener Hinweis",
+  "overviewAlertNew": "Neuer Hinweis",
+  "overviewStockTooLow": "Bestand reicht nicht",
+  "overviewStockBelowZero": "Bestand unter null",
+  "overviewMore": "Noch {count} weitere",
+  "@overviewMore": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewShowAll": "Alle anzeigen ({count})",
+  "@overviewShowAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewShowLess": "Weniger anzeigen",
+  "overviewOtherTasks": "Weitere Aufgaben",
+  "overviewOpenSprayPlans": "Offene Spritzpläne",
+  "overviewRecords": "Aufzeichnungen",
+  "overviewRecordSpray": "Pflanzenschutz aufzeichnen",
+  "overviewSetupAll": "Alle Schritte anzeigen",
   "mapDownloadTitle": "Karten offline speichern",
   "mapDownloadIntro": "Lädt Luftbild und Karte rund um alle Schläge in allen Zoomstufen auf dieses Gerät. Danach erscheint die Karte dort sofort, auch ohne Netz. Am besten im WLAN.",
   "mapDownloadPlots": "Schläge mit Umriss",
