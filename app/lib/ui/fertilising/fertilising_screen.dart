@@ -18,6 +18,7 @@ import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../work/work_session_texts.dart';
 import 'fert_texts.dart';
@@ -194,12 +195,13 @@ class _RecordsList extends ConsumerWidget {
               for (final r in records)
                 ListTile(
                   title: Text(
-                    '${plots[r.plotId]?.name ?? l10n.sprayUnknown} · '
-                    '${r.productName ?? products[r.productId] ?? l10n.sprayUnknown}',
+                    // What, where, then how much and when.
+                    '${r.productName ?? products[r.productId] ?? l10n.sprayUnknown} · '
+                    '${plots[r.plotId]?.name ?? l10n.sprayUnknown}',
                   ),
                   subtitle: Text(
                     [
-                      '${formatDate(r.appliedOn, locale)} · ${kgHa(r.amountKgPerHa, locale)} · '
+                      '${nearDayText(l10n, r.appliedOn, locale)} · ${kgHa(r.amountKgPerHa, locale)} · '
                           '${kg(r.amountKg, locale)} · ${Units.area(r.areaM2, locale)}',
                       ?names[r.applicatorUserId],
                       ?r.notes,
@@ -383,9 +385,9 @@ class _PlansList extends ConsumerWidget {
             children: [
               for (final p in plans)
                 ListTile(
-                  title: Text('${formatDate(p.plannedDate, locale)} · ${p.productName}'),
+                  title: Text('${p.productName} · ${kgHa(p.amountKgPerHa, locale)}'),
                   subtitle: Text(
-                    '${kgHa(p.amountKgPerHa, locale)} · ${kg(p.totalKg, locale)} · '
+                    '${nearDayText(l10n, p.plannedDate, locale)} · ${kg(p.totalKg, locale)} · '
                     '${l10n.fertPlotCount(p.plotIds.length)}\n${planStatusText(l10n, p.status)}',
                   ),
                   isThreeLine: true,

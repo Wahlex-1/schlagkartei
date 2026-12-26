@@ -21,15 +21,14 @@ import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
-import '../products/product_texts.dart';
-import '../stock/material_need_view.dart';
+import '../products/product_dialogs.dart';
 import '../tasks/done_task_save.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/record_tick.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/readable.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart' show pickDate;
 import '../work/work_session_texts.dart';
 import 'fert_texts.dart';
@@ -109,7 +108,7 @@ class FertRecordScreen extends ConsumerWidget {
                 ref.read(taskProgressProvider)[task!.id]?.plots[id] == PlotProgress.done))
           id,
     ];
-    final form = _RecordForm(
+    return _RecordForm(
       plots: plots.value!,
       draft: draft,
       task: task,
@@ -124,7 +123,6 @@ class FertRecordScreen extends ConsumerWidget {
           if (plan != null && r.planId == plan.id) r.plotId,
       },
     );
-    return draft == null ? form : DiscardGuard(dirty: true, child: form);
   }
 }
 
@@ -201,6 +199,14 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
   var _busy = false;
   var _submitted = false;
 
+  /// Something was entered; leaving asks first.
+  var _dirty = false;
+
+  void _edit(VoidCallback change) => setState(() {
+    _dirty = true;
+    change();
+  });
+
   static DateTime _today() {
     final now = DateTime.now();
     return DateTime.utc(now.year, now.month, now.day);
@@ -261,7 +267,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
       fertiliserAreas: true,
     );
     if (chosen != null) {
-      setState(() {
+      _edit(() {
         _plotIds
           ..clear()
           ..addAll(chosen);
@@ -274,7 +280,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     final services = ref.read(servicesProvider);
     setState(() => _submitted = true);
     final amount = Units.parse(_amount.text);
-    if (!_form.currentState!.validate() ||
+    if (!checkForm(context, _form) ||
         _plotIds.isEmpty ||
         _productId == null ||
         amount == null ||
@@ -383,7 +389,6 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     List<ProductInfo> fertilisers,
   ) => [
     for (final (i, m) in _more.indexed) ...[
-      const SizedBox(height: 16),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -392,13 +397,13 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
               key: ObjectKey(m),
               options: fertilisers,
               value: m.product?.id,
-              onChanged: (p) => setState(() => m.product = p),
+              onChanged: (p) => _edit(() => m.product = p),
             ),
           ),
           IconButton(
             tooltip: l10n.fertMoreRemove,
             icon: const Icon(Icons.close),
-            onPressed: () => setState(() {
+            onPressed: () => _edit(() {
               _more.remove(m);
               m.amount.dispose();
             }),
@@ -407,8 +412,7 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
       ),
       if (m.product != null &&
           [_productId, for (final x in _more.take(i)) x.product?.id].contains(m.product!.id))
-        Text(l10n.fertTwice, style: TextStyle(color: theme.colorScheme.error)),
-      const SizedBox(height: 12),
+        FieldCheck(always: true, error: l10n.fertTwice),
       TextFormField(
         controller: m.amount,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -419,10 +423,10 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
         },
       ),
     ],
-    TextButton.icon(
+    OutlinedButton.icon(
       icon: const Icon(Icons.add),
       label: Text(l10n.fertMore),
-      onPressed: () => setState(() => _more.add(_MoreFertiliser())),
+      onPressed: () => _edit(() => _more.add(_MoreFertiliser())),
     ),
   ];
 
@@ -438,173 +442,221 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     final total = _plotIds.fold(0.0, (s, id) => s + amount * _areaOf(id) / 10000);
     final now = seasonOf(DateTime.now());
 
-    return Scaffold(
-      appBar: PageBar(
-        title: Text(editing ? l10n.fertRecordEdit : l10n.fertRecordAdd),
-        actions: [
-          if (editing)
-            IconButton(
-              tooltip: l10n.fertRecordDelete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _busy ? null : _delete,
-            ),
-          SaveAction(label: l10n.save, onPressed: _busy ? null : _save),
-        ],
-      ),
-      body: Form(
-        key: _form,
-        onChanged: () => setState(() {}),
-        child: ListView(
-          padding: Readable.padding(context, const EdgeInsets.all(16)),
-          children: [
+    final save = _busy ? null : _save;
+
+    return DiscardGuard(
+      dirty: widget.draft != null || _dirty,
+      child: Scaffold(
+        appBar: PageBar(
+          title: Text(editing ? l10n.fertRecordEdit : l10n.fertRecordAdd),
+          actions: [
             if (editing)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Text(l10n.fertRecordEditHint, style: theme.textTheme.bodySmall),
+              IconButton(
+                tooltip: l10n.fertRecordDelete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _busy ? null : _delete,
               ),
-            Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.event),
-                  label: Text('${l10n.fertDate}: ${formatDate(_day, locale)}'),
-                  // The day of a finished task was chosen with the task.
-                  onPressed: widget.draft != null
-                      ? null
-                      : () async {
-                          final picked = await pickDate(
-                            context: context,
-                            initialDate: _day,
-                            firstDate: DateTime(_day.year - 2),
-                            lastDate: DateTime(_today().year, 12, 31),
-                            locale: Locale(locale.split('-').first),
-                          );
-                          if (picked != null) {
-                            setState(() {
-                              final seasonFollows = _season == seasonOf(_day);
-                              _day = DateTime.utc(picked.year, picked.month, picked.day);
-                              if (seasonFollows) _season = seasonOf(_day);
-                            });
-                          }
-                        },
-                ),
-                DropdownButton<int>(
-                  value: _season,
-                  items: [
-                    for (final y in {for (var y = now + 1; y >= now - 3; y--) y, _season})
-                      DropdownMenuItem(value: y, child: Text(l10n.fertSeasonShort(y))),
-                  ],
-                  onChanged: (v) => setState(() => _season = v ?? _season),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            FertiliserField(
-              options: fertilisers,
-              value: _productId,
-              onChanged: (p) => setState(() => _chosen = p),
-            ),
-            if (product != null &&
-                product.fromKg(1) == null &&
-                (ref.watch(farmModulesProvider).value ?? FarmModules.defaults).stock &&
-                (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.materialCosts) ??
-                    false))
-              Text(
-                unconvertibleText(l10n, product),
-                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
-              ),
-            if (fertilisers.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(l10n.fertNoFertilisers, style: theme.textTheme.bodySmall),
-              ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _amount,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: l10n.fertAmountPerHa, suffixText: 'kg/ha'),
-              validator: (v) {
-                final x = Units.parse(v ?? '');
-                return x == null || x < 0 ? l10n.fertAmountRequired : null;
-              },
-            ),
-            if (widget.draft != null) ..._moreFertilisers(l10n, theme, fertilisers),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Text(l10n.sprayPlots, style: theme.textTheme.titleMedium),
-                const Spacer(),
-                if (!editing)
-                  TextButton.icon(
-                    icon: const Icon(Icons.checklist),
-                    label: Text(l10n.sprayPlotsChoose),
-                    onPressed: _choosePlots,
+            SaveAction(label: l10n.save, onPressed: save),
+          ],
+        ),
+        body: Form(
+          key: _form,
+          autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.disabled,
+          onChanged: () => _edit(() {}),
+          child: FormBody(
+            children: [
+              if (editing) Text(l10n.fertRecordEditHint, style: theme.textTheme.bodySmall),
+              FormSection(
+                title: l10n.fertWhat,
+                children: [
+                  FertiliserField(
+                    options: fertilisers,
+                    value: _productId,
+                    onChanged: (p) => _edit(() => _chosen = p),
                   ),
-              ],
-            ),
-            if (_plotIds.isEmpty && _submitted)
-              Text(l10n.sprayPlotsRequired, style: TextStyle(color: theme.colorScheme.error)),
-            for (final id in _plotIds)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        '${_plotById[id]?.name ?? l10n.sprayUnknown}\n'
-                        '${kg(amount * _areaOf(id) / 10000, locale)}',
-                      ),
+                  if (fertilisers.isEmpty)
+                    Text(l10n.fertNoFertilisers, style: theme.textTheme.bodySmall),
+                  if (product != null &&
+                      product.fromKg(1) == null &&
+                      (ref.watch(farmModulesProvider).value ?? FarmModules.defaults).stock &&
+                      (ref
+                              .watch(serverFeaturesProvider)
+                              .value
+                              ?.contains(ServerFeature.materialCosts) ??
+                          false))
+                    DensityNotice(product: product),
+                  TextFormField(
+                    controller: _amount,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: l10n.fertAmountPerHa,
+                      suffixText: 'kg/ha',
                     ),
-                    SizedBox(
-                      width: 120,
-                      child: TextFormField(
-                        controller: _areas.putIfAbsent(id, TextEditingController.new),
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        decoration: InputDecoration(
-                          isDense: true,
-                          labelText: l10n.fertAreaHa,
-                          hintText: plainNumber(_plotArea(id) / 10000, digits: 4),
-                          suffixText: 'ha',
+                    validator: (v) {
+                      final x = Units.parse(v ?? '');
+                      return x == null || x < 0 ? l10n.fertAmountRequired : null;
+                    },
+                  ),
+                  if (widget.draft != null) ..._moreFertilisers(l10n, theme, fertilisers),
+                ],
+              ),
+              FormSection(
+                title: l10n.sprayPlots,
+                trailing: editing || _plotIds.isEmpty ? null : _choosePlotsButton(l10n),
+                children: [
+                  FieldCheck(
+                    error: _plotIds.isEmpty ? l10n.sprayPlotsRequired : null,
+                    child: editing || _plotIds.isNotEmpty ? null : _choosePlotsButton(l10n),
+                  ),
+                  if (_plotIds.isNotEmpty)
+                    Card(
+                      margin: EdgeInsets.zero,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final id in _plotIds) _plotRow(id, amount, l10n, theme, locale),
+                          ],
                         ),
                       ),
                     ),
-                    if (!editing)
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setState(() => _plotIds.remove(id)),
-                      ),
-                  ],
-                ),
-              ),
-            if (_plotIds.length > 1)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  '${l10n.fertAmountTotal}: ${kg(total, locale)}',
-                  style: theme.textTheme.titleSmall,
-                ),
-              ),
-            if (_applicators.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              DropdownButtonFormField<String>(
-                initialValue: _applicators.any((a) => a.id == _applicatorId) ? _applicatorId : null,
-                decoration: InputDecoration(labelText: l10n.fertApplicator),
-                items: [
-                  for (final a in _applicators) DropdownMenuItem(value: a.id, child: Text(a.name)),
+                  if (_plotIds.length > 1)
+                    Text(
+                      '${l10n.fertAmountTotal}: ${kg(total, locale)}',
+                      style: theme.textTheme.titleSmall,
+                    ),
                 ],
-                onChanged: (v) => setState(() => _applicatorId = v),
               ),
+              FormSection(
+                title: l10n.formWhenWho,
+                children: [
+                  FieldRow(
+                    minWidth: 200,
+                    children: [
+                      PickField(
+                        label: l10n.fertDate,
+                        value: fullDayText(l10n, _day, locale),
+                        // The day of a finished task was chosen with the task.
+                        onTap: widget.draft != null
+                            ? null
+                            : () async {
+                                final picked = await pickDate(
+                                  context: context,
+                                  initialDate: _day,
+                                  firstDate: DateTime(_day.year - 2),
+                                  lastDate: DateTime(_today().year, 12, 31),
+                                  locale: Locale(locale.split('-').first),
+                                );
+                                if (picked != null) {
+                                  _edit(() {
+                                    final seasonFollows = _season == seasonOf(_day);
+                                    _day = DateTime.utc(picked.year, picked.month, picked.day);
+                                    if (seasonFollows) _season = seasonOf(_day);
+                                  });
+                                }
+                              },
+                      ),
+                      DropdownButtonFormField<int>(
+                        // Built anew when the season follows the day.
+                        key: ValueKey(_season),
+                        initialValue: _season,
+                        isExpanded: true,
+                        decoration: InputDecoration(labelText: l10n.fertSeasonLabel),
+                        items: [
+                          for (final y in {for (var y = now + 1; y >= now - 3; y--) y, _season})
+                            DropdownMenuItem(value: y, child: Text('$y')),
+                        ],
+                        onChanged: (v) => _edit(() => _season = v ?? _season),
+                      ),
+                    ],
+                  ),
+                  if (_applicators.isNotEmpty)
+                    DropdownButtonFormField<String>(
+                      initialValue: _applicators.any((a) => a.id == _applicatorId)
+                          ? _applicatorId
+                          : null,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.fertApplicator),
+                      items: [
+                        for (final a in _applicators)
+                          DropdownMenuItem(value: a.id, child: Text(a.name)),
+                      ],
+                      onChanged: (v) => _edit(() => _applicatorId = v),
+                    ),
+                ],
+              ),
+              MoreDetails(
+                filled: _notes.text.isNotEmpty,
+                children: [
+                  TextFormField(
+                    controller: _notes,
+                    minLines: 1,
+                    maxLines: 4,
+                    decoration: InputDecoration(labelText: l10n.sprayNotes),
+                  ),
+                ],
+              ),
+              SaveAtEnd(label: l10n.save, onPressed: save),
             ],
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _notes,
-              maxLines: 3,
-              decoration: InputDecoration(labelText: l10n.sprayNotes),
-            ),
-          ],
+          ),
         ),
+      ),
+    );
+  }
+
+  Widget _choosePlotsButton(AppLocalizations l10n) => AddPartButton(
+    icon: Icons.checklist,
+    label: l10n.sprayPlotsChoose,
+    onPressed: _choosePlots,
+    empty: _plotIds.isEmpty,
+  );
+
+  /// The amount for the plot next to its area, which may be only a part of it.
+  Widget _plotRow(String id, double amount, AppLocalizations l10n, ThemeData theme, String locale) {
+    final name = _plotById[id]?.name ?? l10n.sprayUnknown;
+    return Padding(
+      key: ValueKey('plot-$id'),
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name),
+                Text(kg(amount * _areaOf(id) / 10000, locale), style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          SizedBox(
+            width: MediaQuery.textScalerOf(context).scale(120).clamp(120, 170),
+            child: TextFormField(
+              controller: _areas.putIfAbsent(id, TextEditingController.new),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.fertAreaHa,
+                hintText: plainNumber(_plotArea(id) / 10000, digits: 4),
+                suffixText: 'ha',
+                errorMaxLines: 5,
+              ),
+              // An unreadable area must not silently count as the whole plot.
+              validator: (v) => (v ?? '').trim().isEmpty || (Units.parse(v!) ?? 0) > 0
+                  ? null
+                  : l10n.fertAreaInvalid,
+            ),
+          ),
+          if (widget.record == null)
+            IconButton(
+              tooltip: l10n.fertPlotRemove(name),
+              icon: const Icon(Icons.close),
+              onPressed: () => _edit(() => _plotIds.remove(id)),
+            )
+          else
+            const SizedBox(width: 8),
+        ],
       ),
     );
   }

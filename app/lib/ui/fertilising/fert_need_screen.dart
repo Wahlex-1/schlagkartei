@@ -12,9 +12,9 @@ import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
-import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
-import '../widgets/readable.dart';
+import '../widgets/discard_guard.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart' show pickDate;
 import 'fert_texts.dart';
 
@@ -91,6 +91,14 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
   Timer? _debounce;
   var _busy = false;
   var _submitted = false;
+
+  /// Something was entered; leaving asks first.
+  var _dirty = false;
+
+  void _edit(VoidCallback change) => setState(() {
+    _dirty = true;
+    change();
+  });
 
   /// What the chosen plots say, only for a new need (ADR-109).
   NeedSuggestion? _suggestion;
@@ -252,7 +260,7 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
       fertiliserAreas: true,
     );
     if (chosen == null) return;
-    setState(() {
+    _edit(() {
       _plotIds
         ..clear()
         ..addAll(chosen);
@@ -274,7 +282,7 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
     final l10n = AppLocalizations.of(context);
     final api = ref.read(fertilisingApiProvider);
     setState(() => _submitted = true);
-    if (!_form.currentState!.validate() || _plotIds.isEmpty || api == null) return;
+    if (!checkForm(context, _form) || _plotIds.isEmpty || api == null) return;
     final need = widget.need;
     String? day(DateTime? d) => d?.toIso8601String().substring(0, 10);
     setState(() => _busy = true);
@@ -353,7 +361,7 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
               ? l10n.fertRequired
               : null,
           onChanged: (v) {
-            setState(() {
+            _edit(() {
               _inputs[f.key] = v;
               _touched.add(f.key);
             });
@@ -366,7 +374,7 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
           title: Text(label),
           value: _inputs[f.key] as bool? ?? false,
           onChanged: (v) {
-            setState(() => _inputs[f.key] = v);
+            _edit(() => _inputs[f.key] = v);
             _schedulePreview();
           },
         );
@@ -403,207 +411,225 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
     });
     final nOverride = Units.parse(_nOverride.text);
 
-    return Scaffold(
-      appBar: PageBar(
-        title: Text(widget.need == null ? l10n.fertNeedAdd : widget.need!.name),
-        actions: [
-          if (widget.need != null)
-            IconButton(
-              tooltip: l10n.fertNeedDelete,
-              icon: const Icon(Icons.delete_outline),
-              onPressed: _busy ? null : _delete,
-            ),
-          SaveAction(label: l10n.save, onPressed: _busy ? null : _save),
-        ],
-      ),
-      body: Form(
-        key: _form,
-        onChanged: () => setState(() {}),
-        child: ListView(
-          padding: Readable.padding(context, const EdgeInsets.all(16)),
-          children: [
-            Text(l10n.fertSeasonShort(widget.season), style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _name,
-              decoration: InputDecoration(labelText: l10n.fertUnitName),
-              validator: (v) => (v ?? '').trim().isEmpty ? l10n.fertRequired : null,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              key: ValueKey('kind/$_suggestRun'),
-              initialValue: _kind,
-              decoration: InputDecoration(
-                labelText: l10n.fertKind,
-                helperText: !_kindChosen && _suggestion?.kind == _kind
-                    ? l10n.fertSuggestKind
-                    : null,
+    return DiscardGuard(
+      dirty: _dirty,
+      child: Scaffold(
+        appBar: PageBar(
+          title: Text(widget.need == null ? l10n.fertNeedAdd : widget.need!.name),
+          actions: [
+            if (widget.need != null)
+              IconButton(
+                tooltip: l10n.fertNeedDelete,
+                icon: const Icon(Icons.delete_outline),
+                onPressed: _busy ? null : _delete,
               ),
-              items: [
-                for (final k in needKinds)
-                  DropdownMenuItem(value: k, child: Text(needKindText(l10n, k))),
-              ],
-              onChanged: (v) {
-                if (v == null || v == _kind) return;
-                setState(() {
-                  _kindChosen = true;
-                  _switchKind(v);
-                });
-                _schedulePreview();
-              },
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    '${l10n.sprayPlots} · ${Units.hectares(area, locale)}',
-                    style: theme.textTheme.titleMedium,
+            SaveAction(label: l10n.save, onPressed: _busy ? null : _save),
+          ],
+        ),
+        body: Form(
+          key: _form,
+          autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.disabled,
+          onChanged: () => _edit(() {}),
+          child: FormBody(
+            children: [
+              Text(l10n.fertSeasonShort(widget.season), style: theme.textTheme.titleSmall),
+              FormSection(
+                title: l10n.sprayPlots,
+                trailing: _plotIds.isEmpty ? null : _choosePlotsButton(l10n),
+                children: [
+                  FieldCheck(
+                    error: _plotIds.isEmpty ? l10n.sprayPlotsRequired : null,
+                    child: _plotIds.isEmpty
+                        ? _choosePlotsButton(l10n)
+                        : Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [
+                              for (final id in _plotIds)
+                                InputChip(
+                                  label: Text(_plotById[id]?.name ?? l10n.sprayUnknown),
+                                  onDeleted: () {
+                                    _edit(() => _plotIds.remove(id));
+                                    unawaited(_suggest());
+                                  },
+                                ),
+                            ],
+                          ),
                   ),
-                ),
-                TextButton.icon(
-                  icon: const Icon(Icons.checklist),
-                  label: Text(l10n.sprayPlotsChoose),
-                  onPressed: _choosePlots,
-                ),
-              ],
-            ),
-            if (_plotIds.isEmpty && _submitted)
-              Text(l10n.sprayPlotsRequired, style: TextStyle(color: theme.colorScheme.error)),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [
-                for (final id in _plotIds)
-                  InputChip(
-                    label: Text(_plotById[id]?.name ?? l10n.sprayUnknown),
-                    onDeleted: () {
-                      setState(() => _plotIds.remove(id));
-                      unawaited(_suggest());
+                  if (area > 0)
+                    Text(
+                      l10n.sprayTotalArea(Units.hectares(area, locale)),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  TextFormField(
+                    controller: _name,
+                    decoration: InputDecoration(labelText: l10n.fertUnitName),
+                    validator: (v) => (v ?? '').trim().isEmpty ? l10n.fertRequired : null,
+                  ),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey('kind/$_suggestRun'),
+                    initialValue: _kind,
+                    decoration: InputDecoration(
+                      labelText: l10n.fertKind,
+                      helperText: !_kindChosen && _suggestion?.kind == _kind
+                          ? l10n.fertSuggestKind
+                          : null,
+                    ),
+                    items: [
+                      for (final k in needKinds)
+                        DropdownMenuItem(value: k, child: Text(needKindText(l10n, k))),
+                    ],
+                    onChanged: (v) {
+                      if (v == null || v == _kind) return;
+                      _edit(() {
+                        _kindChosen = true;
+                        _switchKind(v);
+                      });
+                      _schedulePreview();
                     },
                   ),
-              ],
-            ),
-            if (_suggestion != null && _suggestion!.kind == null)
-              Padding(padding: const EdgeInsets.only(top: 8), child: Text(l10n.fertSuggestMixed)),
-            const SizedBox(height: 8),
-            for (final f in _fields)
-              Padding(padding: const EdgeInsets.only(top: 8), child: _field(f, l10n)),
-            const SizedBox(height: 16),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: preview == null
-                    ? Text(
-                        chooseFirst
-                            ? l10n.fertChooseFirst
-                            : _previewError == null
-                            ? '…'
-                            : l10n.fertWarnInputs,
-                        style: theme.textTheme.bodySmall,
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          for (final (code, value) in preview.steps)
-                            Row(
+                  if (_suggestion != null && _suggestion!.kind == null) Text(l10n.fertSuggestMixed),
+                ],
+              ),
+              FormSection(
+                title: l10n.fertNeedInputs,
+                children: [for (final f in _fields) _field(f, l10n)],
+              ),
+              FormSection(
+                title: l10n.fertNeedResult,
+                children: [
+                  Card(
+                    margin: EdgeInsets.zero,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: preview == null
+                          ? Text(
+                              chooseFirst
+                                  ? l10n.fertChooseFirst
+                                  : _previewError == null
+                                  ? '…'
+                                  : l10n.fertWarnInputs,
+                              style: theme.textTheme.bodySmall,
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Expanded(child: Text(needStepText(l10n, code))),
-                                Text(kgHa(value, locale, digits: 1)),
+                                for (final (code, value) in preview.steps)
+                                  Row(
+                                    children: [
+                                      Expanded(child: Text(needStepText(l10n, code))),
+                                      Text(kgHa(value, locale, digits: 1)),
+                                    ],
+                                  ),
+                                const Divider(),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        l10n.fertNLimit,
+                                        style: theme.textTheme.titleSmall,
+                                      ),
+                                    ),
+                                    Text(
+                                      kgHa(preview.nLimit, locale, digits: 1),
+                                      style: theme.textTheme.titleSmall,
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Expanded(child: Text(l10n.fertP2o5Removal)),
+                                    Text(kgHa(preview.p2o5, locale, digits: 1)),
+                                  ],
+                                ),
+                                if (preview.depth case final depth?)
+                                  Text(l10n.fertNminDepth(depth), style: theme.textTheme.bodySmall),
+                                if (area > 0)
+                                  Text(
+                                    l10n.fertForArea(
+                                      kg((nOverride ?? preview.nLimit) * area / 10000, locale),
+                                    ),
+                                    style: theme.textTheme.bodySmall,
+                                  ),
                               ],
                             ),
-                          const Divider(),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(l10n.fertNLimit, style: theme.textTheme.titleSmall),
-                              ),
-                              Text(
-                                kgHa(preview.nLimit, locale, digits: 1),
-                                style: theme.textTheme.titleSmall,
-                              ),
-                            ],
-                          ),
-                          Row(
-                            children: [
-                              Expanded(child: Text(l10n.fertP2o5Removal)),
-                              Text(kgHa(preview.p2o5, locale, digits: 1)),
-                            ],
-                          ),
-                          if (preview.depth case final depth?)
-                            Text(l10n.fertNminDepth(depth), style: theme.textTheme.bodySmall),
-                          if (area > 0)
-                            Text(
-                              l10n.fertForArea(
-                                kg((nOverride ?? preview.nLimit) * area / 10000, locale),
-                              ),
-                              style: theme.textTheme.bodySmall,
-                            ),
-                        ],
-                      ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(l10n.fertOverrides, style: theme.textTheme.titleSmall),
-            Text(l10n.fertOverridesHint, style: theme.textTheme.bodySmall),
-            Row(
-              children: [
-                Expanded(
-                  child: TextFormField(
-                    controller: _nOverride,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(labelText: l10n.fertNLimit, suffixText: 'kg/ha'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: TextFormField(
-                    controller: _pOverride,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      labelText: l10n.fertP2o5Removal,
-                      suffixText: 'kg/ha',
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.event),
-                label: Text(
-                  _determinedOn == null
-                      ? l10n.fertDeterminedOnSet
-                      : l10n.fertDeterminedOn(formatDate(_determinedOn!, locale)),
-                ),
-                onPressed: () async {
-                  final initial = _determinedOn ?? DateTime.now();
-                  final picked = await pickDate(
-                    context: context,
-                    initialDate: initial,
-                    firstDate: DateTime(widget.season - 1),
-                    lastDate: DateTime(widget.season, 12, 31),
-                    locale: Locale(locale.split('-').first),
-                  );
-                  if (picked != null) {
-                    setState(
-                      () => _determinedOn = DateTime.utc(picked.year, picked.month, picked.day),
-                    );
-                  }
-                },
+                ],
               ),
-            ),
-            const SizedBox(height: 12),
-            TextFormField(
-              controller: _notes,
-              maxLines: 3,
-              decoration: InputDecoration(labelText: l10n.sprayNotes),
-            ),
-          ],
+              MoreDetails(
+                filled:
+                    _determinedOn != null ||
+                    [_nOverride, _pOverride, _notes].any((c) => c.text.isNotEmpty),
+                children: [
+                  PickField(
+                    label: l10n.fertDeterminedLabel,
+                    value: _determinedOn == null ? null : fullDayText(l10n, _determinedOn!, locale),
+                    onTap: () async {
+                      final initial = _determinedOn ?? DateTime.now();
+                      final picked = await pickDate(
+                        context: context,
+                        initialDate: initial,
+                        firstDate: DateTime(widget.season - 1),
+                        lastDate: DateTime(widget.season, 12, 31),
+                        locale: Locale(locale.split('-').first),
+                      );
+                      if (picked != null) {
+                        _edit(
+                          () => _determinedOn = DateTime.utc(picked.year, picked.month, picked.day),
+                        );
+                      }
+                    },
+                  ),
+                  Text(l10n.fertOverrides, style: theme.textTheme.titleSmall),
+                  Text(l10n.fertOverridesHint, style: theme.textTheme.bodySmall),
+                  FieldRow(
+                    children: [
+                      TextFormField(
+                        controller: _nOverride,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: InputDecoration(
+                          labelText: l10n.fertNLimit,
+                          suffixText: 'kg/ha',
+                        ),
+                        validator: _optionalNumber,
+                      ),
+                      TextFormField(
+                        controller: _pOverride,
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        decoration: InputDecoration(
+                          labelText: l10n.fertP2o5Removal,
+                          suffixText: 'kg/ha',
+                        ),
+                        validator: _optionalNumber,
+                      ),
+                    ],
+                  ),
+                  TextFormField(
+                    controller: _notes,
+                    minLines: 1,
+                    maxLines: 4,
+                    decoration: InputDecoration(labelText: l10n.sprayNotes),
+                  ),
+                ],
+              ),
+              SaveAtEnd(label: l10n.save, onPressed: _busy ? null : _save),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  /// Something unreadable must not silently count as "calculated value".
+  String? _optionalNumber(String? v) => v != null && v.trim().isNotEmpty && Units.parse(v) == null
+      ? AppLocalizations.of(context).fertNumber
+      : null;
+
+  Widget _choosePlotsButton(AppLocalizations l10n) => AddPartButton(
+    icon: Icons.checklist,
+    label: l10n.sprayPlotsChoose,
+    onPressed: _choosePlots,
+    empty: _plotIds.isEmpty,
+  );
 }

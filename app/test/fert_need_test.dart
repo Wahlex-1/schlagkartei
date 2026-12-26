@@ -165,7 +165,7 @@ void main() {
     expect(find.text('Zuerst die markierten Angaben auswählen.'), findsOneWidget);
 
     // Not saved with the default "keine" while the catch crop is unclear.
-    await tester.tap(find.text('Speichern'));
+    await tester.tap(find.text('Speichern').first);
     await tester.pumpAndSettle();
     expect(api.saved, isNull);
     expect(find.text('Pflichtfeld'), findsNWidgets(2));
@@ -186,7 +186,7 @@ void main() {
       'previous_crop': 'Raps, Körnerlegumin.',
       'catch_crop': 'keine',
     });
-    await tester.tap(find.text('Speichern'));
+    await tester.tap(find.text('Speichern').first);
     await tester.pump();
     expect(api.saved!['kind'], 'arable');
     expect((api.saved!['inputs']! as Map)['crop'], 'Winterweizen C');
