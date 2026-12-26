@@ -27,13 +27,13 @@ enum WorkBranch { vineyard, arable }
 T? _enumOrNull<T extends Enum>(List<T> values, Object? name) =>
     values.where((v) => v.name == name).firstOrNull;
 
-/// A work type with its names per language (ADR-030).
-/// Work that leads to a record of its own (ADR-112, ADR-114); the server has the same
-/// lists in models/work.py. Liming and nets are ordinary work, and so are the farm's
-/// own types, which have no key.
+// Work that leads to a record of its own (ADR-112, ADR-114); the server has the same
+// lists in models/work.py. Liming and nets are ordinary work, and so are the farm's
+// own types, which have no key.
 const _applicationKeys = {'plant_protection', 'herbicide', 'mating_disruption'};
 const _fertiliserKeys = {'fertilising', 'slurry_spreading', 'manure_spreading'};
 
+/// A work type with its names per language (ADR-030).
 class WorkTypeInfo {
   const WorkTypeInfo({
     required this.id,
