@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -41,7 +43,10 @@ Polygon<T> _polygon<T extends Object>(
 );
 
 /// Plots as coloured areas; tapping one reports its id via [hits].
-/// [colorOf] replaces the colour of the variety, e.g. by progress.
+/// [colorOf] replaces the colour of the variety, e.g. by progress. [chosenIds] get a
+/// thick white edge and a stronger fill, [dashedOf] decides on dashed edges and
+/// [markOf] draws a small sign of at most [plotMarkSize] on the plot, so that nothing
+/// is told by colour alone.
 List<Widget> plotLayers(
   List<PlotInfo> plots, {
   LayerHitNotifier<String>? hits,
@@ -49,6 +54,9 @@ List<Widget> plotLayers(
   bool showParcels = false,
   bool showLabels = true,
   Color Function(PlotInfo plot)? colorOf,
+  Set<String> chosenIds = const {},
+  bool Function(PlotInfo plot)? dashedOf,
+  Widget Function(PlotInfo plot)? markOf,
 }) {
   final color = colorOf ?? plotColor;
   final polygons = <Polygon<String>>[
@@ -57,14 +65,17 @@ List<Widget> plotLayers(
         _polygon(
           rings,
           color: color(plot),
-          border: plot.id == selectedId
+          border: plot.id == selectedId || chosenIds.contains(plot.id)
               ? Colors.white
               : plot.needsReview && colorOf == null
               ? _review
               : color(plot),
-          width: plot.id == selectedId ? 4 : 2,
+          width: plot.id == selectedId || chosenIds.contains(plot.id) ? 4 : 2,
+          fillOpacity: chosenIds.contains(plot.id) ? 0.7 : 0.35,
           // Fallow plots keep a dashed edge in every view, also when picking (ADR-054).
-          dashed: plot.needsReview && colorOf == null || plot.status == PlotStatus.cleared,
+          dashed:
+              dashedOf?.call(plot) ??
+              (plot.needsReview && colorOf == null || plot.status == PlotStatus.cleared),
           hitValue: plot.id,
         ),
   ];
@@ -84,7 +95,7 @@ List<Widget> plotLayers(
   return [
     PolygonLayer<String>(polygons: polygons, hitNotifier: hits, simplificationTolerance: 0.3),
     if (parcels.isNotEmpty) IgnorePointer(child: PolygonLayer<String>(polygons: parcels)),
-    if (showLabels) _PlotLabels(plots, showParcels: showParcels),
+    if (showLabels) _PlotLabels(plots, showParcels: showParcels, markOf: markOf),
   ];
 }
 
@@ -119,18 +130,23 @@ List<Widget> parcelLayers(PlotInfo plot) => [
   ),
 ];
 
+/// Room for the sign of a plot, see [plotLayers].
+const plotMarkSize = Size(44, 24);
+
 const _labelsFromZoom = 15.0;
 const _parcelLabelsFromZoom = 17.0;
 
 class _PlotLabels extends StatelessWidget {
-  const _PlotLabels(this.plots, {required this.showParcels});
+  const _PlotLabels(this.plots, {required this.showParcels, this.markOf});
 
   final List<PlotInfo> plots;
   final bool showParcels;
+  final Widget Function(PlotInfo plot)? markOf;
 
   @override
   Widget build(BuildContext context) {
     final camera = MapCamera.of(context);
+    if (markOf != null) return _marked(context, camera, markOf!);
     if (camera.zoom < _labelsFromZoom) return const SizedBox.shrink();
     final visible = camera.visibleBounds;
     // Zoomed in far with parcels shown, parcel numbers replace the plot names.
@@ -175,6 +191,62 @@ class _PlotLabels extends StatelessWidget {
           ),
     ];
     return IgnorePointer(child: MarkerLayer(markers: markers));
+  }
+
+  /// The sign with the name below it; the sign alone where the name has no room or
+  /// the map is zoomed out.
+  Widget _marked(BuildContext context, MapCamera camera, Widget Function(PlotInfo plot) markOf) {
+    final visible = camera.visibleBounds;
+    final base = DefaultTextStyle.of(context).style;
+    final fontSize = MediaQuery.textScalerOf(context).scale(13);
+    final candidates = <LabelCandidate<(PlotInfo, bool)>>[];
+    final byArea = [...plots]..sort((a, b) => b.areaM2Calc.compareTo(a.areaM2Calc));
+    final points = <PlotInfo, LatLng>{};
+    for (final plot in byArea) {
+      final point = labelPoint(plot.polygons);
+      if (point != null && visible.contains(point)) points[plot] = point;
+    }
+    Size size(PlotInfo plot, bool named) => named
+        ? Size(
+            math.max(plotMarkSize.width, labelWidth(plot.name, fontSize, base: base)),
+            plotMarkSize.height + fontSize + 11,
+          )
+        : plotMarkSize;
+    for (final named in [if (camera.zoom >= _labelsFromZoom) true, false]) {
+      for (final MapEntry(key: plot, value: point) in points.entries) {
+        candidates.add(
+          LabelCandidate((plot, named), camera.latLngToScreenOffset(point), size(plot, named)),
+        );
+      }
+    }
+    // A sign alone overlaps its own name and is then left out.
+    final shown = placeLabels(candidates);
+    return IgnorePointer(
+      child: MarkerLayer(
+        markers: [
+          for (final (plot, named) in shown)
+            Marker(
+              point: points[plot]!,
+              width: size(plot, named).width,
+              height: size(plot, named).height,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox.fromSize(
+                    size: plotMarkSize,
+                    child: Center(child: markOf(plot)),
+                  ),
+                  if (named)
+                    SizedBox(
+                      height: fontSize + 11,
+                      child: Center(child: OutlinedLabel(plot.name, fontSize: 13)),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
   }
 }
 

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../map/base_map.dart';
 import '../../plots/plot.dart';
 import '../../plots/plot_group.dart';
 import '../spray/spray_texts.dart';
+import 'plot_choice.dart';
 import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
 
@@ -60,8 +59,6 @@ class PlotMapPicker extends StatefulWidget {
 
 class _PlotMapPickerState extends State<PlotMapPicker> {
   late final _chosen = <String>{...widget.selected};
-  final _controller = MapController();
-  final _hits = LayerHitNotifier<String>(null);
   var _onMap = true;
   var _query = '';
 
@@ -77,13 +74,6 @@ class _PlotMapPickerState extends State<PlotMapPicker> {
     if (_mapped.isEmpty) _onMap = false;
   }
 
-  @override
-  void dispose() {
-    _hits.dispose();
-    _controller.dispose();
-    super.dispose();
-  }
-
   /// Current plots of [group]; closed periods in the group are ignored.
   Set<String> _members(PlotGroupInfo group) {
     final current = {for (final p in widget.plots) p.id};
@@ -92,26 +82,6 @@ class _PlotMapPickerState extends State<PlotMapPicker> {
         if (current.contains(id)) id,
     };
   }
-
-  /// One row to swipe through, so many groups leave the map and list their room.
-  Widget _groups(AppLocalizations l10n, List<PlotGroupInfo> groups) => SingleChildScrollView(
-    scrollDirection: Axis.horizontal,
-    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-    child: Row(
-      spacing: 6,
-      children: [
-        for (final g in groups)
-          FilterChip(
-            avatar: CircleAvatar(backgroundColor: g.displayColor, radius: 6),
-            label: Text('${groupName(l10n, g)} (${_members(g).length})'),
-            tooltip: l10n.plotGroupsHint,
-            selected: _chosen.containsAll(_members(g)),
-            onSelected: (on) =>
-                setState(() => on ? _chosen.addAll(_members(g)) : _chosen.removeAll(_members(g))),
-          ),
-      ],
-    ),
-  );
 
   void _toggle(String id) =>
       setState(() => _chosen.contains(id) ? _chosen.remove(id) : _chosen.add(id));
@@ -152,26 +122,26 @@ class _PlotMapPickerState extends State<PlotMapPicker> {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: SegmentedButton<bool>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: true,
-                  icon: const Icon(Icons.map_outlined),
-                  label: Text(l10n.plotPickMap),
-                  enabled: _mapped.isNotEmpty,
-                ),
-                ButtonSegment(
-                  value: false,
-                  icon: const Icon(Icons.list),
-                  label: Text(l10n.plotPickList),
-                ),
-              ],
-              selected: {_onMap},
-              onSelectionChanged: (v) => setState(() => _onMap = v.single),
+            child: PlotViewSwitch(
+              onMap: _onMap,
+              mapAvailable: _mapped.isNotEmpty,
+              onChanged: (v) => setState(() => _onMap = v),
             ),
           ),
-          if (groups.isNotEmpty) _groups(l10n, groups),
+          if (groups.isNotEmpty)
+            PlotShortcuts(
+              shortcuts: [
+                for (final g in groups)
+                  PlotShortcut(
+                    label: '${groupName(l10n, g)} (${_members(g).length})',
+                    plotIds: _members(g),
+                    color: g.displayColor,
+                  ),
+              ],
+              chosen: _chosen,
+              onChanged: (ids, {required on}) =>
+                  setState(() => on ? _chosen.addAll(ids) : _chosen.removeAll(ids)),
+            ),
           Expanded(child: _onMap ? _map() : _list(l10n, locale)),
           Material(
             color: theme.colorScheme.surfaceContainer,
@@ -193,32 +163,19 @@ class _PlotMapPickerState extends State<PlotMapPicker> {
     );
   }
 
-  Widget _map() => BaseMap(
-    controller: _controller,
+  Widget _map() => PlotChoiceMap(
+    plots: _mapped,
     fertiliserAreas: widget.fertiliserAreas,
-    initialFit: fitPlots(
-      _chosen.isEmpty
-          ? _mapped
-          : [
-              for (final p in _mapped)
-                if (_chosen.contains(p.id)) p,
-            ],
-    ),
-    layers: [
-      GestureDetector(
-        onTap: () {
-          final id = _hits.value?.hitValues.firstOrNull;
-          if (id != null) _toggle(id);
-        },
-        child: Stack(
-          children: plotLayers(
-            _mapped,
-            hits: _hits,
-            colorOf: (p) => _chosen.contains(p.id) ? _chosenColor : _openColor,
-          ),
-        ),
-      ),
+    fit: [
+      for (final p in _mapped)
+        if (_chosen.contains(p.id)) p,
     ],
+    onToggle: _toggle,
+    layers: (hits) => plotLayers(
+      _mapped,
+      hits: hits,
+      colorOf: (p) => _chosen.contains(p.id) ? _chosenColor : _openColor,
+    ),
   );
 
   Widget _list(AppLocalizations l10n, String locale) {
