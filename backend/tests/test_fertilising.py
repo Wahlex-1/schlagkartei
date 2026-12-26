@@ -673,6 +673,15 @@ async def test_unclear_crops_are_not_copied_but_named(fields: Fields) -> None:
     assert await reasons(oats, same) == ["crop_different"]
 
 
+async def test_wheat_with_its_quality_is_copied_without_a_question(fields: Fields) -> None:
+    wheat = ("TRZAW", "Winterweichweizen", "quality_e")
+    plot = await fields.add({2051: ("HORVW", "Wintergerste"), 2052: wheat}, "keine")
+    need, reasons = await _copied(fields, "arable", BARLEY, plot)
+    assert reasons == []
+    assert need is not None
+    assert need["inputs"]["crop"] == "Winterweizen E"
+
+
 async def test_skipped_unit_is_copied_with_the_chosen_option(fields: Fields) -> None:
     """ADR-111: only the missing choice is asked for, nothing else is copied along."""
     wheat = ("TRZAW", "Winterweichweizen")
