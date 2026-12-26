@@ -1726,3 +1726,33 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 **Folgen:**
 - Keine Änderung am Server. Ändert ein zweites Gerät einen Wert in den Sekunden zwischen Rückfrage und Speichern, gewinnt der letzte; die Sammeländerung prüft keine Versionen.
 - Im Weinbau übernimmt „setzen“ bei Schlägen ohne Eintrag wie bisher auch die übrigen Angaben des Vorjahrs.
+
+## ADR-117 · Übersicht: erst aufzeichnen, dann was ansteht (26.12.2026)
+
+**Kontext:** Die Betriebsleitung wünscht sich App und Weboberfläche einfacher und schöner. Auf der Übersicht (ADR-067) füllte die Einrichtungs-Checkliste am Handy einen ganzen Bildschirm. Was dringend ist, stand verteilt in fünf Blöcken, daneben Meldungen wie „Bestand reicht“, und das häufigste Vorhaben, etwas aufzuzeichnen, fehlte ganz. Im Browser blieb die Breite ungenutzt.
+
+**Entscheidung** (ändert die Blöcke aus ADR-067, die Rollen bleiben):
+
+*Schnellzugriffe ganz oben*, höchstens sechs große Kacheln. Angeboten wird nur, was auf diesem Gerät geht: Live-Arbeit gibt es nur in der App, Pflanzenschutz und Düngung nur für die, die Aufzeichnungen machen dürfen und sehen (`mayRecord`, ADR-114), also nicht für Saisonkräfte und im Browser nur für `admin`. Läuft Arbeit, steht sie an dieser Stelle statt „Arbeit starten“.
+
+*Eine Liste „Das steht an“* statt eines Blocks je Bereich. Die Reihenfolge ist fest (`AttentionKind`): überfällig, gescheiterte Sicherung, Hinweise ab Stufe 4, heute fällig, übrige offene Hinweise, fehlende Aufzeichnung, Mängel und Wartung, Lager, fällig in den nächsten sechs Tagen, Wartung bald fällig, gesehene Hinweise.
+- Die Sicherung steht weit oben, weil sie nur eine Zeile braucht und alles andere davon abhängt.
+- Jede Zeile nennt ihren Grund in Worten („Seit 3 Tagen überfällig“). Farbe und Symbol kommen nur dazu.
+- Je Art höchstens drei Zeilen, dann „Noch 4 weitere“; insgesamt fünf, dann „Alle anzeigen“ mit der Zahl.
+- Aufgaben ohne oder mit späterem Datum stehen darunter unter „Weitere Aufgaben“, begonnene zuerst.
+
+*„Gerade ist nichts fällig“ nur, wenn es stimmt.* Die Seite wird an einer Stelle berechnet (`overview_state.dart`) und erscheint in einem Zug, bis dahin stehen Platzhalter. Schlägt etwas fehl, nennt sie es und bietet „Erneut versuchen“ an. Ein Gerät ohne ersten vollständigen Abgleich sagt, dass noch keine Daten da sind. Die Zeile nennt, was geprüft wurde; im Browser sind das für `staff` weder Lager noch Maschinen, weil der Server sie dort nicht herausgibt.
+
+*Kurz statt vollständig:* Die Checkliste zeigt Fortschritt und nächsten Schritt, den Rest auf Tippen; Ausblenden bleibt. Die Jahresabfrage bleibt eine eigene Zeile, bis sie vollständig ist (ausdrücklicher Wunsch), und wird nie eingeklappt. Die Kennzahlen stehen als kleine Tabelle am Ende.
+
+*Zwei Spalten* ab 900 Punkten Seitenbreite, zusammen höchstens 1240. Dort hat die Seite einen eigenen Rahmen statt `AppPage`, weil deren Titel mit der mittigen Lesebreite (ADR-042) ausgerichtet ist.
+
+**Weggefallen:**
+- Die Zeilen „Keine offenen Hinweise“, „Bestand reicht“, „Keine Wartung fällig“ und „Keine offenen Spritzpläne“; sie sind in einer Zeile zusammengefasst.
+- Die Zählzeilen unter den Blöcken. „Neu seit gestern“ steht jetzt als „Neuer Hinweis“ an der Zeile.
+- Kosten in den Kennzahlen, wenn das Modul Kosten aus ist (wie in den Auswertungen, ADR-093).
+
+**Folgen:**
+- Keine Änderung an Server, Datenbank oder Schnittstelle.
+- Hängt im Browser eine einzige Anfrage, bleiben die Platzhalter bis zu ihrer Antwort stehen. Die Schnellzugriffe gehen trotzdem.
+- Auf Android kann der Hinweis auf eine neue Version (ADR-074) später dazukommen, weil er aus dem Internet kommt. Er steht deshalb unter „Das steht an“, damit sich dort und bei den Schnellzugriffen nichts verschiebt.
