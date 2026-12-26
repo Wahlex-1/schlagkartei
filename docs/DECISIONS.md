@@ -180,7 +180,7 @@ Format: Kontext · Entscheidung · Folgen. Neue Einträge unten anhängen; über
 - Der Tankrechner und die Plausibilitätsprüfungen laufen in der App aus den lokalen Daten (Schläge, Mittel mit BVL-Anwendungen, Lagerbestand); der Server speichert keine berechneten Mengen.
 - Fläche je Schlag: amtliche Fläche, sonst die gezeichnete; ein behandelter Anteil in Prozent gilt für alle Schläge des Plans (z. B. Unterstockstreifen).
 - Das Tankvolumen wird je Plan eingegeben und mit dem Wert des letzten Plans vorbelegt, bis die Maschinenliste (Phase 3) die Spritzen kennt.
-- Höchstmenge: größter Aufwand der BVL-Anwendungen, die eine Kultur der gewählten Schläge abdecken, umgerechnet in die Einheit des Mittels (l/ha, ml/ha, kg/ha, g/ha). Bei Ackerschlägen zählt die Kultur des Erntejahres am Plandatum, sonst die des Folgejahres.
+- Höchstmenge: größter Aufwand der BVL-Anwendungen, die eine Kultur der gewählten Schläge abdecken, umgerechnet in die Einheit des Mittels (l/ha, ml/ha, kg/ha, g/ha). Bei Ackerschlägen zählt die Kultur des Erntejahres am Plandatum, sonst die des Folgejahres (Erntejahr seit ADR-109: November bis Oktober).
 - Status: Entwurf → freigegeben → erledigt, jeweils auch zurück. „Erledigt“ setzt später die Erfassung der Anwendungen.
 **Folgen:** Kein Konfliktfall auf den Geräten. Ändert sich eine Fläche oder Zulassung, zeigt der Plan beim nächsten Öffnen die neuen Mengen und Warnungen. Für die Aufzeichnung (§8) zählt nicht der Plan, sondern die erfasste Anwendung.
 
@@ -1281,7 +1281,7 @@ Derzeit keine offenen Architekturentscheidungen.
   - **Eigene Angaben:** Zu jeder Auswahl kann der Betrieb eigene Angaben hinzufügen. Sie werden als Text gespeichert und danach wie die festen Einträge angeboten.
   - **Pflege und Abgleich:** Gepflegt werden die Werte online durch die Betriebsleitung (Regel 4). Per Pull kommen sie auf die Handys (Drift-Schema 19), damit alle die Erziehung auch offline sehen.
 - **Jahresabfrage:**
-  - **Wann:** Vom 1. März an zeigt die Übersicht der Betriebsleitung die Karte „Weinjahr N: Schläge beschreiben“, bis jeder aktuelle Schlag einen Eintrag hat. Gezählt wird aus den Schlägen auf dem Gerät, die Karte erscheint also auch ohne Netz.
+  - **Wann:** (geändert durch ADR-109: ab 1. November.) Vom 1. März an zeigt die Übersicht der Betriebsleitung die Karte „Weinjahr N: Schläge beschreiben“, bis jeder aktuelle Schlag einen Eintrag hat. Gezählt wird aus den Schlägen auf dem Gerät, die Karte erscheint also auch ohne Netz.
   - **Die Abfrage selbst:** Sie schlägt je Schlag den letzten Eintrag vor, bei einem Nachfolgezeitraum auch den des Vorgängers.
   - **Was man dort tun kann:**
     - alle offenen Schläge in einem Schritt „wie im Vorjahr“ übernehmen;
@@ -1437,7 +1437,7 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 
 **Entscheidung (mit der Betriebsleitung abgestimmt):**
 - **Ein Jahr für alle Bereiche:** November bis Oktober, benannt nach dem Jahr des Oktobers, also der Ernte. Das gilt für Auswertung, Betriebsvergleich, Weinjahr der Schlagbeschreibung, Düngejahr, Ackerkultur und Pflanzjahr der Gruppen. Server und App haben dafür je eine einzige Funktion: `season_of` in `app/reports/service.py` und `seasonOf` in `app/lib/core/season.dart`.
-- **Abfrage im März:** Was man erst im Frühjahr weiß, wird bewusst erst ab März abgefragt. Die Karte „Weinjahr N: Schläge beschreiben“ erscheint von März bis Oktober, solange ein Schlag ohne Eintrag ist. Von November bis Februar erscheint sie nicht.
+- **Abfrage im März** (geändert durch ADR-109: ab 1. November)**:** Was man erst im Frühjahr weiß, wird bewusst erst ab März abgefragt. Die Karte „Weinjahr N: Schläge beschreiben“ erscheint von März bis Oktober, solange ein Schlag ohne Eintrag ist. Von November bis Februar erscheint sie nicht.
 - **Düngung:** Das Düngejahr ist der gleiche 12-Monats-Zeitraum. Die DüV lässt einen vom Kalenderjahr abweichenden Zeitraum zu.
   - Tagesangaben der Regeln (`rules.day`) für November und Dezember liegen im Vorjahr des Düngejahrs.
   - Fristen im Frühjahr, etwa der 31.03. für Bedarf im roten Gebiet und für den Nährstoffvergleich des Vorjahres, bleiben im Jahr des Oktobers bzw. im Folgejahr.
@@ -1489,3 +1489,32 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Während der Arbeit steht in der Statuszeile „Studienaufzeichnung“, damit die Fahrer sehen, dass ihre Punkte aufbewahrt werden.
 
 **Folgen:** Mehr Akkuverbrauch während der Studie. Die Betriebsleitung muss die Mitarbeiter vorher informieren, der Hinweis steht beim Schalter. Für iOS steht ein Zweck-Text für die Bewegungssensoren in der Info.plist. Die Einteilung in Feld-, Wende- und Wegzeit selbst ist noch nicht gebaut; sie folgt, wenn beschriftete Daten vorliegen.
+
+## ADR-109 · Kultur je Saison: richtige Kultur im Pflanzenschutz, Jahresabfrage ab November, Kulturliste (26.12.2026)
+
+**Kontext:** Die App nahm für eine Pflanzenschutz-Anwendung die Kultur des Kalenderjahrs. Im November und Dezember war das die Kultur der abgelaufenen Saison, und eine Pflichtaufzeichnung wäre unter der falschen Kultur gespeichert worden. Fehlte die Kultur, sprang der feste Code des Schlags ein; auf Äckern stammt er nur aus dem letzten Import und kann die Vorjahreskultur sein. Außerdem erschien die Jahresabfrage erst ab März und fragte auf Äckern nicht nach der Kultur, der EPPO-Code musste getippt werden, und die Düngebedarfsermittlung kannte die Angaben am Schlag nicht.
+
+**Entscheidung (mit der Betriebsleitung abgestimmt):**
+- **Kultur einer Anwendung:**
+  - Ab dem 1. November (Europe/Berlin) zählt die Kultur der neuen Saison.
+  - Davor bleibt die Kultur der laufenden Saison voreingestellt. Ist auch die der nächsten Saison eingetragen, fragt das Formular je Schlag, für welche Kultur die Behandlung war, etwa beim Vorauflauf im Winterweizen im Oktober. Ist nur die der nächsten Saison eingetragen, gilt diese, und das Formular sagt es.
+  - Fehlt die Kultur, bleibt die Erfassung gesperrt. Der feste Code eines Ackerschlags springt nicht mehr ein.
+- **BVL-Anwendungen des Betriebs:** Die Kulturen der abgelaufenen Saison bleiben bis Neujahr dabei. So prüft die App auch Anwendungen vom Oktober richtig, die erst im November nachgetragen werden.
+- **Jahresabfrage ab 1. November** für Weinberge und Äcker, bis alles beantwortet ist. Das ersetzt die März-Regel aus ADR-099 und ADR-105.
+  - Betriebe mit beidem schalten zwischen Weinbau und Ackerbau um, jeweils mit der Zahl der offenen Schläge.
+  - Ein Acker ist beantwortet, sobald er eine Kultur für die Saison hat und die Zwischenfrucht angegeben ist, auch mit „keine“. Ältere Einträge ohne Zwischenfrucht gelten als offen, sie bekommen keine erfundene Angabe.
+  - Die Kultur bleibt in `plot_crops`, Zwischenfrucht und Bodenbearbeitung stehen in `plot_seasons`.
+  - „Wie im Vorjahr“ übernimmt auf Äckern nur die Bodenbearbeitung. Kultur und Zwischenfrucht folgen der Fruchtfolge; die Vorfrucht steht zur Information dabei.
+- **Zwischenfrucht** meint die vor der Kultur der Saison, also aus dem Winter davor. Zur Wahl stehen die Bezeichnungen des N-Düngeplaners RLP, weil die Bedarfsermittlung Art und Zeitpunkt der Einarbeitung braucht. Sie werden wie dort als Text gespeichert. Eigene Angaben bleiben möglich.
+- **Kulturliste** `app/lib/plots/crop_catalog.dart`: 60 übliche Ackerkulturen in sieben Gruppen, mit Codes und Namen aus der BVL-Kodeliste 948 (ein Test vergleicht sie mit einem Auszug). Körner- und Silomais teilen sich `ZEAMX`, Kartoffel und Frühkartoffel `SOLTU`; sie unterscheiden sich im Namen. Alles andere findet die Suche in `bvl_crops` (`GET /admin/bvl/crops`).
+- **Düngebedarf:** Für eine neue Ermittlung schlägt der Server aus den gewählten Schlägen Art, Kultur, Vorfrucht und Zwischenfrucht vor (`POST /admin/fertilising/needs/suggest`, Zuordnung in `app/fertilising/from_plots.py`).
+  - Vorgeschlagen wird nur, wenn genau eine Bezeichnung der Mappe passt. Bei mehreren (Winterweizen A,B / C / E, Zuckerrüben mit oder ohne Blatternte) oder verschiedenen Schlägen bleibt das Feld leer und ist Pflicht.
+  - Sammelbezeichnungen für Ganzpflanzensilage und Gemenge zählen dabei nicht als passend, weil keine Kulturangabe diese Nutzung verrät.
+  - Weinberge: Aus „jede 2. Gasse begrünt“ folgt „jede zweite“ bei den Gassen. Mehr ist nicht eindeutig.
+  - Jede Übernahme ist am Feld vermerkt und änderbar. Bestehende Ermittlungen werden nie verändert.
+
+**Folgen:**
+- Schon gespeicherte Anwendungen behalten ihre Kultur (Regel 2). Aufzeichnungen von November und Dezember auf Äckern sind einmal zu prüfen und bei Bedarf zu stornieren und neu zu erfassen.
+- Keine Schemaänderung. Neue Felder der Schnittstelle sind freiwillig: Ältere Apps laufen weiter. Neuere Apps erkennen an der Antwort einen älteren Server und bieten die Kultur in der Abfrage dann nicht an, sondern nur am Schlag.
+- Die Datenspende schickte die Zwischenfrucht bisher als freien Text, entgegen ADR-099. Jetzt gehen nur die festen Bezeichnungen hinaus, alles andere als `own`.
+- Der Spritzplan speichert noch keine Kultur je Schlag und rechnet vor November mit der laufenden Kultur.

@@ -100,6 +100,7 @@ Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (big
 | `plots` | `name`, `kind` (`vineyard`/`arable`), `geometry` (MultiPolygon, 4326), `area_m2_calc`, `area_m2_official`, `variety_id`, `rootstock`, `planting_year`, `row_spacing_m`, `vine_spacing_m`, `row_count`, `row_azimuth_deg`, `training_system`, `crop_eppo_code` (Standard `VITVI`), `status` (`active`/`cleared`), `valid_from`, `valid_to`, `predecessor_id`, `geometry_needs_review`, `notes` |
 | `plot_parcels` | `plot_id`, `cadastral_parcel_id` (Flurstückskennzeichen), `district_number`, `district` (Gemarkung), `flur`, `parcel_number`, `parcel_area_m2`, `share_m2`, `site_name`/`site_number` (Lage), `owned` (Eigentum/Pacht), `cooperative_delivery` (ZGM), `geometry` (Teil des Schlags im Flurstück) |
 | `plot_crops` | `plot_id`, `season` (Erntejahr), `crop_eppo_code`, `crop_name` (nur Ackerbau, ADR-021) |
+| `plot_seasons` | `plot_id`, `season`, `training`, `training_canes`, `soil` (Bodenpflege bzw. Bodenbearbeitung), `catch_crop` (Zwischenfrucht vor der Kultur, „keine“ ist eine Angabe), `notes` (ADR-099, ADR-109) |
 | `districts`, `cadastral_parcels` | Gemarkungen und Flurstücke aus dem Kataster, nur auf dem Server (ADR-020) |
 | `varieties` | `name`, `color` |
 | `plot_groups` | `name`, `color` (`#RRGGBB`), `plot_ids` (ein Schlag kann in mehreren Gruppen sein; Nachfolge-Zeiträume werden übernommen, ADR-027) |
@@ -110,6 +111,8 @@ Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (big
 | `cost_rates` | `subject_type` (`role`/`user`/`machine`), genau eins von `role`/`user_id`/`machine_id`, `rate_per_hour` (€/h), `valid_from`; nur `admin`, nie auf den Geräten (ADR-034) |
 
 Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geänderte Fläche bilden einen neuen Gültigkeitszeitraum (`valid_from`/`valid_to`, Nachfolger über `predecessor_id`), damit alte Arbeitsgänge auswertbar bleiben. Korrekturen des Umrisses oder der Flurstücksliste ändern den laufenden Zeitraum (ADR-021).
+
+**Jahresabfrage (Modul Schlagbeschreibung, ADR-109):** Vom 1. November an zeigt die Übersicht der Betriebsleitung die Karte, bis jeder Schlag für die laufende Saison beantwortet ist. Weinberge brauchen einen Eintrag (Erziehung, Bodenpflege), Äcker Kultur und Zwischenfrucht; die Bodenbearbeitung ist freiwillig. Betriebe mit Weinbau und Ackerbau schalten in der Abfrage um. Kulturen werden aus einer Liste gewählt (EPPO-Codes der BVL-Kodeliste 948), nicht als Code getippt.
 
 ### Arbeitserfassung
 
@@ -228,7 +231,7 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 | Anwendungszeitpunkt (Datum, bei Bedarf Uhrzeit) | `started_at`, `ended_at` |
 | Aufwandmenge (l/ha bzw. kg/ha) | `spray_application_items.dose_per_ha` |
 | Anwendungsfläche | `spray_application_plots` mit Schlagname, Flurstücken und behandelter Fläche |
-| Kulturpflanze mit EPPO-Code, BBCH-Stadium | `crop_eppo_code`, `bbch_stage` (im Betrieb immer Pflicht) |
+| Kulturpflanze mit EPPO-Code, BBCH-Stadium | `crop_eppo_code` (auf Äckern die Kultur der Saison, ab November die neue; davor bei zwei möglichen Kulturen wählbar, ADR-109), `bbch_stage` (im Betrieb immer Pflicht) |
 | Pflanzenhöhe in cm (freiwillig, wie in PSM-DOK) | `plant_height_cm` (ADR-076) |
 | Lage des Einsatzorts | ein Punkt im Schlag (WGS 84, Breite/Länge), aus der Schlagform berechnet (ADR-076) |
 | Zusatzstoffe mit Zulassungsnummer und Genehmigungsende | Mittel, deren Zulassungsnummer in der BVL-Liste der Zusatzstoffe steht (ADR-076) |
