@@ -1,6 +1,54 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
+/// The rounded box of a form field (ADR-116). Not an "outline" to Flutter, so
+/// the label moves up inside the box instead of onto its edge, where it ran
+/// into the text above.
+class FieldBorder extends OutlineInputBorder {
+  const FieldBorder({
+    super.borderSide,
+    super.borderRadius = const BorderRadius.all(Radius.circular(10)),
+  });
+
+  @override
+  bool get isOutline => false;
+
+  @override
+  FieldBorder copyWith({BorderSide? borderSide, BorderRadius? borderRadius, double? gapPadding}) =>
+      FieldBorder(
+        borderSide: borderSide ?? this.borderSide,
+        borderRadius: borderRadius ?? this.borderRadius,
+      );
+
+  @override
+  FieldBorder scale(double t) =>
+      FieldBorder(borderSide: borderSide.scale(t), borderRadius: borderRadius * t);
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) =>
+      a is FieldBorder ? _lerp(a, this, t) : super.lerpFrom(a, t);
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) =>
+      b is FieldBorder ? _lerp(this, b, t) : super.lerpTo(b, t);
+
+  static FieldBorder _lerp(FieldBorder a, FieldBorder b, double t) => FieldBorder(
+    borderSide: BorderSide.lerp(a.borderSide, b.borderSide, t),
+    borderRadius: BorderRadius.lerp(a.borderRadius, b.borderRadius, t)!,
+  );
+
+  /// Without the gap an outline leaves for its label.
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    double? gapStart,
+    double gapExtent = 0,
+    double gapPercentage = 0,
+    TextDirection? textDirection,
+  }) => super.paint(canvas, rect, textDirection: textDirection);
+}
+
 /// The look of the app, after Apple's Human Interface Guidelines (ADR-042):
 /// system background, grouped blocks, the farm's vineyard green as tint, light
 /// and dark following the device.
@@ -16,6 +64,11 @@ abstract final class AppTheme {
   static const _groupedDark = Color(0xFF1C1C1E);
   static const _elevatedDark = Color(0xFF2C2C2E);
   static const _separatorDark = Color(0xFF38383A);
+
+  // Edge of form fields and of segments; darker than a hairline, so that they
+  // stay visible outdoors (ADR-116).
+  static const _edgeLight = Color(0xFFB4B4BB);
+  static const _edgeDark = Color(0xFF5A5A5E);
 
   /// Apple devices keep their system font (SF Pro), which may not be shipped
   /// elsewhere; Android and the web get Inter, which comes close.
@@ -66,6 +119,11 @@ abstract final class AppTheme {
     final grouped = dark ? _groupedDark : _groupedLight;
     final elevated = dark ? _elevatedDark : _backgroundLight;
     final separator = dark ? _separatorDark : _separatorLight;
+    final edge = dark ? _edgeDark : _edgeLight;
+    final ground = dark ? _backgroundDark : _groupedLight;
+    final cell = dark ? _groupedDark : _backgroundLight;
+    // The chosen segment or chip: tinted ground with an edge and bold text.
+    final chosen = Color.alphaBlend(tint.withValues(alpha: dark ? 0.38 : 0.22), cell);
     final scheme = ColorScheme.fromSeed(seedColor: tint, brightness: brightness).copyWith(
       primary: tint,
       onPrimary: dark ? Colors.black : Colors.white,
@@ -83,7 +141,10 @@ abstract final class AppTheme {
       brightness: brightness,
       colorScheme: scheme,
       fontFamily: _fontFamily,
-      scaffoldBackgroundColor: background,
+      // One ground for every page: grey, with white blocks and fields (ADR-116).
+      scaffoldBackgroundColor: ground,
+      hoverColor: tint.withValues(alpha: 0.08),
+      focusColor: tint.withValues(alpha: 0.16),
       splashFactory: InkSparkle.splashFactory,
     );
     final text = base.textTheme;
@@ -91,13 +152,19 @@ abstract final class AppTheme {
     const buttonSize = Size(64, 48);
     // From the text theme, so buttons keep the app's font (Inter off Apple).
     final buttonText = text.labelLarge?.copyWith(fontSize: 16, fontWeight: FontWeight.w600);
+    // A ring around the button the keyboard is on.
+    WidgetStateProperty<BorderSide?> ring(BorderSide? rest) => WidgetStateProperty.resolveWith(
+      (s) => s.contains(WidgetState.focused) ? BorderSide(color: scheme.onSurface, width: 2) : rest,
+    );
     return base.copyWith(
       // Large page titles (SliverAppBar.large) as Apple's 34 pt bold.
       textTheme: text.copyWith(
         headlineMedium: text.headlineMedium?.copyWith(fontSize: 32, fontWeight: FontWeight.w700),
+        // Secondary text stays readable at arm's length.
+        bodySmall: text.bodySmall?.copyWith(fontSize: 13),
       ),
       appBarTheme: AppBarTheme(
-        backgroundColor: background,
+        backgroundColor: ground,
         foregroundColor: scheme.onSurface,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
@@ -126,18 +193,25 @@ abstract final class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(minimumSize: buttonSize, shape: pill, textStyle: buttonText),
+        style: FilledButton.styleFrom(
+          minimumSize: buttonSize,
+          shape: pill,
+          textStyle: buttonText,
+        ).copyWith(side: ring(null)),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: buttonSize,
           shape: pill,
-          side: BorderSide(color: separator),
+          backgroundColor: cell,
           textStyle: buttonText,
-        ),
+        ).copyWith(side: ring(BorderSide(color: edge))),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(foregroundColor: tint, textStyle: buttonText),
+        style: TextButton.styleFrom(
+          foregroundColor: tint,
+          textStyle: buttonText,
+        ).copyWith(side: ring(null)),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: tint,
@@ -150,44 +224,41 @@ abstract final class AppTheme {
         errorMaxLines: 4,
         helperMaxLines: 4,
         filled: true,
-        fillColor: grouped,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: tint, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: scheme.error),
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        fillColor: cell,
+        border: FieldBorder(borderSide: BorderSide(color: edge)),
+        enabledBorder: FieldBorder(borderSide: BorderSide(color: edge)),
+        disabledBorder: FieldBorder(borderSide: BorderSide(color: separator)),
+        focusedBorder: FieldBorder(borderSide: BorderSide(color: tint, width: 2)),
+        errorBorder: FieldBorder(borderSide: BorderSide(color: scheme.error)),
+        focusedErrorBorder: FieldBorder(borderSide: BorderSide(color: scheme.error, width: 2)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       ),
       chipTheme: base.chipTheme.copyWith(
         shape: const StadiumBorder(),
-        side: BorderSide(color: separator),
-        backgroundColor: background,
-        selectedColor: tint.withValues(alpha: dark ? 0.30 : 0.16),
+        side: BorderSide(color: edge),
+        backgroundColor: cell,
+        selectedColor: chosen,
       ),
       segmentedButtonTheme: SegmentedButtonThemeData(
-        // Like Apple's segmented control: grey track, the chosen part a white pill,
-        // all labels in the text colour (green unselected labels read as "chosen").
+        // The chosen part is tinted, edged and bold, so it stands out on white
+        // and on grey alike (ADR-116); the others are plain.
         style: ButtonStyle(
+          minimumSize: const WidgetStatePropertyAll(Size(48, 44)),
           backgroundColor: WidgetStateProperty.resolveWith(
-            (s) => s.contains(WidgetState.selected)
-                ? (dark ? const Color(0xFF5A5A5E) : elevated)
-                : (dark ? _elevatedDark : _separatorLight.withValues(alpha: .55)),
+            (s) => s.contains(WidgetState.selected) ? chosen : cell,
           ),
-          foregroundColor: WidgetStatePropertyAll(scheme.onSurface),
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.disabled)
+                ? scheme.onSurface.withValues(alpha: 0.38)
+                : scheme.onSurface,
+          ),
           iconColor: WidgetStatePropertyAll(scheme.onSurface),
           textStyle: WidgetStateProperty.resolveWith(
             (s) => text.labelLarge?.copyWith(
-              fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
+              fontWeight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
-          side: const WidgetStatePropertyAll(BorderSide.none),
+          side: WidgetStatePropertyAll(BorderSide(color: edge)),
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
           ),

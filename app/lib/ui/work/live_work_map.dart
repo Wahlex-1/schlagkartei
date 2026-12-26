@@ -638,6 +638,8 @@ class _AreaProgress extends StatelessWidget {
             Units.hectares(total, locale),
           ),
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            // Next to the bar, which should keep its length.
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             fontFeatures: const [FontFeature.tabularFigures()],
           ),
