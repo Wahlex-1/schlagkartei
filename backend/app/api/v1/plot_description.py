@@ -17,6 +17,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.api.v1.plots import EPPO_PATTERN, CropOut, SeasonOut, crop_out
 from app.auth.deps import AdminDep, Principal, SessionDep
+from app.bvl.service import farm_crops, refresh_for_new_crops
 from app.errors import ApiError
 from app.farm import load_modules
 from app.models import Plot, PlotCrop, PlotKind, PlotSeason
@@ -186,6 +187,7 @@ async def put_season(
     plot = await session.get(Plot, plot_id)
     if plot is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "plot_not_found")
+    crops_before = await farm_crops(session)
     row = await session.scalar(
         select(PlotSeason).where(
             PlotSeason.plot_id == plot_id, PlotSeason.season == season, PlotSeason.active
@@ -206,7 +208,10 @@ async def put_season(
         _set_crop(session, plot, season, crop, body.crop)
     await _commit(session)
     await session.refresh(row)
-    return SeasonOut.of(row)
+    out = SeasonOut.of(row)
+    if body.crop is not None:
+        await refresh_for_new_crops(session, crops_before)
+    return out
 
 
 class SurveyPlot(BaseModel):
@@ -358,6 +363,7 @@ class BulkIn(BaseModel):
 
 @router.post("/plot-seasons/bulk")
 async def bulk(body: BulkIn, _: DescriptionDep, session: SessionDep) -> SurveyOut:
+    crops_before = await farm_crops(session)
     survey = await _survey(session, body.season)
     wanted = set(body.plot_ids)
     given = body.values.model_dump(exclude_unset=True)
@@ -389,4 +395,7 @@ async def bulk(body: BulkIn, _: DescriptionDep, session: SessionDep) -> SurveyOu
         if given:
             _apply(row, item.kind, given)
     await _commit(session)
-    return await _survey(session, body.season)
+    out = await _survey(session, body.season)
+    if body.crop is not None:
+        await refresh_for_new_crops(session, crops_before)
+    return out

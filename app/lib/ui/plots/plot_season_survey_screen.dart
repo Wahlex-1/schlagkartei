@@ -59,6 +59,8 @@ class _PlotSeasonSurveyScreenState extends ConsumerState<PlotSeasonSurveyScreen>
     if (survey != null && mounted) setState(() => _survey = survey);
     final services = ref.read(servicesProvider);
     await services?.plots.refresh();
+    // A new crop adds uses to the products (ADR-109).
+    await services?.products.refresh();
     await services?.scheduler?.runNow();
   }
 

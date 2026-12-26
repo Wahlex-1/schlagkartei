@@ -16,6 +16,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app import geo
 from app.auth.deps import AdminDep, SessionDep
+from app.bvl.service import farm_crops, refresh_for_new_crops
 from app.cadastre import directory
 from app.cadastre.auto import fetch_missing_districts
 from app.cadastre.sites import fill_field_names
@@ -658,14 +659,16 @@ class CropUpdate(BaseModel):
     active: bool | None = None
 
 
-async def _commit_crop(session: SessionDep, crop: PlotCrop) -> CropOut:
+async def _commit_crop(session: SessionDep, crop: PlotCrop, before: set[str]) -> CropOut:
     try:
         await session.commit()
     except IntegrityError as exc:
         await session.rollback()
         raise ApiError(status.HTTP_409_CONFLICT, "season_taken") from exc
     await session.refresh(crop)
-    return crop_out(crop)
+    out = crop_out(crop)
+    await refresh_for_new_crops(session, before)
+    return out
 
 
 @router.post("/plots/{plot_id}/crops", status_code=status.HTTP_201_CREATED)
@@ -677,9 +680,10 @@ async def create_crop(
         raise ApiError(status.HTTP_404_NOT_FOUND, "plot_not_found")
     if plot.kind != PlotKind.arable:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "crops_only_for_arable")
+    before = await farm_crops(session)
     crop = PlotCrop(plot_id=plot_id, **body.model_dump())
     session.add(crop)
-    return await _commit_crop(session, crop)
+    return await _commit_crop(session, crop, before)
 
 
 @router.patch("/plot-crops/{crop_id}")
@@ -691,6 +695,7 @@ async def update_crop(
         raise ApiError(status.HTTP_404_NOT_FOUND, "crop_not_found")
     if crop.version != body.version:
         raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
+    before = await farm_crops(session)
     for field, value in body.model_dump(exclude_unset=True, exclude={"version"}).items():
         setattr(crop, field, value)
-    return await _commit_crop(session, crop)
+    return await _commit_crop(session, crop, before)

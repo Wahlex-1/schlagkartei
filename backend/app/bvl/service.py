@@ -220,3 +220,20 @@ async def refresh_products(session: AsyncSession) -> int:
     if updated:
         logger.info("%d Mittel aus den BVL-Daten aktualisiert", updated)
     return updated
+
+
+async def refresh_for_new_crops(session: AsyncSession, before: set[str]) -> None:
+    """After a crop was saved: bring the uses of the farm's products in line at once if
+    the farm grows something it did not `before` (`farm_crops`), instead of at night
+    (ADR-109). Reads the stored reference data only.
+
+    The crop is already committed; a failure is logged and left to the nightly run.
+    """
+    try:
+        if await farm_crops(session) <= before or await session.get(BvlState, STATE_ID) is None:
+            return
+        await refresh_products(session)
+        await session.commit()
+    except Exception:
+        logger.exception("Mittel nach neuer Kultur nicht aktualisiert")
+        await session.rollback()

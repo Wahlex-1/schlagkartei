@@ -11,10 +11,11 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.bvl import reference, service
 from app.bvl.scheduler import seconds_until
 from app.bvl.service import sync_bvl
-from app.models import BvlProduct, Product, StockMovement, UserRole
+from app.models import BvlProduct, PlotCrop, Product, StockMovement, UserRole
 from tests import bvl_data
 from tests.bvl_data import ADJUVANT, FakeFetcher
 from tests.conftest import AdminLogin, bearer, enrolled_device
+from tests.test_plot_description import module_on  # noqa: F401 - fixture
 from tests.test_plots import create_plot
 from tests.test_sync import pull_all
 
@@ -30,12 +31,15 @@ async def run_sync(
 
 @pytest.fixture
 async def bvl(sessionmaker: async_sessionmaker[AsyncSession]) -> FakeFetcher:
-    """Fresh reference data and an empty product list for each test."""
+    """Fresh reference data, an empty product list and no wheat for each test."""
     async with sessionmaker() as session:
         # Stock movements are append-only; bypass the trigger to clear them.
         await session.execute(text("SET LOCAL session_replication_role = replica"))
         await session.execute(delete(StockMovement))
         await session.execute(delete(Product))
+        await session.execute(
+            delete(PlotCrop).where(PlotCrop.crop_eppo_code == bvl_data.WINTER_WHEAT)
+        )
         await session.commit()
     fetcher = FakeFetcher()
     await run_sync(sessionmaker, fetcher, force=True)
@@ -169,7 +173,7 @@ async def test_product_from_bvl_keeps_vine_uses_only(
 
 
 @pytest.mark.usefixtures("bvl", "cadastre")
-async def test_arable_crop_adds_its_uses_on_refresh(
+async def test_arable_crop_adds_its_uses_at_once(
     client: AsyncClient, admin: AdminLogin, sessionmaker: async_sessionmaker[AsyncSession]
 ) -> None:
     product = await add_from_bvl(client, admin, bvl_data.CEREAL)
@@ -184,14 +188,87 @@ async def test_arable_crop_adds_its_uses_on_refresh(
     )
     assert response.status_code == 201, response.text
 
-    result = await run_sync(sessionmaker, FakeFetcher())
     refreshed = (await client.get(f"{ADMIN}/products", headers=admin.headers)).json()[0]
+    result = await run_sync(sessionmaker, FakeFetcher())
 
     assert product["uses"] == []
     assert product["unit"] == "kg"
-    assert result.updated_products == 1
     assert refreshed["uses"][0]["farm_crops"] == [bvl_data.WINTER_WHEAT]
     assert refreshed["version"] == product["version"] + 1
+    # Nothing is left for the nightly run.
+    assert result.updated_products == 0
+
+
+@pytest.mark.usefixtures("bvl", "cadastre", "module_on")
+@pytest.mark.parametrize("way", ["change", "survey", "bulk"])
+async def test_every_way_to_enter_a_crop_refreshes_the_products(
+    client: AsyncClient, admin: AdminLogin, way: str
+) -> None:
+    await add_from_bvl(client, admin, bvl_data.CEREAL)
+    field = await create_plot(client, admin, "103", kind="arable", name="Acker")
+    season = datetime.now(UTC).year + 1
+    wheat = {"crop_eppo_code": bvl_data.WINTER_WHEAT, "crop_name": "Winterweizen"}
+
+    async def uses() -> list[Any]:
+        products = (await client.get(f"{ADMIN}/products", headers=admin.headers)).json()
+        found: list[Any] = products[0]["uses"]
+        return found
+
+    if way == "change":
+        beet = {"season": season, "crop_eppo_code": "BEAVA", "crop_name": "Zuckerrübe"}
+        url = f"{ADMIN}/plots/{field['id']}/crops"
+        crop = (await client.post(url, json=beet, headers=admin.headers)).json()
+        assert await uses() == []
+        response = await client.patch(
+            f"{ADMIN}/plot-crops/{crop['id']}",
+            json={"version": crop["version"], **wheat},
+            headers=admin.headers,
+        )
+    else:
+        if way == "survey":
+            response = await client.put(
+                f"{ADMIN}/plots/{field['id']}/seasons/{season}",
+                json={"catch_crop": "keine", "crop": wheat},
+                headers=admin.headers,
+            )
+        else:
+            response = await client.post(
+                f"{ADMIN}/plot-seasons/bulk",
+                json={"season": season, "plot_ids": [field["id"]], "crop": wheat},
+                headers=admin.headers,
+            )
+    assert response.status_code == 200, response.text
+    assert [u["farm_crops"] for u in await uses()] == [[bvl_data.WINTER_WHEAT]]
+
+
+@pytest.mark.usefixtures("bvl", "cadastre")
+async def test_failing_refresh_does_not_lose_the_crop(
+    client: AsyncClient, admin: AdminLogin, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = 0
+
+    async def broken(session: AsyncSession) -> int:
+        nonlocal calls
+        calls += 1
+        await session.execute(text("SELECT 1 / 0"))
+        return 0
+
+    monkeypatch.setattr(service, "refresh_products", broken)
+    for count, name in ((1, "Acker A"), (1, "Acker B")):
+        field = await create_plot(client, admin, "103", kind="arable", name=name)
+        url = f"{ADMIN}/plots/{field['id']}/crops"
+        crop = {
+            "season": datetime.now(UTC).year + 1,
+            "crop_eppo_code": bvl_data.WINTER_WHEAT,
+            "crop_name": "Winterweizen",
+        }
+        response = await client.post(url, json=crop, headers=admin.headers)
+        assert response.status_code == 201, response.text
+        assert response.json()["crop_eppo_code"] == bvl_data.WINTER_WHEAT
+        plot = (await client.get(f"{ADMIN}/plots/{field['id']}", headers=admin.headers)).json()
+        assert [c["crop_eppo_code"] for c in plot["crops"]] == [bvl_data.WINTER_WHEAT]
+        # The second plot has a crop the farm already grows: no refresh.
+        assert calls == count
 
 
 @pytest.mark.usefixtures("cadastre")

@@ -363,6 +363,8 @@ class _Crops extends ConsumerWidget {
   Future<void> _refresh(BuildContext context, WidgetRef ref) async {
     final services = ref.read(servicesProvider);
     await services?.plots.refresh();
+    // A new crop adds uses to the products (ADR-109).
+    await services?.products.refresh();
     await services?.scheduler?.runNow();
   }
 }
