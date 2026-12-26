@@ -706,6 +706,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "restrictions",
                 "uses",
                 "notes",
+                "density_kg_per_l",
             ),
             # Seasonal workers record no plant protection (§2).
             visible=_not_for_seasonal,
@@ -832,9 +833,11 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "ts",
                 "notes",
                 "spray_application_id",
+                "fertiliser_record_id",
             ),
             # No stock for seasonal workers (§2); admin books, staff only the
-            # consumption of their own applications (check_movement).
+            # consumption of their own applications (check_movement). The consumption of
+            # fertiliser records is booked by the server alone (ADR-110).
             visible=_not_for_seasonal,
             push_payload=StockMovementPayload,
             push_roles=frozenset({UserRole.admin, UserRole.staff}),

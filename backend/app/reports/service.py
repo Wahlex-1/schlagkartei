@@ -22,12 +22,14 @@ from app.models import (
     CostDefaults,
     CostRate,
     CostSubject,
+    FertiliserRecord,
     Machine,
     MachineEvent,
     MachineEventKind,
     MachineHoursAdded,
     Plot,
     Product,
+    ProductPrice,
     SprayApplication,
     StockMovement,
     StockMovementKind,
@@ -40,6 +42,7 @@ from app.models import (
     WorkType,
 )
 from app.reports.machine_rate import MachineCosts, machine_costs
+from app.stock.service import record_kg, stock_quantity
 
 BERLIN = ZoneInfo("Europe/Berlin")
 
@@ -124,10 +127,20 @@ class Rates:
 
 
 class AveragePrices:
-    """Moving average price per product over the stock movements (§9)."""
+    """Moving average price per product over the stock movements (§9), with the fixed
+    prices for products bought without one (ADR-110)."""
 
-    def __init__(self, movements: list[StockMovement]) -> None:
+    def __init__(
+        self, movements: list[StockMovement], fixed: list[ProductPrice] | None = None
+    ) -> None:
+        self._fixed: dict[uuid.UUID, list[tuple[date, Decimal]]] = defaultdict(list)
+        for p in sorted(fixed or [], key=lambda p: p.valid_from):
+            self._fixed[p.product_id].append((p.valid_from, p.price))
         self._history: dict[uuid.UUID, list[tuple[datetime, Decimal | None]]] = defaultdict(list)
+        # Bought after more was spread than was in stock: the price paid counts as it is.
+        # Without fertiliser bookings the old way stays, which spreads the purchase over
+        # less than was bought; past evaluations must not change by themselves (ADR-110).
+        fertilised = {m.product_id for m in movements if m.fertiliser_record_id is not None}
         state: dict[uuid.UUID, tuple[Decimal, Decimal | None]] = {}
         for m in sorted(movements, key=lambda m: (m.ts, m.created_at)):
             stock, avg = state.get(m.product_id, (Decimal(0), None))
@@ -135,23 +148,33 @@ class AveragePrices:
                 value = (stock * avg if avg is not None and stock > 0 else Decimal(0)) + (
                     m.quantity * m.unit_price
                 )
+                held = max(stock, Decimal(0)) if m.product_id in fertilised else stock
+                priced = held + m.quantity
                 stock += m.quantity
-                avg = value / stock if stock > 0 else m.unit_price
+                avg = value / priced if priced > 0 else m.unit_price
             else:
                 stock += m.quantity
             state[m.product_id] = (stock, avg)
             self._history[m.product_id].append((m.ts, avg))
 
     def at(self, product_id: uuid.UUID, ts: datetime) -> Decimal | None:
+        """Purchases up to that day, else the fixed price valid on it, else the first
+        purchase after it."""
         price = None
         for when, avg in self._history.get(product_id, ()):
             if when > ts:
                 break
             price = avg
-        if price is None:
-            # Bought only later: the first known price is the best estimate.
-            price = next((avg for _, avg in self._history.get(product_id, ()) if avg), None)
-        return price
+        if price is not None:
+            return price
+        first = next(((when, avg) for when, avg in self._history.get(product_id, ()) if avg), None)
+        day = _berlin_day(ts)
+        if first is None or _berlin_day(first[0]) > day:
+            valid = [p for start, p in self._fixed.get(product_id, ()) if start <= day]
+            if valid:
+                return valid[-1]
+        # Bought only later: the first known price is the best estimate.
+        return None if first is None else first[1]
 
 
 @dataclass
@@ -209,6 +232,9 @@ class MaterialLine:
     quantity: Decimal = Decimal(0)
     cost: Decimal = Decimal(0)
     quantity_without_price: Decimal = Decimal(0)
+    # Fertiliser given in kg that cannot be told in the product's unit, because the
+    # density is missing: in neither the quantity nor the cost (ADR-110).
+    kg_not_converted: Decimal = Decimal(0)
 
 
 @dataclass
@@ -228,6 +254,7 @@ class Report:
 
 
 HOUR = Decimal(3600)
+TICK = timedelta(microseconds=1)
 
 
 @dataclass
@@ -390,7 +417,11 @@ async def build_report(
             .options(selectinload(SprayApplication.plots), selectinload(SprayApplication.items))
         )
     )
-    prices = AveragePrices(list(await session.scalars(select(StockMovement))))
+    movements = list(await session.scalars(select(StockMovement)))
+    prices = AveragePrices(
+        movements,
+        list(await session.scalars(select(ProductPrice).where(ProductPrice.active))),
+    )
     material: dict[tuple[uuid.UUID, uuid.UUID], MaterialLine] = {}
     for a in applications:
         total_area = sum((p.treated_area_m2 for p in a.plots), Decimal(0))
@@ -409,6 +440,7 @@ async def build_report(
                     used.quantity_without_price += quantity
                 else:
                     used.cost += quantity * price
+    await _fertiliser_material(session, first_day, last_day, movements, prices, material)
 
     report.labour = list(labour.values())
     report.machines = list(machine_lines.values())
@@ -430,6 +462,58 @@ async def build_report(
         p.id: p for p in await session.scalars(select(Product).where(Product.id.in_(used_products)))
     }
     return report
+
+
+async def _fertiliser_material(
+    session: AsyncSession,
+    first_day: date,
+    last_day: date,
+    movements: list[StockMovement],
+    prices: AveragePrices,
+    material: dict[tuple[uuid.UUID, uuid.UUID], MaterialLine],
+) -> None:
+    """Fertiliser records as material (ADR-110): the quantity booked from the stock,
+    else the amount in the product's unit."""
+    reversed_records = select(FertiliserRecord.corrects_id).where(FertiliserRecord.is_reversal)
+    records = list(
+        await session.scalars(
+            select(FertiliserRecord).where(
+                FertiliserRecord.applied_on >= first_day,
+                FertiliserRecord.applied_on <= last_day,
+                FertiliserRecord.is_reversal.is_(False),
+                FertiliserRecord.id.not_in(reversed_records),
+            )
+        )
+    )
+    products = {
+        p.id: p
+        for p in await session.scalars(
+            select(Product).where(Product.id.in_({r.product_id for r in records}))
+        )
+    }
+    booked = {
+        m.fertiliser_record_id: -m.quantity
+        for m in movements
+        if m.fertiliser_record_id is not None and not m.is_reversal
+    }
+    for r in records:
+        kg = record_kg(r)
+        if kg <= 0:
+            continue
+        used = material.setdefault((r.plot_id, r.product_id), MaterialLine(r.plot_id, r.product_id))
+        quantity = booked.get(r.id)
+        if quantity is None:
+            quantity = stock_quantity(products[r.product_id], kg)
+        if quantity is None:
+            used.kg_not_converted += kg
+            continue
+        used.quantity += quantity
+        # Records have a day, no time: what was bought on it counts.
+        price = prices.at(r.product_id, _berlin_start(r.applied_on + timedelta(days=1)) - TICK)
+        if price is None:
+            used.quantity_without_price += quantity
+        else:
+            used.cost += quantity * price
 
 
 async def _machine_years(

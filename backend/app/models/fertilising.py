@@ -86,6 +86,9 @@ class FertiliserRecord(MovementMixin, Base):
     n_effect_pct: Mapped[Decimal] = mapped_column(Numeric(5, 1))
     p2o5_per_dt: Mapped[Decimal] = mapped_column(Numeric(8, 3))
     k2o_per_dt: Mapped[Decimal] = mapped_column(Numeric(8, 3))
+    # Whether the consumption comes out of the stock (ADR-110). False for records from
+    # before that, and for their corrections, so today's stock does not change by itself.
+    books_stock: Mapped[bool] = mapped_column(server_default=text("false"))
 
 
 class FertiliserZone(Base):

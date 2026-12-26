@@ -30,7 +30,13 @@ from app.models.auth import (
 )
 from app.models.base import Base, MasterDataMixin, MovementMixin, SyncedMixin
 from app.models.cadastre import CadastralParcel, District
-from app.models.costs import CostDefaults, CostRate, CostSubject, MachineHoursAdded
+from app.models.costs import (
+    CostDefaults,
+    CostRate,
+    CostSubject,
+    MachineHoursAdded,
+    ProductPrice,
+)
 from app.models.fertilising import (
     FertiliserNeed,
     FertiliserPlan,
@@ -182,6 +188,7 @@ __all__ = [
     "PloughSwap",
     "Product",
     "ProductKind",
+    "ProductPrice",
     "ProductSource",
     "ProductUnit",
     "ResearchExport",

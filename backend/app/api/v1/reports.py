@@ -66,6 +66,8 @@ class MaterialOut(BaseModel):
     quantity: float
     cost: float
     quantity_without_price: float
+    # kg of fertiliser left out because the density is missing (ADR-110).
+    kg_not_converted: float
 
 
 class PlotOut(BaseModel):
@@ -170,6 +172,7 @@ async def get_report(
                 quantity=float(round(x.quantity, 3)),
                 cost=float(round(x.cost, 2)),
                 quantity_without_price=float(round(x.quantity_without_price, 3)),
+                kg_not_converted=float(round(x.kg_not_converted, 1)),
             )
             for x in r.material
         ],
