@@ -20,7 +20,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth.deps import Principal
 from app.errors import ApiError
 from app.farm import load_modules
-from app.fertilising.service import FERTILISING
 from app.ids import is_uuid7
 from app.models import (
     FertiliserRecord,
@@ -43,7 +42,6 @@ from app.sync.registry import (
     WorkSessionPayload,
 )
 from app.sync.service import PushChange, PushStatus, apply_change
-from app.tasks.service import PLANT_PROTECTION
 
 logger = logging.getLogger(__name__)
 
@@ -183,17 +181,17 @@ async def _check(session: AsyncSession, body: DoneTaskIn) -> bool:
     work_type = await session.get(WorkType, body.work_type_id)
     if work_type is None:
         raise refused("work_type_not_found")
-    if applications and (work_type.key != PLANT_PROTECTION or len(applications) > 1):
+    if applications and (not work_type.is_plant_protection or len(applications) > 1):
         raise refused("application_unexpected")
     if movements and not applications:
         raise refused("stock_mismatch")
-    if records and work_type.key != FERTILISING:
+    if records and not work_type.is_fertilising:
         raise refused("record_unexpected")
     modules, _version = await load_modules(session)
     # The record is mandatory (§8, rule 8); without the module it is kept elsewhere.
-    if work_type.key == PLANT_PROTECTION and modules.spray and not applications:
+    if work_type.is_plant_protection and modules.spray and not applications:
         raise refused("application_required")
-    if work_type.key == FERTILISING and modules.fertilising and not records:
+    if work_type.is_fertilising and modules.fertilising and not records:
         raise refused("record_required")
     needs_record = bool(applications or records)
     if len(sessions) > 1 or (not sessions and not needs_record):

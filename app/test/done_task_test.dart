@@ -123,6 +123,11 @@ class _Server {
             _type('pruning', 'Rebschnitt'),
             _type('plant_protection', 'Pflanzenschutz'),
             _type('fertilising', 'Düngung'),
+            _type('herbicide', 'Herbizid'),
+            _type('mating_disruption', 'Pheromon-Dispenser'),
+            _type('slurry_spreading', 'Gülle'),
+            _type('manure_spreading', 'Kompost'),
+            _type('liming', 'Kalken'),
           ],
         );
       case ('GET', '/api/v1/admin/products'):
@@ -554,6 +559,24 @@ void main() {
       expect((changes.last['payload'] as Map)['spray_application_id'], changes.first['id']);
       expect(server.pushed, isEmpty);
       expect(find.text('Aufgabe ${body['id']}'), findsOneWidget);
+    });
+
+    testWidgets('herbicide, dispensers, slurry and compost ask for a record, liming not', (
+      tester,
+    ) async {
+      for (final (type, spray, fertiliser) in [
+        ('herbicide', true, false),
+        ('mating_disruption', true, false),
+        ('slurry_spreading', false, true),
+        ('manure_spreading', false, true),
+        ('liming', false, false),
+      ]) {
+        await open(tester, prefill: prefill(type));
+        Matcher shown(bool yes) => yes ? findsOneWidget : findsNothing;
+        expect(find.text(l10n.taskDoneNextSpray), shown(spray), reason: type);
+        expect(find.text(l10n.taskDoneNextFertiliser), shown(fertiliser), reason: type);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('fertilising stores every fertiliser for every plot', (tester) async {

@@ -1634,6 +1634,7 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Aufgaben aus Spritz- und Düngeplänen und von Hand angelegte Aufgaben verhalten sich wie bisher, auch dort, wo sie sich ohne Aufzeichnung abhaken lassen.
 - Der Tag gilt für die ganze Aufgabe. Arbeit über Mitternacht oder über mehrere Tage wird wie bisher einzeln nachgetragen.
 - Migration 0042, Drift-Schema 24.
+- Ergänzung: Zu Pflanzenschutz zählen auch die Arbeitsarten Herbizid und Pheromon-Dispenser, zu Düngung auch Gülle/Gärrest und Kompost/Mist, siehe ADR-114. `done_tasks` wurde bis dahin nirgends ausgeliefert und braucht deshalb kein zweites Merkmal.
 
 ## ADR-113 · Verwendungszweck der Kultur (26.12.2026)
 
@@ -1685,6 +1686,11 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Eine Düngung nach Plan braucht nur eine kurze Bestätigung mit Tag, Menge je ha und Schlägen; alles lässt sich ändern.
 - Sonst öffnet sich das vorhandene Formular, ausgefüllt mit Schlägen, Mitteln und Aufwand des Plans. Tag, Beginn, Ende und Person kommen aus der erfassten Arbeit. Gibt es keine mit Uhrzeit, muss der Beginn gewählt werden, auch bei einer Anwendung direkt aus dem Spritzplan; dort war bisher eine Zeit vorbelegt. Das BBCH-Stadium bleibt immer leer, das geplante steht darunter.
 - Wurde an mehreren Tagen gearbeitet, ist nur der letzte Tag angehakt: Jeder Tag braucht seine eigene Aufzeichnung.
+
+*Welche Arbeitsarten.* Maßgeblich ist, ob eine Aufzeichnung fällig ist, nicht der Name. Eine Anwendung verlangen `plant_protection`, `herbicide` und `mating_disruption`, Düngeaufzeichnungen `fertilising`, `slurry_spreading` und `manure_spreading`. Die Listen stehen je einmal im Server (`models/work.py`) und in der App (`work_master.dart`) und gelten auch für ADR-112. Die roten und gelben Gebiete auf der Karte folgen derselben Düngeliste.
+- Pheromon-Dispenser sind zugelassene Pflanzenschutzmittel (z. B. RAK 1+2 M, 044170-00). Das BVL gibt 500 „Dispenser je ha“ an, Weinrebe, ab BBCH 12. Das passt in das Formular: Einheit Stück, ohne Wasser. Beim Übernehmen aus dem BVL-Verzeichnis wird dafür jetzt Stück statt Liter vorgeschlagen, und der Aufwand wird vorgegeben und geprüft. Früher übernommene Mittel behalten ihre Einheit und sind beim Mittel zu ändern.
+- Kalken, Vogelschutznetze und eigene Arbeitsarten bleiben gewöhnliche Arbeit. Eigene haben keinen Schlüssel, und aus dem Namen wird nichts geschlossen.
+- Aufgaben aus Plänen entstehen weiter als Pflanzenschutz oder Düngung.
 
 *Die Aufzeichnung erledigt die Aufgabe.* Die App schreibt nach dem Speichern je Schlag ein gewöhnliches `plot_done`. So sehen es auch alle, die Aufzeichnungen nicht bekommen (Saisonkräfte, Mitarbeiter im Browser, ältere Apps), und der Server bleibt unverändert. Erst kommt die Aufzeichnung, dann der Haken. Bricht es dazwischen ab, bleibt höchstens der Schlag offen, und beim nächsten Haken wird nicht noch einmal gefragt. Bei `needs_record` bleibt es bei ADR-112: Dort setzt der Server die Haken.
 

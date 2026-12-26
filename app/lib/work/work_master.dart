@@ -28,6 +28,12 @@ T? _enumOrNull<T extends Enum>(List<T> values, Object? name) =>
     values.where((v) => v.name == name).firstOrNull;
 
 /// A work type with its names per language (ADR-030).
+/// Work that leads to a record of its own (ADR-112, ADR-114); the server has the same
+/// lists in models/work.py. Liming and nets are ordinary work, and so are the farm's
+/// own types, which have no key.
+const _applicationKeys = {'plant_protection', 'herbicide', 'mating_disruption'};
+const _fertiliserKeys = {'fertilising', 'slurry_spreading', 'manure_spreading'};
+
 class WorkTypeInfo {
   const WorkTypeInfo({
     required this.id,
@@ -70,10 +76,11 @@ class WorkTypeInfo {
   final WorkBranch? branch;
 
   /// Plant protection: recorded as an application (docs/SPEC.md §8).
-  bool get plantProtection => key == 'plant_protection';
+  bool get plantProtection => _applicationKeys.contains(key);
 
-  /// Fertilising: its maps offer the red and yellow areas (ADR-073).
-  bool get fertilising => key == 'fertilising';
+  /// Fertilising: recorded as fertiliser records, its maps offer the red and yellow
+  /// areas (ADR-073).
+  bool get fertilising => _fertiliserKeys.contains(key);
 
   /// Name in [language], German otherwise (CLAUDE.md rule 5).
   String nameIn(String language) => names[language] ?? names['de'] ?? '';

@@ -151,6 +151,7 @@ double? doseInUnit(UseDose dose, ProductUnit unit) {
   if (amount == null || u == null) return null;
   return switch ((unit, u)) {
     (ProductUnit.l, 'l/ha') || (ProductUnit.kg, 'kg/ha') => amount,
+    (ProductUnit.pcs, 'dispenserjeha') => amount,
     (ProductUnit.l, 'ml/ha') || (ProductUnit.kg, 'g/ha') => amount / 1000,
     _ => null,
   };

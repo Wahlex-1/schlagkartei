@@ -143,9 +143,31 @@ class _Server {
           _type('pruning', 'Rebschnitt'),
           _type('plant_protection', 'Pflanzenschutz'),
           _type('fertilising', 'Düngung'),
+          _type('herbicide', 'Herbizid'),
+          _type('mating_disruption', 'Pheromon-Dispenser'),
+          _type('manure_spreading', 'Kompost'),
         ];
       case '/api/v1/admin/products':
-        return [_product('sulphur', 'Netzschwefel', 'ppp'), _product('kas', 'KAS', 'fertilizer')];
+        return [
+          _product('sulphur', 'Netzschwefel', 'ppp'),
+          _product('kas', 'KAS', 'fertilizer'),
+          {
+            ..._product('rak', 'RAK 1+2 M', 'ppp'),
+            'unit': 'pcs',
+            'uses': [
+              {
+                'id': 'rak-1',
+                'crops': [
+                  {'code': 'VITVI', 'name': 'Weinrebe', 'excluded': false},
+                ],
+                'farm_crops': ['VITVI'],
+                'doses': [
+                  {'amount': 500, 'unit': 'Dispenser je ha', 'unit_code': 'AD'},
+                ],
+              },
+            ],
+          },
+        ];
       case '/api/v1/admin/fertilising/plans':
         return [
           {
@@ -308,7 +330,26 @@ void main() {
       version: 1,
     );
     final types = [
-      for (final k in ['pruning', 'plant_protection', 'fertilising']) _typeInfo(k),
+      for (final k in [
+        'pruning',
+        'liming',
+        'bird_nets',
+        'plant_protection',
+        'herbicide',
+        'mating_disruption',
+        'fertilising',
+        'slurry_spreading',
+        'manure_spreading',
+      ])
+        _typeInfo(k),
+      const WorkTypeInfo(
+        id: 'own',
+        names: {'de': 'Herbizid'},
+        category: WorkCategory.spray,
+        countsArea: true,
+        active: true,
+        version: 1,
+      ),
     ];
     TaskInfo ofType(String type) =>
         TaskInfo(id: 't', workTypeId: type, plotIds: const ['p1'], active: true, version: 1);
@@ -316,11 +357,17 @@ void main() {
     test('only plant protection and fertilising with their module need a record', () {
       const on = FarmModules(fertilising: true);
       const off = FarmModules(spray: false);
-      expect(recordKindOf(ofType('pruning'), types, on), isNull);
-      expect(recordKindOf(ofType('plant_protection'), types, on), RecordKind.spray);
-      expect(recordKindOf(ofType('fertilising'), types, on), RecordKind.fertiliser);
-      expect(recordKindOf(ofType('plant_protection'), types, off), isNull);
-      expect(recordKindOf(ofType('fertilising'), types, off), isNull);
+      for (final type in ['pruning', 'liming', 'bird_nets', 'own']) {
+        expect(recordKindOf(ofType(type), types, on), isNull, reason: type);
+      }
+      for (final type in ['plant_protection', 'herbicide', 'mating_disruption']) {
+        expect(recordKindOf(ofType(type), types, on), RecordKind.spray, reason: type);
+        expect(recordKindOf(ofType(type), types, off), isNull, reason: type);
+      }
+      for (final type in ['fertilising', 'slurry_spreading', 'manure_spreading']) {
+        expect(recordKindOf(ofType(type), types, on), RecordKind.fertiliser, reason: type);
+        expect(recordKindOf(ofType(type), types, off), isNull, reason: type);
+      }
     });
 
     TaskProgressInfo done(DateTime? on, {TaskStatus status = TaskStatus.done}) => TaskProgressInfo(
@@ -687,6 +734,48 @@ void main() {
       await tester.tap(find.byType(Switch));
       await tester.pumpAndSettle();
       expect(find.textContaining(l10n.recordMissing), findsNothing);
+    });
+
+    testWidgets('herbicide and compost ask for their record, too', (tester) async {
+      for (final (type, table, form) in [
+        ('herbicide', 'spray_applications', l10n.applAdd),
+        ('manure_spreading', 'fertiliser_records', l10n.fertRecordAdd),
+      ]) {
+        server = _Server()..tasks = [_task('t1', type)];
+        await open(tester);
+        await menuDone(tester);
+        await tester.tap(find.textContaining('Aufzeichnung erfassen:'));
+        await tester.pumpAndSettle();
+        expect(find.text(form), findsWidgets);
+        expect(server.pushedTo(table), isEmpty);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('pheromone dispensers are recorded by the piece, without water', (tester) async {
+      server.tasks = [_task('t1', 'mating_disruption')];
+      await open(tester);
+      await menuDone(tester);
+      await tester.tap(find.textContaining('Aufzeichnung erfassen:'));
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.sprayProductAdd);
+      await tap(tester, 'RAK 1+2 M');
+      // The authorised number of dispensers per hectare is suggested.
+      expect(
+        tester.widget<TextFormField>(field(l10n.sprayDose(l10n.productUnitPcs))).controller!.text,
+        '500',
+      );
+      await tester.enterText(field(l10n.applBbch), '12');
+      await tester.tap(find.textContaining(l10n.applStartChoose));
+      await tester.pumpAndSettle();
+      await tap(tester, 'OK');
+      await tap(tester, 'OK');
+      await tap(tester, l10n.save);
+      final [application] = server.pushedTo('spray_applications');
+      expect(application['water_l_per_ha'], isNull);
+      final [item] = application['items']! as List<Object?>;
+      expect(num.parse('${(item! as Map)['total_quantity']}'), 1500);
+      expect(server.pushedTo('stock_movements').single['quantity'], -1500);
     });
 
     testWidgets('staff in the browser and seasonal workers just tick', (tester) async {
