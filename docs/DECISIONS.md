@@ -1634,3 +1634,43 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Aufgaben aus Spritz- und Düngeplänen und von Hand angelegte Aufgaben verhalten sich wie bisher, auch dort, wo sie sich ohne Aufzeichnung abhaken lassen.
 - Der Tag gilt für die ganze Aufgabe. Arbeit über Mitternacht oder über mehrere Tage wird wie bisher einzeln nachgetragen.
 - Migration 0042, Drift-Schema 24.
+
+## ADR-113 · Verwendungszweck der Kultur (26.12.2026)
+
+**Kontext:** Körnermais und Silomais sind zweierlei, haben aber denselben EPPO-Code. Die Prüfung der Zulassung (ADR-111) unterschied sie nicht, der Düngebedarf nur nach dem Namen. Die Qualität von Winterweizen musste bei jeder Bedarfsermittlung neu gewählt werden. Das BVL beschränkt Anwendungen auf Verwendungszwecke (Tabelle `awg_verwendungszweck`, Kodeliste 31); die Schlagkartei las das nicht.
+
+**Entscheidung:**
+
+*Eigenes Feld, der Name zählt weiter.* `plot_crops.purpose` hält einen festen Schlüssel (`grain`, `silage`, `quality_e` …), freiwillig.
+- Nur der Name hätte nicht gereicht: Er ist frei („Mais“ aus dem Flächennachweis), in der Sprache des Betriebs, und für Weizenqualität oder Pflanzkartoffeln gäbe es lauter neue Einträge in der Kulturliste.
+- Nur das Feld hätte bestehende Einträge entwertet. Darum gilt: was eingetragen ist, sonst was der Name sagt (Körnermais, Silomais, CCM, Speise-, Stärke-, Pflanzkartoffel, Öllein, Faserlein, Braugerste), sonst unbekannt. Gespeichert wird nur, was vom Namen abweicht oder ihn ergänzt. „Mais“, „Kartoffel“ und „Frühkartoffel“ sagen nichts über den Zweck.
+- Angeboten wird der Zweck nur, wo eine Anwendung im Ackerbau oder der Bedarfsrechner davon abhängt. Bei Körnermais fehlt Silomais in der Liste, das ist eine eigene Kultur.
+- Gewählt wird er in der Jahresabfrage (je Schlag oder für mehrere), beim Hinzufügen einer Kultur und durch Antippen der Kultur am Schlag. Ob ein Schlag in der Jahresabfrage als beantwortet gilt, hängt nicht davon ab.
+
+*Daten des BVL.* `products.uses[].purposes` nennt Code und Text aus Kodeliste 31. Dieselben Codes stehen auch in anderen Listen mit anderem Sinn (KO003).
+- Eine leere Liste heißt „keine Beschränkung“. Fehlt der Schlüssel, sind die Daten älter, und der Zweck gilt als nicht bekannt. Der Server lädt solche Daten beim nächsten nächtlichen Lauf einmal neu, auch wenn das BVL keinen neuen Stand hat. Liefert das BVL die Tabelle leer, bleibt der Schlüssel weg.
+
+*Passt, passt nicht, offen* (`app/lib/plots/crop_purpose.dart`). Hinterlegt ist je Code nur, was sicher ist. Alles andere, auch jeder nicht hinterlegte Code, ist offen.
+- Mehrere Zwecke einer Anwendung sind Alternativen (22 Anwendungen nennen Pflanz-, Speise- und Stärkekartoffel). „Ausgenommen …“ gilt immer zusätzlich. „Nicht für die Erzeugung von Nahrungsmitteln“ kann die App nicht beurteilen, das bleibt offen. Steht Saatguterzeugung neben einem anderen Zweck und passt nur einer von beiden, ist es auch offen.
+- Anwendungen, die sicher nicht passen, fallen weg: aus Mittelauswahl, Aufwandvorschlägen, Regeln und Prüfung. Bleibt keine übrig, warnt die App und nennt die Zwecke aus den Daten.
+- Offene bleiben sichtbar, machen aber für sich genommen nichts in Ordnung. Erlaubt nur eine offene Anwendung etwas, steht „Nicht geprüft“ da, mit dem Grund: am Schlag nicht angegeben, Angabe des BVL nicht eindeutig oder Daten zu alt. Überschreitet der Aufwand jede Anwendung, bleibt es bei der Warnung.
+
+*Weinberge* gelten als Keltertrauben. Die App kennt keine Tafeltrauben. „Tafel- und Keltertraube“ und „Keltertraube“ passen, „Tafeltrauben“ und „Pflanzguterzeugung“ nicht, „zur Rodung vorgesehen“ ist offen. Diese Annahme steht nicht in der Aufzeichnung.
+
+*Aufzeichnung.* `spray_application_plots.crop_purpose` ist eine Kopie, damit eine spätere Änderung am Schlag sie nicht berührt. Bestehende Aufzeichnungen bleiben ohne. Im Export steht der Zweck bei der Kultur („Mais, Körnermais“), in der CSV zusätzlich als neue letzte Spalte, im JSON als `verwendungszweck` bei `kulturen` und `einsatzorte`, nur wo er bekannt ist. Zwei Zwecke einer Kultur sind dort zwei Einträge.
+
+*Düngebedarf.* Der Zweck wählt die Bezeichnung der Mappe: Mais (Körner, Silo, CCM), Weizen nach Qualität, Brauweizen, Ganzpflanzensilage, Lein, Sonnenblume, Hirse und Gras zu Futter oder Saatgut. Wo er nichts entscheidet, etwa bei Mais für Biokraftstoff oder Weizen zur Saatguterzeugung, bleibt es bei der Frage. Die Übernahme aus dem Vorjahr nimmt denselben Weg. Für die Vorfrucht macht der Zweck in der Mappe keinen Unterschied; er steht nur dabei.
+
+**Kompatibilität:** Der Server meldet `crop_purpose`. Ohne das fehlt die Auswahl, und die App schickt den Zweck nicht mit. Ändert eine ältere App die Kultur eines Schlags, fällt der alte Zweck weg; bei derselben Kultur bleibt er. Ein Storno aus einer älteren App ohne Zweck wird angenommen.
+
+**Offen, bis dahin vorsichtig behandelt:**
+- „Futtermais“ (KO005) und „Körner- und Futtermais“ (KO001) erklärt das BVL nicht. Für Silomais gelten beide als offen.
+- Ob Mais für Biogas unter „zur Biokraftstoffproduktion“ fällt.
+- Ob „Hülsenfrüchte trocken“ auch Ackerbohnen und Lupinen für Futter umfasst.
+- Ob Pommes- und Chipskartoffeln unter „Speisekartoffel“ fallen. Bei Wirtschafts-/Industriekartoffel ist das offen.
+
+**Folgen:**
+- Bei Kartoffeln und „Mais“ ohne Angabe steht öfter „Nicht geprüft“ als bisher.
+- Vom Update des Servers bis zum nächsten BVL-Abgleich fehlt der Zweck in den Mitteldaten; so lange steht das bei jedem Mittel.
+- Die Forschungsdaten bleiben unverändert, ohne Zweck.
+- Migration 0043, Drift-Schema 25.

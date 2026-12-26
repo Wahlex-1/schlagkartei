@@ -99,14 +99,14 @@ Gemeinsame Felder aller Tabellen: `id` (UUIDv7), `created_at`, `server_seq` (big
 |---|---|
 | `plots` | `name`, `kind` (`vineyard`/`arable`), `geometry` (MultiPolygon, 4326), `area_m2_calc`, `area_m2_official`, `variety_id`, `rootstock`, `planting_year`, `row_spacing_m`, `vine_spacing_m`, `row_count`, `row_azimuth_deg`, `training_system`, `crop_eppo_code` (Standard `VITVI`), `status` (`active`/`cleared`), `valid_from`, `valid_to`, `predecessor_id`, `geometry_needs_review`, `notes` |
 | `plot_parcels` | `plot_id`, `cadastral_parcel_id` (Flurstückskennzeichen), `district_number`, `district` (Gemarkung), `flur`, `parcel_number`, `parcel_area_m2`, `share_m2`, `site_name`/`site_number` (Lage), `owned` (Eigentum/Pacht), `cooperative_delivery` (ZGM), `geometry` (Teil des Schlags im Flurstück) |
-| `plot_crops` | `plot_id`, `season` (Erntejahr), `crop_eppo_code`, `crop_name` (nur Ackerbau, ADR-021) |
+| `plot_crops` | `plot_id`, `season` (Erntejahr), `crop_eppo_code`, `crop_name`, `purpose` (Verwendungszweck, freiwillig; leer heißt: wie der Name sagt, sonst unbekannt, ADR-113) (nur Ackerbau, ADR-021) |
 | `plot_seasons` | `plot_id`, `season`, `training`, `training_canes`, `soil` (Bodenpflege bzw. Bodenbearbeitung), `catch_crop` (Zwischenfrucht vor der Kultur, „keine“ ist eine Angabe), `notes` (ADR-099, ADR-109) |
 | `districts`, `cadastral_parcels` | Gemarkungen und Flurstücke aus dem Kataster, nur auf dem Server (ADR-020) |
 | `varieties` | `name`, `color` |
 | `plot_groups` | `name`, `color` (`#RRGGBB`), `plot_ids` (ein Schlag kann in mehreren Gruppen sein; Nachfolge-Zeiträume werden übernommen, ADR-027) |
 | `work_types` | `key` (optional, fest für vom Code genutzte Arten), `name_l10n` (JSON je Sprache, Deutsch Pflicht), `category` (`manual`/`machine`/`spray`/`harvest`/`other`), `counts_area` (ADR-030) |
 | `machines` | `name`, `kind` (`tractor`/`implement`/`sprayer`/`harvester`/`vehicle`/`other`, leer bis gesetzt), `hour_meter_start`, `purchase_date`, `purchase_price`, `service_life_years`, `annual_hours` (geschätzte Stunden je Jahr; Kaufdaten nur auf dem Server), `notes` (ADR-030, ADR-034) |
-| `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `package_size` (übliche Gebindegröße in `unit`), `density_kg_per_l` (nur Dünger in Litern, optional, ADR-110), `source` (`bvl`/`manual`), `approval_status` (`authorized`/`expired`/`unknown`), `authorized_until`, `use_by` (Aufbrauchfrist), `active_substances` (JSON), `restrictions` (JSON, Auflagen zum Mittel), `uses` (JSON, Anwendungen für die Kulturen des Betriebs mit Aufwand, BBCH, Wartezeit, Auflagen), `bvl_synced_at`, `notes` (ADR-024) |
+| `products` | `kind` (`ppp`/`fertilizer`/`other`), `name`, `registration_number`, `manufacturer`, `unit` (`l`/`kg`/`pcs`), `package_size` (übliche Gebindegröße in `unit`), `density_kg_per_l` (nur Dünger in Litern, optional, ADR-110), `source` (`bvl`/`manual`), `approval_status` (`authorized`/`expired`/`unknown`), `authorized_until`, `use_by` (Aufbrauchfrist), `active_substances` (JSON), `restrictions` (JSON, Auflagen zum Mittel), `uses` (JSON, Anwendungen für die Kulturen des Betriebs mit Aufwand, BBCH, Wartezeit, Auflagen und Verwendungszweck), `bvl_synced_at`, `notes` (ADR-024) |
 | `bvl_products`, `bvl_crops`, `bvl_restrictions` | Zulassungsdaten des BVL, nur auf dem Server (ADR-024) |
 | `cost_rates` | `subject_type` (`role`/`user`/`machine`), genau eins von `role`/`user_id`/`machine_id`, `rate_per_hour` (€/h), `valid_from`; nur `admin`, nie auf den Geräten (ADR-034) |
 | `product_prices` | Feste Preise: `product_id`, `price` (€ je Einheit), `valid_from`; nur `admin`, nie auf den Geräten (ADR-110) |
@@ -136,9 +136,9 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 | Tabelle | Wichtige Felder |
 |---|---|
 | `spray_plans` | `planned_date`, `plot_ids`, `treated_share_pct` (behandelter Anteil der Schlagfläche, Standard 100), `water_l_per_ha`, `tank_volume_l`, `plot_crops` (je Ackerschlag `plot_id`, `season`, `crop_eppo_code`), `bbch_stage` (erwartet, freiwillig), `notes`, `status` (`draft`/`released`/`done`) (ADR-026, ADR-111) |
-| `spray_plan_items` | `plan_id`, `product_id`, `dose_per_ha`, `use_ids` (gewählte BVL-Anwendungen, höchstens eine je Kultur, ADR-111), `position` |
+| `spray_plan_items` | `plan_id`, `product_id`, `dose_per_ha`, `use_ids` (gewählte BVL-Anwendungen, höchstens eine je Kultur und Verwendungszweck, ADR-111, ADR-113), `position` |
 | `spray_applications` | `plan_id` (optional), `task_id` (optional, ADR-112), `applicator_user_id`, `machine_id` (folgt in Phase 2), `started_at`, `ended_at` (optional), `bbch_stage` (zweistellig, Pflicht), `water_l_per_ha`, `target` (Schaderreger, optional), `weather_note`, `notes` (ADR-028) |
-| `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code`; IDs vom Client |
+| `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code`, `crop_purpose` (Kopie des Verwendungszwecks, leer wenn unbekannt, ADR-113); IDs vom Client |
 | `spray_application_items` | `application_id`, `product_id`, `dose_per_ha`, `total_quantity`, `product_name` und `registration_number` (Stand bei der Aufzeichnung, vom Server); IDs vom Client |
 | `stock_movements` | `product_id`, `kind` (`purchase`/`consumption`/`inventory_correction`/`return` = Rückgabe an den Händler/`disposal`), `quantity` (mit Vorzeichen, in der Einheit des Mittels), `package_count` und `package_size` (Eingabe als Gebinde × Größe), `unit_price` (€ je Einheit, optional), `counted_quantity` (bei Inventur), `ts`, `notes`, `spray_application_id` (Verbrauch einer Anwendung, ADR-028), `fertiliser_record_id` (Verbrauch einer Düngeaufzeichnung, bucht nur der Server, ADR-110) (ADR-025) |
 
@@ -267,6 +267,8 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 - Wartezeit bis zum geplanten Lesetermin unterschritten (ab Phase 2, wenn Lesetermine erfasst sind).
 
 **Auswahl nach Kultur (ADR-111):** Spritzplan und Anwendung fragen zuerst nach Weinbau oder Ackerbau, im Ackerbau nach Erntejahr und Kulturen oder Kulturgruppe. Schlag- und Mittelauswahl richten sich danach. Eingetragenes verschwindet nie von selbst. Der Plan speichert die Kultur je Schlag; Aufgabe und Anwendung nehmen dieselbe.
+
+**Verwendungszweck (ADR-113):** Eine Ackerkultur kann einen Verwendungszweck haben, etwa Körner- oder Silomais, Speise- oder Pflanzkartoffel, die Qualität von Weizen oder Saatguterzeugung. Angeboten wird er nur, wo Zulassung oder Düngebedarf davon abhängen, in der Jahresabfrage und am Schlag. Was der Name schon sagt (Körnermais, Silomais), gilt ohne weitere Eingabe. Plan und Anwendung prüfen nur Anwendungen, deren Zweck passt; „ausgenommen …“ ist ein Ausschluss. Ist der Zweck nicht bekannt oder die Angabe des BVL nicht eindeutig, steht „Nicht geprüft“ da. Weinberge gelten als Keltertrauben. Die Aufzeichnung behält den Zweck.
 
 **BBCH-Stadium (ADR-111):** Auswahl mit Beschreibung nach Kultur (Rebe, Getreide, Mais, Rübe, Raps, Kartoffel, sonst allgemein). Jeder zweistellige Code bleibt eingebbar.
 
