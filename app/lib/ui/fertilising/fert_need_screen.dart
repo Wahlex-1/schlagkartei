@@ -458,7 +458,7 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
                   ),
                   if (area > 0)
                     Text(
-                      l10n.sprayTotalArea(Units.hectares(area, locale)),
+                      '${l10n.reportAreaHa}: ${Units.hectares(area, locale)}',
                       style: theme.textTheme.titleSmall,
                     ),
                   TextFormField(
@@ -469,6 +469,7 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
                   DropdownButtonFormField<String>(
                     key: ValueKey('kind/$_suggestRun'),
                     initialValue: _kind,
+                    isExpanded: true,
                     decoration: InputDecoration(
                       labelText: l10n.fertKind,
                       helperText: !_kindChosen && _suggestion?.kind == _kind

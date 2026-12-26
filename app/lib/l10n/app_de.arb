@@ -2991,7 +2991,6 @@
       }
     }
   },
-  "fertDeterminedOnSet": "Datum der Ermittlung setzen",
   "fertDeterminedLabel": "Ermittelt am (optional)",
   "fertUnitName": "Bewirtschaftungseinheit / Schlag",
   "fertKind": "Nutzung",

@@ -1309,7 +1309,6 @@
   "fertNeedsHeader": "{count} units · {area}",
   "fertNeedsHint": "Plots with the same crop and management may form one unit. Records are kept per plot.",
   "fertDeterminedOn": "Determined on {date}",
-  "fertDeterminedOnSet": "Set the date of determination",
   "fertDeterminedLabel": "Determined on (optional)",
   "fertUnitName": "Unit / plot",
   "fertKind": "Use",

@@ -7852,12 +7852,6 @@ abstract class AppLocalizations {
   /// **'Ermittelt am {date}'**
   String fertDeterminedOn(String date);
 
-  /// No description provided for @fertDeterminedOnSet.
-  ///
-  /// In de, this message translates to:
-  /// **'Datum der Ermittlung setzen'**
-  String get fertDeterminedOnSet;
-
   /// No description provided for @fertDeterminedLabel.
   ///
   /// In de, this message translates to:

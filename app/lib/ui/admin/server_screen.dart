@@ -342,13 +342,10 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
                   _ => l10n.backupNeverSucceeded,
                 }),
                 const SizedBox(height: 12),
-                SegmentedButton<bool>(
-                  segments: [
-                    ButtonSegment(value: true, label: Text(l10n.serverStorageBox)),
-                    ButtonSegment(value: false, label: Text(l10n.serverOtherTarget)),
-                  ],
-                  selected: {box},
-                  onSelectionChanged: (v) => setState(() => _box = v.first),
+                ChoiceFilter<bool>(
+                  choices: {true: l10n.serverStorageBox, false: l10n.serverOtherTarget},
+                  current: box,
+                  onChanged: (v) => setState(() => _box = v),
                 ),
                 const SizedBox(height: 12),
                 if (box) ...[

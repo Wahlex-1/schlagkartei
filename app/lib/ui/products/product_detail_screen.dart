@@ -209,7 +209,10 @@ class ProductBody extends StatelessWidget {
         else
           Padding(
             padding: inset,
-            child: Row(children: [Chip(label: Text(l10n.productOwn))]),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Chip(label: Text(l10n.productOwn)),
+            ),
           ),
         if (showPrices || showStock) _Missing(product: p, showPrices: showPrices),
         if (showStock) StockSection(product: p),

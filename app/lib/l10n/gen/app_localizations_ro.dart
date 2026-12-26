@@ -4632,9 +4632,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get fertDeterminedOnSet => 'Setează data determinării';
-
-  @override
   String get fertDeterminedLabel => 'Stabilit la (opțional)';
 
   @override

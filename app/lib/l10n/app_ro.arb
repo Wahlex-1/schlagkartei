@@ -1292,7 +1292,6 @@
   "fertNeedsHeader": "{count} unități · {area}",
   "fertNeedsHint": "Parcelele cu aceeași cultură și administrare pot forma o unitate. Evidența se ține pe parcelă.",
   "fertDeterminedOn": "Determinat la {date}",
-  "fertDeterminedOnSet": "Setează data determinării",
   "fertDeterminedLabel": "Stabilit la (opțional)",
   "fertUnitName": "Unitate / parcelă",
   "fertKind": "Utilizare",

@@ -99,8 +99,9 @@ void main() {
 
     // Folded by hand, an error inside opens it again and shows it.
     await tester.enterText(find.widgetWithText(TextFormField, 'BBCH'), '61');
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(l10n.formMore));
-    await tester.pump();
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.formMore));
     await tester.pump();
     expect(isOpen(tester), isFalse);

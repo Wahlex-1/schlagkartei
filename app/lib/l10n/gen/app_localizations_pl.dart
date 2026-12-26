@@ -4653,9 +4653,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get fertDeterminedOnSet => 'Ustaw datę ustalenia';
-
-  @override
   String get fertDeterminedLabel => 'Ustalono dnia (opcjonalnie)';
 
   @override

@@ -1292,7 +1292,6 @@
   "fertNeedsHeader": "{count} jednostek · {area}",
   "fertNeedsHint": "Działki z tą samą uprawą i gospodarowaniem mogą tworzyć jedną jednostkę. Ewidencja jest prowadzona dla każdej działki.",
   "fertDeterminedOn": "Ustalono {date}",
-  "fertDeterminedOnSet": "Ustaw datę ustalenia",
   "fertDeterminedLabel": "Ustalono dnia (opcjonalnie)",
   "fertUnitName": "Jednostka / działka",
   "fertKind": "Użytkowanie",

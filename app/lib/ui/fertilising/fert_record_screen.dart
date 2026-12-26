@@ -638,6 +638,8 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: l10n.fertAreaHa,
+                // The whole plot's area shows until another one is entered.
+                floatingLabelBehavior: FloatingLabelBehavior.always,
                 hintText: plainNumber(_plotArea(id) / 10000, digits: 4),
                 suffixText: 'ha',
                 errorMaxLines: 5,

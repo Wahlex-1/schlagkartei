@@ -14,11 +14,15 @@ import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations_de.dart';
 import 'package:schlagkartei/products/product.dart';
 import 'package:schlagkartei/stock/material_need.dart';
+import 'package:schlagkartei/ui/fertilising/fert_need_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_plan_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_record_screen.dart';
+import 'package:schlagkartei/ui/fertilising/fert_settings_screens.dart';
 import 'package:schlagkartei/ui/products/product_detail_screen.dart';
 import 'package:schlagkartei/ui/products/product_prices.dart';
 import 'package:schlagkartei/ui/products/products_screen.dart';
+import 'package:schlagkartei/ui/reports/cost_rates_screen.dart';
+import 'package:schlagkartei/ui/reports/reports_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_plan_edit_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_texts.dart';
@@ -623,5 +627,35 @@ void main() {
     await tester.enterText(field(l10n.sprayWater), '400');
     await tester.pumpAndSettle();
     expect(guard().dirty, isTrue);
+  });
+
+  testWidgets('the forms fit a narrow phone with large text', (tester) async {
+    server.products.add(_FarmServer.product('uan', 'AHL', 'fertilizer', unit: 'l'));
+    for (final screen in <Widget>[
+      const SprayApplicationEditScreen(),
+      const SprayPlanEditScreen(),
+      const FertRecordScreen(),
+      const FertPlanScreen(),
+      const FertNeedScreen(season: 2027),
+      const FertRulesScreen(),
+      const ProductsScreen(),
+      const ProductDetailScreen(productId: 'uan'),
+      const ReportsScreen(),
+      const CostRatesScreen(),
+    ]) {
+      for (final size in const [Size(360, 780), Size(1366, 850)]) {
+        await open(
+          tester,
+          MediaQuery(
+            data: MediaQueryData(size: size, textScaler: const TextScaler.linear(1.6)),
+            child: screen,
+          ),
+        );
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: '$screen $size');
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
   });
 }
