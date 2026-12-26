@@ -21,6 +21,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.fertilising.catalog import ARABLE_CATCH_CROP
 from app.models import (
     District,
     Machine,
@@ -52,6 +53,8 @@ PLOT_COLUMNS = [
 CROP_COLUMNS = ["plot", "season", "crop_eppo_code", "crop_name"]
 SEASON_COLUMNS = ["plot", "season", "training", "training_canes", "soil", "catch_crop"]
 OWN = "own"
+# The fixed answers about the catch crop; everything else is the farm's own text.
+CATCH_CROPS = tuple(o.label for o in ARABLE_CATCH_CROP)
 WORK_COLUMNS = [
     "session", "plot", "date", "start", "end", "work_type_key", "work_type", "category",
     "counts_area", "machine_kind", "implement_kind", "role", "crew_size", "helpers",
@@ -84,8 +87,10 @@ plot · season: Weinjahr = Erntejahr · training: flat_bow (Flachbogen), half_bo
 (Halbbogen), cordon, minimal (Minimalschnitt), reverse (Umkehrerziehung), own (eigene
 Angabe des Betriebs) · training_canes: Ruten bei Flach- und Halbbogen (1 oder 2) ·
 soil: Weinberg all_green, alternate_green (jede 2. Gasse), all_open; Acker plough,
-mulch_till, direct_drill; own · catch_crop: Zwischenfrucht (Acker). soil und
-catch_crop nur mit Einwilligung ab Fassung 2026-12-14.
+mulch_till, direct_drill; own · catch_crop: Zwischenfrucht vor der
+Kultur (Acker) mit den Bezeichnungen des N-Düngeplaners RLP, etwa „keine“ oder
+„abgefrorene Nichtleguminose“; own. soil und catch_crop nur mit Einwilligung ab Fassung
+2026-12-14.
 
 ## work.csv - ein Arbeitsgang je Person und Schlag im Quartal
 session: Pseudonym des Eintrags, gemeinsam für alle Personen eines Trupps · plot ·
@@ -261,7 +266,7 @@ async def build_dataset(
         {"plot": plot_name(s.plot_id), "season": s.season,
          "training": key_or_own(s.training, TRAINING_KEYS), "training_canes": s.training_canes,
          "soil": key_or_own(s.soil, SOIL_KEYS + TILLAGE_KEYS) if with_soil else None,
-         "catch_crop": s.catch_crop if with_soil else None}
+         "catch_crop": key_or_own(s.catch_crop, CATCH_CROPS) if with_soil else None}
         for s in seasons
     ]  # fmt: skip
 

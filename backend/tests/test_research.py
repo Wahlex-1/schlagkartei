@@ -305,20 +305,24 @@ async def test_plot_values_per_wine_year_as_keys_and_soil_only_with_the_new_cons
                        soil="alternate_green", notes="Nachbar Huber mäht mit"),
             PlotSeason(plot_id=plots[0], season=2048, training="Pendelbogen bei Huber",
                        soil="Gasse 3 bei Huber offen"),
+            PlotSeason(plot_id=plots[0], season=2049, catch_crop="keine"),
+            PlotSeason(plot_id=plots[0], season=2050, catch_crop="Senf vom Huber"),
         ])  # fmt: skip
         await session.commit()
 
-        def rows(dataset: Any) -> list[dict[str, str]]:
+        def rows(dataset: Any, *seasons: str) -> list[dict[str, str]]:
+            seasons = seasons or ("2047", "2048")
             text = dataset.files["plot_seasons.csv"].decode()
             assert "Huber" not in text
             assert "Huber" not in dataset.files["plots.csv"].decode()
-            return [r for r in csv.DictReader(io.StringIO(text)) if r["season"] in ("2047", "2048")]
+            return [r for r in csv.DictReader(io.StringIO(text)) if r["season"] in seasons]
 
         key = "k" * 32
         now = await build_dataset(session, uuid.uuid4(), key, (2032, 2))
         assert [(r["training"], r["training_canes"], r["soil"]) for r in rows(now)] == [
             ("half_bow", "2", "alternate_green"), ("own", "", "own"),
         ]  # fmt: skip
+        assert [r["catch_crop"] for r in rows(now, "2049", "2050")] == ["keine", "own"]
         plots_csv = list(csv.DictReader(io.StringIO(now.files["plots.csv"].decode())))
         assert "own" in {p["training_system"] for p in plots_csv}
 
