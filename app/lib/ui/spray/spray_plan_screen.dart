@@ -98,7 +98,12 @@ class SprayPlanScreen extends ConsumerWidget {
           FactGroup(facts),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: PlanEvaluation(plan: draftOf(plan), plots: plots, products: products),
+            child: PlanEvaluation(
+              plan: draftOf(plan),
+              saved: plan,
+              plots: plots,
+              products: products,
+            ),
           ),
           SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
         ],

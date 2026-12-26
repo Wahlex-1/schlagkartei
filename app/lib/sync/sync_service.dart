@@ -402,6 +402,7 @@ class SyncService {
                 ts: DateTime.parse(d['ts'] as String),
                 notes: Value(d['notes'] as String?),
                 sprayApplicationId: Value(d['spray_application_id'] as String?),
+                fertiliserRecordId: Value(d['fertiliser_record_id'] as String?),
                 createdAt: DateTime.parse(d['created_at'] as String),
                 createdBy: d['created_by'] as String,
                 deviceId: Value(d['device_id'] as String?),

@@ -4,18 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../fertilising/fertilising_api.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
+import '../../products/product.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../stock/material_need_view.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart' show pickDate;
 import 'fert_texts.dart';
+import 'fertiliser_field.dart';
 
 /// Fertiliser plan: one fertiliser at one amount on chosen plots, checked
 /// against need and records; released it becomes a task (ADR-091).
@@ -66,7 +70,10 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
   late PlanDetail? _plan = widget.plan;
   late var _day = widget.plan?.plannedDate ?? _today();
   late final _plotIds = <String>[...?widget.plan?.plotIds];
-  late String? _productId = widget.plan?.productId;
+
+  /// Chosen in this form, perhaps just added and not in the lists yet.
+  ProductInfo? _chosen;
+  String? get _productId => _chosen?.id ?? widget.plan?.productId;
   late final _amount = TextEditingController(text: plainNumber(widget.plan?.amountKgPerHa));
   late final _notes = TextEditingController(text: widget.plan?.notes ?? '');
   late final _plotById = {for (final p in widget.plots) p.id: p};
@@ -147,6 +154,8 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
         plan = await api.patchPlan(plan.id, plan.version, status: status);
       }
       refreshFertilising(ref);
+      // This device's own overview and tasks read the synced plan.
+      unawaited(ref.read(servicesProvider)?.scheduler?.runNow());
       if (!mounted) return;
       setState(() {
         _plan = plan;
@@ -179,6 +188,8 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     try {
       final updated = await api.patchPlan(plan.id, plan.version, status: status, active: active);
       refreshFertilising(ref);
+      // This device's own overview and tasks read the synced plan.
+      unawaited(ref.read(servicesProvider)?.scheduler?.runNow());
       if (!mounted) return;
       if (active == false) {
         context.pop();
@@ -208,6 +219,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
       return s + (p == null ? 0 : amount * (p.areaM2Official ?? p.areaM2Calc) / 10000);
     });
     final fertiliser = widget.fertilisers.where((f) => f.id == _productId).firstOrNull;
+    final product = fertiliser?.toProduct() ?? _chosen;
 
     return Scaffold(
       appBar: AppBar(
@@ -265,16 +277,13 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
               ),
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              initialValue: fertiliser?.id,
-              isExpanded: true,
-              decoration: InputDecoration(labelText: l10n.fertFertiliser),
-              items: [
-                for (final f in widget.fertilisers)
-                  DropdownMenuItem(value: f.id, child: Text(f.name)),
-              ],
-              validator: (v) => v == null ? l10n.fertFertiliserRequired : null,
-              onChanged: (v) => setState(() => _productId = v),
+            FertiliserField(
+              options: [for (final f in widget.fertilisers) f.toProduct()],
+              value: _productId,
+              onChanged: (p) {
+                setState(() => _chosen = p);
+                _schedulePreview();
+              },
             ),
             if (fertiliser != null && !fertiliser.hasContent)
               Text(l10n.fertNoContent, style: TextStyle(color: theme.colorScheme.error)),
@@ -345,6 +354,23 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
                   ),
                 );
               }(),
+            const SizedBox(height: 12),
+            if (product != null && amount > 0 && status != 'done')
+              MaterialNeedCard(
+                need: fertiliserPlanNeed(
+                  product: product,
+                  amountKgPerHa: amount,
+                  plotIds: _plotIds,
+                  plots: _plotById,
+                  planId: plan?.id,
+                  recorded: {
+                    ...?ref.watch(fertRecordedPlotsProvider).value?[plan?.id],
+                    for (final p in _preview)
+                      if (plan != null && p.recorded) p.plotId,
+                  },
+                ),
+                products: {product.id: product},
+              ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _notes,

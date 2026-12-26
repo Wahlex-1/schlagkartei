@@ -2009,7 +2009,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reportProductsWithoutPrice(int count) {
-    return '$count products without a purchase price – costs incomplete';
+    return '$count products without a price – costs incomplete';
   }
 
   @override
@@ -3177,7 +3177,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get overviewStockOk => 'Stock covers all open spray plans';
+  String get overviewStockOk => 'Stock covers all open plans';
 
   @override
   String overviewMaintenanceDue(int count) {
@@ -5850,4 +5850,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get workBookedToTask => 'Task created and the work booked to it.';
+
+  @override
+  String get productAddNew => 'Add new';
+
+  @override
+  String get productAddOffline =>
+      'New products can only be added with a connection to the server. Your entries are kept.';
+
+  @override
+  String get productDensity => 'Density (kg per litre)';
+
+  @override
+  String get productDensityHint =>
+      'See the data sheet, e.g. 1.28 for UAN solution. Used to convert kg into litres.';
+
+  @override
+  String get productDensityMissing =>
+      'Density missing: kg cannot be converted into litres, the consumption is not taken from the stock.';
+
+  @override
+  String get productPiecesNoStock =>
+      'Kept in pieces: kg cannot be converted, the consumption is not taken from the stock.';
+
+  @override
+  String get needTitle => 'Material needed';
+
+  @override
+  String get needOpenPlots => 'For all plots of the plan that have no record yet.';
+
+  @override
+  String get needNeeded => 'Needed';
+
+  @override
+  String get needStock => 'In stock';
+
+  @override
+  String get needOthers => 'For other open plans';
+
+  @override
+  String get needToBuy => 'Still to buy';
+
+  @override
+  String get needEnough => 'Nothing, stock is enough';
+
+  @override
+  String get needOthersIncomplete =>
+      'What other fertiliser plans need is missing here because the density is missing.';
+
+  @override
+  String get fertStockUnit => 'Stock unit';
+
+  @override
+  String get stockFromFertRecord => 'from fertiliser record';
+
+  @override
+  String get priceTitle => 'Fixed prices';
+
+  @override
+  String get priceHint =>
+      'Used as long as no purchase with a price has been booked. A purchase price always goes first.';
+
+  @override
+  String get priceNone => 'No fixed price entered';
+
+  @override
+  String get priceAdd => 'Add price';
+
+  @override
+  String get priceEdit => 'Edit price';
+
+  @override
+  String get priceExists => 'There is already a price for this day.';
+
+  @override
+  String needPackages(String quantity, int count, String size) {
+    return '$quantity ($count × $size)';
+  }
+
+  @override
+  String priceLabel(String unit) {
+    return 'Price (€ per $unit)';
+  }
+
+  @override
+  String reportProductsWithoutDensity(int count) {
+    return '$count fertilisers without density: quantity and costs missing – costs incomplete';
+  }
 }

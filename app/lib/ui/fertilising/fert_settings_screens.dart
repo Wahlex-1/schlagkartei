@@ -4,7 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/units.dart';
 import '../../fertilising/fertilising_api.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../products/product.dart';
+import '../../sync/server_features.dart';
 import '../messages.dart';
+import '../products/add_product.dart';
+import '../products/product_dialogs.dart';
 import '../products/product_texts.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/readable.dart';
@@ -27,7 +31,7 @@ class FertilisersScreen extends ConsumerWidget {
       final names = {for (final f in have) f.name};
       final chosen = await showAppSheet<List<String>>(
         context,
-        builder: (_) => _CatalogPicker(
+        builder: (_) => CatalogPicker(
           fertilisers: [
             for (final f in catalog.fertilisers)
               if (!names.contains(f.name)) f,
@@ -62,8 +66,10 @@ class FertilisersScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.add),
         label: Text(l10n.fertFertiliserAdd),
-        onPressed: () =>
-            showAppSheet<void>(context, builder: (_) => const _FertiliserForm(fertiliser: null)),
+        onPressed: () => showAppSheet<Fertiliser>(
+          context,
+          builder: (_) => const FertiliserForm(fertiliser: null),
+        ),
       ),
       body: switch (fertilisers) {
         AsyncData(:final value) when value.isEmpty => Center(
@@ -89,8 +95,10 @@ class FertilisersScreen extends ConsumerWidget {
                     ),
                     enabled: f.active,
                     trailing: f.solidOrganic ? const Icon(Icons.compost_outlined) : null,
-                    onTap: () =>
-                        showAppSheet<void>(context, builder: (_) => _FertiliserForm(fertiliser: f)),
+                    onTap: () => showAppSheet<Fertiliser>(
+                      context,
+                      builder: (_) => FertiliserForm(fertiliser: f),
+                    ),
                   ),
               ],
             ),
@@ -103,59 +111,88 @@ class FertilisersScreen extends ConsumerWidget {
   }
 }
 
-class _CatalogPicker extends StatefulWidget {
-  const _CatalogPicker({required this.fertilisers});
+/// Fertilisers of the RLP list; returns the chosen names.
+class CatalogPicker extends StatefulWidget {
+  const CatalogPicker({required this.fertilisers, this.single = false, super.key});
 
   final List<CatalogFertiliser> fertilisers;
 
+  /// One tap chooses one, for a form that needs a single fertiliser (ADR-110).
+  final bool single;
+
   @override
-  State<_CatalogPicker> createState() => _CatalogPickerState();
+  State<CatalogPicker> createState() => _CatalogPickerState();
 }
 
-class _CatalogPickerState extends State<_CatalogPicker> {
+class _CatalogPickerState extends State<CatalogPicker> {
   final _chosen = <String>{};
+  var _query = '';
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     String c(double v) => Units.decimal(v, locale, digits: v % 1 == 0 ? 0 : 2);
+    final shown = [
+      for (final f in widget.fertilisers)
+        if (_query.isEmpty || f.name.toLowerCase().contains(_query)) f,
+    ];
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.fertFromCatalog),
         actions: [
-          TextButton(
-            onPressed: _chosen.isEmpty ? null : () => Navigator.pop(context, _chosen.toList()),
-            child: Text(l10n.fertAddCount(_chosen.length)),
-          ),
+          if (!widget.single)
+            TextButton(
+              onPressed: _chosen.isEmpty ? null : () => Navigator.pop(context, _chosen.toList()),
+              child: Text(l10n.fertAddCount(_chosen.length)),
+            ),
         ],
       ),
       body: ListView(
         children: [
-          for (final f in widget.fertilisers)
-            CheckboxListTile(
-              value: _chosen.contains(f.name),
-              title: Text(f.name),
-              subtitle: Text(l10n.fertContentLine(c(f.n), c(f.effect), c(f.p2o5), c(f.k2o))),
-              onChanged: (v) =>
-                  setState(() => v == true ? _chosen.add(f.name) : _chosen.remove(f.name)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: TextField(
+              decoration: InputDecoration(
+                prefixIcon: const Icon(Icons.search),
+                hintText: l10n.productsSearch,
+                isDense: true,
+              ),
+              onChanged: (q) => setState(() => _query = q.trim().toLowerCase()),
             ),
+          ),
+          for (final f in shown)
+            if (widget.single)
+              ListTile(
+                title: Text(f.name),
+                subtitle: Text(l10n.fertContentLine(c(f.n), c(f.effect), c(f.p2o5), c(f.k2o))),
+                onTap: () => Navigator.pop(context, [f.name]),
+              )
+            else
+              CheckboxListTile(
+                value: _chosen.contains(f.name),
+                title: Text(f.name),
+                subtitle: Text(l10n.fertContentLine(c(f.n), c(f.effect), c(f.p2o5), c(f.k2o))),
+                onChanged: (v) =>
+                    setState(() => v == true ? _chosen.add(f.name) : _chosen.remove(f.name)),
+              ),
         ],
       ),
     );
   }
 }
 
-class _FertiliserForm extends ConsumerStatefulWidget {
-  const _FertiliserForm({required this.fertiliser});
+/// Creates ([fertiliser] null) or changes a fertiliser; returns the saved one.
+class FertiliserForm extends ConsumerStatefulWidget {
+  const FertiliserForm({required this.fertiliser, super.key});
 
   final Fertiliser? fertiliser;
 
   @override
-  ConsumerState<_FertiliserForm> createState() => _FertiliserFormState();
+  ConsumerState<FertiliserForm> createState() => _FertiliserFormState();
 }
 
-class _FertiliserFormState extends ConsumerState<_FertiliserForm> {
+class _FertiliserFormState extends ConsumerState<FertiliserForm> {
   final _form = GlobalKey<FormState>();
   late final f = widget.fertiliser;
   late final _name = TextEditingController(text: f?.name ?? '');
@@ -164,6 +201,9 @@ class _FertiliserFormState extends ConsumerState<_FertiliserForm> {
   late final _p = TextEditingController(text: plainNumber(f?.p2o5 ?? 0));
   late final _k = TextEditingController(text: plainNumber(f?.k2o ?? 0));
   late final _notes = TextEditingController(text: f?.notes ?? '');
+  late var _unit = f?.unit ?? ProductUnit.kg;
+  late final _package = TextEditingController(text: plainNumber(f?.packageSize, digits: 3));
+  late final _density = TextEditingController(text: plainNumber(f?.densityKgPerL, digits: 3));
   late var _solid = f?.solidOrganic ?? false;
   late var _active = f?.active ?? true;
   var _apply = false;
@@ -171,7 +211,7 @@ class _FertiliserFormState extends ConsumerState<_FertiliserForm> {
 
   @override
   void dispose() {
-    for (final c in [_name, _n, _effect, _p, _k, _notes]) {
+    for (final c in [_name, _n, _effect, _p, _k, _notes, _package, _density]) {
       c.dispose();
     }
     super.dispose();
@@ -185,6 +225,15 @@ class _FertiliserFormState extends ConsumerState<_FertiliserForm> {
           Units.parse(_p.text) != f!.p2o5 ||
           Units.parse(_k.text) != f!.k2o);
 
+  /// Whether the server knows unit, package and density here (ADR-110).
+  bool get _stocked =>
+      ref.read(serverFeaturesProvider).value?.contains(ServerFeature.materialCosts) ?? false;
+
+  /// Records can follow a new content, and one in litres also its density: that also
+  /// books what could not be converted before.
+  bool get _canApply =>
+      _contentChanged || (f != null && _stocked && (_unit == ProductUnit.l || _unit != f!.unit));
+
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     final api = ref.read(fertilisingApiProvider);
@@ -197,24 +246,32 @@ class _FertiliserFormState extends ConsumerState<_FertiliserForm> {
       'k2o_per_dt': Units.parse(_k.text) ?? 0,
       'solid_organic': _solid,
       'notes': _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+      if (_stocked) ...{
+        'unit': _unit.name,
+        'package_size': Units.parse(_package.text),
+        // Kept when the unit is changed for a moment and back.
+        if (_unit == ProductUnit.l) 'density_kg_per_l': Units.parse(_density.text),
+      },
     };
     setState(() => _busy = true);
     try {
+      final Fertiliser saved;
       if (f == null) {
-        await api.createFertiliser(body);
+        saved = await api.createFertiliser(body);
       } else {
-        final saved = await api.updateFertiliser(f!.id, {
+        saved = await api.updateFertiliser(f!.id, {
           ...body,
           'version': f!.version,
           'active': _active,
-          if (_apply && _contentChanged) 'apply_to_season': ref.read(fertSeasonProvider),
+          if (_apply && _canApply) 'apply_to_season': ref.read(fertSeasonProvider),
         });
         if (saved.corrected > 0 && mounted) {
           showSnack(context, l10n.fertCorrected(saved.corrected));
         }
       }
       refreshFertilising(ref);
-      if (mounted) Navigator.pop(context);
+      refreshProducts(ref);
+      if (mounted) Navigator.pop(context, saved);
     } on Object catch (e) {
       if (mounted) showSnack(context, errorText(l10n, e));
     } finally {
@@ -274,6 +331,33 @@ class _FertiliserFormState extends ConsumerState<_FertiliserForm> {
             ),
             const SizedBox(height: 4),
             Text(l10n.fertContentHint, style: Theme.of(context).textTheme.bodySmall),
+            if (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.materialCosts) ??
+                false) ...[
+              const SizedBox(height: 12),
+              Text(l10n.fertStockUnit, style: Theme.of(context).textTheme.bodySmall),
+              const SizedBox(height: 4),
+              SegmentedButton<ProductUnit>(
+                segments: [
+                  for (final u in ProductUnit.values)
+                    ButtonSegment(value: u, label: Text(productUnitText(l10n, u))),
+                ],
+                selected: {_unit},
+                onSelectionChanged: (v) => setState(() => _unit = v.single),
+              ),
+              if (_unit == ProductUnit.l) DensityField(controller: _density),
+              TextFormField(
+                controller: _package,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: l10n.productPackageSize(productUnitText(l10n, _unit)),
+                ),
+                validator: (v) {
+                  if ((v ?? '').trim().isEmpty) return null;
+                  final size = Units.parse(v!);
+                  return size == null || size <= 0 ? l10n.stockInvalidNumber : null;
+                },
+              ),
+            ],
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.fertSolid),
@@ -288,7 +372,7 @@ class _FertiliserFormState extends ConsumerState<_FertiliserForm> {
                 value: _active,
                 onChanged: (v) => setState(() => _active = v),
               ),
-            if (_contentChanged)
+            if (_canApply)
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.fertApplyToSeason(ref.watch(fertSeasonProvider))),

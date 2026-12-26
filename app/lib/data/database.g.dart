@@ -6559,6 +6559,17 @@ class $LocalStockMovementsTable extends LocalStockMovements
         type: DriftSqlType.string,
         requiredDuringInsert: false,
       );
+  static const VerificationMeta _fertiliserRecordIdMeta =
+      const VerificationMeta('fertiliserRecordId');
+  @override
+  late final GeneratedColumn<String> fertiliserRecordId =
+      GeneratedColumn<String>(
+        'fertiliser_record_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -6664,6 +6675,7 @@ class $LocalStockMovementsTable extends LocalStockMovements
     ts,
     notes,
     sprayApplicationId,
+    fertiliserRecordId,
     createdAt,
     createdBy,
     deviceId,
@@ -6764,6 +6776,15 @@ class $LocalStockMovementsTable extends LocalStockMovements
         sprayApplicationId.isAcceptableOrUnknown(
           data['spray_application_id']!,
           _sprayApplicationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fertiliser_record_id')) {
+      context.handle(
+        _fertiliserRecordIdMeta,
+        fertiliserRecordId.isAcceptableOrUnknown(
+          data['fertiliser_record_id']!,
+          _fertiliserRecordIdMeta,
         ),
       );
     }
@@ -6869,6 +6890,10 @@ class $LocalStockMovementsTable extends LocalStockMovements
         DriftSqlType.string,
         data['${effectivePrefix}spray_application_id'],
       ),
+      fertiliserRecordId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fertiliser_record_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -6928,6 +6953,9 @@ class LocalStockMovement extends DataClass
   final DateTime ts;
   final String? notes;
   final String? sprayApplicationId;
+
+  /// Consumption the server booked for this fertiliser record (ADR-110).
+  final String? fertiliserRecordId;
   final DateTime createdAt;
   final String createdBy;
   final String? deviceId;
@@ -6948,6 +6976,7 @@ class LocalStockMovement extends DataClass
     required this.ts,
     this.notes,
     this.sprayApplicationId,
+    this.fertiliserRecordId,
     required this.createdAt,
     required this.createdBy,
     this.deviceId,
@@ -6982,6 +7011,9 @@ class LocalStockMovement extends DataClass
     }
     if (!nullToAbsent || sprayApplicationId != null) {
       map['spray_application_id'] = Variable<String>(sprayApplicationId);
+    }
+    if (!nullToAbsent || fertiliserRecordId != null) {
+      map['fertiliser_record_id'] = Variable<String>(fertiliserRecordId);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['created_by'] = Variable<String>(createdBy);
@@ -7031,6 +7063,9 @@ class LocalStockMovement extends DataClass
       sprayApplicationId: sprayApplicationId == null && nullToAbsent
           ? const Value.absent()
           : Value(sprayApplicationId),
+      fertiliserRecordId: fertiliserRecordId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fertiliserRecordId),
       createdAt: Value(createdAt),
       createdBy: Value(createdBy),
       deviceId: deviceId == null && nullToAbsent
@@ -7069,6 +7104,9 @@ class LocalStockMovement extends DataClass
       sprayApplicationId: serializer.fromJson<String?>(
         json['sprayApplicationId'],
       ),
+      fertiliserRecordId: serializer.fromJson<String?>(
+        json['fertiliserRecordId'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       createdBy: serializer.fromJson<String>(json['createdBy']),
       deviceId: serializer.fromJson<String?>(json['deviceId']),
@@ -7096,6 +7134,7 @@ class LocalStockMovement extends DataClass
       'ts': serializer.toJson<DateTime>(ts),
       'notes': serializer.toJson<String?>(notes),
       'sprayApplicationId': serializer.toJson<String?>(sprayApplicationId),
+      'fertiliserRecordId': serializer.toJson<String?>(fertiliserRecordId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'createdBy': serializer.toJson<String>(createdBy),
       'deviceId': serializer.toJson<String?>(deviceId),
@@ -7121,6 +7160,7 @@ class LocalStockMovement extends DataClass
     DateTime? ts,
     Value<String?> notes = const Value.absent(),
     Value<String?> sprayApplicationId = const Value.absent(),
+    Value<String?> fertiliserRecordId = const Value.absent(),
     DateTime? createdAt,
     String? createdBy,
     Value<String?> deviceId = const Value.absent(),
@@ -7145,6 +7185,9 @@ class LocalStockMovement extends DataClass
     sprayApplicationId: sprayApplicationId.present
         ? sprayApplicationId.value
         : this.sprayApplicationId,
+    fertiliserRecordId: fertiliserRecordId.present
+        ? fertiliserRecordId.value
+        : this.fertiliserRecordId,
     createdAt: createdAt ?? this.createdAt,
     createdBy: createdBy ?? this.createdBy,
     deviceId: deviceId.present ? deviceId.value : this.deviceId,
@@ -7175,6 +7218,9 @@ class LocalStockMovement extends DataClass
       sprayApplicationId: data.sprayApplicationId.present
           ? data.sprayApplicationId.value
           : this.sprayApplicationId,
+      fertiliserRecordId: data.fertiliserRecordId.present
+          ? data.fertiliserRecordId.value
+          : this.fertiliserRecordId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
       deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
@@ -7206,6 +7252,7 @@ class LocalStockMovement extends DataClass
           ..write('ts: $ts, ')
           ..write('notes: $notes, ')
           ..write('sprayApplicationId: $sprayApplicationId, ')
+          ..write('fertiliserRecordId: $fertiliserRecordId, ')
           ..write('createdAt: $createdAt, ')
           ..write('createdBy: $createdBy, ')
           ..write('deviceId: $deviceId, ')
@@ -7231,6 +7278,7 @@ class LocalStockMovement extends DataClass
     ts,
     notes,
     sprayApplicationId,
+    fertiliserRecordId,
     createdAt,
     createdBy,
     deviceId,
@@ -7255,6 +7303,7 @@ class LocalStockMovement extends DataClass
           other.ts == this.ts &&
           other.notes == this.notes &&
           other.sprayApplicationId == this.sprayApplicationId &&
+          other.fertiliserRecordId == this.fertiliserRecordId &&
           other.createdAt == this.createdAt &&
           other.createdBy == this.createdBy &&
           other.deviceId == this.deviceId &&
@@ -7277,6 +7326,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
   final Value<DateTime> ts;
   final Value<String?> notes;
   final Value<String?> sprayApplicationId;
+  final Value<String?> fertiliserRecordId;
   final Value<DateTime> createdAt;
   final Value<String> createdBy;
   final Value<String?> deviceId;
@@ -7298,6 +7348,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
     this.ts = const Value.absent(),
     this.notes = const Value.absent(),
     this.sprayApplicationId = const Value.absent(),
+    this.fertiliserRecordId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.createdBy = const Value.absent(),
     this.deviceId = const Value.absent(),
@@ -7320,6 +7371,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
     required DateTime ts,
     this.notes = const Value.absent(),
     this.sprayApplicationId = const Value.absent(),
+    this.fertiliserRecordId = const Value.absent(),
     required DateTime createdAt,
     required String createdBy,
     this.deviceId = const Value.absent(),
@@ -7349,6 +7401,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
     Expression<DateTime>? ts,
     Expression<String>? notes,
     Expression<String>? sprayApplicationId,
+    Expression<String>? fertiliserRecordId,
     Expression<DateTime>? createdAt,
     Expression<String>? createdBy,
     Expression<String>? deviceId,
@@ -7372,6 +7425,8 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
       if (notes != null) 'notes': notes,
       if (sprayApplicationId != null)
         'spray_application_id': sprayApplicationId,
+      if (fertiliserRecordId != null)
+        'fertiliser_record_id': fertiliserRecordId,
       if (createdAt != null) 'created_at': createdAt,
       if (createdBy != null) 'created_by': createdBy,
       if (deviceId != null) 'device_id': deviceId,
@@ -7396,6 +7451,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
     Value<DateTime>? ts,
     Value<String?>? notes,
     Value<String?>? sprayApplicationId,
+    Value<String?>? fertiliserRecordId,
     Value<DateTime>? createdAt,
     Value<String>? createdBy,
     Value<String?>? deviceId,
@@ -7418,6 +7474,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
       ts: ts ?? this.ts,
       notes: notes ?? this.notes,
       sprayApplicationId: sprayApplicationId ?? this.sprayApplicationId,
+      fertiliserRecordId: fertiliserRecordId ?? this.fertiliserRecordId,
       createdAt: createdAt ?? this.createdAt,
       createdBy: createdBy ?? this.createdBy,
       deviceId: deviceId ?? this.deviceId,
@@ -7466,6 +7523,9 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
     if (sprayApplicationId.present) {
       map['spray_application_id'] = Variable<String>(sprayApplicationId.value);
     }
+    if (fertiliserRecordId.present) {
+      map['fertiliser_record_id'] = Variable<String>(fertiliserRecordId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -7512,6 +7572,7 @@ class LocalStockMovementsCompanion extends UpdateCompanion<LocalStockMovement> {
           ..write('ts: $ts, ')
           ..write('notes: $notes, ')
           ..write('sprayApplicationId: $sprayApplicationId, ')
+          ..write('fertiliserRecordId: $fertiliserRecordId, ')
           ..write('createdAt: $createdAt, ')
           ..write('createdBy: $createdBy, ')
           ..write('deviceId: $deviceId, ')
@@ -26876,6 +26937,7 @@ typedef $$LocalStockMovementsTableCreateCompanionBuilder =
       required DateTime ts,
       Value<String?> notes,
       Value<String?> sprayApplicationId,
+      Value<String?> fertiliserRecordId,
       required DateTime createdAt,
       required String createdBy,
       Value<String?> deviceId,
@@ -26899,6 +26961,7 @@ typedef $$LocalStockMovementsTableUpdateCompanionBuilder =
       Value<DateTime> ts,
       Value<String?> notes,
       Value<String?> sprayApplicationId,
+      Value<String?> fertiliserRecordId,
       Value<DateTime> createdAt,
       Value<String> createdBy,
       Value<String?> deviceId,
@@ -26971,6 +27034,11 @@ class $$LocalStockMovementsTableFilterComposer
 
   ColumnFilters<String> get sprayApplicationId => $composableBuilder(
     column: $table.sprayApplicationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fertiliserRecordId => $composableBuilder(
+    column: $table.fertiliserRecordId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -27080,6 +27148,11 @@ class $$LocalStockMovementsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get fertiliserRecordId => $composableBuilder(
+    column: $table.fertiliserRecordId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -27171,6 +27244,11 @@ class $$LocalStockMovementsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get fertiliserRecordId => $composableBuilder(
+    column: $table.fertiliserRecordId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -27256,6 +27334,7 @@ class $$LocalStockMovementsTableTableManager
                 Value<DateTime> ts = const Value.absent(),
                 Value<String?> notes = const Value.absent(),
                 Value<String?> sprayApplicationId = const Value.absent(),
+                Value<String?> fertiliserRecordId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<String> createdBy = const Value.absent(),
                 Value<String?> deviceId = const Value.absent(),
@@ -27277,6 +27356,7 @@ class $$LocalStockMovementsTableTableManager
                 ts: ts,
                 notes: notes,
                 sprayApplicationId: sprayApplicationId,
+                fertiliserRecordId: fertiliserRecordId,
                 createdAt: createdAt,
                 createdBy: createdBy,
                 deviceId: deviceId,
@@ -27300,6 +27380,7 @@ class $$LocalStockMovementsTableTableManager
                 required DateTime ts,
                 Value<String?> notes = const Value.absent(),
                 Value<String?> sprayApplicationId = const Value.absent(),
+                Value<String?> fertiliserRecordId = const Value.absent(),
                 required DateTime createdAt,
                 required String createdBy,
                 Value<String?> deviceId = const Value.absent(),
@@ -27321,6 +27402,7 @@ class $$LocalStockMovementsTableTableManager
                 ts: ts,
                 notes: notes,
                 sprayApplicationId: sprayApplicationId,
+                fertiliserRecordId: fertiliserRecordId,
                 createdAt: createdAt,
                 createdBy: createdBy,
                 deviceId: deviceId,

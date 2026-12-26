@@ -62,12 +62,13 @@ List<double> authorisedDoses(ProductInfo product, Set<String> crops) => [
       for (final d in use.doses) ?doseInUnit(d, product.unit),
 ];
 
+/// [stock] is null where it is not shown, or shown in a table of its own (ADR-110).
 List<PlanWarning> checkPlan({
   required DateTime day,
   required List<PlotInfo> plots,
   required List<(ProductInfo, double)> items,
   required Map<String, double> totals,
-  required Map<String, double> stock,
+  required Map<String, double>? stock,
 }) {
   final warnings = <PlanWarning>[];
   for (final (product, dose) in items) {
@@ -88,6 +89,7 @@ List<PlanWarning> checkPlan({
         }
       }
     }
+    if (stock == null) continue;
     final needed = totals[product.id] ?? 0;
     final available = stock[product.id] ?? 0;
     if (needed > available + 1e-9) {
@@ -114,7 +116,7 @@ List<PlanWarning> checkApplication({
   required List<PlotInfo> plots,
   required List<(ProductInfo, double)> items,
   required Map<String, double> totals,
-  required Map<String, double> stock,
+  required Map<String, double>? stock,
 }) {
   final warnings = checkPlan(day: day, plots: plots, items: items, totals: totals, stock: stock);
   final stage = int.tryParse(bbchStage);

@@ -13,6 +13,7 @@ import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
+import '../products/add_product.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../widgets/readable.dart';
@@ -97,6 +98,15 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
 
   late final _productById = {for (final p in widget.products) p.id: p};
   late final _plotById = {for (final p in widget.plots) p.id: p};
+
+  @override
+  void didUpdateWidget(_PlanForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Products added or changed while the form is open (ADR-110).
+    for (final p in widget.products) {
+      _productById[p.id] = p;
+    }
+  }
 
   @override
   void dispose() {
@@ -189,7 +199,9 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
         ],
       ),
     );
-    if (product == null) return;
+    // From the search one already chosen may come back.
+    if (product == null || taken.contains(product.id)) return;
+    _productById[product.id] = product;
     final suggestions = doseSuggestions(product, _crops);
     setState(() => _items.add(_Item(product, suggestions.length == 1 ? suggestions.single : null)));
   }
@@ -375,7 +387,12 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
               maxLines: 4,
             ),
             const SizedBox(height: 16),
-            PlanEvaluation(plan: _draft, plots: _plotById, products: _productById),
+            PlanEvaluation(
+              plan: _draft,
+              saved: widget.plan,
+              plots: _plotById,
+              products: _productById,
+            ),
             const SizedBox(height: 24),
           ],
         ),
@@ -384,7 +401,8 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
   }
 }
 
-/// Picks one of [products]; returns null if cancelled.
+/// Picks one of [products] or, for `admin`, a new one (ADR-110); returns null if
+/// cancelled.
 class ProductPickerDialog extends StatefulWidget {
   const ProductPickerDialog({required this.products, super.key});
 
@@ -419,6 +437,10 @@ class _ProductPickerDialogState extends State<ProductPickerDialog> {
                 isDense: true,
               ),
               onChanged: (q) => setState(() => _query = q.trim().toLowerCase()),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: AddProductButton(onAdded: (p) => Navigator.pop(context, p)),
             ),
             Expanded(
               child: shown.isEmpty

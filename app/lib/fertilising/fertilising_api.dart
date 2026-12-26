@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../api/api_client.dart';
+import '../products/product.dart';
 
 /// Online part of fertilising for `admin` (ADR-091): fertilisers, need, areas,
 /// rules, plans, record corrections, evaluation and export.
@@ -28,8 +29,13 @@ class FertilisingApi {
         await api.patch('$_base/fertilisers/$id', body: body) as Map<String, dynamic>,
       );
 
-  Future<void> addFromCatalog(List<String> names) =>
-      api.post('$_base/fertilisers/from-catalog', body: {'names': names});
+  Future<List<Fertiliser>> addFromCatalog(List<String> names) async => [
+    for (final f in await api.post(
+      '$_base/fertilisers/from-catalog',
+      body: {'names': names},
+    ) as List<dynamic>)
+      Fertiliser.fromJson(f as Map<String, dynamic>),
+  ];
 
   // areas
 
@@ -237,6 +243,9 @@ class Fertiliser {
     this.k2o,
     this.manufacturer,
     this.notes,
+    this.unit = ProductUnit.kg,
+    this.packageSize,
+    this.densityKgPerL,
     this.corrected = 0,
   });
 
@@ -250,6 +259,10 @@ class Fertiliser {
     k2o: _num(j['k2o_per_dt']),
     solidOrganic: j['solid_organic'] as bool? ?? false,
     notes: j['notes'] as String?,
+    // Older servers do not tell how it is stocked.
+    unit: ProductUnit.values.asNameMap()[j['unit']] ?? ProductUnit.kg,
+    packageSize: _num(j['package_size']),
+    densityKgPerL: _num(j['density_kg_per_l']),
     active: j['active'] as bool? ?? true,
     version: j['version'] as int,
     corrected: j['corrected'] as int? ?? 0,
@@ -272,7 +285,27 @@ class Fertiliser {
   /// Records rewritten by the last change.
   final int corrected;
 
+  /// How it is stocked (ADR-110).
+  final ProductUnit unit;
+  final double? packageSize;
+  final double? densityKgPerL;
+
   bool get hasContent => n != null;
+
+  /// As in the product list, before that has caught up with a new fertiliser.
+  ProductInfo toProduct() => ProductInfo(
+    id: id,
+    kind: ProductKind.fertilizer,
+    name: name,
+    unit: unit,
+    isFromBvl: false,
+    manufacturer: manufacturer,
+    packageSize: packageSize,
+    densityKgPerL: densityKgPerL,
+    notes: notes,
+    version: version,
+    active: active,
+  );
 }
 
 class Zone {

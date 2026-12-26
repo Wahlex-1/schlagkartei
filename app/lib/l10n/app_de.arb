@@ -1283,7 +1283,7 @@
       }
     }
   },
-  "reportProductsWithoutPrice": "{count} Mittel ohne Einkaufspreis – Kosten unvollständig",
+  "reportProductsWithoutPrice": "{count} Mittel ohne Preis – Kosten unvollständig",
   "@reportProductsWithoutPrice": {
     "placeholders": {
       "count": {
@@ -2105,7 +2105,7 @@
       }
     }
   },
-  "overviewStockOk": "Bestand reicht für alle offenen Spritzpläne",
+  "overviewStockOk": "Bestand reicht für alle offenen Pläne",
   "overviewMaintenanceDue": "Wartung fällig: {count}",
   "@overviewMaintenanceDue": {
     "placeholders": {
@@ -3833,5 +3833,57 @@
   "workBookLaterHint": "Erledigte Arbeit mit Tag und Uhrzeit eintragen.",
   "liveNoTaskHint": "Ohne Aufgabe. Die Betriebsleitung kann die Aufgabe später dazu anlegen.",
   "workAddTask": "Aufgabe dazu anlegen",
-  "workBookedToTask": "Aufgabe angelegt und die Arbeit ihr zugeordnet."
+  "workBookedToTask": "Aufgabe angelegt und die Arbeit ihr zugeordnet.",
+  "productAddNew": "Neu hinzufügen",
+  "productAddOffline": "Neue Mittel lassen sich nur mit Verbindung zum Server anlegen. Deine Eingaben bleiben erhalten.",
+  "productDensity": "Dichte (kg je Liter)",
+  "productDensityHint": "Steht auf dem Datenblatt, z. B. 1,28 für AHL. Damit wird die Menge in kg in Liter umgerechnet.",
+  "productDensityMissing": "Dichte fehlt: kg lassen sich nicht in Liter umrechnen, der Verbrauch geht nicht vom Lager ab.",
+  "productPiecesNoStock": "In Stück geführt: kg lassen sich nicht umrechnen, der Verbrauch geht nicht vom Lager ab.",
+  "needTitle": "Materialbedarf",
+  "needOpenPlots": "Für alle Schläge des Plans, die noch keine Aufzeichnung haben.",
+  "needNeeded": "Gebraucht",
+  "needStock": "Im Lager",
+  "needOthers": "Für andere offene Pläne",
+  "needToBuy": "Noch zu kaufen",
+  "needEnough": "Nichts, Bestand reicht",
+  "needOthersIncomplete": "Der Bedarf anderer Düngepläne fehlt hier, weil die Dichte fehlt.",
+  "fertStockUnit": "Einheit im Lager",
+  "stockFromFertRecord": "aus Düngeaufzeichnung",
+  "priceTitle": "Feste Preise",
+  "priceHint": "Gilt, solange für das Mittel noch kein Einkauf mit Preis gebucht ist. Ein Einkaufspreis geht immer vor.",
+  "priceNone": "Kein fester Preis hinterlegt",
+  "priceAdd": "Preis hinzufügen",
+  "priceEdit": "Preis ändern",
+  "priceExists": "Für diesen Tag gibt es schon einen Preis.",
+  "needPackages": "{quantity} ({count} × {size})",
+  "@needPackages": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "priceLabel": "Preis (€ je {unit})",
+  "@priceLabel": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "reportProductsWithoutDensity": "{count} Dünger ohne Dichte: Menge und Kosten fehlen – Kosten unvollständig",
+  "@reportProductsWithoutDensity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

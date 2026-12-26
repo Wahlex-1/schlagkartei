@@ -64,4 +64,19 @@ class ReportApi {
 
   Future<void> removeMachineHours(String id, int version) =>
       _api.patch('/api/v1/admin/machine-hours/$id', body: {'version': version, 'active': false});
+
+  /// Fixed prices of a product, newest first (ADR-110).
+  Future<List<ProductPriceInfo>> productPrices(String productId) async => [
+    for (final j in await _api.get(
+      '/api/v1/admin/product-prices',
+      query: {'product_id': productId},
+    ) as List<dynamic>)
+      ProductPriceInfo.fromJson(j as Map<String, dynamic>),
+  ];
+
+  Future<void> createProductPrice(Map<String, Object?> body) =>
+      _api.post('/api/v1/admin/product-prices', body: body);
+
+  Future<void> updateProductPrice(String id, int version, Map<String, Object?> changes) =>
+      _api.patch('/api/v1/admin/product-prices/$id', body: {'version': version, ...changes});
 }

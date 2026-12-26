@@ -8,12 +8,14 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/plan_checks.dart';
+import '../../spray/spray_application.dart';
 import '../../spray/spray_plan.dart';
 import '../../spray/tank_calculator.dart';
 import '../messages.dart';
 import '../products/product_texts.dart';
-import '../stock/stock_section.dart';
+import '../stock/material_need_view.dart';
 import '../stock/stock_texts.dart';
+import 'application_texts.dart';
 
 /// Upper bound for tank volume, water and dose in the forms: far above any
 /// real value, low enough to catch extra digits.
@@ -222,22 +224,28 @@ class WarningsView extends StatelessWidget {
   }
 }
 
-/// Tank mix and warnings of [plan], from the data on this device.
+/// Tank mix, warnings and material need of [plan], from the data on this device.
 class PlanEvaluation extends ConsumerWidget {
   const PlanEvaluation({
     required this.plan,
     required this.plots,
     required this.products,
+    this.saved,
     super.key,
   });
 
   final SprayPlanDraft plan;
+
+  /// The plan as it is stored; null while it is new.
+  final SprayPlanInfo? saved;
   final Map<String, PlotInfo> plots;
   final Map<String, ProductInfo> products;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final stock = ref.watch(stockProvider).value ?? const <String, double>{};
+    final applications = ref.watch(sprayApplicationsProvider).value ?? const [];
+    // The tank mix lists the quantities already: without the stock the table adds nothing.
+    final showNeed = ref.watch(stockVisibleProvider) && saved?.status != SprayPlanStatus.done;
     final result = tankOf(plan, plots);
     final warnings = checkPlan(
       day: plan.plannedDate,
@@ -247,12 +255,23 @@ class PlanEvaluation extends ConsumerWidget {
           if (products[i.productId] case final p?) (p, i.dosePerHa),
       ],
       totals: result.products,
-      stock: stock,
+      // The table below shows what is missing.
+      stock: null,
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         WarningsView(warnings: warnings),
+        if (showNeed)
+          MaterialNeedCard(
+            need: sprayPlanNeed(
+              plan,
+              plots,
+              planId: saved?.id,
+              recorded: saved == null ? const {} : recordedPlots(applications, saved!.id),
+            ),
+            products: products,
+          ),
         TankView(plan: plan, result: result, plots: plots, products: products),
       ],
     );

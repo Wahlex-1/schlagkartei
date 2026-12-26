@@ -339,6 +339,8 @@ class _Summary extends StatelessWidget {
             Units.decimal(t.machineHoursWithoutRate, locale, digits: 1),
           ),
         if (t.productsWithoutPrice > 0) l10n.reportProductsWithoutPrice(t.productsWithoutPrice),
+        if (t.productsWithoutDensity > 0)
+          l10n.reportProductsWithoutDensity(t.productsWithoutDensity),
       ],
     ];
     return Column(

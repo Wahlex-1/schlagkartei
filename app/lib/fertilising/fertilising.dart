@@ -195,3 +195,13 @@ List<FertiliserRecordInfo> validFertiliserRecords(Iterable<FertiliserRecordInfo>
     return byDay != 0 ? byDay : b.id.compareTo(a.id);
   });
 }
+
+/// Plots of every plan that have a valid record; rejected ones do not count.
+Map<String, Set<String>> recordedFertiliserPlots(Iterable<FertiliserRecordInfo> all) {
+  final result = <String, Set<String>>{};
+  final counted = all.where((r) => r.syncState != RowSyncState.rejected);
+  for (final r in validFertiliserRecords(counted)) {
+    if (r.planId case final planId?) (result[planId] ??= {}).add(r.plotId);
+  }
+  return result;
+}

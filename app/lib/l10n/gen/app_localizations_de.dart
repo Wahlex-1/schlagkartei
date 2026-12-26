@@ -2015,7 +2015,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String reportProductsWithoutPrice(int count) {
-    return '$count Mittel ohne Einkaufspreis – Kosten unvollständig';
+    return '$count Mittel ohne Preis – Kosten unvollständig';
   }
 
   @override
@@ -3187,7 +3187,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get overviewStockOk => 'Bestand reicht für alle offenen Spritzpläne';
+  String get overviewStockOk => 'Bestand reicht für alle offenen Pläne';
 
   @override
   String overviewMaintenanceDue(int count) {
@@ -5869,4 +5869,91 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get workBookedToTask => 'Aufgabe angelegt und die Arbeit ihr zugeordnet.';
+
+  @override
+  String get productAddNew => 'Neu hinzufügen';
+
+  @override
+  String get productAddOffline =>
+      'Neue Mittel lassen sich nur mit Verbindung zum Server anlegen. Deine Eingaben bleiben erhalten.';
+
+  @override
+  String get productDensity => 'Dichte (kg je Liter)';
+
+  @override
+  String get productDensityHint =>
+      'Steht auf dem Datenblatt, z. B. 1,28 für AHL. Damit wird die Menge in kg in Liter umgerechnet.';
+
+  @override
+  String get productDensityMissing =>
+      'Dichte fehlt: kg lassen sich nicht in Liter umrechnen, der Verbrauch geht nicht vom Lager ab.';
+
+  @override
+  String get productPiecesNoStock =>
+      'In Stück geführt: kg lassen sich nicht umrechnen, der Verbrauch geht nicht vom Lager ab.';
+
+  @override
+  String get needTitle => 'Materialbedarf';
+
+  @override
+  String get needOpenPlots => 'Für alle Schläge des Plans, die noch keine Aufzeichnung haben.';
+
+  @override
+  String get needNeeded => 'Gebraucht';
+
+  @override
+  String get needStock => 'Im Lager';
+
+  @override
+  String get needOthers => 'Für andere offene Pläne';
+
+  @override
+  String get needToBuy => 'Noch zu kaufen';
+
+  @override
+  String get needEnough => 'Nichts, Bestand reicht';
+
+  @override
+  String get needOthersIncomplete =>
+      'Der Bedarf anderer Düngepläne fehlt hier, weil die Dichte fehlt.';
+
+  @override
+  String get fertStockUnit => 'Einheit im Lager';
+
+  @override
+  String get stockFromFertRecord => 'aus Düngeaufzeichnung';
+
+  @override
+  String get priceTitle => 'Feste Preise';
+
+  @override
+  String get priceHint =>
+      'Gilt, solange für das Mittel noch kein Einkauf mit Preis gebucht ist. Ein Einkaufspreis geht immer vor.';
+
+  @override
+  String get priceNone => 'Kein fester Preis hinterlegt';
+
+  @override
+  String get priceAdd => 'Preis hinzufügen';
+
+  @override
+  String get priceEdit => 'Preis ändern';
+
+  @override
+  String get priceExists => 'Für diesen Tag gibt es schon einen Preis.';
+
+  @override
+  String needPackages(String quantity, int count, String size) {
+    return '$quantity ($count × $size)';
+  }
+
+  @override
+  String priceLabel(String unit) {
+    return 'Preis (€ je $unit)';
+  }
+
+  @override
+  String reportProductsWithoutDensity(int count) {
+    return '$count Dünger ohne Dichte: Menge und Kosten fehlen – Kosten unvollständig';
+  }
 }

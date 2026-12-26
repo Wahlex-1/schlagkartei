@@ -3553,7 +3553,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportProductsWithoutPrice.
   ///
   /// In de, this message translates to:
-  /// **'{count} Mittel ohne Einkaufspreis – Kosten unvollständig'**
+  /// **'{count} Mittel ohne Preis – Kosten unvollständig'**
   String reportProductsWithoutPrice(int count);
 
   /// No description provided for @reportChartTop.
@@ -5497,7 +5497,7 @@ abstract class AppLocalizations {
   /// No description provided for @overviewStockOk.
   ///
   /// In de, this message translates to:
-  /// **'Bestand reicht für alle offenen Spritzpläne'**
+  /// **'Bestand reicht für alle offenen Pläne'**
   String get overviewStockOk;
 
   /// No description provided for @overviewMaintenanceDue.
@@ -10011,6 +10011,156 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Aufgabe angelegt und die Arbeit ihr zugeordnet.'**
   String get workBookedToTask;
+
+  /// No description provided for @productAddNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neu hinzufügen'**
+  String get productAddNew;
+
+  /// No description provided for @productAddOffline.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Mittel lassen sich nur mit Verbindung zum Server anlegen. Deine Eingaben bleiben erhalten.'**
+  String get productAddOffline;
+
+  /// No description provided for @productDensity.
+  ///
+  /// In de, this message translates to:
+  /// **'Dichte (kg je Liter)'**
+  String get productDensity;
+
+  /// No description provided for @productDensityHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Steht auf dem Datenblatt, z. B. 1,28 für AHL. Damit wird die Menge in kg in Liter umgerechnet.'**
+  String get productDensityHint;
+
+  /// No description provided for @productDensityMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Dichte fehlt: kg lassen sich nicht in Liter umrechnen, der Verbrauch geht nicht vom Lager ab.'**
+  String get productDensityMissing;
+
+  /// No description provided for @productPiecesNoStock.
+  ///
+  /// In de, this message translates to:
+  /// **'In Stück geführt: kg lassen sich nicht umrechnen, der Verbrauch geht nicht vom Lager ab.'**
+  String get productPiecesNoStock;
+
+  /// No description provided for @needTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Materialbedarf'**
+  String get needTitle;
+
+  /// No description provided for @needOpenPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'Für alle Schläge des Plans, die noch keine Aufzeichnung haben.'**
+  String get needOpenPlots;
+
+  /// No description provided for @needNeeded.
+  ///
+  /// In de, this message translates to:
+  /// **'Gebraucht'**
+  String get needNeeded;
+
+  /// No description provided for @needStock.
+  ///
+  /// In de, this message translates to:
+  /// **'Im Lager'**
+  String get needStock;
+
+  /// No description provided for @needOthers.
+  ///
+  /// In de, this message translates to:
+  /// **'Für andere offene Pläne'**
+  String get needOthers;
+
+  /// No description provided for @needToBuy.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch zu kaufen'**
+  String get needToBuy;
+
+  /// No description provided for @needEnough.
+  ///
+  /// In de, this message translates to:
+  /// **'Nichts, Bestand reicht'**
+  String get needEnough;
+
+  /// No description provided for @needOthersIncomplete.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Bedarf anderer Düngepläne fehlt hier, weil die Dichte fehlt.'**
+  String get needOthersIncomplete;
+
+  /// No description provided for @fertStockUnit.
+  ///
+  /// In de, this message translates to:
+  /// **'Einheit im Lager'**
+  String get fertStockUnit;
+
+  /// No description provided for @stockFromFertRecord.
+  ///
+  /// In de, this message translates to:
+  /// **'aus Düngeaufzeichnung'**
+  String get stockFromFertRecord;
+
+  /// No description provided for @priceTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Feste Preise'**
+  String get priceTitle;
+
+  /// No description provided for @priceHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gilt, solange für das Mittel noch kein Einkauf mit Preis gebucht ist. Ein Einkaufspreis geht immer vor.'**
+  String get priceHint;
+
+  /// No description provided for @priceNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein fester Preis hinterlegt'**
+  String get priceNone;
+
+  /// No description provided for @priceAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Preis hinzufügen'**
+  String get priceAdd;
+
+  /// No description provided for @priceEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Preis ändern'**
+  String get priceEdit;
+
+  /// No description provided for @priceExists.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diesen Tag gibt es schon einen Preis.'**
+  String get priceExists;
+
+  /// No description provided for @needPackages.
+  ///
+  /// In de, this message translates to:
+  /// **'{quantity} ({count} × {size})'**
+  String needPackages(String quantity, int count, String size);
+
+  /// No description provided for @priceLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Preis (€ je {unit})'**
+  String priceLabel(String unit);
+
+  /// No description provided for @reportProductsWithoutDensity.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} Dünger ohne Dichte: Menge und Kosten fehlen – Kosten unvollständig'**
+  String reportProductsWithoutDensity(int count);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

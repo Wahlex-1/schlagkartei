@@ -16,6 +16,7 @@ import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
+import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
@@ -186,7 +187,9 @@ Future<void> reverseApplication(BuildContext context, WidgetRef ref, SprayApplic
     ];
     final record = ApplicationBookings(userId: services.session.user.id).reversal(a, open);
     await services.sprayApplications.record(record);
-    if (context.mounted) showSnack(context, l10n.applReversedSnack);
+    if (!context.mounted) return;
+    refreshStock(ref);
+    showSnack(context, l10n.applReversedSnack);
   } on Object catch (e) {
     if (context.mounted) showSnack(context, applicationErrorText(l10n, e));
   }

@@ -219,6 +219,9 @@ class LocalStockMovements extends Table {
   DateTimeColumn get ts => dateTime()();
   TextColumn get notes => text().nullable()();
   TextColumn get sprayApplicationId => text().nullable()();
+
+  /// Consumption the server booked for this fertiliser record (ADR-110).
+  TextColumn get fertiliserRecordId => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   TextColumn get createdBy => text()();
   TextColumn get deviceId => text().nullable()();
@@ -680,7 +683,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 20;
+  int get schemaVersion => 22;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -769,6 +772,11 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(localTrackPoints, localTrackPoints.yawRateDps);
         await m.addColumn(localTrackPoints, localTrackPoints.vibrationMps2);
         await m.addColumn(localTrackPoints, localTrackPoints.study);
+      }
+      if (from >= 4 &&
+          from < 22 &&
+          !await _hasColumn('local_stock_movements', 'fertiliser_record_id')) {
+        await m.addColumn(localStockMovements, localStockMovements.fertiliserRecordId);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

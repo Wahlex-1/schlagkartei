@@ -15,6 +15,7 @@ import '../fertilising/fertilising_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../stock/material_need_view.dart';
 import '../text_input_dialog.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
@@ -131,6 +132,11 @@ class TaskScreen extends ConsumerWidget {
           // What to spread per hectare and per plot (ADR-091).
           if (task.fertiliserPlanId case final planId?)
             FertiliserPlanCard(planId: planId, plotIds: task.plotIds),
+          if (task.sprayPlanId ?? task.fertiliserPlanId case final planId? when open)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SavedPlanNeedCard(planId: planId),
+            ),
           if (open && mayWork)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),

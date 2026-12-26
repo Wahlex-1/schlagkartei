@@ -46,3 +46,28 @@ String isoDay(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-'
     '${d.month.toString().padLeft(2, '0')}-'
     '${d.day.toString().padLeft(2, '0')}';
+
+/// A fixed price from a day on, for products bought without a price (ADR-110);
+/// `admin` only, online.
+class ProductPriceInfo {
+  const ProductPriceInfo({
+    required this.id,
+    required this.price,
+    required this.validFrom,
+    required this.version,
+  });
+
+  factory ProductPriceInfo.fromJson(Map<String, dynamic> j) => ProductPriceInfo(
+    id: j['id'] as String,
+    price: (j['price'] as num).toDouble(),
+    validFrom: DateTime.parse('${j['valid_from']}T00:00:00Z'),
+    version: j['version'] as int,
+  );
+
+  final String id;
+
+  /// EUR per unit of the product.
+  final double price;
+  final DateTime validFrom;
+  final int version;
+}

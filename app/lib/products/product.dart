@@ -175,6 +175,7 @@ class ProductInfo {
     this.restrictions = const [],
     this.uses = const [],
     this.packageSize,
+    this.densityKgPerL,
     this.notes,
   });
 
@@ -198,6 +199,7 @@ class ProductInfo {
         ProductUse.fromJson(u as Map<String, dynamic>),
     ],
     packageSize: _num(j['package_size']),
+    densityKgPerL: _num(j['density_kg_per_l']),
     notes: j['notes'] as String?,
     version: j['version'] as int,
     active: j['active'] as bool,
@@ -222,9 +224,20 @@ class ProductInfo {
 
   /// Usual package in [unit], e.g. 5 for a 5 l can.
   final double? packageSize;
+
+  /// Fertilisers in litres: kg per litre, to convert amounts given in kg (ADR-110).
+  final double? densityKgPerL;
   final String? notes;
   final int version;
   final bool active;
+
+  /// [kg] of a fertiliser in [unit]; null where that would be a guess (litres
+  /// without a density, pieces). Same rule as on the server.
+  double? fromKg(double kg) => switch (unit) {
+    ProductUnit.kg => kg,
+    ProductUnit.l => (densityKgPerL ?? 0) > 0 ? kg / densityKgPerL! : null,
+    ProductUnit.pcs => null,
+  };
 
   /// Whether a plant protection product may still be applied on [day] (Berlin date).
   /// Own products without BVL data are not checked here.
