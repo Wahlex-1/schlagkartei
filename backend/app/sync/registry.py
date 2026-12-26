@@ -245,6 +245,7 @@ class SprayApplicationPayload(MovementPayload):
     """One application with its plots and products; all record fields of §8 are required."""
 
     plan_id: uuid.UUID | None = None
+    task_id: uuid.UUID | None = None
     applicator_user_id: uuid.UUID
     started_at: AwareDatetime
     ended_at: AwareDatetime | None = None
@@ -315,7 +316,8 @@ class WorkRecordPayload(PushPayload):
             raise ValueError("ended_at must not be before started_at")
         if self.field_time_s is None:
             self.field_time_s = self.duration_s
-        if self.field_time_s > self.duration_s:
+        # Hours without clock times have no span; the session allows only them that.
+        if self.duration_s and self.field_time_s > self.duration_s:
             raise ValueError("field time longer than the record")
         if self.worked_rows is not None and self.worked_share_pct is not None:
             raise ValueError("partial area as rows or share, not both")
@@ -345,12 +347,15 @@ class WorkSessionPayload(MovementPayload):
         if len(crew) != len(self.crew_user_ids):
             raise ValueError("crew must be unique")
         check = self.source == WorkSource.check
+        hours = self.source == WorkSource.hours
         for r in self.records:
+            if hours and (r.duration_s != 0 or not r.field_time_s or r.transit_time_s):
+                raise ValueError("hours without clock times: only the field time")
             if check and (r.duration_s != 0 or r.field_time_s or r.transit_time_s):
                 raise ValueError("work ticked off has no times")
             if check and r.plot_id is None:
                 raise ValueError("work ticked off needs a plot")
-            if not check and r.duration_s == 0:
+            if not (check or hours) and r.duration_s == 0:
                 raise ValueError("ended_at must be after started_at")
         segments: dict[uuid.UUID, list[tuple[Any, ...]]] = {u: [] for u in crew}
         for r in self.records:
@@ -368,14 +373,16 @@ class WorkSessionPayload(MovementPayload):
                     r.transit_time_s,
                 )
             )
-            if self.source != WorkSource.gps and r.field_time_s != r.duration_s:
+            if self.source != WorkSource.gps and not hours and r.field_time_s != r.duration_s:
                 raise ValueError("field time is the span of the record")
         lists = [sorted(v, key=lambda x: (x[0], str(x[2]))) for v in segments.values()]
         if any(lst != lists[0] for lst in lists):
             raise ValueError("every person needs the same plots and times")
         first = lists[0]
-        if check and len({x[2] for x in first}) != len(first):
+        if (check or hours) and len({x[2] for x in first}) != len(first):
             raise ValueError("a plot is ticked off once")
+        if hours and len({x[0] for x in first}) != 1:
+            raise ValueError("hours without clock times belong to one day")
         # From GPS, plots can be worked at the same time (border row, ADR-033).
         if self.source != WorkSource.gps and any(a[1] > b[0] for a, b in pairwise(first)):
             raise ValueError("times overlap")
@@ -389,7 +396,8 @@ class WorkSessionPayload(MovementPayload):
             raise ValueError("session must span its records")
         # One second of rounding per record.
         booked = sum(x[6] + x[7] for x in first)
-        if booked > (self.ended_at - self.started_at).total_seconds() + len(first):
+        longest = 24 * 3600 if hours else (self.ended_at - self.started_at).total_seconds()
+        if booked > longest + len(first):
             raise ValueError("booked time longer than the session")
         # Same order as the stored rows, so a repeated push compares equal.
         self.crew_user_ids.sort()
@@ -775,6 +783,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
             pull_fields=(
                 *MOVEMENT_FIELDS,
                 "plan_id",
+                "task_id",
                 "applicator_user_id",
                 "started_at",
                 "ended_at",
@@ -858,6 +867,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "notes",
                 "spray_plan_id",
                 "fertiliser_plan_id",
+                "needs_record",
             ),
         ),
         SyncTable(

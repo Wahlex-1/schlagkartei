@@ -103,7 +103,8 @@ async def booked_consumption(session: AsyncSession, record_id: uuid.UUID) -> Sto
     return movement
 
 
-def _noon(day: date) -> datetime:
+def noon(day: date) -> datetime:
+    """Noon in Berlin, for things known only by their day."""
     return datetime.combine(day, time(12), BERLIN).astimezone(UTC)
 
 
@@ -124,7 +125,7 @@ async def book_fertiliser(
         used = stock_quantity(product, record_kg(record)) if record.books_stock else None
         if not used:
             return
-        quantity, corrects_id, ts = -used, None, _noon(record.applied_on)
+        quantity, corrects_id, ts = -used, None, noon(record.applied_on)
     session.add(
         StockMovement(
             product_id=record.product_id,

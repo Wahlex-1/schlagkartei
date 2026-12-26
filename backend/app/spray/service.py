@@ -16,9 +16,11 @@ from app.models import (
     SprayApplicationPlot,
     SprayPlan,
     SprayPlanStatus,
+    Task,
     User,
     UserRole,
 )
+from app.tasks.service import sync_record_task
 
 APPLICATOR_ROLES = (UserRole.admin, UserRole.staff)
 
@@ -55,6 +57,8 @@ async def check_application(
         return "applicator_unknown"
     if payload.plan_id is not None and await session.get(SprayPlan, payload.plan_id) is None:
         return "plan_unknown"
+    if payload.task_id is not None and await session.get(Task, payload.task_id) is None:
+        return "task_unknown"
     plot_ids = [p.plot_id for p in payload.plots]
     if await _count(session, Plot, plot_ids) != len(plot_ids):
         return "plot_unknown"
@@ -77,6 +81,8 @@ async def check_application(
             original is None
             or original.is_reversal
             or original.plan_id != payload.plan_id
+            # Apps from before ADR-112 do not know the task; the original does.
+            or payload.task_id not in (None, original.task_id)
             or sorted(map(_plot_key, original.plots)) != sorted(map(_plot_key, payload.plots))
             or sorted(map(_item_key, original.items)) != sorted(map(_item_key, payload.items))
         ):
@@ -118,6 +124,12 @@ async def store_application(
     await session.flush()
     if payload.plan_id is not None:
         await update_plan_status(session, payload.plan_id)
+    task_id = payload.task_id
+    if payload.is_reversal:
+        original = await session.get(SprayApplication, payload.corrects_id)
+        task_id = original.task_id if original is not None else None
+    if task_id is not None:
+        await sync_record_task(session, principal, task_id, payload.started_at)
 
 
 async def update_plan_status(session: AsyncSession, plan_id: uuid.UUID) -> None:

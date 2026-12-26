@@ -53,6 +53,8 @@ class SprayApplication(MovementMixin, Base):
     __tablename__ = "spray_applications"
 
     plan_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("spray_plans.id"), index=True)
+    # The task this record makes done (ADR-112); tasks of a plan are found by the plan.
+    task_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id"), index=True)
     # Anwender; staff record for themselves, admin also for others.
     applicator_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
     started_at: Mapped[datetime] = mapped_column(index=True)

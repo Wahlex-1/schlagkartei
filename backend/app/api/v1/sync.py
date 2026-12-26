@@ -58,7 +58,8 @@ class ChangeOut(BaseModel):
 # What this server understands beyond the first sync protocol, so apps only offer
 # fields an older server would not reject (ADR-076).
 # "material_costs": fertiliser records book the stock, density, fixed prices (ADR-110).
-FEATURES = ["plant_height", "material_costs"]
+# "done_tasks": tasks created as already done, `task_id` of an application (ADR-112).
+FEATURES = ["plant_height", "material_costs", "done_tasks"]
 
 
 class PullResponse(BaseModel):

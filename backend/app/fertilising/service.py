@@ -21,7 +21,14 @@ from app.models import (
     UserRole,
     WorkType,
 )
-from app.stock.service import book_fertiliser, booked_consumption, record_kg, stock_quantity
+from app.stock.service import (
+    book_fertiliser,
+    booked_consumption,
+    noon,
+    record_kg,
+    stock_quantity,
+)
+from app.tasks.service import sync_record_task
 
 RECORDER_ROLES = (UserRole.admin, UserRole.staff)
 FERTILISING = "fertilising"
@@ -114,6 +121,9 @@ async def store_record(
     await book_fertiliser(session, record, product)
     if payload.plan_id is not None:
         await update_plan_status(session, payload.plan_id)
+    task_id = replaced.task_id if replaced is not None and payload.is_reversal else payload.task_id
+    if task_id is not None:
+        await sync_record_task(session, principal, task_id, noon(payload.applied_on))
 
 
 async def update_plan_status(session: AsyncSession, plan_id: uuid.UUID) -> None:

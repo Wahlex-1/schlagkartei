@@ -33,6 +33,7 @@ from app.models import (
     User,
     Variety,
     WorkSession,
+    WorkSource,
     WorkType,
 )
 from app.models.plots import SOIL_KEYS, TILLAGE_KEYS, TRAINING_KEYS
@@ -101,7 +102,8 @@ von Schlepper und Anbaugerät · role: admin (Betriebsleitung), staff (fest), se
 (Saison) · crew_size: Personen mit Namen im Eintrag · helpers: Helfer ohne Namen im
 Eintrag · field_time_s, transit_time_s: Feld- und Wegzeit in Sekunden ·
 worked_area_m2 · worked_rows, worked_share_pct: Teilfläche, beide leer = ganzer Schlag ·
-source: gps, live (Start/Stopp), manual (nachgetragen), check (nur abgehakt, ohne Zeiten) ·
+source: gps, live (Start/Stopp), manual (nachgetragen), check (nur abgehakt, ohne Zeiten),
+hours (nur Stundenzahl, start und end leer) ·
 correction: true, wenn der Eintrag einen früheren ersetzt.
 
 Stornierte Einträge sind nicht enthalten. Personen erscheinen nur über ihre Rolle.
@@ -296,8 +298,9 @@ async def build_dataset(
                 "session": pseudonym(key, "session", s.id),
                 "plot": plot_name(r.plot_id),
                 "date": begin.date().isoformat(),
-                "start": begin.strftime("%H:%M"),
-                "end": finish.strftime("%H:%M"),
+                # Hours without clock times: noon is only a place in the day (ADR-112).
+                "start": None if r.source == WorkSource.hours else begin.strftime("%H:%M"),
+                "end": None if r.source == WorkSource.hours else finish.strftime("%H:%M"),
                 "work_type_key": work_type.key,
                 "work_type": work_type.name_l10n.get("de"),
                 "category": work_type.category.value,

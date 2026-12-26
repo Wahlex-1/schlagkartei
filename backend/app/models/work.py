@@ -118,6 +118,9 @@ class WorkSource(StrEnum):
     gps = "gps"
     # Only ticked off, without times; not in the reports (ADR-047).
     check = "check"
+    # A number of hours without clock times: start and end are the same moment, noon
+    # of the day, and only the field time is known (ADR-112).
+    hours = "hours"
 
 
 class WorkSession(MovementMixin, Base):
