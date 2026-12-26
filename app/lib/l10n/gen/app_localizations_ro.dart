@@ -1229,6 +1229,19 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get applCropChoice => 'Pentru ce cultură a fost tratamentul?';
+
+  @override
+  String applCropOption(String crop, int season) {
+    return '$crop (recolta $season)';
+  }
+
+  @override
+  String applCropNext(int year, String crop) {
+    return 'Pentru $year nu este introdusă nicio cultură. Se înregistrează cultura următoare: $crop.';
+  }
+
+  @override
   String applNoRegistration(String product) {
     return '$product: lipsește numărul de omologare. Completați-l la produs.';
   }

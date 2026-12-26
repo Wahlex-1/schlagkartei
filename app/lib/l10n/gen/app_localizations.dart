@@ -2122,6 +2122,24 @@ abstract class AppLocalizations {
   /// **'{plot}: Für diese Saison ist keine Kultur eingetragen. Bitte zuerst am Schlag die Kultur erfassen.'**
   String applNoCrop(String plot);
 
+  /// No description provided for @applCropChoice.
+  ///
+  /// In de, this message translates to:
+  /// **'Für welche Kultur war die Behandlung?'**
+  String get applCropChoice;
+
+  /// No description provided for @applCropOption.
+  ///
+  /// In de, this message translates to:
+  /// **'{crop} (Ernte {season})'**
+  String applCropOption(String crop, int season);
+
+  /// No description provided for @applCropNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Für {year} ist keine Kultur eingetragen. Aufgezeichnet wird die Folgekultur {crop}.'**
+  String applCropNext(int year, String crop);
+
   /// No description provided for @applNoRegistration.
   ///
   /// In de, this message translates to:

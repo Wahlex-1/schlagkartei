@@ -6,7 +6,9 @@ No request ever reaches a real provider: a scripted fake stands in for the model
 import json
 import uuid
 from collections.abc import AsyncIterator
-from typing import Any
+from datetime import date
+from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from fastapi import FastAPI
@@ -14,6 +16,7 @@ from httpx import AsyncClient
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.assistant import tools
 from app.assistant.people import People
 from app.assistant.providers import ProviderError, RunResult, Turn
 from app.assistant.secrets import decrypt_key, encrypt_key
@@ -429,3 +432,30 @@ def test_people_hide_and_reveal() -> None:
     assert people.hide("Frau Müller") == "Frau Müller"
     assert people.reveal(f"{h} und {a}") == "Hans Müller und Hanna Müller"
     assert people.resolve(str(a)) == hanna.id
+
+
+@pytest.mark.usefixtures("cadastre")
+async def test_list_plots_names_the_crop_of_the_farm_year(
+    client: AsyncClient,
+    admin: AdminLogin,
+    sessionmaker: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    field = await create_plot(client, admin, "103", kind="arable", name="Fruchtfolge")
+    for season, name in ((2041, "Zuckerrübe"), (2042, "Winterweizen")):
+        response = await client.post(
+            f"/api/v1/admin/plots/{field['id']}/crops",
+            json={"season": season, "crop_eppo_code": "ZZTST", "crop_name": name},
+            headers=admin.headers,
+        )
+        assert response.status_code == 201, response.text
+
+    async def crop(today: date) -> str:
+        monkeypatch.setattr(tools, "_today", lambda: today)
+        async with sessionmaker() as session:
+            context = cast(tools.ToolContext, SimpleNamespace(session=session))
+            result = await tools.list_plots(context, {})
+        return str(next(r for r in result["rows"] if r["id"] == field["id"])["crop_this_season"])
+
+    assert await crop(date(2041, 10, 31)) == "Zuckerrübe"
+    assert await crop(date(2041, 11, 1)) == "Winterweizen"

@@ -8,7 +8,7 @@ from httpx import AsyncClient
 from sqlalchemy import delete, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.bvl import reference
+from app.bvl import reference, service
 from app.bvl.scheduler import seconds_until
 from app.bvl.service import sync_bvl
 from app.models import BvlProduct, Product, StockMovement, UserRole
@@ -192,6 +192,33 @@ async def test_arable_crop_adds_its_uses_on_refresh(
     assert result.updated_products == 1
     assert refreshed["uses"][0]["farm_crops"] == [bvl_data.WINTER_WHEAT]
     assert refreshed["version"] == product["version"] + 1
+
+
+@pytest.mark.usefixtures("cadastre")
+async def test_farm_crops_follow_the_farm_year(
+    client: AsyncClient,
+    admin: AdminLogin,
+    sessionmaker: async_sessionmaker[AsyncSession],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    field = await create_plot(client, admin, "103", kind="arable", name="Jahreswechsel")
+    for season, code in ((2041, "ZZALT"), (2042, "ZZNEU")):
+        response = await client.post(
+            f"{ADMIN}/plots/{field['id']}/crops",
+            json={"season": season, "crop_eppo_code": code, "crop_name": code},
+            headers=admin.headers,
+        )
+        assert response.status_code == 201, response.text
+
+    async def crops(today: date) -> set[str]:
+        monkeypatch.setattr(service, "_today", lambda: today)
+        async with sessionmaker() as session:
+            return await service.farm_crops(session) & {"ZZALT", "ZZNEU"}
+
+    assert await crops(date(2041, 10, 31)) == {"ZZALT", "ZZNEU"}
+    # The old crop stays until New Year for treatments recorded late (ADR-109).
+    assert await crops(date(2041, 12, 31)) == {"ZZALT", "ZZNEU"}
+    assert await crops(date(2042, 1, 1)) == {"ZZNEU"}
 
 
 @pytest.mark.usefixtures("bvl")

@@ -1,3 +1,5 @@
+import '../core/season.dart';
+import '../core/time.dart';
 import '../plots/plot.dart';
 import '../products/product.dart';
 
@@ -36,11 +38,26 @@ class StockShortWarning extends PlanWarning {
   final double available;
 }
 
-/// EPPO code of the crop on [plot] for a treatment on [day].
-String? cropOf(PlotInfo plot, DateTime day) {
+/// Crops of an arable [plot] a treatment on [day] may belong to, the default first
+/// (ADR-109). From November it is the crop of the new season only. Before, the date
+/// alone cannot tell the standing crop from the next one, e.g. a pre-emergence
+/// treatment of winter wheat in October, so the next season's crop is offered too.
+List<PlotCropInfo> cropChoices(PlotInfo plot, DateTime day) {
+  if (plot.kind != PlotKind.arable) return const [];
+  final date = AppTime.toBerlin(day);
+  final season = seasonOf(date);
+  return [?plot.cropIn(season), if (date.month < 11) ?plot.cropIn(season + 1)];
+}
+
+/// EPPO code of the crop on [plot] for a treatment on [day]; [season] is the choice
+/// among [cropChoices]. Null for an arable plot without a crop for the season: the
+/// fixed code of an arable plot is only what the last import found on it, so it could
+/// be last year's crop and never stands in.
+String? cropOf(PlotInfo plot, DateTime day, {int? season}) {
   if (plot.kind != PlotKind.arable) return plot.cropEppoCode ?? 'VITVI';
-  // Autumn treatments of winter crops belong to the next harvest year.
-  return (plot.cropIn(day.year) ?? plot.cropIn(day.year + 1))?.cropEppoCode ?? plot.cropEppoCode;
+  final choices = cropChoices(plot, day);
+  return (choices.where((c) => c.season == season).firstOrNull ?? choices.firstOrNull)
+      ?.cropEppoCode;
 }
 
 /// Dose of a BVL use converted to the product's unit per ha; null if not comparable.
@@ -62,12 +79,14 @@ List<double> authorisedDoses(ProductInfo product, Set<String> crops) => [
       for (final d in use.doses) ?doseInUnit(d, product.unit),
 ];
 
+/// [cropSeasons] holds the season chosen per plot id where [cropChoices] has several.
 List<PlanWarning> checkPlan({
   required DateTime day,
   required List<PlotInfo> plots,
   required List<(ProductInfo, double)> items,
   required Map<String, double> totals,
   required Map<String, double> stock,
+  Map<String, int> cropSeasons = const {},
 }) {
   final warnings = <PlanWarning>[];
   for (final (product, dose) in items) {
@@ -75,11 +94,11 @@ List<PlanWarning> checkPlan({
       if (!product.usableOn(day)) warnings.add(NotUsableWarning(product));
       final uncovered = [
         for (final plot in plots)
-          if (cropOf(plot, day) case final crop?)
+          if (cropOf(plot, day, season: cropSeasons[plot.id]) case final crop?)
             if (!product.uses.any((u) => u.farmCrops.contains(crop))) plot,
       ];
       if (uncovered.isNotEmpty) warnings.add(NoUseForCropWarning(product, plots: uncovered));
-      final crops = {for (final p in plots) ?cropOf(p, day)};
+      final crops = {for (final p in plots) ?cropOf(p, day, season: cropSeasons[p.id])};
       final doses = authorisedDoses(product, crops);
       if (doses.isNotEmpty) {
         final max = doses.reduce((a, b) => a > b ? a : b);
@@ -115,11 +134,19 @@ List<PlanWarning> checkApplication({
   required List<(ProductInfo, double)> items,
   required Map<String, double> totals,
   required Map<String, double> stock,
+  Map<String, int> cropSeasons = const {},
 }) {
-  final warnings = checkPlan(day: day, plots: plots, items: items, totals: totals, stock: stock);
+  final warnings = checkPlan(
+    day: day,
+    plots: plots,
+    items: items,
+    totals: totals,
+    stock: stock,
+    cropSeasons: cropSeasons,
+  );
   final stage = int.tryParse(bbchStage);
   if (stage == null) return warnings;
-  final crops = {for (final p in plots) ?cropOf(p, day)};
+  final crops = {for (final p in plots) ?cropOf(p, day, season: cropSeasons[p.id])};
   for (final (product, _) in items) {
     if (product.kind != ProductKind.ppp || !product.isFromBvl) continue;
     final uses = [
@@ -168,9 +195,10 @@ List<ApplicationBlocker> applicationBlockers({
   required DateTime day,
   required List<PlotInfo> plots,
   required List<ProductInfo> products,
+  Map<String, int> cropSeasons = const {},
 }) => [
   for (final p in plots)
-    if (cropOf(p, day) == null) NoCropBlocker(p),
+    if (cropOf(p, day, season: cropSeasons[p.id]) == null) NoCropBlocker(p),
   for (final p in products)
     if (p.kind == ProductKind.ppp && (p.registrationNumber ?? '').isEmpty) NoRegistrationBlocker(p),
 ];

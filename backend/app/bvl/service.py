@@ -9,7 +9,7 @@ that actually changed, so an unchanged night does not make every device pull aga
 import logging
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
@@ -29,12 +29,15 @@ from app.models import (
     ProductSource,
 )
 from app.models.plots import VINE_EPPO_CODE
+from app.reports.service import season_of
 
 logger = logging.getLogger(__name__)
 
 BERLIN = ZoneInfo("Europe/Berlin")
 STATE_ID = 1
 INSERT_CHUNK = 500
+# How long after its end (31 October) a season's crops still count: until New Year.
+LATE_RECORDS = timedelta(days=61)
 
 
 class BvlFetcher(Protocol):
@@ -116,7 +119,12 @@ async def sync_bvl(
 
 
 async def farm_crops(session: AsyncSession) -> set[str]:
-    """Vine plus the crops of current plots and of arable plots from this season on."""
+    """Vine plus the crops of current plots and of arable plots from this season on.
+
+    In November and December the crops of the season just ended stay in, so that a
+    treatment of October recorded late is still checked against its crop (ADR-109).
+    """
+    first_season = season_of(_today() - LATE_RECORDS)
     crops = {VINE_EPPO_CODE}
     crops |= set(
         await session.scalars(
@@ -129,7 +137,7 @@ async def farm_crops(session: AsyncSession) -> set[str]:
         await session.scalars(
             select(PlotCrop.crop_eppo_code)
             .join(Plot, Plot.id == PlotCrop.plot_id)
-            .where(PlotCrop.active, Plot.active, PlotCrop.season >= _today().year)
+            .where(PlotCrop.active, Plot.active, PlotCrop.season >= first_season)
         )
     )
     crops.discard(None)

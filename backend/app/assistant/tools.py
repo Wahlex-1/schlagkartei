@@ -41,6 +41,7 @@ from app.models import (
     WorkSession,
     WorkType,
 )
+from app.reports.service import season_of
 from app.stock.service import balances
 from app.tasks.service import assigned_tasks
 from app.work.service import records_visible
@@ -178,13 +179,17 @@ def _admin_or_staff(ctx: ToolContext) -> bool:
 # --- read tools ------------------------------------------------------------------
 
 
+def _today() -> date:
+    return datetime.now(BERLIN).date()
+
+
 async def list_plots(ctx: ToolContext, args: dict[str, Any]) -> Any:
     query = select(Plot).where(Plot.active).order_by(Plot.name)
     if not args.get("include_cleared"):
         query = query.where(Plot.status == PlotStatus.active)
     plots = list(await ctx.session.scalars(query))
     varieties = {v.id: v.name for v in await ctx.session.scalars(select(Variety))}
-    season = datetime.now(BERLIN).year
+    season = season_of(_today())
     crops = {
         c.plot_id: c.crop_name
         for c in await ctx.session.scalars(

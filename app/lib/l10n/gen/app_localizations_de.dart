@@ -1219,6 +1219,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get applCropChoice => 'Für welche Kultur war die Behandlung?';
+
+  @override
+  String applCropOption(String crop, int season) {
+    return '$crop (Ernte $season)';
+  }
+
+  @override
+  String applCropNext(int year, String crop) {
+    return 'Für $year ist keine Kultur eingetragen. Aufgezeichnet wird die Folgekultur $crop.';
+  }
+
+  @override
   String applNoRegistration(String product) {
     return '$product: Die Zulassungsnummer fehlt. Bitte am Mittel ergänzen.';
   }

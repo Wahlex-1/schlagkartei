@@ -1237,6 +1237,19 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get applCropChoice => 'Dla której uprawy był zabieg?';
+
+  @override
+  String applCropOption(String crop, int season) {
+    return '$crop (zbiór $season)';
+  }
+
+  @override
+  String applCropNext(int year, String crop) {
+    return 'Na rok $year nie wpisano uprawy. Zapisana zostanie następna uprawa: $crop.';
+  }
+
+  @override
   String applNoRegistration(String product) {
     return '$product: brak numeru zezwolenia. Uzupełnij go przy środku.';
   }

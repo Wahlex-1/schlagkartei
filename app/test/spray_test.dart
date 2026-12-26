@@ -1,6 +1,8 @@
 import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schlagkartei/data/database.dart';
+import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/plots/plot.dart';
 import 'package:schlagkartei/products/product.dart';
 import 'package:schlagkartei/spray/plan_checks.dart';
@@ -9,11 +11,13 @@ import 'package:schlagkartei/spray/spray_plan_repository.dart';
 import 'package:schlagkartei/spray/tank_calculator.dart';
 import 'package:schlagkartei/sync/sync_api.dart';
 import 'package:schlagkartei/sync/sync_service.dart';
+import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
 
 PlotInfo _plot(
   String id, {
   PlotKind kind = PlotKind.vineyard,
   List<PlotCropInfo> crops = const [],
+  String? cropEppoCode,
 }) => PlotInfo(
   id: id,
   name: 'Schlag $id',
@@ -25,7 +29,20 @@ PlotInfo _plot(
   needsReview: false,
   version: 1,
   crops: crops,
+  cropEppoCode: cropEppoCode,
 );
+
+/// Sugar beet harvested in autumn 2026, then winter wheat.
+const _beetThenWheat = [
+  PlotCropInfo(id: 'b26', season: 2026, cropEppoCode: 'BEAVA', cropName: 'Zuckerrübe', version: 1),
+  PlotCropInfo(
+    id: 'w27',
+    season: 2027,
+    cropEppoCode: 'TRZAW',
+    cropName: 'Winterweizen',
+    version: 1,
+  ),
+];
 
 ProductInfo _ppp({
   ApprovalStatus status = ApprovalStatus.authorized,
@@ -180,6 +197,82 @@ void main() {
 
       expect(cropOf(plot, DateTime.utc(2026, 10, 15)), 'TRZAW');
       expect(cropOf(_plot('a'), day), 'VITVI');
+    });
+
+    test('from November the new season counts, before the crop can be chosen (ADR-109)', () {
+      final plot = _plot('b', kind: PlotKind.arable, crops: _beetThenWheat);
+      final october = DateTime.utc(2026, 10, 15);
+      // 1 November 2026, 00:30 in Berlin.
+      final november = DateTime.utc(2026, 10, 31, 23, 30);
+
+      expect([for (final c in cropChoices(plot, october)) c.season], [2026, 2027]);
+      expect(cropOf(plot, october), 'BEAVA');
+      expect(cropOf(plot, october, season: 2027), 'TRZAW');
+      for (final day in [november, DateTime.utc(2026, 12, 24), DateTime.utc(2027, 4, 2)]) {
+        expect(cropOf(plot, day), 'TRZAW', reason: '$day');
+        // A choice made for an earlier day no longer applies.
+        expect(cropOf(plot, day, season: 2026), 'TRZAW', reason: '$day');
+      }
+    });
+
+    test("last year's crop never stands in for a missing one", () {
+      final plot = _plot(
+        'b',
+        kind: PlotKind.arable,
+        crops: [_beetThenWheat.first],
+        cropEppoCode: 'BEAVA',
+      );
+      final december = DateTime.utc(2026, 12, 5);
+
+      expect(cropOf(plot, december), isNull);
+      final blockers = applicationBlockers(day: december, plots: [plot], products: const []);
+      expect((blockers.single as NoCropBlocker).plot, plot);
+    });
+
+    test('checks use the chosen crop', () {
+      final plot = _plot('b', kind: PlotKind.arable, crops: _beetThenWheat);
+      List<PlanWarning> check(Map<String, int> seasons) => checkPlan(
+        day: DateTime.utc(2026, 10, 15),
+        plots: [plot],
+        items: [
+          (_ppp(crops: const ['TRZAW']), 0.4),
+        ],
+        totals: const {},
+        stock: const {'fungicide': 1},
+        cropSeasons: seasons,
+      );
+
+      expect(check(const {}).single, isA<NoUseForCropWarning>());
+      expect(check(const {'b': 2027}), isEmpty);
+    });
+
+    testWidgets('the form asks for the crop only while two are possible', (tester) async {
+      final chosen = <int>[];
+      Future<void> show(PlotInfo plot, DateTime day) => tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ApplicationCropChoice(plot: plot, day: day, season: null, onChanged: chosen.add),
+          ),
+        ),
+      );
+      final plot = _plot('b', kind: PlotKind.arable, crops: _beetThenWheat);
+
+      await show(plot, DateTime.utc(2026, 10, 15));
+      ChoiceChip chip(String text) => tester.widget(find.widgetWithText(ChoiceChip, text));
+      expect(chip('Zuckerrübe (Ernte 2026)').selected, isTrue);
+      expect(chip('Winterweizen (Ernte 2027)').selected, isFalse);
+      await tester.tap(find.text('Winterweizen (Ernte 2027)'));
+      expect(chosen, [2027]);
+
+      await show(plot, DateTime.utc(2026, 11, 2));
+      expect(find.byType(ChoiceChip), findsNothing);
+
+      final next = _plot('b', kind: PlotKind.arable, crops: [_beetThenWheat.last]);
+      await show(next, DateTime.utc(2026, 10, 15));
+      expect(find.textContaining('Für 2026 ist keine Kultur eingetragen'), findsOneWidget);
     });
   });
 

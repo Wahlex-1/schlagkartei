@@ -831,6 +831,29 @@
       }
     }
   },
+  "applCropChoice": "Für welche Kultur war die Behandlung?",
+  "applCropOption": "{crop} (Ernte {season})",
+  "@applCropOption": {
+    "placeholders": {
+      "crop": {
+        "type": "String"
+      },
+      "season": {
+        "type": "int"
+      }
+    }
+  },
+  "applCropNext": "Für {year} ist keine Kultur eingetragen. Aufgezeichnet wird die Folgekultur {crop}.",
+  "@applCropNext": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "crop": {
+        "type": "String"
+      }
+    }
+  },
   "applNoRegistration": "{product}: Die Zulassungsnummer fehlt. Bitte am Mittel ergänzen.",
   "@applNoRegistration": {
     "placeholders": {

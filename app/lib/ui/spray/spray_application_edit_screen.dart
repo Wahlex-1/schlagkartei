@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
+import '../../core/season.dart';
 import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -110,6 +111,9 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   late final _water = TextEditingController(
     text: widget.plan == null ? '' : plainNumber(widget.plan!.waterLPerHa),
   );
+
+  /// Season of the crop chosen per plot, where the day fits two crops (ADR-109).
+  final _cropSeasons = <String, int>{};
   final _bbch = TextEditingController();
   final _height = TextEditingController();
   final _target = TextEditingController();
@@ -196,6 +200,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     day: _start,
     plots: _checkedPlots,
     products: [for (final i in _items) i.product],
+    cropSeasons: _cropSeasons,
   );
 
   Future<void> _save() async {
@@ -219,7 +224,8 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       weatherNote: _text(_weather),
       notes: _text(_notes),
       plots: [
-        for (final p in _checkedPlots) (plotId: p.id, areaM2: _areaM2(p), crop: cropOf(p, _start)!),
+        for (final p in _checkedPlots)
+          (plotId: p.id, areaM2: _areaM2(p), crop: cropOf(p, _start, season: _cropSeasons[p.id])!),
       ],
       items: [
         for (final i in _items)
@@ -274,7 +280,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       ),
     );
     if (product == null) return;
-    final crops = {for (final p in _checkedPlots) ?cropOf(p, _start)};
+    final crops = {for (final p in _checkedPlots) ?cropOf(p, _start, season: _cropSeasons[p.id])};
     final suggestions = doseSuggestions(product, crops);
     setState(() {
       _items.add(_Item(product, suggestions.length == 1 ? suggestions.single : null));
@@ -323,6 +329,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       items: [for (final i in _items) (i.product, Units.parse(i.dose.text) ?? 0)],
       totals: {for (final i in _items) i.product.id: Units.parse(i.total.text) ?? 0},
       stock: stock,
+      cropSeasons: _cropSeasons,
     );
 
     return Scaffold(
@@ -459,7 +466,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
             if (_checked.isEmpty && _submitted)
               Text(l10n.sprayPlotsRequired, style: TextStyle(color: error)),
             for (final id in _plotIds)
-              if (_plotById[id] case final plot?)
+              if (_plotById[id] case final plot?) ...[
                 CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   dense: true,
@@ -468,7 +475,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                   subtitle: Text(
                     [
                       Units.area(_areaM2(plot), locale),
-                      ?cropOf(plot, _start),
+                      ?cropOf(plot, _start, season: _cropSeasons[id]),
                       if (widget.recorded.contains(id)) l10n.applPlotRecorded,
                     ].join(' · '),
                   ),
@@ -477,6 +484,14 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                     _recalculate();
                   }),
                 ),
+                if (_checked.contains(id))
+                  ApplicationCropChoice(
+                    plot: plot,
+                    day: _start,
+                    season: _cropSeasons[id],
+                    onChanged: (season) => setState(() => _cropSeasons[id] = season),
+                  ),
+              ],
             const SizedBox(height: 8),
             Wrap(
               spacing: 16,
@@ -637,6 +652,63 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Asks which crop a treatment belongs to while the standing and the next crop are
+/// both possible, and says so when only the next one is entered (ADR-109).
+class ApplicationCropChoice extends StatelessWidget {
+  const ApplicationCropChoice({
+    required this.plot,
+    required this.day,
+    required this.season,
+    required this.onChanged,
+    super.key,
+  });
+
+  final PlotInfo plot;
+  final DateTime day;
+
+  /// The season chosen so far.
+  final int? season;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final choices = cropChoices(plot, day);
+    final l10n = AppLocalizations.of(context);
+    final current = seasonOf(AppTime.toBerlin(day));
+    if (choices.length == 1 && choices.single.season != current) {
+      return Padding(
+        padding: const EdgeInsets.only(left: 16, bottom: 8),
+        child: Text(
+          l10n.applCropNext(current, choices.single.cropName),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      );
+    }
+    if ({for (final c in choices) c.cropEppoCode}.length < 2) return const SizedBox.shrink();
+    final chosen = choices.any((c) => c.season == season) ? season : choices.first.season;
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.applCropChoice, style: Theme.of(context).textTheme.bodySmall),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final c in choices)
+                ChoiceChip(
+                  label: Text(l10n.applCropOption(c.cropName, c.season)),
+                  selected: c.season == chosen,
+                  onSelected: (_) => onChanged(c.season),
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }

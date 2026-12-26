@@ -1217,6 +1217,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get applCropChoice => 'Which crop was the treatment for?';
+
+  @override
+  String applCropOption(String crop, int season) {
+    return '$crop (harvest $season)';
+  }
+
+  @override
+  String applCropNext(int year, String crop) {
+    return 'No crop is entered for $year. The following crop $crop is recorded.';
+  }
+
+  @override
   String applNoRegistration(String product) {
     return '$product: the registration number is missing. Please add it to the product.';
   }
