@@ -293,7 +293,7 @@ Es gibt keine Auswertung je Person (§12).
 - **Stunden nachtragen:** `admin` kann je Maschine Stunden mit Tag und Bemerkung nachtragen, z. B. wenn der Zähler am Jahresende mehr zeigt als erfasst. Sie zählen zu Maschinenstunden und -kosten (Satz am Tag des Eintrags), aber zu keinem Schlag und keiner Arbeitsart. Entfernen statt Ändern.
 - **Auslastung:** Feste Kosten im Zeitraum = feste Kosten je Jahr × Anteil des Jahres; tatsächliche Kosten = feste Kosten im Zeitraum + variable Kosten × (erfasste + nachgetragene Stunden). Verrechnet minus tatsächlich ergibt die Über- bzw. Unterdeckung. Bei eingetragenem Satz werden nur die Stunden verglichen.
 - Ein Schalter „Wegzeit in Kosten“ (Standard: an) gilt für Arbeits- und Maschinenkosten.
-- Materialkosten = Σ Verbrauch × gleitender Durchschnittspreis der Einkäufe zum Zeitpunkt der Anwendung. Gibt es bis dahin keinen Einkauf mit Preis, gilt der feste Preis, der an dem Tag gültig ist, sonst der erste spätere Einkaufspreis (ADR-110).
+- Materialkosten = Σ Verbrauch × gleitender Durchschnittspreis der Einkäufe zum Zeitpunkt der Anwendung. Ein negativer Bestand zählt beim Mitteln als 0 (ADR-110). Gibt es bis dahin keinen Einkauf mit Preis, gilt der feste Preis, der an dem Tag gültig ist, sonst der erste spätere Einkaufspreis (ADR-110).
 - Stunden ohne Satz, Mittel ohne Preis und Dünger ohne Dichte werden als Hinweis angezeigt, damit unvollständige Kosten auffallen.
 
 **Offen:** Arbeitszeit und Maschine einer PSM-Anwendung fließen nur ein, wenn dafür auch ein Arbeitseintrag erfasst ist.
