@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
-import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../data/database.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -19,6 +18,7 @@ import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/products_screen.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/grouped_list.dart';
 import 'application_texts.dart';
 import 'export_dialog.dart';
@@ -121,26 +121,26 @@ class _ApplicationList extends ConsumerWidget {
               _ when a.isReversal => Icons.undo,
               _ => Icons.water_drop_outlined,
             }),
+            // What, where, when; the state in words where it is not the usual one.
             title: Text(
               [
-                if (a.isReversal) l10n.applReversal,
-                AppTime.formatDateTime(a.startedAt, locale),
-                Units.area(a.treatedAreaM2, locale),
-                if (reversed.contains(a.id)) l10n.applReversed,
-              ].join(' · '),
+                for (final item in a.items)
+                  products[item.productId]?.name ?? item.productName ?? l10n.sprayUnknown,
+              ].join(' + '),
               style: strike,
             ),
             subtitle: Text(
               [
                 plotNames.join(', '),
                 [
-                  for (final item in a.items)
-                    products[item.productId]?.name ?? item.productName ?? l10n.sprayUnknown,
-                ].join(', '),
+                  momentText(l10n, a.startedAt, locale),
+                  Units.area(a.treatedAreaM2, locale),
+                  if (a.isReversal) l10n.applReversal,
+                  if (reversed.contains(a.id)) l10n.applReversed,
+                  if (a.syncState == RowSyncState.pending) l10n.stockPending,
+                ].join(' · '),
                 if (a.syncState == RowSyncState.rejected) l10n.applRejected(a.rejectReason ?? ''),
               ].join('\n'),
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
               style: strike,
             ),
             isThreeLine: true,

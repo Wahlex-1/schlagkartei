@@ -9,14 +9,16 @@ import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
+import '../../spray/spray_application.dart';
 import '../../spray/spray_plan.dart';
 import '../home_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
-import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../widgets/app_page.dart';
-import '../widgets/grouped_list.dart';
+import '../widgets/form_parts.dart';
+import '../widgets/inset_group.dart';
+import 'application_texts.dart';
 import 'spray_area_switcher.dart';
 import 'spray_texts.dart';
 
@@ -42,6 +44,7 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
       for (final p in ref.watch(productsProvider).value ?? const <ProductInfo>[]) p.id: p,
     };
     final isAdmin = services?.session.isAdmin ?? false;
+    final applications = ref.watch(sprayApplicationsProvider).value ?? const [];
 
     return AppPage(
       title: l10n.sprayAreaTitle,
@@ -91,34 +94,64 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
                 if (shown.isEmpty) {
                   return EmptyState(icon: Icons.filter_alt_outlined, text: l10n.listNoMatch);
                 }
-                return GroupedList(
-                  itemCount: shown.length,
-                  itemBuilder: (context, i) {
-                    final plan = shown[i];
-                    final area = tankOf(draftOf(plan), plots).totalM2;
-                    return ListTile(
-                      leading: Icon(switch (plan.status) {
-                        SprayPlanStatus.draft => Icons.edit_note,
-                        SprayPlanStatus.released => Icons.playlist_add_check,
-                        SprayPlanStatus.done => Icons.task_alt,
-                      }),
-                      title: Text(
+                Widget row(SprayPlanInfo plan) {
+                  final area = tankOf(draftOf(plan), plots).totalM2;
+                  final done = recordedPlots(applications, plan.id);
+                  final recorded = plan.plotIds.where(done.contains).length;
+                  return ListTile(
+                    leading: Icon(switch (plan.status) {
+                      SprayPlanStatus.draft => Icons.edit_note,
+                      SprayPlanStatus.released => Icons.playlist_add_check,
+                      SprayPlanStatus.done => Icons.task_alt,
+                    }),
+                    title: Text(
+                      [
+                        for (final item in plan.items)
+                          products[item.productId]?.name ?? l10n.sprayUnknown,
+                      ].join(' + '),
+                    ),
+                    subtitle: Text(
+                      [
                         [
-                          for (final item in plan.items)
-                            products[item.productId]?.name ?? l10n.sprayUnknown,
-                        ].join(' + '),
-                      ),
-                      subtitle: Text(
-                        [
-                          formatDate(plan.plannedDate, locale),
+                          nearDayText(l10n, plan.plannedDate, locale),
                           l10n.sprayPlotsCount(plan.plotIds.length),
                           Units.area(area, locale),
-                          sprayStatusText(l10n, plan.status),
                         ].join(' · '),
+                        [
+                          sprayStatusText(l10n, plan.status),
+                          if (plan.status == SprayPlanStatus.released && recorded > 0)
+                            l10n.applProgress(recorded, plan.plotIds.length),
+                        ].join(' · '),
+                      ].join('\n'),
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => context.push('/spray-plans/${plan.id}'),
+                  );
+                }
+
+                // The next one to spray first; what is done follows, newest first.
+                final open = [
+                  for (final p in shown)
+                    if (p.status != SprayPlanStatus.done) p,
+                ]..sort((a, b) => a.plannedDate.compareTo(b.plannedDate));
+                final done = [
+                  for (final p in shown)
+                    if (p.status == SprayPlanStatus.done) p,
+                ];
+                return ListView(
+                  padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
+                  children: [
+                    if (open.isNotEmpty)
+                      InsetGroup(
+                        header: l10n.sprayPlansOpen,
+                        children: [for (final p in open) row(p)],
                       ),
-                      onTap: () => context.push('/spray-plans/${plan.id}'),
-                    );
-                  },
+                    if (done.isNotEmpty)
+                      InsetGroup(
+                        header: l10n.sprayStatusDone,
+                        children: [for (final p in done) row(p)],
+                      ),
+                  ],
                 );
               },
             ),

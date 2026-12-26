@@ -14,7 +14,9 @@ import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'application_texts.dart';
 import 'spray_texts.dart';
@@ -52,17 +54,25 @@ class SprayPlanScreen extends ConsumerWidget {
       );
     }
 
+    final planPlots = [for (final id in plan.plotIds) ?plots[id]];
     final facts = <(String, String)>[
-      (l10n.sprayDate, formatDate(plan.plannedDate, locale)),
+      (
+        l10n.sprayProducts,
+        [for (final i in plan.items) products[i.productId]?.name ?? l10n.sprayUnknown].join(' + '),
+      ),
+      (
+        l10n.sprayPlots,
+        planPlots.length < 4
+            ? planPlots.map((p) => p.name).join(', ')
+            : l10n.sprayPlotsCount(plan.plotIds.length),
+      ),
+      (l10n.sprayDate, fullDayText(l10n, plan.plannedDate, locale)),
       (l10n.sprayShare, Units.decimal(plan.treatedSharePct, locale, digits: 0)),
       (l10n.sprayWater, Units.decimal(plan.waterLPerHa, locale, digits: 0)),
       (l10n.sprayTank, Units.decimal(plan.tankVolumeL, locale, digits: 0)),
-      if (cropsOfPlots(
-            l10n,
-            [for (final id in plan.plotIds) ?plots[id]],
-            plan.plannedDate,
-            {for (final c in plan.plotCrops) c.plotId: c.season},
-          )
+      if (cropsOfPlots(l10n, planPlots, plan.plannedDate, {
+            for (final c in plan.plotCrops) c.plotId: c.season,
+          })
           case final crops when crops.isNotEmpty)
         (l10n.applCrop, crops.map((c) => c.name).join(', ')),
       if (plan.bbchStage case final stage?) (l10n.applBbch, stage),
@@ -73,9 +83,9 @@ class SprayPlanScreen extends ConsumerWidget {
       large: false,
       actions: [
         if (isAdmin)
-          IconButton(
-            tooltip: l10n.sprayEdit,
-            icon: const Icon(Icons.edit_outlined),
+          PageAction(
+            label: l10n.sprayEdit,
+            icon: Icons.edit_outlined,
             onPressed: () => context.push('/spray-plans/${plan.id}/edit'),
           ),
         if (isAdmin)
@@ -89,25 +99,14 @@ class SprayPlanScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
-          InsetGroup(
-            children: [
-              ListTile(
-                title: Text(sprayStatusText(l10n, plan.status)),
-                subtitle: plan.status == SprayPlanStatus.released
-                    ? Text(l10n.sprayDoneLater)
-                    : null,
-                trailing: isAdmin ? _StatusButtons(plan: plan) : null,
-              ),
-            ],
+          _NextStep(
+            plan: plan,
+            recorded: plan.plotIds.where(recordedPlots(applications, plan.id).contains).length,
+            isAdmin: isAdmin,
           ),
-          if (plan.status != SprayPlanStatus.draft)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: _Progress(plan: plan, recorded: recordedPlots(applications, plan.id)),
-            ),
           FactGroup(facts),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: Readable.padding(context, const EdgeInsets.symmetric(horizontal: 16)),
             child: PlanEvaluation(
               plan: draftOf(plan),
               saved: plan,
@@ -153,56 +152,69 @@ class SprayPlanScreen extends ConsumerWidget {
   }
 }
 
-/// How many plots have an application, with the button to record one.
-class _Progress extends StatelessWidget {
-  const _Progress({required this.plan, required this.recorded});
+/// State of the plan, what is recorded, and the next useful step as a button.
+class _NextStep extends ConsumerWidget {
+  const _NextStep({required this.plan, required this.recorded, required this.isAdmin});
 
   final SprayPlanInfo plan;
-  final Set<String> recorded;
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final done = plan.plotIds.where(recorded.contains).length;
-    return Card(
-      child: ListTile(
-        leading: const Icon(Icons.fact_check_outlined),
-        title: Text(l10n.applProgress(done, plan.plotIds.length)),
-        trailing: done < plan.plotIds.length
-            ? FilledButton.icon(
-                icon: const Icon(Icons.add),
-                label: Text(l10n.applAdd),
-                onPressed: () => context.push('/spray-applications/new?plan=${plan.id}'),
-              )
-            : null,
-      ),
-    );
-  }
-}
-
-class _StatusButtons extends ConsumerWidget {
-  const _StatusButtons({required this.plan});
-
-  final SprayPlanInfo plan;
+  /// Plots of the plan with an application.
+  final int recorded;
+  final bool isAdmin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final actions = switch (plan.status) {
-      SprayPlanStatus.draft => [(l10n.sprayRelease, SprayPlanStatus.released)],
-      SprayPlanStatus.released => [
-        (l10n.sprayBackToDraft, SprayPlanStatus.draft),
-        (l10n.sprayMarkDone, SprayPlanStatus.done),
-      ],
-      SprayPlanStatus.done => [(l10n.sprayReopen, SprayPlanStatus.released)],
-    };
-    return Wrap(
-      spacing: 8,
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall;
+    final total = plan.plotIds.length;
+    final draft = plan.status == SprayPlanStatus.draft;
+    final toRecord = !draft && recorded < total;
+    final changes = !isAdmin
+        ? const <(String, SprayPlanStatus)>[]
+        : switch (plan.status) {
+            SprayPlanStatus.draft => [(l10n.sprayRelease, SprayPlanStatus.released)],
+            SprayPlanStatus.released => [
+              (l10n.sprayMarkDone, SprayPlanStatus.done),
+              (l10n.sprayBackToDraft, SprayPlanStatus.draft),
+            ],
+            SprayPlanStatus.done => [(l10n.sprayReopen, SprayPlanStatus.released)],
+          };
+    return InsetGroup(
       children: [
-        for (final (i, (label, status)) in actions.indexed)
-          i == actions.length - 1
-              ? FilledButton(onPressed: () => _set(context, ref, status), child: Text(label))
-              : OutlinedButton(onPressed: () => _set(context, ref, status), child: Text(label)),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(sprayStatusText(l10n, plan.status), style: theme.textTheme.titleMedium),
+              if (!draft) Text(l10n.applProgress(recorded, total)),
+              if (draft && isAdmin) Text(l10n.sprayDraftHint, style: small),
+              if (plan.status == SprayPlanStatus.released) Text(l10n.sprayDoneLater, style: small),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  if (toRecord)
+                    FilledButton.icon(
+                      icon: const Icon(Icons.add),
+                      label: Text(l10n.applAdd),
+                      onPressed: () => context.push('/spray-applications/new?plan=${plan.id}'),
+                    ),
+                  for (final (label, status) in changes)
+                    if (draft)
+                      FilledButton(onPressed: () => _set(context, ref, status), child: Text(label))
+                    else
+                      OutlinedButton(
+                        onPressed: () => _set(context, ref, status),
+                        child: Text(label),
+                      ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

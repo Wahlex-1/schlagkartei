@@ -16,11 +16,17 @@ import 'package:schlagkartei/products/product.dart';
 import 'package:schlagkartei/stock/material_need.dart';
 import 'package:schlagkartei/ui/fertilising/fert_plan_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_record_screen.dart';
+import 'package:schlagkartei/ui/products/product_detail_screen.dart';
 import 'package:schlagkartei/ui/products/product_prices.dart';
+import 'package:schlagkartei/ui/products/products_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_plan_edit_screen.dart';
+import 'package:schlagkartei/ui/spray/spray_texts.dart';
+import 'package:schlagkartei/ui/spray/treatment_item_card.dart';
 import 'package:schlagkartei/ui/stock/material_need_view.dart';
 import 'package:schlagkartei/ui/theme.dart';
+import 'package:schlagkartei/ui/widgets/discard_guard.dart';
+import 'package:schlagkartei/ui/widgets/form_parts.dart';
 
 /// Forms against a small farm server in memory: adding a product while planning and
 /// the table "needed, in stock, to buy" (ADR-110).
@@ -29,6 +35,7 @@ class _FarmServer {
   var stockModule = true;
   final requests = <(String, String, Object?)>[];
   final prices = <Map<String, Object?>>[];
+  var pricesFail = false;
   final stock = <String, double>{'sulphur': 3};
 
   static Map<String, Object?> product(
@@ -221,7 +228,9 @@ class _FarmServer {
   }
 
   http.Client get client => MockClient((request) async {
-    if (offline) throw http.ClientException('offline');
+    if (offline || (pricesFail && request.url.path.endsWith('product-prices'))) {
+      throw http.ClientException('offline');
+    }
     final body = request.body.isEmpty ? null : jsonDecode(request.body);
     requests.add((request.method, request.url.path, body));
     final answer = _answer(request.method, request.url.path, body);
@@ -340,7 +349,11 @@ void main() {
 
   testWidgets('a product from the BVL search comes back to the application', (tester) async {
     await open(tester, const SprayApplicationEditScreen());
+    await tester.ensureVisible(find.text(l10n.formMore));
+    await tester.tap(find.text(l10n.formMore));
+    await tester.pumpAndSettle();
     await tester.enterText(field(l10n.applTarget), 'Oidium');
+    await tester.ensureVisible(find.text(l10n.sprayProductAdd));
     await tester.tap(find.text(l10n.sprayProductAdd));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.productAddNew));
@@ -510,5 +523,105 @@ void main() {
     expect(server.prices.single['price'], 0.004);
     expect(server.prices.single['product_id'], 'kas');
     expect(find.text('0,004 €/kg'), findsOneWidget);
+  });
+
+  testWidgets('the list says which product lacks price or density; only for admin', (tester) async {
+    server.products.add(_FarmServer.product('uan', 'AHL', 'fertilizer', unit: 'l'));
+    server.prices.add({
+      'id': 'x',
+      'product_id': 'kas',
+      'price': 0.36,
+      'valid_from': '2026-01-01',
+      'version': 1,
+    });
+    server.stock['kas'] = 30;
+    Finder tile(String name) => find.widgetWithText(ListTile, name);
+    Finder inTile(String name, String text) =>
+        find.descendant(of: tile(name), matching: find.textContaining(text, findRichText: true));
+    await open(tester, const ProductsScreen());
+    expect(inTile('KAS', '30 kg im Lager · 0,36 €/kg'), findsOneWidget);
+    expect(inTile('KAS', l10n.priceMissing), findsNothing);
+    expect(inTile('AHL', '${l10n.priceMissing} · ${l10n.productDensityShort}'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox());
+    await open(tester, const ProductsScreen(), role: Role.staff);
+    expect(find.textContaining(l10n.priceMissing), findsNothing);
+    expect(find.textContaining('€/kg', findRichText: true), findsNothing);
+  });
+
+  testWidgets('a missing price and density are entered from the product page', (tester) async {
+    server.products.add(_FarmServer.product('uan', 'AHL', 'fertilizer', unit: 'l'));
+    await open(tester, const ProductDetailScreen(productId: 'uan'));
+    expect(find.text(l10n.priceMissingHint), findsOneWidget);
+    await tester.tap(find.text(l10n.productDensityEnter));
+    await tester.pumpAndSettle();
+    expect(field(l10n.productDensity), findsOneWidget);
+    await tester.tap(find.text(l10n.cancel));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(l10n.priceAdd).first);
+    await tester.pumpAndSettle();
+    await tester.enterText(field(l10n.priceLabel('l')), '0,40');
+    await tester.tap(find.text(l10n.save));
+    await tester.pumpAndSettle();
+    expect(server.prices.single['product_id'], 'uan');
+    expect(find.text(l10n.priceMissingHint), findsNothing);
+  });
+
+  testWidgets('without the prices of the server nothing is called missing', (tester) async {
+    server.pricesFail = true;
+    await open(tester, const ProductsScreen());
+    expect(find.text('KAS'), findsOneWidget);
+    expect(find.textContaining(l10n.priceMissing), findsNothing);
+  });
+
+  testWidgets('warnings stand in the card of the product, between amount and rules', (
+    tester,
+  ) async {
+    server.stock['sulphur'] = 1;
+    await open(tester, const SprayApplicationEditScreen());
+    await choosePlots(tester, ['Kirchberg']);
+    await tester.ensureVisible(find.text(l10n.sprayProductAdd));
+    await tester.tap(find.text(l10n.sprayProductAdd));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Netzschwefel'));
+    await tester.pumpAndSettle();
+    await tester.enterText(field(l10n.sprayDose('kg')), '4');
+    await tester.pumpAndSettle();
+    final warning = find.descendant(
+      of: find.byType(TreatmentItemCard),
+      matching: find.byType(WarningsView),
+    );
+    expect(warning, findsOneWidget);
+    expect(find.byType(WarningsView), findsOneWidget);
+    expect(find.ancestor(of: warning, matching: find.byType(MoreDetails)), findsNothing);
+    expect(
+      tester.getTopLeft(warning).dy,
+      greaterThan(tester.getTopLeft(field(l10n.applTotal('kg'))).dy),
+    );
+    // Required fields are never in the fold.
+    for (final required in [
+      field(l10n.applBbch),
+      find.text(l10n.applStart),
+      find.text(l10n.applApplicator),
+    ]) {
+      expect(required, findsOneWidget);
+      expect(find.ancestor(of: required, matching: find.byType(MoreDetails)), findsNothing);
+    }
+
+    // The stage, now far below, is asked for and nothing is stored.
+    await tester.tap(find.text(l10n.save).first);
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.applBbchInvalid).hitTestable(), findsOneWidget);
+    expect(server.requests.where((r) => r.$2.contains('sync')), isEmpty);
+  });
+
+  testWidgets('leaving a form with input asks first, an untouched one closes', (tester) async {
+    await open(tester, const SprayPlanEditScreen());
+    DiscardGuard guard() => tester.widget<DiscardGuard>(find.byType(DiscardGuard));
+    expect(guard().dirty, isFalse);
+    await tester.enterText(field(l10n.sprayWater), '400');
+    await tester.pumpAndSettle();
+    expect(guard().dirty, isTrue);
   });
 }

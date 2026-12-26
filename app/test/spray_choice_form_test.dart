@@ -252,7 +252,9 @@ void main() {
     expect(find.text(l10n.treatPlotMismatch('Langer Acker')), findsOneWidget);
     expect(find.text(l10n.treatProductMismatch('Halmfest')), findsOneWidget);
     expect(find.textContaining('Langer Acker · '), findsOneWidget);
-    await tap(tester, find.text(l10n.treatRemove).first);
+    // The product stands above the plots; each notice removes only its own.
+    await tap(tester, find.text(l10n.treatRemove).last);
+    expect(find.text(l10n.treatProductMismatch('Halmfest')), findsOneWidget);
     expect(find.textContaining('Langer Acker · '), findsNothing);
   });
 

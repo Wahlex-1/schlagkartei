@@ -9,6 +9,7 @@ import '../../products/product.dart';
 import '../../stock/stock.dart';
 import '../../stock/stock_repository.dart';
 import '../messages.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/inset_group.dart';
 import 'stock_dialogs.dart';
@@ -113,6 +114,7 @@ class StockSection extends ConsumerWidget {
           ],
         ),
         InsetGroup(
+          header: l10n.stockMovements,
           children: [
             switch (movements) {
               AsyncError(:final error) => ListTile(title: Text(errorText(l10n, error))),
@@ -182,7 +184,7 @@ class _MovementTile extends StatelessWidget {
       RowSyncState.synced => null,
     };
     return ListTile(
-      contentPadding: EdgeInsets.zero,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       leading: Icon(switch (m.syncState) {
         RowSyncState.rejected => Icons.error_outline,
         RowSyncState.pending => Icons.cloud_upload_outlined,
@@ -200,7 +202,7 @@ class _MovementTile extends StatelessWidget {
       ),
       subtitle: Text(
         [
-          [AppTime.formatDate(m.ts, locale), ?m.createdByName].join(' · '),
+          [nearDayText(l10n, AppTime.toBerlin(m.ts), locale), ?m.createdByName].join(' · '),
           if (details.isNotEmpty) details,
           ?status,
         ].join('\n'),

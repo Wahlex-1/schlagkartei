@@ -20,6 +20,7 @@ import '../products/products_screen.dart';
 import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
 import 'application_texts.dart';
@@ -61,9 +62,9 @@ class SprayApplicationScreen extends ConsumerWidget {
     final isReversed = reversed.contains(a.id);
     final canReverse = canReverseApplication(services, a, reversed);
     final facts = <(String, String)>[
+      (l10n.applStart, momentText(l10n, a.startedAt, locale)),
+      if (a.endedAt != null) (l10n.applEnd, momentText(l10n, a.endedAt!, locale)),
       (l10n.applApplicator, applicatorName(l10n, applicators, a.applicatorUserId)),
-      (l10n.applStart, AppTime.formatDateTime(a.startedAt, locale)),
-      if (a.endedAt != null) (l10n.applEnd, AppTime.formatDateTime(a.endedAt!, locale)),
       (l10n.applBbch, a.bbchStage),
       if (a.target != null) (l10n.applTarget, a.target!),
       if (a.plantHeightCm != null)
@@ -79,9 +80,9 @@ class SprayApplicationScreen extends ConsumerWidget {
       large: false,
       actions: [
         if (canReverse)
-          IconButton(
-            tooltip: l10n.applReverse,
-            icon: const Icon(Icons.undo),
+          PageAction(
+            label: l10n.applReverse,
+            icon: Icons.undo,
             onPressed: () => reverseApplication(context, ref, a),
           ),
       ],
@@ -98,39 +99,6 @@ class SprayApplicationScreen extends ConsumerWidget {
                 if (a.syncState == RowSyncState.rejected) l10n.applRejected(a.rejectReason ?? ''),
               ].join(' · '),
             ),
-          FactGroup(facts),
-          if (a.taskId case final taskId?)
-            InsetGroup(
-              children: [
-                InsetRow(
-                  icon: Icons.task_alt,
-                  title: l10n.applOpenTask,
-                  onTap: () => context.push('/tasks/$taskId'),
-                ),
-              ],
-            ),
-          if (a.planId != null)
-            InsetGroup(
-              children: [
-                InsetRow(
-                  icon: Icons.water_drop_outlined,
-                  title: l10n.applOpenPlan,
-                  onTap: () => context.push('/spray-plans/${a.planId}'),
-                ),
-              ],
-            ),
-          InsetGroup(
-            header: '${l10n.sprayPlots} · ${Units.area(a.treatedAreaM2, locale)}',
-            dividerIndent: 16,
-            children: [
-              for (final p in a.plots)
-                ListTile(
-                  title: Text(plots[p.plotId]?.name ?? l10n.sprayUnknown),
-                  subtitle: Text('${l10n.applCrop}: ${recordedCropText(l10n, p)}'),
-                  trailing: Text(Units.area(p.treatedAreaM2, locale)),
-                ),
-            ],
-          ),
           InsetGroup(
             header: l10n.sprayProducts,
             dividerIndent: 16,
@@ -157,6 +125,39 @@ class SprayApplicationScreen extends ConsumerWidget {
                 ),
             ],
           ),
+          InsetGroup(
+            header: '${l10n.sprayPlots} · ${Units.area(a.treatedAreaM2, locale)}',
+            dividerIndent: 16,
+            children: [
+              for (final p in a.plots)
+                ListTile(
+                  title: Text(plots[p.plotId]?.name ?? l10n.sprayUnknown),
+                  subtitle: Text('${l10n.applCrop}: ${recordedCropText(l10n, p)}'),
+                  trailing: Text(Units.area(p.treatedAreaM2, locale)),
+                ),
+            ],
+          ),
+          FactGroup(facts),
+          if (a.taskId case final taskId?)
+            InsetGroup(
+              children: [
+                InsetRow(
+                  icon: Icons.task_alt,
+                  title: l10n.applOpenTask,
+                  onTap: () => context.push('/tasks/$taskId'),
+                ),
+              ],
+            ),
+          if (a.planId != null)
+            InsetGroup(
+              children: [
+                InsetRow(
+                  icon: Icons.water_drop_outlined,
+                  title: l10n.applOpenPlan,
+                  onTap: () => context.push('/spray-plans/${a.planId}'),
+                ),
+              ],
+            ),
           SizedBox(height: 16 + MediaQuery.paddingOf(context).bottom),
         ],
       ),

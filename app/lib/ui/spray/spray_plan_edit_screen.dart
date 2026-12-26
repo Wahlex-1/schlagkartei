@@ -23,13 +23,16 @@ import '../products/add_product.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../widgets/app_page.dart';
-import '../widgets/readable.dart';
+import '../widgets/discard_guard.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import 'application_crop_choice.dart';
+import 'application_texts.dart';
 import 'bbch_field.dart';
 import 'spray_form_loading.dart';
 import 'spray_texts.dart';
 import 'treatment_choice_view.dart';
+import 'treatment_item_card.dart';
 import 'use_rules_view.dart';
 
 /// Creates ([planId] null) or edits a spray plan; online, admin only (ADR-026).
@@ -122,6 +125,14 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
   var _busy = false;
   var _submitted = false;
 
+  /// Something was entered; leaving asks first.
+  var _dirty = false;
+
+  void _edit(VoidCallback change) => setState(() {
+    _dirty = true;
+    change();
+  });
+
   late final _productById = {for (final p in widget.products) p.id: p};
   late final _plotById = {for (final p in widget.plots) p.id: p};
 
@@ -173,7 +184,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     for (final p in _plots) ?cropUseOf(p, _day, season: _cropSeasons[p.id]),
   };
 
-  void _choose(TreatmentChoice choice) => setState(() {
+  void _choose(TreatmentChoice choice) => _edit(() {
     // A new harvest year holds for the plots chosen already, too.
     if (choice.season != null && choice.season != _choice.season) {
       for (final p in _plots) {
@@ -200,7 +211,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
         ],
       ),
     );
-    if (season != null) setState(() => _cropSeasons[plot.id] = season);
+    if (season != null) _edit(() => _cropSeasons[plot.id] = season);
   }
 
   String? _positive(String? v) {
@@ -213,8 +224,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
 
   Future<void> _save() async {
     setState(() => _submitted = true);
-    final valid = _form.currentState?.validate() ?? false;
-    if (!valid || _plotIds.isEmpty || _items.isEmpty) return;
+    if (!checkForm(context, _form) || _plotIds.isEmpty || _items.isEmpty) return;
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
     if (services == null) return;
@@ -252,7 +262,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
       groups: ref.read(allPlotGroupsProvider),
     );
     if (chosen != null) {
-      setState(() {
+      _edit(() {
         for (final id in chosen) {
           if (_choice.season case final season? when !_plotIds.contains(id)) {
             _cropSeasons[id] = season;
@@ -300,7 +310,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     if (product == null || taken.contains(product.id)) return;
     _productById[product.id] = product;
     final suggestions = doseSuggestions(product, _crops);
-    setState(() => _items.add(_Item(product, suggestions.length == 1 ? suggestions.single : null)));
+    _edit(() => _items.add(_Item(product, suggestions.length == 1 ? suggestions.single : null)));
   }
 
   /// Arable plots say which crop is meant; a tap changes it where two are possible.
@@ -320,7 +330,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
       ),
       avatar: choices.length > 1 ? const Icon(Icons.swap_horiz, size: 18) : null,
       onPressed: choices.length > 1 ? () => _chooseCrop(plot!) : null,
-      onDeleted: () => setState(() => _plotIds.remove(id)),
+      onDeleted: () => _edit(() => _plotIds.remove(id)),
     );
   }
 
@@ -329,7 +339,6 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final theme = Theme.of(context);
-    final error = theme.colorScheme.error;
     final crops = _crops;
     final cropList = cropsOfPlots(l10n, _plots, _day, _cropSeasons);
     final misplaced = [
@@ -345,85 +354,130 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
     final features = ref.watch(serverFeaturesProvider).value;
     final stage = _bbch.text.trim();
 
-    return Scaffold(
-      appBar: PageBar(
-        title: Text(widget.plan == null ? l10n.sprayPlanAdd : l10n.sprayEdit),
-        actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
-      ),
-      body: Form(
-        key: _form,
-        onChanged: () => setState(() {}),
-        child: ListView(
-          padding: Readable.padding(context, const EdgeInsets.all(16)),
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.event),
-                label: Text('${l10n.sprayDate}: ${formatDate(_day, locale)}'),
-                onPressed: () async {
-                  final picked = await pickDate(
-                    context: context,
-                    initialDate: _day,
-                    firstDate: DateTime(_day.year - 1),
-                    lastDate: DateTime(_day.year + 2),
-                    locale: Locale(locale.split('-').first),
-                  );
-                  if (picked != null) {
-                    setState(() => _day = DateTime.utc(picked.year, picked.month, picked.day));
-                  }
-                },
+    final draft = _draft;
+    final check = checkedPlan(
+      draft,
+      _plotById,
+      _productById,
+      ref.watch(sprayApplicationsProvider).value ?? const [],
+      history,
+      saved: widget.plan,
+    );
+    final save = _busy ? null : _save;
+
+    return DiscardGuard(
+      dirty: _dirty,
+      child: Scaffold(
+        appBar: PageBar(
+          title: Text(widget.plan == null ? l10n.sprayPlanAdd : l10n.sprayEdit),
+          actions: [SaveAction(label: l10n.save, onPressed: save)],
+        ),
+        body: Form(
+          key: _form,
+          autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.disabled,
+          onChanged: () => _edit(() {}),
+          child: FormBody(
+            children: [
+              const SizedBox(height: 8),
+              TreatmentChoiceView(
+                plots: widget.plots,
+                day: _day,
+                choice: _choice,
+                onChanged: _choose,
               ),
-            ),
-            const SizedBox(height: 16),
-            TreatmentChoiceView(
-              plots: widget.plots,
-              day: _day,
-              choice: _choice,
-              onChanged: _choose,
-            ),
-            if (features != null && !features.contains(ServerFeature.sprayPlanCrops))
-              Text(l10n.treatNotStored, style: theme.textTheme.bodySmall),
-            Row(
-              children: [
-                Text(l10n.sprayPlots, style: theme.textTheme.titleMedium),
-                const Spacer(),
-                TextButton.icon(
-                  icon: const Icon(Icons.checklist),
-                  label: Text(l10n.sprayPlotsChoose),
-                  onPressed: _choosePlots,
-                ),
-              ],
-            ),
-            if (_plotIds.isEmpty && _submitted)
-              Text(l10n.sprayPlotsRequired, style: TextStyle(color: error)),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [for (final id in _plotIds) _plotChip(id, l10n)],
-            ),
-            if (misplaced.isNotEmpty)
-              MismatchNotice(
-                text: l10n.treatPlotMismatch(misplaced.map((p) => p.name).join(', ')),
-                onRemove: () =>
-                    setState(() => _plotIds.removeWhere((id) => misplaced.any((p) => p.id == id))),
+              if (features != null && !features.contains(ServerFeature.sprayPlanCrops))
+                Text(l10n.treatNotStored, style: theme.textTheme.bodySmall),
+              FormSection(
+                title: l10n.sprayProducts,
+                trailing: _items.isEmpty ? null : _addProductButton(l10n),
+                children: [
+                  FieldCheck(
+                    error: _items.isEmpty ? l10n.sprayProductsRequired : null,
+                    child: _items.isEmpty ? _addProductButton(l10n) : null,
+                  ),
+                  if (unfit.isNotEmpty)
+                    MismatchNotice(
+                      text: l10n.treatProductMismatch(unfit.map((i) => i.product.name).join(', ')),
+                      onRemove: () => _edit(() {
+                        for (final i in unfit) {
+                          _items.remove(i);
+                          i.dose.dispose();
+                        }
+                      }),
+                    ),
+                  for (final item in _items)
+                    TreatmentItemCard(
+                      key: ObjectKey(item),
+                      title: item.product.name,
+                      removeTooltip: l10n.sprayProductRemove(item.product.name),
+                      onRemove: () => _edit(() {
+                        _items.remove(item);
+                        item.dose.dispose();
+                      }),
+                      warnings: [
+                        for (final w in check.warnings)
+                          if (w.product.id == item.product.id) w,
+                      ],
+                      children: [
+                        TextFormField(
+                          controller: item.dose,
+                          decoration: InputDecoration(
+                            labelText: l10n.sprayDose(productUnitShort(l10n, item.product)),
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          validator: _positive,
+                        ),
+                        AuthorisedDoses(
+                          product: item.product,
+                          crops: crops.isEmpty ? _choice.uses : crops,
+                          useIds: item.useIds,
+                          stage: stage,
+                          onChosen: (d) => _edit(() => item.dose.text = plainNumber(d)),
+                        ),
+                        UseRulesView(
+                          product: item.product,
+                          crops: cropList,
+                          useIds: item.useIds,
+                          unchecked: checkUses(
+                            day: _day,
+                            plots: _plots,
+                            product: item.product,
+                            dose: Units.parse(item.dose.text) ?? 0,
+                            cropSeasons: _cropSeasons,
+                            bbchStage: stage,
+                            useIds: item.useIds,
+                            history: history,
+                            exceptPlanId: widget.plan?.id,
+                          ).unchecked,
+                          onChanged: (ids) => _edit(() => item.useIds = ids),
+                        ),
+                      ],
+                    ),
+                  if (_items.any((i) => i.product.kind == ProductKind.ppp)) const RulesFooter(),
+                ],
               ),
-            const SizedBox(height: 16),
-            BbchField(
-              controller: _bbch,
-              crops: cropList,
-              label: l10n.bbchPlanned,
-              required: false,
-              onChanged: () => setState(() {}),
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 16,
-              runSpacing: 16,
-              children: [
-                SizedBox(
-                  width: 200,
-                  child: TextFormField(
+              FormSection(
+                title: l10n.sprayPlots,
+                trailing: _plotIds.isEmpty ? null : _choosePlotsButton(l10n),
+                children: [
+                  FieldCheck(
+                    error: _plotIds.isEmpty ? l10n.sprayPlotsRequired : null,
+                    child: _plotIds.isEmpty
+                        ? _choosePlotsButton(l10n)
+                        : Wrap(
+                            spacing: 6,
+                            runSpacing: 4,
+                            children: [for (final id in _plotIds) _plotChip(id, l10n)],
+                          ),
+                  ),
+                  if (misplaced.isNotEmpty)
+                    MismatchNotice(
+                      text: l10n.treatPlotMismatch(misplaced.map((p) => p.name).join(', ')),
+                      onRemove: () => _edit(
+                        () => _plotIds.removeWhere((id) => misplaced.any((p) => p.id == id)),
+                      ),
+                    ),
+                  TextFormField(
                     controller: _share,
                     decoration: InputDecoration(
                       labelText: l10n.sprayShare,
@@ -437,142 +491,111 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
                           : null;
                     },
                   ),
-                ),
-                SizedBox(
-                  width: 160,
-                  child: TextFormField(
-                    controller: _water,
-                    decoration: InputDecoration(labelText: l10n.sprayWater),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    validator: _positive,
-                  ),
-                ),
-                SizedBox(
-                  width: 160,
-                  child: TextFormField(
-                    controller: _tank,
-                    decoration: InputDecoration(labelText: l10n.sprayTank),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    validator: _positive,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Text(l10n.sprayProducts, style: theme.textTheme.titleMedium),
-                const Spacer(),
-                TextButton.icon(
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.sprayProductAdd),
-                  onPressed: _addProduct,
-                ),
-              ],
-            ),
-            if (_items.isEmpty && _submitted)
-              Text(l10n.sprayProductsRequired, style: TextStyle(color: error)),
-            if (unfit.isNotEmpty)
-              MismatchNotice(
-                text: l10n.treatProductMismatch(unfit.map((i) => i.product.name).join(', ')),
-                onRemove: () => setState(() {
-                  for (final i in unfit) {
-                    _items.remove(i);
-                    i.dose.dispose();
-                  }
-                }),
+                ],
               ),
-            for (final item in _items)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              FormSection(
+                title: l10n.formWhen,
+                children: [
+                  PickField(
+                    label: l10n.sprayDate,
+                    value: fullDayText(l10n, _day, locale),
+                    onTap: () async {
+                      final picked = await pickDate(
+                        context: context,
+                        initialDate: _day,
+                        firstDate: DateTime(_day.year - 1),
+                        lastDate: DateTime(_day.year + 2),
+                        locale: Locale(locale.split('-').first),
+                      );
+                      if (picked != null) {
+                        _edit(() => _day = DateTime.utc(picked.year, picked.month, picked.day));
+                      }
+                    },
+                  ),
+                  BbchField(
+                    controller: _bbch,
+                    crops: cropList,
+                    label: l10n.bbchPlanned,
+                    required: false,
+                    onChanged: () => _edit(() {}),
+                  ),
+                ],
+              ),
+              FormSection(
+                title: l10n.sprayWaterTank,
+                children: [
+                  FieldRow(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(item.product.name, style: theme.textTheme.titleSmall),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.close),
-                            onPressed: () => setState(() {
-                              _items.remove(item);
-                              item.dose.dispose();
-                            }),
-                          ),
-                        ],
+                      TextFormField(
+                        controller: _water,
+                        decoration: InputDecoration(labelText: l10n.sprayWater),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        validator: _positive,
                       ),
-                      SizedBox(
-                        width: 200,
-                        child: TextFormField(
-                          controller: item.dose,
-                          decoration: InputDecoration(
-                            labelText: l10n.sprayDose(productUnitShort(l10n, item.product)),
-                          ),
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          validator: _positive,
-                        ),
-                      ),
-                      if (doseSuggestions(item.product, crops, useIds: item.useIds, stage: stage)
-                          case final doses when doses.isNotEmpty) ...[
-                        const SizedBox(height: 6),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Text(l10n.sprayAuthorisedDoses, style: theme.textTheme.bodySmall),
-                            for (final d in doses)
-                              ActionChip(
-                                visualDensity: VisualDensity.compact,
-                                label: Text(formatDose(item.product, d, l10n, locale)),
-                                onPressed: () => setState(() => item.dose.text = plainNumber(d)),
-                              ),
-                          ],
-                        ),
-                      ],
-                      UseRulesView(
-                        product: item.product,
-                        crops: cropList,
-                        useIds: item.useIds,
-                        unchecked: checkUses(
-                          day: _day,
-                          plots: _plots,
-                          product: item.product,
-                          dose: Units.parse(item.dose.text) ?? 0,
-                          cropSeasons: _cropSeasons,
-                          bbchStage: stage,
-                          useIds: item.useIds,
-                          history: history,
-                          exceptPlanId: widget.plan?.id,
-                        ).unchecked,
-                        onChanged: (ids) => setState(() => item.useIds = ids),
+                      TextFormField(
+                        controller: _tank,
+                        decoration: InputDecoration(labelText: l10n.sprayTank),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        validator: _positive,
                       ),
                     ],
                   ),
-                ),
+                ],
               ),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _notes,
-              decoration: InputDecoration(labelText: l10n.sprayNotes),
-              minLines: 1,
-              maxLines: 4,
-            ),
-            const SizedBox(height: 16),
-            PlanEvaluation(
-              plan: _draft,
-              saved: widget.plan,
-              plots: _plotById,
-              products: _productById,
-            ),
-            const SizedBox(height: 24),
-          ],
+              MoreDetails(
+                filled: _notes.text.isNotEmpty,
+                children: [
+                  TextFormField(
+                    controller: _notes,
+                    decoration: InputDecoration(labelText: l10n.sprayNotes),
+                    minLines: 1,
+                    maxLines: 4,
+                  ),
+                ],
+              ),
+              // Empty as long as there is nothing to calculate.
+              if (_items.isNotEmpty && _plotIds.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                PlanEvaluation(
+                  plan: draft,
+                  saved: widget.plan,
+                  showWarnings: false,
+                  plots: _plotById,
+                  products: _productById,
+                ),
+              ],
+              if (check.warnings.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    children: [
+                      Icon(Icons.warning_amber, size: 20, color: theme.colorScheme.error),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(l10n.applWarningsOpen(check.warnings.length))),
+                    ],
+                  ),
+                ),
+              SaveAtEnd(label: l10n.save, onPressed: save),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _addProductButton(AppLocalizations l10n) => AddPartButton(
+    icon: Icons.add,
+    label: l10n.sprayProductAdd,
+    onPressed: _addProduct,
+    empty: _items.isEmpty,
+  );
+
+  Widget _choosePlotsButton(AppLocalizations l10n) => AddPartButton(
+    icon: Icons.checklist,
+    label: l10n.sprayPlotsChoose,
+    onPressed: _choosePlots,
+    empty: _plotIds.isEmpty,
+  );
 }
 
 /// Picks one of [products] or, for `admin`, a new one (ADR-110); returns null if

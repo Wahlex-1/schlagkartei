@@ -7,6 +7,7 @@ import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../farm/farm_type.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../plots/crop_purpose.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/plan_checks.dart';
@@ -34,7 +35,7 @@ import '../tasks/record_tick.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/readable.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import 'application_crop_choice.dart';
@@ -44,6 +45,7 @@ import 'spray_form_loading.dart';
 import 'spray_plan_edit_screen.dart';
 import 'spray_texts.dart';
 import 'treatment_choice_view.dart';
+import 'treatment_item_card.dart';
 import 'use_rules_view.dart';
 
 /// Records a plant protection application, prefilled from [planId] if given
@@ -106,7 +108,7 @@ class SprayApplicationEditScreen extends ConsumerWidget {
     final work = task == null ? null : taskWork(task.id, sessions?.value ?? const [], wanted);
     final me = ref.read(servicesProvider)?.session;
     final crew = draft?.crewIds ?? work?.crewIds ?? const <String>[];
-    final form = _ApplicationForm(
+    return _ApplicationForm(
       plan: plan,
       task: task,
       work: work,
@@ -121,7 +123,6 @@ class SprayApplicationEditScreen extends ConsumerWidget {
       plots: plots.value!,
       products: products.value!,
     );
-    return draft == null ? form : DiscardGuard(dirty: true, child: form);
   }
 }
 
@@ -237,6 +238,9 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   var _busy = false;
   var _submitted = false;
 
+  /// Something was entered; leaving asks first.
+  var _dirty = false;
+
   late final _productById = {for (final p in widget.products) p.id: p};
   late final _plotById = {for (final p in widget.plots) p.id: p};
 
@@ -305,12 +309,27 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   void _recalculate() {
     for (final i in _items) {
       if (i.totalEdited) continue;
-      i.calculated = plainNumber(_calculatedTotal(i), digits: 3);
+      // Empty while there is nothing to calculate with, not a zero to be saved.
+      final total = _calculatedTotal(i);
+      i.calculated = total > 0 ? plainNumber(total, digits: 3) : '';
       i.total.text = i.calculated;
     }
   }
 
-  void _changed() => setState(_recalculate);
+  void _edit(VoidCallback change) => setState(() {
+    _dirty = true;
+    change();
+  });
+
+  void _changed() => _edit(_recalculate);
+
+  /// Crops to suggest doses for: those of the plots, before that the chosen ones.
+  Set<CropUse> get _suggestionCrops {
+    final crops = {
+      for (final p in _checkedPlots) ?cropUseOf(p, _start, season: _cropSeasons[p.id]),
+    };
+    return crops.isEmpty ? _choice.uses : crops;
+  }
 
   String? _positive(String? v) {
     final l10n = AppLocalizations.of(context);
@@ -333,9 +352,10 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
 
   Future<void> _save() async {
     setState(() => _submitted = true);
-    final valid = _form.currentState?.validate() ?? false;
+    if (!checkForm(context, _form)) return;
+    // The form asks for all of it; nothing incomplete is ever recorded (rule 8).
     final endValid = _end == null || !_end!.isBefore(_start);
-    if (!valid || !endValid || _checked.isEmpty || _items.isEmpty || _blockers.isNotEmpty) return;
+    if (!endValid || _checked.isEmpty || _items.isEmpty || _blockers.isNotEmpty) return;
     if (!_startChosen) return;
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
@@ -408,7 +428,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     }
   }
 
-  void _choose(TreatmentChoice choice) => setState(() {
+  void _choose(TreatmentChoice choice) => _edit(() {
     // A new harvest year holds for the plots chosen already, too.
     if (choice.season != null && choice.season != _choice.season) {
       for (final id in _plotIds) {
@@ -430,7 +450,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       groups: ref.read(allPlotGroupsProvider),
     );
     if (chosen == null) return;
-    setState(() {
+    _edit(() {
       for (final id in chosen) {
         if (_choice.season case final season? when !_plotIds.contains(id)) {
           _cropSeasons[id] = season;
@@ -477,7 +497,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       for (final p in _checkedPlots) ?cropUseOf(p, _start, season: _cropSeasons[p.id]),
     };
     final suggestions = doseSuggestions(product, crops);
-    setState(() {
+    _edit(() {
       _items.add(_Item(product, suggestions.length == 1 ? suggestions.single : null));
       _recalculate();
     });
@@ -554,214 +574,122 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       cropSeasons: _cropSeasons,
     );
 
-    return Scaffold(
-      appBar: PageBar(
-        title: Text(l10n.applAdd),
-        actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
-      ),
-      body: Form(
-        key: _form,
-        onChanged: _changed,
-        child: ListView(
-          padding: Readable.padding(context, const EdgeInsets.all(16)),
-          children: [
-            if (plan != null)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  l10n.applFromPlan(formatDate(plan.plannedDate, locale)),
-                  style: theme.textTheme.bodySmall,
+    final byProduct = <String, List<PlanWarning>>{};
+    for (final w in warnings) {
+      (byProduct[w.product.id] ??= []).add(w);
+    }
+    final cropBlockers = blockers.whereType<NoCropBlocker>();
+    final save = _busy ? null : _save;
+
+    return DiscardGuard(
+      dirty: widget.draft != null || _dirty,
+      child: Scaffold(
+        appBar: PageBar(
+          title: Text(l10n.applAdd),
+          actions: [SaveAction(label: l10n.save, onPressed: save)],
+        ),
+        body: Form(
+          key: _form,
+          autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.disabled,
+          onChanged: _changed,
+          child: FormBody(
+            children: [
+              if (plan != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    l10n.applFromPlan(formatDate(plan.plannedDate, locale)),
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
+              const SizedBox(height: 8),
+              TreatmentChoiceView(
+                plots: widget.plots,
+                day: _start,
+                choice: _choice,
+                onChanged: _choose,
               ),
-            if (isAdmin && applicators.isNotEmpty)
-              DropdownButtonFormField<String>(
-                initialValue: _applicatorId,
-                decoration: InputDecoration(labelText: l10n.applApplicator),
-                items: [
-                  for (final a in applicators) DropdownMenuItem(value: a.id, child: Text(a.name)),
+              FormSection(
+                title: l10n.sprayProducts,
+                trailing: _items.isEmpty ? null : _addProductButton(l10n, filled: false),
+                children: [
+                  FieldCheck(
+                    error: _items.isEmpty ? l10n.sprayProductsRequired : null,
+                    child: _items.isEmpty ? _addProductButton(l10n, filled: true) : null,
+                  ),
+                  if (unfit.isNotEmpty)
+                    MismatchNotice(
+                      text: l10n.treatProductMismatch(unfit.map((i) => i.product.name).join(', ')),
+                      onRemove: () => _edit(() {
+                        for (final i in unfit) {
+                          _items.remove(i);
+                          i.dispose();
+                        }
+                      }),
+                    ),
+                  for (final item in _items)
+                    _itemCard(
+                      item,
+                      l10n,
+                      theme,
+                      cropList,
+                      history,
+                      byProduct[item.product.id] ?? const [],
+                      noRegistration: blockers.whereType<NoRegistrationBlocker>().any(
+                        (b) => b.product.id == item.product.id,
+                      ),
+                    ),
+                  if (_items.any((i) => i.product.kind == ProductKind.ppp)) const RulesFooter(),
+                  TextFormField(
+                    controller: _water,
+                    decoration: InputDecoration(
+                      labelText: l10n.applWater,
+                      helperText: water != null && water > 0 && totalArea > 0
+                          ? l10n.sprayWaterTotal(litres(water * totalArea / Units.m2PerHa, locale))
+                          : null,
+                    ),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    validator: _optionalPositive,
+                  ),
                 ],
-                onChanged: (v) => setState(() => _applicatorId = v ?? _applicatorId),
-              )
-            else
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.person_outline),
-                title: Text(services?.session.user.displayName ?? ''),
-                subtitle: Text(l10n.applApplicator),
               ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.schedule),
-                  label: Text(
-                    '${l10n.applStart}: ${_startChosen ? AppTime.formatDateTime(_start, locale) : l10n.applStartChoose}',
+              FormSection(
+                title: l10n.sprayPlots,
+                trailing: _plotIds.isEmpty ? null : _choosePlotsButton(l10n, filled: false),
+                children: [
+                  FieldCheck(
+                    error: _checked.isEmpty ? l10n.sprayPlotsRequired : null,
+                    child: _plotIds.isEmpty
+                        ? _choosePlotsButton(l10n, filled: true)
+                        : _plotList(l10n, theme, locale),
                   ),
-                  onPressed: () async {
-                    final t = await _pickStart();
-                    if (t != null) {
-                      setState(() {
-                        _start = t;
-                        _startChosen = true;
-                      });
-                    }
-                  },
-                ),
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.schedule_outlined),
-                  label: Text(
-                    _end == null
-                        ? l10n.applEndNone
-                        : '${l10n.applEnd}: ${AppTime.formatDateTime(_end!, locale)}',
-                  ),
-                  onPressed: () async {
-                    final t = await _pickTime(_end ?? _start);
-                    if (t != null) setState(() => _end = t);
-                  },
-                ),
-                if (_end != null)
-                  IconButton(
-                    tooltip: l10n.applEndClear,
-                    icon: const Icon(Icons.close),
-                    onPressed: () => setState(() => _end = null),
-                  ),
-              ],
-            ),
-            if (_submitted && !_startChosen)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(l10n.applStartRequired, style: TextStyle(color: error)),
-              ),
-            if (_end != null && _end!.isBefore(_start))
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(l10n.applEndBeforeStart, style: TextStyle(color: error)),
-              ),
-            const SizedBox(height: 12),
-            BbchField(
-              controller: _bbch,
-              // Before a plot is chosen the choice below tells the scale.
-              crops: cropList.isEmpty
-                  ? [for (final c in _choice.codes) (code: c, name: c, purpose: null, areaM2: 0)]
-                  : cropList,
-              label: l10n.applBbch,
-              onChanged: () => setState(() {}),
-            ),
-            if (plan?.bbchStage case final planned?)
-              Text('${l10n.bbchPlanned}: $planned', style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 16,
-              runSpacing: 8,
-              children: [
-                if (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.plantHeight) ??
-                    false)
-                  SizedBox(
-                    width: 200,
-                    child: TextFormField(
-                      controller: _height,
-                      decoration: InputDecoration(labelText: l10n.applPlantHeight),
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      validator: (v) {
-                        if ((v ?? '').trim().isEmpty) return null;
-                        final value = Units.parse(v!);
-                        return value != null && value > 0 && value < 1000
-                            ? null
-                            : l10n.applPlantHeightInvalid;
-                      },
+                  for (final c in plan?.plotCrops ?? const <PlanPlotCrop>[])
+                    if (_plotById[c.plotId] case final plot? when _checked.contains(plot.id))
+                      if (cropOf(plot, _start, season: _cropSeasons[plot.id]) case final now?
+                          when now != c.cropEppoCode && _cropSeasons[plot.id] == c.season)
+                        Text(
+                          l10n.treatCropChanged(
+                            plot.name,
+                            cropLabel(c.cropEppoCode),
+                            cropNameOf(l10n, plot, _start, season: _cropSeasons[plot.id]) ?? now,
+                          ),
+                          style: TextStyle(color: error),
+                        ),
+                  for (final b in cropBlockers)
+                    FieldCheck(always: true, error: l10n.applNoCrop(b.plot.name)),
+                  if (misplaced.isNotEmpty)
+                    MismatchNotice(
+                      text: l10n.treatPlotMismatch(misplaced.map((p) => p.name).join(', ')),
+                      onRemove: () => _edit(() {
+                        for (final p in misplaced) {
+                          _checked.remove(p.id);
+                          // Plots of the plan stay in the list, only without the tick.
+                          if (!(plan?.plotIds.contains(p.id) ?? false)) _plotIds.remove(p.id);
+                        }
+                        _recalculate();
+                      }),
                     ),
-                  ),
-                SizedBox(
-                  width: 260,
-                  child: TextFormField(
-                    controller: _target,
-                    decoration: InputDecoration(labelText: l10n.applTarget),
-                    maxLength: 200,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            TreatmentChoiceView(
-              plots: widget.plots,
-              day: _start,
-              choice: _choice,
-              onChanged: _choose,
-            ),
-            for (final c in plan?.plotCrops ?? const <PlanPlotCrop>[])
-              if (_plotById[c.plotId] case final plot? when _checked.contains(plot.id))
-                if (cropOf(plot, _start, season: _cropSeasons[plot.id]) case final now?
-                    when now != c.cropEppoCode && _cropSeasons[plot.id] == c.season)
-                  Text(
-                    l10n.treatCropChanged(
-                      plot.name,
-                      cropLabel(c.cropEppoCode),
-                      cropNameOf(l10n, plot, _start, season: _cropSeasons[plot.id]) ?? now,
-                    ),
-                    style: TextStyle(color: error),
-                  ),
-            Row(
-              children: [
-                Text(l10n.sprayPlots, style: theme.textTheme.titleMedium),
-                const Spacer(),
-                TextButton.icon(
-                  icon: const Icon(Icons.checklist),
-                  label: Text(l10n.sprayPlotsChoose),
-                  onPressed: _choosePlots,
-                ),
-              ],
-            ),
-            if (_checked.isEmpty && _submitted)
-              Text(l10n.sprayPlotsRequired, style: TextStyle(color: error)),
-            if (misplaced.isNotEmpty)
-              MismatchNotice(
-                text: l10n.treatPlotMismatch(misplaced.map((p) => p.name).join(', ')),
-                onRemove: () => setState(() {
-                  for (final p in misplaced) {
-                    _checked.remove(p.id);
-                    // Plots of the plan stay in the list, only without the tick.
-                    if (!(plan?.plotIds.contains(p.id) ?? false)) _plotIds.remove(p.id);
-                  }
-                  _recalculate();
-                }),
-              ),
-            for (final id in _plotIds)
-              if (_plotById[id] case final plot?) ...[
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  value: _checked.contains(id),
-                  title: Text(plot.name),
-                  subtitle: Text(
-                    [
-                      Units.area(_areaM2(plot), locale),
-                      ?cropNameOf(l10n, plot, _start, season: _cropSeasons[id]),
-                      if (widget.recorded.contains(id)) l10n.applPlotRecorded,
-                    ].join(' · '),
-                  ),
-                  onChanged: (v) => setState(() {
-                    v == true ? _checked.add(id) : _checked.remove(id);
-                    _recalculate();
-                  }),
-                ),
-                if (_checked.contains(id))
-                  ApplicationCropChoice(
-                    plot: plot,
-                    day: _start,
-                    season: _cropSeasons[id],
-                    onChanged: (season) => setState(() => _cropSeasons[id] = season),
-                  ),
-              ],
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 16,
-              runSpacing: 16,
-              children: [
-                SizedBox(
-                  width: 200,
-                  child: TextFormField(
+                  TextFormField(
                     controller: _share,
                     decoration: InputDecoration(
                       labelText: l10n.sprayShare,
@@ -775,91 +703,203 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                           : null;
                     },
                   ),
-                ),
-                SizedBox(
-                  width: 160,
-                  child: TextFormField(
-                    controller: _water,
-                    decoration: InputDecoration(labelText: l10n.sprayWater),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    validator: _optionalPositive,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(
-              [
-                l10n.sprayTotalArea(Units.area(totalArea, locale)),
-                if (water != null && water > 0)
-                  l10n.sprayWaterTotal(litres(water * totalArea / Units.m2PerHa, locale)),
-              ].join(' · '),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Text(l10n.sprayProducts, style: theme.textTheme.titleMedium),
-                const Spacer(),
-                TextButton.icon(
-                  icon: const Icon(Icons.add),
-                  label: Text(l10n.sprayProductAdd),
-                  onPressed: _addProduct,
-                ),
-              ],
-            ),
-            if (_items.isEmpty && _submitted)
-              Text(l10n.sprayProductsRequired, style: TextStyle(color: error)),
-            if (unfit.isNotEmpty)
-              MismatchNotice(
-                text: l10n.treatProductMismatch(unfit.map((i) => i.product.name).join(', ')),
-                onRemove: () => setState(() {
-                  for (final i in unfit) {
-                    _items.remove(i);
-                    i.dispose();
-                  }
-                }),
+                  if (totalArea > 0)
+                    Text(
+                      l10n.sprayTotalArea(Units.area(totalArea, locale)),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                ],
               ),
-            for (final item in _items) _itemCard(item, l10n, theme, cropList, history),
-            const SizedBox(height: 8),
-            TextFormField(
-              controller: _weather,
-              decoration: InputDecoration(labelText: l10n.applWeather),
-              maxLength: 500,
-            ),
-            TextFormField(
-              controller: _notes,
-              decoration: InputDecoration(labelText: l10n.sprayNotes),
-              minLines: 1,
-              maxLines: 4,
-            ),
-            const SizedBox(height: 16),
-            if (blockers.isNotEmpty)
-              Card(
-                color: theme.colorScheme.errorContainer,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              FormSection(
+                title: l10n.formWhenWho,
+                children: [
+                  FieldRow(
+                    minWidth: 250,
                     children: [
-                      for (final b in blockers)
-                        Text(switch (b) {
-                          NoCropBlocker(:final plot) => l10n.applNoCrop(plot.name),
-                          NoRegistrationBlocker(:final product) => l10n.applNoRegistration(
-                            product.name,
-                          ),
-                        }),
+                      FieldCheck(
+                        error: _startChosen ? null : l10n.applStartRequired,
+                        child: PickField(
+                          label: l10n.applStart,
+                          icon: Icons.schedule,
+                          value: _startChosen ? momentText(l10n, _start, locale) : null,
+                          helper: _startChosen ? null : l10n.applStartHint,
+                          onTap: () async {
+                            final t = await _pickStart();
+                            if (t != null) {
+                              _edit(() {
+                                _start = t;
+                                _startChosen = true;
+                              });
+                            }
+                          },
+                        ),
+                      ),
+                      FieldCheck(
+                        always: true,
+                        error: _end != null && _end!.isBefore(_start)
+                            ? l10n.applEndBeforeStart
+                            : null,
+                        child: PickField(
+                          label: l10n.applEndNone,
+                          icon: Icons.schedule,
+                          value: _end == null ? null : momentText(l10n, _end!, locale),
+                          clearTooltip: l10n.applEndClear,
+                          onClear: () => _edit(() => _end = null),
+                          onTap: () async {
+                            final t = await _pickTime(_end ?? _start);
+                            if (t != null) _edit(() => _end = t);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (isAdmin && applicators.isNotEmpty)
+                    DropdownButtonFormField<String>(
+                      initialValue: _applicatorId,
+                      isExpanded: true,
+                      decoration: InputDecoration(labelText: l10n.applApplicator),
+                      items: [
+                        for (final a in applicators)
+                          DropdownMenuItem(value: a.id, child: Text(a.name)),
+                      ],
+                      onChanged: (v) => _edit(() => _applicatorId = v ?? _applicatorId),
+                    )
+                  else
+                    PickField(
+                      label: l10n.applApplicator,
+                      value: services?.session.user.displayName ?? '',
+                      onTap: null,
+                    ),
+                ],
+              ),
+              FormSection(
+                title: l10n.applStageWeather,
+                children: [
+                  BbchField(
+                    controller: _bbch,
+                    // Before a plot is chosen the choice above tells the scale.
+                    crops: cropList.isEmpty
+                        ? [
+                            for (final c in _choice.codes)
+                              (code: c, name: c, purpose: null, areaM2: 0),
+                          ]
+                        : cropList,
+                    label: l10n.applBbch,
+                    onChanged: () => _edit(() {}),
+                  ),
+                  if (plan?.bbchStage case final planned?)
+                    Text('${l10n.bbchPlanned}: $planned', style: theme.textTheme.bodySmall),
+                  TextFormField(
+                    controller: _weather,
+                    decoration: InputDecoration(labelText: l10n.applWeather),
+                    maxLength: 500,
+                    buildCounter: counterNearLimit,
+                  ),
+                ],
+              ),
+              MoreDetails(
+                filled: [_height, _target, _notes].any((c) => c.text.isNotEmpty),
+                children: [
+                  TextFormField(
+                    controller: _target,
+                    decoration: InputDecoration(labelText: l10n.applTarget),
+                    maxLength: 200,
+                    buildCounter: counterNearLimit,
+                  ),
+                  if (ref
+                          .watch(serverFeaturesProvider)
+                          .value
+                          ?.contains(ServerFeature.plantHeight) ??
+                      false)
+                    TextFormField(
+                      controller: _height,
+                      decoration: InputDecoration(labelText: l10n.applPlantHeight),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      validator: (v) {
+                        if ((v ?? '').trim().isEmpty) return null;
+                        final value = Units.parse(v!);
+                        return value != null && value > 0 && value < 1000
+                            ? null
+                            : l10n.applPlantHeightInvalid;
+                      },
+                    ),
+                  TextFormField(
+                    controller: _notes,
+                    decoration: InputDecoration(labelText: l10n.sprayNotes),
+                    minLines: 1,
+                    maxLines: 4,
+                  ),
+                ],
+              ),
+              if (warnings.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Row(
+                    children: [
+                      Icon(Icons.warning_amber, size: 20, color: error),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(l10n.applWarningsOpen(warnings.length))),
                     ],
                   ),
                 ),
-              ),
-            WarningsView(warnings: warnings),
-            if (_items.any((i) => i.product.kind == ProductKind.ppp)) const RulesFooter(),
-            const SizedBox(height: 24),
-          ],
+              SaveAtEnd(label: l10n.save, onPressed: save),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  Widget _addProductButton(AppLocalizations l10n, {required bool filled}) => AddPartButton(
+    icon: Icons.add,
+    label: l10n.sprayProductAdd,
+    onPressed: _addProduct,
+    empty: filled,
+  );
+
+  Widget _choosePlotsButton(AppLocalizations l10n, {required bool filled}) => AddPartButton(
+    icon: Icons.checklist,
+    label: l10n.sprayPlotsChoose,
+    onPressed: _choosePlots,
+    empty: filled,
+  );
+
+  Widget _plotList(AppLocalizations l10n, ThemeData theme, String locale) => Card(
+    margin: EdgeInsets.zero,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final id in _plotIds)
+          if (_plotById[id] case final plot?) ...[
+            CheckboxListTile(
+              contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+              controlAffinity: ListTileControlAffinity.leading,
+              shape: const RoundedRectangleBorder(),
+              value: _checked.contains(id),
+              title: Text(plot.name),
+              subtitle: Text(
+                [
+                  Units.area(_areaM2(plot), locale),
+                  ?cropNameOf(l10n, plot, _start, season: _cropSeasons[id]),
+                  if (widget.recorded.contains(id)) l10n.applPlotRecorded,
+                ].join(' · '),
+              ),
+              onChanged: (v) => _edit(() {
+                v == true ? _checked.add(id) : _checked.remove(id);
+                _recalculate();
+              }),
+            ),
+            if (_checked.contains(id))
+              ApplicationCropChoice(
+                plot: plot,
+                day: _start,
+                season: _cropSeasons[id],
+                onChanged: (season) => _edit(() => _cropSeasons[id] = season),
+              ),
+          ],
+      ],
+    ),
+  );
 
   Widget _itemCard(
     _Item item,
@@ -867,87 +907,85 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     ThemeData theme,
     List<CropArea> crops,
     SprayHistory? history,
-  ) {
+    List<PlanWarning> warnings, {
+    required bool noRegistration,
+  }) {
     final unit = productUnitShort(l10n, item.product);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final noArea = _totalAreaM2 <= 0;
+    return TreatmentItemCard(
+      key: ObjectKey(item),
+      title: [item.product.name, ?item.product.registrationNumber].join(' · '),
+      removeTooltip: l10n.sprayProductRemove(item.product.name),
+      onRemove: () => _edit(() {
+        _items.remove(item);
+        item.dispose();
+      }),
+      warnings: warnings,
+      children: [
+        if (noRegistration)
+          FieldCheck(always: true, error: l10n.applNoRegistration(item.product.name)),
+        FieldRow(
+          minWidth: 190,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    [item.product.name, ?item.product.registrationNumber].join(' · '),
-                    style: theme.textTheme.titleSmall,
-                  ),
-                ),
-                IconButton(
-                  icon: const Icon(Icons.close),
-                  onPressed: () => setState(() {
-                    _items.remove(item);
-                    item.dispose();
-                  }),
-                ),
-              ],
+            TextFormField(
+              controller: item.dose,
+              decoration: InputDecoration(labelText: l10n.sprayDose(unit)),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              validator: _positive,
             ),
-            Wrap(
-              spacing: 16,
-              runSpacing: 8,
-              children: [
-                SizedBox(
-                  width: 180,
-                  child: TextFormField(
-                    controller: item.dose,
-                    decoration: InputDecoration(labelText: l10n.sprayDose(unit)),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    validator: _positive,
-                  ),
-                ),
-                SizedBox(
-                  width: 220,
-                  child: TextFormField(
-                    controller: item.total,
-                    decoration: InputDecoration(
-                      labelText: l10n.applTotal(unit),
-                      helperText: item.totalEdited ? null : l10n.applTotalHint,
-                      suffixIcon: item.totalEdited
-                          ? IconButton(
-                              tooltip: l10n.applTotalReset,
-                              icon: const Icon(Icons.calculate_outlined),
-                              onPressed: () => setState(() {
-                                item.total.text = item.calculated;
-                                _recalculate();
-                              }),
-                            )
-                          : null,
-                    ),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    validator: _positive,
-                  ),
-                ),
-              ],
-            ),
-            UseRulesView(
-              product: item.product,
-              crops: crops,
-              useIds: item.useIds,
-              unchecked: checkUses(
-                day: _start,
-                plots: _checkedPlots,
-                product: item.product,
-                dose: Units.parse(item.dose.text) ?? 0,
-                cropSeasons: _cropSeasons,
-                bbchStage: _bbch.text.trim(),
-                useIds: item.useIds,
-                history: history,
-              ).unchecked,
-              onChanged: (ids) => setState(() => item.useIds = ids),
+            TextFormField(
+              controller: item.total,
+              decoration: InputDecoration(
+                labelText: l10n.applTotal(unit),
+                helperText: item.totalEdited
+                    ? null
+                    : noArea
+                    ? l10n.applTotalNoArea
+                    : l10n.applTotalHint,
+                suffixIcon: item.totalEdited
+                    ? IconButton(
+                        tooltip: l10n.applTotalReset,
+                        icon: const Icon(Icons.calculate_outlined),
+                        onPressed: () => _edit(() {
+                          item.total.text = item.calculated;
+                          _recalculate();
+                        }),
+                      )
+                    : null,
+              ),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              // Without plots there is nothing to calculate yet; those are asked for below.
+              validator: (v) => !item.totalEdited && noArea ? null : _positive(v),
             ),
           ],
         ),
-      ),
+        AuthorisedDoses(
+          product: item.product,
+          crops: _suggestionCrops,
+          useIds: item.useIds,
+          stage: _bbch.text.trim(),
+          onChosen: (d) => _edit(() {
+            item.dose.text = plainNumber(d);
+            _recalculate();
+          }),
+        ),
+        UseRulesView(
+          product: item.product,
+          crops: crops,
+          useIds: item.useIds,
+          unchecked: checkUses(
+            day: _start,
+            plots: _checkedPlots,
+            product: item.product,
+            dose: Units.parse(item.dose.text) ?? 0,
+            cropSeasons: _cropSeasons,
+            bbchStage: _bbch.text.trim(),
+            useIds: item.useIds,
+            history: history,
+          ).unchecked,
+          onChanged: (ids) => _edit(() => item.useIds = ids),
+        ),
+      ],
     );
   }
 }
