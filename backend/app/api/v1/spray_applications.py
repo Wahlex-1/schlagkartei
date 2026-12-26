@@ -26,6 +26,7 @@ class ApplicationPlotOut(BaseModel):
     plot_id: uuid.UUID
     treated_area_m2: float
     crop_eppo_code: str
+    crop_purpose: str | None
 
 
 class ApplicationItemOut(BaseModel):

@@ -40,6 +40,8 @@ TABLES = (
     "awg_schadorg",
     "awg_aufwand",
     "awg_wartezeit",
+    # Intended use of the crop a use is limited to, or excluded for (ADR-113)
+    "awg_verwendungszweck",
     "auflagen",
     "kode",
     "kultur_gruppe",
@@ -55,6 +57,7 @@ UNIT = 25
 TECHNIQUE = 27
 DOSE_CONDITION = 28
 INTERVAL_UNIT = 29
+PURPOSE = 31
 RESTRICTION = 74
 WAITING_NOTE = 89
 PEST = 947
@@ -132,6 +135,7 @@ def build_reference(tables: Mapping[str, list[dict[str, Any]]]) -> Reference:
     pests_by_use = _grouped(tables["awg_schadorg"], "awg_id")
     doses_by_use = _grouped(tables["awg_aufwand"], "awg_id")
     waiting_by_use = _grouped(tables["awg_wartezeit"], "awg_id")
+    purposes_by_use = _grouped(tables["awg_verwendungszweck"], "awg_id")
     restrictions_by_level = _grouped(tables["auflagen"], "ebene")
 
     def restrictions(level: str) -> list[dict[str, Any]]:
@@ -174,6 +178,20 @@ def build_reference(tables: Mapping[str, list[dict[str, Any]]]) -> Reference:
                 }
                 for p in pests_by_use.get(use_id, [])
             ],
+            **(
+                {
+                    "purposes": [
+                        {
+                            "code": p["verwendungszweck"],
+                            "name": codes.text(PURPOSE, p["verwendungszweck"]),
+                        }
+                        for p in purposes_by_use.get(use_id, [])
+                    ]
+                }
+                # An empty table is a fault of the source, not "no restriction".
+                if purposes_by_use
+                else {}
+            ),
             "field": codes.text(FIELD, awg["einsatzgebiet"]),
             "area": codes.text(AREA, awg["anwendungsbereich"]),
             "technique": codes.text(TECHNIQUE, awg["anwendungstechnik"]),

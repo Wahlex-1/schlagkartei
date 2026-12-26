@@ -157,6 +157,9 @@ def tables(
                 "sortier_nr": 1,
             }
         ],
+        "awg_verwendungszweck": [
+            {"awg_id": vine_1, "verwendungszweck": "NPAWK"},
+        ],
         "auflagen": [
             {
                 "auflage": "NW605",
@@ -186,6 +189,9 @@ def tables(
             _code(28, "ES61", "ES 61:"),
             _code(28, "BAW", "Basisaufwand:"),
             _code(29, "T", "Tage"),
+            _code(31, "NPAWK", "Nutzung als Tafel- und Keltertraube"),
+            # The same code in another list.
+            _code(4, "NPAWK", "falsche Liste"),
             _code(74, "NW605", "Abstand zu Oberflächengewässern einhalten."),
             _code(74, "NW606", "Mindestabstand 5 m."),
             _code(947, "PLASVI", "Rebenperonospora"),

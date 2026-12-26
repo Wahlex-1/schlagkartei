@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.fertilising import catalog as c
 from app.fertilising.need import NeedKind
 from app.models import Plot, PlotCrop, PlotKind, PlotSeason
+from app.plots.purposes import crop_text, purpose_of
 
 
 class SuggestionStatus(StrEnum):
@@ -113,11 +114,7 @@ ARABLE_OPTIONS: dict[str, tuple[str, ...]] = {
     "MISSS": ("Miscanthus Chinaschilf Ganzpfl., 80 % TM",),
 }
 # One code, but the entered name tells the crop apart.
-ARABLE_BY_NAME: dict[tuple[str, str], str] = {
-    ("ZEAMX", "körnermais"): "Körnermais, 86 % TM",
-    ("ZEAMX", "silomais"): "Silomais, 28-30 % TM",
-    ("SOLTU", "frühkartoffel"): "Frühkartoffel",
-}
+ARABLE_BY_NAME: dict[tuple[str, str], str] = {("SOLTU", "frühkartoffel"): "Frühkartoffel"}
 _CLOVER_LUCERNE = ("Klee-/Luzerne",)
 _GRASS = (
     "Ackergras, 5 Schnitte",
@@ -136,6 +133,36 @@ FORAGE_OPTIONS: dict[str, tuple[str, ...]] = {
     "LOLPE": _GRASS,
 }
 GRASSLAND_CODE = "NNNFW"
+_GRASS_SEED = tuple(o for o in FORAGE_OPTIONS["LOLMU"] if o.startswith("Grassamen"))
+# The intended use tells the options of a crop apart (ADR-113). Uses not listed here
+# (e.g. maize for biofuel or any crop for seed) leave the choice open.
+BY_PURPOSE: dict[tuple[str, str], tuple[str, ...]] = {
+    ("ZEAMX", "grain"): ("Körnermais, 86 % TM",),
+    ("ZEAMX", "silage"): ("Silomais, 28-30 % TM",),
+    ("ZEAMX", "ccm"): ("Corn-Cob-Mix (60 % TM)",),
+    ("TRZAW", "quality_ab"): ("Winterweizen A,B",),
+    ("TRZAW", "quality_c"): ("Winterweizen C",),
+    ("TRZAW", "quality_e"): ("Winterweizen E",),
+    ("TRZAW", "brewing"): ("Winterbrauweizen",),
+    ("TRZAW", "wholecrop"): ("Winterweizen-GPS (35 % TM)",),
+    ("SECCW", "grain"): ("Winterroggen",),
+    ("SECCW", "wholecrop"): (_RYE_TRITICALE_GPS,),
+    ("TTLWI", "grain"): ("Wintertriticale",),
+    ("TTLWI", "wholecrop"): (_RYE_TRITICALE_GPS,),
+    ("SORSS", "grain"): ("Körnerhirse",),
+    ("SORSS", "wholecrop"): ("Sorghum/Sudangras-Ganzpfl. (28 % TM)",),
+    ("HELAN", "grain"): ("Sonnenblumen, 91 % TM",),
+    ("HELAN", "wholecrop"): ("Sonnenblumen-GPS (35 % TM)",),
+    ("LIUUT", "oil"): ("Öllein, 91 % TM",),
+    ("LIUUT", "fibre"): ("Flachs = Faserlein-Ganzpfl., 86 % TM",),
+    **{
+        (code, purpose): tuple(
+            o for o in FORAGE_OPTIONS[code] if (o in _GRASS_SEED) == (purpose == "seed")
+        )
+        for code in ("LOLMU", "LOLMG", "LOLPE")
+        for purpose in ("forage", "seed")
+    },
+}
 
 _CEREALS = (
     "TRZAW", "TRZAS", "TRZDW", "TRZDS", "TRZDU", "TRZSP", "3SPWC", "3SPSC", "TRZDI", "TRZMO",
@@ -169,14 +196,21 @@ def need_kind(crop: PlotCrop) -> NeedKind:
 def _crop_entry(crop: PlotCrop) -> _Entry:
     code = crop.crop_eppo_code
     named = ARABLE_BY_NAME.get((code, crop.crop_name.strip().lower()))
-    options = (named,) if named else ARABLE_OPTIONS.get(code) or FORAGE_OPTIONS.get(code, ())
-    return crop.crop_name, f"{code}/{named or ''}", options
+    purpose = purpose_of(crop)
+    options = (
+        ((named,) if named else BY_PURPOSE.get((code, purpose or "")))
+        or ARABLE_OPTIONS.get(code)
+        or FORAGE_OPTIONS.get(code, ())
+    )
+    # Other uses of one crop are a difference only where the sheet knows them apart.
+    return crop_text(code, crop.crop_name, purpose), f"{code}/{'|'.join(options)}", options
 
 
 def _previous_entry(crop: PlotCrop) -> _Entry:
     options = PREVIOUS_OPTIONS.get(crop.crop_eppo_code, ())
     # Different crops with the same effect are no difference here.
-    return crop.crop_name, "|".join(options) or crop.crop_eppo_code, options
+    text = crop_text(crop.crop_eppo_code, crop.crop_name, purpose_of(crop))
+    return text, "|".join(options) or crop.crop_eppo_code, options
 
 
 def _catch_entry(season: PlotSeason) -> _Entry | None:

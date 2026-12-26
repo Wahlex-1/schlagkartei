@@ -142,6 +142,8 @@ class PlotCrop(MasterDataMixin, Base):
     season: Mapped[int] = mapped_column(Integer)
     crop_eppo_code: Mapped[str] = mapped_column(String(6))
     crop_name: Mapped[str] = mapped_column(String(200))
+    # What it is grown for (app/plots/purposes.py); null: as the name says, or unknown.
+    purpose: Mapped[str | None] = mapped_column(String(30))
     notes: Mapped[str | None] = mapped_column(Text)
 
 

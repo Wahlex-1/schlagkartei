@@ -428,6 +428,8 @@ def test_suggestions_use_the_texts_of_the_sheet() -> None:
     previous = {x.label for x in catalog.ARABLE_PREVIOUS_CROP}
     assert {o for options in from_plots.ARABLE_OPTIONS.values() for o in options} <= arable
     assert set(from_plots.ARABLE_BY_NAME.values()) <= arable
+    assert {o for options in from_plots.BY_PURPOSE.values() for o in options} <= arable | forage
+    assert all(from_plots.BY_PURPOSE.values())
     assert {o for options in from_plots.FORAGE_OPTIONS.values() for o in options} <= forage
     assert {o for options in from_plots.PREVIOUS_OPTIONS.values() for o in options} <= previous
     assert "keine" in {x.label for x in catalog.ARABLE_CATCH_CROP}
@@ -447,7 +449,7 @@ class Fields:
 
     async def add(
         self,
-        crops: dict[int, tuple[str, str]] | None = None,
+        crops: dict[int, tuple[str, ...]] | None = None,
         catch_crop: str | None = None,
         **plot: Any,
     ) -> str:
@@ -456,9 +458,15 @@ class Fields:
         )
         plot_id = uuid.UUID(created["id"])
         async with self.sessionmaker() as session:
-            for season, (code, name) in (crops or {}).items():
+            for season, (code, name, *purpose) in (crops or {}).items():
                 session.add(
-                    PlotCrop(plot_id=plot_id, season=season, crop_eppo_code=code, crop_name=name)
+                    PlotCrop(
+                        plot_id=plot_id,
+                        season=season,
+                        crop_eppo_code=code,
+                        crop_name=name,
+                        purpose=purpose[0] if purpose else None,
+                    )
                 )
             if catch_crop is not None:
                 session.add(PlotSeason(plot_id=plot_id, season=2052, catch_crop=catch_crop))
@@ -524,6 +532,33 @@ async def test_need_suggestion_asks_where_several_options_fit(fields: Fields) ->
     for name, value in (("Silomais", "Silomais, 28-30 % TM"), ("Mais", None)):
         maize = await fields.add({2052: ("ZEAMX", name)})
         assert (await fields.suggest(maize))["fields"]["crop"]["value"] == value
+
+
+async def test_need_suggestion_follows_the_purpose(fields: Fields) -> None:
+    async def crop(*entries: tuple[str, ...]) -> tuple[str, str | None]:
+        plots = [await fields.add({2052: e}) for e in entries]
+        found = (await fields.suggest(*plots))["fields"]["crop"]
+        return found["status"], found["value"]
+
+    wheat = ("TRZAW", "Winterweichweizen")
+    assert await crop((*wheat, "quality_ab")) == ("value", "Winterweizen A,B")
+    assert await crop((*wheat, "quality_e"), (*wheat, "quality_e")) == ("value", "Winterweizen E")
+    assert await crop((*wheat, "quality_ab"), (*wheat, "quality_c")) == ("different", None)
+    # Seed says nothing about the quality.
+    assert await crop((*wheat, "seed")) == ("choose", None)
+    assert await crop(("ZEAMX", "Mais", "silage")) == ("value", "Silomais, 28-30 % TM")
+    # What was entered counts more than the name.
+    assert await crop(("ZEAMX", "Körnermais", "ccm")) == ("value", "Corn-Cob-Mix (60 % TM)")
+    assert await crop(("ZEAMX", "Mais", "biofuel")) == ("choose", None)
+    # Seed potatoes and ware potatoes have the same need.
+    potato = ("SOLTU", "Frühkartoffel")
+    assert await crop((*potato, "seed"), (*potato, "ware")) == ("value", "Frühkartoffel")
+
+    grass = await fields.add({2052: ("LOLPE", "Deutsches Weidelgras", "seed")})
+    found = (await fields.suggest(grass))["fields"]["crop"]
+    assert found["found"] == ["Deutsches Weidelgras, Saatguterzeugung"]
+    assert len(found["candidates"]) == 2
+    assert all(c.startswith("Grassamen") for c in found["candidates"])
 
 
 async def test_need_suggestion_for_several_plots(fields: Fields) -> None:

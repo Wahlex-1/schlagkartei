@@ -41,6 +41,7 @@ from app.models import (
     WorkSession,
     WorkType,
 )
+from app.plots.purposes import crop_text, purpose_of
 from app.reports.service import season_of
 from app.stock.service import balances
 from app.tasks.service import assigned_tasks
@@ -191,7 +192,7 @@ async def list_plots(ctx: ToolContext, args: dict[str, Any]) -> Any:
     varieties = {v.id: v.name for v in await ctx.session.scalars(select(Variety))}
     season = season_of(_today())
     crops = {
-        c.plot_id: c.crop_name
+        c.plot_id: crop_text(c.crop_eppo_code, c.crop_name, purpose_of(c))
         for c in await ctx.session.scalars(
             select(PlotCrop).where(PlotCrop.active, PlotCrop.season == season)
         )

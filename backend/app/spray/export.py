@@ -40,6 +40,7 @@ from app.models import (
     User,
 )
 from app.plots.naming import plot_label
+from app.plots.purposes import crop_text, purpose_label
 
 BERLIN = ZoneInfo("Europe/Berlin")
 # Vineyards carry no crop rows; their crop is always the grapevine.
@@ -103,6 +104,16 @@ class ExportRow:
     # Approved adjuvant (Zusatzstoff) with the end of its approval (ADR-076).
     adjuvant: bool = False
     approved_until: date | None = None
+    # What the crop was grown for, as kept with the application (ADR-113).
+    crop_purpose: str | None = None
+
+    @property
+    def crop_text(self) -> str:
+        return crop_text(self.crop_eppo_code, self.crop_name, self.crop_purpose)
+
+    @property
+    def purpose_text(self) -> str | None:
+        return purpose_label(self.crop_eppo_code, self.crop_purpose) if self.crop_purpose else None
 
 
 def _berlin_start(day: date) -> datetime:
@@ -257,6 +268,7 @@ async def export_rows(
             ),
             adjuvant=item.registration_number in adjuvants,
             approved_until=adjuvants.get(item.registration_number or ""),
+            crop_purpose=ap.crop_purpose,
         )
         for a in applications
         for ap in a.plots
@@ -328,6 +340,8 @@ CSV_COLUMNS = (
     "Betrieb",
     "Anschrift",
     "Anwendungs-ID",
+    # At the end, so that the columns before keep their places.
+    "Verwendungszweck",
 )
 
 
@@ -349,7 +363,7 @@ def to_csv(rows: list[ExportRow], farm: FarmDetails) -> bytes:
                 "" if r.longitude is None else _de(r.longitude, 6),
                 _de(_ha(r.treated_area_m2), 4),
                 r.crop_eppo_code,
-                r.crop_name,
+                r.crop_text,
                 r.bbch_stage,
                 _number(r.plant_height_cm) if r.plant_height_cm is not None else "",
                 AREA_OF_USE,
@@ -369,6 +383,7 @@ def to_csv(rows: list[ExportRow], farm: FarmDetails) -> bytes:
                 farm.name,
                 _one_line(farm.address),
                 str(r.application_id),
+                r.purpose_text or "",
             )
         )
     return ("﻿" + out.getvalue()).encode("utf-8")
@@ -398,9 +413,13 @@ def _application_doc(part: list[ExportRow], farm: FarmDetails) -> dict[str, Any]
     for r in part:
         places.setdefault(r.plot_id, r)
         agents.setdefault((r.product_name, r.registration_number), []).append(r)
-    crops: dict[str, ExportRow] = {}
+    crops: dict[tuple[str, str | None], ExportRow] = {}
     for r in places.values():
-        crops.setdefault(r.crop_eppo_code, r)
+        crops.setdefault((r.crop_eppo_code, r.crop_purpose), r)
+
+    def purpose(r: ExportRow) -> dict[str, str]:
+        """Only where recorded, so entries without look as before."""
+        return {"verwendungszweck": r.purpose_text} if r.purpose_text else {}
 
     def amounts(rows: list[ExportRow]) -> dict[str, Any]:
         r = rows[0]
@@ -434,17 +453,19 @@ def _application_doc(part: list[ExportRow], farm: FarmDetails) -> dict[str, Any]
                 "breitengrad": None if r.latitude is None else round(r.latitude, 8),
                 "laengengrad": None if r.longitude is None else round(r.longitude, 8),
                 "eppoCode": r.crop_eppo_code,
+                **purpose(r),
             }
             for r in places.values()
         ],
         "kulturen": [
             {
-                "name": r.crop_name or None,
+                "name": r.crop_text or None,
                 "eppoCode": code,
                 "bbchCode": r.bbch_stage,
                 "pflanzenhoeheCm": _float(r.plant_height_cm),
+                **purpose(r),
             }
-            for code, r in crops.items()
+            for (code, _), r in crops.items()
         ],
         "pflanzenschutzmittel": [
             {
@@ -548,7 +569,7 @@ def to_pdf(
                 _period(r.started_at, r.ended_at),
                 *([f"<b>{esc(r.plot_name)}</b><br/>{esc(r.parcels)}"] if with_plot else []),
                 _de(_ha(r.treated_area_m2), 4),
-                f"{esc(r.crop_name or r.crop_eppo_code)} ({r.crop_eppo_code})"
+                f"{esc(r.crop_text or r.crop_eppo_code)} ({r.crop_eppo_code})"
                 f"<br/>BBCH {r.bbch_stage}"
                 + (
                     f"<br/>{_number(r.plant_height_cm)} cm" if r.plant_height_cm is not None else ""

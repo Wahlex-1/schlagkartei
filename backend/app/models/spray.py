@@ -99,6 +99,8 @@ class SprayApplicationPlot(SyncedMixin, Base):
     plot_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("plots.id"), index=True)
     treated_area_m2: Mapped[Decimal] = mapped_column(Numeric(12, 1))
     crop_eppo_code: Mapped[str] = mapped_column(String(8))
+    # Copy of what the crop was grown for (ADR-113); null where not known.
+    crop_purpose: Mapped[str | None] = mapped_column(String(30))
 
 
 class SprayApplicationItem(SyncedMixin, Base):

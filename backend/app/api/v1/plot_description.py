@@ -15,13 +15,14 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.api.v1.plots import EPPO_PATTERN, CropOut, SeasonOut, crop_out
+from app.api.v1.plots import EPPO_PATTERN, CropOut, SeasonOut, crop_out, set_crop
 from app.auth.deps import AdminDep, Principal, SessionDep
 from app.bvl.service import farm_crops, refresh_for_new_crops
 from app.errors import ApiError
 from app.farm import load_modules
 from app.models import Plot, PlotCrop, PlotKind, PlotSeason
 from app.models.plots import CANE_TRAININGS, SOIL_KEYS, TILLAGE_KEYS, TRAINING_KEYS
+from app.plots.purposes import PURPOSE_PATTERN
 from app.plots.shape import plot_shape
 from app.reports.service import season_of
 
@@ -118,6 +119,7 @@ class SeasonValues(BaseModel):
 class CropValue(BaseModel):
     crop_eppo_code: str = Field(pattern=EPPO_PATTERN)
     crop_name: str = Field(min_length=1, max_length=200)
+    purpose: str | None = Field(default=None, pattern=PURPOSE_PATTERN)
 
 
 class SeasonIn(SeasonValues):
@@ -162,8 +164,7 @@ def _set_crop(
     if current is None:
         session.add(PlotCrop(plot_id=plot.id, season=season, **value.model_dump()))
     else:
-        current.crop_eppo_code = value.crop_eppo_code
-        current.crop_name = value.crop_name
+        set_crop(current, value.model_dump(exclude_unset=True))
 
 
 async def _commit(session: SessionDep) -> None:

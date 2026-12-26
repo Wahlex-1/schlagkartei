@@ -13,7 +13,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any, Protocol
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import delete, insert, select
+from sqlalchemy import delete, func, insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bvl import reference
@@ -102,7 +102,20 @@ async def sync_bvl(
         await session.scalar(select(BvlProduct.registration_number).where(BvlProduct.adjuvant))
         is None
     )
-    reloaded = force or state is None or state.data_as_of != as_of or without_adjuvants
+    # The same for data from before the purposes of the uses (ADR-113).
+    without_purposes = bool(
+        await session.scalar(
+            select(BvlProduct.registration_number)
+            .where(
+                func.jsonb_array_length(BvlProduct.uses) > 0,
+                ~BvlProduct.uses[0].has_key("purposes"),
+            )
+            .limit(1)
+        )
+    )
+    reloaded = (
+        force or state is None or state.data_as_of != as_of or without_adjuvants or without_purposes
+    )
     if reloaded:
         tables = {}
         for table in reference.TABLES:

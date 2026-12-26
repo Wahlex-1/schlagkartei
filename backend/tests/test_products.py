@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import delete, text
+from sqlalchemy import delete, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.bvl import reference, service
@@ -168,6 +168,9 @@ async def test_product_from_bvl_keeps_vine_uses_only(
     assert product["authorized_until"] == "2027-12-31"
     assert [u["id"] for u in product["uses"]] == [f"{bvl_data.VINE}/00-001"]
     assert product["uses"][0]["farm_crops"] == ["VITVI"]
+    assert product["uses"][0]["purposes"] == [
+        {"code": "NPAWK", "name": "Nutzung als Tafel- und Keltertraube"}
+    ]
     assert product["uses"][0]["restrictions"][0]["text"] == "Mindestabstand 5 m."
     assert product["restrictions"][0]["code"] == "NW605"
 
@@ -476,3 +479,36 @@ async def test_data_without_adjuvants_is_loaded_again(
 
     assert again.reloaded is True
     assert then.reloaded is False
+
+
+async def test_data_without_purposes_is_loaded_again(
+    sessionmaker: async_sessionmaker[AsyncSession], bvl: FakeFetcher
+) -> None:
+    """The same for the purposes of the uses (ADR-113); a use without one has an empty list."""
+    async with sessionmaker() as session:
+        for product in await session.scalars(select(BvlProduct)):
+            product.uses = [
+                {k: v for k, v in use.items() if k != "purposes"} for use in product.uses
+            ]
+        await session.commit()
+
+    again = await run_sync(sessionmaker, bvl)
+    then = await run_sync(sessionmaker, bvl)
+
+    assert (again.reloaded, then.reloaded) == (True, False)
+    async with sessionmaker() as session:
+        cereal = await session.get(BvlProduct, bvl_data.CEREAL)
+        assert cereal is not None
+        assert [u["purposes"] for u in cereal.uses] == [[]]
+
+
+async def test_empty_purpose_table_is_not_taken_for_no_restriction(
+    sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    await run_sync(
+        sessionmaker, FakeFetcher(bvl_data.tables() | {"awg_verwendungszweck": []}), force=True
+    )
+    async with sessionmaker() as session:
+        vine = await session.get(BvlProduct, bvl_data.VINE)
+        assert vine is not None
+        assert all("purposes" not in u for u in vine.uses)

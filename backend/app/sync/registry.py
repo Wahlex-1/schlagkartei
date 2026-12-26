@@ -71,6 +71,7 @@ from app.models import (
     WorkSource,
     WorkType,
 )
+from app.plots.purposes import PURPOSE_PATTERN
 from app.spray.service import check_application, store_application
 from app.stock.service import check_movement
 from app.tasks.service import check_event
@@ -217,6 +218,7 @@ class SprayApplicationPlotPayload(PushPayload):
     plot_id: uuid.UUID
     treated_area_m2: Decimal = Field(gt=0, max_digits=12, decimal_places=1)
     crop_eppo_code: EppoCode
+    crop_purpose: str | None = Field(default=None, pattern=PURPOSE_PATTERN)
 
 
 class SprayApplicationItemPayload(PushPayload):
@@ -653,6 +655,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "season",
                 "crop_eppo_code",
                 "crop_name",
+                "purpose",
                 "notes",
             ),
         ),
@@ -819,6 +822,7 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "plot_id",
                 "treated_area_m2",
                 "crop_eppo_code",
+                "crop_purpose",
             ),
             visible=_not_for_seasonal,
         ),

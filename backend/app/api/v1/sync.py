@@ -60,7 +60,8 @@ class ChangeOut(BaseModel):
 # "material_costs": fertiliser records book the stock, density, fixed prices (ADR-110).
 # "spray_plan_crops": spray plans keep crop, growth stage and authorised use (ADR-111).
 # "done_tasks": tasks created as already done, `task_id` of an application (ADR-112).
-FEATURES = ["plant_height", "material_costs", "spray_plan_crops", "done_tasks"]
+# "crop_purpose": intended use of a crop, also with an application (ADR-113).
+FEATURES = ["plant_height", "material_costs", "spray_plan_crops", "done_tasks", "crop_purpose"]
 
 
 class PullResponse(BaseModel):

@@ -37,6 +37,7 @@ from app.models import (
 from app.plots import service
 from app.plots.importer import varieties as variety_names
 from app.plots.naming import refresh_field_labels
+from app.plots.purposes import PURPOSE_PATTERN
 from app.plots.service import ParcelInput
 
 router = APIRouter(prefix="/admin", tags=["plots"])
@@ -352,6 +353,7 @@ class CropOut(BaseModel):
     season: int
     crop_eppo_code: str
     crop_name: str
+    purpose: str | None
     notes: str | None
     active: bool
     version: int
@@ -433,6 +435,7 @@ def crop_out(c: PlotCrop) -> CropOut:
         season=c.season,
         crop_eppo_code=c.crop_eppo_code,
         crop_name=c.crop_name,
+        purpose=c.purpose,
         notes=c.notes,
         active=c.active,
         version=c.version,
@@ -648,6 +651,7 @@ class CropCreate(BaseModel):
     season: int = Field(ge=1900, le=2100)
     crop_eppo_code: str = Field(pattern=EPPO_PATTERN)
     crop_name: str = Field(min_length=1, max_length=200)
+    purpose: str | None = Field(default=None, pattern=PURPOSE_PATTERN)
     notes: str | None = Field(default=None, max_length=2000)
 
 
@@ -655,8 +659,20 @@ class CropUpdate(BaseModel):
     version: int
     crop_eppo_code: str | None = Field(default=None, pattern=EPPO_PATTERN)
     crop_name: str | None = Field(default=None, min_length=1, max_length=200)
+    # Left out, it stays with the same crop and goes with another one.
+    purpose: str | None = Field(default=None, pattern=PURPOSE_PATTERN)
     notes: str | None = Field(default=None, max_length=2000)
     active: bool | None = None
+
+
+def set_crop(crop: PlotCrop, values: dict[str, Any]) -> None:
+    """Change what is given. Apps from before ADR-113 do not send the purpose: another
+    crop drops it, the same one keeps it."""
+    before = (crop.crop_eppo_code, crop.crop_name)
+    for field, value in values.items():
+        setattr(crop, field, value)
+    if "purpose" not in values and (crop.crop_eppo_code, crop.crop_name) != before:
+        crop.purpose = None
 
 
 async def _commit_crop(session: SessionDep, crop: PlotCrop, before: set[str]) -> CropOut:
@@ -696,6 +712,5 @@ async def update_crop(
     if crop.version != body.version:
         raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
     before = await farm_crops(session)
-    for field, value in body.model_dump(exclude_unset=True, exclude={"version"}).items():
-        setattr(crop, field, value)
+    set_crop(crop, body.model_dump(exclude_unset=True, exclude={"version"}))
     return await _commit_crop(session, crop, before)
