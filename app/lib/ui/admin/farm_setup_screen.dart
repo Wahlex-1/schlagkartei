@@ -9,7 +9,7 @@ import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
-import '../widgets/readable.dart';
+import '../widgets/form_parts.dart';
 import 'farm_details_form.dart';
 import 'module_switches.dart';
 
@@ -60,6 +60,8 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
   // What the farm wants to use (ADR-093); the defaults of a new installation.
   var _modules = FarmModules.defaults;
   var _busy = false;
+  var _submitted = false;
+  final _choiceField = GlobalKey();
 
   @override
   void initState() {
@@ -84,7 +86,8 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
   Future<void> _start() async {
     final choice = _choice;
     final api = ref.read(servicesProvider)?.api;
-    if (choice == null || api == null) return;
+    setState(() => _submitted = true);
+    if (showFirstError({_choiceField: choice == null}) || choice == null || api == null) return;
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {
@@ -123,13 +126,17 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
     final theme = Theme.of(context);
     return Scaffold(
       body: SafeArea(
-        child: ListView(
-          padding: Readable.padding(context, const EdgeInsets.fromLTRB(20, 32, 20, 32)),
+        child: FormBody(
           children: [
             Text(l10n.farmSetupTitle, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 8),
-            Text(l10n.farmSetupHint, style: theme.textTheme.bodyMedium),
+            Text(l10n.farmSetupHint, key: _choiceField, style: theme.textTheme.bodyMedium),
             const SizedBox(height: 20),
+            if (_submitted && _choice == null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: FieldNote(l10n.farmSetupTypeMissing, error: true),
+              ),
             for (final c in FarmTypeChoice.values)
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -164,10 +171,7 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
             Text(l10n.modulesHint, style: theme.textTheme.bodySmall),
             ModuleSwitches(modules: _modules, onChanged: (m) => setState(() => _modules = m)),
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _busy || _choice == null ? null : _start,
-              child: Text(l10n.farmSetupStart),
-            ),
+            FilledButton(onPressed: _busy ? null : _start, child: Text(l10n.farmSetupStart)),
           ],
         ),
       ),

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../overview/overview.dart';
 import '../../plots/plot.dart';
 import '../../tasks/task.dart';
 import '../../tasks/task_record.dart';
@@ -66,10 +67,8 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
             child: switch (tasks) {
               AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
               AsyncData(:final value) => () {
-                final open = [
-                  for (final t in value)
-                    if (!finished(t)) t,
-                ];
+                final today = berlinToday();
+                final open = pendingTasks(value, progress, today);
                 // On top for a while, so that nobody has to look for them (ADR-114).
                 final noRecord = [
                   for (final t in value)
@@ -96,7 +95,21 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                         child: Text(l10n.tasksAllDone, textAlign: TextAlign.center),
                       )
                     else
-                      InsetGroup(children: [for (final t in open) _TaskTile(task: t)]),
+                      for (final (heading, urgencies) in [
+                        (l10n.overviewKindOverdue, {TaskUrgency.overdue}),
+                        (l10n.tasksSoon, {TaskUrgency.today, TaskUrgency.thisWeek}),
+                        (l10n.tasksLater, {TaskUrgency.later}),
+                        (l10n.tasksNoDate, {TaskUrgency.noDate}),
+                      ])
+                        if ([
+                              for (final t in open)
+                                if (urgencies.contains(taskUrgency(t, today))) t,
+                            ]
+                            case final group when group.isNotEmpty)
+                          InsetGroup(
+                            header: heading,
+                            children: [for (final t in group) _TaskTile(task: t)],
+                          ),
                     if (noRecord.isNotEmpty)
                       InsetGroup(
                         header: l10n.recordMissing,
@@ -128,6 +141,9 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
   }
 }
 
+/// Plots named in a row; the others as "+3 more".
+const _plotsShown = 2;
+
 class _TaskTile extends ConsumerWidget {
   const _TaskTile({required this.task, this.showMissing = true});
 
@@ -148,51 +164,52 @@ class _TaskTile extends ConsumerWidget {
     final p = ref.watch(taskProgressProvider)[task.id];
     final status = p?.status ?? TaskStatus.open;
     final noRecord = ref.watch(missingRecordsProvider).containsKey(task.id);
-    final due = task.dueDate;
     final overdue =
-        due != null &&
         status != TaskStatus.done &&
         status != TaskStatus.cancelled &&
-        due.isBefore(berlinToday());
+        taskUrgency(task, berlinToday()) == TaskUrgency.overdue;
+    final when = taskWhenText(l10n, task, p, locale);
     final plotNames = [for (final id in task.plotIds) plots[id]?.name ?? l10n.sprayUnknown];
 
     return ListTile(
+      minTileHeight: 64,
       leading: Icon(
         taskStatusIcon(status),
         color: status == TaskStatus.done ? theme.colorScheme.primary : null,
       ),
-      title: Text(
-        [
-          taskTitle(task, types, language, l10n),
-          if (task.priority == TaskPriority.high) l10n.taskPriorityHigh,
-        ].join(' · '),
-      ),
-      subtitle: Text(
-        [
-          [
-            if (p?.doneOn case final day?)
-              l10n.taskDoneOn(formatDate(day, locale))
-            else if (due != null)
-              l10n.taskDue(formatDate(due, locale)),
-            taskAreaText(l10n, p, locale),
-            taskStatusText(l10n, status),
-            if (showMissing && noRecord) l10n.recordMissing,
-          ].join(' · '),
-          plotNames.join(', '),
+      title: Text(taskTitle(task, types, language, l10n)),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (when != null || task.priority == TaskPriority.high || (showMissing && noRecord))
+            Text(
+              [
+                ?when,
+                if (task.priority == TaskPriority.high && status != TaskStatus.done)
+                  l10n.taskStateUrgent,
+                if (showMissing && noRecord) l10n.recordMissing,
+              ].join(' · '),
+              style: overdue || noRecord
+                  ? TextStyle(color: theme.colorScheme.error, fontWeight: FontWeight.w600)
+                  : const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          // Only the first plots; all of them are in the task itself.
+          Text(
+            [
+              ...plotNames.take(_plotsShown),
+              if (plotNames.length > _plotsShown)
+                l10n.workPlotsMore(plotNames.length - _plotsShown),
+            ].join(', '),
+          ),
+          Text(taskStateText(l10n, p, locale)),
+          if (status == TaskStatus.inProgress) TaskProgressBar(p),
           if (task.assignedUserIds.isNotEmpty)
-            [for (final id in task.assignedUserIds) names[id] ?? l10n.sprayUnknown].join(', '),
-        ].join('\n'),
-        maxLines: 3,
-        overflow: TextOverflow.ellipsis,
-        style: overdue ? TextStyle(color: theme.colorScheme.error) : null,
-      ),
-      isThreeLine: true,
-      trailing: SizedBox(
-        width: 40,
-        child: CircularProgressIndicator(
-          value: p?.areaFraction ?? 0,
-          backgroundColor: theme.colorScheme.surfaceContainerHighest,
-        ),
+            Text(
+              [for (final id in task.assignedUserIds) names[id] ?? l10n.sprayUnknown].join(', '),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+        ],
       ),
       onTap: () => context.push('/tasks/${task.id}'),
     );

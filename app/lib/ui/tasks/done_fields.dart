@@ -8,6 +8,7 @@ import '../../tasks/done_task.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session_repository.dart';
 import '../products/product_texts.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import '../work/crew_field.dart';
 import '../work/work_session_edit_screen.dart';
@@ -82,9 +83,16 @@ class DoneFields extends ConsumerWidget {
     required this.plotCount,
     required this.hasRecord,
     required this.onChanged,
+    this.leading,
+    this.timeKey,
     super.key,
   });
 
+  /// Above the day, e.g. the choice "already done".
+  final Widget? leading;
+
+  /// Where a wrong time is, to scroll there on saving.
+  final Key? timeKey;
   final DoneInput input;
   final List<CrewMember> people;
   final int plotCount;
@@ -92,21 +100,6 @@ class DoneFields extends ConsumerWidget {
   /// An application or fertiliser record follows; work is then only kept with a time.
   final bool hasRecord;
   final VoidCallback onChanged;
-
-  Future<void> _pickDay(BuildContext context) async {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final today = berlinToday();
-    final picked = await pickDate(
-      context: context,
-      initialDate: DateTime(input.day.year, input.day.month, input.day.day),
-      firstDate: DateTime(today.year - 2),
-      lastDate: DateTime(today.year, today.month, today.day),
-      locale: Locale(locale.split('-').first),
-    );
-    if (picked == null) return;
-    input.day = DateTime.utc(picked.year, picked.month, picked.day);
-    onChanged();
-  }
 
   Future<void> _pickTime(BuildContext context, {required bool start}) async {
     final picked = await pickTime(
@@ -122,7 +115,6 @@ class DoneFields extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final theme = Theme.of(context);
     final machines = ref.watch(machinesProvider).value ?? const <MachineInfo>[];
     final withMachines =
@@ -136,40 +128,128 @@ class DoneFields extends ConsumerWidget {
       null => null,
     };
     final count = input.crew.length + input.helpers;
-    String clock(TimeOfDay? t) => t?.format(context) ?? '–';
+    final today = berlinToday();
+    VoidCallback? clear(TimeOfDay? t) => t == null
+        ? null
+        : () {
+            input
+              ..from = null
+              ..to = null;
+            onChanged();
+          };
+    ButtonSegment<bool> way(bool span, String text) => ButtonSegment(
+      value: span,
+      label: FittedBox(fit: BoxFit.scaleDown, child: Text(text)),
+    );
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OutlinedButton.icon(
-          icon: const Icon(Icons.event_available),
-          label: Text(l10n.taskDoneOn(formatDate(input.day, locale))),
-          onPressed: () => _pickDay(context),
+        FormSection(
+          title: l10n.formWhen,
+          children: [
+            ?leading,
+            DateField(
+              label: l10n.taskDoneOnLabel,
+              value: input.day,
+              first: DateTime(today.year - 2),
+              last: today,
+              onChanged: (d) {
+                input.day = d;
+                onChanged();
+              },
+            ),
+            Column(
+              key: timeKey,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(l10n.taskDoneTime, style: theme.textTheme.titleSmall),
+                FieldNote(hasRecord ? l10n.taskDoneTimeOptionalRecord : l10n.taskDoneTimeOptional),
+                const SizedBox(height: 8),
+                SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  segments: [way(true, l10n.taskDoneTimeSpan), way(false, l10n.taskDoneTimeHours)],
+                  selected: {input.span},
+                  onSelectionChanged: (v) {
+                    input.span = v.single;
+                    onChanged();
+                  },
+                ),
+                const SizedBox(height: 12),
+                if (input.span)
+                  FieldPair(
+                    PickField(
+                      label: l10n.timeFrom,
+                      value: input.from?.format(context),
+                      icon: Icons.schedule,
+                      onTap: () => _pickTime(context, start: true),
+                      onClear: clear(input.from),
+                    ),
+                    PickField(
+                      label: l10n.timeTo,
+                      value: input.to?.format(context),
+                      icon: Icons.schedule,
+                      onTap: () => _pickTime(context, start: false),
+                      onClear: clear(input.to),
+                    ),
+                  )
+                else
+                  TextField(
+                    controller: input.hours,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: InputDecoration(
+                      labelText: l10n.doneHoursPerPerson,
+                      suffixText: 'h',
+                    ),
+                    onChanged: (_) => onChanged(),
+                  ),
+                if (problem != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: FieldNote(problem, error: true),
+                  ),
+                if (perPerson != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text(
+                      [
+                        l10n.workFieldTime(formatHours(perPerson)),
+                        if (count > 1) l10n.workCrewTime(formatHours(perPerson * count)),
+                        if (plotCount > 1) l10n.taskDoneTimeSplit,
+                      ].join(' · '),
+                      style: theme.textTheme.titleSmall,
+                    ),
+                  ),
+              ],
+            ),
+          ],
         ),
-        const SizedBox(height: 16),
-        CrewField(
-          candidates: people,
-          crew: input.crew,
-          helpers: input.helpers,
-          onCrewChanged: (crew) {
-            input.crew = crew;
-            onChanged();
-          },
-          onHelpersChanged: (v) {
-            input.helpers = v;
-            onChanged();
-          },
-          showHint: true,
+        FormSection(
+          title: l10n.formWho,
+          children: [
+            CrewField(
+              candidates: people,
+              crew: input.crew,
+              helpers: input.helpers,
+              onCrewChanged: (crew) {
+                input.crew = crew;
+                onChanged();
+              },
+              onHelpersChanged: (v) {
+                input.helpers = v;
+                onChanged();
+              },
+              showHint: true,
+              showTitle: false,
+            ),
+          ],
         ),
-        if (withMachines) ...[
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 16,
-            runSpacing: 8,
+        if (withMachines)
+          FormSection(
+            title: l10n.formWithWhat,
             children: [
-              SizedBox(
-                width: 260,
-                child: MachineField(
+              FieldPair(
+                MachineField(
                   label: l10n.workMachine,
                   machines: machines,
                   value: input.machineId,
@@ -178,10 +258,7 @@ class DoneFields extends ConsumerWidget {
                     onChanged();
                   },
                 ),
-              ),
-              SizedBox(
-                width: 260,
-                child: MachineField(
+                MachineField(
                   label: l10n.workImplement,
                   machines: machines,
                   value: input.implementId,
@@ -192,81 +269,6 @@ class DoneFields extends ConsumerWidget {
                 ),
               ),
             ],
-          ),
-        ],
-        const SizedBox(height: 16),
-        Text(l10n.taskDoneTime, style: theme.textTheme.titleMedium),
-        Text(
-          hasRecord ? l10n.taskDoneTimeOptionalRecord : l10n.taskDoneTimeOptional,
-          style: theme.textTheme.bodySmall,
-        ),
-        const SizedBox(height: 8),
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(value: true, label: Text(l10n.taskDoneTimeSpan)),
-            ButtonSegment(value: false, label: Text(l10n.taskDoneTimeHours)),
-          ],
-          selected: {input.span},
-          onSelectionChanged: (v) {
-            input.span = v.single;
-            onChanged();
-          },
-        ),
-        const SizedBox(height: 8),
-        if (input.span)
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              OutlinedButton(
-                onPressed: () => _pickTime(context, start: true),
-                child: Text('${l10n.workFrom} ${clock(input.from)}'),
-              ),
-              OutlinedButton(
-                onPressed: () => _pickTime(context, start: false),
-                child: Text('${l10n.workTo} ${clock(input.to)}'),
-              ),
-              if (input.from != null || input.to != null)
-                IconButton(
-                  tooltip: l10n.taskDoneTimeClear,
-                  icon: const Icon(Icons.close),
-                  onPressed: () {
-                    input
-                      ..from = null
-                      ..to = null;
-                    onChanged();
-                  },
-                ),
-            ],
-          )
-        else
-          SizedBox(
-            width: 220,
-            child: TextField(
-              controller: input.hours,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: l10n.doneHoursPerPerson, suffixText: 'h'),
-              onChanged: (_) => onChanged(),
-            ),
-          ),
-        if (problem != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(problem, style: TextStyle(color: theme.colorScheme.error)),
-          ),
-        if (perPerson != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              [
-                l10n.workFieldTime(formatHours(perPerson)),
-                if (count > 1) l10n.workCrewTime(formatHours(perPerson * count)),
-                if (plotCount > 1) l10n.taskDoneTimeSplit,
-              ].join(' · '),
-              style: theme.textTheme.titleSmall,
-            ),
           ),
       ],
     );

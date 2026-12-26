@@ -6,18 +6,19 @@ import 'package:go_router/go_router.dart';
 import '../../alerts/alert.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
-import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../data/database.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/plot.dart';
+import '../day_text.dart';
 import '../messages.dart';
 import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
 import '../text_input_dialog.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import 'alert_texts.dart';
@@ -156,11 +157,11 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
     final facts = <(String, String)>[
       (l10n.alertCategory, categoryLabel(l10n, a.category)),
       if (a.plotId != null) (l10n.alertPlot, plots[a.plotId]?.name ?? l10n.sprayUnknown),
-      (l10n.alertWhen, AppTime.formatDateTime(a.ts, locale)),
-      if (a.severity != null) (l10n.alertSeverity, '${a.severity} / 5'),
+      (l10n.alertWhen, dayTimeWords(l10n, a.ts, locale)),
+      if (a.severity != null) (_plain(l10n.alertSeverity), '${a.severity} / 5'),
       if (a.incidencePct != null)
-        (l10n.alertIncidence, '${Units.decimal(a.incidencePct!, locale, digits: 1)} %'),
-      if (a.description != null) (l10n.alertDescription, a.description!),
+        (_plain(l10n.alertIncidence), '${Units.decimal(a.incidencePct!, locale, digits: 1)} %'),
+      if (a.description != null) (_plain(l10n.alertDescription), a.description!),
       (l10n.workRecordedBy, person(a.createdBy)),
     ];
 
@@ -169,9 +170,9 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
       large: false,
       actions: [
         if (canReverse)
-          IconButton(
-            tooltip: l10n.applReverse,
-            icon: const Icon(Icons.undo),
+          PageAction(
+            label: l10n.applReverse,
+            icon: Icons.undo,
             onPressed: _busy ? null : () => _reverse(a),
           ),
       ],
@@ -188,51 +189,15 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
               ].join(' · '),
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
+            padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 6, 16, 0)),
             child: Row(children: [AlertStatusChip(status)]),
           ),
-          FactGroup(facts),
-          if (a.validPhotos.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              child: PhotoThumbnails(a.validPhotos),
-            ),
-          if (point != null) ...[
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: SizedBox(
-                height: 220,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: BaseMap(
-                    controller: _controller,
-                    initialFit: CameraFit.coordinates(
-                      coordinates: [point],
-                      padding: const EdgeInsets.all(48),
-                      maxZoom: 17,
-                    ),
-                    layers: [
-                      ...plotLayers(plotList, selectedId: a.plotId),
-                      MarkerLayer(
-                        markers: [
-                          Marker(
-                            point: point,
-                            width: 40,
-                            height: 40,
-                            alignment: Alignment.topCenter,
-                            child: Icon(Icons.location_on, size: 40, color: statusColor(status)),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
           if (!reversed && a.syncState != RowSyncState.rejected) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              padding: Readable.padding(
+                context,
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              ),
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
@@ -264,6 +229,51 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
               ),
             ),
           ],
+          FactGroup(facts),
+          if (a.validPhotos.isNotEmpty)
+            Padding(
+              padding: Readable.padding(
+                context,
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              ),
+              child: PhotoThumbnails(a.validPhotos),
+            ),
+          if (point != null) ...[
+            Padding(
+              padding: Readable.padding(
+                context,
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              ),
+              child: SizedBox(
+                height: 220,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: BaseMap(
+                    controller: _controller,
+                    initialFit: CameraFit.coordinates(
+                      coordinates: [point],
+                      padding: const EdgeInsets.all(48),
+                      maxZoom: 17,
+                    ),
+                    layers: [
+                      ...plotLayers(plotList, selectedId: a.plotId),
+                      MarkerLayer(
+                        markers: [
+                          Marker(
+                            point: point,
+                            width: 40,
+                            height: 40,
+                            alignment: Alignment.topCenter,
+                            child: Icon(Icons.location_on, size: 40, color: statusColor(status)),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
           if (valid.isNotEmpty)
             InsetGroup(
               header: l10n.alertHistory,
@@ -283,7 +293,7 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
                     subtitle: Text(
                       [
                         person(e.createdBy),
-                        AppTime.formatDateTime(e.ts, locale),
+                        dayTimeWords(l10n, e.ts, locale),
                         if (e.syncState == RowSyncState.pending) l10n.stockPending,
                       ].join(' · '),
                     ),
@@ -296,3 +306,6 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
     );
   }
 }
+
+/// The label of an optional field without the "(optional)" of the form.
+String _plain(String label) => label.replaceFirst(RegExp(r'\s*\([^)]*\)$'), '');

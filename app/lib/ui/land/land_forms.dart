@@ -15,7 +15,7 @@ import '../../land/land.dart';
 import '../messages.dart';
 import '../plots/parcel_picker.dart';
 import '../widgets/app_page.dart';
-import '../widgets/readable.dart';
+import '../widgets/form_parts.dart';
 import 'land_texts.dart';
 
 // --- shared ---------------------------------------------------------------------------
@@ -26,6 +26,13 @@ double? _number(String text) {
 }
 
 int? _int(String text) => int.tryParse(text.trim());
+
+/// Typed, but not a number of 0 or more.
+bool _badNumber(TextEditingController c, {bool whole = false}) {
+  if (c.text.trim().isEmpty) return false;
+  final value = whole ? _int(c.text) : _number(c.text);
+  return value == null || value < 0;
+}
 
 String? _text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
 
@@ -65,12 +72,7 @@ class _FormPage extends StatelessWidget {
           SaveAction(label: l10n.save, onPressed: busy ? null : onSave),
         ],
       ),
-      body: ListView(
-        padding: Readable.padding(context, const EdgeInsets.all(16)),
-        children: [
-          for (final c in children) Padding(padding: const EdgeInsets.only(bottom: 12), child: c),
-        ],
-      ),
+      body: FormBody(children: children),
     );
   }
 }
@@ -83,29 +85,54 @@ class _DateField extends StatelessWidget {
   final ValueChanged<DateTime?> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    return InputDecorator(
-      decoration: InputDecoration(
-        labelText: label,
-        suffixIcon: value == null
-            ? const Icon(Icons.event)
-            : IconButton(icon: const Icon(Icons.clear), onPressed: () => onChanged(null)),
-      ),
-      child: InkWell(
-        onTap: () async {
-          final picked = await showDatePicker(
-            context: context,
-            initialDate: value ?? DateTime.now(),
-            firstDate: DateTime(1950),
-            lastDate: DateTime(2100),
-          );
-          if (picked != null) onChanged(picked);
-        },
-        child: Text(value == null ? '–' : day(value!, locale)),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => DateField(
+    label: label,
+    value: switch (value) {
+      final d? => DateTime.utc(d.year, d.month, d.day),
+      null => null,
+    },
+    first: DateTime(1950),
+    last: DateTime(2100),
+    onChanged: onChanged,
+    onClear: () => onChanged(null),
+  );
+}
+
+/// A number, with its error once saving was tried.
+class _NumberField extends StatelessWidget {
+  const _NumberField({
+    required this.controller,
+    required this.label,
+    required this.submitted,
+    this.helper,
+    this.whole = false,
+    this.onChanged,
+    super.key,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final String? helper;
+  final bool whole;
+  final bool submitted;
+  final ValueChanged<String>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: controller,
+    decoration: InputDecoration(
+      labelText: label,
+      helperText: helper,
+      helperMaxLines: 3,
+      errorText: submitted && _badNumber(controller, whole: whole)
+          ? AppLocalizations.of(context).stockInvalidNumber
+          : null,
+    ),
+    keyboardType: whole
+        ? TextInputType.number
+        : const TextInputType.numberWithOptions(decimal: true),
+    onChanged: onChanged,
+  );
 }
 
 /// Choose one of the farm's parcels, searchable.
@@ -116,6 +143,7 @@ class _ParcelChoice extends StatelessWidget {
     required this.value,
     required this.onChanged,
     this.allowNone = false,
+    this.error,
   });
 
   final String label;
@@ -123,6 +151,7 @@ class _ParcelChoice extends StatelessWidget {
   final String? value;
   final ValueChanged<String?> onChanged;
   final bool allowNone;
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
@@ -131,6 +160,7 @@ class _ParcelChoice extends StatelessWidget {
       key: ValueKey(value),
       expandedInsets: EdgeInsets.zero,
       label: Text(label),
+      errorText: error,
       initialSelection: value,
       enableFilter: true,
       requestFocusOnTap: true,
@@ -146,6 +176,9 @@ class _ParcelChoice extends StatelessWidget {
 
 mixin _Saving<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   var busy = false;
+
+  /// Saving was tried; from now on errors show at their fields.
+  var submitted = false;
 
   /// Runs [change]; reloads the module's data and returns its result, or null
   /// after showing the error.
@@ -180,11 +213,13 @@ class LandParcelsAddScreen extends ConsumerStatefulWidget {
 class _LandParcelsAddScreenState extends ConsumerState<LandParcelsAddScreen>
     with _Saving<LandParcelsAddScreen> {
   final _picked = <PickedParcel>[];
+  final _picker = GlobalKey();
   var _tenure = Tenure.leased;
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    if (_picked.isEmpty) return showSnack(context, l10n.landPickParcels);
+    setState(() => submitted = true);
+    if (showFirstError({_picker: _picked.isEmpty})) return;
     var added = 0;
     final failed = <String>[];
     await saving((api) async {
@@ -221,18 +256,33 @@ class _LandParcelsAddScreenState extends ConsumerState<LandParcelsAddScreen>
       busy: busy,
       onSave: _save,
       children: [
-        Text(l10n.landAddParcelsHint, style: Theme.of(context).textTheme.bodySmall),
-        if (plotAdmin != null)
-          ParcelPicker(api: plotAdmin, parcels: _picked, onChanged: () => setState(() {})),
-        Text(l10n.landTenure, style: Theme.of(context).textTheme.titleSmall),
-        SegmentedButton<Tenure>(
-          segments: [
-            for (final t in Tenure.values)
-              ButtonSegment(value: t, label: Text(tenureLabel(l10n, t))),
+        FormSection(
+          key: _picker,
+          title: l10n.landSwapParcels,
+          hint: l10n.landAddParcelsHint,
+          children: [
+            if (submitted && _picked.isEmpty) FieldNote(l10n.landPickParcels, error: true),
+            if (plotAdmin != null)
+              ParcelPicker(api: plotAdmin, parcels: _picked, onChanged: () => setState(() {})),
           ],
-          selected: {_tenure},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) => setState(() => _tenure = s.single),
+        ),
+        FormSection(
+          title: l10n.landTenure,
+          children: [
+            // Chips wrap; four parts in one bar would break inside the words.
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final t in Tenure.values)
+                  ChoiceChip(
+                    label: Text(tenureLabel(l10n, t)),
+                    selected: _tenure == t,
+                    onSelected: (_) => setState(() => _tenure = t),
+                  ),
+              ],
+            ),
+          ],
         ),
       ],
     );
@@ -252,6 +302,7 @@ class _LessorFormBody extends ConsumerStatefulWidget {
 
 class _LessorFormScreenState extends ConsumerState<_LessorFormBody> with _Saving<_LessorFormBody> {
   final _name = TextEditingController();
+  final _nameField = GlobalKey();
   final _address = TextEditingController();
   final _phone = TextEditingController();
   final _email = TextEditingController();
@@ -281,8 +332,8 @@ class _LessorFormScreenState extends ConsumerState<_LessorFormBody> with _Saving
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context);
-    if (_text(_name) == null) return showSnack(context, l10n.landNameRequired);
+    setState(() => submitted = true);
+    if (showFirstError({_nameField: _text(_name) == null})) return;
     final body = {
       'name': _text(_name),
       'address': _text(_address),
@@ -319,35 +370,51 @@ class _LessorFormScreenState extends ConsumerState<_LessorFormBody> with _Saving
       onSave: _save,
       onDelete: _lessor == null ? null : _delete,
       children: [
-        TextField(
-          controller: _name,
-          decoration: InputDecoration(labelText: l10n.landName),
-          inputFormatters: [LengthLimitingTextInputFormatter(200)],
+        FormSection(
+          children: [
+            TextField(
+              key: _nameField,
+              controller: _name,
+              decoration: InputDecoration(
+                labelText: l10n.landName,
+                errorText: submitted && _text(_name) == null ? l10n.landNameRequired : null,
+              ),
+              inputFormatters: [LengthLimitingTextInputFormatter(200)],
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
         ),
-        TextField(
-          controller: _address,
-          decoration: InputDecoration(labelText: l10n.landAddress),
-          inputFormatters: [LengthLimitingTextInputFormatter(500)],
-          maxLines: 3,
-          minLines: 1,
-        ),
-        TextField(
-          controller: _phone,
-          decoration: InputDecoration(labelText: l10n.landPhone),
-          inputFormatters: [LengthLimitingTextInputFormatter(100)],
-          keyboardType: TextInputType.phone,
-        ),
-        TextField(
-          controller: _email,
-          decoration: InputDecoration(labelText: l10n.landEmail),
-          inputFormatters: [LengthLimitingTextInputFormatter(200)],
-          keyboardType: TextInputType.emailAddress,
-        ),
-        TextField(
-          controller: _note,
-          decoration: InputDecoration(labelText: l10n.landNote),
-          maxLines: 4,
-          minLines: 1,
+        FormSection(
+          title: l10n.landContact,
+          children: [
+            TextField(
+              controller: _address,
+              decoration: InputDecoration(labelText: l10n.landAddress),
+              inputFormatters: [LengthLimitingTextInputFormatter(500)],
+              maxLines: 3,
+              minLines: 1,
+            ),
+            FieldPair(
+              TextField(
+                controller: _phone,
+                decoration: InputDecoration(labelText: l10n.landPhone),
+                inputFormatters: [LengthLimitingTextInputFormatter(100)],
+                keyboardType: TextInputType.phone,
+              ),
+              TextField(
+                controller: _email,
+                decoration: InputDecoration(labelText: l10n.landEmail),
+                inputFormatters: [LengthLimitingTextInputFormatter(200)],
+                keyboardType: TextInputType.emailAddress,
+              ),
+            ),
+            TextField(
+              controller: _note,
+              decoration: InputDecoration(labelText: l10n.landNote),
+              maxLines: 4,
+              minLines: 1,
+            ),
+          ],
         ),
       ],
     );
@@ -379,6 +446,14 @@ class _LeaseFormScreenState extends ConsumerState<_LeaseFormBody> with _Saving<_
   DateTime? _start;
   DateTime? _end;
 
+  // Where saving goes when one of them is missing or wrong.
+  final _parcelField = GlobalKey();
+  final _renewsField = GlobalKey();
+  final _noticeField = GlobalKey();
+  final _rentPerAField = GlobalKey();
+  final _rentPerYearField = GlobalKey();
+  final _areaField = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -408,9 +483,19 @@ class _LeaseFormScreenState extends ConsumerState<_LeaseFormBody> with _Saving<_
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context);
     final parcelId = _parcelId;
-    if (parcelId == null) return showSnack(context, l10n.landPickParcel);
+    setState(() => submitted = true);
+    if (showFirstError({
+          _parcelField: parcelId == null,
+          _renewsField: _badNumber(_renews, whole: true),
+          _noticeField: _badNumber(_notice, whole: true),
+          _rentPerAField: _badNumber(_rentPerA),
+          _rentPerYearField: _badNumber(_rentPerYear),
+          _areaField: _badNumber(_area),
+        }) ||
+        parcelId == null) {
+      return;
+    }
     final body = {
       'land_parcel_id': parcelId,
       'lessor_id': _lessorId,
@@ -458,76 +543,118 @@ class _LeaseFormScreenState extends ConsumerState<_LeaseFormBody> with _Saving<_
       onSave: _save,
       onDelete: _lease == null ? null : _delete,
       children: [
-        _ParcelChoice(
-          label: l10n.landParcel,
-          parcels: data.parcels,
-          value: _parcelId,
-          onChanged: (v) => setState(() => _parcelId = v),
-        ),
-        Row(
+        FormSection(
+          title: l10n.formWhat,
           children: [
-            Expanded(
-              child: DropdownMenu<String?>(
-                key: ValueKey(_lessorId),
-                expandedInsets: EdgeInsets.zero,
-                label: Text(l10n.landLessor),
-                initialSelection: _lessorId,
-                enableFilter: true,
-                requestFocusOnTap: true,
-                menuHeight: 320,
-                dropdownMenuEntries: [
-                  DropdownMenuEntry(value: null, label: l10n.landNone),
-                  for (final l in data.lessors) DropdownMenuEntry(value: l.id, label: l.name),
-                ],
-                onSelected: (v) => setState(() => _lessorId = v),
+            KeyedSubtree(
+              key: _parcelField,
+              child: _ParcelChoice(
+                label: l10n.landParcel,
+                parcels: data.parcels,
+                value: _parcelId,
+                error: submitted && _parcelId == null ? l10n.landPickParcel : null,
+                onChanged: (v) => setState(() => _parcelId = v),
               ),
             ),
-            IconButton(
-              tooltip: l10n.landAddLessor,
-              icon: const Icon(Icons.person_add_alt),
-              onPressed: _newLessor,
+            DropdownMenu<String?>(
+              key: ValueKey(_lessorId),
+              expandedInsets: EdgeInsets.zero,
+              label: Text(l10n.landLessor),
+              initialSelection: _lessorId,
+              enableFilter: true,
+              requestFocusOnTap: true,
+              menuHeight: 320,
+              dropdownMenuEntries: [
+                DropdownMenuEntry(value: null, label: l10n.landNoLessor),
+                for (final l in data.lessors) DropdownMenuEntry(value: l.id, label: l.name),
+              ],
+              onSelected: (v) => setState(() => _lessorId = v),
+            ),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                icon: const Icon(Icons.person_add_alt),
+                label: Text(l10n.landAddLessor),
+                onPressed: _newLessor,
+              ),
             ),
           ],
         ),
-        _DateField(
-          label: l10n.landStart,
-          value: _start,
-          onChanged: (v) => setState(() => _start = v),
+        FormSection(
+          title: l10n.landTerm,
+          children: [
+            FieldPair(
+              _DateField(
+                label: l10n.landStart,
+                value: _start,
+                onChanged: (v) => setState(() => _start = v),
+              ),
+              _DateField(
+                label: l10n.landEnd,
+                value: _end,
+                onChanged: (v) => setState(() => _end = v),
+              ),
+            ),
+            _NumberField(
+              key: _renewsField,
+              controller: _renews,
+              label: l10n.landRenews,
+              helper: l10n.landRenewsHint,
+              whole: true,
+              submitted: submitted,
+              onChanged: (_) => setState(() {}),
+            ),
+            _NumberField(
+              key: _noticeField,
+              controller: _notice,
+              label: l10n.landNoticeMonths,
+              whole: true,
+              submitted: submitted,
+              onChanged: (_) => setState(() {}),
+            ),
+          ],
         ),
-        _DateField(label: l10n.landEnd, value: _end, onChanged: (v) => setState(() => _end = v)),
-        TextField(
-          controller: _renews,
-          decoration: InputDecoration(labelText: l10n.landRenews, helperText: l10n.landRenewsHint),
-          keyboardType: TextInputType.number,
+        FormSection(
+          title: l10n.landRentTitle,
+          hint: l10n.landRentHint,
+          children: [
+            FieldPair(
+              _NumberField(
+                key: _rentPerAField,
+                controller: _rentPerA,
+                label: l10n.landRentPerA,
+                submitted: submitted,
+                onChanged: (_) => setState(() {}),
+              ),
+              _NumberField(
+                key: _rentPerYearField,
+                controller: _rentPerYear,
+                label: l10n.landRentPerYearEuro,
+                submitted: submitted,
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+          ],
         ),
-        TextField(
-          controller: _notice,
-          decoration: InputDecoration(labelText: l10n.landNoticeMonths),
-          keyboardType: TextInputType.number,
-        ),
-        TextField(
-          controller: _rentPerA,
-          decoration: InputDecoration(labelText: l10n.landRentPerA, helperText: l10n.landRentHint),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        TextField(
-          controller: _rentPerYear,
-          decoration: InputDecoration(labelText: l10n.landRentPerYear),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        TextField(
-          controller: _area,
-          decoration: InputDecoration(
-            labelText: l10n.landLeasedArea,
-            helperText: l10n.landLeasedAreaHint,
-          ),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        TextField(
-          controller: _note,
-          decoration: InputDecoration(labelText: l10n.landNote),
-          maxLines: 4,
-          minLines: 1,
+        MoreFields(
+          contents: l10n.landPartContents,
+          hasValue: _area.text.isNotEmpty || _note.text.isNotEmpty,
+          children: [
+            _NumberField(
+              key: _areaField,
+              controller: _area,
+              label: l10n.landLeasedArea,
+              helper: l10n.landLeasedAreaHint,
+              submitted: submitted,
+              onChanged: (_) => setState(() {}),
+            ),
+            TextField(
+              controller: _note,
+              decoration: InputDecoration(labelText: l10n.landNote),
+              maxLines: 4,
+              minLines: 1,
+            ),
+          ],
         ),
       ],
     );
@@ -558,6 +685,12 @@ class _SwapFormScreenState extends ConsumerState<_SwapFormBody> with _Saving<_Sw
   DateTime? _start;
   DateTime? _end;
   CompensationPayer _payer = CompensationPayer.farm;
+
+  // Where saving goes when one of them is missing or wrong.
+  final _parcelField = GlobalKey();
+  final _givenAreaField = GlobalKey();
+  final _receivedAreaField = GlobalKey();
+  final _compensationField = GlobalKey();
 
   @override
   void initState() {
@@ -596,8 +729,15 @@ class _SwapFormScreenState extends ConsumerState<_SwapFormBody> with _Saving<_Sw
   }
 
   Future<void> _save() async {
-    final l10n = AppLocalizations.of(context);
-    if (_given == null && _received == null) return showSnack(context, l10n.landPickParcel);
+    setState(() => submitted = true);
+    if (showFirstError({
+      _parcelField: _given == null && _received == null,
+      _givenAreaField: _badNumber(_givenArea),
+      _receivedAreaField: _badNumber(_receivedArea),
+      _compensationField: _badNumber(_compensation),
+    })) {
+      return;
+    }
     final compensation = _number(_compensation.text);
     final body = {
       'given_parcel_id': _given,
@@ -641,73 +781,108 @@ class _SwapFormScreenState extends ConsumerState<_SwapFormBody> with _Saving<_Sw
       onSave: _save,
       onDelete: _swap == null ? null : _delete,
       children: [
-        Text(l10n.landSwapFormHint, style: Theme.of(context).textTheme.bodySmall),
-        _ParcelChoice(
-          label: l10n.landGiven,
-          parcels: data.parcels,
-          value: _given,
-          allowNone: true,
-          onChanged: (v) => setState(() => _given = v),
-        ),
-        _ParcelChoice(
-          label: l10n.landReceived,
-          parcels: data.parcels,
-          value: _received,
-          allowNone: true,
-          onChanged: (v) => setState(() => _received = v),
-        ),
-        TextField(
-          controller: _partner,
-          inputFormatters: [LengthLimitingTextInputFormatter(300)],
-          decoration: InputDecoration(
-            labelText: l10n.landPartner,
-            helperText: l10n.landPartnerHint,
-          ),
-        ),
-        _DateField(
-          label: l10n.landStart,
-          value: _start,
-          onChanged: (v) => setState(() => _start = v),
-        ),
-        _DateField(label: l10n.landEnd, value: _end, onChanged: (v) => setState(() => _end = v)),
-        Row(
+        FormSection(
+          title: l10n.landSwapParcels,
+          hint: l10n.landSwapFormHint,
           children: [
-            Expanded(
-              child: TextField(
+            KeyedSubtree(
+              key: _parcelField,
+              child: _ParcelChoice(
+                label: l10n.landGiven,
+                parcels: data.parcels,
+                value: _given,
+                allowNone: true,
+                error: submitted && _given == null && _received == null
+                    ? l10n.landPickParcel
+                    : null,
+                onChanged: (v) => setState(() => _given = v),
+              ),
+            ),
+            _ParcelChoice(
+              label: l10n.landReceived,
+              parcels: data.parcels,
+              value: _received,
+              allowNone: true,
+              onChanged: (v) => setState(() => _received = v),
+            ),
+          ],
+        ),
+        FormSection(
+          title: l10n.landSwapWhom,
+          children: [
+            TextField(
+              controller: _partner,
+              inputFormatters: [LengthLimitingTextInputFormatter(300)],
+              decoration: InputDecoration(
+                labelText: l10n.landPartner,
+                helperText: l10n.landPartnerHint,
+              ),
+            ),
+            FieldPair(
+              _DateField(
+                label: l10n.landStart,
+                value: _start,
+                onChanged: (v) => setState(() => _start = v),
+              ),
+              _DateField(
+                label: l10n.landEnd,
+                value: _end,
+                onChanged: (v) => setState(() => _end = v),
+              ),
+            ),
+          ],
+        ),
+        MoreFields(
+          contents: l10n.landSwapMore,
+          hasValue: [_givenArea, _receivedArea, _compensation, _note].any((c) => c.text.isNotEmpty),
+          children: [
+            FieldPair(
+              _NumberField(
+                key: _givenAreaField,
                 controller: _givenArea,
-                decoration: InputDecoration(labelText: l10n.landGivenArea),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                label: l10n.landGivenArea,
+                submitted: submitted,
+                onChanged: (_) => setState(() {}),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: TextField(
+              _NumberField(
+                key: _receivedAreaField,
                 controller: _receivedArea,
-                decoration: InputDecoration(labelText: l10n.landReceivedArea),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                label: l10n.landReceivedArea,
+                submitted: submitted,
+                onChanged: (_) => setState(() {}),
               ),
             ),
+            _NumberField(
+              key: _compensationField,
+              controller: _compensation,
+              label: l10n.landCompensation,
+              submitted: submitted,
+              onChanged: (_) => setState(() {}),
+            ),
+            // Who pays matters only with an amount.
+            if (_compensation.text.trim().isNotEmpty)
+              SegmentedButton<CompensationPayer>(
+                segments: [
+                  ButtonSegment(value: CompensationPayer.farm, label: Text(l10n.landWePay)),
+                  ButtonSegment(
+                    value: CompensationPayer.partner,
+                    label: Text(l10n.landPartnerPays),
+                  ),
+                ],
+                selected: {_payer},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) => setState(() => _payer = s.single),
+              ),
+            TextField(
+              controller: _note,
+              decoration: InputDecoration(
+                labelText: l10n.landNote,
+                helperText: l10n.landFreeTextHint,
+              ),
+              maxLines: 6,
+              minLines: 2,
+            ),
           ],
-        ),
-        TextField(
-          controller: _compensation,
-          decoration: InputDecoration(labelText: l10n.landCompensation),
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        ),
-        SegmentedButton<CompensationPayer>(
-          segments: [
-            ButtonSegment(value: CompensationPayer.farm, label: Text(l10n.landWePay)),
-            ButtonSegment(value: CompensationPayer.partner, label: Text(l10n.landPartnerPays)),
-          ],
-          selected: {_payer},
-          showSelectedIcon: false,
-          onSelectionChanged: (s) => setState(() => _payer = s.single),
-        ),
-        TextField(
-          controller: _note,
-          decoration: InputDecoration(labelText: l10n.landNote, helperText: l10n.landFreeTextHint),
-          maxLines: 6,
-          minLines: 2,
         ),
       ],
     );
@@ -743,6 +918,7 @@ class _AgreementScreenState extends ConsumerState<_AgreementBody> with _Saving<_
   String? _id;
   int? _version;
   DateTime? _concluded;
+  final _titleField = GlobalKey();
   var _superseded = false;
 
   @override
@@ -796,11 +972,8 @@ class _AgreementScreenState extends ConsumerState<_AgreementBody> with _Saving<_
 
   /// Saves and links; true when there is a saved agreement afterwards.
   Future<bool> _store() async {
-    final l10n = AppLocalizations.of(context);
-    if (_text(_title) == null) {
-      showSnack(context, l10n.landTitleRequired);
-      return false;
-    }
+    setState(() => submitted = true);
+    if (showFirstError({_titleField: _text(_title) == null})) return false;
     final data = ref.read(landDataProvider).value;
     final saved = await saving((api) async {
       final id = _id;
@@ -897,7 +1070,7 @@ class _AgreementScreenState extends ConsumerState<_AgreementBody> with _Saving<_
       busy: busy,
       onSave: _save,
       onDelete: _id == null ? null : _delete,
-      children: [
+      children: spaced([
         SegmentedButton<AgreementKind>(
           segments: [
             ButtonSegment(
@@ -916,9 +1089,14 @@ class _AgreementScreenState extends ConsumerState<_AgreementBody> with _Saving<_
           onSelectionChanged: (s) => setState(() => _kind = s.single),
         ),
         TextField(
+          key: _titleField,
           controller: _title,
-          decoration: InputDecoration(labelText: l10n.landTitleField),
+          decoration: InputDecoration(
+            labelText: l10n.landTitleField,
+            errorText: submitted && _text(_title) == null ? l10n.landTitleRequired : null,
+          ),
           inputFormatters: [LengthLimitingTextInputFormatter(200)],
+          onChanged: (_) => setState(() {}),
         ),
         TextField(
           controller: _partner,
@@ -988,7 +1166,7 @@ class _AgreementScreenState extends ConsumerState<_AgreementBody> with _Saving<_
           ),
           Text(l10n.landUploadHint, style: theme.textTheme.bodySmall),
         ],
-      ],
+      ]),
     );
   }
 }

@@ -312,7 +312,7 @@ class _LandListState extends State<_LandList> {
       byDistrict.putIfAbsent(p.district, () => []).add(p);
     }
     return ListView(
-      padding: Readable.padding(context, const EdgeInsets.symmetric(vertical: 8)),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
         FactGroup([
           (l10n.landTenureOwned, areaText(ownedArea, locale)),
@@ -321,7 +321,7 @@ class _LandListState extends State<_LandList> {
         ]),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: Readable.padding(context, const EdgeInsets.symmetric(horizontal: 16)),
           child: Row(
             children: [
               for (final f in _Filter.values) ...[
@@ -355,7 +355,7 @@ class _LandListState extends State<_LandList> {
                 ListTile(
                   leading: Icon(Icons.square, color: stateColor(data.stateOf(p))),
                   title: Text('${l10n.landParcelShort} ${p.parcelNumber}'),
-                  subtitle: Text(_subtitle(l10n, locale, p), maxLines: 2),
+                  subtitle: Text(_subtitle(l10n, locale, p)),
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/admin/land/parcels/${p.id}'),
                 ),
@@ -387,13 +387,14 @@ class _LandListState extends State<_LandList> {
     final data = widget.data;
     final leases = data.leasesOf(p.id).where((l) => l.current).toList();
     return [
-      stateLabel(l10n, data.stateOf(p)),
-      areaText(p.areaM2, locale),
-      for (final l in leases) ?data.lessor(l.lessorId)?.name,
-      if (leases.any((l) => l.currentEnd != null))
-        l10n.landUntil(day(leases.firstWhere((l) => l.currentEnd != null).currentEnd!, locale)),
-      if (p.plots.isNotEmpty) p.plots.join(', '),
-    ].join(' · ');
+      '${stateLabel(l10n, data.stateOf(p))} · ${areaText(p.areaM2, locale)}',
+      [
+        for (final l in leases) ?data.lessor(l.lessorId)?.name,
+        if (leases.any((l) => l.currentEnd != null))
+          l10n.landUntil(day(leases.firstWhere((l) => l.currentEnd != null).currentEnd!, locale)),
+      ].join(' · '),
+      p.plots.join(', '),
+    ].where((line) => line.isNotEmpty).join('\n');
   }
 }
 

@@ -8,12 +8,12 @@ import 'package:latlong2/latlong.dart';
 
 import '../../alerts/alert.dart';
 import '../../auth/auth_controller.dart';
-import '../../core/time.dart';
 import '../../data/database.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
+import '../day_text.dart';
 import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
 import '../widgets/app_page.dart';
@@ -114,13 +114,18 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
           return ListTile(
             leading: Icon(categoryIcon(a.category), color: statusColor(a.status)),
             title: Text(alertTitle(a, subtypes, language, l10n)),
-            subtitle: Text(
-              [
-                ?plots[a.plotId]?.name,
-                AppTime.formatDateTime(a.ts, locale),
-                if (a.severity != null) l10n.alertSeverityShort(a.severity!),
-                if (a.syncState == RowSyncState.pending) l10n.stockPending,
-              ].join(' · '),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (plots[a.plotId]?.name case final name?) Text(name),
+                Text(
+                  [
+                    dayTimeWords(l10n, a.ts, locale),
+                    if (a.severity != null) l10n.alertSeverityShort(a.severity!),
+                    if (a.syncState == RowSyncState.pending) l10n.stockPending,
+                  ].join(' · '),
+                ),
+              ],
             ),
             trailing: AlertStatusChip(a.status),
             onTap: () => context.push('/alerts/${a.id}'),
@@ -139,31 +144,24 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
           icon: _map ? Icons.list : Icons.map_outlined,
           onPressed: () => setState(() => _map = !_map),
         ),
-        if (services?.scheduler != null)
-          IconButton(
-            tooltip: l10n.syncNow,
-            icon: const Icon(Icons.sync),
-            onPressed: () => unawaited(services!.scheduler!.runNow()),
-          ),
         if (services?.db case final db?)
-          PopupMenuButton<bool>(
-            icon: const Icon(Icons.photo_camera_back_outlined),
-            tooltip: l10n.alertPhotosOnMobileData,
+          PopupMenuButton<String>(
             onSelected: (v) async {
-              await db.setKeyValue(AppDatabase.photosOnMobileDataKey, v ? 'true' : null);
+              if (v == 'sync') return unawaited(services!.scheduler?.runNow());
+              final on = !(ref.read(_photosOnMobileDataProvider).value ?? false);
+              await db.setKeyValue(AppDatabase.photosOnMobileDataKey, on ? 'true' : null);
               ref.invalidate(_photosOnMobileDataProvider);
-              if (v) unawaited(services!.scheduler?.runNow());
+              if (on) unawaited(services!.scheduler?.runNow());
             },
-            itemBuilder: (_) {
-              final on = ref.read(_photosOnMobileDataProvider).value ?? false;
-              return [
-                CheckedPopupMenuItem(
-                  value: !on,
-                  checked: on,
-                  child: Text(l10n.alertPhotosOnMobileData),
-                ),
-              ];
-            },
+            itemBuilder: (_) => [
+              if (services?.scheduler != null)
+                PopupMenuItem(value: 'sync', child: Text(l10n.syncNow)),
+              CheckedPopupMenuItem(
+                value: 'photos',
+                checked: ref.read(_photosOnMobileDataProvider).value ?? false,
+                child: Text(l10n.alertPhotosOnMobileData),
+              ),
+            ],
           ),
         AddAction(tooltip: l10n.alertNew, onPressed: () => context.push('/alerts/new')),
       ],

@@ -154,14 +154,17 @@ class _EnrollScreenState extends ConsumerState<EnrollScreen> {
                       ],
                     ),
                   )
-                : ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: MobileScanner(
-                      onDetect: (capture) => _onRaw(capture.barcodes.firstOrNull?.rawValue),
-                      errorBuilder: (context, error) => Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(l10n.enrollCameraUnavailable, textAlign: TextAlign.center),
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: MobileScanner(
+                        onDetect: (capture) => _onRaw(capture.barcodes.firstOrNull?.rawValue),
+                        errorBuilder: (context, error) => Center(
+                          child: Padding(
+                            padding: const EdgeInsets.all(24),
+                            child: Text(l10n.enrollCameraUnavailable, textAlign: TextAlign.center),
+                          ),
                         ),
                       ),
                     ),
@@ -175,6 +178,7 @@ class _EnrollScreenState extends ConsumerState<EnrollScreen> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
               onPressed: _busy ? null : _pasteLink,
               icon: const Icon(Icons.link),
               label: Text(l10n.enrollPasteLink),

@@ -8,6 +8,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
 import '../messages.dart';
+import '../widgets/form_parts.dart';
 
 /// A parcel chosen for a plot, with its outline for the map preview.
 class PickedParcel {
@@ -102,6 +103,7 @@ class _ParcelPickerState extends State<ParcelPicker> {
   final _numbers = TextEditingController();
   District? _district;
   var _busy = false;
+  var _asked = false;
 
   @override
   void dispose() {
@@ -116,6 +118,7 @@ class _ParcelPickerState extends State<ParcelPicker> {
         .map((n) => n.trim())
         .where((n) => n.isNotEmpty)
         .toList();
+    setState(() => _asked = district == null || numbers.isEmpty);
     if (district == null || numbers.isEmpty) return;
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
@@ -143,118 +146,126 @@ class _ParcelPickerState extends State<ParcelPicker> {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 12,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.end,
-          children: [
-            SizedBox(
-              width: 260,
-              child: Autocomplete<District>(
-                displayStringForOption: (d) => d.name,
-                optionsBuilder: (value) async {
-                  if (value.text.trim().length < 2) return const [];
-                  try {
-                    return await widget.api.districts(value.text.trim());
-                  } on Object {
-                    return const [];
-                  }
-                },
-                onSelected: (d) => setState(() => _district = d),
-                fieldViewBuilder: (context, controller, focus, onSubmit) => TextField(
-                  controller: controller,
-                  focusNode: focus,
-                  decoration: InputDecoration(
-                    labelText: l10n.parcelDistrictSearch,
-                    helperText: _district == null
-                        ? null
-                        : '${_district!.number} · ${_district!.county}',
-                  ),
-                ),
+        FieldPair(
+          Autocomplete<District>(
+            displayStringForOption: (d) => d.name,
+            optionsBuilder: (value) async {
+              if (value.text.trim().length < 2) return const [];
+              try {
+                return await widget.api.districts(value.text.trim());
+              } on Object {
+                return const [];
+              }
+            },
+            onSelected: (d) => setState(() => _district = d),
+            fieldViewBuilder: (context, controller, focus, onSubmit) => TextField(
+              controller: controller,
+              focusNode: focus,
+              decoration: InputDecoration(
+                labelText: l10n.parcelDistrictSearch,
+                helperText: _district == null
+                    ? null
+                    : '${_district!.number} · ${_district!.county}',
+                errorText: _asked && _district == null ? l10n.parcelDistrictMissing : null,
               ),
             ),
-            SizedBox(
-              width: 260,
-              child: TextField(
-                controller: _numbers,
-                decoration: InputDecoration(
-                  labelText: l10n.parcelNumbers,
-                  hintText: l10n.parcelNumbersHint,
-                ),
-                onSubmitted: (_) => unawaited(_lookup()),
-              ),
+          ),
+          TextField(
+            controller: _numbers,
+            decoration: InputDecoration(
+              labelText: l10n.parcelNumbers,
+              hintText: l10n.parcelNumbersHint,
+              errorText: _asked && _numbers.text.trim().isEmpty ? l10n.parcelNumbersMissing : null,
             ),
-            FilledButton.tonalIcon(
-              onPressed: _busy || _district == null ? null : _lookup,
-              icon: _busy
-                  ? const SizedBox.square(
-                      dimension: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.search),
-              label: Text(l10n.parcelLookup),
-            ),
-          ],
+            onChanged: (_) {
+              if (_asked) setState(() {});
+            },
+            onSubmitted: (_) => unawaited(_lookup()),
+          ),
+          narrowest: 200,
+        ),
+        const SizedBox(height: 12),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: FilledButton.tonalIcon(
+            onPressed: _busy ? null : _lookup,
+            icon: _busy
+                ? const SizedBox.square(
+                    dimension: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.search),
+            label: Text(l10n.parcelLookup),
+          ),
         ),
         const SizedBox(height: 8),
         for (final p in widget.parcels)
           Card(
+            key: ObjectKey(p),
+            margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              child: Wrap(
-                spacing: 16,
-                crossAxisAlignment: WrapCrossAlignment.center,
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(
-                    width: 200,
-                    child: Text(
-                      '${p.district} ${p.parcelNumber}',
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          [
+                            '${p.district} ${p.parcelNumber}',
+                            if (p.parcelAreaM2 != null) Units.squareMetres(p.parcelAreaM2!, locale),
+                          ].join(' · '),
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.parcelRemove,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () {
+                          widget.parcels.remove(p);
+                          widget.onChanged();
+                        },
+                      ),
+                    ],
                   ),
-                  if (p.parcelAreaM2 != null) Text(Units.squareMetres(p.parcelAreaM2!, locale)),
-                  SizedBox(
-                    width: 120,
-                    child: TextFormField(
+                  FieldPair(
+                    TextFormField(
                       initialValue: p.shareM2.toStringAsFixed(0),
                       decoration: InputDecoration(labelText: l10n.parcelShare, isDense: true),
                       keyboardType: TextInputType.number,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      validator: (v) => _share(v) == null ? l10n.parcelShareInvalid : null,
                       onChanged: (v) {
-                        final value = double.tryParse(v.replaceAll(',', '.'));
-                        if (value != null && value > 0) {
+                        if (_share(v) case final value?) {
                           p.shareM2 = value;
                           widget.onChanged();
                         }
                       },
                     ),
-                  ),
-                  SizedBox(
-                    width: 160,
-                    child: TextFormField(
+                    TextFormField(
                       initialValue: p.siteName,
                       decoration: InputDecoration(labelText: l10n.parcelSite, isDense: true),
                       onChanged: (v) => p.siteName = v.trim().isEmpty ? null : v.trim(),
                     ),
                   ),
-                  FilterChip(
-                    label: Text(p.owned ?? true ? l10n.parcelOwned : l10n.parcelLeased),
-                    selected: p.owned ?? true,
-                    onSelected: (v) => setState(() => p.owned = v),
-                  ),
-                  FilterChip(
-                    label: Text(l10n.parcelCooperative),
-                    selected: p.cooperativeDelivery ?? false,
-                    onSelected: (v) => setState(() => p.cooperativeDelivery = v),
-                  ),
-                  IconButton(
-                    tooltip: l10n.parcelRemove,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () {
-                      widget.parcels.remove(p);
-                      widget.onChanged();
-                    },
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      FilterChip(
+                        label: Text(p.owned ?? true ? l10n.parcelOwned : l10n.parcelLeased),
+                        selected: p.owned ?? true,
+                        onSelected: (v) => setState(() => p.owned = v),
+                      ),
+                      FilterChip(
+                        label: Text(l10n.parcelCooperative),
+                        selected: p.cooperativeDelivery ?? false,
+                        onSelected: (v) => setState(() => p.cooperativeDelivery = v),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -262,5 +273,11 @@ class _ParcelPickerState extends State<ParcelPicker> {
           ),
       ],
     );
+  }
+
+  /// The share as typed; null unless it is a number above 0.
+  static double? _share(String? text) {
+    final value = double.tryParse((text ?? '').trim().replaceAll(',', '.'));
+    return value != null && value > 0 ? value : null;
   }
 }

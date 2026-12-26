@@ -588,8 +588,7 @@ void main() {
     }
 
     Future<void> menuDone(WidgetTester tester) async {
-      await tester.tap(find.byType(PopupMenuButton<String>));
-      await tester.pumpAndSettle();
+      // In plain sight, not in the menu (ADR-118).
       await tap(tester, l10n.taskMarkDone);
     }
 
@@ -657,7 +656,7 @@ void main() {
       );
       expect(records.every((r) => double.parse('${r['amount_kg_per_ha']}') == 120), isTrue);
       expect(server.pushedTo('task_events').map((e) => e['kind']), ['plot_done', 'plot_done']);
-      expect(find.text(l10n.taskStatusDone), findsOneWidget);
+      expect(find.textContaining(l10n.taskDoneOnDay('')), findsOneWidget);
       expect(find.text(l10n.recordMissing), findsNothing);
       expect(find.text(l10n.taskPlotDoneByRecord), findsNWidgets(2));
     });
@@ -793,7 +792,7 @@ void main() {
           await tester.pumpAndSettle();
         }
         expect(server.pushedTo('task_events'), hasLength(2));
-        expect(find.text(l10n.taskStatusDone), findsOneWidget);
+        expect(find.textContaining(l10n.taskDoneOnDay('')), findsOneWidget);
         expect(find.text(l10n.recordMissing), findsNothing);
         await tester.pumpWidget(const SizedBox());
       }
@@ -879,7 +878,7 @@ void main() {
       await tester.pumpAndSettle();
       await tap(tester, l10n.save);
       expect((await outbox()).skip(2).every((r) => r.$2['plot_id'] == 'p2'), isTrue);
-      expect(find.text(l10n.taskStatusDone), findsOneWidget);
+      expect(find.textContaining(l10n.taskDoneOnDay('')), findsOneWidget);
       expect(find.text(l10n.recordMissing), findsNothing);
       await close(tester);
     });

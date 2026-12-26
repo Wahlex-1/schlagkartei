@@ -9,6 +9,7 @@ import '../../core/languages.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
@@ -164,7 +165,7 @@ class _SubtypeDialogState extends State<_SubtypeDialog> {
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
+              children: spaced([
                 if (isNew)
                   DropdownButtonFormField<AlertCategory>(
                     initialValue: _category,
@@ -181,14 +182,25 @@ class _SubtypeDialogState extends State<_SubtypeDialog> {
                   autofocus: isNew,
                   decoration: InputDecoration(labelText: l10n.workTypeNameDe),
                   maxLength: 100,
+                  buildCounter: counterNearLimit,
                   validator: (v) => (v ?? '').trim().isEmpty ? l10n.workNameRequired : null,
                 ),
-                for (final l in translatedLanguages)
-                  TextFormField(
-                    controller: _names[l],
-                    decoration: InputDecoration(labelText: l10n.nameInLanguage(uiLanguages[l]!)),
-                    maxLength: 100,
-                  ),
+                MoreFields(
+                  title: l10n.formTranslations,
+                  contents: l10n.formTranslationsHint,
+                  hasValue: _names.values.any((c) => c.text.isNotEmpty),
+                  children: [
+                    for (final l in translatedLanguages)
+                      TextFormField(
+                        controller: _names[l],
+                        decoration: InputDecoration(
+                          labelText: l10n.nameInLanguage(uiLanguages[l]!),
+                        ),
+                        maxLength: 100,
+                        buildCounter: counterNearLimit,
+                      ),
+                  ],
+                ),
                 if (!isNew)
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
@@ -196,7 +208,7 @@ class _SubtypeDialogState extends State<_SubtypeDialog> {
                     value: _active,
                     onChanged: (v) => setState(() => _active = v),
                   ),
-              ],
+              ]),
             ),
           ),
         ),
@@ -205,7 +217,7 @@ class _SubtypeDialogState extends State<_SubtypeDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
           onPressed: () {
-            if (!(_form.currentState?.validate() ?? false)) return;
+            if (!checkForm(_form)) return;
             Navigator.pop(context, {
               'name_l10n': {
                 'de': _de.text.trim(),

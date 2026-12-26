@@ -12,6 +12,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
+import '../day_text.dart';
 import '../home_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
@@ -130,17 +131,21 @@ class _SessionList extends ConsumerWidget {
     final reversed = reversedSessions(all);
     // After part of a plot, "whole plot" on a later day is the rest (ADR-079).
     final pass = passAreas(all, {for (final p in plots.values) p.id: plotAreaM2(p)});
-    return GroupedList(
+    // A block per day, built lazily: the list holds years.
+    final days = [for (final s in shown) _dayOf(s)];
+    return ListView.builder(
+      padding: EdgeInsets.only(top: 8, bottom: 24 + MediaQuery.paddingOf(context).bottom),
       itemCount: shown.length,
       itemBuilder: (context, i) {
         final s = shown[i];
+        final first = i == 0 || days[i - 1] != days[i];
         final plotNames = {
           for (final r in s.segments)
             if (r.plotId case final id?) plots[id]?.name ?? l10n.sprayUnknown,
         };
         final crew = [for (final id in s.crewUserIds) names[id] ?? l10n.sprayUnknown];
         final area = recordsArea(s.records, pass);
-        return SwipeToReverse(
+        final Widget row = SwipeToReverse(
           key: ValueKey('reverse-${s.id}'),
           enabled:
               swipe &&
@@ -163,7 +168,6 @@ class _SessionList extends ConsumerWidget {
               [
                 if (s.isReversal) l10n.applReversal,
                 workTypeName(types, s.workTypeId, language, l10n),
-                AppTime.formatDate(s.startedAt, locale),
               ].join(' · '),
             ),
             subtitle: DefaultTextStyle.merge(
@@ -171,6 +175,16 @@ class _SessionList extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // Only the first plots; all of them are in the entry itself.
+                  if (plotNames.isNotEmpty)
+                    Text(
+                      [
+                        ...plotNames.take(_plotsShown),
+                        if (plotNames.length > _plotsShown)
+                          l10n.workPlotsMore(plotNames.length - _plotsShown),
+                      ].join(', '),
+                      maxLines: 1,
+                    ),
                   Text(
                     [
                       if (s.isCheck)
@@ -185,29 +199,35 @@ class _SessionList extends ConsumerWidget {
                     ].join(' · '),
                     maxLines: 2,
                   ),
-                  // Only the first plots; all of them are in the entry itself.
-                  if (plotNames.isNotEmpty)
-                    Text(
-                      [
-                        ...plotNames.take(_plotsShown),
-                        if (plotNames.length > _plotsShown)
-                          l10n.workPlotsMore(plotNames.length - _plotsShown),
-                      ].join(', '),
-                      maxLines: 1,
-                    ),
                   if (s.people > 1) Text(crewText(l10n, crew, s.helpers), maxLines: 1),
                   if (s.syncState == RowSyncState.rejected)
                     Text(l10n.workRejected(s.rejectReason ?? ''), maxLines: 2),
                 ],
               ),
             ),
-            isThreeLine: true,
             onTap: () => context.push('/work/${s.id}'),
           ),
         );
+        final cell = GroupedCell(
+          first: first,
+          last: i == shown.length - 1 || days[i + 1] != days[i],
+          child: row,
+        );
+        return first
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [GroupHeader(dayWords(l10n, days[i], locale)), cell],
+              )
+            : cell;
       },
     );
   }
+}
+
+/// The day in Berlin, as UTC midnight.
+DateTime _dayOf(WorkSessionInfo s) {
+  final t = AppTime.toBerlin(s.startedAt);
+  return DateTime.utc(t.year, t.month, t.day);
 }
 
 /// "Start now" or "Book afterwards" (ADR-106).

@@ -476,11 +476,25 @@ void main() {
       expect(find.text(l10n.taskDoneSwitch), findsNothing);
     });
 
+    testWidgets('an empty task asks for work type and plots, the title is optional', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.text(l10n.workType), findsWidgets);
+      expect(find.text(l10n.sprayPlots), findsWidgets);
+      expect(find.text(l10n.taskTitleLabel).hitTestable(), findsNothing);
+      await tap(tester, l10n.save);
+      expect(find.text(l10n.workTypeRequired), findsOneWidget);
+      expect(find.text(l10n.sprayPlotsRequired), findsOneWidget);
+      expect(server.done, isEmpty);
+    });
+
     testWidgets('ordinary work with hours is stored at once', (tester) async {
       await open(
         tester,
         prefill: const TaskPrefill(workTypeId: 'pruning', plotIds: ['p1', 'p2']),
       );
+      await tap(tester, l10n.formMoreDetails);
       expect(find.text(l10n.taskPriority), findsOneWidget);
       await tap(tester, l10n.taskDoneSwitch);
       expect(find.text(l10n.taskPriority), findsNothing);
@@ -509,6 +523,7 @@ void main() {
 
     testWidgets('offline the entries stay and the retry repeats the same request', (tester) async {
       await open(tester, prefill: prefill('pruning'));
+      await tap(tester, l10n.formMoreDetails);
       await tester.enterText(find.widgetWithText(TextField, l10n.taskTitleLabel), 'Nachschnitt');
       server.offline = true;
       await tap(tester, l10n.save);
@@ -639,6 +654,7 @@ void main() {
       expect(find.text(l10n.taskRecordApplication), findsOneWidget);
       expect(find.text(l10n.taskNeedsRecordHint), findsOneWidget);
       expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).onChanged, isNull);
+      expect(find.text(l10n.taskMarkDone), findsNothing);
       await tester.tap(find.byType(PopupMenuButton<String>));
       await tester.pumpAndSettle();
       expect(find.text(l10n.taskMarkDone), findsNothing);

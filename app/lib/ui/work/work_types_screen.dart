@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../work/work_master.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
 import 'work_texts.dart';
@@ -132,20 +133,15 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
+              children: spaced([
                 TextFormField(
                   controller: _de,
                   autofocus: widget.type == null,
                   decoration: InputDecoration(labelText: l10n.workTypeNameDe),
                   maxLength: 100,
+                  buildCounter: counterNearLimit,
                   validator: (v) => (v ?? '').trim().isEmpty ? l10n.workNameRequired : null,
                 ),
-                for (final l in translatedLanguages)
-                  TextFormField(
-                    controller: _names[l],
-                    decoration: InputDecoration(labelText: l10n.nameInLanguage(uiLanguages[l]!)),
-                    maxLength: 100,
-                  ),
                 DropdownButtonFormField<WorkCategory>(
                   initialValue: _category,
                   decoration: InputDecoration(labelText: l10n.workTypeCategory),
@@ -180,6 +176,22 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
                   value: _countsArea,
                   onChanged: (v) => setState(() => _countsArea = v),
                 ),
+                MoreFields(
+                  title: l10n.formTranslations,
+                  contents: l10n.formTranslationsHint,
+                  hasValue: _names.values.any((c) => c.text.isNotEmpty),
+                  children: [
+                    for (final l in translatedLanguages)
+                      TextFormField(
+                        controller: _names[l],
+                        decoration: InputDecoration(
+                          labelText: l10n.nameInLanguage(uiLanguages[l]!),
+                        ),
+                        maxLength: 100,
+                        buildCounter: counterNearLimit,
+                      ),
+                  ],
+                ),
                 if (widget.type != null)
                   SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
@@ -187,7 +199,7 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
                     value: _active,
                     onChanged: (v) => setState(() => _active = v),
                   ),
-              ],
+              ]),
             ),
           ),
         ),
@@ -196,7 +208,7 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
           onPressed: () {
-            if (!(_form.currentState?.validate() ?? false)) return;
+            if (!checkForm(_form)) return;
             Navigator.pop(context, {
               'name_l10n': {
                 'de': _de.text.trim(),

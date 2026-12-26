@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 
 import '../../api/api_exception.dart';
 import '../../api/plot_admin_api.dart';
+import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/season.dart';
 import '../../core/units.dart';
@@ -20,6 +21,7 @@ import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
+import '../widgets/readable.dart';
 import 'plot_admin_dialogs.dart';
 import 'plot_description_section.dart';
 import 'plot_groups_screen.dart';
@@ -67,33 +69,45 @@ class _AdminActions extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return PopupMenuButton<String>(
-      onSelected: (action) async {
-        final services = ref.read(servicesProvider);
-        if (services == null) return;
-        try {
-          final changed = await _perform(context, action, services.plotAdmin);
-          if (changed ?? false) {
-            await services.plots.refresh();
-            await services.scheduler?.runNow();
-            if (context.mounted) showSnack(context, l10n.saved);
-          }
-        } on ApiException catch (e) {
-          if (context.mounted) {
-            showSnack(
-              context,
-              e.code == 'version_conflict' ? l10n.versionConflict : errorText(l10n, e),
-            );
-          }
-        } on Object catch (e) {
-          if (context.mounted) showSnack(context, errorText(l10n, e));
+    Future<void> run(String action) async {
+      final services = ref.read(servicesProvider);
+      if (services == null) return;
+      try {
+        final changed = await _perform(context, action, services.plotAdmin);
+        if (changed ?? false) {
+          await services.plots.refresh();
+          await services.scheduler?.runNow();
+          if (context.mounted) showSnack(context, l10n.saved);
         }
-      },
-      itemBuilder: (context) => [
-        PopupMenuItem(value: 'edit', child: Text(l10n.plotEdit)),
-        PopupMenuItem(value: 'parcels', child: Text(l10n.plotEditParcels)),
-        PopupMenuItem(value: 'outline', child: Text(l10n.plotEditOutline)),
-        PopupMenuItem(value: 'period', child: Text(l10n.plotNewPeriod)),
+      } on ApiException catch (e) {
+        if (context.mounted) {
+          showSnack(
+            context,
+            e.code == 'version_conflict' ? l10n.versionConflict : errorText(l10n, e),
+          );
+        }
+      } on Object catch (e) {
+        if (context.mounted) showSnack(context, errorText(l10n, e));
+      }
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PageAction(
+          label: l10n.plotEdit,
+          shortLabel: l10n.landEdit,
+          icon: Icons.edit_outlined,
+          onPressed: () => run('edit'),
+        ),
+        PopupMenuButton<String>(
+          onSelected: run,
+          itemBuilder: (context) => [
+            PopupMenuItem(value: 'parcels', child: Text(l10n.plotEditParcels)),
+            PopupMenuItem(value: 'outline', child: Text(l10n.plotEditOutline)),
+            PopupMenuItem(value: 'period', child: Text(l10n.plotNewPeriod)),
+          ],
+        ),
       ],
     );
   }
@@ -128,9 +142,10 @@ class _PlotBodyState extends ConsumerState<_PlotBody> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final plot = widget.plot;
     final map = Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+      padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 8, 16, 10)),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: SizedBox(
@@ -147,6 +162,26 @@ class _PlotBodyState extends ConsumerState<_PlotBody> {
       children: [
         map,
         if (plot.needsReview) _ReviewBanner(isAdmin: widget.isAdmin, plotId: plot.id),
+        Padding(
+          padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 0, 16, 10)),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                icon: const Icon(Icons.edit_calendar),
+                label: Text(l10n.workAdd),
+                onPressed: () => context.push('/work/new', extra: WorkPrefill(plotIds: [plot.id])),
+              ),
+              if ((ref.watch(farmModulesProvider).value ?? FarmModules.defaults).alerts)
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.report_outlined),
+                  label: Text(l10n.alertNew),
+                  onPressed: () => context.push('/alerts/new?plot=${plot.id}'),
+                ),
+            ],
+          ),
+        ),
         _Facts(plot: plot),
         if (ref.watch(farmModulesProvider).value?.plotDescription ?? false)
           PlotDescriptionSection(plot: plot, isAdmin: widget.isAdmin),
@@ -252,6 +287,32 @@ class _Parcels extends StatelessWidget {
       );
     }
     String yesNo(bool? v) => v == null ? '–' : (v ? l10n.yes : l10n.no);
+    // A table needs a wide page; on a phone each parcel is a row of its own.
+    if (!Readable.isWide(context)) {
+      return InsetGroup(
+        header: l10n.plotParcels,
+        dividerIndent: 16,
+        children: [
+          for (final p in plot.parcels)
+            ListTile(
+              title: Text('${p.district} ${p.parcelNumber}'),
+              subtitle: Text(
+                [
+                  p.isPartial && p.parcelAreaM2 != null
+                      ? '${l10n.parcelPartial}: ${l10n.parcelShareOf(Units.squareMetres(p.shareM2, locale), Units.squareMetres(p.parcelAreaM2!, locale))}'
+                      : Units.squareMetres(p.shareM2, locale),
+                  [
+                    if (p.siteName case final site? when site.isNotEmpty)
+                      '${l10n.parcelSite}: $site',
+                    if (p.owned case final owned?) owned ? l10n.parcelOwned : l10n.parcelLeased,
+                    if (p.cooperativeDelivery ?? false) l10n.parcelCooperative,
+                  ].join(' · '),
+                ].where((t) => t.isNotEmpty).join('\n'),
+              ),
+            ),
+        ],
+      );
+    }
     return InsetGroup(
       header: l10n.plotParcels,
       children: [

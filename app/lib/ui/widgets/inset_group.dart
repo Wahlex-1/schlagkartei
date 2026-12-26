@@ -42,6 +42,8 @@ class InsetGroup extends StatelessWidget {
             child: ListTileTheme.merge(
               shape: const RoundedRectangleBorder(),
               child: Column(
+                // Every row over the full width, also a short text of its own.
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final (i, child) in children.indexed) ...[
                     if (i > 0) Divider(indent: dividerIndent, height: 0.5),

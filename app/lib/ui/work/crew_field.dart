@@ -15,6 +15,7 @@ class CrewField extends StatelessWidget {
     required this.onCrewChanged,
     required this.onHelpersChanged,
     this.showHint = false,
+    this.showTitle = true,
     super.key,
   });
 
@@ -27,6 +28,9 @@ class CrewField extends StatelessWidget {
 
   /// Explains that every person gets the same plots and times.
   final bool showHint;
+
+  /// False below a heading that says so already.
+  final bool showTitle;
 
   Future<void> _choose(BuildContext context) async {
     final chosen = await showAppSheet<List<String>>(
@@ -45,33 +49,38 @@ class CrewField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(l10n.workCrew, style: theme.textTheme.titleMedium)),
-            if (canLead)
-              Flexible(
-                child: TextButton.icon(
-                  icon: const Icon(Icons.group_add_outlined),
-                  label: Text(l10n.workCrewChoose, overflow: TextOverflow.ellipsis),
-                  onPressed: () => _choose(context),
-                ),
-              ),
-          ],
-        ),
+        if (showTitle) ...[
+          Text(l10n.workCrew, style: theme.textTheme.titleMedium),
+          const SizedBox(height: 6),
+        ],
         Wrap(
           spacing: 8,
           runSpacing: 4,
           children: [
             for (final id in crew)
-              InputChip(
-                avatar: const Icon(Icons.person_outline, size: 18),
-                label: Text(names[id] ?? l10n.sprayUnknown),
-                onDeleted: crew.length > 1
-                    ? () => onCrewChanged([
-                        for (final c in crew)
-                          if (c != id) c,
-                      ])
-                    : null,
+              if (crew.length > 1)
+                InputChip(
+                  avatar: const Icon(Icons.person_outline, size: 18),
+                  label: Text(names[id] ?? l10n.sprayUnknown),
+                  onDeleted: () => onCrewChanged([
+                    for (final c in crew)
+                      if (c != id) c,
+                  ]),
+                )
+              else
+                Chip(
+                  avatar: const Icon(Icons.person_outline, size: 18),
+                  label: Text(names[id] ?? l10n.sprayUnknown),
+                ),
+            if (canLead)
+              ActionChip(
+                avatar: Icon(Icons.group_add_outlined, size: 18, color: theme.colorScheme.primary),
+                label: Text(l10n.workCrewChoose),
+                labelStyle: TextStyle(
+                  color: theme.colorScheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+                onPressed: () => _choose(context),
               ),
           ],
         ),

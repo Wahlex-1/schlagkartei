@@ -7,6 +7,8 @@ import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
+import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import 'plot_texts.dart';
 import 'variety_picker.dart';
 
@@ -80,7 +82,8 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
 
   PlotKind get kind => _kind;
 
-  bool validate() => _form.currentState?.validate() ?? false;
+  /// Checks the fields and goes to the first wrong one.
+  bool validate() => checkForm(_form);
 
   /// Creates a variety picked from the list of known ones; call before [values].
   Future<void> saveNewVariety(PlotAdminApi api) async {
@@ -146,23 +149,19 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    Widget field(TextEditingController c, String label, {PlotNumber? number, double width = 200}) =>
-        SizedBox(
-          width: width,
-          child: TextFormField(
-            controller: c,
-            decoration: InputDecoration(labelText: label),
-            keyboardType: switch (number) {
-              null => null,
-              PlotNumber.year || PlotNumber.rows => TextInputType.number,
-              _ => const TextInputType.numberWithOptions(decimal: true),
-            },
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            validator: number == null
-                ? null
-                : (v) => plotNumberValid(number, v ?? '') ? null : plotNumberHint(l10n, number),
-          ),
-        );
+    Widget field(TextEditingController c, String label, {PlotNumber? number}) => TextFormField(
+      controller: c,
+      decoration: InputDecoration(labelText: label),
+      keyboardType: switch (number) {
+        null => null,
+        PlotNumber.year || PlotNumber.rows => TextInputType.number,
+        _ => const TextInputType.numberWithOptions(decimal: true),
+      },
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      validator: number == null
+          ? null
+          : (v) => plotNumberValid(number, v ?? '') ? null : plotNumberHint(l10n, number),
+    );
     final vineyard = _kind == PlotKind.vineyard;
     // Beyond variety and size only with the plot description (ADR-099); hidden
     // values are kept and sent back unchanged. The training is yearly there.
@@ -178,19 +177,16 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
 
     return Form(
       key: _form,
-      child: Wrap(
-        spacing: 16,
-        runSpacing: 8,
-        children: [
-          SizedBox(
-            width: 416,
-            child: TextFormField(
-              controller: _name,
-              decoration: InputDecoration(labelText: l10n.plotName),
-              validator: (v) => v == null || v.trim().isEmpty ? l10n.plotName : null,
-            ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: spaced([
+          TextFormField(
+            controller: _name,
+            decoration: InputDecoration(labelText: l10n.plotName),
+            validator: (v) => v == null || v.trim().isEmpty ? l10n.workNameRequired : null,
           ),
-          field(_fieldName, l10n.plotFieldName, width: 416),
+          field(_fieldName, l10n.plotFieldNameOptional),
           if (widget.kindEditable && _farm.both)
             SegmentedButton<PlotKind>(
               segments: [
@@ -201,49 +197,52 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
               onSelectionChanged: (s) => setState(() => _kind = s.first),
             ),
           if (vineyard) ...[
-            SizedBox(
-              width: 200,
-              child: InkWell(
-                onTap: () => _pickVariety(varietyChoices),
-                child: InputDecorator(
-                  decoration: InputDecoration(
-                    labelText: l10n.plotVariety,
-                    suffixIcon: const Icon(Icons.search),
-                  ),
-                  child: Text(varietyName ?? l10n.plotVarietyNone, overflow: TextOverflow.ellipsis),
-                ),
-              ),
+            PickField(
+              label: l10n.plotVariety,
+              value: varietyName ?? l10n.plotVarietyNone,
+              icon: Icons.search,
+              onTap: () => _pickVariety(varietyChoices),
             ),
             if (described) ...[
-              field(_rootstock, l10n.plotRootstock),
               field(_plantingYear, l10n.plotPlantingYear, number: PlotNumber.year),
-              field(_rowCount, l10n.plotRowCount, number: PlotNumber.rows),
-              field(_rowSpacing, l10n.plotRowSpacing, number: PlotNumber.spacing),
-              field(_vineSpacing, l10n.plotVineSpacing, number: PlotNumber.spacing),
-              field(_azimuth, l10n.plotRowAzimuth, number: PlotNumber.azimuth),
+              MoreFields(
+                contents: l10n.plotMoreContents,
+                hasValue: [
+                  _rootstock,
+                  _rowCount,
+                  _rowSpacing,
+                  _vineSpacing,
+                  _azimuth,
+                ].any((c) => c.text.isNotEmpty),
+                children: [
+                  field(_rootstock, l10n.plotRootstock),
+                  FieldPair(
+                    field(_rowCount, l10n.plotRowCount, number: PlotNumber.rows),
+                    field(_azimuth, l10n.plotRowAzimuth, number: PlotNumber.azimuth),
+                  ),
+                  FieldPair(
+                    field(_rowSpacing, l10n.plotRowSpacing, number: PlotNumber.spacing),
+                    field(_vineSpacing, l10n.plotVineSpacing, number: PlotNumber.spacing),
+                  ),
+                ],
+              ),
             ],
           ],
           if (widget.statusEditable)
-            SizedBox(
-              width: 632,
-              child: SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.plotFallow),
-                subtitle: Text(l10n.plotFallowHint),
-                value: _fallow,
-                onChanged: (v) => setState(() => _fallow = v),
-              ),
+            SwitchListTile.adaptive(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.plotFallow),
+              subtitle: Text(l10n.plotFallowHint),
+              value: _fallow,
+              onChanged: (v) => setState(() => _fallow = v),
             ),
-          SizedBox(
-            width: 632,
-            child: TextFormField(
-              controller: _notes,
-              decoration: InputDecoration(labelText: l10n.plotNotes),
-              maxLines: 3,
-              minLines: 1,
-            ),
+          TextFormField(
+            controller: _notes,
+            decoration: InputDecoration(labelText: l10n.sprayNotes),
+            maxLines: 3,
+            minLines: 1,
           ),
-        ],
+        ]),
       ),
     );
   }

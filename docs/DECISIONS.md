@@ -1782,3 +1782,27 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Keine Änderung an Server, Datenbank oder Schnittstelle.
 - Hängt im Browser eine einzige Anfrage, bleiben die Platzhalter bis zu ihrer Antwort stehen. Die Schnellzugriffe gehen trotzdem.
 - Auf Android kann der Hinweis auf eine neue Version (ADR-074) später dazukommen, weil er aus dem Internet kommt. Er steht deshalb unter „Das steht an“, damit sich dort und bei den Schnellzugriffen nichts verschiebt.
+
+---
+
+## ADR-118 · Formulare und Listen für Arbeit, Schläge, Maschinen und Pacht (26.12.2026)
+
+**Kontext:** Die Betriebsleitung wünscht sich App und Weboberfläche einfacher (ADR-116, ADR-117). Die Formulare waren lange Reihen gleich wichtiger Felder; die Aufgabe begann mit dem freiwilligen Titel. Fehler erschienen teils nur als kurze Meldung am Rand. In den Listen brachen Zeilen wie „fällig 16.1.2027 · 0,00 von 1,51 ha · offen“ am Handy ungünstig um, und die Schläge-Seite brauchte dort drei Zeilen Filter.
+
+**Entscheidung:**
+
+*Ein Aufbau für alle Formulare* (`lib/ui/widgets/form_parts.dart`), in der Reihenfolge was, wo, wann, wer, womit:
+- Seltene freiwillige Felder stehen unter „Weitere Angaben“. Der Teil ist offen, wenn ein Feld darin etwas enthält, und geht beim Speichern auf, wenn dort ein Fehler ist. Pflichtfelder stehen nie darin.
+- Speichern bleibt anwählbar, nennt den Fehler am Feld und springt zum ersten. Alle Felder werden aufgebaut (keine träge Liste), sonst würden weiter unten liegende nicht geprüft.
+- Ein Zeichenzähler erscheint erst kurz vor der Grenze.
+
+*Listen* nennen zuerst was, dann wo und wann, den Stand in Worten. Nahe Tage heißen „Heute“, „Gestern“, „Morgen“ (`lib/ui/day_text.dart`). Aufgaben sind nach Fälligkeit gruppiert, mit derselben Einteilung wie in der Übersicht; einen Balken gibt es erst, wenn begonnen wurde. Arbeitsgänge stehen nach Tagen.
+
+*Detailseiten* zeigen die nächste Handlung als Knopf statt im Menü: „Als erledigt markieren“ und „Bearbeiten“ bei der Aufgabe, „Arbeit nachtragen“ und „Neuer Hinweis“ beim Schlag, „Wartung erledigt“ bei der Maschine.
+
+*Schläge am Handy:* Umschalter Karte/Liste, darunter eine Zeile mit Suche und einem Knopf, der den aktiven Filter nennt. Seltene Aktionen stehen mit Namen im Menü.
+
+**Folgen:**
+- Keine Änderung an Server, Datenbank, Berechnungen, Rechten oder Pflichtangaben. Der Weg vom Abhaken zur Aufzeichnung (ADR-114) und die Jahresabfrage (ADR-115) bleiben, wie sie sind, ebenso die großen Knöpfe der laufenden Arbeit.
+- Bei Pacht und Pflugtausch wurde eine unlesbare Zahl bisher still als leer gespeichert. Jetzt steht der Fehler am Feld.
+- Vom „Wingert“ ist nur noch als „Schlag“ die Rede, weil es auch Äcker sind.

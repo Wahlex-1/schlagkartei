@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
+import '../../core/units.dart';
 import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -18,10 +19,10 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/readable.dart';
-import '../widgets/sheet.dart';
+import '../widgets/form_parts.dart';
 import '../work/work_session_texts.dart';
 import '../work/work_type_menu.dart';
 import 'done_fields.dart';
@@ -122,6 +123,11 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   var _submitted = false;
   var _busy = false;
 
+  // Where saving goes when one of them is missing or wrong.
+  final _typeField = GlobalKey();
+  final _plotsField = GlobalKey();
+  final _timeField = GlobalKey();
+
   /// Created as already done (ADR-112).
   late var _done = widget.task == null && (widget.prefill?.done ?? false);
   late final _doneInput = DoneInput(me: ref.read(servicesProvider)?.session.user.id ?? '');
@@ -209,27 +215,20 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     });
   }
 
-  Future<void> _pickDue() async {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final today = berlinToday();
-    final initial = _due ?? today;
-    final picked = await pickDate(
-      context: context,
-      initialDate: DateTime(initial.year, initial.month, initial.day),
-      firstDate: DateTime(today.year - 1),
-      lastDate: DateTime(today.year + 2, 12, 31),
-      locale: Locale(locale.split('-').first),
-    );
-    if (picked != null) setState(() => _due = DateTime.utc(picked.year, picked.month, picked.day));
-  }
-
   /// Stores the finished task: ordinary work at once, plant protection and
   /// fertilising through the form of their record, which saves all of it.
   Future<void> _saveDone() async {
     setState(() => _submitted = true);
     final type = widget.types.where((t) => t.id == _workTypeId).firstOrNull;
     final l10n = AppLocalizations.of(context);
-    if (type == null || _plotIds.isEmpty || _doneInput.problem(l10n) != null) return;
+    if (showFirstError({
+          _typeField: type == null,
+          _plotsField: _plotIds.isEmpty,
+          _timeField: _doneInput.problem(l10n) != null,
+        }) ||
+        type == null) {
+      return;
+    }
     final modules = ref.read(farmModulesProvider).value ?? FarmModules.defaults;
     String? text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
     final draft = DoneTaskDraft(
@@ -269,7 +268,10 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   Future<void> _save() async {
     setState(() => _submitted = true);
     final workTypeId = _workTypeId;
-    if (workTypeId == null || _plotIds.isEmpty) return;
+    if (showFirstError({_typeField: workTypeId == null, _plotsField: _plotIds.isEmpty}) ||
+        workTypeId == null) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
     if (services == null) return;
@@ -311,8 +313,6 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final theme = Theme.of(context);
-    final error = theme.colorScheme.error;
-    final plotNames = {for (final p in widget.plots) p.id: p.name};
     final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
     final types = [
       for (final t in farm.pickable(widget.types, keep: _workTypeId))
@@ -326,6 +326,17 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       chosen,
       ref.watch(farmModulesProvider).value ?? FarmModules.defaults,
     );
+    final doneChoice = canBeDone
+        ? SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(value: false, label: Text(l10n.taskPlanned)),
+              ButtonSegment(value: true, label: Text(l10n.taskDoneSwitch)),
+            ],
+            selected: {_done},
+            onSelectionChanged: (v) => setState(() => _done = v.single),
+          )
+        : null;
 
     return DiscardGuard(
       dirty: !_busy && _fingerprint() != _initial,
@@ -343,124 +354,63 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
             ),
           ],
         ),
-        body: ListView(
-          padding: Readable.padding(context, const EdgeInsets.all(16)),
+        body: FormBody(
           children: [
             if (_fromPlan)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(l10n.taskFromPlanHint, style: theme.textTheme.bodySmall),
+                padding: const EdgeInsets.only(bottom: 16),
+                child: FieldNote(l10n.taskFromPlanHint),
               ),
-            if (canBeDone)
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: Text(l10n.taskDoneSwitch),
-                subtitle: Text(l10n.taskDoneSwitchHint),
-                value: _done,
-                onChanged: (v) => setState(() => _done = v),
-              ),
-            // Only a farm with both branches chooses (ADR-061, ADR-086).
-            if (farm.both && !_fromPlan) ...[
-              Text(l10n.taskBranch, style: theme.textTheme.titleSmall),
-              const SizedBox(height: 4),
-              SegmentedButton<(bool, bool)>(
-                showSelectedIcon: false,
-                segments: [
-                  ButtonSegment(value: (true, false), label: Text(l10n.farmTypeVineyard)),
-                  ButtonSegment(value: (false, true), label: Text(l10n.farmTypeArable)),
-                  ButtonSegment(value: (true, true), label: Text(l10n.farmTypeBoth)),
-                ],
-                selected: {(_branch.vineyard, _branch.arable)},
-                onSelectionChanged: (v) =>
-                    _setBranch(FarmType(vineyard: v.single.$1, arable: v.single.$2)),
-              ),
-              const SizedBox(height: 8),
-            ],
-            TextField(
-              controller: _title,
-              decoration: InputDecoration(
-                labelText: l10n.taskTitleLabel,
-                helperText: l10n.taskTitleHint,
-              ),
-              maxLength: 200,
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              isExpanded: true,
-              initialValue: types.any((t) => t.id == _workTypeId) ? _workTypeId : null,
-              decoration: InputDecoration(
-                labelText: l10n.workType,
-                errorText: _submitted && _workTypeId == null ? l10n.workTypeRequired : null,
-              ),
-              items: typeMenu.items,
-              selectedItemBuilder: (_) => typeMenu.selected,
-              onChanged: _fromPlan ? null : (v) => setState(() => _workTypeId = v),
-            ),
-            if (done && hasRecord)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  chosen!.plantProtection ? l10n.taskDoneNextSpray : l10n.taskDoneNextFertiliser,
-                  style: theme.textTheme.bodySmall,
-                ),
-              ),
-            if (!done) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.event),
-                    label: Text(
-                      _due == null ? l10n.taskDueNone : l10n.taskDue(formatDate(_due!, locale)),
-                    ),
-                    onPressed: _fromPlan ? null : _pickDue,
-                  ),
-                  if (_due != null && !_fromPlan)
-                    IconButton(
-                      icon: const Icon(Icons.close),
-                      onPressed: () => setState(() => _due = null),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(l10n.taskPriority, style: theme.textTheme.titleSmall),
-              const SizedBox(height: 4),
-              SegmentedButton<TaskPriority>(
-                showSelectedIcon: false,
-                segments: [
-                  for (final p in TaskPriority.values)
-                    ButtonSegment(value: p, label: Text(taskPriorityText(l10n, p))),
-                ],
-                selected: {_priority},
-                onSelectionChanged: (v) => setState(() => _priority = v.single),
-              ),
-            ],
-            const SizedBox(height: 16),
-            Row(
+            FormSection(
+              title: l10n.formWhatWhere,
               children: [
-                Text('${l10n.sprayPlots} (${_plotIds.length})', style: theme.textTheme.titleMedium),
-                const Spacer(),
-                if (!_fromPlan)
-                  TextButton.icon(
-                    icon: const Icon(Icons.checklist),
-                    label: Text(l10n.sprayPlotsChoose),
-                    onPressed: _pickPlots,
+                // Only a farm with both branches chooses (ADR-061, ADR-086);
+                // it narrows the two fields below.
+                if (farm.both && !_fromPlan)
+                  Semantics(
+                    label: l10n.taskBranch,
+                    container: true,
+                    explicitChildNodes: true,
+                    child: ChoiceFilter<(bool, bool)>(
+                      choices: {
+                        (true, true): l10n.farmTypeBoth,
+                        (true, false): l10n.farmTypeVineyard,
+                        (false, true): l10n.farmTypeArable,
+                      },
+                      current: (_branch.vineyard, _branch.arable),
+                      onChanged: (v) => _setBranch(FarmType(vineyard: v.$1, arable: v.$2)),
+                    ),
                   ),
+                DropdownButtonFormField<String>(
+                  key: _typeField,
+                  isExpanded: true,
+                  initialValue: types.any((t) => t.id == _workTypeId) ? _workTypeId : null,
+                  decoration: InputDecoration(
+                    labelText: l10n.workType,
+                    errorText: _submitted && _workTypeId == null ? l10n.workTypeRequired : null,
+                  ),
+                  items: typeMenu.items,
+                  selectedItemBuilder: (_) => typeMenu.selected,
+                  onChanged: _fromPlan ? null : (v) => setState(() => _workTypeId = v),
+                ),
+                if (done && hasRecord)
+                  FieldNote(
+                    chosen!.plantProtection ? l10n.taskDoneNextSpray : l10n.taskDoneNextFertiliser,
+                  ),
+                PickField(
+                  key: _plotsField,
+                  label: l10n.sprayPlots,
+                  value: _plotIds.isEmpty ? null : _plotsText(l10n, locale),
+                  icon: Icons.checklist,
+                  error: _submitted && _plotIds.isEmpty ? l10n.sprayPlotsRequired : null,
+                  onTap: _fromPlan ? null : _pickPlots,
+                ),
               ],
             ),
-            if (_plotIds.isEmpty)
-              Text(
-                l10n.sprayPlotsRequired,
-                style: _submitted ? TextStyle(color: error) : theme.textTheme.bodySmall,
-              )
-            else
-              Text([for (final id in _plotIds) plotNames[id] ?? l10n.sprayUnknown].join(', ')),
-            const SizedBox(height: 16),
             if (done)
               DoneFields(
+                leading: doneChoice,
+                timeKey: _timeField,
                 input: _doneInput,
                 people: widget.people,
                 plotCount: _plotIds.length,
@@ -468,33 +418,95 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                 onChanged: _changed,
               )
             else ...[
-              Text(l10n.taskAssigned, style: theme.textTheme.titleMedium),
-              Text(l10n.taskAssignedHint, style: theme.textTheme.bodySmall),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
+              FormSection(
+                title: l10n.formWhen,
                 children: [
-                  for (final p in widget.people)
-                    FilterChip(
-                      label: Text(p.name),
-                      selected: _assigned.contains(p.id),
-                      onSelected: (v) =>
-                          setState(() => v ? _assigned.add(p.id) : _assigned.remove(p.id)),
-                    ),
+                  ?doneChoice,
+                  DateField(
+                    label: l10n.taskDueDay,
+                    value: _due,
+                    first: DateTime(berlinToday().year - 1),
+                    last: DateTime(berlinToday().year + 2, 12, 31),
+                    onChanged: _fromPlan ? null : (d) => setState(() => _due = d),
+                    onClear: () => setState(() => _due = null),
+                  ),
+                ],
+              ),
+              FormSection(
+                title: l10n.formWho,
+                hint: l10n.taskAssignedHint,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      for (final p in widget.people)
+                        FilterChip(
+                          label: Text(p.name),
+                          selected: _assigned.contains(p.id),
+                          onSelected: (v) =>
+                              setState(() => v ? _assigned.add(p.id) : _assigned.remove(p.id)),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ],
-            const SizedBox(height: 16),
-            TextField(
-              controller: _notes,
-              decoration: InputDecoration(labelText: l10n.sprayNotes),
-              minLines: 1,
-              maxLines: 4,
+            MoreFields(
+              contents: done ? l10n.taskMoreContentsDone : l10n.taskMoreContents,
+              hasValue:
+                  _title.text.isNotEmpty ||
+                  _notes.text.isNotEmpty ||
+                  _priority != TaskPriority.normal,
+              children: [
+                TextField(
+                  controller: _title,
+                  decoration: InputDecoration(
+                    labelText: l10n.taskTitleLabel,
+                    helperText: l10n.taskTitleHint,
+                  ),
+                  maxLength: 200,
+                  buildCounter: counterNearLimit,
+                ),
+                if (!done)
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(l10n.taskPriority, style: theme.textTheme.titleSmall),
+                      const SizedBox(height: 6),
+                      SegmentedButton<TaskPriority>(
+                        showSelectedIcon: false,
+                        segments: [
+                          for (final p in TaskPriority.values)
+                            ButtonSegment(value: p, label: Text(taskPriorityText(l10n, p))),
+                        ],
+                        selected: {_priority},
+                        onSelectionChanged: (v) => setState(() => _priority = v.single),
+                      ),
+                    ],
+                  ),
+                TextField(
+                  controller: _notes,
+                  decoration: InputDecoration(labelText: l10n.sprayNotes),
+                  minLines: 1,
+                  maxLines: 4,
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
           ],
         ),
       ),
     );
+  }
+
+  /// "3 plots · 1,51 ha", then their names.
+  String _plotsText(AppLocalizations l10n, String locale) {
+    final byId = {for (final p in widget.plots) p.id: p};
+    final area = _plotIds.fold(
+      0.0,
+      (sum, id) => sum + (byId[id] == null ? 0 : plotAreaM2(byId[id]!)),
+    );
+    return '${l10n.plotPickSummary(_plotIds.length, Units.area(area, locale))}\n'
+        '${[for (final id in _plotIds) byId[id]?.name ?? l10n.sprayUnknown].join(', ')}';
   }
 }

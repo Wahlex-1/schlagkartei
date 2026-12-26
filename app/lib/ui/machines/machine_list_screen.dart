@@ -22,6 +22,7 @@ class MachineListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
+    final theme = Theme.of(context);
     final services = ref.watch(servicesProvider);
     final staff = services?.session.user.role != Role.seasonal;
     final machines = ref.watch(machinesProvider);
@@ -69,38 +70,32 @@ class MachineListScreen extends ConsumerWidget {
                 return ListTile(
                   leading: const Icon(Icons.agriculture),
                   title: Text(m.name),
-                  subtitle: Text(
-                    [
-                      machineKindText(l10n, m.kind),
-                      if (staff && meter != null) formatMeter(meter.at(now), locale),
-                    ].join(' · '),
-                  ),
-                  trailing: Wrap(
-                    spacing: 6,
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text(
+                        [
+                          machineKindText(l10n, m.kind),
+                          if (staff && meter != null) formatMeter(meter.at(now), locale),
+                        ].join(' · '),
+                      ),
                       if (defects > 0)
-                        _Badge(
+                        _Notice(
                           Icons.report_problem,
-                          '$defects',
-                          Colors.red.shade700,
-                          l10n.machineOpenDefects,
+                          l10n.machineDefectsCount(defects),
+                          theme.colorScheme.error,
                         ),
                       if (due > 0)
-                        _Badge(
+                        _Notice(
                           Icons.build,
-                          '$due',
-                          dueColor(MaintenanceDue.due),
-                          l10n.maintenanceDue,
+                          l10n.machineMaintenanceDueCount(due),
+                          theme.colorScheme.error,
                         ),
                       if (soon > 0)
-                        _Badge(
-                          Icons.build,
-                          '$soon',
-                          dueColor(MaintenanceDue.soon),
-                          l10n.maintenanceSoon,
-                        ),
+                        _Notice(Icons.build, l10n.machineMaintenanceSoonCount(soon), null),
                     ],
                   ),
+                  trailing: const Icon(Icons.chevron_right),
                   onTap: () => context.push('/machines/${m.id}'),
                 );
               },
@@ -109,24 +104,26 @@ class MachineListScreen extends ConsumerWidget {
   }
 }
 
-class _Badge extends StatelessWidget {
-  const _Badge(this.icon, this.count, this.color, this.tooltip);
+/// What needs attention, in words with its icon.
+class _Notice extends StatelessWidget {
+  const _Notice(this.icon, this.text, this.color);
 
   final IconData icon;
-  final String count;
-  final Color color;
-  final String tooltip;
+  final String text;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) => Tooltip(
-    message: tooltip,
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 2),
     child: Row(
-      mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 18, color: color),
-        Text(
-          count,
-          style: TextStyle(color: color, fontWeight: FontWeight.bold),
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(color: color, fontWeight: FontWeight.w600),
+          ),
         ),
       ],
     ),

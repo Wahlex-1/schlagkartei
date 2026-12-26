@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import '../api/api_exception.dart';
 import '../auth/auth_controller.dart';
 import '../l10n/gen/app_localizations.dart';
+import 'login_screen.dart';
 import 'messages.dart';
+import 'widgets/form_parts.dart';
 
 /// Minimum length of a web password, same as the server (app/api/v1/admin.py).
 const _passwordMinLength = 12;
@@ -30,6 +32,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   final _password = TextEditingController();
   final _repeat = TextEditingController();
   bool _busy = false;
+  bool _shown = false;
   String? _error;
   // Null while the server has not answered.
   bool? _open;
@@ -60,7 +63,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
-    if (!(_form.currentState?.validate() ?? false)) return;
+    if (!checkForm(_form)) return;
     setState(() {
       _busy = true;
       _error = null;
@@ -160,9 +163,16 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _password,
-                        obscureText: true,
+                        obscureText: !_shown,
                         autofillHints: const [AutofillHints.newPassword],
-                        decoration: InputDecoration(labelText: l10n.loginPassword),
+                        decoration: InputDecoration(
+                          labelText: l10n.loginPassword,
+                          helperText: l10n.setupPasswordShort(_passwordMinLength),
+                          suffixIcon: ShowPassword(
+                            shown: _shown,
+                            onChanged: (v) => setState(() => _shown = v),
+                          ),
+                        ),
                         validator: (v) => (v ?? '').length < _passwordMinLength
                             ? l10n.setupPasswordShort(_passwordMinLength)
                             : null,
@@ -170,7 +180,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                       const SizedBox(height: 12),
                       TextFormField(
                         controller: _repeat,
-                        obscureText: true,
+                        obscureText: !_shown,
                         decoration: InputDecoration(labelText: l10n.setupPasswordRepeat),
                         validator: (v) => v != _password.text ? l10n.setupPasswordMismatch : null,
                         onFieldSubmitted: (_) => _submit(),

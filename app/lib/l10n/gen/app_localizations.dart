@@ -208,6 +208,30 @@ abstract class AppLocalizations {
   /// **'Passwort'**
   String get loginPassword;
 
+  /// No description provided for @loginUsernameMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte den Benutzernamen eingeben.'**
+  String get loginUsernameMissing;
+
+  /// No description provided for @loginPasswordMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte das Passwort eingeben.'**
+  String get loginPasswordMissing;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort anzeigen'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort verbergen'**
+  String get passwordHide;
+
   /// No description provided for @loginButton.
   ///
   /// In de, this message translates to:
@@ -508,6 +532,18 @@ abstract class AppLocalizations {
   /// **'Alle'**
   String get plotsFilterAll;
 
+  /// No description provided for @plotsFilter.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter'**
+  String get plotsFilter;
+
+  /// No description provided for @plotsFilterShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Anzeigen'**
+  String get plotsFilterShow;
+
   /// No description provided for @plotKindVineyard.
   ///
   /// In de, this message translates to:
@@ -591,6 +627,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Gewanne'**
   String get plotFieldName;
+
+  /// No description provided for @plotFieldNameOptional.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewanne (optional)'**
+  String get plotFieldNameOptional;
 
   /// No description provided for @plotUnitName.
   ///
@@ -705,6 +747,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Notizen'**
   String get plotNotes;
+
+  /// No description provided for @plotMoreContents.
+  ///
+  /// In de, this message translates to:
+  /// **'Unterlage, Zeilen und Abstände'**
+  String get plotMoreContents;
 
   /// No description provided for @plotStatus.
   ///
@@ -903,6 +951,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Flurstücke suchen'**
   String get parcelLookup;
+
+  /// No description provided for @parcelDistrictMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Gemarkung aus der Liste wählen.'**
+  String get parcelDistrictMissing;
+
+  /// No description provided for @parcelNumbersMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte Flurstücksnummern eingeben.'**
+  String get parcelNumbersMissing;
+
+  /// No description provided for @parcelShareInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zahl größer als 0 eingeben.'**
+  String get parcelShareInvalid;
+
+  /// No description provided for @parcelShareOf.
+  ///
+  /// In de, this message translates to:
+  /// **'{share} von {total}'**
+  String parcelShareOf(String share, String total);
 
   /// No description provided for @parcelNotFound.
   ///
@@ -2458,6 +2530,18 @@ abstract class AppLocalizations {
   /// **'Typ'**
   String get machineKind;
 
+  /// No description provided for @machineMoreContents.
+  ///
+  /// In de, this message translates to:
+  /// **'Kauf, Nutzung und Kosten'**
+  String get machineMoreContents;
+
+  /// No description provided for @machineOne.
+  ///
+  /// In de, this message translates to:
+  /// **'Maschine'**
+  String get machineOne;
+
   /// No description provided for @machineKindNone.
   ///
   /// In de, this message translates to:
@@ -2962,6 +3046,96 @@ abstract class AppLocalizations {
   /// **'Schon erledigt'**
   String get taskDoneSwitch;
 
+  /// No description provided for @taskPlanned.
+  ///
+  /// In de, this message translates to:
+  /// **'Steht noch an'**
+  String get taskPlanned;
+
+  /// No description provided for @taskMoreContents.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel, Priorität, Notiz'**
+  String get taskMoreContents;
+
+  /// No description provided for @taskMoreContentsDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel, Notiz'**
+  String get taskMoreContentsDone;
+
+  /// No description provided for @taskDueDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Fällig am (optional)'**
+  String get taskDueDay;
+
+  /// No description provided for @taskDueOn.
+  ///
+  /// In de, this message translates to:
+  /// **'Fällig am {date}'**
+  String taskDueOn(String date);
+
+  /// No description provided for @taskDoneOnDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt: {date}'**
+  String taskDoneOnDay(String date);
+
+  /// No description provided for @taskStateOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht begonnen · {area}'**
+  String taskStateOpen(String area);
+
+  /// No description provided for @taskStateStarted.
+  ///
+  /// In de, this message translates to:
+  /// **'Begonnen · {done} fertig'**
+  String taskStateStarted(String done);
+
+  /// No description provided for @taskStateCancelled.
+  ///
+  /// In de, this message translates to:
+  /// **'Abgebrochen'**
+  String get taskStateCancelled;
+
+  /// No description provided for @taskStateUrgent.
+  ///
+  /// In de, this message translates to:
+  /// **'Dringend'**
+  String get taskStateUrgent;
+
+  /// No description provided for @tasksSoon.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute und in den nächsten Tagen'**
+  String get tasksSoon;
+
+  /// No description provided for @tasksLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Später'**
+  String get tasksLater;
+
+  /// No description provided for @tasksNoDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Termin'**
+  String get tasksNoDate;
+
+  /// No description provided for @taskDescription.
+  ///
+  /// In de, this message translates to:
+  /// **'Angaben zur Aufgabe'**
+  String get taskDescription;
+
+  /// No description provided for @timesClear.
+  ///
+  /// In de, this message translates to:
+  /// **'Uhrzeit leeren'**
+  String get timesClear;
+
   /// No description provided for @taskDoneSwitchHint.
   ///
   /// In de, this message translates to:
@@ -3232,6 +3406,132 @@ abstract class AppLocalizations {
   /// **'Weitere Angaben'**
   String get recordMoreDetails;
 
+  /// No description provided for @formMoreDetails.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Angaben'**
+  String get formMoreDetails;
+
+  /// No description provided for @formTranslations.
+  ///
+  /// In de, this message translates to:
+  /// **'Übersetzungen'**
+  String get formTranslations;
+
+  /// No description provided for @formTranslationsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer: der deutsche Name'**
+  String get formTranslationsHint;
+
+  /// No description provided for @formClear.
+  ///
+  /// In de, this message translates to:
+  /// **'{field}: Eingabe leeren'**
+  String formClear(String field);
+
+  /// No description provided for @formWhatWhere.
+  ///
+  /// In de, this message translates to:
+  /// **'Was und wo'**
+  String get formWhatWhere;
+
+  /// No description provided for @formWhat.
+  ///
+  /// In de, this message translates to:
+  /// **'Was'**
+  String get formWhat;
+
+  /// No description provided for @formWhereWhen.
+  ///
+  /// In de, this message translates to:
+  /// **'Wo und wann'**
+  String get formWhereWhen;
+
+  /// No description provided for @formWhere.
+  ///
+  /// In de, this message translates to:
+  /// **'Wo'**
+  String get formWhere;
+
+  /// No description provided for @formWhen.
+  ///
+  /// In de, this message translates to:
+  /// **'Wann'**
+  String get formWhen;
+
+  /// No description provided for @formWho.
+  ///
+  /// In de, this message translates to:
+  /// **'Wer'**
+  String get formWho;
+
+  /// No description provided for @formWithWhat.
+  ///
+  /// In de, this message translates to:
+  /// **'Womit'**
+  String get formWithWhat;
+
+  /// No description provided for @formHow.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie'**
+  String get formHow;
+
+  /// No description provided for @workPlotsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch kein Schlag gewählt'**
+  String get workPlotsNone;
+
+  /// No description provided for @workPlotsPick.
+  ///
+  /// In de, this message translates to:
+  /// **'Schläge wählen'**
+  String get workPlotsPick;
+
+  /// No description provided for @workRemovePlot.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} entfernen'**
+  String workRemovePlot(String name);
+
+  /// No description provided for @timeFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Von'**
+  String get timeFrom;
+
+  /// No description provided for @timeTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis'**
+  String get timeTo;
+
+  /// No description provided for @noteLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Notiz'**
+  String get noteLabel;
+
+  /// No description provided for @dayToday.
+  ///
+  /// In de, this message translates to:
+  /// **'Heute'**
+  String get dayToday;
+
+  /// No description provided for @dayYesterday.
+  ///
+  /// In de, this message translates to:
+  /// **'Gestern'**
+  String get dayYesterday;
+
+  /// No description provided for @dayTomorrow.
+  ///
+  /// In de, this message translates to:
+  /// **'Morgen'**
+  String get dayTomorrow;
+
   /// No description provided for @taskDueNone.
   ///
   /// In de, this message translates to:
@@ -3433,7 +3733,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveHint.
   ///
   /// In de, this message translates to:
-  /// **'Nach dem Start sehen Sie die Karte. Tippen Sie auf den Wingert, den Sie bearbeiten, und beim Wechsel auf den nächsten; die Uhrzeiten werden dabei gesetzt. Die Zeit dazwischen zählt als Wegzeit.'**
+  /// **'Nach dem Start sehen Sie die Karte. Tippen Sie auf den Schlag, den Sie bearbeiten, und beim Wechsel auf den nächsten; die Uhrzeiten werden dabei gesetzt. Die Zeit dazwischen zählt als Wegzeit.'**
   String get liveHint;
 
   /// No description provided for @liveAlreadyRunning.
@@ -4105,7 +4405,7 @@ abstract class AppLocalizations {
   /// No description provided for @liveTapPlot.
   ///
   /// In de, this message translates to:
-  /// **'Auf den Wingert tippen, den Sie bearbeiten'**
+  /// **'Auf den Schlag tippen, den Sie bearbeiten'**
   String get liveTapPlot;
 
   /// No description provided for @liveCenterMe.
@@ -4228,6 +4528,12 @@ abstract class AppLocalizations {
   /// **'Neuer Hinweis'**
   String get alertNew;
 
+  /// No description provided for @alertDetailsPhotos.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreibung und Fotos'**
+  String get alertDetailsPhotos;
+
   /// No description provided for @liveAlert.
   ///
   /// In de, this message translates to:
@@ -4303,25 +4609,25 @@ abstract class AppLocalizations {
   /// No description provided for @alertTapMap.
   ///
   /// In de, this message translates to:
-  /// **'Tippen Sie auf die Karte, wo Ihnen etwas aufgefallen ist. Ohne Punkt zählt der ganze Wingert.'**
+  /// **'Tippen Sie auf die Karte, wo Ihnen etwas aufgefallen ist. Ohne Punkt zählt der ganze Schlag.'**
   String get alertTapMap;
 
   /// No description provided for @alertPlot.
   ///
   /// In de, this message translates to:
-  /// **'Wingert'**
+  /// **'Schlag'**
   String get alertPlot;
 
   /// No description provided for @alertPlaceMissing.
   ///
   /// In de, this message translates to:
-  /// **'Bitte einen Punkt auf der Karte oder einen Wingert wählen.'**
+  /// **'Bitte einen Punkt auf der Karte oder einen Schlag wählen.'**
   String get alertPlaceMissing;
 
   /// No description provided for @alertNoPlot.
   ///
   /// In de, this message translates to:
-  /// **'Kein Wingert'**
+  /// **'Kein Schlag'**
   String get alertNoPlot;
 
   /// No description provided for @alertCategory.
@@ -4369,7 +4675,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertSeverity.
   ///
   /// In de, this message translates to:
-  /// **'Stärke (freiwillig)'**
+  /// **'Stärke (optional)'**
   String get alertSeverity;
 
   /// No description provided for @alertSeverityHint.
@@ -4381,7 +4687,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertIncidence.
   ///
   /// In de, this message translates to:
-  /// **'Befall (freiwillig)'**
+  /// **'Befall (optional)'**
   String get alertIncidence;
 
   /// No description provided for @alertIncidenceHint.
@@ -4399,7 +4705,7 @@ abstract class AppLocalizations {
   /// No description provided for @alertDescription.
   ///
   /// In de, this message translates to:
-  /// **'Beschreibung (freiwillig)'**
+  /// **'Beschreibung (optional)'**
   String get alertDescription;
 
   /// No description provided for @alertPhotos.
@@ -4615,7 +4921,7 @@ abstract class AppLocalizations {
   /// No description provided for @machineHourMeterOptional.
   ///
   /// In de, this message translates to:
-  /// **'Zählerstand (freiwillig)'**
+  /// **'Zählerstand (optional)'**
   String get machineHourMeterOptional;
 
   /// No description provided for @machineHoursEstimateHint.
@@ -4651,7 +4957,7 @@ abstract class AppLocalizations {
   /// No description provided for @machineNote.
   ///
   /// In de, this message translates to:
-  /// **'Bemerkung (freiwillig)'**
+  /// **'Bemerkung (optional)'**
   String get machineNote;
 
   /// No description provided for @machineOpenDefects.
@@ -4659,6 +4965,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Offene Defekte'**
   String get machineOpenDefects;
+
+  /// No description provided for @machineDefectsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 offener Defekt} other{{count} offene Defekte}}'**
+  String machineDefectsCount(int count);
+
+  /// No description provided for @machineMaintenanceDueCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Wartung fällig} other{{count} Wartungen fällig}}'**
+  String machineMaintenanceDueCount(int count);
+
+  /// No description provided for @machineMaintenanceSoonCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Wartung bald fällig} other{{count} Wartungen bald fällig}}'**
+  String machineMaintenanceSoonCount(int count);
 
   /// No description provided for @machineNoDefects.
   ///
@@ -5728,6 +6052,12 @@ abstract class AppLocalizations {
   /// **'Los geht’s'**
   String get farmSetupStart;
 
+  /// No description provided for @farmSetupTypeMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte wählen Sie Weinbau, Ackerbau oder beides.'**
+  String get farmSetupTypeMissing;
+
   /// No description provided for @farmTypeLabel.
   ///
   /// In de, this message translates to:
@@ -6742,6 +7072,18 @@ abstract class AppLocalizations {
   /// **'Pacht im Jahr'**
   String get landRentPerYear;
 
+  /// No description provided for @landRentTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Pachtpreis'**
+  String get landRentTitle;
+
+  /// No description provided for @landRentPerYearEuro.
+  ///
+  /// In de, this message translates to:
+  /// **'Pacht im Jahr (€)'**
+  String get landRentPerYearEuro;
+
   /// No description provided for @landRentPerA.
   ///
   /// In de, this message translates to:
@@ -6855,6 +7197,48 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Pacht'**
   String get landLeases;
+
+  /// No description provided for @landTerm.
+  ///
+  /// In de, this message translates to:
+  /// **'Laufzeit'**
+  String get landTerm;
+
+  /// No description provided for @landTermContents.
+  ///
+  /// In de, this message translates to:
+  /// **'Verlängerung und Kündigung'**
+  String get landTermContents;
+
+  /// No description provided for @landPartContents.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilfläche und Notiz'**
+  String get landPartContents;
+
+  /// No description provided for @landSwapParcels.
+  ///
+  /// In de, this message translates to:
+  /// **'Flurstücke'**
+  String get landSwapParcels;
+
+  /// No description provided for @landSwapWhom.
+  ///
+  /// In de, this message translates to:
+  /// **'Mit wem und seit wann'**
+  String get landSwapWhom;
+
+  /// No description provided for @landSwapMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Teilflächen, Ausgleich, Notiz'**
+  String get landSwapMore;
+
+  /// No description provided for @landContact.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakt'**
+  String get landContact;
 
   /// No description provided for @landSwaps.
   ///
@@ -8983,7 +9367,7 @@ abstract class AppLocalizations {
   /// No description provided for @farmSetupModules.
   ///
   /// In de, this message translates to:
-  /// **'Was wollt ihr nutzen?'**
+  /// **'Was möchten Sie nutzen?'**
   String get farmSetupModules;
 
   /// No description provided for @moduleSpray.

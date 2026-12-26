@@ -14,6 +14,7 @@ import '../products/product_texts.dart';
 import '../reports/cost_providers.dart';
 import '../reports/machine_rate_view.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/sheet.dart';
 import 'work_texts.dart';
@@ -40,7 +41,7 @@ class MachinesScreen extends ConsumerWidget {
         : const <String, MachineRateInfo>{};
 
     return AppPage(
-      title: l10n.machinesTitle,
+      title: l10n.machinesMasterData,
       backTo: '/machines',
       actions: [AddAction(tooltip: l10n.machineAdd, onPressed: () => _edit(context, ref, null))],
       body: switch (machines) {
@@ -206,16 +207,18 @@ class _MachineDialogState extends ConsumerState<_MachineDialog> {
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: spaced([
                 TextFormField(
                   controller: _name,
                   autofocus: widget.machine == null,
                   decoration: InputDecoration(labelText: l10n.machineName),
                   maxLength: 100,
+                  buildCounter: counterNearLimit,
                   validator: (v) => (v ?? '').trim().isEmpty ? l10n.workNameRequired : null,
                 ),
                 DropdownButtonFormField<MachineKind?>(
+                  isExpanded: true,
                   initialValue: _kind,
                   decoration: InputDecoration(labelText: l10n.machineKind),
                   items: [
@@ -227,88 +230,87 @@ class _MachineDialogState extends ConsumerState<_MachineDialog> {
                 ),
                 TextFormField(
                   controller: _hours,
-                  decoration: InputDecoration(labelText: l10n.machineHourMeterStart),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  validator: _number,
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        icon: const Icon(Icons.event),
-                        label: Text(
-                          '${l10n.machinePurchaseDate}: '
-                          '${_bought == null ? '–' : formatDate(_bought!, locale)}',
-                        ),
-                        onPressed: () async {
-                          final picked = await pickDate(
-                            context: context,
-                            initialDate: _bought ?? DateTime.now(),
-                            firstDate: DateTime(1950),
-                            lastDate: DateTime.now(),
-                            locale: Locale(locale.split('-').first),
-                          );
-                          if (picked != null) {
-                            setState(
-                              () => _bought = DateTime.utc(picked.year, picked.month, picked.day),
-                            );
-                          }
-                        },
-                      ),
-                    ),
-                    if (_bought != null)
-                      IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: () => setState(() => _bought = null),
-                      ),
-                  ],
-                ),
-                TextFormField(
-                  controller: _price,
-                  decoration: InputDecoration(labelText: l10n.machinePurchasePrice),
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  validator: _number,
-                ),
-                TextFormField(
-                  controller: _life,
-                  decoration: InputDecoration(labelText: l10n.machineServiceLife),
-                  keyboardType: TextInputType.number,
-                  validator: (v) => _number(v, whole: true),
-                ),
-                TextFormField(
-                  controller: _annual,
                   decoration: InputDecoration(
-                    labelText: l10n.machineAnnualHours,
-                    helperText: l10n.machineAnnualHoursHint,
-                    helperMaxLines: 3,
+                    labelText: l10n.machineHourMeterStart,
+                    suffixText: 'h',
                   ),
-                  keyboardType: TextInputType.number,
-                  validator: (v) => _number(v, whole: true),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  validator: _number,
                 ),
-                const SizedBox(height: 16),
-                Text(l10n.machineCostsSection, style: Theme.of(context).textTheme.titleSmall),
-                Text(l10n.machineCostsHint, style: Theme.of(context).textTheme.bodySmall),
-                for (final (controller, label, fallback) in _costFields(l10n, locale))
-                  TextFormField(
-                    controller: controller,
-                    decoration: InputDecoration(
-                      labelText: label,
-                      helperText: fallback == null ? null : l10n.machineDefaultValue(fallback),
-                    ),
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    validator: _number,
-                  ),
-                if (widget.rate case final rate?) ...[
-                  const SizedBox(height: 12),
-                  MachineRateView(rate: rate),
-                ],
-                const SizedBox(height: 8),
                 TextFormField(
                   controller: _notes,
                   decoration: InputDecoration(labelText: l10n.sprayNotes),
                   minLines: 1,
                   maxLines: 3,
+                ),
+                MoreFields(
+                  title: l10n.machineMoreContents,
+                  contents: l10n.machineCostsHint,
+                  hasValue:
+                      _bought != null ||
+                      [
+                        _price,
+                        _life,
+                        _annual,
+                        _residual,
+                        _fuel,
+                        _repair,
+                        _housing,
+                        _insurance,
+                      ].any((c) => c.text.isNotEmpty),
+                  children: [
+                    DateField(
+                      label: l10n.machinePurchaseDate,
+                      value: _bought,
+                      first: DateTime(1950),
+                      last: berlinToday(),
+                      onChanged: (d) => setState(() => _bought = d),
+                      onClear: () => setState(() => _bought = null),
+                    ),
+                    TextFormField(
+                      controller: _price,
+                      decoration: InputDecoration(labelText: l10n.machinePurchasePrice),
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      validator: _number,
+                    ),
+                    TextFormField(
+                      controller: _life,
+                      decoration: InputDecoration(labelText: l10n.machineServiceLife),
+                      keyboardType: TextInputType.number,
+                      validator: (v) => _number(v, whole: true),
+                    ),
+                    TextFormField(
+                      controller: _annual,
+                      decoration: InputDecoration(
+                        labelText: l10n.machineAnnualHours,
+                        helperText: l10n.machineAnnualHoursHint,
+                        helperMaxLines: 3,
+                      ),
+                      keyboardType: TextInputType.number,
+                      validator: (v) => _number(v, whole: true),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          l10n.machineCostsSection,
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        FieldNote(l10n.machineCostsHint),
+                      ],
+                    ),
+                    for (final (controller, label, fallback) in _costFields(l10n, locale))
+                      TextFormField(
+                        controller: controller,
+                        decoration: InputDecoration(
+                          labelText: label,
+                          helperText: fallback == null ? null : l10n.machineDefaultValue(fallback),
+                        ),
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        validator: _number,
+                      ),
+                    if (widget.rate case final rate?) MachineRateView(rate: rate),
+                  ],
                 ),
                 if (widget.machine != null)
                   SwitchListTile.adaptive(
@@ -317,7 +319,7 @@ class _MachineDialogState extends ConsumerState<_MachineDialog> {
                     value: _active,
                     onChanged: (v) => setState(() => _active = v),
                   ),
-              ],
+              ]),
             ),
           ),
         ),
@@ -326,7 +328,7 @@ class _MachineDialogState extends ConsumerState<_MachineDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
           onPressed: () {
-            if (!(_form.currentState?.validate() ?? false)) return;
+            if (!checkForm(_form)) return;
             final bought = _bought;
             Navigator.pop(context, {
               'name': _name.text.trim(),

@@ -11,12 +11,14 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
+import '../day_text.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
+import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'helper_counter.dart';
 import 'session_track_map.dart';
@@ -79,9 +81,11 @@ class WorkSessionScreen extends ConsumerWidget {
     // After part of a plot, "whole plot" on a later day is the rest (ADR-079).
     final pass = passAreas(all.value!, {for (final p in plots.values) p.id: plotAreaM2(p)});
     final area = recordsArea(s.records, pass);
+    final berlin = AppTime.toBerlin(s.startedAt);
+    final day = DateTime.utc(berlin.year, berlin.month, berlin.day);
     final facts = <(String, String)>[
       (l10n.workType, workTypeName(types, s.workTypeId, language, l10n)),
-      (l10n.workDay, AppTime.formatDate(s.startedAt, locale)),
+      (l10n.workDay, dayWords(l10n, day, locale)),
       if (!s.isCheck) ...[
         (
           l10n.workTimes,
@@ -93,10 +97,11 @@ class WorkSessionScreen extends ConsumerWidget {
       ],
       (l10n.workCrew, crewText(l10n, [for (final id in s.crewUserIds) person(id)], s.helpers)),
       if (s.people > 1 && !s.isCheck) (l10n.workCrewTimeLabel, formatHours(s.crewTime)),
-      if (s.machineId != null) (l10n.workMachine, machines[s.machineId] ?? l10n.sprayUnknown),
-      if (s.implementId != null) (l10n.workImplement, machines[s.implementId] ?? l10n.sprayUnknown),
+      if (s.machineId != null) (l10n.machineOne, machines[s.machineId] ?? l10n.sprayUnknown),
+      if (s.implementId != null)
+        (l10n.machineKindImplement, machines[s.implementId] ?? l10n.sprayUnknown),
       if (area > 0) (l10n.workArea, Units.area(area, locale)),
-      if (s.note != null) (l10n.sprayNotes, s.note!),
+      if (s.note != null) (l10n.noteLabel, s.note!),
       (l10n.workRecordedBy, person(s.createdBy)),
     ];
 
@@ -105,15 +110,16 @@ class WorkSessionScreen extends ConsumerWidget {
       large: false,
       actions: [
         if (canReverse)
-          IconButton(
-            tooltip: l10n.workChange,
-            icon: const Icon(Icons.edit_outlined),
+          PageAction(
+            label: l10n.workChange,
+            shortLabel: l10n.descChange,
+            icon: Icons.edit_outlined,
             onPressed: () => context.push('/work/${s.id}/edit'),
           ),
         if (canReverse)
-          IconButton(
-            tooltip: l10n.applReverse,
-            icon: const Icon(Icons.undo),
+          PageAction(
+            label: l10n.applReverse,
+            icon: Icons.undo,
             onPressed: () => reverseSession(context, ref, s),
           ),
       ],
@@ -133,7 +139,7 @@ class WorkSessionScreen extends ConsumerWidget {
           if (deleted) StatusBanner(text: l10n.workDeletedHint),
           if (canRestore)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 0, 16, 8)),
               child: FilledButton.tonalIcon(
                 icon: const Icon(Icons.restore),
                 label: Text(l10n.workRestore),
@@ -142,7 +148,7 @@ class WorkSessionScreen extends ConsumerWidget {
             ),
           if (canReverse && s.taskId == null && (services?.session.isAdmin ?? false))
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 0, 16, 8)),
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.add_task),
                 label: Text(l10n.workAddTask),

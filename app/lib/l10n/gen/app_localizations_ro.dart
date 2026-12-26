@@ -68,6 +68,18 @@ class AppLocalizationsRo extends AppLocalizations {
   String get loginPassword => 'Parolă';
 
   @override
+  String get loginUsernameMissing => 'Vă rugăm introduceți numele de utilizator.';
+
+  @override
+  String get loginPasswordMissing => 'Vă rugăm introduceți parola.';
+
+  @override
+  String get passwordShow => 'Afișează parola';
+
+  @override
+  String get passwordHide => 'Ascunde parola';
+
+  @override
   String get loginButton => 'Autentificare';
 
   @override
@@ -261,6 +273,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get plotsFilterAll => 'Toate';
 
   @override
+  String get plotsFilter => 'Filtru';
+
+  @override
+  String get plotsFilterShow => 'Afișează';
+
+  @override
   String get plotKindVineyard => 'Viticultură';
 
   @override
@@ -303,6 +321,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get plotFieldName => 'Gewann (denumirea câmpului)';
+
+  @override
+  String get plotFieldNameOptional => 'Denumirea locului (opțional)';
 
   @override
   String get plotUnitName => 'Numele unității';
@@ -366,6 +387,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get plotNotes => 'Note';
+
+  @override
+  String get plotMoreContents => 'Portaltoi, rânduri și distanțe';
 
   @override
   String get plotStatus => 'Stare';
@@ -466,6 +490,20 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get parcelLookup => 'Căutați parcele';
+
+  @override
+  String get parcelDistrictMissing => 'Vă rugăm alegeți o localitate din listă.';
+
+  @override
+  String get parcelNumbersMissing => 'Vă rugăm introduceți numerele parcelelor cadastrale.';
+
+  @override
+  String get parcelShareInvalid => 'Vă rugăm introduceți un număr mai mare decât 0.';
+
+  @override
+  String parcelShareOf(String share, String total) {
+    return '$share din $total';
+  }
 
   @override
   String parcelNotFound(String numbers) {
@@ -1413,6 +1451,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get machineKind => 'Tip';
 
   @override
+  String get machineMoreContents => 'Achiziție, utilizare și costuri';
+
+  @override
+  String get machineOne => 'Mașină';
+
+  @override
   String get machineKindNone => 'Tip nesetat';
 
   @override
@@ -1697,6 +1741,59 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDoneSwitch => 'Deja făcut';
 
   @override
+  String get taskPlanned => 'De făcut';
+
+  @override
+  String get taskMoreContents => 'Titlu, prioritate, notiță';
+
+  @override
+  String get taskMoreContentsDone => 'Titlu, notiță';
+
+  @override
+  String get taskDueDay => 'Scadent la (opțional)';
+
+  @override
+  String taskDueOn(String date) {
+    return 'Scadent la $date';
+  }
+
+  @override
+  String taskDoneOnDay(String date) {
+    return 'Finalizat: $date';
+  }
+
+  @override
+  String taskStateOpen(String area) {
+    return 'Neînceput · $area';
+  }
+
+  @override
+  String taskStateStarted(String done) {
+    return 'Început · $done gata';
+  }
+
+  @override
+  String get taskStateCancelled => 'Anulat';
+
+  @override
+  String get taskStateUrgent => 'Urgent';
+
+  @override
+  String get tasksSoon => 'Azi și în zilele următoare';
+
+  @override
+  String get tasksLater => 'Mai târziu';
+
+  @override
+  String get tasksNoDate => 'Fără termen';
+
+  @override
+  String get taskDescription => 'Despre sarcină';
+
+  @override
+  String get timesClear => 'Golește ora';
+
+  @override
   String get taskDoneSwitchHint => 'Creează sarcina direct ca finalizată.';
 
   @override
@@ -1852,6 +1949,73 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get recordMoreDetails => 'Mai multe date';
+
+  @override
+  String get formMoreDetails => 'Mai multe detalii';
+
+  @override
+  String get formTranslations => 'Traduceri';
+
+  @override
+  String get formTranslationsHint => 'Gol: numele german';
+
+  @override
+  String formClear(String field) {
+    return '$field: golește';
+  }
+
+  @override
+  String get formWhatWhere => 'Ce și unde';
+
+  @override
+  String get formWhat => 'Ce';
+
+  @override
+  String get formWhereWhen => 'Unde și când';
+
+  @override
+  String get formWhere => 'Unde';
+
+  @override
+  String get formWhen => 'Când';
+
+  @override
+  String get formWho => 'Cine';
+
+  @override
+  String get formWithWhat => 'Cu ce';
+
+  @override
+  String get formHow => 'Cum';
+
+  @override
+  String get workPlotsNone => 'Nicio parcelă aleasă încă';
+
+  @override
+  String get workPlotsPick => 'Alegeți parcelele';
+
+  @override
+  String workRemovePlot(String name) {
+    return 'Eliminați $name';
+  }
+
+  @override
+  String get timeFrom => 'De la';
+
+  @override
+  String get timeTo => 'Până la';
+
+  @override
+  String get noteLabel => 'Notă';
+
+  @override
+  String get dayToday => 'Azi';
+
+  @override
+  String get dayYesterday => 'Ieri';
+
+  @override
+  String get dayTomorrow => 'Mâine';
 
   @override
   String get taskDueNone => 'Fără termen';
@@ -2420,6 +2584,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get alertNew => 'Semnalare nouă';
 
   @override
+  String get alertDetailsPhotos => 'Descriere și poze';
+
+  @override
   String get liveAlert => 'Semnalare';
 
   @override
@@ -2649,6 +2816,42 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get machineOpenDefects => 'Defecte deschise';
+
+  @override
+  String machineDefectsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de defecte deschise',
+      few: '$count defecte deschise',
+      one: '1 defect deschis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String machineMaintenanceDueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de întrețineri scadente',
+      few: '$count întrețineri scadente',
+      one: '1 întreținere scadentă',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String machineMaintenanceSoonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de întrețineri în curând',
+      few: '$count întrețineri în curând',
+      one: '1 întreținere în curând',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get machineNoDefects => 'Niciun defect deschis.';
@@ -3323,6 +3526,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get farmSetupStart => 'Să începem';
 
   @override
+  String get farmSetupTypeMissing => 'Vă rugăm alegeți viticultură, culturi de câmp sau ambele.';
+
+  @override
   String get farmTypeLabel => 'Ferma folosește Schlagkartei pentru';
 
   @override
@@ -3930,6 +4136,12 @@ class AppLocalizationsRo extends AppLocalizations {
   String get landRentPerYear => 'Arendă pe an';
 
   @override
+  String get landRentTitle => 'Arenda';
+
+  @override
+  String get landRentPerYearEuro => 'Arendă pe an (€)';
+
+  @override
   String get landRentPerA => 'Arendă pe ar (€/a)';
 
   @override
@@ -3985,6 +4197,27 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get landLeases => 'Arende';
+
+  @override
+  String get landTerm => 'Durată';
+
+  @override
+  String get landTermContents => 'Prelungire și reziliere';
+
+  @override
+  String get landPartContents => 'Suprafață parțială și notiță';
+
+  @override
+  String get landSwapParcels => 'Parcele cadastrale';
+
+  @override
+  String get landSwapWhom => 'Cu cine și de când';
+
+  @override
+  String get landSwapMore => 'Suprafețe parțiale, compensație, notiță';
+
+  @override
+  String get landContact => 'Contact';
 
   @override
   String get landSwaps => 'Schimburi de teren';

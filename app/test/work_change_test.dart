@@ -8,6 +8,7 @@ import 'package:schlagkartei/plots/plot.dart';
 import 'package:schlagkartei/tasks/task.dart';
 import 'package:schlagkartei/ui/plots/plots_screen.dart';
 import 'package:schlagkartei/ui/tasks/task_texts.dart';
+import 'package:schlagkartei/ui/widgets/form_parts.dart';
 import 'package:schlagkartei/ui/work/work_session_edit_screen.dart';
 import 'package:schlagkartei/ui/work/work_session_texts.dart';
 import 'package:schlagkartei/work/work_master.dart';
@@ -94,10 +95,18 @@ void main() {
     expect(find.textContaining('11.11.2026'), findsOneWidget);
     expect(find.textContaining('Lotte'), findsOneWidget);
     expect(find.textContaining('Viele Sorten'), findsOneWidget);
-    expect(find.text('von 07:30'), findsOneWidget);
-    expect(find.text('bis 10:30'), findsOneWidget);
-    expect(find.text('von 14:32'), findsOneWidget);
-    expect(find.text('bis 15:54'), findsOneWidget);
+    for (final (label, time) in [
+      ('Von', '07:30'),
+      ('Bis', '10:30'),
+      ('Von', '14:32'),
+      ('Bis', '15:54'),
+    ]) {
+      expect(find.widgetWithText(PickField, time), findsOneWidget);
+      expect(
+        find.descendant(of: find.widgetWithText(PickField, time), matching: find.text(label)),
+        findsOneWidget,
+      );
+    }
     expect(find.text('Nachgeschnitten'), findsOneWidget);
     // Anna and two helpers: 4:22 h each, 13:06 h together.
     expect(find.textContaining('13:06 h'), findsOneWidget);

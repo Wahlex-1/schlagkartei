@@ -324,6 +324,8 @@ Es gibt keine Auswertung je Person (§12).
 
 Lager, Maschinen und Spritzpläne sehen `admin` und in der App `staff`; Saisonkräfte sehen ihre Aufgaben und die Hinweise. Ab 900 Punkten Seitenbreite neben der Seitenleiste zweispaltig. Alles außer den Kennzahlen funktioniert offline.
 
+**Formulare und Listen (ADR-118):** Formulare fragen in der Reihenfolge was, wo, wann, wer, womit. Pflichtangaben stehen zuerst, Seltenes unter „Weitere Angaben“, das bei einem Eintrag oder Fehler von selbst aufgeht. Speichern zeigt, was fehlt, und springt zum ersten Fehler. Eine Aufgabe braucht nur Arbeitsart und Schläge. Die Aufgabenliste ist nach Fälligkeit gruppiert und nennt den Stand in Worten, Arbeitsgänge stehen nach Tagen.
+
 ## 10. Karten und Stammdatenquellen
 
 - **Hintergrundkarte:** basemap.de mit Schummerung (BKG, CC BY 4.0), umschaltbar auf die Digitalen Orthophotos DOP20 Rheinland-Pfalz (dl-de/by-2.0) mit Ortsnamen aus GN250 (ADR-023).

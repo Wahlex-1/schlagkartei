@@ -20,13 +20,12 @@ import '../../work/work_session_repository.dart';
 import '../messages.dart';
 import '../plots/plot_map_picker.dart';
 import '../plots/plots_screen.dart';
-import '../products/product_texts.dart';
 import '../spray/spray_texts.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/readable.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'crew_field.dart';
@@ -103,6 +102,9 @@ class _Segment {
   /// from-to times do.
   final WorkRecordInfo? from;
 
+  /// Its card in the form, to scroll there.
+  final card = GlobalKey();
+
   void dispose() {
     area.dispose();
     hours.dispose();
@@ -167,6 +169,10 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   late final _note = TextEditingController(text: widget.original?.note ?? widget.prefill?.note);
   var _busy = false;
   var _submitted = false;
+
+  // Where saving goes when one of them is missing or wrong.
+  final _typeField = GlobalKey();
+  final _plotsField = GlobalKey();
 
   /// Only ticked off, without times (ADR-047).
   late var _check = widget.original?.isCheck ?? false;
@@ -348,18 +354,6 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     _segments.add(_Segment(start: start, end: _plusMinutes(start, 60)));
   });
 
-  Future<void> _pickDay() async {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final picked = await pickDate(
-      context: context,
-      initialDate: DateTime(_day.year, _day.month, _day.day),
-      firstDate: DateTime(_day.year - 1),
-      lastDate: DateTime(_today().year, _today().month, _today().day),
-      locale: Locale(locale.split('-').first),
-    );
-    if (picked != null) setState(() => _day = DateTime.utc(picked.year, picked.month, picked.day));
-  }
-
   Future<void> _pickTime(_Segment s, {required bool start}) async {
     final picked = await pickTime(context: context, initialTime: start ? s.start : s.end);
     if (picked == null) return;
@@ -397,16 +391,25 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     setState(() => _submitted = true);
     final type = _type;
     final segments = _workSegments;
-    if (type == null || segments.isEmpty || _crew.isEmpty) return;
-    if (checkSegments(
+    if (showFirstError({_typeField: type == null, _plotsField: segments.isEmpty}) ||
+        type == null ||
+        _crew.isEmpty) {
+      return;
+    }
+    final problems = checkSegments(
       segments,
       countsArea: type.countsArea,
       untimed: _check || _hoursOnly,
-    ).isNotEmpty) {
+    );
+    if (problems.isNotEmpty) {
+      showField(_segments[problems.first.index].card.currentContext);
       return;
     }
     if (_hoursOnly && !_check) {
-      if (_segments.any((s) => _hoursOf(s) == null)) return;
+      if (_segments.where((s) => _hoursOf(s) == null).firstOrNull case final wrong?) {
+        showField(wrong.card.currentContext);
+        return;
+      }
       if (segments.fold(Duration.zero, (s, x) => s + x.fieldTime!) > const Duration(hours: 24)) {
         showSnack(context, AppLocalizations.of(context).doneHoursInvalid);
         return;
@@ -464,7 +467,6 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final language = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
-    final error = theme.colorScheme.error;
     final candidates = ref.watch(crewCandidatesProvider).value ?? const <CrewMember>[];
     final type = _type;
     final segments = _workSegments;
@@ -490,87 +492,148 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
           title: Text(widget.original == null ? l10n.workAdd : l10n.workChange),
           actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
         ),
-        body: ListView(
-          padding: Readable.padding(context, const EdgeInsets.all(16)),
+        body: FormBody(
           children: [
             if (widget.original != null)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(l10n.workChangeHint, style: theme.textTheme.bodySmall),
+                padding: const EdgeInsets.only(bottom: 16),
+                child: FieldNote(l10n.workChangeHint),
               ),
-            if (widget.task case final task?)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
-                  l10n.workForTask(taskTitle(task, widget.types, language, l10n)),
-                  style: theme.textTheme.bodySmall,
+            FormSection(
+              title: l10n.formWhat,
+              hint: switch (widget.task) {
+                final task? => l10n.workForTask(taskTitle(task, widget.types, language, l10n)),
+                null => null,
+              },
+              children: [
+                DropdownButtonFormField<WorkTypeInfo>(
+                  key: _typeField,
+                  isExpanded: true,
+                  initialValue: _type,
+                  decoration: InputDecoration(
+                    labelText: l10n.workType,
+                    errorText: _submitted && type == null ? l10n.workTypeRequired : null,
+                  ),
+                  items: typeMenu.items,
+                  selectedItemBuilder: (_) => typeMenu.selected,
+                  onChanged: (v) => setState(() => _type = v),
                 ),
-              ),
-            DropdownButtonFormField<WorkTypeInfo>(
-              isExpanded: true,
-              initialValue: _type,
-              decoration: InputDecoration(
-                labelText: l10n.workType,
-                errorText: _submitted && type == null ? l10n.workTypeRequired : null,
-              ),
-              items: typeMenu.items,
-              selectedItemBuilder: (_) => typeMenu.selected,
-              onChanged: (v) => setState(() => _type = v),
+              ],
             ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              icon: const Icon(Icons.event),
-              label: Text('${l10n.workDay}: ${formatDate(_day, locale)}'),
-              onPressed: _pickDay,
+            FormSection(
+              title: l10n.formWhereWhen,
+              children: [
+                DateField(
+                  label: l10n.workDay,
+                  value: _day,
+                  first: DateTime(_day.year - 1),
+                  last: _today(),
+                  onChanged: (d) => setState(() => _day = d),
+                ),
+                Column(
+                  key: _plotsField,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, s) in _segments.indexed)
+                      _segmentCard(
+                        s,
+                        [
+                          for (final p in problems)
+                            if (p.index == i) p,
+                        ],
+                        l10n,
+                        locale,
+                        theme,
+                      ),
+                    if (segments.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4, bottom: 10),
+                        child: Text(
+                          [
+                            if (_check)
+                              l10n.checkTicked
+                            else ...[
+                              l10n.workFieldTime(formatHours(fieldTime)),
+                              if (_crew.length + _helpers > 1)
+                                l10n.workCrewTime(
+                                  formatHours(fieldTime * (_crew.length + _helpers)),
+                                ),
+                            ],
+                            if (area > 0) Units.area(area, locale),
+                          ].join(' · '),
+                          style: theme.textTheme.titleSmall,
+                        ),
+                      ),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.add_location_alt_outlined),
+                      label: Text(l10n.workPlotsPick),
+                      onPressed: _choosePlots,
+                    ),
+                    if (type != null && !type.countsArea && !_check && !_hoursOnly)
+                      TextButton.icon(
+                        icon: const Icon(Icons.more_time),
+                        label: Text(l10n.workAddTimeSpan),
+                        onPressed: _addTimeSpan,
+                      ),
+                    if (_segments.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 6),
+                        child: FieldNote(
+                          _submitted ? l10n.workSegmentsRequired : l10n.workPlotsNone,
+                          error: _submitted,
+                        ),
+                      ),
+                  ],
+                ),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.workCheckOnly),
+                  subtitle: Text(l10n.workCheckOnlyHint),
+                  value: _check,
+                  onChanged: (v) => setState(() {
+                    _check = v;
+                    // Ticked off only on plots; time spans without one go.
+                    if (v) {
+                      for (final s in _segments.where((s) => s.plot == null).toList()) {
+                        _segments.remove(s);
+                        s.dispose();
+                      }
+                    }
+                  }),
+                ),
+              ],
             ),
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.workCheckOnly),
-              subtitle: Text(l10n.workCheckOnlyHint),
-              value: _check,
-              onChanged: (v) => setState(() {
-                _check = v;
-                // Ticked off only on plots; time spans without one go.
-                if (v) {
-                  for (final s in _segments.where((s) => s.plot == null).toList()) {
-                    _segments.remove(s);
-                    s.dispose();
-                  }
-                }
-              }),
+            FormSection(
+              title: l10n.formWho,
+              children: [
+                CrewField(
+                  candidates: candidates,
+                  crew: _crew,
+                  helpers: _helpers,
+                  onCrewChanged: (crew) => setState(() {
+                    _crew
+                      ..clear()
+                      ..addAll(crew);
+                  }),
+                  onHelpersChanged: (v) => setState(() => _helpers = v),
+                  showHint: true,
+                  showTitle: false,
+                ),
+              ],
             ),
-            const SizedBox(height: 8),
-            CrewField(
-              candidates: candidates,
-              crew: _crew,
-              helpers: _helpers,
-              onCrewChanged: (crew) => setState(() {
-                _crew
-                  ..clear()
-                  ..addAll(crew);
-              }),
-              onHelpersChanged: (v) => setState(() => _helpers = v),
-              showHint: true,
-            ),
-            const SizedBox(height: 12),
             // Without the machines module no picker; stored machines stay (ADR-093).
             if ((ref.watch(farmModulesProvider).value ?? FarmModules.defaults).machines)
-              Wrap(
-                spacing: 16,
-                runSpacing: 8,
+              FormSection(
+                title: l10n.formWithWhat,
                 children: [
-                  SizedBox(
-                    width: 260,
-                    child: MachineField(
+                  FieldPair(
+                    MachineField(
                       label: l10n.workMachine,
                       machines: widget.machines,
                       value: _machineId,
                       onChanged: (v) => setState(() => _machineId = v),
                     ),
-                  ),
-                  SizedBox(
-                    width: 260,
-                    child: MachineField(
+                    MachineField(
                       label: l10n.workImplement,
                       machines: widget.machines,
                       value: _implementId,
@@ -579,64 +642,12 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                   ),
                 ],
               ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Text(l10n.workSegments, style: theme.textTheme.titleMedium),
-                const Spacer(),
-                if (type != null && !type.countsArea && !_check && !_hoursOnly)
-                  TextButton.icon(
-                    icon: const Icon(Icons.more_time),
-                    label: Text(l10n.workAddTimeSpan),
-                    onPressed: _addTimeSpan,
-                  ),
-                TextButton.icon(
-                  icon: const Icon(Icons.add_location_alt_outlined),
-                  label: Text(l10n.workAddPlots),
-                  onPressed: _choosePlots,
-                ),
-              ],
-            ),
-            if (_segments.isEmpty)
-              Text(
-                l10n.workSegmentsRequired,
-                style: _submitted ? TextStyle(color: error) : theme.textTheme.bodySmall,
-              ),
-            for (final (i, s) in _segments.indexed)
-              _segmentCard(
-                s,
-                [
-                  for (final p in problems)
-                    if (p.index == i) p,
-                ],
-                l10n,
-                locale,
-                theme,
-              ),
-            if (segments.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Text(
-                [
-                  if (_check)
-                    l10n.checkTicked
-                  else ...[
-                    l10n.workFieldTime(formatHours(fieldTime)),
-                    if (_crew.length + _helpers > 1)
-                      l10n.workCrewTime(formatHours(fieldTime * (_crew.length + _helpers))),
-                  ],
-                  if (area > 0) Units.area(area, locale),
-                ].join(' · '),
-                style: theme.textTheme.titleSmall,
-              ),
-            ],
-            const SizedBox(height: 12),
             TextField(
               controller: _note,
               decoration: InputDecoration(labelText: l10n.sprayNotes),
               minLines: 1,
               maxLines: 4,
             ),
-            const SizedBox(height: 24),
           ],
         ),
       ),
@@ -654,8 +665,10 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     final segment = _workSegments[_segments.indexOf(s)];
     final duration = segment.endedAt.difference(segment.startedAt);
     return Card(
+      key: s.card,
+      margin: const EdgeInsets.only(bottom: 8),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -671,6 +684,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                   ),
                 ),
                 IconButton(
+                  tooltip: l10n.workRemovePlot(plot?.name ?? l10n.workNoPlot),
                   icon: const Icon(Icons.close),
                   onPressed: () => setState(() {
                     _segments.remove(s);
@@ -680,34 +694,30 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
               ],
             ),
             if (!_check && _hoursOnly)
-              SizedBox(
-                width: 200,
-                child: TextField(
-                  controller: s.hours,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(
-                    labelText: l10n.doneHoursPerPerson,
-                    suffixText: 'h',
-                    errorText: _submitted && _hoursOf(s) == null ? l10n.doneHoursInvalid : null,
-                  ),
+              TextField(
+                controller: s.hours,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(
+                  labelText: l10n.doneHoursPerPerson,
+                  suffixText: 'h',
+                  errorText: _submitted && _hoursOf(s) == null ? l10n.doneHoursInvalid : null,
                 ),
               ),
             if (!_check && !_hoursOnly)
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  OutlinedButton(
-                    onPressed: () => _pickTime(s, start: true),
-                    child: Text('${l10n.workFrom} ${s.start.format(context)}'),
-                  ),
-                  OutlinedButton(
-                    onPressed: () => _pickTime(s, start: false),
-                    child: Text('${l10n.workTo} ${s.end.format(context)}'),
-                  ),
-                  if (duration > Duration.zero) Text(formatHours(duration)),
-                ],
+              FieldPair(
+                PickField(
+                  label: l10n.timeFrom,
+                  value: s.start.format(context),
+                  icon: Icons.schedule,
+                  onTap: () => _pickTime(s, start: true),
+                ),
+                PickField(
+                  label: l10n.timeTo,
+                  value: s.end.format(context),
+                  icon: Icons.schedule,
+                  helper: duration > Duration.zero ? formatHours(duration) : null,
+                  onTap: () => _pickTime(s, start: false),
+                ),
               ),
             for (final p in problems)
               Padding(
@@ -748,7 +758,11 @@ class MachineField extends StatelessWidget {
       decoration: InputDecoration(labelText: label),
       items: [
         DropdownMenuItem(value: null, child: Text(l10n.workMachineNone)),
-        for (final m in machines) DropdownMenuItem(value: m.id, child: Text(m.name)),
+        for (final m in machines)
+          DropdownMenuItem(
+            value: m.id,
+            child: Text(m.name, overflow: TextOverflow.ellipsis),
+          ),
       ],
       onChanged: onChanged,
     );

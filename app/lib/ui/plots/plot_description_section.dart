@@ -328,6 +328,7 @@ class _SeasonFormState extends State<SeasonForm> {
             text: (v) => soilText(l10n, v) ?? v,
             onChanged: (v) => setState(() => _soil = v),
           ),
+          const SizedBox(height: 12),
           TextField(
             controller: _notes,
             decoration: InputDecoration(labelText: l10n.plotNotes),

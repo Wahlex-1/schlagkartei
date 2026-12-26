@@ -19,6 +19,7 @@ import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/readable.dart';
 import 'alert_texts.dart';
 import 'photo_picker.dart';
@@ -56,6 +57,12 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
   var _done = false;
 
   static const _other = '';
+
+  // Where saving goes when one of them is missing or wrong.
+  final _categoryField = GlobalKey();
+  final _subtypeField = GlobalKey();
+  final _placeField = GlobalKey();
+  final _incidenceField = GlobalKey();
 
   @override
   void initState() {
@@ -115,8 +122,15 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
   Future<void> _save() async {
     setState(() => _submitted = true);
     final category = _category;
-    if (category == null || (_point == null && _plotId == null) || !_incidenceValid) return;
-    if (_subtype == _other && _text.text.trim().isEmpty) return;
+    if (showFirstError({
+          _categoryField: category == null,
+          _subtypeField: _subtype == _other && _text.text.trim().isEmpty,
+          _placeField: _point == null && _plotId == null,
+          _incidenceField: !_incidenceValid,
+        }) ||
+        category == null) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
     if (services == null) return;
@@ -151,7 +165,6 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
-    final error = theme.colorScheme.error;
     final plots = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
     final byId = {for (final p in plots) p.id: p};
     final subtypes = [
@@ -166,159 +179,191 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
       child: Scaffold(
         appBar: PageBar(
           title: Text(l10n.alertNew),
-          actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
+          // On a phone the button is at the bottom, in reach of the thumb.
+          actions: [
+            if (Readable.isWide(context))
+              SaveAction(label: l10n.save, onPressed: _busy ? null : _save),
+          ],
         ),
-        body: ListView(
-          padding: Readable.padding(context, const EdgeInsets.all(16)),
+        body: FormBody(
+          bottom: Readable.isWide(context)
+              ? null
+              : FilledButton.icon(
+                  icon: const Icon(Icons.save),
+                  label: Text(l10n.save),
+                  onPressed: _busy ? null : _save,
+                ),
           children: [
-            Text(l10n.alertTapMap, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 8),
-            SizedBox(
-              height: 280,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: BaseMap(
-                  controller: _controller,
-                  initialFit: fitPlots(preselected != null ? [preselected] : plots),
-                  onTap: (_, point) => _tapped(point, plots),
-                  layers: [
-                    ...plotLayers(plots, selectedId: _plotId),
-                    if (_point case final point?)
-                      MarkerLayer(
-                        markers: [
-                          Marker(
-                            point: point,
-                            width: 40,
-                            height: 40,
-                            alignment: Alignment.topCenter,
-                            child: Icon(Icons.location_on, size: 40, color: error),
+            FormSection(
+              title: l10n.formWhat,
+              children: [
+                Column(
+                  key: _categoryField,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        for (final c in AlertCategory.values)
+                          ChoiceChip(
+                            avatar: Icon(categoryIcon(c), size: 18),
+                            label: Text(categoryLabel(l10n, c)),
+                            selected: _category == c,
+                            onSelected: (_) => setState(() {
+                              _category = c;
+                              _subtype = c == AlertCategory.other ? _other : null;
+                            }),
                           ),
-                        ],
+                      ],
+                    ),
+                    if (_submitted && _category == null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: FieldNote(l10n.alertCategoryMissing, error: true),
                       ),
                   ],
                 ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String?>(
-              isExpanded: true,
-              // Follows a tap on the map.
-              key: ValueKey(('plot', _plotId)),
-              initialValue: _plotId,
-              decoration: InputDecoration(
-                labelText: l10n.alertPlot,
-                errorText: missingPlace ? l10n.alertPlaceMissing : null,
-              ),
-              items: [
-                DropdownMenuItem(value: null, child: Text(l10n.alertNoPlot)),
-                for (final p in [...plots]..sort((a, b) => a.name.compareTo(b.name)))
-                  DropdownMenuItem(
-                    value: p.id,
-                    child: Text(p.name, overflow: TextOverflow.ellipsis),
+                if (_category != null && _category != AlertCategory.other)
+                  DropdownButtonFormField<String?>(
+                    isExpanded: true,
+                    key: ValueKey(_category),
+                    initialValue: _subtype,
+                    decoration: InputDecoration(labelText: l10n.alertSubtype),
+                    items: [
+                      DropdownMenuItem(value: null, child: Text(l10n.alertSubtypeNone)),
+                      for (final s in subtypes)
+                        DropdownMenuItem(value: s.id, child: Text(s.nameIn(language))),
+                      DropdownMenuItem(value: _other, child: Text(l10n.alertSubtypeOther)),
+                    ],
+                    onChanged: (v) => setState(() => _subtype = v),
                   ),
-              ],
-              onChanged: (v) => setState(() => _plotId = v),
-            ),
-            const SizedBox(height: 16),
-            Text(l10n.alertCategory, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                for (final c in AlertCategory.values)
-                  ChoiceChip(
-                    avatar: Icon(categoryIcon(c), size: 18),
-                    label: Text(categoryLabel(l10n, c)),
-                    selected: _category == c,
-                    onSelected: (_) => setState(() {
-                      _category = c;
-                      _subtype = c == AlertCategory.other ? _other : null;
-                    }),
+                if (_subtype == _other)
+                  TextField(
+                    key: _subtypeField,
+                    controller: _text,
+                    maxLength: 200,
+                    buildCounter: counterNearLimit,
+                    decoration: InputDecoration(
+                      labelText: l10n.alertSubtypeText,
+                      errorText: _submitted && _text.text.trim().isEmpty
+                          ? l10n.alertSubtypeTextMissing
+                          : null,
+                    ),
                   ),
-              ],
-            ),
-            if (_submitted && _category == null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text(l10n.alertCategoryMissing, style: TextStyle(color: error)),
-              ),
-            if (_category != null && _category != AlertCategory.other) ...[
-              const SizedBox(height: 8),
-              DropdownButtonFormField<String?>(
-                isExpanded: true,
-                key: ValueKey(_category),
-                initialValue: _subtype,
-                decoration: InputDecoration(labelText: l10n.alertSubtype),
-                items: [
-                  DropdownMenuItem(value: null, child: Text(l10n.alertSubtypeNone)),
-                  for (final s in subtypes)
-                    DropdownMenuItem(value: s.id, child: Text(s.nameIn(language))),
-                  DropdownMenuItem(value: _other, child: Text(l10n.alertSubtypeOther)),
-                ],
-                onChanged: (v) => setState(() => _subtype = v),
-              ),
-            ],
-            if (_subtype == _other)
-              TextField(
-                controller: _text,
-                maxLength: 200,
-                decoration: InputDecoration(
-                  labelText: l10n.alertSubtypeText,
-                  errorText: _submitted && _text.text.trim().isEmpty
-                      ? l10n.alertSubtypeTextMissing
-                      : null,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(l10n.alertSeverity, style: theme.textTheme.titleSmall),
+                    FieldNote(l10n.alertSeverityHint),
+                    const SizedBox(height: 4),
+                    Wrap(
+                      spacing: 6,
+                      children: [
+                        for (var i = 0; i <= 5; i++)
+                          ChoiceChip(
+                            label: Text('$i'),
+                            selected: _severity == i,
+                            onSelected: (selected) =>
+                                setState(() => _severity = selected ? i : null),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
-              ),
-            const SizedBox(height: 16),
-            Text(l10n.alertSeverity, style: theme.textTheme.titleSmall),
-            Text(l10n.alertSeverityHint, style: theme.textTheme.bodySmall),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 6,
-              children: [
-                for (var i = 0; i <= 5; i++)
-                  ChoiceChip(
-                    label: Text('$i'),
-                    selected: _severity == i,
-                    onSelected: (selected) => setState(() => _severity = selected ? i : null),
-                  ),
               ],
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _incidence,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(
-                labelText: l10n.alertIncidence,
-                helperText: l10n.alertIncidenceHint,
-                suffixText: '%',
-                errorText: _incidenceValid ? null : l10n.alertIncidenceInvalid,
-              ),
-              onChanged: (_) => setState(() {}),
+            FormSection(
+              title: l10n.formWhere,
+              hint: l10n.alertTapMap,
+              children: [
+                SizedBox(
+                  height: 280,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(12),
+                    child: BaseMap(
+                      controller: _controller,
+                      initialFit: fitPlots(preselected != null ? [preselected] : plots),
+                      onTap: (_, point) => _tapped(point, plots),
+                      layers: [
+                        ...plotLayers(plots, selectedId: _plotId),
+                        if (_point case final point?)
+                          MarkerLayer(
+                            markers: [
+                              Marker(
+                                point: point,
+                                width: 40,
+                                height: 40,
+                                alignment: Alignment.topCenter,
+                                child: Icon(
+                                  Icons.location_on,
+                                  size: 40,
+                                  color: theme.colorScheme.error,
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                KeyedSubtree(
+                  key: _placeField,
+                  child: DropdownButtonFormField<String?>(
+                    isExpanded: true,
+                    // Follows a tap on the map.
+                    key: ValueKey(('plot', _plotId)),
+                    initialValue: _plotId,
+                    decoration: InputDecoration(
+                      labelText: l10n.alertPlot,
+                      errorText: missingPlace ? l10n.alertPlaceMissing : null,
+                    ),
+                    items: [
+                      DropdownMenuItem(value: null, child: Text(l10n.alertNoPlot)),
+                      for (final p in [...plots]..sort((a, b) => a.name.compareTo(b.name)))
+                        DropdownMenuItem(
+                          value: p.id,
+                          child: Text(p.name, overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
+                    onChanged: (v) => setState(() => _plotId = v),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _description,
-              minLines: 2,
-              maxLines: 6,
-              decoration: InputDecoration(labelText: l10n.alertDescription),
+            FormSection(
+              title: l10n.alertDetailsPhotos,
+              children: [
+                TextField(
+                  controller: _description,
+                  minLines: 2,
+                  maxLines: 6,
+                  decoration: InputDecoration(labelText: l10n.alertDescription),
+                ),
+                PhotoPicker(
+                  photos: _photos,
+                  enabled: !_busy,
+                  onChanged: (photos) => setState(() => _photos = photos),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(l10n.alertPhotos, style: theme.textTheme.titleSmall),
-            const SizedBox(height: 8),
-            PhotoPicker(
-              photos: _photos,
-              enabled: !_busy,
-              onChanged: (photos) => setState(() => _photos = photos),
+            MoreFields(
+              contents: l10n.alertIncidence,
+              children: [
+                TextField(
+                  key: _incidenceField,
+                  controller: _incidence,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    labelText: l10n.alertIncidence,
+                    helperText: l10n.alertIncidenceHint,
+                    suffixText: '%',
+                    errorText: _incidenceValid ? null : l10n.alertIncidenceInvalid,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
             ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              icon: const Icon(Icons.save),
-              label: Text(l10n.save),
-              onPressed: _busy ? null : _save,
-            ),
-            const SizedBox(height: 24),
           ],
         ),
       ),

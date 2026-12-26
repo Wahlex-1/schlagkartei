@@ -21,6 +21,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _password = TextEditingController();
   bool _busy = false;
   String? _error;
+  bool _submitted = false;
+  bool _shown = false;
   // A new server without farm manager: point to the setup link (ADR-092).
   bool _setupOpen = false;
 
@@ -42,6 +44,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
     setState(() {
+      _submitted = true;
+      _error = null;
+    });
+    if (_username.text.trim().isEmpty || _password.text.isEmpty) return;
+    setState(() {
       _busy = true;
       _error = null;
     });
@@ -62,6 +69,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     }
   }
 
+  /// The note about an empty field goes as soon as it is filled in.
+  void _clearNote() {
+    if (_submitted) setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -73,73 +85,100 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         children: [
           if (auth is SignedOut) SignOutBanner(reason: auth.reason),
           Expanded(
+            // Scrolls, so the button stays reachable above the keyboard.
             child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 360),
-                child: AutofillGroup(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Logo, name and the server the sign-in goes to (web), so it is
-                      // clear where one is before typing the password.
-                      Center(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(18),
-                          child: Image.asset('assets/images/logo.png', width: 72, height: 72),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 360),
+                  child: AutofillGroup(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Logo, name and the server the sign-in goes to (web), so it is
+                        // clear where one is before typing the password.
+                        Center(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: Image.asset('assets/images/logo.png', width: 72, height: 72),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 14),
-                      Text(
-                        l10n.appTitle,
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-                      ),
-                      if (kIsWeb)
+                        const SizedBox(height: 14),
                         Text(
-                          Uri.base.host,
+                          l10n.appTitle,
                           textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                      const SizedBox(height: 28),
-                      Text(l10n.loginTitle, style: theme.textTheme.titleLarge),
-                      if (_setupOpen) ...[
-                        const SizedBox(height: 16),
-                        Card(
-                          child: ListTile(
-                            leading: const Icon(Icons.key_outlined),
-                            title: Text(l10n.setupLoginHint),
-                            trailing: const Icon(Icons.chevron_right),
-                            onTap: () => context.go('/setup'),
+                        if (kIsWeb)
+                          Text(
+                            Uri.base.host,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
                           ),
+                        const SizedBox(height: 28),
+                        Text(l10n.loginTitle, style: theme.textTheme.titleLarge),
+                        if (_setupOpen) ...[
+                          const SizedBox(height: 16),
+                          Card(
+                            child: ListTile(
+                              leading: const Icon(Icons.key_outlined),
+                              title: Text(l10n.setupLoginHint),
+                              trailing: const Icon(Icons.chevron_right),
+                              onTap: () => context.go('/setup'),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 24),
+                        TextField(
+                          controller: _username,
+                          autofillHints: const [AutofillHints.username],
+                          autocorrect: false,
+                          textInputAction: TextInputAction.next,
+                          decoration: InputDecoration(
+                            labelText: l10n.loginUsername,
+                            errorText: _submitted && _username.text.trim().isEmpty
+                                ? l10n.loginUsernameMissing
+                                : null,
+                          ),
+                          onChanged: (_) => _clearNote(),
                         ),
-                      ],
-                      const SizedBox(height: 24),
-                      TextField(
-                        controller: _username,
-                        autofillHints: const [AutofillHints.username],
-                        decoration: InputDecoration(labelText: l10n.loginUsername),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _password,
-                        obscureText: true,
-                        autofillHints: const [AutofillHints.password],
-                        decoration: InputDecoration(labelText: l10n.loginPassword),
-                        onSubmitted: (_) => _submit(),
-                      ),
-                      if (_error != null) ...[
                         const SizedBox(height: 12),
-                        Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                        TextField(
+                          controller: _password,
+                          obscureText: !_shown,
+                          autofillHints: const [AutofillHints.password],
+                          decoration: InputDecoration(
+                            labelText: l10n.loginPassword,
+                            errorText: _submitted && _password.text.isEmpty
+                                ? l10n.loginPasswordMissing
+                                : null,
+                            suffixIcon: ShowPassword(
+                              shown: _shown,
+                              onChanged: (v) => setState(() => _shown = v),
+                            ),
+                          ),
+                          onChanged: (_) => _clearNote(),
+                          onSubmitted: (_) => _submit(),
+                        ),
+                        if (_error != null) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            _error!,
+                            style: TextStyle(color: Theme.of(context).colorScheme.error),
+                          ),
+                        ],
+                        const SizedBox(height: 24),
+                        FilledButton(
+                          onPressed: _busy ? null : _submit,
+                          child: Text(l10n.loginButton),
+                        ),
                       ],
-                      const SizedBox(height: 24),
-                      FilledButton(
-                        onPressed: _busy ? null : _submit,
-                        child: Text(l10n.loginButton),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -147,6 +186,24 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The eye in a password field.
+class ShowPassword extends StatelessWidget {
+  const ShowPassword({required this.shown, required this.onChanged, super.key});
+
+  final bool shown;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return IconButton(
+      tooltip: shown ? l10n.passwordHide : l10n.passwordShow,
+      icon: Icon(shown ? Icons.visibility_off_outlined : Icons.visibility_outlined),
+      onPressed: () => onChanged(!shown),
     );
   }
 }

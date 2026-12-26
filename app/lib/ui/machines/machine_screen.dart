@@ -13,8 +13,10 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../machines/machine_upkeep.dart';
 import '../alerts/alert_texts.dart';
 import '../alerts/photo_picker.dart';
+import '../day_text.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
@@ -264,7 +266,7 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
                       const SizedBox(height: 4),
                       Text(
                         [
-                          AppTime.formatDateTime(d.ts, locale),
+                          dayTimeWords(l10n, d.ts, locale),
                           person(d.createdBy),
                           if (d.syncState == RowSyncState.pending) l10n.stockPending,
                         ].join(' · '),
@@ -301,20 +303,31 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
                         return ListTile(
                           leading: Icon(Icons.build, color: dueColor(state.due)),
                           title: Text(item.title),
-                          subtitle: Text(
-                            [
-                              intervalText(l10n, item, locale),
-                              dueText(l10n, state, locale),
-                              if (state.last case final last?)
-                                l10n.maintenanceLast(AppTime.formatDate(last.ts, locale)),
-                            ].join(' · '),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                dueText(l10n, state, locale),
+                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                              Text(
+                                [
+                                  intervalText(l10n, item, locale),
+                                  if (state.last case final last?)
+                                    l10n.maintenanceLast(AppTime.formatDate(last.ts, locale)),
+                                ].join(' · '),
+                              ),
+                              const SizedBox(height: 8),
+                              OutlinedButton.icon(
+                                icon: const Icon(Icons.task_alt),
+                                label: Text(l10n.machineMaintenanceDone),
+                                onPressed: _busy ? null : () => _maintenance(item, estimate),
+                              ),
+                              const SizedBox(height: 4),
+                            ],
                           ),
+                          trailing: isAdmin ? const Icon(Icons.edit_outlined) : null,
                           onTap: isAdmin ? () => _editItem(item) : null,
-                          trailing: IconButton(
-                            tooltip: l10n.machineMaintenanceDone,
-                            icon: const Icon(Icons.task_alt),
-                            onPressed: _busy ? null : () => _maintenance(item, estimate),
-                          ),
                         );
                       },
                     ),
@@ -351,7 +364,7 @@ class _MachineScreenState extends ConsumerState<MachineScreen> {
                     subtitle: Text(
                       [
                         if (e.text case final t? when t.isNotEmpty) t,
-                        '${AppTime.formatDateTime(e.ts, locale)} · ${person(e.createdBy)}',
+                        '${dayTimeWords(l10n, e.ts, locale)} · ${person(e.createdBy)}',
                         if (e.syncState == RowSyncState.pending) l10n.stockPending,
                       ].join('\n'),
                     ),
@@ -422,7 +435,7 @@ class _EntryDialogState extends State<_EntryDialog> {
           key: _form,
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: [
+            children: spaced([
               if (widget.withHours)
                 TextFormField(
                   controller: _hours,
@@ -449,7 +462,7 @@ class _EntryDialogState extends State<_EntryDialog> {
                   minLines: 1,
                   decoration: InputDecoration(labelText: l10n.machineNote),
                 ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -457,7 +470,7 @@ class _EntryDialogState extends State<_EntryDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
           onPressed: () {
-            if (!(_form.currentState?.validate() ?? false)) return;
+            if (!checkForm(_form)) return;
             final note = _note.text.trim();
             Navigator.pop<_Entry>(context, (
               hours: widget.withHours ? Units.parse(_hours.text) : null,
@@ -518,11 +531,12 @@ class _ItemDialogState extends State<_ItemDialog> {
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
+              children: spaced([
                 TextFormField(
                   controller: _title,
                   autofocus: isNew,
                   maxLength: 200,
+                  buildCounter: counterNearLimit,
                   decoration: InputDecoration(
                     labelText: l10n.maintenanceItemTitle,
                     hintText: l10n.maintenanceItemTitleHint,
@@ -559,7 +573,7 @@ class _ItemDialogState extends State<_ItemDialog> {
                     value: _active,
                     onChanged: (v) => setState(() => _active = v),
                   ),
-              ],
+              ]),
             ),
           ),
         ),
@@ -568,7 +582,7 @@ class _ItemDialogState extends State<_ItemDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
           onPressed: () {
-            if (!(_form.currentState?.validate() ?? false)) return;
+            if (!checkForm(_form)) return;
             final days = _days.text.trim();
             Navigator.pop(context, {
               'title': _title.text.trim(),

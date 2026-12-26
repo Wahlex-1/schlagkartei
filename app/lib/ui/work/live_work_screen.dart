@@ -28,12 +28,13 @@ import '../spray/spray_texts.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
-import '../widgets/readable.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'crew_field.dart';
 import 'helper_counter.dart';
 import 'live_work_map.dart';
+import 'work_session_edit_screen.dart';
 import 'work_session_texts.dart';
 import 'work_type_menu.dart';
 
@@ -141,6 +142,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
   var _helpers = 0;
   var _submitted = false;
   var _busy = false;
+  final _typeField = GlobalKey();
 
   TaskInfo? get _task =>
       ref.read(tasksProvider).value?.where((t) => t.id == widget.taskId).firstOrNull;
@@ -150,6 +152,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     final type = _type;
     final services = ref.read(servicesProvider);
     final store = services?.liveWork;
+    showFirstError({_typeField: type == null});
     if (type == null || services == null || store == null) return;
     final task = _task;
     final l10n = AppLocalizations.of(context);
@@ -239,116 +242,115 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
 
     return Scaffold(
       appBar: PageBar(title: Text(l10n.liveStart)),
-      body: ListView(
-        padding: Readable.padding(context, const EdgeInsets.all(16)),
+      body: FormBody(
+        bottom: FilledButton.icon(
+          icon: const Icon(Icons.play_arrow),
+          label: Text(l10n.liveStartButton),
+          onPressed: _busy ? null : () => _start(plots),
+        ),
         children: [
-          if (task != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                l10n.workForTask(taskTitle(task, types, language, l10n)),
-                style: theme.textTheme.bodySmall,
-              ),
-            ),
-          if (task == null && widget.taskId == null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(l10n.liveNoTaskHint, style: theme.textTheme.bodySmall),
-            ),
-          DropdownButtonFormField<WorkTypeInfo>(
-            isExpanded: true,
-            initialValue: _type,
-            decoration: InputDecoration(
-              labelText: l10n.workType,
-              errorText: _submitted && _type == null ? l10n.workTypeRequired : null,
-            ),
-            items: typeMenu.items,
-            selectedItemBuilder: (_) => typeMenu.selected,
-            onChanged: task == null ? (v) => setState(() => _type = v) : null,
-          ),
-          const SizedBox(height: 16),
-          CrewField(
-            candidates: candidates,
-            crew: _crew,
-            helpers: _helpers,
-            onCrewChanged: (crew) => setState(() {
-              _crew
-                ..clear()
-                ..addAll(crew);
-            }),
-            onHelpersChanged: (v) => setState(() => _helpers = v),
-          ),
-          const SizedBox(height: 12),
-          for (final (label, value, set) in [
-            if (modules.machines) ...[
-              (l10n.workMachine, _machineId, (String? v) => _machineId = v),
-              (l10n.workImplement, _implementId, (String? v) => _implementId = v),
-            ],
-          ])
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: DropdownButtonFormField<String?>(
-                initialValue: value,
+          FormSection(
+            title: l10n.formWhat,
+            hint: task != null
+                ? l10n.workForTask(taskTitle(task, types, language, l10n))
+                : widget.taskId == null
+                ? l10n.liveNoTaskHint
+                : null,
+            children: [
+              DropdownButtonFormField<WorkTypeInfo>(
+                key: _typeField,
                 isExpanded: true,
-                decoration: InputDecoration(labelText: label),
-                items: [
-                  DropdownMenuItem(value: null, child: Text(l10n.workMachineNone)),
-                  for (final m in machines) DropdownMenuItem(value: m.id, child: Text(m.name)),
-                ],
-                onChanged: (v) => setState(() => set(v)),
-              ),
-            ),
-          // A warning only; the machine may still be used (ADR-039).
-          for (final id in {?_machineId, ?_implementId})
-            for (final d in openDefects(id, validDefects))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    Icon(Icons.report_problem, color: theme.colorScheme.error),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        l10n.machineDefectWarning(
-                          machines.where((m) => m.id == id).firstOrNull?.name ?? '',
-                          d.text ?? '',
-                        ),
-                        style: TextStyle(color: theme.colorScheme.error),
-                      ),
-                    ),
-                  ],
+                initialValue: _type,
+                decoration: InputDecoration(
+                  labelText: l10n.workType,
+                  errorText: _submitted && _type == null ? l10n.workTypeRequired : null,
                 ),
+                items: typeMenu.items,
+                selectedItemBuilder: (_) => typeMenu.selected,
+                onChanged: task == null ? (v) => setState(() => _type = v) : null,
               ),
-          SwitchListTile.adaptive(
-            contentPadding: EdgeInsets.zero,
-            title: Text(l10n.checkMode),
-            subtitle: Text(l10n.checkModeHint),
-            value: _check,
-            onChanged: (v) => setState(() => _check = v),
+            ],
           ),
-          if (!_check && !modules.gps) ...[
-            const SizedBox(height: 8),
-            Text(l10n.liveHint, style: theme.textTheme.bodySmall),
-          ],
-          if (!_check && modules.gps) ...[
-            SwitchListTile.adaptive(
-              contentPadding: EdgeInsets.zero,
-              title: Text(l10n.gpsUse),
-              subtitle: Text(l10n.gpsUseHint),
-              value: _gpsChoice ?? _type?.countsArea ?? true,
-              onChanged: (v) => setState(() => _gpsChoice = v),
+          FormSection(
+            title: l10n.formWho,
+            children: [
+              CrewField(
+                candidates: candidates,
+                crew: _crew,
+                helpers: _helpers,
+                onCrewChanged: (crew) => setState(() {
+                  _crew
+                    ..clear()
+                    ..addAll(crew);
+                }),
+                onHelpersChanged: (v) => setState(() => _helpers = v),
+                showTitle: false,
+              ),
+            ],
+          ),
+          if (modules.machines)
+            FormSection(
+              title: l10n.formWithWhat,
+              children: [
+                FieldPair(
+                  MachineField(
+                    label: l10n.workMachine,
+                    machines: machines,
+                    value: _machineId,
+                    onChanged: (v) => setState(() => _machineId = v),
+                  ),
+                  MachineField(
+                    label: l10n.workImplement,
+                    machines: machines,
+                    value: _implementId,
+                    onChanged: (v) => setState(() => _implementId = v),
+                  ),
+                ),
+                // A warning only; the machine may still be used (ADR-039).
+                for (final id in {?_machineId, ?_implementId})
+                  for (final d in openDefects(id, validDefects))
+                    Row(
+                      children: [
+                        Icon(Icons.report_problem, color: theme.colorScheme.error),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.machineDefectWarning(
+                              machines.where((m) => m.id == id).firstOrNull?.name ?? '',
+                              d.text ?? '',
+                            ),
+                            style: TextStyle(color: theme.colorScheme.error),
+                          ),
+                        ),
+                      ],
+                    ),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              (_gpsChoice ?? _type?.countsArea ?? true) ? l10n.gpsLiveHint : l10n.liveHint,
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            icon: const Icon(Icons.play_arrow),
-            label: Text(l10n.liveStartButton),
-            onPressed: _busy ? null : () => _start(plots),
+          FormSection(
+            title: l10n.formHow,
+            children: [
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.checkMode),
+                subtitle: Text(l10n.checkModeHint),
+                value: _check,
+                onChanged: (v) => setState(() => _check = v),
+              ),
+              if (!_check && modules.gps)
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.gpsUse),
+                  subtitle: Text(l10n.gpsUseHint),
+                  value: _gpsChoice ?? _type?.countsArea ?? true,
+                  onChanged: (v) => setState(() => _gpsChoice = v),
+                ),
+              if (!_check)
+                FieldNote(
+                  modules.gps && (_gpsChoice ?? _type?.countsArea ?? true)
+                      ? l10n.gpsLiveHint
+                      : l10n.liveHint,
+                ),
+            ],
           ),
         ],
       ),
@@ -790,8 +792,39 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
           ),
         ],
       ),
-      body: ListView(
-        padding: Readable.padding(context, const EdgeInsets.all(16)),
+      body: FormBody(
+        bottom: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Nothing to book: saving is not possible, discarding is.
+            if (finished.isEmpty)
+              FilledButton.icon(
+                style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
+                icon: const Icon(Icons.delete_outline),
+                label: Text(l10n.liveDiscard),
+                onPressed: _busy ? null : _discard,
+              )
+            else
+              FilledButton.icon(
+                icon: const Icon(Icons.save),
+                label: Text(l10n.save),
+                onPressed: _busy ? null : () => _save(work, plots, type),
+              ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () async {
+                if (work.gps) await _update((w, now) => w.switchTo(null, now));
+                setState(() {
+                  _clearAreas();
+                  _finished = null;
+                  _finishedAt = null;
+                });
+              },
+              child: Text(l10n.liveContinue),
+            ),
+          ],
+        ),
         children: [
           // Who worked when, if people came or left (ADR-083).
           for (var i = 0; i <= work.crewBefore.length; i++)
@@ -832,10 +865,11 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
                 untimed: work.check,
               );
               return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final MapEntry(key: plotId, value: indexes) in _byPlot().entries)
                     Card(
+                      margin: const EdgeInsets.only(top: 8),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Column(
@@ -880,43 +914,12 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
                 ],
               );
             }(),
+            const SizedBox(height: 16),
             TextField(
               controller: _note,
               decoration: InputDecoration(labelText: l10n.sprayNotes),
               minLines: 1,
               maxLines: 4,
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                // Nothing to book: saving is not possible, discarding is.
-                if (finished.isEmpty)
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
-                    icon: const Icon(Icons.delete_outline),
-                    label: Text(l10n.liveDiscard),
-                    onPressed: _busy ? null : _discard,
-                  )
-                else
-                  FilledButton.icon(
-                    icon: const Icon(Icons.save),
-                    label: Text(l10n.save),
-                    onPressed: _busy ? null : () => _save(work, plots, type),
-                  ),
-                OutlinedButton(
-                  onPressed: () async {
-                    if (work.gps) await _update((w, now) => w.switchTo(null, now));
-                    setState(() {
-                      _clearAreas();
-                      _finished = null;
-                      _finishedAt = null;
-                    });
-                  },
-                  child: Text(l10n.liveContinue),
-                ),
-              ],
             ),
           ],
         ],

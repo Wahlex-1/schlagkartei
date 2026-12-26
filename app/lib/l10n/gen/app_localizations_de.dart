@@ -68,6 +68,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loginPassword => 'Passwort';
 
   @override
+  String get loginUsernameMissing => 'Bitte den Benutzernamen eingeben.';
+
+  @override
+  String get loginPasswordMissing => 'Bitte das Passwort eingeben.';
+
+  @override
+  String get passwordShow => 'Passwort anzeigen';
+
+  @override
+  String get passwordHide => 'Passwort verbergen';
+
+  @override
   String get loginButton => 'Anmelden';
 
   @override
@@ -258,6 +270,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plotsFilterAll => 'Alle';
 
   @override
+  String get plotsFilter => 'Filter';
+
+  @override
+  String get plotsFilterShow => 'Anzeigen';
+
+  @override
   String get plotKindVineyard => 'Weinbau';
 
   @override
@@ -300,6 +318,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plotFieldName => 'Gewanne';
+
+  @override
+  String get plotFieldNameOptional => 'Gewanne (optional)';
 
   @override
   String get plotUnitName => 'Einheitsname';
@@ -363,6 +384,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get plotNotes => 'Notizen';
+
+  @override
+  String get plotMoreContents => 'Unterlage, Zeilen und Abstände';
 
   @override
   String get plotStatus => 'Status';
@@ -463,6 +487,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get parcelLookup => 'Flurstücke suchen';
+
+  @override
+  String get parcelDistrictMissing => 'Bitte eine Gemarkung aus der Liste wählen.';
+
+  @override
+  String get parcelNumbersMissing => 'Bitte Flurstücksnummern eingeben.';
+
+  @override
+  String get parcelShareInvalid => 'Bitte eine Zahl größer als 0 eingeben.';
+
+  @override
+  String parcelShareOf(String share, String total) {
+    return '$share von $total';
+  }
 
   @override
   String parcelNotFound(String numbers) {
@@ -1402,6 +1440,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get machineKind => 'Typ';
 
   @override
+  String get machineMoreContents => 'Kauf, Nutzung und Kosten';
+
+  @override
+  String get machineOne => 'Maschine';
+
+  @override
   String get machineKindNone => 'Typ nicht gesetzt';
 
   @override
@@ -1688,6 +1732,59 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskDoneSwitch => 'Schon erledigt';
 
   @override
+  String get taskPlanned => 'Steht noch an';
+
+  @override
+  String get taskMoreContents => 'Titel, Priorität, Notiz';
+
+  @override
+  String get taskMoreContentsDone => 'Titel, Notiz';
+
+  @override
+  String get taskDueDay => 'Fällig am (optional)';
+
+  @override
+  String taskDueOn(String date) {
+    return 'Fällig am $date';
+  }
+
+  @override
+  String taskDoneOnDay(String date) {
+    return 'Erledigt: $date';
+  }
+
+  @override
+  String taskStateOpen(String area) {
+    return 'Noch nicht begonnen · $area';
+  }
+
+  @override
+  String taskStateStarted(String done) {
+    return 'Begonnen · $done fertig';
+  }
+
+  @override
+  String get taskStateCancelled => 'Abgebrochen';
+
+  @override
+  String get taskStateUrgent => 'Dringend';
+
+  @override
+  String get tasksSoon => 'Heute und in den nächsten Tagen';
+
+  @override
+  String get tasksLater => 'Später';
+
+  @override
+  String get tasksNoDate => 'Ohne Termin';
+
+  @override
+  String get taskDescription => 'Angaben zur Aufgabe';
+
+  @override
+  String get timesClear => 'Uhrzeit leeren';
+
+  @override
   String get taskDoneSwitchHint => 'Legt die Aufgabe gleich als abgeschlossen an.';
 
   @override
@@ -1845,6 +1942,73 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recordMoreDetails => 'Weitere Angaben';
 
   @override
+  String get formMoreDetails => 'Weitere Angaben';
+
+  @override
+  String get formTranslations => 'Übersetzungen';
+
+  @override
+  String get formTranslationsHint => 'Leer: der deutsche Name';
+
+  @override
+  String formClear(String field) {
+    return '$field: Eingabe leeren';
+  }
+
+  @override
+  String get formWhatWhere => 'Was und wo';
+
+  @override
+  String get formWhat => 'Was';
+
+  @override
+  String get formWhereWhen => 'Wo und wann';
+
+  @override
+  String get formWhere => 'Wo';
+
+  @override
+  String get formWhen => 'Wann';
+
+  @override
+  String get formWho => 'Wer';
+
+  @override
+  String get formWithWhat => 'Womit';
+
+  @override
+  String get formHow => 'Wie';
+
+  @override
+  String get workPlotsNone => 'Noch kein Schlag gewählt';
+
+  @override
+  String get workPlotsPick => 'Schläge wählen';
+
+  @override
+  String workRemovePlot(String name) {
+    return '$name entfernen';
+  }
+
+  @override
+  String get timeFrom => 'Von';
+
+  @override
+  String get timeTo => 'Bis';
+
+  @override
+  String get noteLabel => 'Notiz';
+
+  @override
+  String get dayToday => 'Heute';
+
+  @override
+  String get dayYesterday => 'Gestern';
+
+  @override
+  String get dayTomorrow => 'Morgen';
+
+  @override
   String get taskDueNone => 'Kein Fälligkeitsdatum';
 
   @override
@@ -1953,7 +2117,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get liveHint =>
-      'Nach dem Start sehen Sie die Karte. Tippen Sie auf den Wingert, den Sie bearbeiten, und beim Wechsel auf den nächsten; die Uhrzeiten werden dabei gesetzt. Die Zeit dazwischen zählt als Wegzeit.';
+      'Nach dem Start sehen Sie die Karte. Tippen Sie auf den Schlag, den Sie bearbeiten, und beim Wechsel auf den nächsten; die Uhrzeiten werden dabei gesetzt. Die Zeit dazwischen zählt als Wegzeit.';
 
   @override
   String get liveAlreadyRunning => 'Auf diesem Gerät läuft schon eine Arbeit.';
@@ -2337,7 +2501,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get liveTapPlot => 'Auf den Wingert tippen, den Sie bearbeiten';
+  String get liveTapPlot => 'Auf den Schlag tippen, den Sie bearbeiten';
 
   @override
   String get liveCenterMe => 'Zu meinem Standort';
@@ -2409,6 +2573,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get alertNew => 'Neuer Hinweis';
 
   @override
+  String get alertDetailsPhotos => 'Beschreibung und Fotos';
+
+  @override
   String get liveAlert => 'Hinweis';
 
   @override
@@ -2450,16 +2617,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get alertTapMap =>
-      'Tippen Sie auf die Karte, wo Ihnen etwas aufgefallen ist. Ohne Punkt zählt der ganze Wingert.';
+      'Tippen Sie auf die Karte, wo Ihnen etwas aufgefallen ist. Ohne Punkt zählt der ganze Schlag.';
 
   @override
-  String get alertPlot => 'Wingert';
+  String get alertPlot => 'Schlag';
 
   @override
-  String get alertPlaceMissing => 'Bitte einen Punkt auf der Karte oder einen Wingert wählen.';
+  String get alertPlaceMissing => 'Bitte einen Punkt auf der Karte oder einen Schlag wählen.';
 
   @override
-  String get alertNoPlot => 'Kein Wingert';
+  String get alertNoPlot => 'Kein Schlag';
 
   @override
   String get alertCategory => 'Art';
@@ -2483,13 +2650,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get alertSubtypeTextMissing => 'Bitte kurz eingeben, was es ist.';
 
   @override
-  String get alertSeverity => 'Stärke (freiwillig)';
+  String get alertSeverity => 'Stärke (optional)';
 
   @override
   String get alertSeverityHint => '0 = kein, 5 = sehr stark';
 
   @override
-  String get alertIncidence => 'Befall (freiwillig)';
+  String get alertIncidence => 'Befall (optional)';
 
   @override
   String get alertIncidenceHint => 'Anteil befallener Stöcke oder Trauben';
@@ -2498,7 +2665,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get alertIncidenceInvalid => 'Bitte eine Zahl von 0 bis 100 eingeben.';
 
   @override
-  String get alertDescription => 'Beschreibung (freiwillig)';
+  String get alertDescription => 'Beschreibung (optional)';
 
   @override
   String get alertPhotos => 'Fotos';
@@ -2612,7 +2779,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get machineHourMeter => 'Zählerstand';
 
   @override
-  String get machineHourMeterOptional => 'Zählerstand (freiwillig)';
+  String get machineHourMeterOptional => 'Zählerstand (optional)';
 
   @override
   String get machineHoursEstimateHint => 'Vorgeschlagen ist der Stand laut Arbeitseinträgen.';
@@ -2635,10 +2802,43 @@ class AppLocalizationsDe extends AppLocalizations {
       'Noch kein Zählerstand eingetragen; geschätzt aus Anfangsstand und Arbeitseinträgen.';
 
   @override
-  String get machineNote => 'Bemerkung (freiwillig)';
+  String get machineNote => 'Bemerkung (optional)';
 
   @override
   String get machineOpenDefects => 'Offene Defekte';
+
+  @override
+  String machineDefectsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offene Defekte',
+      one: '1 offener Defekt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String machineMaintenanceDueCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Wartungen fällig',
+      one: '1 Wartung fällig',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String machineMaintenanceSoonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Wartungen bald fällig',
+      one: '1 Wartung bald fällig',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get machineNoDefects => 'Keine offenen Defekte.';
@@ -3309,6 +3509,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get farmSetupStart => 'Los geht’s';
 
   @override
+  String get farmSetupTypeMissing => 'Bitte wählen Sie Weinbau, Ackerbau oder beides.';
+
+  @override
   String get farmTypeLabel => 'Der Betrieb nutzt die Schlagkartei für';
 
   @override
@@ -3914,6 +4117,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get landRentPerYear => 'Pacht im Jahr';
 
   @override
+  String get landRentTitle => 'Pachtpreis';
+
+  @override
+  String get landRentPerYearEuro => 'Pacht im Jahr (€)';
+
+  @override
   String get landRentPerA => 'Pacht je Ar (€/a)';
 
   @override
@@ -3969,6 +4178,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get landLeases => 'Pacht';
+
+  @override
+  String get landTerm => 'Laufzeit';
+
+  @override
+  String get landTermContents => 'Verlängerung und Kündigung';
+
+  @override
+  String get landPartContents => 'Teilfläche und Notiz';
+
+  @override
+  String get landSwapParcels => 'Flurstücke';
+
+  @override
+  String get landSwapWhom => 'Mit wem und seit wann';
+
+  @override
+  String get landSwapMore => 'Teilflächen, Ausgleich, Notiz';
+
+  @override
+  String get landContact => 'Kontakt';
 
   @override
   String get landSwaps => 'Pflugtausch';
@@ -5254,7 +5484,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Was der Betrieb nutzt. Ausschalten blendet nur aus, die Daten bleiben.';
 
   @override
-  String get farmSetupModules => 'Was wollt ihr nutzen?';
+  String get farmSetupModules => 'Was möchten Sie nutzen?';
 
   @override
   String get moduleSpray => 'Pflanzenschutz';

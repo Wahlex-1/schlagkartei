@@ -9,7 +9,6 @@ import '../../land/land.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
-import '../widgets/readable.dart';
 import 'land_texts.dart';
 
 /// One parcel: ownership, leases with their agreements, and plough swaps with
@@ -114,24 +113,24 @@ class _ParcelPage extends ConsumerWidget {
       title: '${l10n.landParcelShort} ${parcel.parcelNumber}',
       large: false,
       actions: [
+        PageAction(
+          label: l10n.landEditTenure,
+          shortLabel: l10n.landEdit,
+          icon: Icons.edit_outlined,
+          onPressed: () => unawaited(_editTenure(context, ref)),
+        ),
         PopupMenuButton<String>(
-          onSelected: (v) => switch (v) {
-            'edit' => unawaited(_editTenure(context, ref)),
-            _ => unawaited(_delete(context, ref)),
-          },
-          itemBuilder: (_) => [
-            PopupMenuItem(value: 'edit', child: Text(l10n.landEditTenure)),
-            PopupMenuItem(value: 'delete', child: Text(l10n.landDeleteParcel)),
-          ],
+          onSelected: (_) => unawaited(_delete(context, ref)),
+          itemBuilder: (_) => [PopupMenuItem(value: 'delete', child: Text(l10n.landDeleteParcel))],
         ),
       ],
       body: ListView(
-        padding: Readable.padding(context, const EdgeInsets.symmetric(vertical: 8)),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           FactGroup([
             (l10n.landDistrict, '${parcel.district} (${parcel.districtNumber})'),
             if (parcel.flur != 0) (l10n.landFlur, '${parcel.flur}'),
-            (l10n.landParcelShort, parcel.parcelNumber),
+            (l10n.landParcel, parcel.parcelNumber),
             (l10n.landArea, areaText(parcel.areaM2, locale)),
             (l10n.landTenure, stateLabel(l10n, data.stateOf(parcel))),
             if (parcel.plots.isNotEmpty) (l10n.landPlots, parcel.plots.join(', ')),
@@ -375,14 +374,14 @@ class LessorScreen extends ConsumerWidget {
       title: lessor.name,
       large: false,
       actions: [
-        IconButton(
-          tooltip: l10n.landEdit,
-          icon: const Icon(Icons.edit_outlined),
+        PageAction(
+          label: l10n.landEdit,
+          icon: Icons.edit_outlined,
           onPressed: () => context.push('/admin/land/lessors/${lessor.id}/edit'),
         ),
       ],
       body: ListView(
-        padding: Readable.padding(context, const EdgeInsets.symmetric(vertical: 8)),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
           FactGroup([
             if (lessor.address != null) (l10n.landAddress, lessor.address!),

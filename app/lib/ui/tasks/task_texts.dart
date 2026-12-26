@@ -14,7 +14,9 @@ import '../../tasks/task_repository.dart';
 import '../../work/live_work.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
+import '../day_text.dart';
 import '../plots/plots_screen.dart';
+import '../products/product_texts.dart';
 import '../spray/application_texts.dart';
 import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
@@ -125,3 +127,50 @@ String taskAreaText(AppLocalizations l10n, TaskProgressInfo? p, String locale) =
   Units.decimal((p?.doneAreaM2 ?? 0) / Units.m2PerHa, locale),
   Units.decimal((p?.totalAreaM2 ?? 0) / Units.m2PerHa, locale),
 );
+
+/// When it is due or was done, in words where that is near; null without a date.
+String? taskWhenText(AppLocalizations l10n, TaskInfo t, TaskProgressInfo? p, String locale) {
+  if (p?.doneOn case final day?) return l10n.taskDoneOnDay(dayWords(l10n, day, locale));
+  final due = t.dueDate;
+  if (due == null) return null;
+  final days = due.difference(berlinToday()).inDays;
+  return switch (p?.status) {
+    TaskStatus.done || TaskStatus.cancelled => l10n.taskDueOn(formatDate(due, locale)),
+    _ when days < 0 => l10n.overviewOverdueSince(-days),
+    _ when days == 0 => l10n.overviewDueNow,
+    _ when days < 7 => l10n.overviewDueIn(days),
+    _ => l10n.taskDueOn(formatDate(due, locale)),
+  };
+}
+
+/// How far a task is, in words: "Started · 0,82 von 1,73 ha done".
+String taskStateText(AppLocalizations l10n, TaskProgressInfo? p, String locale) {
+  // Numbers and their unit stay on one line.
+  String whole(String text) => text.replaceAll(' ', '\u00a0');
+  return switch (p?.status ?? TaskStatus.open) {
+    TaskStatus.open => l10n.taskStateOpen(whole(Units.area(p?.totalAreaM2 ?? 0, locale))),
+    TaskStatus.inProgress => l10n.taskStateStarted(whole(taskAreaText(l10n, p, locale))),
+    TaskStatus.done => whole(Units.area(p?.totalAreaM2 ?? 0, locale)),
+    TaskStatus.cancelled => l10n.taskStateCancelled,
+  };
+}
+
+/// The done part of a begun task; what it shows stands in words above it.
+class TaskProgressBar extends StatelessWidget {
+  const TaskProgressBar(this.progress, {super.key});
+
+  final TaskProgressInfo? progress;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.only(top: 6, bottom: 4),
+      child: LinearProgressIndicator(
+        value: progress?.areaFraction ?? 0,
+        minHeight: 6,
+        borderRadius: BorderRadius.circular(3),
+        backgroundColor: Theme.of(context).colorScheme.outlineVariant,
+      ),
+    ),
+  );
+}

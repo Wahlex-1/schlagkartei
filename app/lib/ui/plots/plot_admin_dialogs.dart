@@ -6,6 +6,7 @@ import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../messages.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import 'crop_picker.dart';
 import 'plot_fields_form.dart';
@@ -68,7 +69,6 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
     context,
     builder: (context) {
       final l10n = AppLocalizations.of(context);
-      final locale = Localizations.localeOf(context).toLanguageTag();
       return StatefulBuilder(
         builder: (context, setState) => SheetForm(
           title: Text(l10n.plotNewPeriod),
@@ -81,21 +81,12 @@ Future<bool?> showNewPeriodDialog(BuildContext context, PlotAdminApi api, PlotIn
                 children: [
                   Text(l10n.plotNewPeriodHint),
                   const SizedBox(height: 12),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.event),
-                    label: Text(
-                      '${l10n.plotNewPeriodFrom}: ${MaterialLocalizations.of(context).formatCompactDate(from)}',
-                    ),
-                    onPressed: () async {
-                      final picked = await pickDate(
-                        context: context,
-                        initialDate: from,
-                        firstDate: plot.validFrom.add(const Duration(days: 1)),
-                        lastDate: DateTime(from.year + 2),
-                        locale: Locale(locale.split('-').first),
-                      );
-                      if (picked != null) setState(() => from = picked);
-                    },
+                  DateField(
+                    label: l10n.plotNewPeriodFrom,
+                    value: DateTime.utc(from.year, from.month, from.day),
+                    first: plot.validFrom.add(const Duration(days: 1)),
+                    last: DateTime(from.year + 2),
+                    onChanged: (d) => setState(() => from = DateTime(d.year, d.month, d.day)),
                   ),
                   const SizedBox(height: 12),
                   PlotFieldsForm(
@@ -203,7 +194,12 @@ class _AddCropFormState extends State<AddCropForm> {
         children: [
           TextField(
             controller: _season,
-            decoration: InputDecoration(labelText: l10n.plotCropSeason),
+            decoration: InputDecoration(
+              labelText: l10n.plotCropSeason,
+              errorText: _submitted && int.tryParse(_season.text.trim()) == null
+                  ? l10n.plotYearInvalid
+                  : null,
+            ),
             keyboardType: TextInputType.number,
           ),
           const SizedBox(height: 12),

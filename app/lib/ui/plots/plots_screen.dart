@@ -23,9 +23,11 @@ import '../messages.dart';
 import '../shell/app_shell.dart';
 import '../theme.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/glass.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/readable.dart';
+import '../widgets/sheet.dart';
 import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
 import 'plot_texts.dart';
@@ -129,36 +131,49 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
       large: listOnly,
       fullWidth: !listOnly,
       actions: [
-        if (services?.scheduler != null)
-          IconButton(
-            tooltip: l10n.syncNow,
-            icon: const Icon(Icons.sync),
-            onPressed: () => unawaited(services!.scheduler!.runNow()),
-          ),
-        if (isAdmin)
+        // On a phone these wait in the menu, with their names.
+        if (isAdmin && wide) ...[
           PageAction(
             label: l10n.plotGroupsTitle,
             icon: Icons.workspaces_outline,
             onPressed: () => context.push('/plots/groups'),
           ),
-        if (isAdmin)
           PageAction(
             label: l10n.plotImportAction,
             icon: Icons.upload_file_outlined,
             onPressed: () => context.push('/plots/import'),
           ),
-        if (isAdmin)
+        ],
+        if (isAdmin || services?.scheduler != null)
           PopupMenuButton<String>(
-            onSelected: (action) =>
-                action == 'seasons' ? unawaited(context.push('/plots/seasons')) : _fillFieldNames(),
+            onSelected: (action) => switch (action) {
+              'sync' => unawaited(services?.scheduler?.runNow()),
+              'fill' => unawaited(_fillFieldNames()),
+              _ => unawaited(context.push('/plots/$action')),
+            },
             itemBuilder: (_) => [
-              if (ref.read(farmModulesProvider).value?.plotDescription ?? false)
-                PopupMenuItem(value: 'seasons', child: Text(l10n.surveyMenu)),
-              PopupMenuItem(value: 'fill', child: Text(l10n.plotFillFieldNames)),
+              if (isAdmin) ...[
+                if (!wide) ...[
+                  PopupMenuItem(value: 'groups', child: Text(l10n.plotGroupsTitle)),
+                  PopupMenuItem(value: 'import', child: Text(l10n.plotImportAction)),
+                ],
+                if (ref.read(farmModulesProvider).value?.plotDescription ?? false)
+                  PopupMenuItem(value: 'seasons', child: Text(l10n.surveyMenu)),
+                PopupMenuItem(value: 'fill', child: Text(l10n.plotFillFieldNames)),
+              ],
+              if (services?.scheduler != null)
+                PopupMenuItem(value: 'sync', child: Text(l10n.syncNow)),
             ],
           ),
         if (isAdmin) AddAction(tooltip: l10n.plotAdd, onPressed: () => context.push('/plots/new')),
       ],
+      bottom: wide
+          ? null
+          : PageTabs<bool>(
+              tabs: {true: l10n.plotsViewMap, false: l10n.plotsViewList},
+              current: _showMap,
+              onChanged: (v) => setState(() => _showMap = v),
+            ),
       body: Column(
         children: [
           if (services?.sync != null) const SyncStatusBar(),
@@ -166,8 +181,6 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
             kind: kind,
             groups: groups,
             group: group,
-            showMap: _showMap,
-            onShowMap: (v) => setState(() => _showMap = v),
             onQuery: (q) => setState(() => _query = q.trim().toLowerCase()),
           ),
           Expanded(
@@ -206,39 +219,61 @@ class _PlotsScreenState extends ConsumerState<PlotsScreen> {
 /// List and map side by side once the page has room for both.
 bool isWide(BuildContext context) => AppShell.contentWidth(context) >= 900;
 
+/// Search and what is shown: chips next to the search where there is room, on
+/// a phone one button that names the active filter.
 class _FilterBar extends ConsumerWidget {
   const _FilterBar({
     required this.kind,
     required this.groups,
     required this.group,
-    required this.showMap,
-    required this.onShowMap,
     required this.onQuery,
   });
 
   final PlotKind? kind;
   final List<PlotGroupInfo> groups;
   final PlotGroupInfo? group;
-  final bool showMap;
-  final ValueChanged<bool> onShowMap;
   final ValueChanged<String> onQuery;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final wide = isWide(context);
+    final search = SearchField(hint: l10n.plotsSearch, width: 220, onChanged: onQuery);
+    final both = (ref.watch(farmTypeProvider).value ?? FarmType.all).both;
+    if (!isWide(context)) {
+      final active = [
+        if (both && kind != null) plotKindText(l10n, kind!),
+        if (group != null) groupName(l10n, group!),
+      ].join(' · ');
+      return Padding(
+        padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 0, 16, 8)),
+        child: Row(
+          children: [
+            Expanded(child: search),
+            if (both || groups.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.42),
+                child: FilterChip(
+                  avatar: const Icon(Icons.tune, size: 18),
+                  label: Text(
+                    active.isEmpty ? l10n.plotsFilter : active,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  tooltip: l10n.plotsFilter,
+                  selected: active.isNotEmpty,
+                  showCheckmark: false,
+                  onSelected: (_) =>
+                      showAppSheet<void>(context, builder: (_) => _FilterSheet(both: both)),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
     return FilterBar(
       children: [
-        if ((ref.watch(farmTypeProvider).value ?? FarmType.all).both)
-          ChoiceFilter<PlotKind?>(
-            choices: {
-              null: l10n.plotsFilterAll,
-              PlotKind.vineyard: l10n.plotKindVineyard,
-              PlotKind.arable: l10n.plotKindArable,
-            },
-            current: kind,
-            onChanged: ref.read(plotKindFilterProvider.notifier).set,
-          ),
+        if (both) const _KindFilter(),
         if (groups.isNotEmpty)
           MenuAnchor(
             menuChildren: [
@@ -263,25 +298,77 @@ class _FilterBar extends ConsumerWidget {
               onSelected: (_) => controller.isOpen ? controller.close() : controller.open(),
             ),
           ),
-        if (!wide)
-          SegmentedButton<bool>(
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: true,
-                icon: const Icon(Icons.map_outlined),
-                label: Text(l10n.plotsViewMap),
+        search,
+      ],
+    );
+  }
+}
+
+class _KindFilter extends ConsumerWidget {
+  const _KindFilter();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    return ChoiceFilter<PlotKind?>(
+      choices: {
+        null: l10n.plotsFilterAll,
+        PlotKind.vineyard: l10n.plotKindVineyard,
+        PlotKind.arable: l10n.plotKindArable,
+      },
+      current: ref.watch(plotKindFilterProvider),
+      onChanged: ref.read(plotKindFilterProvider.notifier).set,
+    );
+  }
+}
+
+/// Use and group on a phone; each choice shows at once behind the sheet.
+class _FilterSheet extends ConsumerWidget {
+  const _FilterSheet({required this.both});
+
+  final bool both;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final groups = ref.watch(allPlotGroupsProvider);
+    final current = ref.watch(plotGroupFilterProvider);
+    return SheetForm(
+      title: Text(l10n.plotsFilter),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (both) FormSection(title: l10n.plotKind, children: const [_KindFilter()]),
+            if (groups.isNotEmpty)
+              FormSection(
+                title: l10n.plotGroups,
+                children: [
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      ChoiceChip(
+                        label: Text(l10n.plotGroupFilterAll),
+                        selected: current == null,
+                        onSelected: (_) => ref.read(plotGroupFilterProvider.notifier).set(null),
+                      ),
+                      for (final g in groups)
+                        ChoiceChip(
+                          avatar: CircleAvatar(backgroundColor: g.displayColor, radius: 6),
+                          label: Text(groupName(l10n, g)),
+                          selected: current == g.id,
+                          onSelected: (_) => ref.read(plotGroupFilterProvider.notifier).set(g.id),
+                        ),
+                    ],
+                  ),
+                ],
               ),
-              ButtonSegment(
-                value: false,
-                icon: const Icon(Icons.list),
-                label: Text(l10n.plotsViewList),
-              ),
-            ],
-            selected: {showMap},
-            onSelectionChanged: (s) => onShowMap(s.first),
-          ),
-        SearchField(hint: l10n.plotsSearch, width: 220, onChanged: onQuery),
+          ],
+        ),
+      ),
+      actions: [
+        FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.plotsFilterShow)),
       ],
     );
   }
@@ -322,13 +409,21 @@ class _PlotList extends StatelessWidget {
           return ListTile(
             leading: CircleAvatar(backgroundColor: plotColor(plot), radius: 10),
             title: Text(plot.name),
-            subtitle: Text(plotSubtitle(l10n, plot, locale)),
-            trailing: plot.needsReview
-                ? Tooltip(
-                    message: l10n.plotNeedsReview,
-                    child: const Icon(Icons.edit_location_alt_outlined, color: Colors.orange),
-                  )
-                : null,
+            subtitle: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: plotSubtitle(l10n, plot, locale)),
+                  if (plot.needsReview)
+                    TextSpan(
+                      text: '\n${l10n.plotNeedsReview}',
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+            ),
             onTap: () => context.push('/plots/${plot.id}'),
           );
         },

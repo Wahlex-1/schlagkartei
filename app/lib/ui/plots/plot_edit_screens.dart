@@ -11,7 +11,7 @@ import '../../map/base_map.dart';
 import '../../plots/geometry.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
-import '../widgets/readable.dart';
+import '../widgets/form_parts.dart';
 import 'parcel_picker.dart';
 import 'plot_fields_form.dart';
 import 'plots_screen.dart';
@@ -102,7 +102,9 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
   final _parcels = <PickedParcel>[];
   List<Variety>? _varieties;
   var _catalogue = const <CatalogueVariety>[];
+  final _parcelsField = GlobalKey();
   var _saving = false;
+  var _submitted = false;
 
   @override
   void initState() {
@@ -122,9 +124,10 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
     final l10n = AppLocalizations.of(context);
     final state = _form.currentState;
     final api = ref.read(servicesProvider)?.plotAdmin;
-    if (state == null || api == null || !state.validate()) return;
     // The button stays active so the person learns what is missing.
-    if (_parcels.isEmpty) return showSnack(context, l10n.plotParcelsMissing);
+    setState(() => _submitted = true);
+    if (state == null || api == null || !state.validate()) return;
+    if (showFirstError({_parcelsField: _parcels.isEmpty})) return;
     setState(() => _saving = true);
     try {
       await state.saveNewVariety(api);
@@ -150,15 +153,24 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
       ),
       body: api == null || varieties == null
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: Readable.padding(context, const EdgeInsets.all(16)),
+          : FormBody(
               children: [
-                PlotFieldsForm(key: _form, varieties: varieties, catalogue: _catalogue),
-                const SizedBox(height: 24),
-                Text(l10n.plotParcels, style: Theme.of(context).textTheme.titleMedium),
-                ParcelPicker(api: api, parcels: _parcels, onChanged: () => setState(() {})),
-                const SizedBox(height: 12),
-                SizedBox(height: 360, child: _PreviewMap(parcels: _parcels)),
+                FormSection(
+                  title: l10n.formWhat,
+                  children: [
+                    PlotFieldsForm(key: _form, varieties: varieties, catalogue: _catalogue),
+                  ],
+                ),
+                FormSection(
+                  key: _parcelsField,
+                  title: l10n.plotParcels,
+                  children: [
+                    if (_submitted && _parcels.isEmpty)
+                      FieldNote(l10n.plotParcelsMissing, error: true),
+                    ParcelPicker(api: api, parcels: _parcels, onChanged: () => setState(() {})),
+                    SizedBox(height: 360, child: _PreviewMap(parcels: _parcels)),
+                  ],
+                ),
               ],
             ),
     );
@@ -219,13 +231,11 @@ class _PlotParcelsScreenState extends ConsumerState<PlotParcelsScreen> {
       ),
       body: api == null || parcels == null
           ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: Readable.padding(context, const EdgeInsets.all(16)),
-              children: [
+          : FormBody(
+              children: spaced([
                 ParcelPicker(api: api, parcels: parcels, onChanged: () => setState(() {})),
-                const SizedBox(height: 12),
                 SizedBox(height: 360, child: _PreviewMap(parcels: parcels)),
-              ],
+              ]),
             ),
     );
   }

@@ -11,6 +11,7 @@ import '../../plots/plot_group.dart';
 import '../messages.dart';
 import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
 import 'plot_picker_dialog.dart';
@@ -158,7 +159,7 @@ class _GroupDialogState extends ConsumerState<_GroupDialog> {
   }
 
   Future<void> _save() async {
-    if (!(_form.currentState?.validate() ?? false)) return;
+    if (!checkForm(_form)) return;
     final l10n = AppLocalizations.of(context);
     final api = ref.read(servicesProvider)?.plotAdmin;
     if (api == null) return;
@@ -236,22 +237,34 @@ class _GroupDialogState extends ConsumerState<_GroupDialog> {
                   autofocus: widget.group == null,
                   decoration: InputDecoration(labelText: l10n.plotGroupName),
                   maxLength: 100,
+                  buildCounter: counterNearLimit,
                   validator: (v) => (v ?? '').trim().isEmpty ? l10n.plotGroupNameRequired : null,
                 ),
-                Text(l10n.plotGroupColor, style: Theme.of(context).textTheme.bodySmall),
-                const SizedBox(height: 6),
+                const SizedBox(height: 14),
+                Text(l10n.plotGroupColor, style: Theme.of(context).textTheme.titleSmall),
                 Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
                   children: [
                     for (final c in plotGroupColors)
-                      InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => setState(() => _color = c),
-                        child: CircleAvatar(
-                          radius: 16,
-                          backgroundColor: Color(int.parse(c.substring(1), radix: 16) | 0xFF000000),
-                          child: c == _color ? const Icon(Icons.check, color: Colors.white) : null,
+                      Semantics(
+                        button: true,
+                        selected: c == _color,
+                        child: InkWell(
+                          customBorder: const CircleBorder(),
+                          onTap: () => setState(() => _color = c),
+                          child: SizedBox.square(
+                            dimension: 48,
+                            child: Center(
+                              child: CircleAvatar(
+                                radius: 17,
+                                backgroundColor: Color(
+                                  int.parse(c.substring(1), radix: 16) | 0xFF000000,
+                                ),
+                                child: c == _color
+                                    ? const Icon(Icons.check, color: Colors.white)
+                                    : null,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                   ],

@@ -25,6 +25,10 @@
   "loginTitle": "Anmelden",
   "loginUsername": "Benutzername",
   "loginPassword": "Passwort",
+  "loginUsernameMissing": "Bitte den Benutzernamen eingeben.",
+  "loginPasswordMissing": "Bitte das Passwort eingeben.",
+  "passwordShow": "Passwort anzeigen",
+  "passwordHide": "Passwort verbergen",
   "loginButton": "Anmelden",
   "loginFailed": "Benutzername oder Passwort falsch.",
   "deviceRevoked": "Dieses Gerät wurde gesperrt. Alle lokalen Daten wurden gelöscht.",
@@ -158,6 +162,8 @@
     }
   },
   "plotsFilterAll": "Alle",
+  "plotsFilter": "Filter",
+  "plotsFilterShow": "Anzeigen",
   "plotKindVineyard": "Weinbau",
   "plotKindArable": "Ackerbau",
   "plotsViewMap": "Karte",
@@ -172,6 +178,7 @@
   "plotFallowHint": "Gerodet, aber noch nicht neu gepflanzt. Der Schlag bleibt auswählbar, fällt aber aus den Sorten- und Pflanzungs-Gruppen heraus.",
   "plotName": "Name",
   "plotFieldName": "Gewanne",
+  "plotFieldNameOptional": "Gewanne (optional)",
   "plotUnitName": "Einheitsname",
   "plotKind": "Nutzung",
   "plotVariety": "Rebsorte",
@@ -212,6 +219,7 @@
   },
   "plotCropNone": "nicht eingetragen",
   "plotNotes": "Notizen",
+  "plotMoreContents": "Unterlage, Zeilen und Abstände",
   "plotStatus": "Status",
   "plotAreaCalc": "Fläche (gemessen)",
   "plotAreaOfficial": "Fläche (Kataster)",
@@ -245,6 +253,20 @@
   "parcelNumbers": "Flurstücksnummern",
   "parcelNumbersHint": "z. B. 447, 448, 1230/2",
   "parcelLookup": "Flurstücke suchen",
+  "parcelDistrictMissing": "Bitte eine Gemarkung aus der Liste wählen.",
+  "parcelNumbersMissing": "Bitte Flurstücksnummern eingeben.",
+  "parcelShareInvalid": "Bitte eine Zahl größer als 0 eingeben.",
+  "parcelShareOf": "{share} von {total}",
+  "@parcelShareOf": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "parcelNotFound": "Nicht im Kataster gefunden: {numbers}",
   "@parcelNotFound": {
     "placeholders": {
@@ -951,6 +973,8 @@
   "machineEdit": "Maschine bearbeiten",
   "machineName": "Name",
   "machineKind": "Typ",
+  "machineMoreContents": "Kauf, Nutzung und Kosten",
+  "machineOne": "Maschine",
   "machineKindNone": "Typ nicht gesetzt",
   "machineKindTractor": "Schlepper",
   "machineKindImplement": "Anbaugerät",
@@ -1119,6 +1143,49 @@
   },
   "taskDueLabel": "Fällig",
   "taskDoneSwitch": "Schon erledigt",
+  "taskPlanned": "Steht noch an",
+  "taskMoreContents": "Titel, Priorität, Notiz",
+  "taskMoreContentsDone": "Titel, Notiz",
+  "taskDueDay": "Fällig am (optional)",
+  "taskDueOn": "Fällig am {date}",
+  "@taskDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "taskDoneOnDay": "Erledigt: {date}",
+  "@taskDoneOnDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "taskStateOpen": "Noch nicht begonnen · {area}",
+  "@taskStateOpen": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "taskStateStarted": "Begonnen · {done} fertig",
+  "@taskStateStarted": {
+    "placeholders": {
+      "done": {
+        "type": "String"
+      }
+    }
+  },
+  "taskStateCancelled": "Abgebrochen",
+  "taskStateUrgent": "Dringend",
+  "tasksSoon": "Heute und in den nächsten Tagen",
+  "tasksLater": "Später",
+  "tasksNoDate": "Ohne Termin",
+  "taskDescription": "Angaben zur Aufgabe",
+  "timesClear": "Uhrzeit leeren",
   "taskDoneSwitchHint": "Legt die Aufgabe gleich als abgeschlossen an.",
   "taskAddDone": "Erledigte Aufgabe erfassen",
   "taskDoneOn": "erledigt am {date}",
@@ -1175,6 +1242,41 @@
   "@recordMaybeThere": {"placeholders": {"day": {"type": "String"}, "plots": {"type": "String"}}},
   "recordTickHint": "Beim Abhaken geht es gleich zur Aufzeichnung.",
   "recordMoreDetails": "Weitere Angaben",
+  "formMoreDetails": "Weitere Angaben",
+  "formTranslations": "Übersetzungen",
+  "formTranslationsHint": "Leer: der deutsche Name",
+  "formClear": "{field}: Eingabe leeren",
+  "@formClear": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "formWhatWhere": "Was und wo",
+  "formWhat": "Was",
+  "formWhereWhen": "Wo und wann",
+  "formWhere": "Wo",
+  "formWhen": "Wann",
+  "formWho": "Wer",
+  "formWithWhat": "Womit",
+  "formHow": "Wie",
+  "workPlotsNone": "Noch kein Schlag gewählt",
+  "workPlotsPick": "Schläge wählen",
+  "workRemovePlot": "{name} entfernen",
+  "@workRemovePlot": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "timeFrom": "Von",
+  "timeTo": "Bis",
+  "noteLabel": "Notiz",
+  "dayToday": "Heute",
+  "dayYesterday": "Gestern",
+  "dayTomorrow": "Morgen",
   "taskDueNone": "Kein Fälligkeitsdatum",
   "taskPriority": "Priorität",
   "taskPriorityLow": "niedrig",
@@ -1232,7 +1334,7 @@
   "liveTitle": "Arbeit läuft",
   "liveStart": "Arbeit starten",
   "liveStartButton": "Starten",
-  "liveHint": "Nach dem Start sehen Sie die Karte. Tippen Sie auf den Wingert, den Sie bearbeiten, und beim Wechsel auf den nächsten; die Uhrzeiten werden dabei gesetzt. Die Zeit dazwischen zählt als Wegzeit.",
+  "liveHint": "Nach dem Start sehen Sie die Karte. Tippen Sie auf den Schlag, den Sie bearbeiten, und beim Wechsel auf den nächsten; die Uhrzeiten werden dabei gesetzt. Die Zeit dazwischen zählt als Wegzeit.",
   "liveAlreadyRunning": "Auf diesem Gerät läuft schon eine Arbeit.",
   "liveOpen": "Laufende Arbeit öffnen",
   "liveNone": "Keine laufende Arbeit.",
@@ -1473,7 +1575,7 @@
       }
     }
   },
-  "liveTapPlot": "Auf den Wingert tippen, den Sie bearbeiten",
+  "liveTapPlot": "Auf den Schlag tippen, den Sie bearbeiten",
   "liveCenterMe": "Zu meinem Standort",
   "liveList": "Liste",
   "liveOnTheWay": "Unterwegs",
@@ -1518,6 +1620,7 @@
   "alertsOnMap": "Auf der Karte",
   "alertsShowResolved": "Erledigte zeigen",
   "alertNew": "Neuer Hinweis",
+  "alertDetailsPhotos": "Beschreibung und Fotos",
   "liveAlert": "Hinweis",
   "alertCategoryDisease": "Krankheit",
   "alertCategoryPest": "Schädling",
@@ -1544,10 +1647,10 @@
       }
     }
   },
-  "alertTapMap": "Tippen Sie auf die Karte, wo Ihnen etwas aufgefallen ist. Ohne Punkt zählt der ganze Wingert.",
-  "alertPlot": "Wingert",
-  "alertPlaceMissing": "Bitte einen Punkt auf der Karte oder einen Wingert wählen.",
-  "alertNoPlot": "Kein Wingert",
+  "alertTapMap": "Tippen Sie auf die Karte, wo Ihnen etwas aufgefallen ist. Ohne Punkt zählt der ganze Schlag.",
+  "alertPlot": "Schlag",
+  "alertPlaceMissing": "Bitte einen Punkt auf der Karte oder einen Schlag wählen.",
+  "alertNoPlot": "Kein Schlag",
   "alertCategory": "Art",
   "alertCategoryMissing": "Bitte die Art wählen.",
   "alertSubtype": "Was genau?",
@@ -1555,12 +1658,12 @@
   "alertSubtypeOther": "Anderes (selbst eingeben)",
   "alertSubtypeText": "Was ist es?",
   "alertSubtypeTextMissing": "Bitte kurz eingeben, was es ist.",
-  "alertSeverity": "Stärke (freiwillig)",
+  "alertSeverity": "Stärke (optional)",
   "alertSeverityHint": "0 = kein, 5 = sehr stark",
-  "alertIncidence": "Befall (freiwillig)",
+  "alertIncidence": "Befall (optional)",
   "alertIncidenceHint": "Anteil befallener Stöcke oder Trauben",
   "alertIncidenceInvalid": "Bitte eine Zahl von 0 bis 100 eingeben.",
-  "alertDescription": "Beschreibung (freiwillig)",
+  "alertDescription": "Beschreibung (optional)",
   "alertPhotos": "Fotos",
   "alertPhotoRemove": "Foto entfernen",
   "alertPhotoCamera": "Foto aufnehmen",
@@ -1613,7 +1716,7 @@
   },
   "machineEventReverseConfirm": "Diesen Eintrag stornieren? Er bleibt im Verlauf erhalten.",
   "machineHourMeter": "Zählerstand",
-  "machineHourMeterOptional": "Zählerstand (freiwillig)",
+  "machineHourMeterOptional": "Zählerstand (optional)",
   "machineHoursEstimateHint": "Vorgeschlagen ist der Stand laut Arbeitseinträgen.",
   "machineHoursInvalid": "Bitte eine Zahl größer als 0 eingeben.",
   "machineHoursNow": "Betriebsstunden ca. {hours}",
@@ -1636,8 +1739,32 @@
     }
   },
   "machineNoReading": "Noch kein Zählerstand eingetragen; geschätzt aus Anfangsstand und Arbeitseinträgen.",
-  "machineNote": "Bemerkung (freiwillig)",
+  "machineNote": "Bemerkung (optional)",
   "machineOpenDefects": "Offene Defekte",
+  "machineDefectsCount": "{count, plural, =1{1 offener Defekt} other{{count} offene Defekte}}",
+  "@machineDefectsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "machineMaintenanceDueCount": "{count, plural, =1{1 Wartung fällig} other{{count} Wartungen fällig}}",
+  "@machineMaintenanceDueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "machineMaintenanceSoonCount": "{count, plural, =1{1 Wartung bald fällig} other{{count} Wartungen bald fällig}}",
+  "@machineMaintenanceSoonCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "machineNoDefects": "Keine offenen Defekte.",
   "machineNoEvents": "Noch keine Einträge.",
   "maintenanceTitle": "Wartung",
@@ -2106,6 +2233,7 @@
   "farmTypeBothHint": "Weinberge und Äcker",
   "farmSetupDetails": "Ihr Betrieb",
   "farmSetupStart": "Los geht’s",
+  "farmSetupTypeMissing": "Bitte wählen Sie Weinbau, Ackerbau oder beides.",
   "farmTypeLabel": "Der Betrieb nutzt die Schlagkartei für",
   "farmTypeChangeHint": "Bestehende Schläge und Einträge bleiben erhalten, sie werden nur ein- oder ausgeblendet.",
   "navOverview": "Übersicht",
@@ -2552,6 +2680,8 @@
   "landLeaseRenewed": "stillschweigend verlängert",
   "landLeaseEnded": "abgelaufen",
   "landRentPerYear": "Pacht im Jahr",
+  "landRentTitle": "Pachtpreis",
+  "landRentPerYearEuro": "Pacht im Jahr (€)",
   "landRentPerA": "Pacht je Ar (€/a)",
   "landRentHint": "Entweder je Ar oder im Jahr; die Summe rechnet die Schlagkartei.",
   "landLeasedArea": "Gepachtete Teilfläche (m²)",
@@ -2571,6 +2701,13 @@
   "landArea": "Fläche",
   "landPlots": "Schläge",
   "landLeases": "Pacht",
+  "landTerm": "Laufzeit",
+  "landTermContents": "Verlängerung und Kündigung",
+  "landPartContents": "Teilfläche und Notiz",
+  "landSwapParcels": "Flurstücke",
+  "landSwapWhom": "Mit wem und seit wann",
+  "landSwapMore": "Teilflächen, Ausgleich, Notiz",
+  "landContact": "Kontakt",
   "landSwaps": "Pflugtausch",
   "landSwapsHint": "Gegeben → bewirtschaftet. Wird ein getauschtes Flurstück weitergetauscht, zeigt die Kette alle Schritte.",
   "landSwapFormHint": "Wir geben ein Flurstück ab und bewirtschaften dafür ein anderes. Eins von beiden genügt, wenn das andere nicht in der Schlagkartei steht.",
@@ -3465,7 +3602,7 @@
   "navProductsStock": "Mittel und Lager",
   "modulesTitle": "Module",
   "modulesHint": "Was der Betrieb nutzt. Ausschalten blendet nur aus, die Daten bleiben.",
-  "farmSetupModules": "Was wollt ihr nutzen?",
+  "farmSetupModules": "Was möchten Sie nutzen?",
   "moduleSpray": "Pflanzenschutz",
   "moduleSprayHint": "Mittel mit BVL-Zulassung, Spritzpläne mit Tankrechner, Anwendungen und Export für die Aufzeichnung",
   "moduleStock": "Lager",
