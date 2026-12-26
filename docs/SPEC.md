@@ -216,7 +216,7 @@ Grundprinzip: Der Client hält eine vollständige lokale Datenbank für seinen B
 
 **Kalibrierung:** Alle Parameter sind serverseitig konfigurierbar und werden an die Clients synchronisiert. Validierung gegen Stoppuhr-Referenzmessungen mit Bland-Altman-Analyse und ICC(A,1) (siehe Abnahmekriterium Phase 2). Ein konstanter Bias darf über einen konfigurierbaren Offset korrigiert werden; ein proportionaler Bias muss über die Erkennungslogik behoben werden.
 
-**Umsetzung (ADR-035):** GPS ist eine Option des Live-Modus mit dem freien Paket `geolocator`. Am Ende prüft die Person die erkannten Schläge und speichert. Die Rohpunkte gehen in Paketen an den Server und werden nach 90 Tagen gelöscht. Die Parameter stellt `admin` unter „GPS-Einstellungen“ ein.
+**Umsetzung (ADR-035):** GPS ist eine Option des Live-Modus mit dem freien Paket `geolocator`. Am Ende prüft die Person die erkannten Schläge und speichert. Die Rohpunkte gehen in Paketen an den Server und werden nach 90 Tagen gelöscht. Die Parameter stellt `admin` unter Einstellungen → Erweitert → GPS-Einstellungen ein. Die Vorgaben passen für die meisten Betriebe; sie lassen sich dort wieder eintragen und gelten nach dem Speichern (ADR-116).
 
 **Studienaufzeichnung (ADR-108):** Schaltet `admin` sie in den GPS-Einstellungen ein, nimmt das Handy während GPS-Arbeit jede Sekunde einen Punkt auf, dazu Fahrtrichtung, Drehrate um die senkrechte Achse (Kreiselsensor) und Vibration (Beschleunigungssensor). Diese Punkte sind von der 90-Tage-Löschung ausgenommen und lassen sich als CSV exportieren, bis `admin` sie freigibt. Sie dienen dazu, eine Einteilung in Feld-, Wende- und Wegzeit zu trainieren.
 
@@ -320,7 +320,7 @@ Es gibt keine Auswertung je Person (§12).
 ## 10. Karten und Stammdatenquellen
 
 - **Hintergrundkarte:** basemap.de mit Schummerung (BKG, CC BY 4.0), umschaltbar auf die Digitalen Orthophotos DOP20 Rheinland-Pfalz (dl-de/by-2.0) mit Ortsnamen aus GN250 (ADR-023).
-- **Offline-Karten:** Geladene Kacheln werden auf dem Gerät zwischengespeichert. Unter „Mehr → Karten offline speichern“ lädt die App Luftbild und Karte rund um alle Schläge (50 m Rand) in allen Zoomstufen vorab (ADR-068). Beide Lizenzen erlauben das mit Quellenangabe.
+- **Offline-Karten:** Geladene Kacheln werden auf dem Gerät zwischengespeichert. Unter „Einstellungen → Karten offline speichern“ lädt die App Luftbild und Karte rund um alle Schläge (50 m Rand) in allen Zoomstufen vorab (ADR-068). Beide Lizenzen erlauben das mit Quellenangabe.
 - **Flurstücke:** INSPIRE-Flurstücke des LVermGeo RLP (dl-de/by-2.0) für die Kreise des Betriebs, auf dem Server importiert (ADR-020, `tools/flurstuecke_extrahieren.py`).
 - **Schlaggeometrien:** aus den Flurstücken abgeleitet oder im Umriss-Editor gezeichnet; Flächenberechnung in EPSG:25832. Kein Dateiimport (entfallen am 29.10.2026).
 - **Pflanzenschutzmittel:** BVL-Zulassungsdaten über die PSM-API des BVL (`psm-api.bvl.bund.de`, dieselben Daten wie der monatliche Datenbank-Export). Der Server prüft nachts den Datenstand und lädt nur bei neuem Stand neu (ADR-024).

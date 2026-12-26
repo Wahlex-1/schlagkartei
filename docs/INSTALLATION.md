@@ -136,9 +136,9 @@ Den Link im Browser öffnen und die Betriebsleitung anlegen: Name, Benutzername 
 6. Handys anmelden (Schritt 5)
 7. Sicherung einrichten (siehe unten)
 
-Erledigte Punkte hakt die Schlagkartei selbst ab. Die Checkliste lässt sich ausblenden und unter **Mehr → Betrieb** wieder anzeigen.
+Erledigte Punkte hakt die Schlagkartei selbst ab. Die Checkliste lässt sich ausblenden und unter **Einstellungen** wieder anzeigen.
 
-**Das Sicherungspasswort** steht unter **Mehr → Betrieb → Server und Sicherung**, mit einem Notfallblatt zum Ausdrucken. Ausdrucken oder abschreiben und im Büro aufbewahren, dann „Passwort notiert“ tippen; danach zeigt die Schlagkartei es nicht mehr an. Ohne dieses Passwort lässt sich keine Sicherung wiederherstellen. Das Skript zeigt es zusätzlich am Ende an. Alle Einstellungen stehen in `/opt/schlagkartei/infra/.env`.
+**Das Sicherungspasswort** steht unter **Einstellungen → Server und Sicherung**, mit einem Notfallblatt zum Ausdrucken. Ausdrucken oder abschreiben und im Büro aufbewahren, dann „Passwort notiert“ tippen; danach zeigt die Schlagkartei es nicht mehr an. Ohne dieses Passwort lässt sich keine Sicherung wiederherstellen. Das Skript zeigt es zusätzlich am Ende an. Alle Einstellungen stehen in `/opt/schlagkartei/infra/.env`.
 
 ### Gemieteter Server: ganz ohne Anmelden (cloud-init)
 
@@ -150,7 +150,7 @@ Danach den DNS-Eintrag aus Schritt 2 auf die neue IP-Adresse setzen, nach etwa 1
 
 ### Module
 
-Zum Kern gehören immer: Schläge, Arbeit und Aufgaben (auch ohne GPS per Antippen), Arbeitsarten, Personen, Übersicht, Betrieb, Server und Sicherung sowie die Auswertungen ohne Kosten. Alles andere ist ein Modul (ADR-093). Die Betriebsleitung wählt die Module beim ersten Anmelden und schaltet sie später unter **Mehr → Betrieb** um. Ausschalten blendet nur aus, die Daten bleiben.
+Zum Kern gehören immer: Schläge, Arbeit und Aufgaben (auch ohne GPS per Antippen), Arbeitsarten, Personen, Übersicht, Betrieb, Server und Sicherung sowie die Auswertungen ohne Kosten. Alles andere ist ein Modul (ADR-093). Die Betriebsleitung wählt die Module beim ersten Anmelden und schaltet sie später unter **Einstellungen → Module** um. Ausschalten blendet nur aus, die Daten bleiben.
 
 | Modul | Vorgabe | Inhalt |
 |---|---|---|
@@ -168,7 +168,7 @@ Beim cloud-init gehen auch `SK_PACHT="ja"` und `SK_DUENGUNG="ja"`.
 
 ### Sicherung
 
-Die Sicherung verschlüsselt die Datenbank, die Fotos und die hochgeladenen Verträge mit restic und legt sie jede Nacht um 2:30 Uhr an einem zweiten Ort ab. Eingerichtet wird sie im Browser unter **Mehr → Betrieb → Server und Sicherung**.
+Die Sicherung verschlüsselt die Datenbank, die Fotos und die hochgeladenen Verträge mit restic und legt sie jede Nacht um 2:30 Uhr an einem zweiten Ort ab. Eingerichtet wird sie im Browser unter **Einstellungen → Server und Sicherung**.
 
 **Hetzner Storage Box (am einfachsten, ADR-100):** Bei der Box im Hetzner-Kundenkonto „SSH-Unterstützung“ und „Externe Erreichbarkeit“ einschalten. Dann auf der Seite „Hetzner Storage Box“ wählen, Benutzerkennung (`u12345` oder `u12345-sub1`), Passwort der Box und das eigene Passwort eingeben, „Verbinden und Probesicherung“. Der Server-Helfer hinterlegt den Sicherungsschlüssel mit dem Passwort der Box einmal selbst (`install-ssh-key`) und macht gleich eine Probesicherung. Das Passwort der Box wird nicht gespeichert.
 
@@ -193,7 +193,7 @@ Damit sich Schläge über Gemarkung und Flurstücksnummer anlegen lassen, brauch
 
 - **Beim Hochladen des Flächennachweises** (siehe unten) lädt der Server die darin genannten Gemarkungen selbst nach, wenn sie noch fehlen.
 - **Beim Anlegen eines Schlags von Hand** findet die Gemarkungssuche alle Gemarkungen in Rheinland-Pfalz. Fehlt eine noch, wird sie beim Suchen der Flurstücke nachgeladen. Das dauert beim ersten Mal ein paar Sekunden.
-- **Im Browser** unter **Mehr → Betrieb → Flurstücke** (ADR-100): Gemarkung suchen und laden, eine schon geladene nach Teilungen neu laden.
+- **Im Browser** unter **Einstellungen → Flurstücke** (ADR-100): Gemarkung suchen und laden, eine schon geladene nach Teilungen neu laden.
 - **Auf dem Server**, z. B. für mehrere auf einmal:
 
   ```bash
@@ -236,7 +236,7 @@ Danach Mittel, Maschinen und Mitarbeiter anlegen.
 ## 5. Geräte anmelden
 
 - **App installieren.** Auf dem iPhone über den TestFlight-Link, den Sie von dem Betrieb bekommen, der die App verteilt. Auf Android als APK, siehe unten.
-- **Anmelden.** In der Web-Oberfläche unter **Mehr → Personen** die Person anlegen und **Anmeldecode erzeugen** wählen. Die Person scannt den QR-Code mit der App. Die App zeigt dabei die Adresse Ihres Servers an und fragt nach. Nur bestätigen, wenn es Ihre Adresse ist.
+- **Anmelden.** In der Web-Oberfläche unter **Einstellungen → Personen und Geräte** die Person anlegen und **Anmeldecode erzeugen** wählen. Die Person scannt den QR-Code mit der App. Die App zeigt dabei die Adresse Ihres Servers an und fragt nach. Nur bestätigen, wenn es Ihre Adresse ist.
 
 Die App selbst ist für alle Betriebe gleich. Mit welchem Server sie spricht, steht im Anmeldecode.
 
@@ -256,7 +256,7 @@ sudo /opt/schlagkartei/infra/install.sh
 
 Das Skript holt den neuen Stand, lädt die neuen Programme, startet neu und passt die Datenbank automatisch an. Die Einstellungen bleiben, wie sie sind. Vorher lohnt ein Blick in die Änderungen (`git log`) und eine frische Sicherung (`infra/backup.sh`).
 
-**Automatisch:** Nach der Einrichtung sind automatische Updates an. Dann schaut der Server jeden Sonntag um 4 Uhr nach einer neuen Version. Gibt es eine, sichert er zuerst und spielt sie dann ein; scheitert die Sicherung, bleibt alles beim Alten. Es kommen nur freigegebene Versionen (Zweig `stable`), nicht jeder Zwischenstand der Entwicklung. Protokoll: `/var/log/schlagkartei-update.log`. Aus- oder einschalten im Browser unter **Mehr → Betrieb → Server und Sicherung**.
+**Automatisch:** Nach der Einrichtung sind automatische Updates an. Dann schaut der Server jeden Sonntag um 4 Uhr nach einer neuen Version. Gibt es eine, sichert er zuerst und spielt sie dann ein; scheitert die Sicherung, bleibt alles beim Alten. Es kommen nur freigegebene Versionen (Zweig `stable`), nicht jeder Zwischenstand der Entwicklung. Protokoll: `/var/log/schlagkartei-update.log`. Aus- oder einschalten im Browser unter **Einstellungen → Server und Sicherung**.
 
 ## 7. Betriebsvergleich
 
@@ -264,9 +264,9 @@ Nach der ersten Anmeldung in der Web-Oberfläche fragt die Schlagkartei die Betr
 
 - Gesendet werden nur pseudonymisierte Arbeitszeiten, Schlagdaten und die Art der Maschine. Personen erscheinen nur mit ihrer Rolle, Namen, Flurstücke, Karten und Notizen nie.
 - Das geschieht einmal im Quartal, nachts.
-- Die Entscheidung lässt sich jederzeit unter **Mehr → Betriebsvergleich** ändern. Dort gibt es auch eine Vorschau des Datensatzes. Beim Beenden wird alles bereits Gesendete gelöscht.
+- Die Entscheidung lässt sich jederzeit unter **Einstellungen → Betriebsvergleich** ändern. Dort gibt es auch eine Vorschau des Datensatzes. Beim Beenden wird alles bereits Gesendete gelöscht.
 
-Wer die Frage gar nicht sehen will, schaltet das Modul Betriebsvergleich unter **Mehr → Betrieb** aus oder den Dienst in `infra/.env` ab:
+Wer die Frage gar nicht sehen will, schaltet das Modul Betriebsvergleich unter **Einstellungen → Module** aus oder den Dienst in `infra/.env` ab:
 
 ```
 RESEARCH_URL=

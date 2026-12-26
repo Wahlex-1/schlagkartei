@@ -1726,3 +1726,27 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 **Folgen:**
 - Keine Änderung am Server. Ändert ein zweites Gerät einen Wert in den Sekunden zwischen Rückfrage und Speichern, gewinnt der letzte; die Sammeländerung prüft keine Versionen.
 - Im Weinbau übernimmt „setzen“ bei Schlägen ohne Eintrag wie bisher auch die übrigen Angaben des Vorjahrs.
+
+## ADR-116 · Einstellungen getrennt von der täglichen Arbeit, GPS unter „Erweitert“ (26.12.2026)
+
+**Kontext:** Seitenleiste und „Mehr“ mischten Bereiche für jeden Tag mit solchen, die man einmal einrichtet. Die GPS-Einstellungen standen gleichrangig dazwischen, obwohl sie kaum jemand braucht und falsche Werte die Schlagerkennung aller Geräte verschlechtern. Die Seiten waren unterschiedlich aufgebaut, und wichtige Aktionen gab es oft nur als Symbol ohne Text.
+
+**Entscheidung:**
+- **Eine Seite „Einstellungen“** (`/settings`), in der Seitenleiste unten, auf dem Handy unter „Mehr“. Oben steht „Mein Konto“ für alle Rollen. Für `admin` folgen Betrieb, Arbeit und Auswahllisten, Verbindungen und Server, zuletzt Erweitert. Jede Zeile sagt in einem Satz, was dort zu finden ist. In Seitenleiste und „Mehr“ bleiben die täglichen Bereiche und die Auswertungen.
+- **Sprache und Abmelden** stehen zusätzlich direkt in der Seitenleiste und unter „Mehr“, damit auch Saisonkräfte sie ohne Umweg finden.
+- **Betriebsdaten und Module** sind getrennte Seiten (`/admin/farm`, `/admin/farm/modules`).
+- **GPS nur unter Einstellungen → Erweitert** (`/admin/advanced`). Dort und auf der GPS-Seite steht, dass die Vorgaben für die meisten Betriebe passen. Jeder Wert ist kurz erklärt und nennt seine Vorgabe. „Vorgaben eintragen“ füllt nur die Felder; es gilt erst nach dem Speichern. Die Studienaufzeichnung (ADR-108) bleibt dabei, wie sie ist.
+- **Alle bisherigen Adressen gelten weiter**, die Berechtigungen sind unverändert. Auf jeder Unterseite ist „Einstellungen“ hervorgehoben, und der Zurück-Pfeil führt auch dann dorthin, wenn die Seite über einen Link geöffnet wurde.
+- **Ein Seitenrahmen:** `AppPage` für Listen und Übersichten, `PageBar` für Formulare. Neben der Seitenleiste (ab 900 px) steht die Hauptaktion als Knopf mit Text, auf dem Handy als Plus. Symbole ohne Text haben einen Tooltip. Leere Listen sagen in einem Satz, was hineingehört, und bieten den Knopf dazu an.
+
+**Aussehen (ändert ADR-042 in diesen Punkten, das Übrige gilt weiter):**
+- Eingabefelder sind weiß mit sichtbarem Rand, die Beschriftung steht im Feld.
+- Gewählte Abschnitte und Filter sind grün getönt, fett und umrandet, also nicht nur an der Farbe zu erkennen.
+- Nebentexte haben 13 statt 12 Punkt. Bedienelemente zeigen, wenn die Maus oder der Tastaturfokus darauf steht.
+- Bei großer Schrift verkleinern sich lange Namen in der Seitenleiste, statt mitten im Wort umzubrechen.
+
+**Folgen:**
+- Keine Änderung an Server, Datenbank oder Abgleich.
+- Ist das Modul GPS aus, entfällt „Erweitert“, weil es sonst nichts enthält.
+- Anleitungen, die „Mehr → Betrieb“ nennen, sind auf den neuen Weg umgestellt. In der Verbindungsseite des Servers für KI-Programme steht noch „Mehr → KI-Verbindungen“.
+- Einzelne Listen und Formulare sind noch nicht überarbeitet.

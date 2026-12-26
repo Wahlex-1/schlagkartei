@@ -95,7 +95,7 @@ Für einen externen Uptime-Dienst eignet sich `https://schlagkartei.example.de/a
 
 ### Module ein- und ausschalten
 
-Die Module (ADR-089, ADR-091, ADR-093) schaltet die Betriebsleitung unter Mehr → Betrieb um, auf dem Server geht es auch so:
+Die Module (ADR-089, ADR-091, ADR-093) schaltet die Betriebsleitung unter Einstellungen → Module um, auf dem Server geht es auch so:
 
 ```bash
 docker compose -f infra/docker-compose.prod.yml exec api python -m app.cli set-module leases an        # oder aus
@@ -107,7 +107,7 @@ Die roten und gelben Gebiete holt der Server auf Knopfdruck (Düngung → Rote u
 
 ### Server-Helfer (ADR-092)
 
-Sicherungsziel, Probesicherung, automatische Updates und das Sicherungspasswort stellt die Betriebsleitung im Browser ein (Mehr → Betrieb → Server und Sicherung). Ausgeführt wird das auf dem Server von `infra/helfer.py`. Die API legt Aufträge in `infra/state/auftraege` ab, das ist der einzige Ordner, den sie beschreiben darf. Eine systemd-Path-Unit startet den Helfer sofort, ein Timer zusätzlich alle 5 Minuten. Das Ergebnis steht in `infra/state/helfer.json`. Eingerichtet wird das von `install.sh` bzw. `deploy.sh`, wenn sie als root laufen (`infra/helfer-einrichten.sh`).
+Sicherungsziel, Probesicherung, automatische Updates und das Sicherungspasswort stellt die Betriebsleitung im Browser ein (Einstellungen → Server und Sicherung). Ausgeführt wird das auf dem Server von `infra/helfer.py`. Die API legt Aufträge in `infra/state/auftraege` ab, das ist der einzige Ordner, den sie beschreiben darf. Eine systemd-Path-Unit startet den Helfer sofort, ein Timer zusätzlich alle 5 Minuten. Das Ergebnis steht in `infra/state/helfer.json`. Eingerichtet wird das von `install.sh` bzw. `deploy.sh`, wenn sie als root laufen (`infra/helfer-einrichten.sh`).
 
 ```bash
 systemctl status schlagkartei-helfer.path schlagkartei-helfer.timer
