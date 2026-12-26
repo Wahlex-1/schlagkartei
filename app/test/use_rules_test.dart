@@ -286,6 +286,14 @@ void main() {
       expect(_check(product, plots: [twice], history: [autumn]).warnings, hasLength(1));
     });
 
+    test('spring belongs to the standing crop, also where that is not entered', () {
+      final onlyNext = _field('a', [_crop(2027, 'TRZAW', 'Winterweichweizen')]);
+      List<PlanWarning> after(DateTime at) =>
+          _check(product, plots: [onlyNext], history: [_applied('1', at)]).warnings;
+      expect(after(DateTime.utc(2026, 5, 4)), isEmpty);
+      expect(after(DateTime.utc(2026, 10, 12)), hasLength(1));
+    });
+
     test('the vine counts per calendar year', () {
       final vine = _product([
         _use('u', crops: ['VITVI'], max: 1),

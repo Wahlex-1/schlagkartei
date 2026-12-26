@@ -222,9 +222,10 @@ Set<int> _seasonsOf(SprayApplicationInfo a, PlotInfo plot, String crop) {
   final standing = plot.cropIn(season)?.cropEppoCode;
   final next = plot.cropIn(season + 1)?.cropEppoCode;
   return {
-    if (standing == crop || next != crop) season,
-    // The same crop twice: until the summer it can only be the standing one.
-    if (next == crop && (standing != crop || date.month >= 7)) season + 1,
+    if (standing == null || standing == crop || next != crop) season,
+    // The same crop twice, or the standing one not entered: until the summer it can
+    // only be the standing one.
+    if (next == crop && ((standing != null && standing != crop) || date.month >= 7)) season + 1,
   };
 }
 
