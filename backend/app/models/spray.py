@@ -70,6 +70,9 @@ class SprayApplication(MovementMixin, Base):
     task_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("tasks.id"), index=True)
     # Anwender; staff record for themselves, admin also for others.
     applicator_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    # What was used, voluntary (ADR-120). Hours are counted by the work, not here.
+    machine_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
+    implement_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("machines.id"))
     started_at: Mapped[datetime] = mapped_column(index=True)
     ended_at: Mapped[datetime | None]
     # BBCH code, two digits, mandatory for this farm (ADR-028).

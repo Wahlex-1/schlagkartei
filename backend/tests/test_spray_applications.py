@@ -10,7 +10,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.ids import uuid7
-from app.models import UserRole
+from app.models import Machine, MachineKind, UserRole
 from tests.conftest import AdminLogin, enrolled_device
 from tests.test_spray_plans import PLANS, create_plan, plan_body
 from tests.test_spray_plans import refs as refs  # fixture
@@ -307,3 +307,39 @@ async def test_web_lists_applications_and_applicators(
     assert app["items"][0]["registration_number"] == refs["products"][0]["registration_number"]
     people = (await client.get("/api/v1/admin/applicators", headers=admin.headers)).json()
     assert staff["user"]["id"] in [p["id"] for p in people]
+
+
+async def test_machine_and_implement_are_voluntary_and_must_exist(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    staff: dict[str, Any],
+    sessionmaker: async_sessionmaker[AsyncSession],
+) -> None:
+    """ADR-120: kept with the record, listed for the web, left out by older apps."""
+    async with sessionmaker() as session, session.begin():
+        tractor = Machine(name=f"Schlepper {uuid7()}", kind=MachineKind.tractor)
+        sprayer = Machine(name=f"Sprühgerät {uuid7()}", kind=MachineKind.sprayer)
+        session.add_all([tractor, sprayer])
+    token, user = staff["access_token"], staff["user"]["id"]
+    machines = {"machine_id": str(tractor.id), "implement_id": str(sprayer.id)}
+
+    payload = application(refs, user, plots=[0], **machines)
+    row_id, status, reason = await record(client, token, payload)
+    assert (status, reason) == ("accepted", None)
+    assert (await record(client, token, payload, row_id))[1] == "duplicate"
+    # An application without them stays possible, also from older apps.
+    plain_id, status, _ = await record(client, token, application(refs, user, plots=[1]))
+    assert status == "accepted"
+    unknown = application(refs, user, plots=[1], machine_id=str(uuid7()))
+    assert (await record(client, token, unknown))[1:] == ("rejected", "machine_unknown")
+
+    pulled = {c["id"]: c["data"] for c in await pull_all(client, token)}
+    assert machines.items() <= pulled[str(row_id)].items()
+    assert pulled[str(plain_id)]["machine_id"] is None
+    listed = (await client.get("/api/v1/admin/spray-applications", headers=admin.headers)).json()
+    assert machines.items() <= next(a for a in listed if a["id"] == str(row_id)).items()
+
+    # An older app reverses without knowing the fields.
+    without = {k: v for k, v in mirror(payload, row_id).items() if k not in machines}
+    assert (await record(client, token, without))[1:] == ("accepted", None)

@@ -191,6 +191,8 @@ void main() {
       expect(stock['spray_application_id'], r.application.id);
       // Without a height the field is left out, as older servers reject unknown fields.
       expect(payload.containsKey('plant_height_cm'), isFalse);
+      expect(payload.containsKey('machine_id'), isFalse);
+      expect(payload.containsKey('implement_id'), isFalse);
 
       final stored = (await repo.watchAll().first).single;
       expect(stored.id, r.application.id);
@@ -218,6 +220,27 @@ void main() {
       final stored = (await repo.watchAll().first).single;
       expect(stored.plantHeightCm, 30);
       expect(_bookings.reversal(stored, r.stock).application.plantHeightCm, 30);
+    });
+
+    test('machine and implement are stored, sent and kept in a reversal (ADR-120)', () async {
+      final r = _bookings.create(
+        applicatorUserId: 'user-1',
+        startedAt: _start,
+        bbchStage: '61',
+        machineId: 'tractor',
+        implementId: 'sprayer',
+        plots: [(plotId: 'a', areaM2: 5000, crop: 'VITVI')],
+        items: [(productId: 'fungicide', dosePerHa: 0.4, total: 0.2)],
+      );
+      await repo.record(r);
+
+      final payload =
+          jsonDecode((await db.select(db.outbox).get()).first.payload) as Map<String, dynamic>;
+      expect((payload['machine_id'], payload['implement_id']), ('tractor', 'sprayer'));
+      final stored = (await repo.watchAll().first).single;
+      expect((stored.machineId, stored.implementId), ('tractor', 'sprayer'));
+      final reversal = _bookings.reversal(stored, r.stock).application;
+      expect((reversal.machineId, reversal.implementId), ('tractor', 'sprayer'));
     });
 
     test("the server's features are kept after a pull, empty for older servers", () async {
@@ -389,6 +412,20 @@ void main() {
 
     final columns = await db.customSelect('PRAGMA table_info(local_spray_applications)').get();
     expect(columns.map((c) => c.read<String>('name')), contains('plant_height_cm'));
+    expect(await db.pullCursor(), 0);
+  });
+
+  test('an update from schema 25 adds machine and implement and pulls again (ADR-120)', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.setPullCursor(42);
+    for (final column in ['machine_id', 'implement_id']) {
+      await db.customStatement('ALTER TABLE local_spray_applications DROP COLUMN $column');
+    }
+    await db.migration.onUpgrade(db.createMigrator(), 25, 26);
+
+    final columns = await db.customSelect('PRAGMA table_info(local_spray_applications)').get();
+    expect(columns.map((c) => c.read<String>('name')), containsAll(['machine_id', 'implement_id']));
     expect(await db.pullCursor(), 0);
   });
 }

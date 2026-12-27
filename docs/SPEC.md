@@ -238,6 +238,7 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 | Anwendungsfläche | `spray_application_plots` mit Schlagname, Flurstücken und behandelter Fläche |
 | Kulturpflanze mit EPPO-Code, BBCH-Stadium | `crop_eppo_code` (auf Äckern die Kultur der Saison, ab November die neue; davor bei zwei möglichen Kulturen wählbar, ADR-109), `bbch_stage` (im Betrieb immer Pflicht) |
 | Pflanzenhöhe in cm (freiwillig, wie in PSM-DOK) | `plant_height_cm` (ADR-076) |
+| Maschine und Anbaugerät (freiwillig, nicht im Export) | `machine_id`, `implement_id` (ADR-120) |
 | Lage des Einsatzorts | ein Punkt im Schlag (WGS 84, Breite/Länge), aus der Schlagform berechnet (ADR-076) |
 | Zusatzstoffe mit Zulassungsnummer und Genehmigungsende | Mittel, deren Zulassungsnummer in der BVL-Liste der Zusatzstoffe steht (ADR-076) |
 | Menge je Schlag | Anteil der Gesamtmenge nach behandelter Fläche (ADR-041) |

@@ -6,6 +6,7 @@ import '../../auth/auth_controller.dart';
 import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../farm/farm_type.dart';
+import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/crop_purpose.dart';
 import '../../plots/plot.dart';
@@ -20,6 +21,7 @@ import '../../sync/server_features.dart';
 import '../../tasks/done_task.dart';
 import '../../tasks/task.dart';
 import '../../tasks/task_record.dart';
+import '../../work/work_master.dart';
 import '../day_text.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
@@ -38,6 +40,7 @@ import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
+import '../work/work_session_edit_screen.dart';
 import '../work/work_session_texts.dart';
 import 'application_crop_choice.dart';
 import 'application_texts.dart';
@@ -73,6 +76,7 @@ class SprayApplicationEditScreen extends ConsumerWidget {
     final plots = ref.watch(plotsProvider);
     final products = ref.watch(productsProvider);
     final applications = ref.watch(sprayApplicationsProvider);
+    final machines = ref.watch(machinesProvider);
     final tasks = taskId == null ? null : ref.watch(tasksProvider);
     // The task of the plan is ticked with the record (ADR-114).
     if (planId != null || taskId != null) ref.watch(taskRecordsProvider);
@@ -87,6 +91,7 @@ class SprayApplicationEditScreen extends ConsumerWidget {
         (draft == null || (applicators?.hasValue ?? true)) &&
         // Only a help for filling in.
         !(draft == null && (applicators?.isLoading ?? false)) &&
+        !machines.isLoading &&
         !(sessions?.isLoading ?? false);
     final plan = plans.value?.where((p) => p.id == planId).firstOrNull;
     final error = plans.error ?? plots.error ?? products.error ?? applications.error;
@@ -123,6 +128,7 @@ class SprayApplicationEditScreen extends ConsumerWidget {
       recorded: recorded,
       plots: plots.value!,
       products: products.value!,
+      machines: machines.value ?? const [],
     );
   }
 }
@@ -156,6 +162,7 @@ class _ApplicationForm extends ConsumerStatefulWidget {
     required this.recorded,
     required this.plots,
     required this.products,
+    required this.machines,
     this.task,
     this.work,
     this.wanted,
@@ -180,6 +187,7 @@ class _ApplicationForm extends ConsumerStatefulWidget {
   final Set<String> recorded;
   final List<PlotInfo> plots;
   final List<ProductInfo> products;
+  final List<MachineInfo> machines;
 
   @override
   ConsumerState<_ApplicationForm> createState() => _ApplicationFormState();
@@ -190,6 +198,10 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   late String _applicatorId =
       widget.draftApplicatorId ?? ref.read(servicesProvider)!.session.user.id;
   late DateTime _start = _initialStart();
+
+  /// Taken over from the work, where somebody chose them already (ADR-120).
+  late String? _machineId = _knownMachine(widget.draft?.machineId ?? widget.work?.machineId);
+  late String? _implementId = _knownMachine(widget.draft?.implementId ?? widget.work?.implementId);
   late DateTime? _end = widget.draft == null ? widget.work?.end : null;
 
   /// The start is part of the record (§8) and never guessed: known from the work,
@@ -256,6 +268,12 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
 
   bool get _heightAllowed =>
       ref.read(serverFeaturesProvider).value?.contains(ServerFeature.plantHeight) ?? false;
+
+  String? _knownMachine(String? id) => widget.machines.any((m) => m.id == id) ? id : null;
+
+  /// Only with the machines module and on servers that know the fields (ADR-120).
+  bool _machinesAllowed({required bool modules, required Set<String>? features}) =>
+      modules && (features?.contains(ServerFeature.sprayMachines) ?? false);
 
   DateTime _initialStart() {
     if (widget.draft case final draft?) {
@@ -361,11 +379,17 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
     if (services == null) return;
+    final withMachines = _machinesAllowed(
+      modules: (ref.read(farmModulesProvider).value ?? FarmModules.defaults).machines,
+      features: ref.read(serverFeaturesProvider).value,
+    );
     final record = ApplicationBookings(userId: services.session.user.id).create(
       planId: widget.plan?.id,
       // The application of a plan finds its task by the plan, also on older servers.
       taskId: widget.draft?.taskId ?? (widget.plan == null ? widget.task?.id : null),
       applicatorUserId: _applicatorId,
+      machineId: withMachines ? _machineId : null,
+      implementId: withMachines ? _implementId : null,
       startedAt: _start,
       endedAt: _end,
       bbchStage: _bbch.text.trim(),
@@ -772,6 +796,33 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                     ),
                 ],
               ),
+              if (widget.machines.isNotEmpty &&
+                  _machinesAllowed(
+                    modules:
+                        (ref.watch(farmModulesProvider).value ?? FarmModules.defaults).machines,
+                    features: ref.watch(serverFeaturesProvider).value,
+                  ))
+                FormSection(
+                  title: l10n.formWithWhat,
+                  children: [
+                    FieldRow(
+                      children: [
+                        MachineField(
+                          label: l10n.workMachine,
+                          machines: widget.machines,
+                          value: _machineId,
+                          onChanged: (v) => _edit(() => _machineId = v),
+                        ),
+                        MachineField(
+                          label: l10n.workImplement,
+                          machines: widget.machines,
+                          value: _implementId,
+                          onChanged: (v) => _edit(() => _implementId = v),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               FormSection(
                 title: l10n.applStageWeather,
                 children: [

@@ -424,6 +424,8 @@ class SyncService {
                 planId: Value(d['plan_id'] as String?),
                 taskId: Value(d['task_id'] as String?),
                 applicatorUserId: d['applicator_user_id'] as String,
+                machineId: Value(d['machine_id'] as String?),
+                implementId: Value(d['implement_id'] as String?),
                 startedAt: DateTime.parse(d['started_at'] as String),
                 endedAt: Value(
                   d['ended_at'] == null ? null : DateTime.parse(d['ended_at'] as String),

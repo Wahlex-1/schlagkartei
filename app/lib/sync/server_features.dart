@@ -20,6 +20,9 @@ abstract final class ServerFeature {
 
   /// Crops have an intended use, applications keep it (ADR-113).
   static const cropPurpose = 'crop_purpose';
+
+  /// Applications keep machine and implement (ADR-120).
+  static const sprayMachines = 'spray_machines';
 }
 
 /// What the server understands: on mobile from the last pull, on the web always all,
@@ -34,6 +37,7 @@ final serverFeaturesProvider = StreamProvider<Set<String>>((ref) {
       ServerFeature.sprayPlanCrops,
       ServerFeature.doneTasks,
       ServerFeature.cropPurpose,
+      ServerFeature.sprayMachines,
     });
   }
   return db.watchKeyValue(AppDatabase.serverFeaturesKey).map(parseServerFeatures);

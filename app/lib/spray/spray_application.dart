@@ -87,6 +87,8 @@ class SprayApplicationInfo {
     required this.createdBy,
     this.planId,
     this.taskId,
+    this.machineId,
+    this.implementId,
     this.endedAt,
     this.waterLPerHa,
     this.plantHeightCm,
@@ -104,6 +106,8 @@ class SprayApplicationInfo {
     planId: j['plan_id'] as String?,
     taskId: j['task_id'] as String?,
     applicatorUserId: j['applicator_user_id'] as String,
+    machineId: j['machine_id'] as String?,
+    implementId: j['implement_id'] as String?,
     startedAt: DateTime.parse(j['started_at'] as String).toUtc(),
     endedAt: j['ended_at'] == null ? null : DateTime.parse(j['ended_at'] as String).toUtc(),
     bbchStage: j['bbch_stage'] as String,
@@ -131,6 +135,10 @@ class SprayApplicationInfo {
   /// The task this record makes done (ADR-112); not set for those of a plan.
   final String? taskId;
   final String applicatorUserId;
+
+  /// What was used, voluntary (ADR-120).
+  final String? machineId;
+  final String? implementId;
   final DateTime startedAt;
   final DateTime? endedAt;
 
@@ -161,6 +169,9 @@ class SprayApplicationInfo {
     // Left out when empty, as for older servers.
     'task_id': ?taskId,
     'applicator_user_id': applicatorUserId,
+    // Left out when empty, as for older servers.
+    'machine_id': ?machineId,
+    'implement_id': ?implementId,
     'started_at': startedAt.toIso8601String(),
     'ended_at': endedAt?.toIso8601String(),
     'bbch_stage': bbchStage,
@@ -234,6 +245,8 @@ class ApplicationBookings {
     Map<String, String> cropPurposes = const {},
     String? planId,
     String? taskId,
+    String? machineId,
+    String? implementId,
     DateTime? endedAt,
     double? waterLPerHa,
     double? plantHeightCm,
@@ -246,6 +259,8 @@ class ApplicationBookings {
       planId: planId,
       taskId: taskId,
       applicatorUserId: applicatorUserId,
+      machineId: machineId,
+      implementId: implementId,
       startedAt: startedAt,
       endedAt: endedAt,
       bbchStage: bbchStage,
@@ -300,6 +315,8 @@ class ApplicationBookings {
         planId: original.planId,
         taskId: original.taskId,
         applicatorUserId: original.applicatorUserId,
+        machineId: original.machineId,
+        implementId: original.implementId,
         startedAt: original.startedAt,
         endedAt: original.endedAt,
         bbchStage: original.bbchStage,

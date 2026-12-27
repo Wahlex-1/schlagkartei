@@ -11,6 +11,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../../spray/spray_application.dart';
 import '../../stock/stock.dart';
+import '../../work/work_master.dart';
 import '../day_text.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
@@ -22,6 +23,7 @@ import '../stock/stock_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
+import '../work/work_session_texts.dart';
 import 'application_texts.dart';
 
 /// One application with all record fields of docs/SPEC.md §8; reversal by
@@ -60,10 +62,16 @@ class SprayApplicationScreen extends ConsumerWidget {
     final reversed = reversedApplications(all.value!);
     final isReversed = reversed.contains(a.id);
     final canReverse = canReverseApplication(services, a, reversed);
+    final machines = {
+      for (final m in ref.watch(machinesProvider).value ?? const <MachineInfo>[]) m.id: m.name,
+    };
     final facts = <(String, String)>[
       (l10n.applStart, longDayTime(l10n, a.startedAt, locale)),
       if (a.endedAt != null) (l10n.applEnd, longDayTime(l10n, a.endedAt!, locale)),
       (l10n.applApplicator, applicatorName(l10n, applicators, a.applicatorUserId)),
+      if (a.machineId case final id?) (l10n.machineOne, machines[id] ?? l10n.sprayUnknown),
+      if (a.implementId case final id?)
+        (l10n.machineKindImplement, machines[id] ?? l10n.sprayUnknown),
       (l10n.applBbch, a.bbchStage),
       if (a.target != null) (l10n.applTarget, a.target!),
       if (a.plantHeightCm != null)

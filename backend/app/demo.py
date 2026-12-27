@@ -473,6 +473,9 @@ async def _protection(session: AsyncSession, today: date) -> str:
         if spray_type
         else []
     )
+    sprayer = await session.scalar(
+        select(Machine).where(Machine.kind == MachineKind.sprayer).order_by(Machine.id).limit(1)
+    )
     used: dict[str, Decimal] = {}
     applications = 0
     first_use: datetime | None = None
@@ -488,6 +491,7 @@ async def _protection(session: AsyncSession, today: date) -> str:
         area = Decimal(plot.area_m2_calc)
         application = SprayApplication(
             applicator_user_id=record.user_id,
+            implement_id=sprayer.id if sprayer else None,
             started_at=record.started_at,
             ended_at=record.ended_at,
             bbch_stage=treatment.bbch,

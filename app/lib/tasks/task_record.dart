@@ -126,6 +126,8 @@ class TaskWork {
     required this.crewIds,
     this.start,
     this.end,
+    this.machineId,
+    this.implementId,
     this.otherDays = const {},
   });
 
@@ -139,6 +141,10 @@ class TaskWork {
   /// Null where only the hours or nothing about the time is known.
   final DateTime? start;
   final DateTime? end;
+
+  /// Machine and implement of that day, null where the entries differ.
+  final String? machineId;
+  final String? implementId;
 
   /// Plots worked on other days only: they need a record of their own.
   final Set<String> otherDays;
@@ -170,12 +176,15 @@ TaskWork? taskWork(String taskId, Iterable<WorkSessionInfo> sessions, Iterable<S
   for (final p in today) {
     if (end == null || p.record.endedAt.isAfter(end)) end = p.record.endedAt;
   }
+  String? same(Iterable<String?> ids) => ids.toSet().length == 1 ? ids.first : null;
   return TaskWork(
     day: day,
     plotIds: plots,
     crewIds: {for (final p in today) ...p.session.crewUserIds}.toList(),
     start: timed ? today.first.record.startedAt : null,
     end: timed ? end : null,
+    machineId: same([for (final p in today) p.session.machineId]),
+    implementId: same([for (final p in today) p.session.implementId]),
     otherDays: {for (final p in parts) p.record.plotId!}.difference(plots),
   );
 }

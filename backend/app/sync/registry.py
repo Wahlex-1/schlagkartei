@@ -249,6 +249,8 @@ class SprayApplicationPayload(MovementPayload):
     plan_id: uuid.UUID | None = None
     task_id: uuid.UUID | None = None
     applicator_user_id: uuid.UUID
+    machine_id: uuid.UUID | None = None
+    implement_id: uuid.UUID | None = None
     started_at: AwareDatetime
     ended_at: AwareDatetime | None = None
     bbch_stage: str = Field(pattern=r"^\d{2}$")
@@ -797,6 +799,8 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "plan_id",
                 "task_id",
                 "applicator_user_id",
+                "machine_id",
+                "implement_id",
                 "started_at",
                 "ended_at",
                 "bbch_stage",

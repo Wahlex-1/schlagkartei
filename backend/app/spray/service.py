@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.deps import Principal
 from app.models import (
+    Machine,
     Plot,
     Product,
     ProductKind,
@@ -59,6 +60,9 @@ async def check_application(
         return "plan_unknown"
     if payload.task_id is not None and await session.get(Task, payload.task_id) is None:
         return "task_unknown"
+    machine_ids = list({m for m in (payload.machine_id, payload.implement_id) if m is not None})
+    if await _count(session, Machine, machine_ids) != len(machine_ids):
+        return "machine_unknown"
     plot_ids = [p.plot_id for p in payload.plots]
     if await _count(session, Plot, plot_ids) != len(plot_ids):
         return "plot_unknown"

@@ -61,7 +61,15 @@ class ChangeOut(BaseModel):
 # "spray_plan_crops": spray plans keep crop, growth stage and authorised use (ADR-111).
 # "done_tasks": tasks created as already done, `task_id` of an application (ADR-112).
 # "crop_purpose": intended use of a crop, also with an application (ADR-113).
-FEATURES = ["plant_height", "material_costs", "spray_plan_crops", "done_tasks", "crop_purpose"]
+# "spray_machines": machine and implement of an application (ADR-120).
+FEATURES = [
+    "plant_height",
+    "material_costs",
+    "spray_plan_crops",
+    "done_tasks",
+    "crop_purpose",
+    "spray_machines",
+]
 
 
 class PullResponse(BaseModel):

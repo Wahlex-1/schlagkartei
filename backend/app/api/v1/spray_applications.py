@@ -43,6 +43,8 @@ class SprayApplicationOut(BaseModel):
     plan_id: uuid.UUID | None
     task_id: uuid.UUID | None
     applicator_user_id: uuid.UUID
+    machine_id: uuid.UUID | None
+    implement_id: uuid.UUID | None
     started_at: datetime
     ended_at: datetime | None
     bbch_stage: str

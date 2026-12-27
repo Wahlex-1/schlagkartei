@@ -1832,5 +1832,21 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 
 **Folgen:**
 - Keine Änderung an Server, Datenbank, Rechnung oder Rechten.
-- Eine Anwendung speichert keine Maschine; das Formular kann sie deshalb nicht abfragen.
+- Eine Anwendung speicherte keine Maschine; seit ADR-120 geht das freiwillig.
 - Die Mittelliste fragt im Browser für jedes sichtbare Mittel die Buchungen ab, um den Einkaufspreis zu kennen.
+
+---
+
+## ADR-120 · Maschine bei einer Pflanzenschutz-Anwendung (27.12.2026)
+
+**Kontext:** Eine Anwendung hielt nicht fest, womit gespritzt wurde. Die Betriebsleitung möchte es eintragen können, aber nicht müssen.
+
+**Entscheidung:**
+- `spray_applications.machine_id` und `implement_id`, beide leer erlaubt, wie beim Arbeitseintrag (ADR-031). Der Server prüft nur, dass es die Maschine gibt (`machine_unknown`).
+- Das Formular fragt im Abschnitt „Womit“ nach Maschine und Anbaugerät, wenn das Modul Maschinen an ist und es Maschinen gibt. Wurden sie bei der Arbeit zur Aufgabe oder bei „Schon erledigt“ gewählt, sind sie übernommen und änderbar. Sonst bleibt das Feld leer; vorgeschlagen wird nichts.
+- Die Detailseite zeigt sie, wenn etwas eingetragen ist. Ein Storno übernimmt sie.
+- **Keine Stunden:** Betriebsstunden und Maschinenkosten kommen weiter nur aus der Arbeit, sonst zählten sie doppelt.
+- **Nicht im Export:** Die Angabe ist keine Pflicht nach SPEC §8, die Exportdateien bleiben unverändert.
+- Fähigkeit `spray_machines` im Pull (ADR-076): Die App zeigt die Felder nur, wenn der Server sie kennt.
+
+**Folgen:** Migration 0044, lokales Schema 26 (zieht einmal alles neu). Frühere Anwendungen bleiben ohne Angabe; ändern lassen sie sich nicht (Regel 2), nur stornieren und neu erfassen.

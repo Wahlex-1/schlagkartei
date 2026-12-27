@@ -246,6 +246,8 @@ class LocalSprayApplications extends Table {
   TextColumn get planId => text().nullable()();
   TextColumn get taskId => text().nullable()();
   TextColumn get applicatorUserId => text()();
+  TextColumn get machineId => text().nullable()();
+  TextColumn get implementId => text().nullable()();
   DateTimeColumn get startedAt => dateTime()();
   DateTimeColumn get endedAt => dateTime().nullable()();
   TextColumn get bbchStage => text()();
@@ -690,7 +692,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 25;
+  int get schemaVersion => 26;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -805,6 +807,11 @@ class AppDatabase extends _$AppDatabase {
         if (from >= 7 && !await _hasColumn('local_spray_application_plots', 'crop_purpose')) {
           await m.addColumn(localSprayApplicationPlots, localSprayApplicationPlots.cropPurpose);
         }
+      }
+      // Machine and implement of an application (ADR-120).
+      if (from >= 7 && from < 26 && !await _hasColumn('local_spray_applications', 'machine_id')) {
+        await m.addColumn(localSprayApplications, localSprayApplications.machineId);
+        await m.addColumn(localSprayApplications, localSprayApplications.implementId);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

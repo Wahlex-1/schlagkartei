@@ -7948,6 +7948,24 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _machineIdMeta = const VerificationMeta('machineId');
+  @override
+  late final GeneratedColumn<String> machineId = GeneratedColumn<String>(
+    'machine_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _implementIdMeta = const VerificationMeta('implementId');
+  @override
+  late final GeneratedColumn<String> implementId = GeneratedColumn<String>(
+    'implement_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _startedAtMeta = const VerificationMeta('startedAt');
   @override
   late final GeneratedColumn<DateTime> startedAt = GeneratedColumn<DateTime>(
@@ -8100,6 +8118,8 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
     planId,
     taskId,
     applicatorUserId,
+    machineId,
+    implementId,
     startedAt,
     endedAt,
     bbchStage,
@@ -8147,6 +8167,18 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
       );
     } else if (isInserting) {
       context.missing(_applicatorUserIdMeta);
+    }
+    if (data.containsKey('machine_id')) {
+      context.handle(
+        _machineIdMeta,
+        machineId.isAcceptableOrUnknown(data['machine_id']!, _machineIdMeta),
+      );
+    }
+    if (data.containsKey('implement_id')) {
+      context.handle(
+        _implementIdMeta,
+        implementId.isAcceptableOrUnknown(data['implement_id']!, _implementIdMeta),
+      );
     }
     if (data.containsKey('started_at')) {
       context.handle(
@@ -8259,6 +8291,14 @@ class $LocalSprayApplicationsTable extends LocalSprayApplications
         DriftSqlType.string,
         data['${effectivePrefix}applicator_user_id'],
       )!,
+      machineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}machine_id'],
+      ),
+      implementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}implement_id'],
+      ),
       startedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}started_at'],
@@ -8342,6 +8382,8 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
   final String? planId;
   final String? taskId;
   final String applicatorUserId;
+  final String? machineId;
+  final String? implementId;
   final DateTime startedAt;
   final DateTime? endedAt;
   final String bbchStage;
@@ -8363,6 +8405,8 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     this.planId,
     this.taskId,
     required this.applicatorUserId,
+    this.machineId,
+    this.implementId,
     required this.startedAt,
     this.endedAt,
     required this.bbchStage,
@@ -8391,6 +8435,12 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
       map['task_id'] = Variable<String>(taskId);
     }
     map['applicator_user_id'] = Variable<String>(applicatorUserId);
+    if (!nullToAbsent || machineId != null) {
+      map['machine_id'] = Variable<String>(machineId);
+    }
+    if (!nullToAbsent || implementId != null) {
+      map['implement_id'] = Variable<String>(implementId);
+    }
     map['started_at'] = Variable<DateTime>(startedAt);
     if (!nullToAbsent || endedAt != null) {
       map['ended_at'] = Variable<DateTime>(endedAt);
@@ -8440,6 +8490,8 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
       planId: planId == null && nullToAbsent ? const Value.absent() : Value(planId),
       taskId: taskId == null && nullToAbsent ? const Value.absent() : Value(taskId),
       applicatorUserId: Value(applicatorUserId),
+      machineId: machineId == null && nullToAbsent ? const Value.absent() : Value(machineId),
+      implementId: implementId == null && nullToAbsent ? const Value.absent() : Value(implementId),
       startedAt: Value(startedAt),
       endedAt: endedAt == null && nullToAbsent ? const Value.absent() : Value(endedAt),
       bbchStage: Value(bbchStage),
@@ -8470,6 +8522,8 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
       planId: serializer.fromJson<String?>(json['planId']),
       taskId: serializer.fromJson<String?>(json['taskId']),
       applicatorUserId: serializer.fromJson<String>(json['applicatorUserId']),
+      machineId: serializer.fromJson<String?>(json['machineId']),
+      implementId: serializer.fromJson<String?>(json['implementId']),
       startedAt: serializer.fromJson<DateTime>(json['startedAt']),
       endedAt: serializer.fromJson<DateTime?>(json['endedAt']),
       bbchStage: serializer.fromJson<String>(json['bbchStage']),
@@ -8498,6 +8552,8 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
       'planId': serializer.toJson<String?>(planId),
       'taskId': serializer.toJson<String?>(taskId),
       'applicatorUserId': serializer.toJson<String>(applicatorUserId),
+      'machineId': serializer.toJson<String?>(machineId),
+      'implementId': serializer.toJson<String?>(implementId),
       'startedAt': serializer.toJson<DateTime>(startedAt),
       'endedAt': serializer.toJson<DateTime?>(endedAt),
       'bbchStage': serializer.toJson<String>(bbchStage),
@@ -8524,6 +8580,8 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     Value<String?> planId = const Value.absent(),
     Value<String?> taskId = const Value.absent(),
     String? applicatorUserId,
+    Value<String?> machineId = const Value.absent(),
+    Value<String?> implementId = const Value.absent(),
     DateTime? startedAt,
     Value<DateTime?> endedAt = const Value.absent(),
     String? bbchStage,
@@ -8545,6 +8603,8 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     planId: planId.present ? planId.value : this.planId,
     taskId: taskId.present ? taskId.value : this.taskId,
     applicatorUserId: applicatorUserId ?? this.applicatorUserId,
+    machineId: machineId.present ? machineId.value : this.machineId,
+    implementId: implementId.present ? implementId.value : this.implementId,
     startedAt: startedAt ?? this.startedAt,
     endedAt: endedAt.present ? endedAt.value : this.endedAt,
     bbchStage: bbchStage ?? this.bbchStage,
@@ -8570,6 +8630,8 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
       applicatorUserId: data.applicatorUserId.present
           ? data.applicatorUserId.value
           : this.applicatorUserId,
+      machineId: data.machineId.present ? data.machineId.value : this.machineId,
+      implementId: data.implementId.present ? data.implementId.value : this.implementId,
       startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
       endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
       bbchStage: data.bbchStage.present ? data.bbchStage.value : this.bbchStage,
@@ -8596,6 +8658,8 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
           ..write('planId: $planId, ')
           ..write('taskId: $taskId, ')
           ..write('applicatorUserId: $applicatorUserId, ')
+          ..write('machineId: $machineId, ')
+          ..write('implementId: $implementId, ')
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
           ..write('bbchStage: $bbchStage, ')
@@ -8617,11 +8681,13 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     planId,
     taskId,
     applicatorUserId,
+    machineId,
+    implementId,
     startedAt,
     endedAt,
     bbchStage,
@@ -8638,7 +8704,7 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
     serverSeq,
     syncState,
     rejectReason,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -8647,6 +8713,8 @@ class LocalSprayApplication extends DataClass implements Insertable<LocalSprayAp
           other.planId == this.planId &&
           other.taskId == this.taskId &&
           other.applicatorUserId == this.applicatorUserId &&
+          other.machineId == this.machineId &&
+          other.implementId == this.implementId &&
           other.startedAt == this.startedAt &&
           other.endedAt == this.endedAt &&
           other.bbchStage == this.bbchStage &&
@@ -8670,6 +8738,8 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
   final Value<String?> planId;
   final Value<String?> taskId;
   final Value<String> applicatorUserId;
+  final Value<String?> machineId;
+  final Value<String?> implementId;
   final Value<DateTime> startedAt;
   final Value<DateTime?> endedAt;
   final Value<String> bbchStage;
@@ -8692,6 +8762,8 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
     this.planId = const Value.absent(),
     this.taskId = const Value.absent(),
     this.applicatorUserId = const Value.absent(),
+    this.machineId = const Value.absent(),
+    this.implementId = const Value.absent(),
     this.startedAt = const Value.absent(),
     this.endedAt = const Value.absent(),
     this.bbchStage = const Value.absent(),
@@ -8715,6 +8787,8 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
     this.planId = const Value.absent(),
     this.taskId = const Value.absent(),
     required String applicatorUserId,
+    this.machineId = const Value.absent(),
+    this.implementId = const Value.absent(),
     required DateTime startedAt,
     this.endedAt = const Value.absent(),
     required String bbchStage,
@@ -8744,6 +8818,8 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
     Expression<String>? planId,
     Expression<String>? taskId,
     Expression<String>? applicatorUserId,
+    Expression<String>? machineId,
+    Expression<String>? implementId,
     Expression<DateTime>? startedAt,
     Expression<DateTime>? endedAt,
     Expression<String>? bbchStage,
@@ -8767,6 +8843,8 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
       if (planId != null) 'plan_id': planId,
       if (taskId != null) 'task_id': taskId,
       if (applicatorUserId != null) 'applicator_user_id': applicatorUserId,
+      if (machineId != null) 'machine_id': machineId,
+      if (implementId != null) 'implement_id': implementId,
       if (startedAt != null) 'started_at': startedAt,
       if (endedAt != null) 'ended_at': endedAt,
       if (bbchStage != null) 'bbch_stage': bbchStage,
@@ -8792,6 +8870,8 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
     Value<String?>? planId,
     Value<String?>? taskId,
     Value<String>? applicatorUserId,
+    Value<String?>? machineId,
+    Value<String?>? implementId,
     Value<DateTime>? startedAt,
     Value<DateTime?>? endedAt,
     Value<String>? bbchStage,
@@ -8815,6 +8895,8 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
       planId: planId ?? this.planId,
       taskId: taskId ?? this.taskId,
       applicatorUserId: applicatorUserId ?? this.applicatorUserId,
+      machineId: machineId ?? this.machineId,
+      implementId: implementId ?? this.implementId,
       startedAt: startedAt ?? this.startedAt,
       endedAt: endedAt ?? this.endedAt,
       bbchStage: bbchStage ?? this.bbchStage,
@@ -8849,6 +8931,12 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
     }
     if (applicatorUserId.present) {
       map['applicator_user_id'] = Variable<String>(applicatorUserId.value);
+    }
+    if (machineId.present) {
+      map['machine_id'] = Variable<String>(machineId.value);
+    }
+    if (implementId.present) {
+      map['implement_id'] = Variable<String>(implementId.value);
     }
     if (startedAt.present) {
       map['started_at'] = Variable<DateTime>(startedAt.value);
@@ -8913,6 +9001,8 @@ class LocalSprayApplicationsCompanion extends UpdateCompanion<LocalSprayApplicat
           ..write('planId: $planId, ')
           ..write('taskId: $taskId, ')
           ..write('applicatorUserId: $applicatorUserId, ')
+          ..write('machineId: $machineId, ')
+          ..write('implementId: $implementId, ')
           ..write('startedAt: $startedAt, ')
           ..write('endedAt: $endedAt, ')
           ..write('bbchStage: $bbchStage, ')
@@ -25439,6 +25529,8 @@ typedef $$LocalSprayApplicationsTableCreateCompanionBuilder =
       Value<String?> planId,
       Value<String?> taskId,
       required String applicatorUserId,
+      Value<String?> machineId,
+      Value<String?> implementId,
       required DateTime startedAt,
       Value<DateTime?> endedAt,
       required String bbchStage,
@@ -25463,6 +25555,8 @@ typedef $$LocalSprayApplicationsTableUpdateCompanionBuilder =
       Value<String?> planId,
       Value<String?> taskId,
       Value<String> applicatorUserId,
+      Value<String?> machineId,
+      Value<String?> implementId,
       Value<DateTime> startedAt,
       Value<DateTime?> endedAt,
       Value<String> bbchStage,
@@ -25504,6 +25598,12 @@ class $$LocalSprayApplicationsTableFilterComposer
     column: $table.applicatorUserId,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get machineId =>
+      $composableBuilder(column: $table.machineId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get implementId =>
+      $composableBuilder(column: $table.implementId, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => ColumnFilters(column));
@@ -25580,6 +25680,12 @@ class $$LocalSprayApplicationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get machineId =>
+      $composableBuilder(column: $table.machineId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get implementId =>
+      $composableBuilder(column: $table.implementId, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => ColumnOrderings(column));
 
@@ -25651,6 +25757,12 @@ class $$LocalSprayApplicationsTableAnnotationComposer
 
   GeneratedColumn<String> get applicatorUserId =>
       $composableBuilder(column: $table.applicatorUserId, builder: (column) => column);
+
+  GeneratedColumn<String> get machineId =>
+      $composableBuilder(column: $table.machineId, builder: (column) => column);
+
+  GeneratedColumn<String> get implementId =>
+      $composableBuilder(column: $table.implementId, builder: (column) => column);
 
   GeneratedColumn<DateTime> get startedAt =>
       $composableBuilder(column: $table.startedAt, builder: (column) => column);
@@ -25736,6 +25848,8 @@ class $$LocalSprayApplicationsTableTableManager
                 Value<String?> planId = const Value.absent(),
                 Value<String?> taskId = const Value.absent(),
                 Value<String> applicatorUserId = const Value.absent(),
+                Value<String?> machineId = const Value.absent(),
+                Value<String?> implementId = const Value.absent(),
                 Value<DateTime> startedAt = const Value.absent(),
                 Value<DateTime?> endedAt = const Value.absent(),
                 Value<String> bbchStage = const Value.absent(),
@@ -25758,6 +25872,8 @@ class $$LocalSprayApplicationsTableTableManager
                 planId: planId,
                 taskId: taskId,
                 applicatorUserId: applicatorUserId,
+                machineId: machineId,
+                implementId: implementId,
                 startedAt: startedAt,
                 endedAt: endedAt,
                 bbchStage: bbchStage,
@@ -25782,6 +25898,8 @@ class $$LocalSprayApplicationsTableTableManager
                 Value<String?> planId = const Value.absent(),
                 Value<String?> taskId = const Value.absent(),
                 required String applicatorUserId,
+                Value<String?> machineId = const Value.absent(),
+                Value<String?> implementId = const Value.absent(),
                 required DateTime startedAt,
                 Value<DateTime?> endedAt = const Value.absent(),
                 required String bbchStage,
@@ -25804,6 +25922,8 @@ class $$LocalSprayApplicationsTableTableManager
                 planId: planId,
                 taskId: taskId,
                 applicatorUserId: applicatorUserId,
+                machineId: machineId,
+                implementId: implementId,
                 startedAt: startedAt,
                 endedAt: endedAt,
                 bbchStage: bbchStage,

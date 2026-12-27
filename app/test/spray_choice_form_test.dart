@@ -18,6 +18,7 @@ import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_plan_edit_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_plan_screen.dart';
 import 'package:schlagkartei/ui/theme.dart';
+import 'package:schlagkartei/ui/work/work_session_edit_screen.dart';
 
 /// Crop choice, growth stage and authorised uses in the forms (ADR-111), against a
 /// small farm server in memory.
@@ -28,6 +29,10 @@ class _Server {
 
   /// Three maize fields and a product for silage maize only.
   var maize = false;
+
+  /// The farm's machines and whether the module is on (ADR-120).
+  var machines = <String>[];
+  var machinesModule = true;
 
   Map<String, Object?> _plot(
     String id,
@@ -112,7 +117,12 @@ class _Server {
       'expires_in': 3600,
       'refresh_token': 'r',
     },
-    ('GET', '/api/v1/settings/modules') => {'spray': true, 'stock': false, 'version': 1},
+    ('GET', '/api/v1/settings/modules') => {
+      'spray': true,
+      'stock': false,
+      'machines': machinesModule,
+      'version': 1,
+    },
     ('GET', '/api/v1/settings/farm-type') => {'vineyard': true, 'arable': true, 'version': 1},
     ('GET', '/api/v1/admin/plots') => [
       _plot('v1', 'Kirchberg'),
@@ -147,6 +157,9 @@ class _Server {
       },
     ],
     ('GET', '/api/v1/admin/spray-plans') => [?plan],
+    ('GET', '/api/v1/admin/machines') => [
+      for (final name in machines) {'id': name, 'name': name, 'active': true, 'version': 1},
+    ],
     ('POST', '/api/v1/admin/spray-plans') => saved = body,
     ('GET', _) => const <Object?>[],
     _ => null,
@@ -377,5 +390,31 @@ void main() {
     await open(tester, const SprayPlanScreen(planId: 'plan'));
     expect(find.textContaining('BBCH 31 bis 69'), findsOneWidget);
     expect(find.textContaining('BBCH 13 bis 29'), findsNothing);
+  });
+
+  testWidgets('an application asks for machine and implement, empty at first', (tester) async {
+    server.machines = ['Schlepper', 'Tunnelsprühgerät'];
+    await open(tester, const SprayApplicationEditScreen());
+    expect(find.text(l10n.formWithWhat), findsOneWidget);
+    expect(find.text(l10n.workMachineNone), findsNWidgets(2));
+    await tap(tester, find.byType(MachineField).last);
+    await tap(tester, find.text('Tunnelsprühgerät').last);
+    expect(find.text('Tunnelsprühgerät'), findsOneWidget);
+    expect(find.text(l10n.workMachineNone), findsOneWidget);
+  });
+
+  testWidgets('without machines or their module nothing is asked', (tester) async {
+    await open(tester, const SprayApplicationEditScreen());
+    expect(find.byType(MachineField), findsNothing);
+    expect(find.text(l10n.applStageWeather), findsOneWidget);
+  });
+
+  testWidgets('with the module switched off nothing is asked', (tester) async {
+    server
+      ..machines = ['Schlepper']
+      ..machinesModule = false;
+    await open(tester, const SprayApplicationEditScreen());
+    expect(find.byType(MachineField), findsNothing);
+    expect(find.text(l10n.applStageWeather), findsOneWidget);
   });
 }

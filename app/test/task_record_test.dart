@@ -307,11 +307,13 @@ WorkSessionInfo _work(
   String type = 'plant_protection',
   String source = 'manual',
   List<String> crew = const ['u'],
+  String? machine,
 }) => const WorkBookings(userId: 'u').create(
   crewUserIds: crew,
   workTypeId: type,
   taskId: 't1',
   source: source,
+  machineId: machine,
   segments: [
     for (final MapEntry(:key, :value) in plots.entries)
       WorkSegment(
@@ -429,6 +431,17 @@ void main() {
       ]);
       expect(foreign.recorded, isEmpty);
       expect(foreign.unlinked, {(day, 'p1')});
+    });
+
+    test('the machine of the work is known where the entries agree (ADR-120)', () {
+      final eight = DateTime.utc(2027, 3, 2, 8);
+      final first = _work({'p1': eight}, machine: 'm1');
+      expect(taskWork('t1', [first], ['p1', 'p2'])!.machineId, 'm1');
+      expect(taskWork('t1', [first], ['p1', 'p2'])!.implementId, isNull);
+      final same = _work({'p2': eight}, machine: 'm1');
+      expect(taskWork('t1', [first, same], ['p1', 'p2'])!.machineId, 'm1');
+      final other = _work({'p2': eight}, machine: 'm2');
+      expect(taskWork('t1', [first, other], ['p1', 'p2'])!.machineId, isNull);
     });
 
     test('recorded work tells day, time and people of its last day', () {
