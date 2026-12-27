@@ -1,10 +1,11 @@
 """Tasks: planned by `admin` online, read by everyone (docs/SPEC.md §2, §4, ADR-032).
+Those of `staff` come by push (ADR-126).
 
 Devices get tasks and task events by pull; the web client reads them here.
 """
 
 import uuid
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 from fastapi import APIRouter, Response, status
@@ -16,6 +17,7 @@ from app.errors import ApiError
 from app.json_sql import as_text, json_list, model_object
 from app.models import Plot, Task, TaskEvent, TaskEventKind, TaskPriority, User, WorkType
 from app.tasks.done import DoneTaskIn, UniqueIds, create_done_task
+from app.tasks.erase import erase_task
 from app.tasks.materials import (
     MaterialsIn,
     TaskMaterialOut,
@@ -67,6 +69,8 @@ class TaskOut(BaseModel):
     spray_plan_id: uuid.UUID | None
     fertiliser_plan_id: uuid.UUID | None
     needs_record: bool
+    created_by: uuid.UUID | None
+    provisional_until: datetime | None
     active: bool
     version: int
     created_at: datetime
@@ -145,7 +149,7 @@ def _set_fields(task: Task, body: TaskIn, materials: dict[str, Any]) -> None:
 
 async def _get_task(session: SessionDep, task_id: uuid.UUID, version: int) -> Task:
     task = await session.get(Task, task_id)
-    if task is None:
+    if task is None or task.erased_at is not None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "task_not_found")
     if task.version != version:
         raise ApiError(status.HTTP_409_CONFLICT, "version_conflict")
@@ -176,7 +180,12 @@ async def list_tasks(principal: PrincipalDep, session: SessionDep) -> Response:
 
 @router.get("/tasks/events", response_model=list[TaskEventOut])
 async def list_task_events(principal: PrincipalDep, session: SessionDep) -> Response:
-    query = select(as_text(model_object(TaskEventOut, TaskEvent))).order_by(TaskEvent.ts)
+    query = (
+        select(as_text(model_object(TaskEventOut, TaskEvent)))
+        # A comment of an erased task is gone with it (ADR-126).
+        .where(TaskEvent.task_id.not_in(select(Task.id).where(Task.erased_at.is_not(None))))
+        .order_by(TaskEvent.ts)
+    )
     condition = assigned_tasks(principal)
     if condition is not None:
         query = query.where(TaskEvent.task_id.in_(select(Task.id).where(condition)))
@@ -185,13 +194,13 @@ async def list_task_events(principal: PrincipalDep, session: SessionDep) -> Resp
 
 @router.get("/admin/tasks", response_model=list[TaskOut])
 async def list_all_tasks(_: AdminDep, session: SessionDep) -> Response:
-    return await json_list(session, _task_rows())
+    return await json_list(session, _task_rows().where(Task.erased_at.is_(None)))
 
 
 @router.post("/admin/tasks", status_code=status.HTTP_201_CREATED)
-async def create_task(body: TaskIn, _: AdminDep, session: SessionDep) -> TaskOut:
+async def create_task(body: TaskIn, principal: AdminDep, session: SessionDep) -> TaskOut:
     work_type = await _check_refs(session, body)
-    task = Task()
+    task = Task(created_by=principal.user.id)
     _set_fields(task, body, await _material_values(session, task, body, work_type))
     session.add(task)
     return await _commit(session, task)
@@ -228,5 +237,19 @@ async def patch_task(
     task_id: uuid.UUID, body: TaskPatch, _: AdminDep, session: SessionDep
 ) -> TaskOut:
     task = await _get_task(session, task_id, body.version)
+    # Fixed after a week; it can still be cancelled (ADR-126).
+    if (
+        not body.active
+        and task.provisional_until is not None
+        and datetime.now(UTC) >= task.provisional_until
+    ):
+        raise ApiError(status.HTTP_409_CONFLICT, "task_fixed")
     task.active = body.active
     return await _commit(session, task)
+
+
+@router.delete("/admin/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_task(task_id: uuid.UUID, principal: AdminDep, session: SessionDep) -> Response:
+    """Erases a provisional task with all that was booked for it (ADR-126)."""
+    await erase_task(session, principal, task_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

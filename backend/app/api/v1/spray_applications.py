@@ -18,6 +18,7 @@ from app.json_sql import as_text, children, json_list, model_object, or_empty
 from app.models import SprayApplication, SprayApplicationItem, SprayApplicationPlot, User
 from app.spray.export import ExportFormat, ExportOrder, export_rows, to_csv, to_json, to_pdf
 from app.spray.service import APPLICATOR_ROLES
+from app.tasks.erase import not_erased
 
 router = APIRouter(prefix="/admin", tags=["spray-applications"])
 
@@ -81,6 +82,7 @@ async def list_spray_applications(
         )
         .outerjoin(plots, plots.c.parent_id == SprayApplication.id)
         .outerjoin(items, items.c.parent_id == SprayApplication.id)
+        .where(not_erased(SprayApplication))
         .order_by(SprayApplication.started_at.desc(), SprayApplication.id)
     )
     if since is not None:

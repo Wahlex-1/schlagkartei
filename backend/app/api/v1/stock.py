@@ -15,6 +15,7 @@ from sqlalchemy.orm import aliased
 from app.auth.deps import AdminDep, SessionDep
 from app.models import StockMovement, StockMovementKind, User
 from app.stock import service
+from app.tasks.erase import movement_not_erased
 
 router = APIRouter(prefix="/admin", tags=["stock"])
 
@@ -60,7 +61,7 @@ async def list_movements(
     rows = await session.execute(
         select(StockMovement, author.display_name)
         .join(author, author.id == StockMovement.created_by)
-        .where(StockMovement.product_id == product_id)
+        .where(StockMovement.product_id == product_id, movement_not_erased())
         .order_by(StockMovement.ts.desc(), StockMovement.created_at.desc())
     )
     return [

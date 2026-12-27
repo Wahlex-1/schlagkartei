@@ -133,9 +133,10 @@ async def _push_one(session: AsyncSession, principal: Principal, change: PushCha
 
     existing = await session.get(table.model, change.id)
     if existing is not None:
-        same_content = (
-            getattr(existing, "created_by", None) == principal.user.id
-            and table.push_payload.model_validate(existing) == payload
+        same_content = getattr(existing, "created_by", None) == principal.user.id and (
+            table.push_same(existing, payload)
+            if table.push_same is not None
+            else table.push_payload.model_validate(existing) == payload
         )
         if same_content:
             return PushResult(change.id, PushStatus.duplicate)

@@ -61,6 +61,7 @@ from app.models import (
     Task,
     TaskEvent,
     TaskEventKind,
+    TaskPriority,
     TrackChunk,
     User,
     UserRole,
@@ -73,7 +74,9 @@ from app.models import (
 from app.plots.purposes import PURPOSE_PATTERN
 from app.spray.service import check_application, store_application
 from app.stock.service import check_movement
+from app.tasks.materials import MaterialsIn
 from app.tasks.service import check_event
+from app.tasks.staff import check_task, same_task, store_task
 from app.work.gps import GPS_SETTINGS_KEY
 from app.work.service import (
     check_session,
@@ -125,6 +128,8 @@ class SyncTable:
     push_roles: frozenset[UserRole] = field(default_factory=frozenset)
     push_check: PushCheck | None = None
     push_store: PushStore | None = None
+    # Whether a stored row is what the payload brings again, where fields differ.
+    push_same: Callable[[Any, Any], bool] | None = None
 
     def change(self) -> ColumnElement[str]:
         """A row as the client gets it, written by the database (ADR-123)."""
@@ -440,6 +445,29 @@ class TrackChunkPayload(MovementPayload):
 
 
 # --- task_events ---------------------------------------------------------------
+
+
+class TaskPayload(MovementPayload, MaterialsIn):
+    """A task created by `staff`, also offline (ADR-126); changed only by `admin`."""
+
+    title: str | None = Field(default=None, max_length=200)
+    work_type_id: uuid.UUID
+    plot_ids: list[uuid.UUID] = Field(min_length=1, max_length=1000)
+    due_date: date | None = None
+    priority: TaskPriority = TaskPriority.normal
+    assigned_user_ids: list[uuid.UUID] = Field(default_factory=list, max_length=100)
+    notes: str | None = Field(default=None, max_length=5000)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> "TaskPayload":
+        if self.corrects_id is not None:
+            raise ValueError("a task is not corrected by push")
+        for ids in (self.plot_ids, self.assigned_user_ids):
+            if len(set(ids)) != len(ids):
+                raise ValueError("ids must be unique")
+        self.title = (self.title or "").strip() or None
+        self.notes = (self.notes or "").strip() or None
+        return self
 
 
 class TaskEventPayload(MovementPayload):
@@ -884,7 +912,15 @@ SYNC_TABLES: dict[str, SyncTable] = {
                 "spray_plan_id",
                 "fertiliser_plan_id",
                 "needs_record",
+                "created_by",
+                "provisional_until",
+                "erased_at",
             ),
+            push_payload=TaskPayload,
+            push_roles=frozenset({UserRole.admin, UserRole.staff}),
+            push_check=check_task,
+            push_store=store_task,
+            push_same=same_task,
         ),
         SyncTable(
             name="task_events",

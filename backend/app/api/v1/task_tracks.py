@@ -50,7 +50,7 @@ class LiveTrackOut(BaseModel):
 
 async def _task_for(session: SessionDep, principal: PrincipalDep, task_id: uuid.UUID) -> Task:
     task = await session.get(Task, task_id)
-    if task is None:
+    if task is None or task.erased_at is not None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "task_unknown")
     if not may_work_on(principal.user, task):
         raise ApiError(status.HTTP_403_FORBIDDEN, "task_forbidden")

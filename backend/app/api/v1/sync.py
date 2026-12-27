@@ -68,6 +68,7 @@ class ChangeOut(BaseModel):
 # "spray_machines": machine and implement of an application (ADR-120).
 # "task_materials": tasks carry products, treatment and draft state; plans are read only
 # (ADR-124).
+# "staff_tasks": `staff` creates tasks by push, `admin` may erase them for a week (ADR-126).
 FEATURES = [
     "plant_height",
     "material_costs",
@@ -76,6 +77,7 @@ FEATURES = [
     "crop_purpose",
     "spray_machines",
     "task_materials",
+    "staff_tasks",
 ]
 
 

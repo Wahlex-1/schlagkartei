@@ -284,7 +284,7 @@ async def create_done_task(
     is_new = task is None
     same = True
     if task is None:
-        task = Task(id=body.id, **values)
+        task = Task(id=body.id, created_by=user_id, **values)
         session.add(task)
         await session.flush()
     else:

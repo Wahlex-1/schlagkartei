@@ -61,6 +61,13 @@ class Task(MasterDataMixin, Base):
     # Created as done with its application or fertiliser records: only valid ones make
     # its plots done, neither work nor a tick by hand (ADR-112).
     needs_record: Mapped[bool] = mapped_column(server_default=text("false"))
+    # Null for tasks from before ADR-126.
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    # Only for tasks created by `staff`: until then `admin` may erase the task with all
+    # that was booked for it, afterwards it stays (ADR-126).
+    provisional_until: Mapped[datetime | None]
+    # Erased: an empty shell that tells the devices to drop it (ADR-126).
+    erased_at: Mapped[datetime | None]
 
 
 class TaskEventKind(StrEnum):

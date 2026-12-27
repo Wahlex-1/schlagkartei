@@ -13,6 +13,7 @@ from sqlalchemy import select
 from app.auth.deps import AdminDep, PrincipalDep, SessionDep
 from app.json_sql import as_text, children, json_list, model_object, or_empty
 from app.models import TrackChunk, User, WorkRecord, WorkSession, WorkSource
+from app.tasks.erase import not_erased
 from app.work.service import sessions_visible, users_visible
 
 router = APIRouter(tags=["work-sessions"])
@@ -59,6 +60,7 @@ async def list_work_sessions(
     query = (
         select(as_text(model_object(WorkSessionOut, WorkSession, records=or_empty(records.c.rows))))
         .outerjoin(records, records.c.parent_id == WorkSession.id)
+        .where(not_erased(WorkSession))
         .order_by(WorkSession.started_at.desc(), WorkSession.id)
     )
     condition = sessions_visible(principal)
