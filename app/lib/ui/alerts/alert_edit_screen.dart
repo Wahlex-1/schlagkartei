@@ -19,8 +19,7 @@ import '../plots/plot_layers.dart';
 import '../plots/plots_screen.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/form_blocks.dart';
-import '../widgets/readable.dart';
+import '../widgets/form_parts.dart';
 import 'alert_texts.dart';
 import 'photo_picker.dart';
 
@@ -122,7 +121,7 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
   Future<void> _save() async {
     setState(() => _submitted = true);
     final category = _category;
-    if (showFirstError({
+    if (showFirstError(context, {
           _categoryField: category == null,
           _subtypeField: _subtype == _other && _text.text.trim().isEmpty,
           _placeField: _point == null && _plotId == null,
@@ -179,20 +178,9 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
       child: Scaffold(
         appBar: PageBar(
           title: Text(l10n.alertNew),
-          // On a phone the button is at the bottom, in reach of the thumb.
-          actions: [
-            if (Readable.isWide(context))
-              SaveAction(label: l10n.save, onPressed: _busy ? null : _save),
-          ],
+          actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
         ),
         body: FormBody(
-          bottom: Readable.isWide(context)
-              ? null
-              : FilledButton.icon(
-                  icon: const Icon(Icons.save),
-                  label: Text(l10n.save),
-                  onPressed: _busy ? null : _save,
-                ),
           children: [
             FormSection(
               title: l10n.formWhat,
@@ -364,6 +352,7 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
                 ),
               ],
             ),
+            SaveAtEnd(label: l10n.save, onPressed: _busy ? null : _save),
           ],
         ),
       ),

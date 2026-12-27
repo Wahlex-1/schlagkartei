@@ -16,7 +16,7 @@ import '../alerts/photo_picker.dart';
 import '../day_text.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
@@ -471,7 +471,7 @@ class _EntryDialogState extends State<_EntryDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
           onPressed: () {
-            if (!checkForm(_form)) return;
+            if (!checkForm(context, _form)) return;
             final note = _note.text.trim();
             Navigator.pop<_Entry>(context, (
               hours: widget.withHours ? Units.parse(_hours.text) : null,
@@ -584,7 +584,7 @@ class _ItemDialogState extends State<_ItemDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
           onPressed: () {
-            if (!checkForm(_form)) return;
+            if (!checkForm(context, _form)) return;
             final days = _days.text.trim();
             Navigator.pop(context, {
               'title': _title.text.trim(),

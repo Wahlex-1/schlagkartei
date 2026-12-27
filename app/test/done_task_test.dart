@@ -523,7 +523,7 @@ void main() {
         prefill: const TaskPrefill(done: true, workTypeId: 'pruning', plotIds: ['p1', 'p2']),
       );
       await tester.scrollUntilVisible(
-        find.text(l10n.formMoreDetails),
+        find.text(l10n.formMore),
         300,
         scrollable: find.byType(Scrollable).first,
       );
@@ -534,7 +534,7 @@ void main() {
         tester,
         prefill: const TaskPrefill(workTypeId: 'pruning', plotIds: ['p1', 'p2']),
       );
-      await tap(tester, l10n.formMoreDetails);
+      await tap(tester, l10n.formMore);
       expect(find.text(l10n.taskPriority), findsOneWidget);
       await tap(tester, l10n.taskDoneSwitch);
       expect(find.text(l10n.taskPriority), findsNothing);
@@ -563,7 +563,7 @@ void main() {
 
     testWidgets('offline the entries stay and the retry repeats the same request', (tester) async {
       await open(tester, prefill: prefill('pruning'));
-      await tap(tester, l10n.formMoreDetails);
+      await tap(tester, l10n.formMore);
       await tester.enterText(find.widgetWithText(TextField, l10n.taskTitleLabel), 'Nachschnitt');
       server.offline = true;
       await tap(tester, l10n.save);

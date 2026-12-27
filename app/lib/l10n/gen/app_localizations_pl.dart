@@ -22,6 +22,15 @@ class AppLocalizationsPl extends AppLocalizations {
   String get formMore => 'Więcej danych';
 
   @override
+  String get fertFertiliserMoreContents => 'Aktywny, notatka';
+
+  @override
+  String get fertNeedMoreContents => 'Data ustalenia, własne wartości, notatka';
+
+  @override
+  String get applMoreContents => 'Agrofag, wysokość roślin, notatka';
+
+  @override
   String formCheck(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1328,9 +1337,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get applEndNone => 'Koniec (opcjonalnie)';
 
   @override
-  String get applEndClear => 'Usuń koniec';
-
-  @override
   String get applEndBeforeStart => 'Koniec jest przed początkiem.';
 
   @override
@@ -2036,9 +2042,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get recordMoreDetails => 'Więcej danych';
-
-  @override
-  String get formMoreDetails => 'Więcej danych';
 
   @override
   String get formTranslations => 'Tłumaczenia';

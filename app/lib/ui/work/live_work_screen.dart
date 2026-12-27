@@ -28,7 +28,7 @@ import '../spray/spray_texts.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'crew_field.dart';
@@ -152,7 +152,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     final type = _type;
     final services = ref.read(servicesProvider);
     final store = services?.liveWork;
-    showFirstError({_typeField: type == null});
+    showFirstError(context, {_typeField: type == null});
     if (type == null || services == null || store == null) return;
     final task = _task;
     final l10n = AppLocalizations.of(context);
@@ -292,19 +292,21 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
             FormSection(
               title: l10n.formWithWhat,
               children: [
-                FieldPair(
-                  MachineField(
-                    label: l10n.workMachine,
-                    machines: machines,
-                    value: _machineId,
-                    onChanged: (v) => setState(() => _machineId = v),
-                  ),
-                  MachineField(
-                    label: l10n.workImplement,
-                    machines: machines,
-                    value: _implementId,
-                    onChanged: (v) => setState(() => _implementId = v),
-                  ),
+                FieldRow(
+                  children: [
+                    MachineField(
+                      label: l10n.workMachine,
+                      machines: machines,
+                      value: _machineId,
+                      onChanged: (v) => setState(() => _machineId = v),
+                    ),
+                    MachineField(
+                      label: l10n.workImplement,
+                      machines: machines,
+                      value: _implementId,
+                      onChanged: (v) => setState(() => _implementId = v),
+                    ),
+                  ],
                 ),
                 // A warning only; the machine may still be used (ADR-039).
                 for (final id in {?_machineId, ?_implementId})

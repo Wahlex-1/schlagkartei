@@ -9,16 +9,15 @@ import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../data/database.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/spray_application.dart';
 import '../../sync/server_features.dart';
+import '../day_text.dart';
 import '../home_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/products_screen.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
 import '../widgets/grouped_list.dart';
 import 'application_texts.dart';
 import 'export_dialog.dart';
@@ -96,7 +95,7 @@ class _ApplicationList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
+    final plots = ref.watch(knownPlotsProvider);
     final products = {
       for (final p in ref.watch(productsProvider).value ?? const <ProductInfo>[]) p.id: p,
     };
@@ -133,7 +132,7 @@ class _ApplicationList extends ConsumerWidget {
               [
                 plotNames.join(', '),
                 [
-                  momentText(l10n, a.startedAt, locale),
+                  longDayTime(l10n, a.startedAt, locale),
                   Units.area(a.treatedAreaM2, locale),
                   if (a.isReversal) l10n.applReversal,
                   if (reversed.contains(a.id)) l10n.applReversed,

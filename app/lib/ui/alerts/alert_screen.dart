@@ -123,7 +123,7 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
     final a = all.value?.where((x) => x.id == widget.alertId).firstOrNull;
     final subtypes = ref.watch(alertSubtypesProvider).value ?? const <AlertSubtypeInfo>[];
     final plotList = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
-    final plots = {for (final p in plotList) p.id: p};
+    final plots = ref.watch(knownPlotsProvider);
     final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
 
     if (a == null) {

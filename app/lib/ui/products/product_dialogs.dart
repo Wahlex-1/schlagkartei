@@ -154,7 +154,7 @@ class _ProductDialogState extends ConsumerState<_ProductDialog> {
             });
       if (mounted) Navigator.pop(context, saved);
     } on Object catch (e) {
-      if (mounted) showSnack(context, productErrorText(l10n, e));
+      if (mounted) showSheetError(context, productErrorText(l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

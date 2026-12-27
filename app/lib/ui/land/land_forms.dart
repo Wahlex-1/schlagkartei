@@ -15,7 +15,7 @@ import '../../land/land.dart';
 import '../messages.dart';
 import '../plots/parcel_picker.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 import 'land_texts.dart';
 
 // --- shared ---------------------------------------------------------------------------
@@ -72,7 +72,12 @@ class _FormPage extends StatelessWidget {
           SaveAction(label: l10n.save, onPressed: busy ? null : onSave),
         ],
       ),
-      body: FormBody(children: children),
+      body: FormBody(
+        children: [
+          ...children,
+          SaveAtEnd(label: l10n.save, onPressed: busy ? null : onSave),
+        ],
+      ),
     );
   }
 }
@@ -219,7 +224,7 @@ class _LandParcelsAddScreenState extends ConsumerState<LandParcelsAddScreen>
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
     setState(() => submitted = true);
-    if (showFirstError({_picker: _picked.isEmpty})) return;
+    if (showFirstError(context, {_picker: _picked.isEmpty})) return;
     var added = 0;
     final failed = <String>[];
     await saving((api) async {
@@ -338,7 +343,7 @@ class _LessorFormScreenState extends ConsumerState<_LessorFormBody> with _Saving
 
   Future<void> _save() async {
     setState(() => submitted = true);
-    if (showFirstError({_nameField: _text(_name) == null})) return;
+    if (showFirstError(context, {_nameField: _text(_name) == null})) return;
     final body = {
       'name': _text(_name),
       'address': _text(_address),
@@ -399,19 +404,21 @@ class _LessorFormScreenState extends ConsumerState<_LessorFormBody> with _Saving
               maxLines: 3,
               minLines: 1,
             ),
-            FieldPair(
-              TextField(
-                controller: _phone,
-                decoration: InputDecoration(labelText: l10n.landPhone),
-                inputFormatters: [LengthLimitingTextInputFormatter(100)],
-                keyboardType: TextInputType.phone,
-              ),
-              TextField(
-                controller: _email,
-                decoration: InputDecoration(labelText: l10n.landEmail),
-                inputFormatters: [LengthLimitingTextInputFormatter(200)],
-                keyboardType: TextInputType.emailAddress,
-              ),
+            FieldRow(
+              children: [
+                TextField(
+                  controller: _phone,
+                  decoration: InputDecoration(labelText: l10n.landPhone),
+                  inputFormatters: [LengthLimitingTextInputFormatter(100)],
+                  keyboardType: TextInputType.phone,
+                ),
+                TextField(
+                  controller: _email,
+                  decoration: InputDecoration(labelText: l10n.landEmail),
+                  inputFormatters: [LengthLimitingTextInputFormatter(200)],
+                  keyboardType: TextInputType.emailAddress,
+                ),
+              ],
             ),
             TextField(
               controller: _note,
@@ -490,7 +497,7 @@ class _LeaseFormScreenState extends ConsumerState<_LeaseFormBody> with _Saving<_
   Future<void> _save() async {
     final parcelId = _parcelId;
     setState(() => submitted = true);
-    if (showFirstError({
+    if (showFirstError(context, {
           _parcelField: parcelId == null,
           _renewsField: _badNumber(_renews, whole: true),
           _noticeField: _badNumber(_notice, whole: true),
@@ -588,17 +595,19 @@ class _LeaseFormScreenState extends ConsumerState<_LeaseFormBody> with _Saving<_
         FormSection(
           title: l10n.landTerm,
           children: [
-            FieldPair(
-              _DateField(
-                label: l10n.landStart,
-                value: _start,
-                onChanged: (v) => setState(() => _start = v),
-              ),
-              _DateField(
-                label: l10n.landEnd,
-                value: _end,
-                onChanged: (v) => setState(() => _end = v),
-              ),
+            FieldRow(
+              children: [
+                _DateField(
+                  label: l10n.landStart,
+                  value: _start,
+                  onChanged: (v) => setState(() => _start = v),
+                ),
+                _DateField(
+                  label: l10n.landEnd,
+                  value: _end,
+                  onChanged: (v) => setState(() => _end = v),
+                ),
+              ],
             ),
             _NumberField(
               key: _renewsField,
@@ -623,21 +632,23 @@ class _LeaseFormScreenState extends ConsumerState<_LeaseFormBody> with _Saving<_
           title: l10n.landRentTitle,
           hint: l10n.landRentHint,
           children: [
-            FieldPair(
-              _NumberField(
-                key: _rentPerAField,
-                controller: _rentPerA,
-                label: l10n.landRentPerA,
-                submitted: submitted,
-                onChanged: (_) => setState(() {}),
-              ),
-              _NumberField(
-                key: _rentPerYearField,
-                controller: _rentPerYear,
-                label: l10n.landRentPerYearEuro,
-                submitted: submitted,
-                onChanged: (_) => setState(() {}),
-              ),
+            FieldRow(
+              children: [
+                _NumberField(
+                  key: _rentPerAField,
+                  controller: _rentPerA,
+                  label: l10n.landRentPerA,
+                  submitted: submitted,
+                  onChanged: (_) => setState(() {}),
+                ),
+                _NumberField(
+                  key: _rentPerYearField,
+                  controller: _rentPerYear,
+                  label: l10n.landRentPerYearEuro,
+                  submitted: submitted,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
             ),
           ],
         ),
@@ -735,7 +746,7 @@ class _SwapFormScreenState extends ConsumerState<_SwapFormBody> with _Saving<_Sw
 
   Future<void> _save() async {
     setState(() => submitted = true);
-    if (showFirstError({
+    if (showFirstError(context, {
       _parcelField: _given == null && _received == null,
       _givenAreaField: _badNumber(_givenArea),
       _receivedAreaField: _badNumber(_receivedArea),
@@ -823,17 +834,19 @@ class _SwapFormScreenState extends ConsumerState<_SwapFormBody> with _Saving<_Sw
                 helperText: l10n.landPartnerHint,
               ),
             ),
-            FieldPair(
-              _DateField(
-                label: l10n.landStart,
-                value: _start,
-                onChanged: (v) => setState(() => _start = v),
-              ),
-              _DateField(
-                label: l10n.landEnd,
-                value: _end,
-                onChanged: (v) => setState(() => _end = v),
-              ),
+            FieldRow(
+              children: [
+                _DateField(
+                  label: l10n.landStart,
+                  value: _start,
+                  onChanged: (v) => setState(() => _start = v),
+                ),
+                _DateField(
+                  label: l10n.landEnd,
+                  value: _end,
+                  onChanged: (v) => setState(() => _end = v),
+                ),
+              ],
             ),
           ],
         ),
@@ -841,21 +854,23 @@ class _SwapFormScreenState extends ConsumerState<_SwapFormBody> with _Saving<_Sw
           contents: l10n.landSwapMore,
           hasValue: [_givenArea, _receivedArea, _compensation, _note].any((c) => c.text.isNotEmpty),
           children: [
-            FieldPair(
-              _NumberField(
-                key: _givenAreaField,
-                controller: _givenArea,
-                label: l10n.landGivenArea,
-                submitted: submitted,
-                onChanged: (_) => setState(() {}),
-              ),
-              _NumberField(
-                key: _receivedAreaField,
-                controller: _receivedArea,
-                label: l10n.landReceivedArea,
-                submitted: submitted,
-                onChanged: (_) => setState(() {}),
-              ),
+            FieldRow(
+              children: [
+                _NumberField(
+                  key: _givenAreaField,
+                  controller: _givenArea,
+                  label: l10n.landGivenArea,
+                  submitted: submitted,
+                  onChanged: (_) => setState(() {}),
+                ),
+                _NumberField(
+                  key: _receivedAreaField,
+                  controller: _receivedArea,
+                  label: l10n.landReceivedArea,
+                  submitted: submitted,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
             ),
             _NumberField(
               key: _compensationField,
@@ -978,7 +993,7 @@ class _AgreementScreenState extends ConsumerState<_AgreementBody> with _Saving<_
   /// Saves and links; true when there is a saved agreement afterwards.
   Future<bool> _store() async {
     setState(() => submitted = true);
-    if (showFirstError({_titleField: _text(_title) == null})) return false;
+    if (showFirstError(context, {_titleField: _text(_title) == null})) return false;
     final data = ref.read(landDataProvider).value;
     final saved = await saving((api) async {
       final id = _id;

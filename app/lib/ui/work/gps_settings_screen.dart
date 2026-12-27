@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../work/gps_assignment.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/readable.dart';
 
@@ -207,75 +208,86 @@ class _GpsSettingsScreenState extends ConsumerState<GpsSettingsScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Form(
               key: _form,
-              child: ListView(
+              // All fields built, so that saving checks every one (ADR-119).
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.only(bottom: 24),
-                children: [
-                  StatusBanner(text: l10n.settingsAdvancedNote),
-                  Padding(
-                    padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 8, 16, 0)),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(l10n.gpsSettingsHint, style: theme.textTheme.bodySmall),
-                        const SizedBox(height: 16),
-                        for (final e in labels.entries) ...[
-                          TextFormField(
-                            controller: _controllers[e.key],
-                            decoration: InputDecoration(
-                              labelText: e.value.$1,
-                              helperText:
-                                  '${e.value.$2} ${l10n.gpsDefaultValue(plainNumber(defaults[e.key]))}',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    StatusBanner(text: l10n.settingsAdvancedNote),
+                    Padding(
+                      padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 8, 16, 0)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n.gpsSettingsHint, style: theme.textTheme.bodySmall),
+                          const SizedBox(height: 16),
+                          for (final e in labels.entries) ...[
+                            TextFormField(
+                              controller: _controllers[e.key],
+                              decoration: InputDecoration(
+                                labelText: e.value.$1,
+                                helperText:
+                                    '${e.value.$2} ${l10n.gpsDefaultValue(plainNumber(defaults[e.key]))}',
+                              ),
+                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              validator: (v) {
+                                final value = Units.parse(v ?? '');
+                                final (_, _, min, max) = e.value;
+                                return value == null || value < min || value > max
+                                    ? l10n.gpsRange(plainNumber(min), plainNumber(max))
+                                    : null;
+                              },
                             ),
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            validator: (v) {
-                              final value = Units.parse(v ?? '');
-                              final (_, _, min, max) = e.value;
-                              return value == null || value < min || value > max
-                                  ? l10n.gpsRange(plainNumber(min), plainNumber(max))
-                                  : null;
-                            },
+                            const SizedBox(height: 14),
+                          ],
+                          OutlinedButton.icon(
+                            icon: const Icon(Icons.settings_backup_restore),
+                            label: Text(l10n.gpsDefaults),
+                            onPressed: _busy ? null : _enterDefaults,
                           ),
-                          const SizedBox(height: 14),
+                          const SizedBox(height: 24),
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l10n.gpsStudy),
+                            subtitle: Text(l10n.gpsStudyHint),
+                            value: _study,
+                            onChanged: (v) => setState(() => _study = v),
+                          ),
+                          if (_studyData case final data?) ...[
+                            Text(
+                              l10n.gpsStudyKept(data.sessions, data.points),
+                              style: theme.textTheme.bodyMedium,
+                            ),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                FilledButton.tonalIcon(
+                                  onPressed: _busy || data.points == 0 ? null : _exportStudy,
+                                  icon: const Icon(Icons.download),
+                                  label: Text(l10n.gpsStudyExport),
+                                ),
+                                OutlinedButton(
+                                  onPressed: _busy || data.points == 0 ? null : _releaseStudy,
+                                  child: Text(l10n.gpsStudyRelease),
+                                ),
+                              ],
+                            ),
+                          ],
                         ],
-                        OutlinedButton.icon(
-                          icon: const Icon(Icons.settings_backup_restore),
-                          label: Text(l10n.gpsDefaults),
-                          onPressed: _busy ? null : _enterDefaults,
-                        ),
-                        const SizedBox(height: 24),
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(l10n.gpsStudy),
-                          subtitle: Text(l10n.gpsStudyHint),
-                          value: _study,
-                          onChanged: (v) => setState(() => _study = v),
-                        ),
-                        if (_studyData case final data?) ...[
-                          Text(
-                            l10n.gpsStudyKept(data.sessions, data.points),
-                            style: theme.textTheme.bodyMedium,
-                          ),
-                          const SizedBox(height: 8),
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 8,
-                            children: [
-                              FilledButton.tonalIcon(
-                                onPressed: _busy || data.points == 0 ? null : _exportStudy,
-                                icon: const Icon(Icons.download),
-                                label: Text(l10n.gpsStudyExport),
-                              ),
-                              OutlinedButton(
-                                onPressed: _busy || data.points == 0 ? null : _releaseStudy,
-                                child: Text(l10n.gpsStudyRelease),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                    Padding(
+                      padding: Readable.padding(
+                        context,
+                        const EdgeInsets.symmetric(horizontal: 16),
+                      ),
+                      child: SaveAtEnd(label: l10n.save, onPressed: _busy ? null : _save),
+                    ),
+                  ],
+                ),
               ),
             ),
     );

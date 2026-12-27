@@ -22,7 +22,7 @@ import '../products/product_texts.dart';
 import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 import '../work/work_session_texts.dart';
 import '../work/work_type_menu.dart';
 import 'done_fields.dart';
@@ -221,7 +221,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     setState(() => _submitted = true);
     final type = widget.types.where((t) => t.id == _workTypeId).firstOrNull;
     final l10n = AppLocalizations.of(context);
-    if (showFirstError({
+    if (showFirstError(context, {
           _typeField: type == null,
           _plotsField: _plotIds.isEmpty,
           _timeField: _doneInput.problem(l10n) != null,
@@ -268,7 +268,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
   Future<void> _save() async {
     setState(() => _submitted = true);
     final workTypeId = _workTypeId;
-    if (showFirstError({_typeField: workTypeId == null, _plotsField: _plotIds.isEmpty}) ||
+    if (showFirstError(context, {_typeField: workTypeId == null, _plotsField: _plotIds.isEmpty}) ||
         workTypeId == null) {
       return;
     }
@@ -338,21 +338,15 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           )
         : null;
 
+    final saveLabel = done && hasRecord ? l10n.taskDoneNext : l10n.save;
+    final save = _busy ? null : (done ? _saveDone : _save);
+
     return DiscardGuard(
       dirty: !_busy && _fingerprint() != _initial,
       child: Scaffold(
         appBar: PageBar(
           title: Text(widget.task == null ? l10n.taskAdd : l10n.taskEdit),
-          actions: [
-            SaveAction(
-              label: done && hasRecord ? l10n.taskDoneNext : l10n.save,
-              onPressed: _busy
-                  ? null
-                  : done
-                  ? _saveDone
-                  : _save,
-            ),
-          ],
+          actions: [SaveAction(label: saveLabel, onPressed: save)],
         ),
         body: FormBody(
           children: [
@@ -493,6 +487,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                 ),
               ],
             ),
+            SaveAtEnd(label: saveLabel, onPressed: save),
           ],
         ),
       ),

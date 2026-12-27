@@ -14,11 +14,11 @@ import '../../fertilising/fertilising_api.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../sync/server_features.dart';
+import '../day_text.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../work/work_session_texts.dart';
 import 'fert_texts.dart';
@@ -171,7 +171,7 @@ class _RecordsList extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
+    final plots = ref.watch(knownPlotsProvider);
     final products = {for (final p in ref.watch(fertiliserProductsProvider)) p.id: p.name};
     final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
     return _loading(ref.watch(fertRecordsProvider(season)), l10n, (all) {
@@ -201,7 +201,7 @@ class _RecordsList extends ConsumerWidget {
                   ),
                   subtitle: Text(
                     [
-                      '${nearDayText(l10n, r.appliedOn, locale)} · ${kgHa(r.amountKgPerHa, locale)} · '
+                      '${dayWords(l10n, r.appliedOn, locale)} · ${kgHa(r.amountKgPerHa, locale)} · '
                           '${kg(r.amountKg, locale)} · ${Units.area(r.areaM2, locale)}',
                       ?names[r.applicatorUserId],
                       ?r.notes,
@@ -387,7 +387,7 @@ class _PlansList extends ConsumerWidget {
                 ListTile(
                   title: Text('${p.productName} · ${kgHa(p.amountKgPerHa, locale)}'),
                   subtitle: Text(
-                    '${nearDayText(l10n, p.plannedDate, locale)} · ${kg(p.totalKg, locale)} · '
+                    '${dayWords(l10n, p.plannedDate, locale)} · ${kg(p.totalKg, locale)} · '
                     '${l10n.fertPlotCount(p.plotIds.length)}\n${planStatusText(l10n, p.status)}',
                   ),
                   isThreeLine: true,
@@ -521,7 +521,7 @@ class FertiliserPlanCard extends ConsumerWidget {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final plan = ref.watch(fertPlansProvider).value?.where((p) => p.id == planId).firstOrNull;
     if (plan == null) return const SizedBox.shrink();
-    final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
+    final plots = ref.watch(knownPlotsProvider);
     final product = ref
         .watch(fertiliserProductsProvider)
         .where((p) => p.id == plan.productId)
@@ -537,7 +537,7 @@ class FertiliserPlanCard extends ConsumerWidget {
       (l10n.fertAmountPerHa, kgHa(plan.amountKgPerHa, locale, digits: 1)),
       (l10n.fertAmountTotal, kg(total, locale)),
       for (final (name, amount) in rows) (name, kg(amount, locale)),
-      if (plan.notes case final notes?) (l10n.sprayNotes, notes),
+      if (plan.notes case final notes?) (l10n.noteLabel, notes),
     ]);
   }
 }

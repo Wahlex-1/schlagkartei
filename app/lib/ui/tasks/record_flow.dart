@@ -8,7 +8,6 @@ import '../../auth/session.dart';
 import '../../farm/modules.dart';
 import '../../fertilising/fertilising.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../plots/plot.dart';
 import '../../sync/server_features.dart';
 import '../../tasks/task.dart';
 import '../../tasks/task_record.dart';
@@ -139,7 +138,7 @@ Future<VoidCallback?> recordAfterWork(
   final records = ref.read(taskRecordsProvider)[taskId];
   if (task == null || records == null) return null;
   final events = ref.read(taskEventsProvider).value ?? const <TaskEventInfo>[];
-  final plots = ref.read(plotsProvider).value ?? const <PlotInfo>[];
+  final plots = ref.read(knownPlotsProvider).values;
   final progress = taskProgress(
     // Without `needsRecord`: work alone does not finish such a task, but it is the
     // moment to ask for the record.
@@ -238,7 +237,7 @@ Future<_Answer> _ask(
 
   final l10n = AppLocalizations.of(context);
   final locale = Localizations.localeOf(context).toLanguageTag();
-  final names = {for (final p in ref.read(plotsProvider).value ?? const <PlotInfo>[]) p.id: p.name};
+  final names = {for (final p in ref.read(knownPlotsProvider).values) p.id: p.name};
   String list(List<String> ids) =>
       [for (final id in ids) names[id] ?? l10n.sprayUnknown].join(', ');
   final sessions = ref.read(workSessionsProvider).value ?? const <WorkSessionInfo>[];

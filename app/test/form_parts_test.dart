@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:schlagkartei/core/time.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations_de.dart';
+import 'package:schlagkartei/ui/day_text.dart';
 import 'package:schlagkartei/ui/widgets/form_parts.dart';
 import 'package:schlagkartei/ui/widgets/sideways_scroll.dart';
 
@@ -53,8 +54,9 @@ class _FormState extends State<_Form> {
                 validator: (v) => (v ?? '').isEmpty ? 'fehlt' : null,
               ),
               const SizedBox(height: 3000),
-              MoreDetails(
-                filled: height.text.isNotEmpty,
+              MoreFields(
+                contents: 'height',
+                hasValue: height.text.isNotEmpty,
                 children: [
                   TextFormField(
                     controller: height,
@@ -73,8 +75,7 @@ class _FormState extends State<_Form> {
 }
 
 void main() {
-  bool isOpen(WidgetTester tester) =>
-      tester.state<MoreDetailsState>(find.byType(MoreDetails)).isOpen;
+  bool isOpen(WidgetTester tester) => tester.state<MoreFieldsState>(find.byType(MoreFields)).isOpen;
   ScrollPosition position(WidgetTester tester) =>
       tester.state<ScrollableState>(find.byType(Scrollable).first).position;
 
@@ -111,6 +112,57 @@ void main() {
     await tester.pumpAndSettle();
     expect(isOpen(tester), isTrue);
     expect(find.text('keine Zahl').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('of several errors the first one in the form is shown', (tester) async {
+    final keys = [GlobalKey(), GlobalKey()];
+    late BuildContext page;
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) {
+            page = context;
+            return FormBody(
+              children: [
+                const SizedBox(height: 900),
+                Text('eins', key: keys.first),
+                const SizedBox(height: 1500),
+                Text('zwei', key: keys.last),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    expect(showFirstError(page, {for (final k in keys) k: false}), isFalse);
+    expect(showFirstError(page, {for (final k in keys.reversed) k: true}), isTrue);
+    await tester.pumpAndSettle();
+    expect(find.text('eins').hitTestable(), findsOneWidget);
+    expect(find.text('zwei').hitTestable(), findsNothing);
+    expect(find.text(l10n.formCheck(2)), findsOneWidget);
+  });
+
+  testWidgets('saving at the end of a form is not covered by the keyboard', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 340);
+    addTearDown(tester.view.reset);
+    var saved = 0;
+    await tester.pumpWidget(
+      _app(
+        FormBody(
+          children: [
+            const SizedBox(height: 1500),
+            SaveAtEnd(label: 'Speichern', onPressed: () => saved++),
+          ],
+        ),
+      ),
+    );
+    position(tester).jumpTo(position(tester).maxScrollExtent);
+    await tester.pump();
+    expect(tester.getBottomRight(find.text('Speichern')).dy, lessThan(932 - 340));
+    await tester.tap(find.text('Speichern'));
+    expect(saved, 1);
   });
 
   testWidgets('fields stand side by side only where they fit', (tester) async {
@@ -158,14 +210,20 @@ void main() {
   testWidgets('near days are told in words', (tester) async {
     await tester.pumpWidget(_app(const SizedBox()));
     final today = DateTime.utc(2026, 12, 26);
-    String text(int day) => nearDayText(l10n, DateTime.utc(2026, 12, day), 'de', today: today);
+    String text(int day) => dayWords(l10n, DateTime.utc(2026, 12, day), 'de', today: today);
     expect(
       [
         for (final d in [24, 25, 26, 27]) text(d),
       ],
-      ['24.12.2026', 'Gestern', 'Heute', 'Morgen'],
+      [contains('24.12.2026'), 'Gestern', 'Heute', 'Morgen'],
     );
+    // Only the date counts: late yesterday evening is not today.
+    expect(nearDay(l10n, DateTime.utc(2026, 12, 25, 23, 30), today: today), 'Gestern');
+    expect(longDay(l10n, today, 'de', today: today), 'Heute, 26.12.2026');
     final now = AppTime.nowUtc();
-    expect(momentText(l10n, now, 'de'), 'Heute, ${AppTime.formatDateTime(now, 'de')}');
+    expect(
+      longDayTime(l10n, now, 'de'),
+      'Heute, ${AppTime.formatDate(now, 'de')}, ${AppTime.formatTime(now, 'de')}',
+    );
   });
 }

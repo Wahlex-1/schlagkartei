@@ -20,6 +20,7 @@ import '../../sync/server_features.dart';
 import '../../tasks/done_task.dart';
 import '../../tasks/task.dart';
 import '../../tasks/task_record.dart';
+import '../day_text.dart';
 import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
@@ -721,7 +722,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                         child: PickField(
                           label: l10n.applStart,
                           icon: Icons.schedule,
-                          value: _startChosen ? momentText(l10n, _start, locale) : null,
+                          value: _startChosen ? longDayTime(l10n, _start, locale) : null,
                           helper: _startChosen ? null : l10n.applStartHint,
                           onTap: () async {
                             final t = await _pickStart();
@@ -742,8 +743,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                         child: PickField(
                           label: l10n.applEndNone,
                           icon: Icons.schedule,
-                          value: _end == null ? null : momentText(l10n, _end!, locale),
-                          clearTooltip: l10n.applEndClear,
+                          value: _end == null ? null : longDayTime(l10n, _end!, locale),
                           onClear: () => _edit(() => _end = null),
                           onTap: () async {
                             final t = await _pickTime(_end ?? _start);
@@ -797,8 +797,9 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                   ),
                 ],
               ),
-              MoreDetails(
-                filled: [_height, _target, _notes].any((c) => c.text.isNotEmpty),
+              MoreFields(
+                contents: l10n.applMoreContents,
+                hasValue: [_height, _target, _notes].any((c) => c.text.isNotEmpty),
                 children: [
                   TextFormField(
                     controller: _target,

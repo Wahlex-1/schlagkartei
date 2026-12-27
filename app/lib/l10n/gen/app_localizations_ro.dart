@@ -22,6 +22,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get formMore => 'Mai multe detalii';
 
   @override
+  String get fertFertiliserMoreContents => 'Activ, notă';
+
+  @override
+  String get fertNeedMoreContents => 'Data stabilirii, valori proprii, notă';
+
+  @override
+  String get applMoreContents => 'Organism dăunător, înălțimea plantelor, notă';
+
+  @override
   String formCheck(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1318,9 +1327,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get applEndNone => 'Sfârșit (opțional)';
 
   @override
-  String get applEndClear => 'Eliminați sfârșitul';
-
-  @override
   String get applEndBeforeStart => 'Sfârșitul este înainte de început.';
 
   @override
@@ -2027,9 +2033,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get recordMoreDetails => 'Mai multe date';
-
-  @override
-  String get formMoreDetails => 'Mai multe detalii';
 
   @override
   String get formTranslations => 'Traduceri';

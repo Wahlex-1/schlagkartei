@@ -11,7 +11,7 @@ import '../../map/base_map.dart';
 import '../../plots/geometry.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 import 'parcel_picker.dart';
 import 'plot_fields_form.dart';
 import 'plots_screen.dart';
@@ -127,7 +127,7 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
     // The button stays active so the person learns what is missing.
     setState(() => _submitted = true);
     if (state == null || api == null || !state.validate()) return;
-    if (showFirstError({_parcelsField: _parcels.isEmpty})) return;
+    if (showFirstError(context, {_parcelsField: _parcels.isEmpty})) return;
     setState(() => _saving = true);
     try {
       await state.saveNewVariety(api);
@@ -171,6 +171,7 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
                     SizedBox(height: 360, child: _PreviewMap(parcels: _parcels)),
                   ],
                 ),
+                SaveAtEnd(label: l10n.save, onPressed: _saving ? null : _save),
               ],
             ),
     );
@@ -235,6 +236,7 @@ class _PlotParcelsScreenState extends ConsumerState<PlotParcelsScreen> {
               children: spaced([
                 ParcelPicker(api: api, parcels: parcels, onChanged: () => setState(() {})),
                 SizedBox(height: 360, child: _PreviewMap(parcels: parcels)),
+                SaveAtEnd(label: l10n.save, onPressed: _saving ? null : _save),
               ]),
             ),
     );

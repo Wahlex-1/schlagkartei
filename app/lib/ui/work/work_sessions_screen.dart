@@ -9,7 +9,6 @@ import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../data/database.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../plots/plot.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../day_text.dart';
@@ -124,7 +123,7 @@ class _SessionList extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final language = Localizations.localeOf(context).languageCode;
-    final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
+    final plots = ref.watch(knownPlotsProvider);
     final types = ref.watch(workTypesProvider).value ?? const <WorkTypeInfo>[];
     final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
     final services = ref.watch(servicesProvider);

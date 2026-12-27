@@ -9,7 +9,7 @@ import '../../core/languages.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
@@ -218,7 +218,7 @@ class _SubtypeDialogState extends State<_SubtypeDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(
           onPressed: () {
-            if (!checkForm(_form)) return;
+            if (!checkForm(context, _form)) return;
             Navigator.pop(context, {
               'name_l10n': {
                 'de': _de.text.trim(),

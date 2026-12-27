@@ -228,7 +228,7 @@ class _PreviewDialogState extends ConsumerState<_PreviewDialog> {
           .addFromBvl(widget.registrationNumber);
       if (mounted) Navigator.pop(context, added);
     } on Object catch (e) {
-      if (mounted) showSnack(context, productErrorText(l10n, e));
+      if (mounted) showSheetError(context, productErrorText(l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

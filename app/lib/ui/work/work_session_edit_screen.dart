@@ -25,7 +25,7 @@ import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'crew_field.dart';
@@ -391,7 +391,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     setState(() => _submitted = true);
     final type = _type;
     final segments = _workSegments;
-    if (showFirstError({_typeField: type == null, _plotsField: segments.isEmpty}) ||
+    if (showFirstError(context, {_typeField: type == null, _plotsField: segments.isEmpty}) ||
         type == null ||
         _crew.isEmpty) {
       return;
@@ -402,14 +402,11 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
       untimed: _check || _hoursOnly,
     );
     if (problems.isNotEmpty) {
-      showField(_segments[problems.first.index].card.currentContext);
+      showFirstError(context, {for (final p in problems) _segments[p.index].card: true});
       return;
     }
     if (_hoursOnly && !_check) {
-      if (_segments.where((s) => _hoursOf(s) == null).firstOrNull case final wrong?) {
-        showField(wrong.card.currentContext);
-        return;
-      }
+      if (showFirstError(context, {for (final s in _segments) s.card: _hoursOf(s) == null})) return;
       if (segments.fold(Duration.zero, (s, x) => s + x.fieldTime!) > const Duration(hours: 24)) {
         showSnack(context, AppLocalizations.of(context).doneHoursInvalid);
         return;
@@ -626,19 +623,21 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
               FormSection(
                 title: l10n.formWithWhat,
                 children: [
-                  FieldPair(
-                    MachineField(
-                      label: l10n.workMachine,
-                      machines: widget.machines,
-                      value: _machineId,
-                      onChanged: (v) => setState(() => _machineId = v),
-                    ),
-                    MachineField(
-                      label: l10n.workImplement,
-                      machines: widget.machines,
-                      value: _implementId,
-                      onChanged: (v) => setState(() => _implementId = v),
-                    ),
+                  FieldRow(
+                    children: [
+                      MachineField(
+                        label: l10n.workMachine,
+                        machines: widget.machines,
+                        value: _machineId,
+                        onChanged: (v) => setState(() => _machineId = v),
+                      ),
+                      MachineField(
+                        label: l10n.workImplement,
+                        machines: widget.machines,
+                        value: _implementId,
+                        onChanged: (v) => setState(() => _implementId = v),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -648,6 +647,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
               minLines: 1,
               maxLines: 4,
             ),
+            SaveAtEnd(label: l10n.save, onPressed: _busy ? null : _save),
           ],
         ),
       ),
@@ -704,21 +704,23 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                 ),
               ),
             if (!_check && !_hoursOnly)
-              FieldPair(
-                PickField(
-                  label: l10n.timeFrom,
-                  value: s.start.format(context),
-                  icon: Icons.schedule,
-                  onTap: () => _pickTime(s, start: true),
-                ),
-                PickField(
-                  label: l10n.timeTo,
-                  value: s.end.format(context),
-                  icon: Icons.schedule,
-                  helper: duration > Duration.zero ? formatHours(duration) : null,
-                  onTap: () => _pickTime(s, start: false),
-                ),
-                narrowest: 120,
+              FieldRow(
+                minWidth: 120,
+                children: [
+                  PickField(
+                    label: l10n.timeFrom,
+                    value: s.start.format(context),
+                    icon: Icons.schedule,
+                    onTap: () => _pickTime(s, start: true),
+                  ),
+                  PickField(
+                    label: l10n.timeTo,
+                    value: s.end.format(context),
+                    icon: Icons.schedule,
+                    helper: duration > Duration.zero ? formatHours(duration) : null,
+                    onTap: () => _pickTime(s, start: false),
+                  ),
+                ],
               ),
             for (final p in problems)
               Padding(

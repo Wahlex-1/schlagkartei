@@ -8,7 +8,7 @@ import '../../tasks/done_task.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session_repository.dart';
 import '../products/product_texts.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import '../work/crew_field.dart';
 import '../work/work_session_edit_screen.dart';
@@ -177,22 +177,24 @@ class DoneFields extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 if (input.span)
-                  FieldPair(
-                    PickField(
-                      label: l10n.timeFrom,
-                      value: input.from?.format(context),
-                      icon: Icons.schedule,
-                      onTap: () => _pickTime(context, start: true),
-                      onClear: clear(input.from),
-                    ),
-                    PickField(
-                      label: l10n.timeTo,
-                      value: input.to?.format(context),
-                      icon: Icons.schedule,
-                      onTap: () => _pickTime(context, start: false),
-                      onClear: clear(input.to),
-                    ),
-                    narrowest: 120,
+                  FieldRow(
+                    minWidth: 120,
+                    children: [
+                      PickField(
+                        label: l10n.timeFrom,
+                        value: input.from?.format(context),
+                        icon: Icons.schedule,
+                        onTap: () => _pickTime(context, start: true),
+                        onClear: clear(input.from),
+                      ),
+                      PickField(
+                        label: l10n.timeTo,
+                        value: input.to?.format(context),
+                        icon: Icons.schedule,
+                        onTap: () => _pickTime(context, start: false),
+                        onClear: clear(input.to),
+                      ),
+                    ],
                   )
                 else
                   TextField(
@@ -249,25 +251,27 @@ class DoneFields extends ConsumerWidget {
           FormSection(
             title: l10n.formWithWhat,
             children: [
-              FieldPair(
-                MachineField(
-                  label: l10n.workMachine,
-                  machines: machines,
-                  value: input.machineId,
-                  onChanged: (v) {
-                    input.machineId = v;
-                    onChanged();
-                  },
-                ),
-                MachineField(
-                  label: l10n.workImplement,
-                  machines: machines,
-                  value: input.implementId,
-                  onChanged: (v) {
-                    input.implementId = v;
-                    onChanged();
-                  },
-                ),
+              FieldRow(
+                children: [
+                  MachineField(
+                    label: l10n.workMachine,
+                    machines: machines,
+                    value: input.machineId,
+                    onChanged: (v) {
+                      input.machineId = v;
+                      onChanged();
+                    },
+                  ),
+                  MachineField(
+                    label: l10n.workImplement,
+                    machines: machines,
+                    value: input.implementId,
+                    onChanged: (v) {
+                      input.implementId = v;
+                      onChanged();
+                    },
+                  ),
+                ],
               ),
             ],
           ),

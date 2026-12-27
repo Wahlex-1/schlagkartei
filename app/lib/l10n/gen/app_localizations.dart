@@ -124,6 +124,24 @@ abstract class AppLocalizations {
   /// **'Weitere Angaben'**
   String get formMore;
 
+  /// No description provided for @fertFertiliserMoreContents.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktiv, Notiz'**
+  String get fertFertiliserMoreContents;
+
+  /// No description provided for @fertNeedMoreContents.
+  ///
+  /// In de, this message translates to:
+  /// **'Ermittelt am, eigene Werte, Notiz'**
+  String get fertNeedMoreContents;
+
+  /// No description provided for @applMoreContents.
+  ///
+  /// In de, this message translates to:
+  /// **'Schaderreger, Pflanzenhöhe, Notiz'**
+  String get applMoreContents;
+
   /// No description provided for @formCheck.
   ///
   /// In de, this message translates to:
@@ -2260,12 +2278,6 @@ abstract class AppLocalizations {
   /// **'Ende (optional)'**
   String get applEndNone;
 
-  /// No description provided for @applEndClear.
-  ///
-  /// In de, this message translates to:
-  /// **'Ende entfernen'**
-  String get applEndClear;
-
   /// No description provided for @applEndBeforeStart.
   ///
   /// In de, this message translates to:
@@ -3513,12 +3525,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Weitere Angaben'**
   String get recordMoreDetails;
-
-  /// No description provided for @formMoreDetails.
-  ///
-  /// In de, this message translates to:
-  /// **'Weitere Angaben'**
-  String get formMoreDetails;
 
   /// No description provided for @formTranslations.
   ///
@@ -11209,7 +11215,7 @@ abstract class AppLocalizations {
   /// No description provided for @discardBody.
   ///
   /// In de, this message translates to:
-  /// **'Was du eingegeben hast, ist noch nicht gespeichert.'**
+  /// **'Was Sie eingegeben haben, ist noch nicht gespeichert.'**
   String get discardBody;
 
   /// No description provided for @discardKeep.
@@ -11311,7 +11317,7 @@ abstract class AppLocalizations {
   /// No description provided for @productAddOffline.
   ///
   /// In de, this message translates to:
-  /// **'Neue Mittel lassen sich nur mit Verbindung zum Server anlegen. Deine Eingaben bleiben erhalten.'**
+  /// **'Neue Mittel lassen sich nur mit Verbindung zum Server anlegen. Ihre Eingaben bleiben erhalten.'**
   String get productAddOffline;
 
   /// No description provided for @productDensity.

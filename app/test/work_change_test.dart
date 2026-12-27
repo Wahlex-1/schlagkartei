@@ -8,7 +8,7 @@ import 'package:schlagkartei/plots/plot.dart';
 import 'package:schlagkartei/tasks/task.dart';
 import 'package:schlagkartei/ui/plots/plots_screen.dart';
 import 'package:schlagkartei/ui/tasks/task_texts.dart';
-import 'package:schlagkartei/ui/widgets/form_blocks.dart';
+import 'package:schlagkartei/ui/widgets/form_parts.dart';
 import 'package:schlagkartei/ui/work/work_session_edit_screen.dart';
 import 'package:schlagkartei/ui/work/work_session_texts.dart';
 import 'package:schlagkartei/work/work_master.dart';

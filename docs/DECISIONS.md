@@ -1791,20 +1791,23 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 
 **Entscheidung:**
 
-*Ein Aufbau für alle Formulare* (`lib/ui/widgets/form_blocks.dart`), in der Reihenfolge was, wo, wann, wer, womit:
-- Seltene freiwillige Felder stehen unter „Weitere Angaben“. Der Teil ist offen, wenn ein Feld darin etwas enthält, und geht beim Speichern auf, wenn dort ein Fehler ist. Pflichtfelder stehen nie darin.
+*Ein Aufbau für alle Formulare* (`lib/ui/widgets/form_parts.dart`, die einzigen Formular-Bausteine der App, auch für ADR-119), in der Reihenfolge was, wo, wann, wer, womit:
+- Seltene freiwillige Felder liegen in einer weißen Karte „Weitere Angaben“, die zugeklappt nennt, was darin liegt. Sie ist offen, wenn ein Feld darin etwas enthält, und geht beim Speichern auf, wenn dort ein Fehler ist. Pflichtfelder stehen nie darin.
 - Speichern bleibt anwählbar, nennt den Fehler am Feld und springt zum ersten. Alle Felder werden aufgebaut (keine träge Liste), sonst würden weiter unten liegende nicht geprüft.
 - Ein Zeichenzähler erscheint erst kurz vor der Grenze.
+- Am Handy steht Speichern oben und am Ende langer Formulare noch einmal in voller Breite.
+- Scheitert das Speichern, während ein Blatt oder Dialog offen ist, steht der Fehler in einem Dialog darüber. Eine Meldung am unteren Rand läge verdeckt dahinter.
 
-*Listen* nennen zuerst was, dann wo und wann, den Stand in Worten. Nahe Tage heißen „Heute“, „Gestern“, „Morgen“ (`lib/ui/day_text.dart`). Aufgaben sind nach Fälligkeit gruppiert, mit derselben Einteilung wie in der Übersicht; einen Balken gibt es erst, wenn begonnen wurde. Arbeitsgänge stehen nach Tagen.
+*Listen* nennen zuerst was, dann wo und wann, den Stand in Worten. Nahe Tage heißen „Heute“, „Gestern“, „Morgen“ (`lib/ui/day_text.dart`). Aufgaben sind nach Fälligkeit gruppiert, mit derselben Einteilung wie in der Übersicht; einen Balken gibt es erst, wenn begonnen wurde. Eine Zeile nennt Titel, Fälligkeit und Stand, Schläge mit Fläche; zugewiesene Personen sieht dort nur `admin`. Arbeitsgänge stehen nach Tagen.
 
-*Detailseiten* zeigen die nächste Handlung als Knopf statt im Menü: „Als erledigt markieren“ und „Bearbeiten“ bei der Aufgabe, „Arbeit nachtragen“ und „Neuer Hinweis“ beim Schlag, „Wartung erledigt“ bei der Maschine.
+*Detailseiten* zeigen die nächste Handlung als Knopf statt im Menü: „Als erledigt markieren“ und „Bearbeiten“ bei der Aufgabe (hervorgehoben ist nur eine Handlung: das Aufzeichnen, wo eine Aufzeichnung dazugehört, sonst die Arbeit), „Arbeit nachtragen“ und „Neuer Hinweis“ beim Schlag, „Wartung erledigt“ bei der Maschine.
 
 *Schläge am Handy:* Umschalter Karte/Liste, darunter eine Zeile mit Suche und einem Knopf, der den aktiven Filter nennt. Seltene Aktionen stehen mit Namen im Menü.
 
 **Folgen:**
 - Keine Änderung an Server, Datenbank, Berechnungen, Rechten oder Pflichtangaben. Der Weg vom Abhaken zur Aufzeichnung (ADR-114) und die Jahresabfrage (ADR-115) bleiben, wie sie sind, ebenso die großen Knöpfe der laufenden Arbeit.
 - Bei Pacht und Pflugtausch wurde eine unlesbare Zahl bisher still als leer gespeichert. Jetzt steht der Fehler am Feld.
+- Aufgaben und Buchungen nennen auch Schläge, deren Zeitraum beendet ist („Neuer Zeitraum“), mit Name und Fläche statt „Unbekannt · 0,0 a“. Ausgewählt werden können sie weiterhin nicht.
 - Vom „Wingert“ ist nur noch als „Schlag“ die Rede, weil es auch Äcker sind.
 
 ---
@@ -1815,7 +1818,7 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 
 **Entscheidung:**
 
-*Reihenfolge:* Mittel mit Menge, Schläge, wann und wer, Stadium und Wetter, dann „Weitere Angaben“. Ebenso Spritzplan und Düngung. Die Bausteine stehen in `ui/widgets/form_parts.dart`.
+*Reihenfolge:* Mittel mit Menge, Schläge, wann und wer, Stadium und Wetter, dann „Weitere Angaben“. Ebenso Spritzplan und Düngung. Die Bausteine stehen in `ui/widgets/form_parts.dart` (ADR-118).
 - Die Hinweise zu einem Mittel (ADR-110, ADR-111) stehen in seiner Karte direkt unter der Menge und lassen sich nicht einklappen. Am Ende erinnert eine Zeile an ihre Zahl.
 - Unter „Weitere Angaben“ liegt nur Freiwilliges: Schaderreger, Pflanzenhöhe, Notiz. Der Bereich ist offen, wenn etwas darin steht oder falsch ist. Pflichtfelder nach SPEC §8 stehen nie dort.
 

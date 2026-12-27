@@ -11,12 +11,12 @@ import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/spray_application.dart';
 import '../../spray/spray_plan.dart';
+import '../day_text.dart';
 import '../home_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/products_screen.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import 'application_texts.dart';
 import 'spray_area_switcher.dart';
@@ -113,7 +113,7 @@ class _SprayPlansScreenState extends ConsumerState<SprayPlansScreen> {
                     subtitle: Text(
                       [
                         [
-                          nearDayText(l10n, plan.plannedDate, locale),
+                          dayWords(l10n, plan.plannedDate, locale),
                           l10n.sprayPlotsCount(plan.plotIds.length),
                           Units.area(area, locale),
                         ].join(' · '),

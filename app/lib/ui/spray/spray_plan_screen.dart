@@ -9,12 +9,12 @@ import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/spray_application.dart';
 import '../../spray/spray_plan.dart';
+import '../day_text.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
@@ -66,7 +66,7 @@ class SprayPlanScreen extends ConsumerWidget {
             ? planPlots.map((p) => p.name).join(', ')
             : l10n.sprayPlotsCount(plan.plotIds.length),
       ),
-      (l10n.sprayDate, fullDayText(l10n, plan.plannedDate, locale)),
+      (l10n.sprayDate, longDay(l10n, plan.plannedDate, locale)),
       (l10n.sprayShare, Units.decimal(plan.treatedSharePct, locale, digits: 0)),
       (l10n.sprayWater, Units.decimal(plan.waterLPerHa, locale, digits: 0)),
       (l10n.sprayTank, Units.decimal(plan.tankVolumeL, locale, digits: 0)),

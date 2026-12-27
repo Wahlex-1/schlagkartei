@@ -8,7 +8,7 @@ import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 import 'plot_texts.dart';
 import 'variety_picker.dart';
 
@@ -83,7 +83,7 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
   PlotKind get kind => _kind;
 
   /// Checks the fields and goes to the first wrong one.
-  bool validate() => checkForm(_form);
+  bool validate() => checkForm(context, _form);
 
   /// Creates a variety picked from the list of known ones; call before [values].
   Future<void> saveNewVariety(PlotAdminApi api) async {
@@ -217,13 +217,17 @@ class PlotFieldsFormState extends ConsumerState<PlotFieldsForm> {
                 ].any((c) => c.text.isNotEmpty),
                 children: [
                   field(_rootstock, l10n.plotRootstock),
-                  FieldPair(
-                    field(_rowCount, l10n.plotRowCount, number: PlotNumber.rows),
-                    field(_azimuth, l10n.plotRowAzimuth, number: PlotNumber.azimuth),
+                  FieldRow(
+                    children: [
+                      field(_rowCount, l10n.plotRowCount, number: PlotNumber.rows),
+                      field(_azimuth, l10n.plotRowAzimuth, number: PlotNumber.azimuth),
+                    ],
                   ),
-                  FieldPair(
-                    field(_rowSpacing, l10n.plotRowSpacing, number: PlotNumber.spacing),
-                    field(_vineSpacing, l10n.plotVineSpacing, number: PlotNumber.spacing),
+                  FieldRow(
+                    children: [
+                      field(_rowSpacing, l10n.plotRowSpacing, number: PlotNumber.spacing),
+                      field(_vineSpacing, l10n.plotVineSpacing, number: PlotNumber.spacing),
+                    ],
                   ),
                 ],
               ),

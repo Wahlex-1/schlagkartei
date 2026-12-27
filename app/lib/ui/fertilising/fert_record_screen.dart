@@ -29,7 +29,6 @@ import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
-import '../widgets/sheet.dart' show pickDate;
 import '../work/work_session_texts.dart';
 import 'fert_texts.dart';
 import 'fertiliser_field.dart';
@@ -534,28 +533,19 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                   FieldRow(
                     minWidth: 200,
                     children: [
-                      PickField(
+                      DateField(
                         label: l10n.fertDate,
-                        value: fullDayText(l10n, _day, locale),
+                        value: _day,
+                        first: DateTime(_day.year - 2),
+                        last: DateTime(_today().year, 12, 31),
                         // The day of a finished task was chosen with the task.
-                        onTap: widget.draft != null
+                        onChanged: widget.draft != null
                             ? null
-                            : () async {
-                                final picked = await pickDate(
-                                  context: context,
-                                  initialDate: _day,
-                                  firstDate: DateTime(_day.year - 2),
-                                  lastDate: DateTime(_today().year, 12, 31),
-                                  locale: Locale(locale.split('-').first),
-                                );
-                                if (picked != null) {
-                                  _edit(() {
-                                    final seasonFollows = _season == seasonOf(_day);
-                                    _day = DateTime.utc(picked.year, picked.month, picked.day);
-                                    if (seasonFollows) _season = seasonOf(_day);
-                                  });
-                                }
-                              },
+                            : (day) => _edit(() {
+                                final seasonFollows = _season == seasonOf(_day);
+                                _day = day;
+                                if (seasonFollows) _season = seasonOf(_day);
+                              }),
                       ),
                       DropdownButtonFormField<int>(
                         // Built anew when the season follows the day.
@@ -586,8 +576,9 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                     ),
                 ],
               ),
-              MoreDetails(
-                filled: _notes.text.isNotEmpty,
+              MoreFields(
+                contents: l10n.noteLabel,
+                hasValue: _notes.text.isNotEmpty,
                 children: [
                   TextFormField(
                     controller: _notes,

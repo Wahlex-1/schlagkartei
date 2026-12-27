@@ -159,7 +159,7 @@ class _ExportDialogState extends ConsumerState<_ExportDialog> {
       );
       if (mounted) Navigator.pop(context);
     } on Object catch (e) {
-      if (mounted) showSnack(context, errorText(l10n, e));
+      if (mounted) showSheetError(context, errorText(l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

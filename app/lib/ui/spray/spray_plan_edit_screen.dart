@@ -337,7 +337,6 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final theme = Theme.of(context);
     final crops = _crops;
     final cropList = cropsOfPlots(l10n, _plots, _day, _cropSeasons);
@@ -496,21 +495,12 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
               FormSection(
                 title: l10n.formWhen,
                 children: [
-                  PickField(
+                  DateField(
                     label: l10n.sprayDate,
-                    value: fullDayText(l10n, _day, locale),
-                    onTap: () async {
-                      final picked = await pickDate(
-                        context: context,
-                        initialDate: _day,
-                        firstDate: DateTime(_day.year - 1),
-                        lastDate: DateTime(_day.year + 2),
-                        locale: Locale(locale.split('-').first),
-                      );
-                      if (picked != null) {
-                        _edit(() => _day = DateTime.utc(picked.year, picked.month, picked.day));
-                      }
-                    },
+                    value: _day,
+                    first: DateTime(_day.year - 1),
+                    last: DateTime(_day.year + 2),
+                    onChanged: (day) => _edit(() => _day = day),
                   ),
                   BbchField(
                     controller: _bbch,
@@ -542,8 +532,9 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
                   ),
                 ],
               ),
-              MoreDetails(
-                filled: _notes.text.isNotEmpty,
+              MoreFields(
+                contents: l10n.noteLabel,
+                hasValue: _notes.text.isNotEmpty,
                 children: [
                   TextFormField(
                     controller: _notes,

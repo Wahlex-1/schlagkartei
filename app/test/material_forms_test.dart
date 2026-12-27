@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:schlagkartei/assistant/prefill.dart';
 import 'package:schlagkartei/auth/app_services.dart';
 import 'package:schlagkartei/auth/auth_controller.dart';
 import 'package:schlagkartei/auth/farm_profiles.dart';
@@ -14,10 +15,14 @@ import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations_de.dart';
 import 'package:schlagkartei/products/product.dart';
 import 'package:schlagkartei/stock/material_need.dart';
+import 'package:schlagkartei/ui/alerts/alert_edit_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_need_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_plan_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_record_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_settings_screens.dart';
+import 'package:schlagkartei/ui/land/land_forms.dart';
+import 'package:schlagkartei/ui/machines/defect_edit_screen.dart';
+import 'package:schlagkartei/ui/plots/plot_edit_screens.dart';
 import 'package:schlagkartei/ui/products/product_detail_screen.dart';
 import 'package:schlagkartei/ui/products/product_prices.dart';
 import 'package:schlagkartei/ui/products/products_screen.dart';
@@ -28,9 +33,12 @@ import 'package:schlagkartei/ui/spray/spray_plan_edit_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_texts.dart';
 import 'package:schlagkartei/ui/spray/treatment_item_card.dart';
 import 'package:schlagkartei/ui/stock/material_need_view.dart';
+import 'package:schlagkartei/ui/tasks/task_edit_screen.dart';
+import 'package:schlagkartei/ui/tasks/tasks_screen.dart';
 import 'package:schlagkartei/ui/theme.dart';
 import 'package:schlagkartei/ui/widgets/discard_guard.dart';
 import 'package:schlagkartei/ui/widgets/form_parts.dart';
+import 'package:schlagkartei/ui/work/work_session_edit_screen.dart';
 
 /// Forms against a small farm server in memory: adding a product while planning and
 /// the table "needed, in stock, to buy" (ADR-110).
@@ -598,7 +606,7 @@ void main() {
     );
     expect(warning, findsOneWidget);
     expect(find.byType(WarningsView), findsOneWidget);
-    expect(find.ancestor(of: warning, matching: find.byType(MoreDetails)), findsNothing);
+    expect(find.ancestor(of: warning, matching: find.byType(MoreFields)), findsNothing);
     expect(
       tester.getTopLeft(warning).dy,
       greaterThan(tester.getTopLeft(field(l10n.applTotal('kg'))).dy),
@@ -610,7 +618,7 @@ void main() {
       find.text(l10n.applApplicator),
     ]) {
       expect(required, findsOneWidget);
-      expect(find.ancestor(of: required, matching: find.byType(MoreDetails)), findsNothing);
+      expect(find.ancestor(of: required, matching: find.byType(MoreFields)), findsNothing);
     }
 
     // The stage, now far below, is asked for and nothing is stored.
@@ -638,6 +646,15 @@ void main() {
       const FertPlanScreen(),
       const FertNeedScreen(season: 2027),
       const FertRulesScreen(),
+      const TaskEditScreen(),
+      const TaskEditScreen(prefill: TaskPrefill(done: true, workTypeKey: 'plant_protection')),
+      const WorkSessionEditScreen(),
+      const AlertEditScreen(),
+      const DefectEditScreen(machineId: 'm1'),
+      const PlotCreateScreen(),
+      const LeaseFormScreen(),
+      const LessorFormScreen(),
+      const TasksScreen(),
       const ProductsScreen(),
       const ProductDetailScreen(productId: 'uan'),
       const ReportsScreen(),

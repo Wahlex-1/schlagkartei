@@ -195,6 +195,19 @@ void main() {
     expect(at(container), '/settings');
   });
 
+  testWidgets('a wrong value far above the button stops saving', (tester) async {
+    await open(tester, '/admin/gps', size: const Size(430, 500));
+    await tester.enterText(find.widgetWithText(TextFormField, '40'), '');
+    await tester.scrollUntilVisible(
+      find.text('Speichern').last,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Speichern').last);
+    await tester.pumpAndSettle();
+    expect(api.puts, isEmpty);
+  });
+
   testWidgets('defaults are only filled in; saving stores them and keeps the study', (
     tester,
   ) async {
@@ -207,7 +220,7 @@ void main() {
     expect(find.widgetWithText(TextFormField, '40'), findsNothing);
     expect(api.puts, isEmpty, reason: 'nothing is stored before saving');
 
-    await tester.tap(find.text('Speichern'));
+    await tester.tap(find.text('Speichern').last);
     await tester.pumpAndSettle();
     expect(api.puts['/api/v1/admin/settings/gps'], {
       'version': 4,

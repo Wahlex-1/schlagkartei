@@ -18,7 +18,6 @@ import '../stock/material_need_view.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
-import '../widgets/sheet.dart' show pickDate;
 import 'fert_texts.dart';
 import 'fertiliser_field.dart';
 
@@ -366,27 +365,21 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
               FormSection(
                 title: l10n.formWhen,
                 children: [
-                  PickField(
+                  DateField(
                     label: l10n.sprayDate,
-                    value: fullDayText(l10n, _day, locale),
-                    onTap: () async {
-                      final picked = await pickDate(
-                        context: context,
-                        initialDate: _day,
-                        firstDate: DateTime(_day.year - 1),
-                        lastDate: DateTime(_day.year + 2),
-                        locale: Locale(locale.split('-').first),
-                      );
-                      if (picked != null) {
-                        _edit(() => _day = DateTime.utc(picked.year, picked.month, picked.day));
-                        _schedulePreview();
-                      }
+                    value: _day,
+                    first: DateTime(_day.year - 1),
+                    last: DateTime(_day.year + 2),
+                    onChanged: (day) {
+                      _edit(() => _day = day);
+                      _schedulePreview();
                     },
                   ),
                 ],
               ),
-              MoreDetails(
-                filled: _notes.text.isNotEmpty,
+              MoreFields(
+                contents: l10n.noteLabel,
+                hasValue: _notes.text.isNotEmpty,
                 children: [
                   TextFormField(
                     controller: _notes,
@@ -398,7 +391,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
               ),
               const SizedBox(height: 16),
               if (status == 'draft') ...[
-                FilledButton.icon(
+                FilledButton.tonalIcon(
                   icon: const Icon(Icons.task_alt),
                   label: Text(l10n.fertPlanRelease),
                   onPressed: _busy ? null : () => _save(status: 'released'),
@@ -408,6 +401,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
                   child: Text(l10n.fertPlanReleaseHint, style: theme.textTheme.bodySmall),
                 ),
               ],
+              SaveAtEnd(label: l10n.save, onPressed: _busy ? null : _save),
             ],
           ),
         ),

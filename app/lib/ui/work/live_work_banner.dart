@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../plots/plot.dart';
 import '../../work/live_work.dart';
 import '../../work/work_master.dart';
 import '../plots/plots_screen.dart';
@@ -25,7 +24,7 @@ class LiveWorkBanner extends ConsumerWidget {
     final language = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
     final types = ref.watch(workTypesProvider).value ?? const <WorkTypeInfo>[];
-    final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
+    final plots = ref.watch(knownPlotsProvider);
     final plot = work.current?.plotId;
     return Material(
       color: theme.colorScheme.primaryContainer,

@@ -326,7 +326,7 @@ Es gibt keine Auswertung je Person (§12).
 
 Lager, Maschinen und Spritzpläne sehen `admin` und in der App `staff`; Saisonkräfte sehen ihre Aufgaben und die Hinweise. Ab 900 Punkten Seitenbreite neben der Seitenleiste zweispaltig. Alles außer den Kennzahlen funktioniert offline.
 
-**Formulare und Listen (ADR-118):** Formulare fragen in der Reihenfolge was, wo, wann, wer, womit. Pflichtangaben stehen zuerst, Seltenes unter „Weitere Angaben“, das bei einem Eintrag oder Fehler von selbst aufgeht. Speichern zeigt, was fehlt, und springt zum ersten Fehler. Eine Aufgabe braucht nur Arbeitsart und Schläge. Die Aufgabenliste ist nach Fälligkeit gruppiert und nennt den Stand in Worten, Arbeitsgänge stehen nach Tagen.
+**Formulare und Listen (ADR-118):** Formulare fragen in der Reihenfolge was, wo, wann, wer, womit. Pflichtangaben stehen zuerst, Seltenes unter „Weitere Angaben“, das bei einem Eintrag oder Fehler von selbst aufgeht. Speichern zeigt, was fehlt, und springt zum ersten Fehler. Eine Aufgabe braucht nur Arbeitsart und Schläge. Die Aufgabenliste ist nach Fälligkeit gruppiert und nennt den Stand in Worten, zugewiesene Personen nur für `admin`. Schläge mit beendetem Zeitraum behalten in Aufgaben und Buchungen Namen und Fläche. Arbeitsgänge stehen nach Tagen.
 
 ## 10. Karten und Stammdatenquellen
 

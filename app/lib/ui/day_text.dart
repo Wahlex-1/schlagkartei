@@ -7,9 +7,10 @@ import 'products/product_texts.dart';
 /// Days in words where they are near (ADR-118). A day is the calendar day in
 /// Berlin as UTC midnight, like [berlinToday].
 
-/// "Today", "Yesterday" or "Tomorrow"; null for any other day.
+/// "Today", "Yesterday" or "Tomorrow"; null for any other day. Only the date of
+/// [day] counts, not its time.
 String? nearDay(AppLocalizations l10n, DateTime day, {DateTime? today}) =>
-    switch (day.difference(today ?? berlinToday()).inDays) {
+    switch (DateTime.utc(day.year, day.month, day.day).difference(today ?? berlinToday()).inDays) {
       0 => l10n.dayToday,
       -1 => l10n.dayYesterday,
       1 => l10n.dayTomorrow,
@@ -33,3 +34,7 @@ String dayTimeWords(AppLocalizations l10n, DateTime ts, String locale) {
   return '${dayWords(l10n, DateTime.utc(t.year, t.month, t.day), locale)}, '
       '${AppTime.formatTime(ts, locale)}';
 }
+
+/// "Today, 26.12.2026, 14:05": for records, where the date must be complete.
+String longDayTime(AppLocalizations l10n, DateTime ts, String locale) =>
+    '${longDay(l10n, AppTime.toBerlin(ts), locale)}, ${AppTime.formatTime(ts, locale)}';

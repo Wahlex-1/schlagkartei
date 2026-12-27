@@ -8,7 +8,6 @@ import '../../auth/session.dart';
 import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../overview/overview.dart';
-import '../../plots/plot.dart';
 import '../../spray/spray_application.dart';
 import '../../tasks/task.dart';
 import '../../work/work_master.dart';
@@ -48,7 +47,7 @@ class TaskScreen extends ConsumerWidget {
     final tasks = ref.watch(tasksProvider);
     final task = tasks.value?.where((t) => t.id == taskId).firstOrNull;
     final types = ref.watch(workTypesProvider).value ?? const <WorkTypeInfo>[];
-    final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
+    final plots = ref.watch(knownPlotsProvider);
     final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
     final events = ref.watch(taskEventsProvider).value ?? const <TaskEventInfo>[];
     final live = ref.watch(liveWorkProvider).value;
@@ -111,6 +110,24 @@ class TaskScreen extends ConsumerWidget {
         (l10n.workCrewTimeLabel, formatHours(progress.workTime)),
     ];
 
+    // Done again only with its record (ADR-112).
+    final hasRecord = isSpray || task.needsRecord || (records != null && unrecorded.isNotEmpty);
+    final record = switch (records) {
+      _ when !hasRecord => null,
+      _ when isSpray && !mayRecord(services) => null,
+      null when isSpray => () => context.push('/spray-applications/new?plan=${task.sprayPlanId}'),
+      _ when !isSpray && task.needsRecord =>
+        me.role == Role.seasonal
+            ? null
+            : () => context.push(
+                fertilising
+                    ? '/fertilising/records/new?task=${task.id}'
+                    : '/spray-applications/new?task=${task.id}',
+              ),
+      final r? => () => openRecord(context, ref, task, r.kind, unrecorded),
+      null => null,
+    };
+
     final actions = Builder(
       builder: (context) => Padding(
         padding: Readable.padding(context, const EdgeInsets.symmetric(horizontal: 16, vertical: 6)),
@@ -118,56 +135,33 @@ class TaskScreen extends ConsumerWidget {
           spacing: 12,
           runSpacing: 8,
           children: [
-            if (isSpray)
+            // One clear next step: the record where one belongs to the task
+            // (ADR-114), else starting work, in the browser booking it.
+            if (hasRecord)
               FilledButton.icon(
-                icon: const Icon(Icons.water_drop_outlined),
-                label: Text(l10n.taskRecordApplication),
-                onPressed: !mayRecord(services)
-                    ? null
-                    : records == null
-                    ? () => context.push('/spray-applications/new?plan=${task.sprayPlanId}')
-                    : () => openRecord(context, ref, task, records.kind, unrecorded),
-              )
-            else ...[
-              // Done again only with its record (ADR-112).
-              if (task.needsRecord)
-                FilledButton.icon(
-                  icon: Icon(fertilising ? Icons.grass_outlined : Icons.water_drop_outlined),
-                  label: Text(fertilising ? l10n.fertRecordAdd : l10n.taskRecordApplication),
-                  onPressed: me.role == Role.seasonal
-                      ? null
-                      : () => context.push(
-                          fertilising
-                              ? '/fertilising/records/new?task=${task.id}'
-                              : '/spray-applications/new?task=${task.id}',
-                        ),
+                icon: Icon(
+                  fertilising && !isSpray ? Icons.grass_outlined : Icons.water_drop_outlined,
                 ),
+                label: Text(
+                  fertilising && !isSpray ? l10n.fertRecordAdd : l10n.taskRecordApplication,
+                ),
+                onPressed: record,
+              ),
+            if (!isSpray) ...[
               if (!kIsWeb)
-                FilledButton.icon(
-                  icon: const Icon(Icons.play_arrow),
-                  label: Text(live == null ? l10n.liveStartButton : l10n.liveOpen),
+                _button(
+                  primary: record == null,
+                  icon: Icons.play_arrow,
+                  label: live == null ? l10n.liveStartButton : l10n.liveOpen,
                   onPressed: () =>
                       context.push(live == null ? '/live/start?task=${task.id}' : '/live'),
                 ),
-              // The browser has no live work, so booking comes first there.
-              if (kIsWeb && !task.needsRecord)
-                FilledButton.icon(
-                  icon: const Icon(Icons.edit_calendar),
-                  label: Text(l10n.workAdd),
-                  onPressed: () => context.push('/work/new?task=${task.id}'),
-                )
-              else
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.edit_calendar),
-                  label: Text(l10n.workAdd),
-                  onPressed: () => context.push('/work/new?task=${task.id}'),
-                ),
-              if (records != null && !task.needsRecord && unrecorded.isNotEmpty)
-                OutlinedButton.icon(
-                  icon: Icon(fertilising ? Icons.grass_outlined : Icons.water_drop_outlined),
-                  label: Text(fertilising ? l10n.fertRecordAdd : l10n.taskRecordApplication),
-                  onPressed: () => openRecord(context, ref, task, records.kind, unrecorded),
-                ),
+              _button(
+                primary: kIsWeb && record == null,
+                icon: Icons.edit_calendar,
+                label: l10n.workAdd,
+                onPressed: () => context.push('/work/new?task=${task.id}'),
+              ),
             ],
             if (isAdmin && closing.isEmpty && !task.needsRecord)
               OutlinedButton.icon(
@@ -340,7 +334,10 @@ class TaskScreen extends ConsumerWidget {
               children: [
                 TaskTrackMap(
                   taskId: task.id,
-                  plots: plots.values.toList(),
+                  plots: [
+                    for (final p in plots.values)
+                      if (p.validTo == null || task.plotIds.contains(p.id)) p,
+                  ],
                   taskPlotIds: task.plotIds,
                 ),
               ],
@@ -364,6 +361,15 @@ class TaskScreen extends ConsumerWidget {
       ),
     );
   }
+
+  Widget _button({
+    required bool primary,
+    required IconData icon,
+    required String label,
+    required VoidCallback onPressed,
+  }) => primary
+      ? FilledButton.icon(icon: Icon(icon), label: Text(label), onPressed: onPressed)
+      : OutlinedButton.icon(icon: Icon(icon), label: Text(label), onPressed: onPressed);
 
   Future<void> _record(
     BuildContext context,

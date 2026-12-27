@@ -7,7 +7,6 @@ import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../plots/plot.dart';
 import '../../spray/spray_application.dart';
 import '../../tasks/task.dart';
 import '../../tasks/task_repository.dart';
@@ -47,7 +46,7 @@ final taskProgressProvider = Provider<Map<String, TaskProgressInfo>>((ref) {
   final events = ref.watch(taskEventsProvider).value ?? const <TaskEventInfo>[];
   final sessions = ref.watch(workSessionsProvider).value ?? const <WorkSessionInfo>[];
   final applications = ref.watch(sprayApplicationsProvider).value ?? const <SprayApplicationInfo>[];
-  final plots = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
+  final plots = ref.watch(knownPlotsProvider).values;
   final rowCounts = {for (final p in plots) p.id: p.rowCount};
   final areas = {for (final p in plots) p.id: plotAreaM2(p)};
   return {

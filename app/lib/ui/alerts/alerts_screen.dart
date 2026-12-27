@@ -60,7 +60,7 @@ class _AlertsScreenState extends ConsumerState<AlertsScreen> {
     final all = ref.watch(alertsProvider);
     final subtypes = ref.watch(alertSubtypesProvider).value ?? const <AlertSubtypeInfo>[];
     final plotList = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
-    final plots = {for (final p in plotList) p.id: p};
+    final plots = ref.watch(knownPlotsProvider);
     final alerts = [
       for (final a in currentAlerts(all.value ?? const []))
         if (_showResolved || a.status != AlertStatus.resolved) a,

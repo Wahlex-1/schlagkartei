@@ -249,22 +249,12 @@ class _BookingDialogState extends State<_BookingDialog> {
                   ],
                 ],
                 const SizedBox(height: 12),
-                PickField(
+                DateField(
                   label: l10n.stockDate,
-                  value: fullDayText(l10n, _day, locale),
-                  onTap: () async {
-                    final today = berlinToday();
-                    final picked = await pickDate(
-                      context: context,
-                      initialDate: _day,
-                      firstDate: DateTime(today.year - 2),
-                      lastDate: today,
-                      locale: Locale(locale.split('-').first),
-                    );
-                    if (picked != null) {
-                      setState(() => _day = DateTime.utc(picked.year, picked.month, picked.day));
-                    }
-                  },
+                  value: _day,
+                  first: DateTime(berlinToday().year - 2),
+                  last: berlinToday(),
+                  onChanged: (day) => setState(() => _day = day),
                 ),
                 const SizedBox(height: 12),
                 TextFormField(

@@ -8,7 +8,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
 import '../messages.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 
 /// A parcel chosen for a plot, with its outline for the map preview.
 class PickedParcel {
@@ -152,43 +152,47 @@ class _ParcelPickerState extends State<ParcelPicker> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FieldPair(
-          Autocomplete<District>(
-            displayStringForOption: (d) => d.name,
-            optionsBuilder: (value) async {
-              if (value.text.trim().length < 2) return const [];
-              try {
-                return await widget.api.districts(value.text.trim());
-              } on Object {
-                return const [];
-              }
-            },
-            onSelected: (d) => setState(() => _district = d),
-            fieldViewBuilder: (context, controller, focus, onSubmit) => TextField(
-              controller: controller,
-              focusNode: focus,
-              decoration: InputDecoration(
-                labelText: l10n.parcelDistrictSearch,
-                helperText: _district == null
-                    ? null
-                    : '${_district!.number} · ${_district!.county}',
-                errorText: _asked && _district == null ? l10n.parcelDistrictMissing : null,
+        FieldRow(
+          minWidth: 200,
+          children: [
+            Autocomplete<District>(
+              displayStringForOption: (d) => d.name,
+              optionsBuilder: (value) async {
+                if (value.text.trim().length < 2) return const [];
+                try {
+                  return await widget.api.districts(value.text.trim());
+                } on Object {
+                  return const [];
+                }
+              },
+              onSelected: (d) => setState(() => _district = d),
+              fieldViewBuilder: (context, controller, focus, onSubmit) => TextField(
+                controller: controller,
+                focusNode: focus,
+                decoration: InputDecoration(
+                  labelText: l10n.parcelDistrictSearch,
+                  helperText: _district == null
+                      ? null
+                      : '${_district!.number} · ${_district!.county}',
+                  errorText: _asked && _district == null ? l10n.parcelDistrictMissing : null,
+                ),
               ),
             ),
-          ),
-          TextField(
-            controller: _numbers,
-            decoration: InputDecoration(
-              labelText: l10n.parcelNumbers,
-              hintText: l10n.parcelNumbersHint,
-              errorText: _asked && _numbers.text.trim().isEmpty ? l10n.parcelNumbersMissing : null,
+            TextField(
+              controller: _numbers,
+              decoration: InputDecoration(
+                labelText: l10n.parcelNumbers,
+                hintText: l10n.parcelNumbersHint,
+                errorText: _asked && _numbers.text.trim().isEmpty
+                    ? l10n.parcelNumbersMissing
+                    : null,
+              ),
+              onChanged: (_) {
+                if (_asked) setState(() {});
+              },
+              onSubmitted: (_) => unawaited(_lookup()),
             ),
-            onChanged: (_) {
-              if (_asked) setState(() {});
-            },
-            onSubmitted: (_) => unawaited(_lookup()),
-          ),
-          narrowest: 200,
+          ],
         ),
         const SizedBox(height: 12),
         Align(
@@ -236,25 +240,27 @@ class _ParcelPickerState extends State<ParcelPicker> {
                     ],
                   ),
                   if (widget.details) ...[
-                    FieldPair(
-                      TextFormField(
-                        initialValue: p.shareM2.toStringAsFixed(0),
-                        decoration: InputDecoration(labelText: l10n.parcelShare, isDense: true),
-                        keyboardType: TextInputType.number,
-                        autovalidateMode: AutovalidateMode.onUserInteraction,
-                        validator: (v) => _share(v) == null ? l10n.parcelShareInvalid : null,
-                        onChanged: (v) {
-                          if (_share(v) case final value?) {
-                            p.shareM2 = value;
-                            widget.onChanged();
-                          }
-                        },
-                      ),
-                      TextFormField(
-                        initialValue: p.siteName,
-                        decoration: InputDecoration(labelText: l10n.parcelSite, isDense: true),
-                        onChanged: (v) => p.siteName = v.trim().isEmpty ? null : v.trim(),
-                      ),
+                    FieldRow(
+                      children: [
+                        TextFormField(
+                          initialValue: p.shareM2.toStringAsFixed(0),
+                          decoration: InputDecoration(labelText: l10n.parcelShare, isDense: true),
+                          keyboardType: TextInputType.number,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          validator: (v) => _share(v) == null ? l10n.parcelShareInvalid : null,
+                          onChanged: (v) {
+                            if (_share(v) case final value?) {
+                              p.shareM2 = value;
+                              widget.onChanged();
+                            }
+                          },
+                        ),
+                        TextFormField(
+                          initialValue: p.siteName,
+                          decoration: InputDecoration(labelText: l10n.parcelSite, isDense: true),
+                          onChanged: (v) => p.siteName = v.trim().isEmpty ? null : v.trim(),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     Wrap(

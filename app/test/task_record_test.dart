@@ -63,6 +63,9 @@ Json _task(String id, String type, {String? spray, String? fert, bool needsRecor
 /// A farm in memory for the browser: what is pushed can be read back.
 class _Server {
   var tasks = <Json>[];
+
+  /// Replanted: its period has ended, a new plot follows (ADR-003).
+  var replanted = false;
   final rows = <String, List<Json>>{};
   final pushed = <(String, Json)>[];
 
@@ -138,7 +141,13 @@ class _Server {
       case '/api/v1/settings/modules':
         return {'spray': true, 'stock': true, 'fertilising': true, 'version': 1};
       case '/api/v1/admin/plots':
-        return [_plot('p1', 'Kirchberg', 20000), _plot('p2', 'Sonnenhang', 10000)];
+        return [
+          if (!replanted)
+            _plot('p1', 'Kirchberg', 20000)
+          else if (url.queryParameters['include_closed'] == 'true')
+            {..._plot('p1', 'Kirchberg', 20000), 'valid_to': '2026-11-30'},
+          _plot('p2', 'Sonnenhang', 10000),
+        ];
       case '/api/v1/work-types' || '/api/v1/admin/work-types':
         return [
           _type('pruning', 'Rebschnitt'),
@@ -593,6 +602,48 @@ void main() {
       await tap(tester, l10n.taskMarkDone);
     }
 
+    testWidgets('a task still names a plot that was replanted since', (tester) async {
+      server
+        ..tasks = [_task('t1', 'pruning')]
+        ..replanted = true;
+      await open(tester);
+      expect(find.text('Kirchberg'), findsOneWidget);
+      expect(find.text(l10n.sprayUnknown), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, at: '/tasks');
+      expect(find.text('Kirchberg, Sonnenhang'), findsOneWidget);
+      expect(find.textContaining('3,00 ha'), findsOneWidget);
+    });
+
+    testWidgets('one clear next step: the record where one belongs to the task', (tester) async {
+      for (final (type, primary) in [
+        ('pruning', l10n.liveStartButton),
+        ('plant_protection', l10n.taskRecordApplication),
+        ('fertilising', l10n.fertRecordAdd),
+      ]) {
+        server = _Server()..tasks = [_task('t1', type)];
+        await open(tester);
+        final filled = find.bySubtype<FilledButton>();
+        expect(filled, findsOneWidget, reason: type);
+        expect(find.descendant(of: filled, matching: find.text(primary)), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('the list names two people and how many more, only for admin', (tester) async {
+      server.tasks = [
+        {
+          ..._task('t1', 'pruning'),
+          'assigned_user_ids': ['u', 'x', 'y', 'z'],
+        },
+      ];
+      await open(tester, at: '/tasks');
+      expect(find.text(' +2'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await open(tester, at: '/tasks', role: Role.staff);
+      expect(find.text(' +2'), findsNothing);
+    });
+
     testWidgets('ticking plant protection asks; closing changes nothing, without ticks', (
       tester,
     ) async {
@@ -816,7 +867,7 @@ void main() {
       expect(
         find.descendant(
           of: find.widgetWithText(PickField, l10n.applStart),
-          matching: find.textContaining(AppTime.formatDateTime(start, 'de')),
+          matching: find.textContaining('20.12.2026, 09:00'),
         ),
         findsOneWidget,
       );

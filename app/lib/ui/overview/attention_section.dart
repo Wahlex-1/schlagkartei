@@ -100,7 +100,7 @@ class _AttentionSectionState extends ConsumerState<AttentionSection> {
     final locale = Localizations.localeOf(context).toLanguageTag();
     final language = Localizations.localeOf(context).languageCode;
     final scheme = Theme.of(context).colorScheme;
-    final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
+    final plots = ref.watch(knownPlotsProvider);
     final types = ref.watch(workTypesProvider).value ?? const <WorkTypeInfo>[];
     String name(TaskInfo t) => taskTitle(t, types, language, l10n);
 
@@ -284,7 +284,7 @@ String plotNames(List<String> ids, Map<String, PlotInfo> plots, AppLocalizations
 String taskDetails(BuildContext context, WidgetRef ref, TaskInfo task) {
   final l10n = AppLocalizations.of(context);
   final locale = Localizations.localeOf(context).toLanguageTag();
-  final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
+  final plots = ref.watch(knownPlotsProvider);
   final progress = ref.watch(taskProgressProvider)[task.id];
   final total = progress?.totalAreaM2 ?? 0;
   return [

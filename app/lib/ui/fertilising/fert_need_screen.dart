@@ -15,7 +15,6 @@ import '../plots/plots_screen.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
-import '../widgets/sheet.dart' show pickDate;
 import 'fert_texts.dart';
 
 /// Düngebedarfsermittlung of one unit (Bewirtschaftungseinheit) or plot, after
@@ -558,29 +557,19 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
                   ),
                 ],
               ),
-              MoreDetails(
-                filled:
+              MoreFields(
+                contents: l10n.fertNeedMoreContents,
+                hasValue:
                     _determinedOn != null ||
                     [_nOverride, _pOverride, _notes].any((c) => c.text.isNotEmpty),
                 children: [
-                  PickField(
+                  DateField(
                     label: l10n.fertDeterminedLabel,
-                    value: _determinedOn == null ? null : fullDayText(l10n, _determinedOn!, locale),
-                    onTap: () async {
-                      final initial = _determinedOn ?? DateTime.now();
-                      final picked = await pickDate(
-                        context: context,
-                        initialDate: initial,
-                        firstDate: DateTime(widget.season - 1),
-                        lastDate: DateTime(widget.season, 12, 31),
-                        locale: Locale(locale.split('-').first),
-                      );
-                      if (picked != null) {
-                        _edit(
-                          () => _determinedOn = DateTime.utc(picked.year, picked.month, picked.day),
-                        );
-                      }
-                    },
+                    value: _determinedOn,
+                    first: DateTime(widget.season - 1),
+                    last: DateTime(widget.season, 12, 31),
+                    onChanged: (day) => _edit(() => _determinedOn = day),
+                    onClear: () => _edit(() => _determinedOn = null),
                   ),
                   Text(l10n.fertOverrides, style: theme.textTheme.titleSmall),
                   Text(l10n.fertOverridesHint, style: theme.textTheme.bodySmall),

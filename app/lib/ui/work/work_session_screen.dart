@@ -8,7 +8,6 @@ import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../data/database.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../plots/plot.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../day_text.dart';
@@ -44,7 +43,7 @@ class WorkSessionScreen extends ConsumerWidget {
     final machines = {
       for (final m in ref.watch(machinesProvider).value ?? const <MachineInfo>[]) m.id: m.name,
     };
-    final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
+    final plots = ref.watch(knownPlotsProvider);
 
     if (s == null) {
       return Scaffold(
@@ -214,7 +213,10 @@ class WorkSessionScreen extends ConsumerWidget {
               children: [
                 SessionTrackMap(
                   sessionId: s.id,
-                  plots: plots.values.toList(),
+                  plots: [
+                    for (final p in plots.values)
+                      if (p.validTo == null || s.segments.any((r) => r.plotId == p.id)) p,
+                  ],
                   workedPlotIds: {for (final r in s.segments) ?r.plotId},
                 ),
               ],

@@ -8,10 +8,10 @@ import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../data/database.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/spray_application.dart';
 import '../../stock/stock.dart';
+import '../day_text.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../plots/purpose_texts.dart';
@@ -20,7 +20,6 @@ import '../products/products_screen.dart';
 import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
 import 'application_texts.dart';
@@ -40,7 +39,7 @@ class SprayApplicationScreen extends ConsumerWidget {
     final all = ref.watch(sprayApplicationsProvider);
     final a = all.value?.where((x) => x.id == applicationId).firstOrNull;
     final applicators = ref.watch(applicatorsProvider).value ?? const [];
-    final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
+    final plots = ref.watch(knownPlotsProvider);
     final products = {
       for (final p in ref.watch(productsProvider).value ?? const <ProductInfo>[]) p.id: p,
     };
@@ -62,8 +61,8 @@ class SprayApplicationScreen extends ConsumerWidget {
     final isReversed = reversed.contains(a.id);
     final canReverse = canReverseApplication(services, a, reversed);
     final facts = <(String, String)>[
-      (l10n.applStart, momentText(l10n, a.startedAt, locale)),
-      if (a.endedAt != null) (l10n.applEnd, momentText(l10n, a.endedAt!, locale)),
+      (l10n.applStart, longDayTime(l10n, a.startedAt, locale)),
+      if (a.endedAt != null) (l10n.applEnd, longDayTime(l10n, a.endedAt!, locale)),
       (l10n.applApplicator, applicatorName(l10n, applicators, a.applicatorUserId)),
       (l10n.applBbch, a.bbchStage),
       if (a.target != null) (l10n.applTarget, a.target!),

@@ -9,7 +9,7 @@ import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 import 'farm_details_form.dart';
 import 'module_switches.dart';
 
@@ -87,7 +87,9 @@ class _FarmSetupScreenState extends ConsumerState<FarmSetupScreen> {
     final choice = _choice;
     final api = ref.read(servicesProvider)?.api;
     setState(() => _submitted = true);
-    if (showFirstError({_choiceField: choice == null}) || choice == null || api == null) return;
+    if (showFirstError(context, {_choiceField: choice == null}) || choice == null || api == null) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     setState(() => _busy = true);
     try {

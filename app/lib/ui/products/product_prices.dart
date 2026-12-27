@@ -168,7 +168,6 @@ class _PriceDialogState extends State<_PriceDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final editing = widget.price != null;
     return SheetForm(
       title: Text(editing ? l10n.priceEdit : l10n.priceAdd),
@@ -198,21 +197,12 @@ class _PriceDialogState extends State<_PriceDialog> {
                   },
                 ),
                 const SizedBox(height: 12),
-                PickField(
+                DateField(
                   label: l10n.costRateValidFromLabel,
-                  value: formatDate(_from, locale),
-                  onTap: () async {
-                    final picked = await pickDate(
-                      context: context,
-                      initialDate: _from,
-                      firstDate: DateTime(2000),
-                      lastDate: DateTime(DateTime.now().year + 5, 12, 31),
-                      locale: Locale(locale.split('-').first),
-                    );
-                    if (picked != null) {
-                      setState(() => _from = DateTime.utc(picked.year, picked.month, picked.day));
-                    }
-                  },
+                  value: _from,
+                  first: DateTime(2000),
+                  last: DateTime(DateTime.now().year + 5, 12, 31),
+                  onChanged: (day) => setState(() => _from = day),
                 ),
               ],
             ),

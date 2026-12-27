@@ -374,8 +374,9 @@ class _FertiliserFormState extends ConsumerState<FertiliserForm> {
                 value: _apply,
                 onChanged: (v) => setState(() => _apply = v ?? false),
               ),
-            MoreDetails(
-              filled: _notes.text.isNotEmpty || !_active,
+            MoreFields(
+              contents: f == null ? l10n.noteLabel : l10n.fertFertiliserMoreContents,
+              hasValue: _notes.text.isNotEmpty || !_active,
               children: [
                 if (f != null)
                   SwitchListTile(

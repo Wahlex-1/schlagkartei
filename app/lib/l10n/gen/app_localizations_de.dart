@@ -22,6 +22,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get formMore => 'Weitere Angaben';
 
   @override
+  String get fertFertiliserMoreContents => 'Aktiv, Notiz';
+
+  @override
+  String get fertNeedMoreContents => 'Ermittelt am, eigene Werte, Notiz';
+
+  @override
+  String get applMoreContents => 'Schaderreger, Pflanzenhöhe, Notiz';
+
+  @override
   String formCheck(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1306,9 +1315,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get applEndNone => 'Ende (optional)';
 
   @override
-  String get applEndClear => 'Ende entfernen';
-
-  @override
   String get applEndBeforeStart => 'Das Ende liegt vor dem Beginn.';
 
   @override
@@ -2016,9 +2022,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recordMoreDetails => 'Weitere Angaben';
-
-  @override
-  String get formMoreDetails => 'Weitere Angaben';
 
   @override
   String get formTranslations => 'Übersetzungen';
@@ -6631,7 +6634,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get discardTitle => 'Eingaben verwerfen?';
 
   @override
-  String get discardBody => 'Was du eingegeben hast, ist noch nicht gespeichert.';
+  String get discardBody => 'Was Sie eingegeben haben, ist noch nicht gespeichert.';
 
   @override
   String get discardKeep => 'Weiter bearbeiten';
@@ -6684,7 +6687,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get productAddOffline =>
-      'Neue Mittel lassen sich nur mit Verbindung zum Server anlegen. Deine Eingaben bleiben erhalten.';
+      'Neue Mittel lassen sich nur mit Verbindung zum Server anlegen. Ihre Eingaben bleiben erhalten.';
 
   @override
   String get productDensity => 'Dichte (kg je Liter)';

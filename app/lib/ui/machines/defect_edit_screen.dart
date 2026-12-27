@@ -11,8 +11,7 @@ import '../alerts/photo_picker.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
-import '../widgets/form_blocks.dart';
-import '../widgets/readable.dart';
+import '../widgets/form_parts.dart';
 import '../work/work_session_texts.dart';
 
 /// Reports a defect with description and photos; works offline (ADR-039).
@@ -73,20 +72,9 @@ class _DefectEditScreenState extends ConsumerState<DefectEditScreen> {
       child: Scaffold(
         appBar: PageBar(
           title: Text(l10n.machineDefectReport),
-          // On a phone the button is at the bottom, in reach of the thumb.
-          actions: [
-            if (Readable.isWide(context))
-              SaveAction(label: l10n.save, onPressed: _busy ? null : _save),
-          ],
+          actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
         ),
         body: FormBody(
-          bottom: Readable.isWide(context)
-              ? null
-              : FilledButton.icon(
-                  icon: const Icon(Icons.save),
-                  label: Text(l10n.save),
-                  onPressed: _busy ? null : _save,
-                ),
           children: [
             FormSection(
               title: machine?.name,
@@ -117,6 +105,7 @@ class _DefectEditScreenState extends ConsumerState<DefectEditScreen> {
                 ),
               ],
             ),
+            SaveAtEnd(label: l10n.save, onPressed: _busy ? null : _save),
           ],
         ),
       ),

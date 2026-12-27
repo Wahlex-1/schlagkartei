@@ -8,8 +8,8 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../../stock/stock.dart';
 import '../../stock/stock_repository.dart';
+import '../day_text.dart';
 import '../messages.dart';
-import '../widgets/form_parts.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/inset_group.dart';
 import 'stock_dialogs.dart';
@@ -202,7 +202,7 @@ class _MovementTile extends StatelessWidget {
       ),
       subtitle: Text(
         [
-          [nearDayText(l10n, AppTime.toBerlin(m.ts), locale), ?m.createdByName].join(' · '),
+          [dayWords(l10n, AppTime.toBerlin(m.ts), locale), ?m.createdByName].join(' · '),
           if (details.isNotEmpty) details,
           ?status,
         ].join('\n'),

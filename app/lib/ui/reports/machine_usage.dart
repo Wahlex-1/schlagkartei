@@ -225,7 +225,6 @@ class _HoursDialogState extends State<_HoursDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
     return SheetForm(
       title: Text(l10n.machineHoursAdd),
       content: SizedBox(
@@ -256,21 +255,12 @@ class _HoursDialogState extends State<_HoursDialog> {
                 buildCounter: counterNearLimit,
               ),
               const SizedBox(height: 12),
-              PickField(
+              DateField(
                 label: l10n.stockDate,
-                value: fullDayText(l10n, _day, locale),
-                onTap: () async {
-                  final picked = await pickDate(
-                    context: context,
-                    initialDate: _day,
-                    firstDate: DateTime(2000),
-                    lastDate: berlinToday(),
-                    locale: Locale(locale.split('-').first),
-                  );
-                  if (picked != null) {
-                    setState(() => _day = DateTime.utc(picked.year, picked.month, picked.day));
-                  }
-                },
+                value: _day,
+                first: DateTime(2000),
+                last: berlinToday(),
+                onChanged: (day) => setState(() => _day = day),
               ),
             ],
           ),

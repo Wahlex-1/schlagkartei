@@ -21,6 +21,7 @@ import '../stock/material_need_view.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/record_tick.dart';
 import '../tasks/task_texts.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import 'fert_texts.dart';
@@ -90,19 +91,6 @@ class _QuickRecordState extends ConsumerState<_QuickRecord> {
     super.dispose();
   }
 
-  Future<void> _pickDay(String locale) async {
-    final picked = await pickDate(
-      context: context,
-      initialDate: _day,
-      firstDate: DateTime(_day.year - 1),
-      lastDate: berlinToday(),
-      locale: Locale(locale.split('-').first),
-    );
-    if (picked != null) {
-      setState(() => _day = DateTime.utc(picked.year, picked.month, picked.day));
-    }
-  }
-
   Future<void> _save(List<PlotInfo> plots, String applicatorId) async {
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
@@ -132,7 +120,7 @@ class _QuickRecordState extends ConsumerState<_QuickRecord> {
     } on Object catch (e) {
       if (mounted) {
         setState(() => _busy = false);
-        showSnack(context, errorText(l10n, e));
+        showSheetError(context, errorText(l10n, e));
       }
       return;
     }
@@ -208,10 +196,12 @@ class _QuickRecordState extends ConsumerState<_QuickRecord> {
             style: theme.textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.event),
-            label: Text('${l10n.fertDate}: ${formatDate(_day, locale)}'),
-            onPressed: () => _pickDay(locale),
+          DateField(
+            label: l10n.fertDate,
+            value: _day,
+            first: DateTime(_day.year - 1),
+            last: berlinToday(),
+            onChanged: (day) => setState(() => _day = day),
           ),
           const SizedBox(height: 12),
           TextField(

@@ -7,7 +7,7 @@ import '../auth/auth_controller.dart';
 import '../l10n/gen/app_localizations.dart';
 import 'login_screen.dart';
 import 'messages.dart';
-import 'widgets/form_blocks.dart';
+import 'widgets/form_parts.dart';
 
 /// Minimum length of a web password, same as the server (app/api/v1/admin.py).
 const _passwordMinLength = 12;
@@ -63,7 +63,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   Future<void> _submit() async {
     final l10n = AppLocalizations.of(context);
-    if (!checkForm(_form)) return;
+    if (!checkForm(context, _form)) return;
     setState(() {
       _busy = true;
       _error = null;
