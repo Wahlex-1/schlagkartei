@@ -45,8 +45,7 @@ class WorkTaskField extends ConsumerWidget {
         progress,
         berlinToday(),
       ))
-        // The task of a spray plan is done by applications only, as on its page.
-        if (t.sprayPlanId == null && taskInBranch(t, branch, plots, types)) t,
+        if (taskInBranch(t, branch, plots, types)) t,
     ];
     final current = task;
     if (open.isEmpty && current == null) return const SizedBox.shrink();

@@ -21,10 +21,13 @@ import '../../work/gps_live.dart';
 import '../../work/live_work.dart';
 import '../../work/task_tracks.dart';
 import '../../work/work_master.dart';
-import '../fertilising/fert_texts.dart';
 import '../messages.dart';
 import '../plots/plot_layers.dart';
+import '../products/products_screen.dart';
+import '../spray/materials_view.dart';
 import '../spray/spray_texts.dart';
+import '../tasks/material_task.dart';
+import '../tasks/task_materials_card.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/glass.dart';
 import 'live_work_banner.dart';
@@ -230,20 +233,27 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
     final me = ref.watch(currentUserProvider)?.id;
     final weak = last == null || last.accuracyM > params.maxAccuracyM;
     final names = [for (final id in current) byId[id]?.name ?? l10n.sprayUnknown]..sort();
-    final fertPlan = widget.task?.fertiliserPlanId == null
+    // What to spray or spread, by the plots worked on now (ADR-091, ADR-124).
+    final task = widget.task == null
         ? null
-        : ref
-              .watch(fertPlansProvider)
-              .value
-              ?.where((p) => p.id == widget.task!.fertiliserPlanId)
-              .firstOrNull;
-    String? fertiliserText(Set<String> here) {
-      if (fertPlan == null) return null;
-      final plots = [for (final id in here) ?byId[id]];
-      final perHa = kgHa(fertPlan.amountKgPerHa, locale, digits: 1);
-      if (plots.isEmpty) return perHa;
-      final total = plots.fold(0.0, (s, p) => s + fertPlan.kgFor(p.areaM2Official ?? p.areaM2Calc));
-      return l10n.fertLiveLine(perHa, kg(total, locale));
+        : ref.watch(materialTaskProvider(widget.task!.id)) ?? widget.task;
+    final materials = task == null
+        ? const <MaterialAmount>[]
+        : taskAmounts(
+            task,
+            products: ref.watch(productsProvider).value ?? const [],
+            fertilising: widget.type?.fertilising ?? false,
+            l10n: l10n,
+          );
+    final share = (task?.treatment?.treatedSharePct ?? 100) / 100;
+    String materialText(MaterialAmount m) {
+      final perHa = '${materialAmountText(m.perHa, m.unit, l10n, locale)}/ha';
+      final m2 = [for (final id in current) ?byId[id]].fold(0.0, (s, p) => s + plotAreaM2(p));
+      final here = m.perHa * m2 * share / Units.m2PerHa;
+      final amount = m2 == 0
+          ? perHa
+          : l10n.fertLiveLine(perHa, materialAmountText(here, m.unit, l10n, locale));
+      return '${m.name} $amount';
     }
 
     final countsArea = widget.type?.countsArea ?? true;
@@ -433,16 +443,6 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                                       overflow: TextOverflow.ellipsis,
                                       style: theme.textTheme.bodySmall,
                                     ),
-                                    // What to spread here, from the fertiliser plan (ADR-091).
-                                    if (fertiliserText(current) case final text?)
-                                      Text(
-                                        text,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.bodyMedium?.copyWith(
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
                                   ],
                                 ),
                               ),
@@ -459,6 +459,11 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
                               ],
                             ],
                           ),
+                          if (task != null && materials.isNotEmpty)
+                            _Materials(
+                              lines: [for (final m in materials) materialText(m)],
+                              onTap: () => showTaskMaterials(context, task),
+                            ),
                           if (countsArea && hectares.values.any((m2) => m2 > 0))
                             Padding(
                               padding: const EdgeInsets.only(top: 6),
@@ -591,6 +596,54 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The first products under the status; all of them, with plots and fillings, after a
+/// tap. The map must stay visible, so no more than two lines stand here.
+class _Materials extends StatelessWidget {
+  const _Materials({required this.lines, required this.onTap});
+
+  static const _shown = 2;
+
+  final List<String> lines;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final more = lines.length - _shown;
+    return Semantics(
+      button: true,
+      hint: AppLocalizations.of(context).materialsTitle,
+      child: InkWell(
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final line in lines.take(_shown))
+                      Text(
+                        line,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                  ],
+                ),
+              ),
+              if (more > 0) Text('+$more', style: theme.textTheme.bodyMedium),
+              const Icon(Icons.expand_more),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

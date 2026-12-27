@@ -51,7 +51,20 @@ TaskUrgency taskUrgency(TaskInfo t, DateTime today) {
   return TaskUrgency.later;
 }
 
-/// Tasks not done or cancelled: the most urgent first, high priority before
+bool _pending(TaskInfo t, Map<String, TaskProgressInfo> progress) =>
+    switch (progress[t.id]?.status) {
+      null || TaskStatus.open || TaskStatus.inProgress => true,
+      _ => false,
+    };
+
+/// Tasks nobody but `admin` sees yet (ADR-124), by due date. They are not due and
+/// never overdue, whatever day they are planned for.
+List<TaskInfo> draftTasks(Iterable<TaskInfo> tasks, Map<String, TaskProgressInfo> progress) => [
+  for (final t in tasks)
+    if (!t.released && _pending(t, progress)) t,
+]..sort((a, b) => (a.dueDate ?? DateTime(9999)).compareTo(b.dueDate ?? DateTime(9999)));
+
+/// Released tasks not done or cancelled: the most urgent first, high priority before
 /// normal on the same urgency, then by due date.
 List<TaskInfo> pendingTasks(
   Iterable<TaskInfo> tasks,
@@ -60,7 +73,7 @@ List<TaskInfo> pendingTasks(
 ) {
   final pending = [
     for (final t in tasks)
-      if (progress[t.id]?.status case null || TaskStatus.open || TaskStatus.inProgress) t,
+      if (t.released && _pending(t, progress)) t,
   ];
   return pending..sort((a, b) {
     final u = taskUrgency(a, today).index.compareTo(taskUrgency(b, today).index);

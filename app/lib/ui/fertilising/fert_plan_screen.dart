@@ -18,6 +18,7 @@ import '../stock/material_need_view.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
+import 'fert_limits.dart';
 import 'fert_texts.dart';
 import 'fertiliser_field.dart';
 
@@ -312,18 +313,7 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
                           subtitle: row == null
                               ? null
                               : Text(
-                                  [
-                                    if (row.needName != null && row.nLimit != null)
-                                      l10n.fertPlanNLine(
-                                        kgHa(row.applied['n_available'] ?? 0, locale),
-                                        kgHa(row.planned['n_available'] ?? 0, locale),
-                                        kgHa(row.nLimit!, locale),
-                                      ),
-                                    if (row.remainingN case final r?)
-                                      l10n.fertRemaining(kgHa(r, locale)),
-                                    if (row.recorded) l10n.fertPlanPlotRecorded,
-                                    for (final w in row.warnings) fertWarningText(l10n, w, locale),
-                                  ].join('\n'),
+                                  fertLimitText(l10n, row, locale),
                                   style: row.warnings.isEmpty
                                       ? null
                                       : TextStyle(color: theme.colorScheme.error),

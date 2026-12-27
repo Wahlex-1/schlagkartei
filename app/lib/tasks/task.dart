@@ -185,6 +185,26 @@ class TaskInfo {
   final bool active;
   final int version;
 
+  TaskInfo copyWith({List<TaskMaterial>? materials, TaskTreatment? treatment, bool? released}) =>
+      TaskInfo(
+        id: id,
+        title: title,
+        workTypeId: workTypeId,
+        plotIds: plotIds,
+        dueDate: dueDate,
+        priority: priority,
+        assignedUserIds: assignedUserIds,
+        notes: notes,
+        sprayPlanId: sprayPlanId,
+        fertiliserPlanId: fertiliserPlanId,
+        needsRecord: needsRecord,
+        materials: materials ?? this.materials,
+        treatment: treatment ?? this.treatment,
+        released: released ?? this.released,
+        active: active,
+        version: version,
+      );
+
   /// Seasonal workers work on tasks assigned to them, admin and staff on all (§2).
   bool mayWorkOn({required String userId, required bool seasonal}) =>
       !seasonal || assignedUserIds.contains(userId);

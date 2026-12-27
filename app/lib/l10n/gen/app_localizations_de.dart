@@ -1945,11 +1945,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get taskDoneNextSpray =>
-      'Als Nächstes geben Sie die Anwendung ein: Schläge, Mittel, Aufwandmengen, BBCH und Beginn. Erst damit wird die Aufgabe gespeichert.';
+      'Als Nächstes folgt die Aufzeichnung: BBCH, Beginn und was sonst noch fehlt. Erst damit wird die Aufgabe gespeichert.';
 
   @override
   String get taskDoneNextFertiliser =>
-      'Als Nächstes geben Sie Dünger, Menge und Schläge ein. Erst damit wird die Aufgabe gespeichert.';
+      'Als Nächstes folgt die Aufzeichnung mit Dünger, Menge und Schlägen. Erst damit wird die Aufgabe gespeichert.';
 
   @override
   String get taskDoneSaved => 'Aufgabe als erledigt gespeichert';
@@ -4771,9 +4771,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fertApplicator => 'Ausgebracht von';
 
   @override
-  String get fertTaskHeader => 'Düngung nach Plan';
-
-  @override
   String get fertNeedAdd => 'Bedarf ermitteln';
 
   @override
@@ -6738,7 +6735,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get needTitle => 'Materialbedarf';
 
   @override
-  String get needOpenPlots => 'Für alle Schläge des Plans, die noch keine Aufzeichnung haben.';
+  String get needOpenPlots => 'Für alle Schläge, die noch keine Aufzeichnung haben.';
 
   @override
   String get needNeeded => 'Gebraucht';
@@ -6747,7 +6744,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get needStock => 'Im Lager';
 
   @override
-  String get needOthers => 'Für andere offene Pläne';
+  String get needOthers => 'Für andere offene Aufgaben';
 
   @override
   String get needToBuy => 'Noch zu kaufen';
@@ -6757,7 +6754,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get needOthersIncomplete =>
-      'Der Bedarf anderer Düngepläne fehlt hier, weil die Dichte fehlt.';
+      'Der Bedarf anderer Düngungen fehlt hier, weil die Dichte fehlt.';
 
   @override
   String get fertStockUnit => 'Einheit im Lager';
@@ -6849,7 +6846,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String treatCropChanged(String plot, String planned, String crop) {
-    return '$plot: Der Plan galt für $planned, jetzt gilt $crop. Bitte prüfen.';
+    return '$plot: Geplant war $planned, jetzt gilt $crop. Bitte prüfen.';
   }
 
   @override
@@ -7320,6 +7317,89 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get selectMissing => 'Nicht mehr in der Auswahl';
+
+  @override
+  String get materialsTitle => 'Mittel und Menge';
+
+  @override
+  String get materialsHint =>
+      'Freiwillig. Was hier steht, sehen alle in der Aufgabe, und es steht später schon in der Aufzeichnung.';
+
+  @override
+  String get materialsAddFertiliser => 'Dünger hinzufügen';
+
+  @override
+  String materialsLikeLast(String date) {
+    return 'Wie letztes Mal ($date)';
+  }
+
+  @override
+  String materialsSkipped(String products) {
+    return 'Nicht übernommen, weil nicht mehr aktiv: $products';
+  }
+
+  @override
+  String get materialsInactive => 'Dieses Mittel ist nicht mehr aktiv.';
+
+  @override
+  String materialsNoCrop(String plots) {
+    return 'Ohne Kultur, deshalb nicht geprüft: $plots';
+  }
+
+  @override
+  String get materialsDropTitle => 'Mittel entfernen?';
+
+  @override
+  String materialsDropBody(String products) {
+    return 'Zur neuen Arbeitsart passen die eingetragenen Mittel und Mengen nicht: $products';
+  }
+
+  @override
+  String get materialsDrop => 'Entfernen und ändern';
+
+  @override
+  String get materialsErrorProduct =>
+      'Ein Mittel gibt es nicht mehr oder es ist nicht mehr aktiv. Bitte ein anderes wählen.';
+
+  @override
+  String get materialsErrorFertiliser =>
+      'Zu einer Düngung gehören nur Dünger. Bitte das andere Mittel entfernen.';
+
+  @override
+  String get materialsErrorWorkType =>
+      'Zu dieser Arbeitsart gehören keine Mittel. Bitte die Arbeitsart prüfen.';
+
+  @override
+  String get taskVersionConflict => 'Jemand hat die Aufgabe inzwischen geändert. Bitte neu laden.';
+
+  @override
+  String get taskDraft => 'Entwurf';
+
+  @override
+  String get taskDraftHint =>
+      'Nur die Betriebsleitung sieht einen Entwurf. Erst nach dem Freigeben sehen ihn die anderen.';
+
+  @override
+  String get taskDrafts => 'Entwürfe';
+
+  @override
+  String taskDraftsAll(int count) {
+    return 'Alle $count Entwürfe';
+  }
+
+  @override
+  String get taskReleased => 'Aufgabe freigegeben';
+
+  @override
+  String get taskMoreShareStage => 'behandelter Anteil, BBCH';
+
+  @override
+  String get taskMoreShare => 'behandelter Anteil';
+
+  @override
+  String bbchExpected(String stage) {
+    return 'Erwartet war BBCH $stage.';
+  }
 
   @override
   String get reportSeasonLabel => 'Saison';

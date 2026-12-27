@@ -250,6 +250,7 @@ class OverviewState {
     this.failed = const {},
     this.attention = const [],
     this.other = const [],
+    this.drafts = const [],
     this.openTasks = 0,
     this.plans = const [],
   });
@@ -271,6 +272,9 @@ class OverviewState {
 
   /// Open tasks that are neither due nor overdue soon.
   final List<TaskInfo> other;
+
+  /// Not released yet; only `admin` has any.
+  final List<TaskInfo> drafts;
   final int openTasks;
   final List<SprayPlanInfo> plans;
 
@@ -414,6 +418,7 @@ final overviewStateProvider = Provider.autoDispose<OverviewState>((ref) {
     failed: failed,
     attention: sortedAttention(attention),
     other: otherTasks(tasks, progress, today),
+    drafts: draftTasks(tasks, progress),
     openTasks: pendingTasks(tasks, progress, today).length,
     plans: openSprayPlans(plansState?.value ?? const []),
   );

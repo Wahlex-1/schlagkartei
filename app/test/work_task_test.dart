@@ -45,6 +45,15 @@ WorkTypeInfo _type(String id, String name, WorkBranch? branch) => WorkTypeInfo(
   branch: branch,
 );
 
+const _draft = TaskInfo(
+  id: 't0',
+  title: 'Entwurf Nord',
+  workTypeId: 'pruning',
+  plotIds: ['v1'],
+  released: false,
+  active: true,
+  version: 1,
+);
 const _pruning = TaskInfo(
   id: 't1',
   title: 'Schnitt Süd',
@@ -101,7 +110,7 @@ void main() {
     WidgetTester tester, {
     String? taskId,
     FarmType farm = FarmType.all,
-    List<TaskInfo> tasks = const [_pruning, _ploughing, _finished, _sprayPlan],
+    List<TaskInfo> tasks = const [_pruning, _ploughing, _finished, _sprayPlan, _draft],
     WorkSessionInfo? original,
   }) async {
     tester.view.physicalSize = const Size(700, 2400);
@@ -179,7 +188,9 @@ void main() {
     expect(find.text('Schnitt Süd'), findsOneWidget);
     expect(find.text('Pflügen Nord'), findsOneWidget);
     expect(find.text('Längst fertig'), findsNothing);
-    expect(find.text('Spritzplan'), findsNothing);
+    expect(find.text('Entwurf Nord'), findsNothing);
+    // Plant protection is worked on like anything else (ADR-124).
+    expect(find.text('Spritzplan'), findsOneWidget);
     // Leaving the list changes nothing.
     await tap(tester, find.text(l10n.cancel));
     expect(taskField('Schnitt Süd'), findsNothing);

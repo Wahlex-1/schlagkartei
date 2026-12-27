@@ -488,8 +488,8 @@
   "doneHoursInvalid": "More than 0 and at most 24 hours, e.g. 1.5",
   "workHoursOnly": "number of hours only, no clock times",
   "taskDoneNext": "Next",
-  "taskDoneNextSpray": "Next you enter the application: plots, products, doses, BBCH and start. Only then is the task saved.",
-  "taskDoneNextFertiliser": "Next you enter fertiliser, amount and plots. Only then is the task saved.",
+  "taskDoneNextSpray": "Next comes the record: BBCH, start and whatever is still missing. Only then is the task saved.",
+  "taskDoneNextFertiliser": "Next comes the record with fertiliser, amount and plots. Only then is the task saved.",
   "taskDoneSaved": "Task saved as done",
   "taskDoneOffline": "No connection to the server. Your entries stay here; please save again later, nothing will be stored twice.",
   "taskDoneConflict": "This task is already saved with other details. Please check the task list.",
@@ -1357,7 +1357,6 @@
   "fertAreaHa": "Area",
   "fertAreaInvalid": "Enter an area above 0, or leave empty for the whole plot",
   "fertApplicator": "Applied by",
-  "fertTaskHeader": "Fertilising as planned",
   "fertNeedAdd": "Determine need",
   "fertNeedInputs": "Values for the calculation",
   "fertNeedResult": "Result",
@@ -1899,13 +1898,13 @@
   "productDensityShort": "Density missing",
   "productPiecesNoStock": "Kept in pieces: kg cannot be converted, the consumption is not taken from the stock.",
   "needTitle": "Material needed",
-  "needOpenPlots": "For all plots of the plan that have no record yet.",
+  "needOpenPlots": "For all plots that have no record yet.",
   "needNeeded": "Needed",
   "needStock": "In stock",
-  "needOthers": "For other open plans",
+  "needOthers": "For other open tasks",
   "needToBuy": "Still to buy",
   "needEnough": "Nothing, stock is enough",
-  "needOthersIncomplete": "What other fertiliser plans need is missing here because the density is missing.",
+  "needOthersIncomplete": "The need of other fertilising tasks is missing here because the density is missing.",
   "fertStockUnit": "Stock unit",
   "stockFromFertRecord": "from fertiliser record",
   "priceTitle": "Fixed prices",
@@ -1929,7 +1928,7 @@
   "treatProductMismatch": "Not authorised for the chosen crop: {products}",
   "treatRemove": "Remove",
   "treatNotStored": "The server is older than this app: crop, stage and use are not stored with the plan.",
-  "treatCropChanged": "{plot}: The plan was made for {planned}, now it is {crop}. Please check.",
+  "treatCropChanged": "{plot}: It was planned for {planned}, now it is {crop}. Please check.",
   "pickFitting": "Only authorised for {crops}",
   "pickSome": "not authorised for every chosen crop",
   "pickNone": "not authorised for the chosen crop",
@@ -2070,5 +2069,69 @@
     }
   },
   "selectMissing": "No longer on the list",
+  "materialsTitle": "Products and amounts",
+  "materialsHint": "Optional. What you enter here everyone sees in the task, and it is filled into the record later.",
+  "materialsAddFertiliser": "Add fertiliser",
+  "materialsLikeLast": "Like last time ({date})",
+  "@materialsLikeLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsSkipped": "Not taken over because no longer active: {products}",
+  "@materialsSkipped": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsInactive": "This product is no longer active.",
+  "materialsNoCrop": "Without a crop and therefore not checked: {plots}",
+  "@materialsNoCrop": {
+    "placeholders": {
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsDropTitle": "Remove the products?",
+  "materialsDropBody": "The products and amounts entered do not fit the new type of work: {products}",
+  "@materialsDropBody": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsDrop": "Remove and change",
+  "materialsErrorProduct": "A product no longer exists or is no longer active. Please choose another one.",
+  "materialsErrorFertiliser": "A fertilising task takes fertilisers only. Please remove the other product.",
+  "materialsErrorWorkType": "This type of work takes no products. Please check the type of work.",
+  "taskVersionConflict": "Someone has changed the task in the meantime. Please reload.",
+  "taskDraft": "Draft",
+  "taskDraftHint": "Only the farm manager sees a draft. The others see it once it is released.",
+  "taskDrafts": "Drafts",
+  "taskDraftsAll": "All {count} drafts",
+  "@taskDraftsAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskReleased": "Task released",
+  "taskMoreShareStage": "treated share, BBCH",
+  "taskMoreShare": "treated share",
+  "bbchExpected": "BBCH {stage} was expected.",
+  "@bbchExpected": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
   "reportSeasonLabel": "Season"
 }

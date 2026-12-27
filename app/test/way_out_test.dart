@@ -35,7 +35,7 @@ import 'package:schlagkartei/ui/plots/variety_picker.dart';
 import 'package:schlagkartei/ui/products/product_dialogs.dart';
 import 'package:schlagkartei/ui/shell/app_shell.dart';
 import 'package:schlagkartei/ui/spray/export_applications_picker.dart';
-import 'package:schlagkartei/ui/spray/spray_plan_edit_screen.dart';
+import 'package:schlagkartei/ui/spray/product_picker.dart';
 import 'package:schlagkartei/ui/text_input_dialog.dart';
 import 'package:schlagkartei/ui/theme.dart';
 import 'package:schlagkartei/ui/widgets/select_field.dart';

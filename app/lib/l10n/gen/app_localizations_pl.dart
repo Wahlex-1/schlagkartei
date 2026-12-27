@@ -1967,11 +1967,11 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get taskDoneNextSpray =>
-      'Następnie podajesz zabieg: działki, środki, dawki, BBCH i początek. Dopiero wtedy zadanie zostanie zapisane.';
+      'Dalej następuje zapis: BBCH, początek i to, czego jeszcze brakuje. Dopiero wtedy zadanie zostanie zapisane.';
 
   @override
   String get taskDoneNextFertiliser =>
-      'Następnie podajesz nawóz, ilość i działki. Dopiero wtedy zadanie zostanie zapisane.';
+      'Dalej następuje zapis z nawozem, ilością i działkami. Dopiero wtedy zadanie zostanie zapisane.';
 
   @override
   String get taskDoneSaved => 'Zadanie zapisane jako wykonane';
@@ -4825,9 +4825,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get fertApplicator => 'Wysiał';
 
   @override
-  String get fertTaskHeader => 'Nawożenie wg planu';
-
-  @override
   String get fertNeedAdd => 'Ustal zapotrzebowanie';
 
   @override
@@ -6787,7 +6784,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get needTitle => 'Zapotrzebowanie na materiał';
 
   @override
-  String get needOpenPlots => 'Dla wszystkich działek planu, które nie mają jeszcze zapisu.';
+  String get needOpenPlots => 'Dla wszystkich działek, które nie mają jeszcze zapisu.';
 
   @override
   String get needNeeded => 'Potrzeba';
@@ -6796,7 +6793,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get needStock => 'W magazynie';
 
   @override
-  String get needOthers => 'Na inne otwarte plany';
+  String get needOthers => 'Dla innych otwartych zadań';
 
   @override
   String get needToBuy => 'Do dokupienia';
@@ -6806,7 +6803,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get needOthersIncomplete =>
-      'Brakuje tu zapotrzebowania innych planów nawożenia, bo nie podano gęstości.';
+      'Brakuje tu zapotrzebowania innych nawożeń, bo brakuje gęstości.';
 
   @override
   String get fertStockUnit => 'Jednostka w magazynie';
@@ -6898,7 +6895,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String treatCropChanged(String plot, String planned, String crop) {
-    return '$plot: Plan dotyczył $planned, teraz obowiązuje $crop. Proszę sprawdzić.';
+    return '$plot: Planowano: $planned, teraz obowiązuje $crop. Proszę sprawdzić.';
   }
 
   @override
@@ -7364,6 +7361,88 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get selectMissing => 'Nie ma już na liście';
+
+  @override
+  String get materialsTitle => 'Środki i ilości';
+
+  @override
+  String get materialsHint =>
+      'Dobrowolne. To, co tu wpiszesz, wszyscy widzą w zadaniu, a później jest już wpisane w zapisie.';
+
+  @override
+  String get materialsAddFertiliser => 'Dodaj nawóz';
+
+  @override
+  String materialsLikeLast(String date) {
+    return 'Jak ostatnio ($date)';
+  }
+
+  @override
+  String materialsSkipped(String products) {
+    return 'Nie przejęto, bo już nieaktywne: $products';
+  }
+
+  @override
+  String get materialsInactive => 'Ten środek nie jest już aktywny.';
+
+  @override
+  String materialsNoCrop(String plots) {
+    return 'Bez uprawy, dlatego nie sprawdzono: $plots';
+  }
+
+  @override
+  String get materialsDropTitle => 'Usunąć środki?';
+
+  @override
+  String materialsDropBody(String products) {
+    return 'Wpisane środki i ilości nie pasują do nowego rodzaju pracy: $products';
+  }
+
+  @override
+  String get materialsDrop => 'Usuń i zmień';
+
+  @override
+  String get materialsErrorProduct =>
+      'Jeden ze środków już nie istnieje lub nie jest aktywny. Wybierz inny.';
+
+  @override
+  String get materialsErrorFertiliser => 'Do nawożenia należą tylko nawozy. Usuń inny środek.';
+
+  @override
+  String get materialsErrorWorkType =>
+      'Do tego rodzaju pracy nie należą środki. Sprawdź rodzaj pracy.';
+
+  @override
+  String get taskVersionConflict => 'Ktoś w międzyczasie zmienił zadanie. Załaduj ponownie.';
+
+  @override
+  String get taskDraft => 'Szkic';
+
+  @override
+  String get taskDraftHint =>
+      'Szkic widzi tylko kierownictwo gospodarstwa. Inni zobaczą go dopiero po zatwierdzeniu.';
+
+  @override
+  String get taskDrafts => 'Szkice';
+
+  @override
+  String taskDraftsAll(int count) {
+    return 'Wszystkie szkice ($count)';
+  }
+
+  @override
+  String get taskReleased => 'Zadanie zatwierdzone';
+
+  @override
+  String get taskMoreShareStage => 'traktowana część, BBCH';
+
+  @override
+  String get taskMoreShare => 'traktowana część';
+
+  @override
+  String bbchExpected(String stage) {
+    return 'Oczekiwano BBCH $stage.';
+  }
 
   @override
   String get reportSeasonLabel => 'Sezon';

@@ -9,11 +9,11 @@ import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../overview/overview.dart';
 import '../../spray/spray_application.dart';
+import '../../sync/server_features.dart';
 import '../../tasks/task.dart';
 import '../../work/work_master.dart';
 import '../assistant/assistant_chat.dart';
 import '../day_text.dart';
-import '../fertilising/fertilising_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
@@ -27,6 +27,7 @@ import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import 'record_flow.dart';
+import 'task_materials_card.dart';
 import 'task_texts.dart';
 import 'task_track_map.dart';
 
@@ -77,7 +78,6 @@ class TaskScreen extends ConsumerWidget {
         if (e.kind == TaskEventKind.comment) e,
     ];
     final mayWork = task.mayWorkOn(userId: me.id, seasonal: me.role == Role.seasonal);
-    final isSpray = task.sprayPlanId != null;
     final fertilising = types.any((t) => t.id == task.workTypeId && t.fertilising);
     final applications = [
       if (task.needsRecord)
@@ -95,7 +95,10 @@ class TaskScreen extends ConsumerWidget {
     String person(String id) => names[id] ?? l10n.sprayUnknown;
 
     final when = taskWhenText(l10n, task, progress, locale);
-    final overdue = open && taskUrgency(task, berlinToday()) == TaskUrgency.overdue;
+    final draft = !task.released;
+    // A draft is planned first; work and records wait until it is released.
+    final canWork = open && mayWork && !draft;
+    final overdue = open && !draft && taskUrgency(task, berlinToday()) == TaskUrgency.overdue;
     final facts = <(String, String)>[
       if (task.title != null) (l10n.workType, workTypeName(types, task.workTypeId, language, l10n)),
       if (task.dueDate case final due?) (l10n.taskDueLabel, dayWords(l10n, due, locale)),
@@ -111,12 +114,10 @@ class TaskScreen extends ConsumerWidget {
     ];
 
     // Done again only with its record (ADR-112).
-    final hasRecord = isSpray || task.needsRecord || (records != null && unrecorded.isNotEmpty);
+    final hasRecord = task.needsRecord || (records != null && unrecorded.isNotEmpty);
     final record = switch (records) {
       _ when !hasRecord => null,
-      _ when isSpray && !mayRecord(services) => null,
-      null when isSpray => () => context.push('/spray-applications/new?plan=${task.sprayPlanId}'),
-      _ when !isSpray && task.needsRecord =>
+      _ when task.needsRecord =>
         me.role == Role.seasonal
             ? null
             : () => context.push(
@@ -127,6 +128,10 @@ class TaskScreen extends ConsumerWidget {
       final r? => () => openRecord(context, ref, task, r.kind, unrecorded),
       null => null,
     };
+
+    // An older server deletes the task of a plan with the plan only.
+    final withMaterials =
+        ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.taskMaterials) ?? false;
 
     final actions = Builder(
       builder: (context) => Padding(
@@ -139,30 +144,24 @@ class TaskScreen extends ConsumerWidget {
             // (ADR-114), else starting work, in the browser booking it.
             if (hasRecord)
               FilledButton.icon(
-                icon: Icon(
-                  fertilising && !isSpray ? Icons.grass_outlined : Icons.water_drop_outlined,
-                ),
-                label: Text(
-                  fertilising && !isSpray ? l10n.fertRecordAdd : l10n.taskRecordApplication,
-                ),
+                icon: Icon(fertilising ? Icons.grass_outlined : Icons.water_drop_outlined),
+                label: Text(fertilising ? l10n.fertRecordAdd : l10n.taskRecordApplication),
                 onPressed: record,
               ),
-            if (!isSpray) ...[
-              if (!kIsWeb)
-                _button(
-                  primary: record == null,
-                  icon: Icons.play_arrow,
-                  label: live == null ? l10n.liveStartButton : l10n.liveOpen,
-                  onPressed: () =>
-                      context.push(live == null ? '/live/start?task=${task.id}' : '/live'),
-                ),
+            if (!kIsWeb)
               _button(
-                primary: kIsWeb && record == null,
-                icon: Icons.edit_calendar,
-                label: l10n.workAdd,
-                onPressed: () => context.push('/work/new?task=${task.id}'),
+                primary: record == null,
+                icon: Icons.play_arrow,
+                label: live == null ? l10n.liveStartButton : l10n.liveOpen,
+                onPressed: () =>
+                    context.push(live == null ? '/live/start?task=${task.id}' : '/live'),
               ),
-            ],
+            _button(
+              primary: kIsWeb && record == null,
+              icon: Icons.edit_calendar,
+              label: l10n.workAdd,
+              onPressed: () => context.push('/work/new?task=${task.id}'),
+            ),
             if (isAdmin && closing.isEmpty && !task.needsRecord)
               OutlinedButton.icon(
                 icon: const Icon(Icons.task_alt),
@@ -205,7 +204,7 @@ class TaskScreen extends ConsumerWidget {
                 PopupMenuItem(value: 'cancel', child: Text(l10n.taskCancel))
               else
                 PopupMenuItem(value: 'reopen', child: Text(l10n.taskReopen)),
-              if (!isSpray && task.fertiliserPlanId == null)
+              if (withMaterials || (task.sprayPlanId ?? task.fertiliserPlanId) == null)
                 PopupMenuItem(value: 'delete', child: Text(l10n.taskDelete)),
             ],
           ),
@@ -255,6 +254,7 @@ class TaskScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(taskStateText(l10n, progress, locale)),
+                    if (draft) const Padding(padding: EdgeInsets.only(top: 4), child: DraftBadge()),
                     if (status == TaskStatus.inProgress) TaskProgressBar(progress),
                   ],
                 ),
@@ -262,10 +262,23 @@ class TaskScreen extends ConsumerWidget {
               if (task.notes case final notes?) FactRow(l10n.noteLabel, notes),
             ],
           ),
-          if (open && mayWork) actions,
-          // What to spread per hectare and per plot (ADR-091).
-          if (task.fertiliserPlanId case final planId?)
-            FertiliserPlanCard(planId: planId, plotIds: task.plotIds),
+          if (draft && open && isAdmin)
+            InsetGroup(
+              footer: l10n.taskDraftHint,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: FilledButton.icon(
+                    icon: const Icon(Icons.send_outlined),
+                    label: Text(l10n.sprayRelease),
+                    onPressed: () => _release(context, ref, task),
+                  ),
+                ),
+              ],
+            ),
+          if (canWork) actions,
+          // What to spray or spread, per hectare and per plot (ADR-124).
+          TaskMaterialsCard(taskId: task.id),
           if ((task.materials.isEmpty ? task.sprayPlanId ?? task.fertiliserPlanId : task.id)
               case final planId? when open)
             Padding(
@@ -275,7 +288,7 @@ class TaskScreen extends ConsumerWidget {
           InsetGroup(
             header: l10n.sprayPlots,
             dividerIndent: 16,
-            footer: !mayWork || !open
+            footer: !canWork
                 ? null
                 : task.needsRecord
                 ? l10n.taskNeedsRecordHint
@@ -306,7 +319,7 @@ class TaskScreen extends ConsumerWidget {
                       (PlotProgress.started, _) => l10n.taskPlotStarted,
                       _ => l10n.taskPlotOpen,
                     }),
-                    onChanged: !mayWork || !open || task.needsRecord
+                    onChanged: !canWork || task.needsRecord
                         ? null
                         : state == PlotProgress.done
                         ? (canUntick ? (_) => _untick(context, ref, tick) : null)
@@ -329,7 +342,7 @@ class TaskScreen extends ConsumerWidget {
               ],
             ),
           // Where was driven and who is working on it now (ADR-087).
-          if (open && mayWork)
+          if (canWork)
             InsetGroup(
               header: l10n.taskTracks,
               children: [
@@ -439,6 +452,23 @@ class TaskScreen extends ConsumerWidget {
       ref,
       (b) => b.event(task.id, TaskEventKind.comment, ts: AppTime.nowUtc(), text: text.trim()),
     );
+  }
+
+  Future<void> _release(BuildContext context, WidgetRef ref, TaskInfo task) async {
+    final l10n = AppLocalizations.of(context);
+    final services = ref.read(servicesProvider);
+    if (services == null) return;
+    try {
+      await services.taskAdmin.update(
+        task.id,
+        task.version,
+        task.copyWith(released: true).toJson(withMaterials: true),
+      );
+      await refreshTasks(services);
+      if (context.mounted) showSnack(context, l10n.taskReleased);
+    } on Object catch (e) {
+      if (context.mounted) showSnack(context, taskSaveErrorText(l10n, e));
+    }
   }
 
   Future<void> _delete(BuildContext context, WidgetRef ref, TaskInfo task) async {

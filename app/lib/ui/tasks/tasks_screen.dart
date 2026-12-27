@@ -70,6 +70,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
               AsyncData(:final value) => () {
                 final today = berlinToday();
                 final open = pendingTasks(value, progress, today);
+                final drafts = draftTasks(value, progress);
                 // On top for a while, so that nobody has to look for them (ADR-114).
                 final noRecord = [
                   for (final t in value)
@@ -90,7 +91,7 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                 return ListView(
                   padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
                   children: [
-                    if (open.isEmpty)
+                    if (open.isEmpty && drafts.isEmpty)
                       Padding(
                         padding: const EdgeInsets.all(32),
                         child: Text(l10n.tasksAllDone, textAlign: TextAlign.center),
@@ -111,6 +112,11 @@ class _TasksScreenState extends ConsumerState<TasksScreen> {
                             header: heading,
                             children: [for (final t in group) _TaskTile(task: t)],
                           ),
+                    if (drafts.isNotEmpty)
+                      InsetGroup(
+                        header: l10n.taskDrafts,
+                        children: [for (final t in drafts) _TaskTile(task: t)],
+                      ),
                     if (noRecord.isNotEmpty)
                       InsetGroup(
                         header: l10n.recordMissing,
@@ -166,6 +172,7 @@ class _TaskTile extends ConsumerWidget {
     final status = p?.status ?? TaskStatus.open;
     final noRecord = ref.watch(missingRecordsProvider).containsKey(task.id);
     final overdue =
+        task.released &&
         status != TaskStatus.done &&
         status != TaskStatus.cancelled &&
         taskUrgency(task, berlinToday()) == TaskUrgency.overdue;
@@ -212,6 +219,7 @@ class _TaskTile extends ConsumerWidget {
             _OneLine(text: people.take(_namesShown).join(', '), end: _more(people.length)),
         ],
       ),
+      trailing: task.released ? null : const DraftBadge(),
       onTap: () => context.push('/tasks/${task.id}'),
     );
   }

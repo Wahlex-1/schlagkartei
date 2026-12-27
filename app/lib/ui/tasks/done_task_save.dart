@@ -11,7 +11,7 @@ import '../../plots/plot.dart';
 import '../../spray/spray_application.dart';
 import '../../tasks/done_task.dart';
 import '../fertilising/fert_texts.dart';
-import '../messages.dart';
+import '../messages.dart' show showSnack;
 import '../spray/application_texts.dart';
 import '../stock/stock_section.dart';
 import '../work/work_session_texts.dart';
@@ -74,5 +74,5 @@ String doneTaskErrorText(AppLocalizations l10n, Object error) => switch (error) 
   ApiException(code: 'done_task_differs') => l10n.taskDoneConflict,
   ApiException(code: 'in_future') => l10n.taskDoneFuture,
   ApiException(code: 'application_required' || 'record_required') => l10n.taskDoneRecordRequired,
-  _ => errorText(l10n, error),
+  _ => taskSaveErrorText(l10n, error),
 };

@@ -1270,8 +1270,8 @@
   "doneHoursInvalid": "Mehr als 0 und höchstens 24 Stunden, z. B. 1,5",
   "workHoursOnly": "nur Stundenzahl, keine Uhrzeit",
   "taskDoneNext": "Weiter",
-  "taskDoneNextSpray": "Als Nächstes geben Sie die Anwendung ein: Schläge, Mittel, Aufwandmengen, BBCH und Beginn. Erst damit wird die Aufgabe gespeichert.",
-  "taskDoneNextFertiliser": "Als Nächstes geben Sie Dünger, Menge und Schläge ein. Erst damit wird die Aufgabe gespeichert.",
+  "taskDoneNextSpray": "Als Nächstes folgt die Aufzeichnung: BBCH, Beginn und was sonst noch fehlt. Erst damit wird die Aufgabe gespeichert.",
+  "taskDoneNextFertiliser": "Als Nächstes folgt die Aufzeichnung mit Dünger, Menge und Schlägen. Erst damit wird die Aufgabe gespeichert.",
   "taskDoneSaved": "Aufgabe als erledigt gespeichert",
   "taskDoneOffline": "Keine Verbindung zum Server. Die Eingaben bleiben hier; bitte später noch einmal speichern, doppelt wird dabei nichts.",
   "taskDoneConflict": "Diese Aufgabe ist schon mit anderen Angaben gespeichert. Bitte in der Aufgabenliste nachsehen.",
@@ -3087,7 +3087,6 @@
   "fertAreaHa": "Fläche",
   "fertAreaInvalid": "Fläche größer als 0 eingeben oder leer lassen für den ganzen Schlag",
   "fertApplicator": "Ausgebracht von",
-  "fertTaskHeader": "Düngung nach Plan",
   "fertNeedAdd": "Bedarf ermitteln",
   "fertNeedInputs": "Angaben zur Berechnung",
   "fertNeedResult": "Ergebnis",
@@ -4400,13 +4399,13 @@
   "productDensityShort": "Dichte fehlt",
   "productPiecesNoStock": "In Stück geführt: kg lassen sich nicht umrechnen, der Verbrauch geht nicht vom Lager ab.",
   "needTitle": "Materialbedarf",
-  "needOpenPlots": "Für alle Schläge des Plans, die noch keine Aufzeichnung haben.",
+  "needOpenPlots": "Für alle Schläge, die noch keine Aufzeichnung haben.",
   "needNeeded": "Gebraucht",
   "needStock": "Im Lager",
-  "needOthers": "Für andere offene Pläne",
+  "needOthers": "Für andere offene Aufgaben",
   "needToBuy": "Noch zu kaufen",
   "needEnough": "Nichts, Bestand reicht",
-  "needOthersIncomplete": "Der Bedarf anderer Düngepläne fehlt hier, weil die Dichte fehlt.",
+  "needOthersIncomplete": "Der Bedarf anderer Düngungen fehlt hier, weil die Dichte fehlt.",
   "fertStockUnit": "Einheit im Lager",
   "stockFromFertRecord": "aus Düngeaufzeichnung",
   "priceTitle": "Feste Preise",
@@ -4495,7 +4494,7 @@
   },
   "treatRemove": "Entfernen",
   "treatNotStored": "Der Server ist älter als diese App: Kultur, Stadium und Anwendung werden nicht mit dem Plan gespeichert.",
-  "treatCropChanged": "{plot}: Der Plan galt für {planned}, jetzt gilt {crop}. Bitte prüfen.",
+  "treatCropChanged": "{plot}: Geplant war {planned}, jetzt gilt {crop}. Bitte prüfen.",
   "@treatCropChanged": {
     "placeholders": {
       "plot": {
@@ -4838,5 +4837,69 @@
     }
   },
   "selectMissing": "Nicht mehr in der Auswahl",
+  "materialsTitle": "Mittel und Menge",
+  "materialsHint": "Freiwillig. Was hier steht, sehen alle in der Aufgabe, und es steht später schon in der Aufzeichnung.",
+  "materialsAddFertiliser": "Dünger hinzufügen",
+  "materialsLikeLast": "Wie letztes Mal ({date})",
+  "@materialsLikeLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsSkipped": "Nicht übernommen, weil nicht mehr aktiv: {products}",
+  "@materialsSkipped": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsInactive": "Dieses Mittel ist nicht mehr aktiv.",
+  "materialsNoCrop": "Ohne Kultur, deshalb nicht geprüft: {plots}",
+  "@materialsNoCrop": {
+    "placeholders": {
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsDropTitle": "Mittel entfernen?",
+  "materialsDropBody": "Zur neuen Arbeitsart passen die eingetragenen Mittel und Mengen nicht: {products}",
+  "@materialsDropBody": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsDrop": "Entfernen und ändern",
+  "materialsErrorProduct": "Ein Mittel gibt es nicht mehr oder es ist nicht mehr aktiv. Bitte ein anderes wählen.",
+  "materialsErrorFertiliser": "Zu einer Düngung gehören nur Dünger. Bitte das andere Mittel entfernen.",
+  "materialsErrorWorkType": "Zu dieser Arbeitsart gehören keine Mittel. Bitte die Arbeitsart prüfen.",
+  "taskVersionConflict": "Jemand hat die Aufgabe inzwischen geändert. Bitte neu laden.",
+  "taskDraft": "Entwurf",
+  "taskDraftHint": "Nur die Betriebsleitung sieht einen Entwurf. Erst nach dem Freigeben sehen ihn die anderen.",
+  "taskDrafts": "Entwürfe",
+  "taskDraftsAll": "Alle {count} Entwürfe",
+  "@taskDraftsAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskReleased": "Aufgabe freigegeben",
+  "taskMoreShareStage": "behandelter Anteil, BBCH",
+  "taskMoreShare": "behandelter Anteil",
+  "bbchExpected": "Erwartet war BBCH {stage}.",
+  "@bbchExpected": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
   "reportSeasonLabel": "Saison"
 }

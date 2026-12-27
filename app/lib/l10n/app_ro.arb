@@ -548,8 +548,8 @@
   "doneHoursInvalid": "Mai mult de 0 și cel mult 24 de ore, de ex. 1,5",
   "workHoursOnly": "doar numărul de ore, fără oră exactă",
   "taskDoneNext": "Continuă",
-  "taskDoneNextSpray": "Urmează tratamentul: parcele, produse, doze, BBCH și început. Abia atunci se salvează sarcina.",
-  "taskDoneNextFertiliser": "Urmează îngrășământul, cantitatea și parcelele. Abia atunci se salvează sarcina.",
+  "taskDoneNextSpray": "Urmează înregistrarea: BBCH, începutul și ce mai lipsește. Abia atunci se salvează sarcina.",
+  "taskDoneNextFertiliser": "Urmează înregistrarea cu îngrășământ, cantitate și parcele. Abia atunci se salvează sarcina.",
   "taskDoneSaved": "Sarcina a fost salvată ca făcută",
   "taskDoneOffline": "Fără conexiune la server. Datele rămân aici; salvați din nou mai târziu, nimic nu se salvează de două ori.",
   "taskDoneConflict": "Această sarcină este deja salvată cu alte date. Verificați lista de sarcini.",
@@ -1340,7 +1340,6 @@
   "fertAreaHa": "Suprafață",
   "fertAreaInvalid": "Introduceți o suprafață mai mare de 0 sau lăsați gol pentru toată parcela",
   "fertApplicator": "Aplicat de",
-  "fertTaskHeader": "Fertilizare conform planului",
   "fertNeedAdd": "Determină necesarul",
   "fertNeedInputs": "Date pentru calcul",
   "fertNeedResult": "Rezultat",
@@ -1882,13 +1881,13 @@
   "productDensityShort": "Lipsește densitatea",
   "productPiecesNoStock": "Ținut la bucată: kg nu se pot converti, consumul nu se scade din stoc.",
   "needTitle": "Necesar de material",
-  "needOpenPlots": "Pentru toate parcelele planului care nu au încă o înregistrare.",
+  "needOpenPlots": "Pentru toate parcelele care nu au încă o înregistrare.",
   "needNeeded": "Necesar",
   "needStock": "În stoc",
-  "needOthers": "Pentru alte planuri deschise",
+  "needOthers": "Pentru alte sarcini deschise",
   "needToBuy": "De cumpărat",
   "needEnough": "Nimic, stocul ajunge",
-  "needOthersIncomplete": "Necesarul altor planuri de fertilizare lipsește aici, deoarece lipsește densitatea.",
+  "needOthersIncomplete": "Lipsește aici necesarul altor fertilizări, pentru că lipsește densitatea.",
   "fertStockUnit": "Unitate în stoc",
   "stockFromFertRecord": "din înregistrarea fertilizării",
   "priceTitle": "Prețuri fixe",
@@ -1912,7 +1911,7 @@
   "treatProductMismatch": "Neomologat pentru cultura aleasă: {products}",
   "treatRemove": "Elimină",
   "treatNotStored": "Serverul este mai vechi decât această aplicație: cultura, stadiul și utilizarea nu se salvează în plan.",
-  "treatCropChanged": "{plot}: Planul era pentru {planned}, acum este {crop}. Vă rugăm să verificați.",
+  "treatCropChanged": "{plot}: Era planificat pentru {planned}, acum este {crop}. Vă rugăm să verificați.",
   "pickFitting": "Doar omologate pentru {crops}",
   "pickSome": "neomologat pentru fiecare cultură aleasă",
   "pickNone": "neomologat pentru cultura aleasă",
@@ -2053,5 +2052,69 @@
     }
   },
   "selectMissing": "Nu mai este în listă",
+  "materialsTitle": "Produse și cantități",
+  "materialsHint": "Opțional. Ce scrieți aici văd toți în sarcină și apare mai târziu deja completat în înregistrare.",
+  "materialsAddFertiliser": "Adaugă îngrășământ",
+  "materialsLikeLast": "Ca data trecută ({date})",
+  "@materialsLikeLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsSkipped": "Nu s-au preluat, pentru că nu mai sunt active: {products}",
+  "@materialsSkipped": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsInactive": "Acest produs nu mai este activ.",
+  "materialsNoCrop": "Fără cultură, de aceea neverificate: {plots}",
+  "@materialsNoCrop": {
+    "placeholders": {
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsDropTitle": "Eliminați produsele?",
+  "materialsDropBody": "Produsele și cantitățile introduse nu se potrivesc cu noul tip de lucrare: {products}",
+  "@materialsDropBody": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsDrop": "Elimină și schimbă",
+  "materialsErrorProduct": "Un produs nu mai există sau nu mai este activ. Alegeți altul.",
+  "materialsErrorFertiliser": "La fertilizare se folosesc doar îngrășăminte. Eliminați celălalt produs.",
+  "materialsErrorWorkType": "Acest tip de lucrare nu are produse. Verificați tipul de lucrare.",
+  "taskVersionConflict": "Cineva a modificat sarcina între timp. Reîncărcați.",
+  "taskDraft": "Ciornă",
+  "taskDraftHint": "O ciornă este văzută doar de conducerea fermei. Ceilalți o văd abia după aprobare.",
+  "taskDrafts": "Ciorne",
+  "taskDraftsAll": "Toate ciornele ({count})",
+  "@taskDraftsAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskReleased": "Sarcina a fost aprobată",
+  "taskMoreShareStage": "partea tratată, BBCH",
+  "taskMoreShare": "partea tratată",
+  "bbchExpected": "Era așteptat BBCH {stage}.",
+  "@bbchExpected": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
   "reportSeasonLabel": "Sezon"
 }

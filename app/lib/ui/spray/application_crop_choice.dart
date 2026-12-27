@@ -6,6 +6,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
 import '../../spray/plan_checks.dart';
 import '../plots/purpose_texts.dart';
+import '../widgets/sheet.dart';
 
 /// Asks which crop a treatment belongs to while the standing and the next crop are
 /// both possible, and says so when only the next one is entered (ADR-109).
@@ -65,3 +66,18 @@ class ApplicationCropChoice extends StatelessWidget {
     );
   }
 }
+
+/// Asks which crop of [plot] a treatment on [day] is for; null when it was closed.
+Future<int?> pickCropSeason(BuildContext context, PlotInfo plot, DateTime day, int? season) =>
+    showAppSheet<int>(
+      context,
+      builder: (context) => SheetForm(
+        title: Text(plot.name),
+        content: ApplicationCropChoice(
+          plot: plot,
+          day: day,
+          season: season,
+          onChanged: (season) => Navigator.pop(context, season),
+        ),
+      ),
+    );

@@ -6,7 +6,7 @@ import '../../auth/app_services.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
 import '../../farm/modules.dart';
-import '../../fertilising/fertilising.dart';
+import '../../fertilising/fertilising.dart' show seasonOf;
 import '../../l10n/gen/app_localizations.dart';
 import '../../sync/server_features.dart';
 import '../../tasks/task.dart';
@@ -20,6 +20,7 @@ import '../products/product_texts.dart';
 import '../spray/application_texts.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
+import 'material_task.dart';
 import 'task_texts.dart';
 
 /// From finishing a plant protection or fertilising task to its record (ADR-114).
@@ -182,28 +183,27 @@ Future<void> openRecord(
   List<String> plotIds,
 ) async {
   final router = GoRouter.of(context);
-  if (_plan(ref, task) case final plan?) {
-    final answer = await showFertQuickRecord(context, task: task, plan: plan, plotIds: plotIds);
+  if (_spread(ref, task, kind) case final known?) {
+    final answer = await showFertQuickRecord(context, task: known, plotIds: plotIds);
     if (answer?.details case final plots?) await router.push<Object?>(_formUri(task, kind, plots));
     return;
   }
   await router.push<Object?>(_formUri(task, kind, plotIds));
 }
 
-FertiliserPlanInfo? _plan(WidgetRef ref, TaskInfo task) => task.fertiliserPlanId == null
-    ? null
-    : ref.read(fertPlansProvider).value?.where((p) => p.id == task.fertiliserPlanId).firstOrNull;
+/// [task] when its fertilisers and amounts are known and a confirmation is enough.
+TaskInfo? _spread(WidgetRef ref, TaskInfo task, RecordKind kind) {
+  if (kind != RecordKind.fertiliser) return null;
+  final known = ref.read(materialTaskProvider(task.id)) ?? task;
+  return known.materials.isEmpty ? null : known;
+}
 
 String _formUri(TaskInfo task, RecordKind kind, List<String> plotIds) => Uri(
   path: switch (kind) {
     RecordKind.spray => '/spray-applications/new',
     RecordKind.fertiliser => '/fertilising/records/new',
   },
-  queryParameters: {
-    'plan': ?task.sprayPlanId ?? task.fertiliserPlanId,
-    'task': task.id,
-    'plots': plotIds.join(','),
-  },
+  queryParameters: {'task': task.id, 'plots': plotIds.join(',')},
 ).toString();
 
 /// [open] opens the full form, [without] is the explicit choice against a record.
@@ -221,12 +221,11 @@ Future<_Answer> _ask(
   final router = GoRouter.of(context);
   _Answer form(List<String> plots) =>
       (open: () => router.push<Object?>(_formUri(task, records.kind, plots)), without: false);
-  if (_plan(ref, task) case final plan?) {
+  if (_spread(ref, task, records.kind) case final known?) {
     // Everything is planned: a confirmation is enough.
     final answer = await showFertQuickRecord(
       context,
-      task: task,
-      plan: plan,
+      task: known,
       plotIds: due,
       more: open,
       without: worked ? FertWithout.later : FertWithout.tick,

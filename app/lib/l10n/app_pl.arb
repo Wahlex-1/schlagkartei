@@ -548,8 +548,8 @@
   "doneHoursInvalid": "Więcej niż 0 i najwyżej 24 godziny, np. 1,5",
   "workHoursOnly": "tylko liczba godzin, bez godzin zegarowych",
   "taskDoneNext": "Dalej",
-  "taskDoneNextSpray": "Następnie podajesz zabieg: działki, środki, dawki, BBCH i początek. Dopiero wtedy zadanie zostanie zapisane.",
-  "taskDoneNextFertiliser": "Następnie podajesz nawóz, ilość i działki. Dopiero wtedy zadanie zostanie zapisane.",
+  "taskDoneNextSpray": "Dalej następuje zapis: BBCH, początek i to, czego jeszcze brakuje. Dopiero wtedy zadanie zostanie zapisane.",
+  "taskDoneNextFertiliser": "Dalej następuje zapis z nawozem, ilością i działkami. Dopiero wtedy zadanie zostanie zapisane.",
   "taskDoneSaved": "Zadanie zapisane jako wykonane",
   "taskDoneOffline": "Brak połączenia z serwerem. Dane pozostają tutaj; zapisz ponownie później, nic nie zapisze się podwójnie.",
   "taskDoneConflict": "To zadanie jest już zapisane z innymi danymi. Sprawdź listę zadań.",
@@ -1340,7 +1340,6 @@
   "fertAreaHa": "Powierzchnia",
   "fertAreaInvalid": "Podaj powierzchnię większą od 0 albo zostaw puste dla całej działki",
   "fertApplicator": "Wysiał",
-  "fertTaskHeader": "Nawożenie wg planu",
   "fertNeedAdd": "Ustal zapotrzebowanie",
   "fertNeedInputs": "Dane do obliczenia",
   "fertNeedResult": "Wynik",
@@ -1882,13 +1881,13 @@
   "productDensityShort": "Brak gęstości",
   "productPiecesNoStock": "Prowadzony w sztukach: nie można przeliczyć kg, zużycie nie jest odejmowane z magazynu.",
   "needTitle": "Zapotrzebowanie na materiał",
-  "needOpenPlots": "Dla wszystkich działek planu, które nie mają jeszcze zapisu.",
+  "needOpenPlots": "Dla wszystkich działek, które nie mają jeszcze zapisu.",
   "needNeeded": "Potrzeba",
   "needStock": "W magazynie",
-  "needOthers": "Na inne otwarte plany",
+  "needOthers": "Dla innych otwartych zadań",
   "needToBuy": "Do dokupienia",
   "needEnough": "Nic, zapas wystarczy",
-  "needOthersIncomplete": "Brakuje tu zapotrzebowania innych planów nawożenia, bo nie podano gęstości.",
+  "needOthersIncomplete": "Brakuje tu zapotrzebowania innych nawożeń, bo brakuje gęstości.",
   "fertStockUnit": "Jednostka w magazynie",
   "stockFromFertRecord": "z zapisu nawożenia",
   "priceTitle": "Stałe ceny",
@@ -1912,7 +1911,7 @@
   "treatProductMismatch": "Bez dopuszczenia dla wybranej uprawy: {products}",
   "treatRemove": "Usuń",
   "treatNotStored": "Serwer jest starszy niż ta aplikacja: uprawa, faza i zastosowanie nie zostaną zapisane w planie.",
-  "treatCropChanged": "{plot}: Plan dotyczył {planned}, teraz obowiązuje {crop}. Proszę sprawdzić.",
+  "treatCropChanged": "{plot}: Planowano: {planned}, teraz obowiązuje {crop}. Proszę sprawdzić.",
   "pickFitting": "Tylko dopuszczone dla: {crops}",
   "pickSome": "nie dla każdej wybranej uprawy",
   "pickNone": "bez dopuszczenia dla wybranej uprawy",
@@ -2053,5 +2052,69 @@
     }
   },
   "selectMissing": "Nie ma już na liście",
+  "materialsTitle": "Środki i ilości",
+  "materialsHint": "Dobrowolne. To, co tu wpiszesz, wszyscy widzą w zadaniu, a później jest już wpisane w zapisie.",
+  "materialsAddFertiliser": "Dodaj nawóz",
+  "materialsLikeLast": "Jak ostatnio ({date})",
+  "@materialsLikeLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsSkipped": "Nie przejęto, bo już nieaktywne: {products}",
+  "@materialsSkipped": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsInactive": "Ten środek nie jest już aktywny.",
+  "materialsNoCrop": "Bez uprawy, dlatego nie sprawdzono: {plots}",
+  "@materialsNoCrop": {
+    "placeholders": {
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsDropTitle": "Usunąć środki?",
+  "materialsDropBody": "Wpisane środki i ilości nie pasują do nowego rodzaju pracy: {products}",
+  "@materialsDropBody": {
+    "placeholders": {
+      "products": {
+        "type": "String"
+      }
+    }
+  },
+  "materialsDrop": "Usuń i zmień",
+  "materialsErrorProduct": "Jeden ze środków już nie istnieje lub nie jest aktywny. Wybierz inny.",
+  "materialsErrorFertiliser": "Do nawożenia należą tylko nawozy. Usuń inny środek.",
+  "materialsErrorWorkType": "Do tego rodzaju pracy nie należą środki. Sprawdź rodzaj pracy.",
+  "taskVersionConflict": "Ktoś w międzyczasie zmienił zadanie. Załaduj ponownie.",
+  "taskDraft": "Szkic",
+  "taskDraftHint": "Szkic widzi tylko kierownictwo gospodarstwa. Inni zobaczą go dopiero po zatwierdzeniu.",
+  "taskDrafts": "Szkice",
+  "taskDraftsAll": "Wszystkie szkice ({count})",
+  "@taskDraftsAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskReleased": "Zadanie zatwierdzone",
+  "taskMoreShareStage": "traktowana część, BBCH",
+  "taskMoreShare": "traktowana część",
+  "bbchExpected": "Oczekiwano BBCH {stage}.",
+  "@bbchExpected": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
   "reportSeasonLabel": "Sezon"
 }

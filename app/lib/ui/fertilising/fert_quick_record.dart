@@ -18,6 +18,7 @@ import '../products/product_texts.dart';
 import '../spray/application_texts.dart';
 import '../spray/spray_texts.dart';
 import '../stock/material_need_view.dart';
+import '../tasks/material_task.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/record_tick.dart';
 import '../tasks/task_texts.dart';
@@ -33,33 +34,30 @@ enum FertWithout { none, tick, later }
 /// What was chosen in the confirmation; [details] are the plots for the full form.
 typedef FertQuickAnswer = ({bool without, List<String>? details});
 
-/// Confirms the fertilising of [plan] for [plotIds] (ADR-114): product, amount and
-/// day are known and can be changed. [more] are further open plots to add. Stores
+/// Confirms the fertilising of [task] for [plotIds] (ADR-114, ADR-124): fertilisers,
+/// amounts and day are known and can be changed. [more] are further open plots to add. Stores
 /// the records and ticks the plots itself; null when it was closed.
 Future<FertQuickAnswer?> showFertQuickRecord(
   BuildContext context, {
   required TaskInfo task,
-  required FertiliserPlanInfo plan,
   required List<String> plotIds,
   List<String> more = const [],
   FertWithout without = FertWithout.none,
 }) => showAppSheet<FertQuickAnswer>(
   context,
-  builder: (_) =>
-      _QuickRecord(task: task, plan: plan, plotIds: plotIds, more: more, without: without),
+  builder: (_) => _QuickRecord(task: task, plotIds: plotIds, more: more, without: without),
 );
 
 class _QuickRecord extends ConsumerStatefulWidget {
   const _QuickRecord({
     required this.task,
-    required this.plan,
     required this.plotIds,
     required this.more,
     required this.without,
   });
 
+  /// With its materials, as `materialTaskProvider` gives it.
   final TaskInfo task;
-  final FertiliserPlanInfo plan;
   final List<String> plotIds;
   final List<String> more;
   final FertWithout without;
@@ -75,9 +73,10 @@ class _QuickRecordState extends ConsumerState<_QuickRecord> {
     widget.plotIds,
   );
   late var _day = _work?.day ?? berlinToday();
-  late final _amount = TextEditingController(
-    text: plainNumber(widget.plan.amountKgPerHa, digits: 2),
-  );
+  late final _amounts = [
+    for (final m in widget.task.materials)
+      (material: m, kg: TextEditingController(text: plainNumber(m.amountPerHa, digits: 2))),
+  ];
   late final _checked = {
     for (final id in widget.plotIds)
       // Plots of another day need a record of their own.
@@ -87,35 +86,38 @@ class _QuickRecordState extends ConsumerState<_QuickRecord> {
 
   @override
   void dispose() {
-    _amount.dispose();
+    for (final a in _amounts) {
+      a.kg.dispose();
+    }
     super.dispose();
   }
 
   Future<void> _save(List<PlotInfo> plots, String applicatorId) async {
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
-    final amount = Units.parse(_amount.text);
-    if (services == null || amount == null) return;
+    if (services == null) return;
     final me = services.session.user.id;
     final ids = [for (final p in plots) p.id];
     final ticks = recordTicks(ref, widget.task, ids, day: _day);
     setState(() => _busy = true);
     try {
       await services.fertilising.save([
-        for (final p in plots)
-          FertiliserRecordInfo(
-            id: newId(),
-            plotId: p.id,
-            productId: widget.plan.productId,
-            appliedOn: _day,
-            season: seasonOf(_day),
-            amountKgPerHa: amount,
-            areaM2: plotAreaM2(p),
-            planId: widget.plan.id,
-            taskId: widget.task.id,
-            applicatorUserId: applicatorId,
-            createdBy: me,
-          ),
+        for (final a in _amounts)
+          if (Units.parse(a.kg.text) case final amount?)
+            for (final p in plots)
+              FertiliserRecordInfo(
+                id: newId(),
+                plotId: p.id,
+                productId: a.material.productId,
+                appliedOn: _day,
+                season: seasonOf(_day),
+                amountKgPerHa: amount,
+                areaM2: plotAreaM2(p),
+                planId: planOfRecord(ref, widget.task),
+                taskId: widget.task.id,
+                applicatorUserId: applicatorId,
+                createdBy: me,
+              ),
       ]);
     } on Object catch (e) {
       if (mounted) {
@@ -148,13 +150,34 @@ class _QuickRecordState extends ConsumerState<_QuickRecord> {
       for (final p in plots)
         if (_checked.contains(p.id)) p,
     ];
-    final amount = Units.parse(_amount.text);
-    final valid = amount != null && amount >= 0;
-    double kgFor(PlotInfo p) => (valid ? amount : 0) * plotAreaM2(p) / Units.m2PerHa;
-    final product = ref
-        .watch(fertiliserProductsProvider)
-        .where((p) => p.id == widget.plan.productId)
-        .firstOrNull;
+    final products = {for (final p in ref.watch(fertiliserProductsProvider)) p.id: p};
+    final spread = [
+      for (final (:material, kg: field) in _amounts)
+        (
+          field: field,
+          product: products[material.productId],
+          name: products[material.productId]?.name ?? material.productName ?? l10n.sprayUnknown,
+          perHa: switch (Units.parse(field.text)) {
+            final v? when v >= 0 => v,
+            _ => null,
+          },
+        ),
+    ];
+    final valid = spread.every((s) => s.perHa != null);
+    // "200 kg", with several fertilisers "KAS 200 kg · Kali 50 kg".
+    String amounts(Iterable<PlotInfo> plots) => [
+      for (final s in spread)
+        [
+          if (spread.length > 1) s.name,
+          kg(
+            plots.fold(0, (sum, p) => sum + (s.perHa ?? 0) * plotAreaM2(p) / Units.m2PerHa),
+            locale,
+          ),
+        ].join(' '),
+    ].join(' · ');
+    final stockKnown =
+        (ref.watch(farmModulesProvider).value ?? FarmModules.defaults).stock &&
+        (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.materialCosts) ?? false);
     final applicators = ref.watch(applicatorsProvider);
     final me = session?.user;
     final crew = _work?.crewIds ?? const <String>[];
@@ -181,16 +204,6 @@ class _QuickRecordState extends ConsumerState<_QuickRecord> {
       content: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(product?.name ?? l10n.sprayUnknown, style: theme.textTheme.titleMedium),
-          if (product != null &&
-              product.fromKg(1) == null &&
-              (ref.watch(farmModulesProvider).value ?? FarmModules.defaults).stock &&
-              (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.materialCosts) ??
-                  false))
-            Text(
-              unconvertibleText(l10n, product),
-              style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
-            ),
           Text(
             '${l10n.fertApplicator}: ${other?.name ?? me?.displayName ?? ''}',
             style: theme.textTheme.bodySmall,
@@ -203,17 +216,26 @@ class _QuickRecordState extends ConsumerState<_QuickRecord> {
             last: berlinToday(),
             onChanged: (day) => setState(() => _day = day),
           ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _amount,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: l10n.fertAmountPerHa,
-              suffixText: 'kg/ha',
-              errorText: valid ? null : l10n.fertAmountRequired,
+          for (final s in spread) ...[
+            const SizedBox(height: 12),
+            Text(s.name, style: theme.textTheme.titleMedium),
+            if (s.product case final product? when stockKnown && product.fromKg(1) == null)
+              Text(
+                unconvertibleText(l10n, product),
+                style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error),
+              ),
+            const SizedBox(height: 6),
+            TextField(
+              controller: s.field,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.fertAmountPerHa,
+                suffixText: 'kg/ha',
+                errorText: s.perHa == null ? l10n.fertAmountRequired : null,
+              ),
+              onChanged: (_) => setState(() {}),
             ),
-            onChanged: (_) => setState(() {}),
-          ),
+          ],
           const SizedBox(height: 8),
           for (final p in plots)
             CheckboxListTile(
@@ -221,14 +243,11 @@ class _QuickRecordState extends ConsumerState<_QuickRecord> {
               dense: true,
               value: _checked.contains(p.id),
               title: Text(p.name),
-              subtitle: Text(kg(kgFor(p), locale)),
+              subtitle: Text(amounts([p])),
               onChanged: (v) => setState(() => v! ? _checked.add(p.id) : _checked.remove(p.id)),
             ),
           if (chosen.length > 1)
-            Text(
-              '${l10n.fertAmountTotal}: ${kg(chosen.fold(0, (s, p) => s + kgFor(p)), locale)}',
-              style: theme.textTheme.titleSmall,
-            ),
+            Text('${l10n.fertAmountTotal}: ${amounts(chosen)}', style: theme.textTheme.titleSmall),
           if (maybe.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 8),

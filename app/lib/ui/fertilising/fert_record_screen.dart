@@ -22,7 +22,9 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_dialogs.dart';
+import '../products/products_screen.dart';
 import '../tasks/done_task_save.dart';
+import '../tasks/material_task.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/record_tick.dart';
 import '../tasks/task_texts.dart';
@@ -33,6 +35,7 @@ import '../widgets/select_field.dart';
 import '../work/work_session_texts.dart';
 import 'fert_texts.dart';
 import 'fertiliser_field.dart';
+import 'fertiliser_line.dart';
 
 /// Records a fertiliser on one or more plots, offline on mobile (ADR-091).
 /// With [recordId] the record is changed: reversal plus the record as it
@@ -69,7 +72,10 @@ class FertRecordScreen extends ConsumerWidget {
     // The task of the plan is ticked with the record (ADR-114).
     if (planId != null || taskId != null) ref.watch(taskRecordsProvider);
     final sessions = taskId == null ? null : ref.watch(workSessionsProvider);
+    // What the task or the finished work names is filled in with its product.
+    final products = ref.watch(productsProvider);
     final ready =
+        !products.isLoading &&
         plots.hasValue &&
         plans.hasValue &&
         records.hasValue &&
@@ -95,7 +101,7 @@ class FertRecordScreen extends ConsumerWidget {
       );
     }
     final plan = plans.value!.where((p) => p.id == (record?.planId ?? planId)).firstOrNull;
-    final task = tasks?.value?.where((t) => t.id == taskId).firstOrNull;
+    final task = taskId == null ? null : ref.watch(materialTaskProvider(taskId!));
     final done = {
       for (final r in validFertiliserRecords(records.value!))
         if (task != null && r.taskId == task.id) r.plotId,
@@ -114,7 +120,7 @@ class FertRecordScreen extends ConsumerWidget {
       task: task,
       work: task == null ? null : taskWork(task.id, sessions?.value ?? const [], open),
       // Those of a plan come from the plan, unless they were chosen.
-      taskPlotIds: plan == null || plotIds != null ? open : null,
+      taskPlotIds: plan == null || task != null || plotIds != null ? open : null,
       record: record,
       plan: plan,
       taskId: record?.taskId ?? taskId,
@@ -126,10 +132,13 @@ class FertRecordScreen extends ConsumerWidget {
   }
 }
 
-/// Another fertiliser spread in the same pass, for a finished task.
+/// Another fertiliser spread in the same pass.
 class _MoreFertiliser {
+  _MoreFertiliser({this.product, double? amount})
+    : amount = TextEditingController(text: plainNumber(amount, digits: 2));
+
   ProductInfo? product;
-  final amount = TextEditingController();
+  final TextEditingController amount;
 }
 
 class _RecordForm extends ConsumerStatefulWidget {
@@ -179,13 +188,35 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
     else
       ...?widget.draft?.plotIds,
   ];
-  final _more = <_MoreFertiliser>[];
+
+  /// What the task names (ADR-124): the first is the main fertiliser, the others
+  /// follow below it.
+  late final List<TaskMaterial> _named = widget.record != null
+      ? const []
+      : widget.draft?.materials ?? widget.task?.materials ?? const [];
+  late final _active = {for (final p in ref.read(fertiliserProductsProvider)) p.id: p};
+  late final _known = [
+    for (final m in _named)
+      if (_active[m.productId] case final p?) (product: p, amount: m.amountPerHa),
+  ];
+
+  /// Named in the task but not active any more.
+  late final _gone = [
+    for (final m in _named)
+      if (!_active.containsKey(m.productId)) m.productName ?? '–',
+  ];
+  late final _more = [
+    for (final k in _known.skip(1)) _MoreFertiliser(product: k.product, amount: k.amount),
+  ];
 
   /// Chosen in this form, perhaps just added and not in the product list yet.
-  ProductInfo? _chosen;
+  late ProductInfo? _chosen = _known.firstOrNull?.product;
   String? get _productId => _chosen?.id ?? widget.record?.productId ?? widget.plan?.productId;
   late final _amount = TextEditingController(
-    text: plainNumber(widget.record?.amountKgPerHa ?? widget.plan?.amountKgPerHa, digits: 2),
+    text: plainNumber(
+      widget.record?.amountKgPerHa ?? _known.firstOrNull?.amount ?? widget.plan?.amountKgPerHa,
+      digits: 2,
+    ),
   );
 
   /// Area per plot in m², when it differs from the whole plot.
@@ -312,7 +343,10 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
             season: _season,
             amountKgPerHa: s.amount,
             areaM2: _areaOf(plotId),
-            planId: widget.plan?.id,
+            // Kept when an old record is changed; new ones belong to the task alone.
+            planId: old != null || widget.task == null
+                ? widget.plan?.id
+                : planOfRecord(ref, widget.task),
             taskId: widget.draft?.taskId ?? widget.taskId,
             applicatorUserId: _applicatorId ?? me,
             notes: notes.isEmpty ? null : notes,
@@ -383,46 +417,23 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
   }
 
   /// Further fertilisers of the same pass; each gets its own record.
-  List<Widget> _moreFertilisers(
-    AppLocalizations l10n,
-    ThemeData theme,
-    List<ProductInfo> fertilisers,
-  ) => [
-    for (final (i, m) in _more.indexed) ...[
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: FertiliserField(
-              key: ObjectKey(m),
-              options: fertilisers,
-              value: m.product?.id,
-              onChanged: (p) => _edit(() => m.product = p),
-            ),
-          ),
-          IconButton(
-            tooltip: l10n.fertMoreRemove,
-            icon: const Icon(Icons.close),
-            onPressed: () => _edit(() {
-              _more.remove(m);
-              m.amount.dispose();
-            }),
-          ),
-        ],
+  List<Widget> _moreFertilisers(AppLocalizations l10n, List<ProductInfo> fertilisers) => [
+    for (final (i, m) in _more.indexed)
+      FertiliserLine(
+        key: ObjectKey(m),
+        options: fertilisers,
+        value: m.product?.id,
+        amount: m.amount,
+        allowZero: true,
+        twice:
+            m.product != null &&
+            [_productId, for (final x in _more.take(i)) x.product?.id].contains(m.product!.id),
+        onChanged: (p) => _edit(() => m.product = p),
+        onRemove: () => _edit(() {
+          _more.remove(m);
+          m.amount.dispose();
+        }),
       ),
-      if (m.product != null &&
-          [_productId, for (final x in _more.take(i)) x.product?.id].contains(m.product!.id))
-        FieldCheck(always: true, error: l10n.fertTwice),
-      TextFormField(
-        controller: m.amount,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(labelText: l10n.fertAmountPerHa, suffixText: 'kg/ha'),
-        validator: (v) {
-          final x = Units.parse(v ?? '');
-          return x == null || x < 0 ? l10n.fertAmountRequired : null;
-        },
-      ),
-    ],
     OutlinedButton.icon(
       icon: const Icon(Icons.add),
       label: Text(l10n.fertMore),
@@ -497,7 +508,9 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                       return x == null || x < 0 ? l10n.fertAmountRequired : null;
                     },
                   ),
-                  if (widget.draft != null) ..._moreFertilisers(l10n, theme, fertilisers),
+                  if (_gone.isNotEmpty) FieldNotice(l10n.materialsSkipped(_gone.join(', '))),
+                  if (!editing && (widget.draft != null || widget.task != null))
+                    ..._moreFertilisers(l10n, fertilisers),
                 ],
               ),
               FormSection(

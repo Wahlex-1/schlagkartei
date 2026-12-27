@@ -1938,11 +1938,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get taskDoneNextSpray =>
-      'Next you enter the application: plots, products, doses, BBCH and start. Only then is the task saved.';
+      'Next comes the record: BBCH, start and whatever is still missing. Only then is the task saved.';
 
   @override
   String get taskDoneNextFertiliser =>
-      'Next you enter fertiliser, amount and plots. Only then is the task saved.';
+      'Next comes the record with fertiliser, amount and plots. Only then is the task saved.';
 
   @override
   String get taskDoneSaved => 'Task saved as done';
@@ -4760,9 +4760,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fertApplicator => 'Applied by';
 
   @override
-  String get fertTaskHeader => 'Fertilising as planned';
-
-  @override
   String get fertNeedAdd => 'Determine need';
 
   @override
@@ -6716,7 +6713,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needTitle => 'Material needed';
 
   @override
-  String get needOpenPlots => 'For all plots of the plan that have no record yet.';
+  String get needOpenPlots => 'For all plots that have no record yet.';
 
   @override
   String get needNeeded => 'Needed';
@@ -6725,7 +6722,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needStock => 'In stock';
 
   @override
-  String get needOthers => 'For other open plans';
+  String get needOthers => 'For other open tasks';
 
   @override
   String get needToBuy => 'Still to buy';
@@ -6735,7 +6732,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get needOthersIncomplete =>
-      'What other fertiliser plans need is missing here because the density is missing.';
+      'The need of other fertilising tasks is missing here because the density is missing.';
 
   @override
   String get fertStockUnit => 'Stock unit';
@@ -6827,7 +6824,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String treatCropChanged(String plot, String planned, String crop) {
-    return '$plot: The plan was made for $planned, now it is $crop. Please check.';
+    return '$plot: It was planned for $planned, now it is $crop. Please check.';
   }
 
   @override
@@ -7294,6 +7291,89 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectMissing => 'No longer on the list';
+
+  @override
+  String get materialsTitle => 'Products and amounts';
+
+  @override
+  String get materialsHint =>
+      'Optional. What you enter here everyone sees in the task, and it is filled into the record later.';
+
+  @override
+  String get materialsAddFertiliser => 'Add fertiliser';
+
+  @override
+  String materialsLikeLast(String date) {
+    return 'Like last time ($date)';
+  }
+
+  @override
+  String materialsSkipped(String products) {
+    return 'Not taken over because no longer active: $products';
+  }
+
+  @override
+  String get materialsInactive => 'This product is no longer active.';
+
+  @override
+  String materialsNoCrop(String plots) {
+    return 'Without a crop and therefore not checked: $plots';
+  }
+
+  @override
+  String get materialsDropTitle => 'Remove the products?';
+
+  @override
+  String materialsDropBody(String products) {
+    return 'The products and amounts entered do not fit the new type of work: $products';
+  }
+
+  @override
+  String get materialsDrop => 'Remove and change';
+
+  @override
+  String get materialsErrorProduct =>
+      'A product no longer exists or is no longer active. Please choose another one.';
+
+  @override
+  String get materialsErrorFertiliser =>
+      'A fertilising task takes fertilisers only. Please remove the other product.';
+
+  @override
+  String get materialsErrorWorkType =>
+      'This type of work takes no products. Please check the type of work.';
+
+  @override
+  String get taskVersionConflict => 'Someone has changed the task in the meantime. Please reload.';
+
+  @override
+  String get taskDraft => 'Draft';
+
+  @override
+  String get taskDraftHint =>
+      'Only the farm manager sees a draft. The others see it once it is released.';
+
+  @override
+  String get taskDrafts => 'Drafts';
+
+  @override
+  String taskDraftsAll(int count) {
+    return 'All $count drafts';
+  }
+
+  @override
+  String get taskReleased => 'Task released';
+
+  @override
+  String get taskMoreShareStage => 'treated share, BBCH';
+
+  @override
+  String get taskMoreShare => 'treated share';
+
+  @override
+  String bbchExpected(String stage) {
+    return 'BBCH $stage was expected.';
+  }
 
   @override
   String get reportSeasonLabel => 'Season';

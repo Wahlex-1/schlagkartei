@@ -1956,11 +1956,11 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get taskDoneNextSpray =>
-      'Urmează tratamentul: parcele, produse, doze, BBCH și început. Abia atunci se salvează sarcina.';
+      'Urmează înregistrarea: BBCH, începutul și ce mai lipsește. Abia atunci se salvează sarcina.';
 
   @override
   String get taskDoneNextFertiliser =>
-      'Urmează îngrășământul, cantitatea și parcelele. Abia atunci se salvează sarcina.';
+      'Urmează înregistrarea cu îngrășământ, cantitate și parcele. Abia atunci se salvează sarcina.';
 
   @override
   String get taskDoneSaved => 'Sarcina a fost salvată ca făcută';
@@ -4800,9 +4800,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get fertApplicator => 'Aplicat de';
 
   @override
-  String get fertTaskHeader => 'Fertilizare conform planului';
-
-  @override
   String get fertNeedAdd => 'Determină necesarul';
 
   @override
@@ -6765,7 +6762,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get needTitle => 'Necesar de material';
 
   @override
-  String get needOpenPlots => 'Pentru toate parcelele planului care nu au încă o înregistrare.';
+  String get needOpenPlots => 'Pentru toate parcelele care nu au încă o înregistrare.';
 
   @override
   String get needNeeded => 'Necesar';
@@ -6774,7 +6771,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get needStock => 'În stoc';
 
   @override
-  String get needOthers => 'Pentru alte planuri deschise';
+  String get needOthers => 'Pentru alte sarcini deschise';
 
   @override
   String get needToBuy => 'De cumpărat';
@@ -6784,7 +6781,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get needOthersIncomplete =>
-      'Necesarul altor planuri de fertilizare lipsește aici, deoarece lipsește densitatea.';
+      'Lipsește aici necesarul altor fertilizări, pentru că lipsește densitatea.';
 
   @override
   String get fertStockUnit => 'Unitate în stoc';
@@ -6876,7 +6873,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String treatCropChanged(String plot, String planned, String crop) {
-    return '$plot: Planul era pentru $planned, acum este $crop. Vă rugăm să verificați.';
+    return '$plot: Era planificat pentru $planned, acum este $crop. Vă rugăm să verificați.';
   }
 
   @override
@@ -7349,6 +7346,89 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get selectMissing => 'Nu mai este în listă';
+
+  @override
+  String get materialsTitle => 'Produse și cantități';
+
+  @override
+  String get materialsHint =>
+      'Opțional. Ce scrieți aici văd toți în sarcină și apare mai târziu deja completat în înregistrare.';
+
+  @override
+  String get materialsAddFertiliser => 'Adaugă îngrășământ';
+
+  @override
+  String materialsLikeLast(String date) {
+    return 'Ca data trecută ($date)';
+  }
+
+  @override
+  String materialsSkipped(String products) {
+    return 'Nu s-au preluat, pentru că nu mai sunt active: $products';
+  }
+
+  @override
+  String get materialsInactive => 'Acest produs nu mai este activ.';
+
+  @override
+  String materialsNoCrop(String plots) {
+    return 'Fără cultură, de aceea neverificate: $plots';
+  }
+
+  @override
+  String get materialsDropTitle => 'Eliminați produsele?';
+
+  @override
+  String materialsDropBody(String products) {
+    return 'Produsele și cantitățile introduse nu se potrivesc cu noul tip de lucrare: $products';
+  }
+
+  @override
+  String get materialsDrop => 'Elimină și schimbă';
+
+  @override
+  String get materialsErrorProduct =>
+      'Un produs nu mai există sau nu mai este activ. Alegeți altul.';
+
+  @override
+  String get materialsErrorFertiliser =>
+      'La fertilizare se folosesc doar îngrășăminte. Eliminați celălalt produs.';
+
+  @override
+  String get materialsErrorWorkType =>
+      'Acest tip de lucrare nu are produse. Verificați tipul de lucrare.';
+
+  @override
+  String get taskVersionConflict => 'Cineva a modificat sarcina între timp. Reîncărcați.';
+
+  @override
+  String get taskDraft => 'Ciornă';
+
+  @override
+  String get taskDraftHint =>
+      'O ciornă este văzută doar de conducerea fermei. Ceilalți o văd abia după aprobare.';
+
+  @override
+  String get taskDrafts => 'Ciorne';
+
+  @override
+  String taskDraftsAll(int count) {
+    return 'Toate ciornele ($count)';
+  }
+
+  @override
+  String get taskReleased => 'Sarcina a fost aprobată';
+
+  @override
+  String get taskMoreShareStage => 'partea tratată, BBCH';
+
+  @override
+  String get taskMoreShare => 'partea tratată';
+
+  @override
+  String bbchExpected(String stage) {
+    return 'Era așteptat BBCH $stage.';
+  }
 
   @override
   String get reportSeasonLabel => 'Sezon';

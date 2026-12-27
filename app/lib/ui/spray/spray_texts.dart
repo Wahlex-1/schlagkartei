@@ -13,12 +13,14 @@ import '../../spray/spray_application.dart';
 import '../../spray/spray_plan.dart';
 import '../../spray/tank_calculator.dart';
 import '../../spray/use_rules.dart';
+import '../../tasks/task.dart';
 import '../messages.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../stock/material_need_view.dart';
 import '../stock/stock_texts.dart';
 import 'application_texts.dart';
+import 'materials_view.dart';
 import 'treatment_choice_view.dart';
 import 'use_rules_view.dart';
 
@@ -84,103 +86,24 @@ SprayPlanDraft draftOf(SprayPlanInfo p) => SprayPlanDraft(
   notes: p.notes,
 );
 
+/// The products of a plan as a task keeps them.
+List<TaskMaterial> sprayPlanMaterials(SprayPlanInfo p) => [
+  for (final i in p.items)
+    TaskMaterial(productId: i.productId, amountPerHa: i.dosePerHa, useIds: i.useIds),
+];
+
+TaskTreatment sprayPlanTreatment(SprayPlanInfo p) => TaskTreatment(
+  treatedSharePct: p.treatedSharePct,
+  waterLPerHa: p.waterLPerHa,
+  tankVolumeL: p.tankVolumeL,
+  bbchStage: p.bbchStage,
+  plotCrops: p.plotCrops,
+);
+
 String litres(double value, String locale) => '${Units.decimal(value, locale, digits: 0)} l';
 
 String _per(ProductInfo p, double value, AppLocalizations l10n, String locale) =>
     quantityText(value, p.unit, l10n, locale);
-
-/// Products, plots and fillings of a tank mix.
-class TankView extends StatelessWidget {
-  const TankView({
-    required this.plan,
-    required this.result,
-    required this.plots,
-    required this.products,
-    super.key,
-  });
-
-  final SprayPlanDraft plan;
-  final TankResult result;
-  final Map<String, PlotInfo> plots;
-  final Map<String, ProductInfo> products;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final theme = Theme.of(context);
-    String productLine(Map<String, double> amounts) => [
-      for (final item in plan.items)
-        if (products[item.productId] case final p?)
-          '${p.name} ${_per(p, amounts[p.id] ?? 0, l10n, locale)}',
-    ].join(' · ');
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.sprayTankTitle, style: theme.textTheme.titleMedium),
-            const SizedBox(height: 8),
-            Text(
-              [
-                l10n.sprayTotalArea(Units.area(result.totalM2, locale)),
-                if (plan.treatedSharePct != 100)
-                  l10n.sprayShareText(Units.decimal(plan.treatedSharePct, locale, digits: 0)),
-                l10n.sprayWaterTotal(litres(result.waterL, locale)),
-              ].join(' · '),
-            ),
-            const SizedBox(height: 8),
-            for (final item in plan.items)
-              if (products[item.productId] case final p?)
-                ListTile(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(p.name),
-                  subtitle: Text(
-                    l10n.sprayProductTotal(
-                      _per(p, item.dosePerHa, l10n, locale),
-                      _per(p, result.products[p.id] ?? 0, l10n, locale),
-                    ),
-                  ),
-                ),
-            const Divider(),
-            Text(l10n.sprayFills(result.fills.length), style: theme.textTheme.titleSmall),
-            for (final (i, fill) in result.fills.indexed)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      fill.isRest
-                          ? l10n.sprayFillRest(litres(fill.waterL, locale))
-                          : l10n.sprayFill(i + 1, litres(fill.waterL, locale)),
-                      style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
-                    ),
-                    Text(productLine(fill.products)),
-                  ],
-                ),
-              ),
-            const Divider(),
-            Text(l10n.sprayPlots, style: theme.textTheme.titleSmall),
-            for (final id in plan.plotIds)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  children: [
-                    Expanded(child: Text(plots[id]?.name ?? l10n.sprayUnknown)),
-                    Text(Units.area(result.treatedM2[id] ?? 0, locale)),
-                  ],
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
 
 String warningText(AppLocalizations l10n, PlanWarning w, String locale) {
   final p = w.product;
@@ -399,7 +322,22 @@ class PlanEvaluation extends ConsumerWidget {
             need: sprayPlanNeed(plan, plots, planId: saved?.id, recorded: recorded),
             products: products,
           ),
-        TankView(plan: plan, result: result, plots: plots, products: products),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: MaterialsView(
+              title: l10n.sprayTankTitle,
+              materials: [
+                for (final i in plan.items)
+                  if (products[i.productId] case final p?)
+                    (id: p.id, name: p.name, perHa: i.dosePerHa, unit: p.unit),
+              ],
+              result: result,
+              sharePct: plan.treatedSharePct,
+              plotNames: {for (final id in plan.plotIds) id: plots[id]?.name ?? l10n.sprayUnknown},
+            ),
+          ),
+        ),
       ],
     );
   }

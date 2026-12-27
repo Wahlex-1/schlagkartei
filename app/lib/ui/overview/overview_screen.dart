@@ -100,6 +100,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
       ],
     ];
     final other = !state.loading && state.other.isNotEmpty ? const _OtherTasksBlock() : null;
+    final drafts = !state.loading && state.drafts.isNotEmpty ? const _DraftsBlock() : null;
     final plans = !state.loading && state.plans.isNotEmpty ? const _SprayBlock() : null;
     final season = !state.loading && admin ? const _SeasonBlock() : null;
 
@@ -118,6 +119,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
                 ...notices,
                 const UpdateNotice(),
                 ?other,
+                ?drafts,
                 ?plans,
                 ?season,
               ],
@@ -125,7 +127,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
           );
         }
         // Without anything of its own the right column takes the other tasks.
-        final side = [...notices, ?plans, ?season];
+        final side = [...notices, ?drafts, ?plans, ?season];
         final free = plans == null && !admin;
         return _WidePage(
           title: title,
@@ -285,6 +287,41 @@ class _OtherTasksBlock extends ConsumerWidget {
           ),
         if (state.other.length > _shown)
           _AllRow(title: l10n.overviewAllTasks(state.openTasks), onTap: () => context.go('/tasks')),
+      ],
+    );
+  }
+}
+
+/// Tasks still to be released (ADR-124); nothing about them is due.
+class _DraftsBlock extends ConsumerWidget {
+  const _DraftsBlock();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final language = Localizations.localeOf(context).languageCode;
+    final drafts = ref.watch(overviewStateProvider).drafts;
+    final types = ref.watch(workTypesProvider).value ?? const [];
+    return InsetGroup(
+      header: l10n.taskDrafts,
+      children: [
+        for (final t in drafts.take(_shown))
+          ListTile(
+            leading: const Icon(Icons.edit_note),
+            title: Text(taskTitle(t, types, language, l10n)),
+            subtitle: Text(
+              [
+                if (t.dueDate case final due?) l10n.taskDue(formatDate(due, locale)),
+                if (taskDetails(context, ref, t) case final details when details.isNotEmpty)
+                  details,
+              ].join(' · '),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/tasks/${t.id}'),
+          ),
+        if (drafts.length > _shown)
+          _AllRow(title: l10n.taskDraftsAll(drafts.length), onTap: () => context.go('/tasks')),
       ],
     );
   }

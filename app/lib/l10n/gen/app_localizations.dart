@@ -3391,13 +3391,13 @@ abstract class AppLocalizations {
   /// No description provided for @taskDoneNextSpray.
   ///
   /// In de, this message translates to:
-  /// **'Als Nächstes geben Sie die Anwendung ein: Schläge, Mittel, Aufwandmengen, BBCH und Beginn. Erst damit wird die Aufgabe gespeichert.'**
+  /// **'Als Nächstes folgt die Aufzeichnung: BBCH, Beginn und was sonst noch fehlt. Erst damit wird die Aufgabe gespeichert.'**
   String get taskDoneNextSpray;
 
   /// No description provided for @taskDoneNextFertiliser.
   ///
   /// In de, this message translates to:
-  /// **'Als Nächstes geben Sie Dünger, Menge und Schläge ein. Erst damit wird die Aufgabe gespeichert.'**
+  /// **'Als Nächstes folgt die Aufzeichnung mit Dünger, Menge und Schlägen. Erst damit wird die Aufgabe gespeichert.'**
   String get taskDoneNextFertiliser;
 
   /// No description provided for @taskDoneSaved.
@@ -8140,12 +8140,6 @@ abstract class AppLocalizations {
   /// **'Ausgebracht von'**
   String get fertApplicator;
 
-  /// No description provided for @fertTaskHeader.
-  ///
-  /// In de, this message translates to:
-  /// **'Düngung nach Plan'**
-  String get fertTaskHeader;
-
   /// No description provided for @fertNeedAdd.
   ///
   /// In de, this message translates to:
@@ -11395,7 +11389,7 @@ abstract class AppLocalizations {
   /// No description provided for @needOpenPlots.
   ///
   /// In de, this message translates to:
-  /// **'Für alle Schläge des Plans, die noch keine Aufzeichnung haben.'**
+  /// **'Für alle Schläge, die noch keine Aufzeichnung haben.'**
   String get needOpenPlots;
 
   /// No description provided for @needNeeded.
@@ -11413,7 +11407,7 @@ abstract class AppLocalizations {
   /// No description provided for @needOthers.
   ///
   /// In de, this message translates to:
-  /// **'Für andere offene Pläne'**
+  /// **'Für andere offene Aufgaben'**
   String get needOthers;
 
   /// No description provided for @needToBuy.
@@ -11431,7 +11425,7 @@ abstract class AppLocalizations {
   /// No description provided for @needOthersIncomplete.
   ///
   /// In de, this message translates to:
-  /// **'Der Bedarf anderer Düngepläne fehlt hier, weil die Dichte fehlt.'**
+  /// **'Der Bedarf anderer Düngungen fehlt hier, weil die Dichte fehlt.'**
   String get needOthersIncomplete;
 
   /// No description provided for @fertStockUnit.
@@ -11575,7 +11569,7 @@ abstract class AppLocalizations {
   /// No description provided for @treatCropChanged.
   ///
   /// In de, this message translates to:
-  /// **'{plot}: Der Plan galt für {planned}, jetzt gilt {crop}. Bitte prüfen.'**
+  /// **'{plot}: Geplant war {planned}, jetzt gilt {crop}. Bitte prüfen.'**
   String treatCropChanged(String plot, String planned, String crop);
 
   /// No description provided for @pickFitting.
@@ -12375,6 +12369,138 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Nicht mehr in der Auswahl'**
   String get selectMissing;
+
+  /// No description provided for @materialsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel und Menge'**
+  String get materialsTitle;
+
+  /// No description provided for @materialsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Freiwillig. Was hier steht, sehen alle in der Aufgabe, und es steht später schon in der Aufzeichnung.'**
+  String get materialsHint;
+
+  /// No description provided for @materialsAddFertiliser.
+  ///
+  /// In de, this message translates to:
+  /// **'Dünger hinzufügen'**
+  String get materialsAddFertiliser;
+
+  /// No description provided for @materialsLikeLast.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie letztes Mal ({date})'**
+  String materialsLikeLast(String date);
+
+  /// No description provided for @materialsSkipped.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht übernommen, weil nicht mehr aktiv: {products}'**
+  String materialsSkipped(String products);
+
+  /// No description provided for @materialsInactive.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Mittel ist nicht mehr aktiv.'**
+  String get materialsInactive;
+
+  /// No description provided for @materialsNoCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Kultur, deshalb nicht geprüft: {plots}'**
+  String materialsNoCrop(String plots);
+
+  /// No description provided for @materialsDropTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Mittel entfernen?'**
+  String get materialsDropTitle;
+
+  /// No description provided for @materialsDropBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur neuen Arbeitsart passen die eingetragenen Mittel und Mengen nicht: {products}'**
+  String materialsDropBody(String products);
+
+  /// No description provided for @materialsDrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen und ändern'**
+  String get materialsDrop;
+
+  /// No description provided for @materialsErrorProduct.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Mittel gibt es nicht mehr oder es ist nicht mehr aktiv. Bitte ein anderes wählen.'**
+  String get materialsErrorProduct;
+
+  /// No description provided for @materialsErrorFertiliser.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu einer Düngung gehören nur Dünger. Bitte das andere Mittel entfernen.'**
+  String get materialsErrorFertiliser;
+
+  /// No description provided for @materialsErrorWorkType.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu dieser Arbeitsart gehören keine Mittel. Bitte die Arbeitsart prüfen.'**
+  String get materialsErrorWorkType;
+
+  /// No description provided for @taskVersionConflict.
+  ///
+  /// In de, this message translates to:
+  /// **'Jemand hat die Aufgabe inzwischen geändert. Bitte neu laden.'**
+  String get taskVersionConflict;
+
+  /// No description provided for @taskDraft.
+  ///
+  /// In de, this message translates to:
+  /// **'Entwurf'**
+  String get taskDraft;
+
+  /// No description provided for @taskDraftHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur die Betriebsleitung sieht einen Entwurf. Erst nach dem Freigeben sehen ihn die anderen.'**
+  String get taskDraftHint;
+
+  /// No description provided for @taskDrafts.
+  ///
+  /// In de, this message translates to:
+  /// **'Entwürfe'**
+  String get taskDrafts;
+
+  /// No description provided for @taskDraftsAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle {count} Entwürfe'**
+  String taskDraftsAll(int count);
+
+  /// No description provided for @taskReleased.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe freigegeben'**
+  String get taskReleased;
+
+  /// No description provided for @taskMoreShareStage.
+  ///
+  /// In de, this message translates to:
+  /// **'behandelter Anteil, BBCH'**
+  String get taskMoreShareStage;
+
+  /// No description provided for @taskMoreShare.
+  ///
+  /// In de, this message translates to:
+  /// **'behandelter Anteil'**
+  String get taskMoreShare;
+
+  /// No description provided for @bbchExpected.
+  ///
+  /// In de, this message translates to:
+  /// **'Erwartet war BBCH {stage}.'**
+  String bbchExpected(String stage);
 
   /// No description provided for @reportSeasonLabel.
   ///

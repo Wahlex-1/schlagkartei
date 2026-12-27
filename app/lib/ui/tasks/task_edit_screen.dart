@@ -9,9 +9,11 @@ import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
+import '../../products/product.dart';
 import '../../sync/server_features.dart';
 import '../../tasks/done_task.dart';
 import '../../tasks/task.dart';
+import '../../tasks/task_record.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session_repository.dart';
 import '../messages.dart';
@@ -19,15 +21,21 @@ import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../products/products_screen.dart';
 import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
 import '../widgets/select_field.dart';
+import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
 import '../work/work_type_options.dart';
 import 'done_fields.dart';
 import 'done_task_save.dart';
+import 'material_task.dart';
+import 'spray_materials_fields.dart';
+import 'task_materials_input.dart';
+import 'task_materials_section.dart';
 import 'task_texts.dart';
 
 /// Plans or changes a task; `admin`, online (rule 4, ADR-032).
@@ -46,8 +54,15 @@ class TaskEditScreen extends ConsumerWidget {
     final types = ref.watch(workTypesProvider);
     final plots = ref.watch(plotsProvider);
     final people = ref.watch(crewCandidatesProvider);
-    final ready = tasks.hasValue && types.hasValue && plots.hasValue && people.hasValue;
     final task = tasks.value?.where((t) => t.id == taskId).firstOrNull;
+    // Names and units of the products it has; without them the copies in the task do.
+    final products = ref.watch(productsProvider);
+    final ready =
+        tasks.hasValue &&
+        types.hasValue &&
+        plots.hasValue &&
+        people.hasValue &&
+        ((task?.materials.isEmpty ?? true) || !products.isLoading);
     if (!ready || (taskId != null && task == null)) {
       final error = tasks.error ?? types.error ?? plots.error ?? people.error;
       return Scaffold(
@@ -174,6 +189,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     ([..._assigned]..sort()).join(','),
     _done,
     _doneInput.fingerprint,
+    _materials.fingerprint,
+    _draft,
   ].join(';');
 
   @override
@@ -182,17 +199,90 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     _initial;
     _title.addListener(_changed);
     _notes.addListener(_changed);
+    _materials.addListener(_changed);
   }
 
   void _changed() => setState(() {});
 
-  bool get _fromPlan => widget.task?.sprayPlanId != null || widget.task?.fertiliserPlanId != null;
+  bool get _fromPlan =>
+      !_withMaterials(ref.watch(serverFeaturesProvider).value) &&
+      (widget.task?.sprayPlanId != null || widget.task?.fertiliserPlanId != null);
+
+  /// An older server keeps the products in plans, which decide about their tasks.
+  static bool _withMaterials(Set<String>? features) =>
+      features?.contains(ServerFeature.taskMaterials) ?? false;
+
+  final _form = GlobalKey<FormState>();
+
+  /// Products and treatment (ADR-124).
+  late final _materials = TaskMaterialsInput(
+    task: widget.task,
+    kind: materialKindOf(_typeOf(widget.task?.workTypeId)),
+    products: {for (final p in ref.read(productsProvider).value ?? const <ProductInfo>[]) p.id: p},
+  );
+
+  /// Not released yet: only `admin` sees it.
+  late var _draft = !(widget.task?.released ?? true);
+
+  WorkTypeInfo? _typeOf(String? id) => widget.types.where((t) => t.id == id).firstOrNull;
+
+  /// The day the checks are about.
+  DateTime _day({required bool done}) => done ? _doneInput.day : _due ?? berlinToday();
+
+  List<PlotInfo> get _plots {
+    final byId = {for (final p in widget.plots) p.id: p};
+    return [for (final id in _plotIds) ?byId[id]];
+  }
+
+  MaterialsContext _fields({required bool done}) => MaterialsContext(
+    input: _materials,
+    plots: _plots,
+    allPlots: widget.plots,
+    day: _day(done: done),
+    onlyKind: _branch.onlyKind,
+    task: widget.task,
+    onChanged: setState,
+  );
+
+  /// Products only go with the kind of work they were entered for.
+  Future<void> _setType(String? id) async {
+    final l10n = AppLocalizations.of(context);
+    if (_materials.lines.isNotEmpty && materialKindOf(_typeOf(id)) != _materials.kind) {
+      final names = [for (final l in _materials.lines) ?l.product?.name].join(', ');
+      final drop = await showDialog<bool>(
+        context: context,
+        builder: (context) => AppAlert(
+          destructive: true,
+          title: Text(l10n.materialsDropTitle),
+          content: Text(l10n.materialsDropBody(names)),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(l10n.materialsDrop),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (!(drop ?? false)) {
+        // The field shows the new choice already.
+        if (_typeField.currentState case final FormFieldState<String> field) {
+          field.didChange(_workTypeId);
+        }
+        return;
+      }
+      _materials.clearLines();
+    }
+    setState(() => _workTypeId = id);
+  }
 
   @override
   void dispose() {
     _title.dispose();
     _notes.dispose();
     _doneInput.dispose();
+    _materials.dispose();
     super.dispose();
   }
 
@@ -227,9 +317,12 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           _plotsField: _plotIds.isEmpty,
           _timeField: _doneInput.problem(l10n) != null,
         }) ||
+        !checkForm(context, _form) ||
         type == null) {
       return;
     }
+    final withMaterials =
+        materialKindOf(type) != null && _withMaterials(ref.read(serverFeaturesProvider).value);
     final modules = ref.read(farmModulesProvider).value ?? FarmModules.defaults;
     String? text(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
     final draft = DoneTaskDraft(
@@ -244,6 +337,10 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       machineId: _doneInput.machineId,
       implementId: _doneInput.implementId,
       time: _doneInput.time,
+      materials: withMaterials ? _materials.materials : const [],
+      treatment: withMaterials && type.plantProtection
+          ? _materials.treatment(_plots, _day(done: true), withStage: false)
+          : null,
     );
     setState(() => _busy = true);
     try {
@@ -270,12 +367,15 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     setState(() => _submitted = true);
     final workTypeId = _workTypeId;
     if (showFirstError(context, {_typeField: workTypeId == null, _plotsField: _plotIds.isEmpty}) ||
+        !checkForm(context, _form) ||
         workTypeId == null) {
       return;
     }
     final l10n = AppLocalizations.of(context);
     final services = ref.read(servicesProvider);
     if (services == null) return;
+    // Products belong to these two kinds of work only; nothing hidden is sent along.
+    final kind = materialKindOf(_typeOf(workTypeId));
     final body = TaskInfo(
       id: widget.task?.id ?? '',
       title: _title.text.trim().isEmpty ? null : _title.text.trim(),
@@ -290,8 +390,10 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
       active: true,
       version: widget.task?.version ?? 1,
-      // This form does not know materials; left out, the server keeps them.
-    ).toJson(withMaterials: false);
+      materials: kind == null ? const [] : _materials.materials,
+      treatment: kind == RecordKind.spray ? _materials.treatment(_plots, _day(done: false)) : null,
+      released: !_draft,
+    ).toJson(withMaterials: _withMaterials(ref.read(serverFeaturesProvider).value));
     setState(() => _busy = true);
     try {
       final saved = widget.task == null
@@ -304,7 +406,7 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       showSnack(context, booked ? l10n.workBookedToTask : l10n.taskSaved);
       context.pushReplacement('/tasks/${saved.id}');
     } on Object catch (e) {
-      if (mounted) showSnack(context, errorText(l10n, e));
+      if (mounted) showSnack(context, taskSaveErrorText(l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -339,6 +441,15 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           )
         : null;
 
+    final withMaterials = _withMaterials(ref.watch(serverFeaturesProvider).value);
+    final materialKind = withMaterials && hasRecord ? materialKindOf(chosen) : null;
+    final fields = _fields(done: done);
+    final spraying = materialKind == RecordKind.spray;
+    final begun =
+        (ref.watch(taskProgressProvider)[widget.task?.id]?.status ?? TaskStatus.open) !=
+        TaskStatus.open;
+    final showDraft = withMaterials && !done && (_draft || !begun);
+
     final saveLabel = done && hasRecord ? l10n.taskDoneNext : l10n.save;
     final save = _busy ? null : (done ? _saveDone : _save);
 
@@ -349,144 +460,167 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           title: Text(widget.task == null ? l10n.taskAdd : l10n.taskEdit),
           actions: [SaveAction(label: saveLabel, onPressed: save)],
         ),
-        body: FormBody(
-          children: [
-            if (_fromPlan)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: FieldNote(l10n.taskFromPlanHint),
-              ),
-            FormSection(
-              title: l10n.formWhatWhere,
-              children: [
-                // Only a farm with both branches chooses (ADR-061, ADR-086);
-                // it narrows the two fields below.
-                if (farm.both && !_fromPlan)
-                  Semantics(
-                    label: l10n.taskBranch,
-                    container: true,
-                    explicitChildNodes: true,
-                    child: ChoiceFilter<(bool, bool)>(
-                      choices: {
-                        (true, true): l10n.farmTypeBoth,
-                        (true, false): l10n.farmTypeVineyard,
-                        (false, true): l10n.farmTypeArable,
-                      },
-                      current: (_branch.vineyard, _branch.arable),
-                      onChanged: (v) => _setBranch(FarmType(vineyard: v.$1, arable: v.$2)),
-                    ),
-                  ),
-                SelectField<String>(
-                  key: _typeField,
-                  label: l10n.workType,
-                  value: _workTypeId,
-                  valueText: chosen?.nameIn(Localizations.localeOf(context).languageCode),
-                  error: _submitted && _workTypeId == null ? l10n.workTypeRequired : null,
-                  options: workTypeOptions(context, types),
-                  onChanged: _fromPlan ? null : (v) => setState(() => _workTypeId = v),
+        body: Form(
+          key: _form,
+          autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.disabled,
+          onChanged: _changed,
+          child: FormBody(
+            children: [
+              if (_fromPlan)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: FieldNote(l10n.taskFromPlanHint),
                 ),
-                if (done && hasRecord)
-                  FieldNote(
-                    chosen!.plantProtection ? l10n.taskDoneNextSpray : l10n.taskDoneNextFertiliser,
-                  ),
-                PickField(
-                  key: _plotsField,
-                  label: l10n.sprayPlots,
-                  value: _plotIds.isEmpty ? null : _plotsText(l10n, locale),
-                  icon: Icons.checklist,
-                  error: _submitted && _plotIds.isEmpty ? l10n.sprayPlotsRequired : null,
-                  onTap: _fromPlan ? null : _pickPlots,
-                ),
-              ],
-            ),
-            if (done)
-              DoneFields(
-                leading: doneChoice,
-                timeKey: _timeField,
-                input: _doneInput,
-                people: widget.people,
-                plotCount: _plotIds.length,
-                hasRecord: hasRecord,
-                onChanged: _changed,
-              )
-            else ...[
               FormSection(
-                title: l10n.formWhen,
+                title: l10n.formWhatWhere,
                 children: [
-                  ?doneChoice,
-                  DateField(
-                    label: l10n.taskDueDay,
-                    value: _due,
-                    first: DateTime(berlinToday().year - 1),
-                    last: DateTime(berlinToday().year + 2, 12, 31),
-                    onChanged: _fromPlan ? null : (d) => setState(() => _due = d),
-                    onClear: () => setState(() => _due = null),
-                  ),
-                ],
-              ),
-              FormSection(
-                title: l10n.formWho,
-                hint: l10n.taskAssignedHint,
-                children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 4,
-                    children: [
-                      for (final p in widget.people)
-                        FilterChip(
-                          label: Text(p.name),
-                          selected: _assigned.contains(p.id),
-                          onSelected: (v) =>
-                              setState(() => v ? _assigned.add(p.id) : _assigned.remove(p.id)),
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-            MoreFields(
-              contents: done ? l10n.taskMoreContentsDone : l10n.taskMoreContents,
-              hasValue:
-                  _title.text.isNotEmpty ||
-                  _notes.text.isNotEmpty ||
-                  _priority != TaskPriority.normal,
-              children: [
-                TextField(
-                  controller: _title,
-                  decoration: InputDecoration(
-                    labelText: l10n.taskTitleLabel,
-                    helperText: l10n.taskTitleHint,
-                  ),
-                  maxLength: 200,
-                  buildCounter: counterNearLimit,
-                ),
-                if (!done)
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(l10n.taskPriority, style: theme.textTheme.titleSmall),
-                      const SizedBox(height: 6),
-                      SegmentedButton<TaskPriority>(
-                        showSelectedIcon: false,
-                        segments: [
-                          for (final p in TaskPriority.values)
-                            ButtonSegment(value: p, label: Text(taskPriorityText(l10n, p))),
-                        ],
-                        selected: {_priority},
-                        onSelectionChanged: (v) => setState(() => _priority = v.single),
+                  // Only a farm with both branches chooses (ADR-061, ADR-086);
+                  // it narrows the two fields below.
+                  if (farm.both && !_fromPlan)
+                    Semantics(
+                      label: l10n.taskBranch,
+                      container: true,
+                      explicitChildNodes: true,
+                      child: ChoiceFilter<(bool, bool)>(
+                        choices: {
+                          (true, true): l10n.farmTypeBoth,
+                          (true, false): l10n.farmTypeVineyard,
+                          (false, true): l10n.farmTypeArable,
+                        },
+                        current: (_branch.vineyard, _branch.arable),
+                        onChanged: (v) => _setBranch(FarmType(vineyard: v.$1, arable: v.$2)),
                       ),
-                    ],
+                    ),
+                  SelectField<String>(
+                    key: _typeField,
+                    label: l10n.workType,
+                    value: _workTypeId,
+                    valueText: chosen?.nameIn(Localizations.localeOf(context).languageCode),
+                    error: _submitted && _workTypeId == null ? l10n.workTypeRequired : null,
+                    options: workTypeOptions(context, types),
+                    onChanged: _fromPlan ? null : _setType,
                   ),
-                TextField(
-                  controller: _notes,
-                  decoration: InputDecoration(labelText: l10n.sprayNotes),
-                  minLines: 1,
-                  maxLines: 4,
+                  if (done && hasRecord)
+                    FieldNote(
+                      chosen!.plantProtection
+                          ? l10n.taskDoneNextSpray
+                          : l10n.taskDoneNextFertiliser,
+                    ),
+                  PickField(
+                    key: _plotsField,
+                    label: l10n.sprayPlots,
+                    value: _plotIds.isEmpty ? null : _plotsText(l10n, locale),
+                    icon: Icons.checklist,
+                    error: _submitted && _plotIds.isEmpty ? l10n.sprayPlotsRequired : null,
+                    onTap: _fromPlan ? null : _pickPlots,
+                  ),
+                ],
+              ),
+              if (materialKind != null) TaskMaterialsSection(kind: materialKind, fields: fields),
+              if (done)
+                DoneFields(
+                  leading: doneChoice,
+                  timeKey: _timeField,
+                  input: _doneInput,
+                  people: widget.people,
+                  plotCount: _plotIds.length,
+                  hasRecord: hasRecord,
+                  onChanged: _changed,
+                )
+              else ...[
+                FormSection(
+                  title: l10n.formWhen,
+                  children: [
+                    ?doneChoice,
+                    DateField(
+                      label: l10n.taskDueDay,
+                      value: _due,
+                      first: DateTime(berlinToday().year - 1),
+                      last: DateTime(berlinToday().year + 2, 12, 31),
+                      onChanged: _fromPlan ? null : (d) => setState(() => _due = d),
+                      onClear: () => setState(() => _due = null),
+                    ),
+                  ],
+                ),
+                FormSection(
+                  title: l10n.formWho,
+                  hint: l10n.taskAssignedHint,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      children: [
+                        for (final p in widget.people)
+                          FilterChip(
+                            label: Text(p.name),
+                            selected: _assigned.contains(p.id),
+                            onSelected: (v) =>
+                                setState(() => v ? _assigned.add(p.id) : _assigned.remove(p.id)),
+                          ),
+                      ],
+                    ),
+                    if (showDraft)
+                      SwitchListTile.adaptive(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(l10n.taskDraft),
+                        subtitle: Text(l10n.taskDraftHint),
+                        value: _draft,
+                        onChanged: (v) => setState(() => _draft = v),
+                      ),
+                  ],
                 ),
               ],
-            ),
-            SaveAtEnd(label: saveLabel, onPressed: save),
-          ],
+              MoreFields(
+                contents: [
+                  if (done) l10n.taskMoreContentsDone else l10n.taskMoreContents,
+                  if (spraying) done ? l10n.taskMoreShare : l10n.taskMoreShareStage,
+                ].join(', '),
+                hasValue:
+                    (spraying &&
+                        (_materials.share.text.trim() != '100' ||
+                            (!done && _materials.bbch.text.isNotEmpty))) ||
+                    _title.text.isNotEmpty ||
+                    _notes.text.isNotEmpty ||
+                    _priority != TaskPriority.normal,
+                children: [
+                  if (spraying) ...sprayMoreFields(context, fields, stage: !done),
+                  TextField(
+                    controller: _title,
+                    decoration: InputDecoration(
+                      labelText: l10n.taskTitleLabel,
+                      helperText: l10n.taskTitleHint,
+                    ),
+                    maxLength: 200,
+                    buildCounter: counterNearLimit,
+                  ),
+                  if (!done)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(l10n.taskPriority, style: theme.textTheme.titleSmall),
+                        const SizedBox(height: 6),
+                        SegmentedButton<TaskPriority>(
+                          showSelectedIcon: false,
+                          segments: [
+                            for (final p in TaskPriority.values)
+                              ButtonSegment(value: p, label: Text(taskPriorityText(l10n, p))),
+                          ],
+                          selected: {_priority},
+                          onSelectionChanged: (v) => setState(() => _priority = v.single),
+                        ),
+                      ],
+                    ),
+                  TextField(
+                    controller: _notes,
+                    decoration: InputDecoration(labelText: l10n.sprayNotes),
+                    minLines: 1,
+                    maxLines: 4,
+                  ),
+                ],
+              ),
+              SaveAtEnd(label: saveLabel, onPressed: save),
+            ],
+          ),
         ),
       ),
     );

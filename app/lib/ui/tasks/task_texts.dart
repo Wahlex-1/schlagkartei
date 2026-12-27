@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../api/api_exception.dart';
 import '../../auth/app_services.dart';
 import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
@@ -14,6 +15,7 @@ import '../../work/live_work.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../day_text.dart';
+import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../spray/application_texts.dart';
@@ -96,6 +98,40 @@ String taskErrorText(AppLocalizations l10n, Object error) => switch (error) {
   _ => workSessionErrorText(l10n, error),
 };
 
+/// Why the server did not take a task.
+String taskSaveErrorText(AppLocalizations l10n, Object error) => switch (error) {
+  ApiException(code: 'version_conflict') => l10n.taskVersionConflict,
+  ApiException(code: 'product_not_found') => l10n.materialsErrorProduct,
+  ApiException(code: 'product_not_fertiliser') => l10n.materialsErrorFertiliser,
+  ApiException(code: 'materials_not_allowed' || 'treatment_not_allowed') =>
+    l10n.materialsErrorWorkType,
+  _ => errorText(l10n, error),
+};
+
+/// Marks a task only `admin` sees (ADR-124).
+class DraftBadge extends StatelessWidget {
+  const DraftBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Text(
+          AppLocalizations.of(context).taskDraft,
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: scheme.onSecondaryContainer),
+        ),
+      ),
+    );
+  }
+}
+
 /// Fetch tasks again after an admin edit: by sync on mobile, from the API on the web.
 Future<void> refreshTasks(AppServices services) async {
   await services.tasks.refresh();
@@ -136,6 +172,8 @@ String? taskWhenText(AppLocalizations l10n, TaskInfo t, TaskProgressInfo? p, Str
   final days = due.difference(berlinToday()).inDays;
   return switch (p?.status) {
     TaskStatus.done || TaskStatus.cancelled => l10n.taskDueOn(formatDate(due, locale)),
+    // Nobody has to do a draft yet, so it is never late.
+    _ when !t.released => l10n.taskDueOn(formatDate(due, locale)),
     _ when days < 0 => l10n.overviewOverdueSince(-days),
     _ when days == 0 => l10n.overviewDueNow,
     _ when days < 7 => l10n.overviewDueIn(days),

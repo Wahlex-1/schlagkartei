@@ -7,11 +7,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:schlagkartei/auth/auth_controller.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/plots/plot.dart';
+import 'package:schlagkartei/products/product.dart';
+import 'package:schlagkartei/tasks/task.dart';
 import 'package:schlagkartei/ui/theme.dart';
 import 'package:schlagkartei/ui/work/live_work_banner.dart';
 import 'package:schlagkartei/ui/work/live_work_map.dart';
 import 'package:schlagkartei/ui/work/task_track_layers.dart';
 import 'package:schlagkartei/work/live_work.dart';
+import 'package:schlagkartei/work/work_master.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +31,8 @@ void main() {
     required bool running,
     LiveWork? started,
     List<PlotInfo> plots = const [],
+    TaskInfo? task,
+    WorkTypeInfo? type,
   }) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
@@ -54,9 +59,9 @@ void main() {
             body: LiveWorkMap(
               work: work,
               title: 'Laubarbeit',
-              type: null,
+              type: type,
               plots: plots,
-              task: null,
+              task: task,
               onSwitch: (id) => calls.add('switch:$id'),
               onPause: () => calls.add('pause'),
               onResume: () => calls.add('resume'),
@@ -113,6 +118,53 @@ void main() {
     await tester.tap(find.text('Fahrlinien anzeigen'));
     await tester.pump(const Duration(milliseconds: 500));
     expect(container.read(showTracksProvider), isFalse);
+    await done(tester);
+  });
+
+  testWidgets('the products stand on the map, all of it after a tap (ADR-124)', (tester) async {
+    const task = TaskInfo(
+      id: 't1',
+      workTypeId: 't',
+      plotIds: ['p', 'q'],
+      active: true,
+      version: 1,
+      materials: [
+        TaskMaterial(productId: 'x', amountPerHa: 2, productName: 'Öl', unit: ProductUnit.l),
+        TaskMaterial(productId: 'y', amountPerHa: 1, productName: 'Kupfer', unit: ProductUnit.kg),
+        TaskMaterial(productId: 'z', amountPerHa: 3, productName: 'Schwefel', unit: ProductUnit.kg),
+      ],
+      treatment: TaskTreatment(treatedSharePct: 50, waterLPerHa: 400, tankVolumeL: 1000),
+    );
+    PlotInfo plot(String id, String name) => PlotInfo(
+      id: id,
+      name: name,
+      kind: PlotKind.vineyard,
+      polygons: const [],
+      areaM2Calc: 10000,
+      status: PlotStatus.active,
+      validFrom: DateTime.utc(2020),
+      needsReview: false,
+      version: 1,
+    );
+    await pumpMap(
+      tester,
+      running: true,
+      task: task,
+      plots: [plot('p', 'Kirchberg'), plot('q', 'Süd')],
+    );
+    // Half of the hectare worked on now.
+    expect(find.text('Öl 2 l/ha · hier 1 l'), findsOneWidget);
+    expect(find.text('Kupfer 1 kg/ha · hier 0,5 kg'), findsOneWidget);
+    expect(find.text('+1'), findsOneWidget);
+    await tester.tap(find.text('Öl 2 l/ha · hier 1 l'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Schwefel'), findsOneWidget);
+    await tester.tap(find.text('Abbrechen'));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Schwefel'), findsNothing);
+    expect(tester.takeException(), isNull);
     await done(tester);
   });
 

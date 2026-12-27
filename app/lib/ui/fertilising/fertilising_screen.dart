@@ -507,37 +507,3 @@ class _EvaluationView extends ConsumerWidget {
     });
   }
 }
-
-/// Used by the task screen and the work map: what to spread where (ADR-091).
-class FertiliserPlanCard extends ConsumerWidget {
-  const FertiliserPlanCard({required this.planId, required this.plotIds, super.key});
-
-  final String planId;
-  final List<String> plotIds;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final plan = ref.watch(fertPlansProvider).value?.where((p) => p.id == planId).firstOrNull;
-    if (plan == null) return const SizedBox.shrink();
-    final plots = ref.watch(knownPlotsProvider);
-    final product = ref
-        .watch(fertiliserProductsProvider)
-        .where((p) => p.id == plan.productId)
-        .firstOrNull;
-    final rows = [
-      for (final id in plotIds)
-        if (plots[id] case final plot?)
-          (plot.name, plan.kgFor(plot.areaM2Official ?? plot.areaM2Calc)),
-    ];
-    final total = rows.fold(0.0, (s, r) => s + r.$2);
-    return FactGroup(header: l10n.fertTaskHeader, [
-      (l10n.fertFertiliser, product?.name ?? l10n.sprayUnknown),
-      (l10n.fertAmountPerHa, kgHa(plan.amountKgPerHa, locale, digits: 1)),
-      (l10n.fertAmountTotal, kg(total, locale)),
-      for (final (name, amount) in rows) (name, kg(amount, locale)),
-      if (plan.notes case final notes?) (l10n.noteLabel, notes),
-    ]);
-  }
-}

@@ -269,6 +269,18 @@ void main() {
       expect(find.textContaining('/tasks/'), findsOneWidget);
     });
 
+    testWidgets('drafts stand by themselves and are never due (ADR-124)', (tester) async {
+      final draft = task('Noch offen', due: -3, released: false);
+      await _show(tester, OverviewFarm(tasks: [draft]));
+      expect(find.text('ENTWÜRFE'), findsOneWidget);
+      expect(find.text('Noch offen'), findsOneWidget);
+      expect(find.textContaining('überfällig'), findsNothing);
+      expect(find.text(_nothing), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await _show(tester, OverviewFarm(role: Role.staff, tasks: [draft]));
+      expect(find.text('Noch offen'), findsNothing);
+    });
+
     testWidgets('staff: neither figures nor survey nor new tasks', (tester) async {
       await _show(tester, _busy(role: Role.staff));
       expect(find.text('Verspätet'), findsOneWidget);

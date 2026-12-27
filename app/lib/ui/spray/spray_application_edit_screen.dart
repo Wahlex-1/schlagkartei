@@ -33,6 +33,7 @@ import '../products/products_screen.dart';
 import '../stock/material_need_view.dart';
 import '../stock/stock_section.dart';
 import '../tasks/done_task_save.dart';
+import '../tasks/material_task.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/record_tick.dart';
 import '../tasks/task_texts.dart';
@@ -46,8 +47,8 @@ import '../work/work_session_texts.dart';
 import 'application_crop_choice.dart';
 import 'application_texts.dart';
 import 'bbch_field.dart';
+import 'product_picker.dart';
 import 'spray_form_loading.dart';
-import 'spray_plan_edit_screen.dart';
 import 'spray_texts.dart';
 import 'treatment_choice_view.dart';
 import 'treatment_item_card.dart';
@@ -100,7 +101,7 @@ class SprayApplicationEditScreen extends ConsumerWidget {
     if (!ready || (planId != null && plan == null)) {
       return SprayFormLoading(title: l10n.applAdd, ready: ready, error: error);
     }
-    final task = tasks?.value?.where((t) => t.id == taskId).firstOrNull;
+    final task = taskId == null ? null : ref.watch(materialTaskProvider(taskId!));
     final recorded = {
       if (plan != null) ...recordedPlots(applications.value!, plan.id),
       if (task != null) ...TaskRecords.spray(task, applications.value!).recorded,
@@ -120,7 +121,7 @@ class SprayApplicationEditScreen extends ConsumerWidget {
       task: task,
       work: work,
       wanted: task == null && plotIds == null ? null : wanted.toSet(),
-      taskPlotIds: plan == null ? wanted : const [],
+      taskPlotIds: plan == null || task != null ? wanted : const [],
       draft: draft,
       // Others may only be entered by `admin`; whoever fills it in goes first.
       draftApplicatorId: draft == null && (!(me?.isAdmin ?? false) || crew.contains(me?.user.id))
@@ -224,16 +225,31 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
           !(widget.work?.otherDays.contains(id) ?? false))
         id,
   };
-  late final _share = TextEditingController(text: plainNumber(widget.plan?.treatedSharePct ?? 100));
-  late final _water = TextEditingController(
-    text: widget.plan == null ? '' : plainNumber(widget.plan!.waterLPerHa),
-  );
+
+  /// What the task, the finished work or the plan says is to be applied (ADR-124).
+  late final List<TaskMaterial> _named =
+      widget.draft?.materials ??
+      widget.task?.materials ??
+      (widget.plan == null ? const [] : sprayPlanMaterials(widget.plan!));
+  late final TaskTreatment? _planned = widget.draft != null
+      ? widget.draft!.treatment
+      : widget.task != null
+      ? widget.task!.treatment
+      : widget.plan == null
+      ? null
+      : sprayPlanTreatment(widget.plan!);
+
+  /// Named there but not active any more.
+  late final _gone = [
+    for (final m in _named)
+      if (!_productById.containsKey(m.productId)) m.productName ?? '–',
+  ];
+  late final _share = TextEditingController(text: plainNumber(_planned?.treatedSharePct ?? 100));
+  late final _water = TextEditingController(text: plainNumber(_planned?.waterLPerHa));
 
   /// Season of the crop chosen per plot, where the day fits two crops (ADR-109); from
-  /// the plan the same as planned (ADR-111).
-  late final _cropSeasons = <String, int>{
-    for (final c in widget.plan?.plotCrops ?? const <PlanPlotCrop>[]) c.plotId: c.season,
-  };
+  /// the task the same as planned (ADR-111).
+  late final _cropSeasons = <String, int>{...?_planned?.cropSeasons};
   late TreatmentChoice _choice = TreatmentChoice.of(
     [for (final id in _plotIds) ?_plotById[id]],
     _start,
@@ -246,8 +262,8 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   final _weather = TextEditingController();
   late final _notes = TextEditingController();
   late final List<_Item> _items = [
-    for (final i in widget.plan?.items ?? const <SprayPlanItemInfo>[])
-      if (_productById[i.productId] case final p?) _Item(p, i.dosePerHa, i.useIds),
+    for (final m in _named)
+      if (_productById[m.productId] case final p?) _Item(p, m.amountPerHa, m.useIds),
   ];
   var _busy = false;
   var _submitted = false;
@@ -283,10 +299,11 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
         _ => draft.noon,
       };
     }
-    final t = switch ((widget.work, widget.plan)) {
-      (TaskWork(:final start?), _) => start,
-      (final work?, _) => AppTime.onDay(work.day),
-      (_, final plan?) => AppTime.onDay(plan.plannedDate),
+    final due = widget.task?.dueDate ?? widget.plan?.plannedDate;
+    final t = switch (widget.work) {
+      TaskWork(:final start?) => start,
+      final work? => AppTime.onDay(work.day),
+      _ when due != null => AppTime.onDay(due),
       _ => AppTime.nowUtc(),
     };
     return DateTime.utc(t.year, t.month, t.day, t.hour, t.minute);
@@ -385,9 +402,8 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       features: ref.read(serverFeaturesProvider).value,
     );
     final record = ApplicationBookings(userId: services.session.user.id).create(
-      planId: widget.plan?.id,
-      // The application of a plan finds its task by the plan, also on older servers.
-      taskId: widget.draft?.taskId ?? (widget.plan == null ? widget.task?.id : null),
+      planId: widget.task == null ? widget.plan?.id : planOfRecord(ref, widget.task),
+      taskId: widget.draft?.taskId ?? widget.task?.id,
       applicatorUserId: _applicatorId,
       machineId: withMachines ? _machineId : null,
       implementId: withMachines ? _implementId : null,
@@ -620,7 +636,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
           onChanged: _changed,
           child: FormBody(
             children: [
-              if (plan != null)
+              if (plan != null && widget.task == null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
@@ -643,6 +659,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                     error: _items.isEmpty ? l10n.sprayProductsRequired : null,
                     child: _items.isEmpty ? _addProductButton(l10n, filled: true) : null,
                   ),
+                  if (_gone.isNotEmpty) FieldNotice(l10n.materialsSkipped(_gone.join(', '))),
                   if (unfit.isNotEmpty)
                     MismatchNotice(
                       text: l10n.treatProductMismatch(unfit.map((i) => i.product.name).join(', ')),
@@ -689,7 +706,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                         ? _choosePlotsButton(l10n, filled: true)
                         : _plotList(l10n, theme, locale),
                   ),
-                  for (final c in plan?.plotCrops ?? const <PlanPlotCrop>[])
+                  for (final c in _planned?.plotCrops ?? const <PlanPlotCrop>[])
                     if (_plotById[c.plotId] case final plot? when _checked.contains(plot.id))
                       if (cropOf(plot, _start, season: _cropSeasons[plot.id]) case final now?
                           when now != c.cropEppoCode && _cropSeasons[plot.id] == c.season)
@@ -709,8 +726,10 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                       onRemove: () => _edit(() {
                         for (final p in misplaced) {
                           _checked.remove(p.id);
-                          // Plots of the plan stay in the list, only without the tick.
-                          if (!(plan?.plotIds.contains(p.id) ?? false)) _plotIds.remove(p.id);
+                          // Plots of the plan or task stay in the list, only without the tick.
+                          if (!(widget.task?.plotIds ?? plan?.plotIds ?? const []).contains(p.id)) {
+                            _plotIds.remove(p.id);
+                          }
                         }
                         _recalculate();
                       }),
@@ -837,8 +856,8 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                     label: l10n.applBbch,
                     onChanged: () => _edit(() {}),
                   ),
-                  if (plan?.bbchStage case final planned?)
-                    Text('${l10n.bbchPlanned}: $planned', style: theme.textTheme.bodySmall),
+                  if (_planned?.bbchStage case final planned?)
+                    Text(l10n.bbchExpected(planned), style: theme.textTheme.bodySmall),
                   TextFormField(
                     controller: _weather,
                     decoration: InputDecoration(labelText: l10n.applWeather),

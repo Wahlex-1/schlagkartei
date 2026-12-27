@@ -262,6 +262,7 @@ TaskInfo task(
   List<String> plots = const ['p1'],
   List<String> assigned = const ['me'],
   TaskPriority priority = TaskPriority.normal,
+  bool released = true,
 }) => TaskInfo(
   id: id,
   title: title ?? id,
@@ -270,6 +271,7 @@ TaskInfo task(
   assignedUserIds: assigned,
   dueDate: due == null ? null : inDays(due),
   priority: priority,
+  released: released,
   active: true,
   version: 1,
 );

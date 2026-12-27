@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import '../api/api_client.dart';
 import '../products/product.dart';
+import '../tasks/task.dart' show TaskMaterial, dayText;
 
 /// Online part of fertilising for `admin` (ADR-091): fertilisers, need, areas,
 /// rules, plans, record corrections, evaluation and export.
@@ -114,6 +115,28 @@ class FertilisingApi {
 
   Future<List<PlanPlot>> previewPlan(Map<String, Object?> body) async => [
     for (final p in await api.post('$_base/plans/preview', body: body) as List<dynamic>)
+      PlanPlot.fromJson(p as Map<String, dynamic>),
+  ];
+
+  /// Limits of every plot for the fertilisers of a task (ADR-124); records of [taskId]
+  /// itself are not counted as spread before.
+  Future<List<PlanPlot>> previewTask({
+    required DateTime day,
+    required List<String> plotIds,
+    required List<TaskMaterial> materials,
+    String? taskId,
+  }) async => [
+    for (final p in await api.post(
+      '$_base/preview',
+      body: {
+        'planned_date': dayText(day),
+        'plot_ids': plotIds,
+        'materials': [
+          for (final m in materials) {'product_id': m.productId, 'amount_per_ha': m.amountPerHa},
+        ],
+        'task_id': ?taskId,
+      },
+    ) as List<dynamic>)
       PlanPlot.fromJson(p as Map<String, dynamic>),
   ];
 

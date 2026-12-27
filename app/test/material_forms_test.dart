@@ -29,6 +29,7 @@ import 'package:schlagkartei/ui/products/product_prices.dart';
 import 'package:schlagkartei/ui/products/products_screen.dart';
 import 'package:schlagkartei/ui/reports/cost_rates_screen.dart';
 import 'package:schlagkartei/ui/reports/reports_screen.dart';
+import 'package:schlagkartei/ui/spray/product_picker.dart';
 import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_plan_edit_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_texts.dart';
