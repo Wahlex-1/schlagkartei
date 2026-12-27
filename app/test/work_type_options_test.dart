@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
-import 'package:schlagkartei/ui/work/work_type_menu.dart';
+import 'package:schlagkartei/ui/widgets/select_field.dart';
+import 'package:schlagkartei/ui/work/work_type_options.dart';
 import 'package:schlagkartei/work/work_master.dart';
 
 WorkTypeInfo _type(String de, WorkGroup? group) => WorkTypeInfo(
@@ -14,8 +15,8 @@ WorkTypeInfo _type(String de, WorkGroup? group) => WorkTypeInfo(
   group: group,
 );
 
-Future<WorkTypeMenu<String>> _menu(WidgetTester tester, List<WorkTypeInfo> types) async {
-  late WorkTypeMenu<String> menu;
+Future<List<SelectOption<String?>>> _menu(WidgetTester tester, List<WorkTypeInfo> types) async {
+  late List<SelectOption<String?>> menu;
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('de'),
@@ -23,19 +24,13 @@ Future<WorkTypeMenu<String>> _menu(WidgetTester tester, List<WorkTypeInfo> types
       supportedLocales: AppLocalizations.supportedLocales,
       home: Builder(
         builder: (context) {
-          menu = WorkTypeMenu(context, types, (t) => t.id);
+          menu = workTypeOptions(context, types);
           return const SizedBox();
         },
       ),
     ),
   );
   return menu;
-}
-
-String _label(DropdownMenuItem<String> item) {
-  final child = item.child;
-  final text = child is Padding ? child.child! as Text : child as Text;
-  return item.enabled ? text.data! : '# ${text.data}';
 }
 
 void main() {
@@ -46,21 +41,17 @@ void main() {
       _type('Rebschnitt', WorkGroup.pruning),
       _type('Fräsen', WorkGroup.soil),
     ]);
-    expect(menu.items.map(_label), [
-      '# Rebschnitt & Holz',
-      'Rebschnitt',
-      '# Bodenbearbeitung',
-      'Fräsen',
-      'Kreiseln',
-      '# Eigene',
-      'Vogelnetze',
+    expect(menu.map((o) => (o.group, o.label)), [
+      ('Rebschnitt & Holz', 'Rebschnitt'),
+      ('Bodenbearbeitung', 'Fräsen'),
+      ('Bodenbearbeitung', 'Kreiseln'),
+      ('Eigene', 'Vogelnetze'),
     ]);
-    expect(menu.selected, hasLength(menu.items.length));
   });
 
   testWidgets('without groups (older server) a plain list', (tester) async {
     final menu = await _menu(tester, [_type('Mulchen', null), _type('Heften', null)]);
-    expect(menu.items.map(_label), ['Heften', 'Mulchen']);
+    expect(menu.map((o) => (o.group, o.label)), [(null, 'Heften'), (null, 'Mulchen')]);
   });
 
   testWidgets('a long work type fits a small phone with large text', (tester) async {
@@ -81,22 +72,21 @@ void main() {
           body: Padding(
             padding: const EdgeInsets.all(16),
             child: Builder(
-              builder: (context) {
-                final menu = WorkTypeMenu(context, [long], (t) => t.id);
-                return DropdownButtonFormField<String>(
-                  isExpanded: true,
-                  initialValue: long.id,
-                  decoration: const InputDecoration(labelText: 'Arbeitsart'),
-                  items: menu.items,
-                  selectedItemBuilder: (_) => menu.selected,
-                  onChanged: (_) {},
-                );
-              },
+              builder: (context) => SelectField<String>(
+                label: 'Arbeitsart',
+                value: long.id,
+                options: workTypeOptions(context, [long]),
+                onChanged: (_) {},
+              ),
             ),
           ),
         ),
       ),
     );
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byType(SelectField<String>));
+    await tester.pumpAndSettle();
+    expect(find.text('Abbrechen').hitTestable(), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

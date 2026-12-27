@@ -12327,6 +12327,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Exportieren'**
   String get exportShort;
+
+  /// No description provided for @selectSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suchen'**
+  String get selectSearch;
+
+  /// No description provided for @selectNoMatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Nichts gefunden für „{query}“.'**
+  String selectNoMatch(String query);
+
+  /// No description provided for @selectMissing.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht mehr in der Auswahl'**
+  String get selectMissing;
+
+  /// No description provided for @reportSeasonLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Saison'**
+  String get reportSeasonLabel;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

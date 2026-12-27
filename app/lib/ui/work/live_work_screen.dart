@@ -29,6 +29,7 @@ import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'crew_field.dart';
@@ -36,7 +37,7 @@ import 'helper_counter.dart';
 import 'live_work_map.dart';
 import 'work_session_edit_screen.dart';
 import 'work_session_texts.dart';
-import 'work_type_menu.dart';
+import 'work_type_options.dart';
 
 /// Chooses a plot for live work: the open plots of the task first, any other
 /// plot on request, or none for work without area. Returns `(plotId,)`, so
@@ -222,7 +223,6 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
       _type = types.where((t) => t.id == task.workTypeId).firstOrNull;
     }
     final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
-    final typeMenu = WorkTypeMenu(context, farm.pickable(types, keep: _type?.id), (t) => t);
 
     if (running != null) {
       return Scaffold(
@@ -257,17 +257,16 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
                 ? l10n.liveNoTaskHint
                 : null,
             children: [
-              DropdownButtonFormField<WorkTypeInfo>(
+              SelectField<String>(
                 key: _typeField,
-                isExpanded: true,
-                initialValue: _type,
-                decoration: InputDecoration(
-                  labelText: l10n.workType,
-                  errorText: _submitted && _type == null ? l10n.workTypeRequired : null,
-                ),
-                items: typeMenu.items,
-                selectedItemBuilder: (_) => typeMenu.selected,
-                onChanged: task == null ? (v) => setState(() => _type = v) : null,
+                label: l10n.workType,
+                value: _type?.id,
+                valueText: _type?.nameIn(language),
+                error: _submitted && _type == null ? l10n.workTypeRequired : null,
+                options: workTypeOptions(context, farm.pickable(types, keep: _type?.id)),
+                onChanged: task == null
+                    ? (id) => setState(() => _type = types.where((t) => t.id == id).firstOrNull)
+                    : null,
               ),
             ],
           ),
@@ -726,7 +725,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
 
     if (work == null) {
       return Scaffold(
-        appBar: PageBar(title: Text(l10n.liveTitle)),
+        appBar: PageBar(title: Text(l10n.liveTitle), backTo: '/tasks'),
         body: Center(
           child: live.isLoading
               ? const CircularProgressIndicator()
@@ -785,6 +784,7 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
 
     return Scaffold(
       appBar: PageBar(
+        backTo: '/tasks',
         title: Text(workTypeName(types, work.workTypeId, language, l10n)),
         actions: [
           IconButton(

@@ -2037,5 +2037,16 @@
   "applIntro": "Aici apare fiecare stropire efectuată, cu produse, cantitate și parcele.",
   "productsIntro": "Aici apar produsele și îngrășămintele folosite de fermă.",
   "machinesIntro": "Aici apar tractoarele și utilajele cu ore, defecte și întreținere.",
-  "exportShort": "Exportați"
+  "exportShort": "Exportați",
+  "selectSearch": "Căutare",
+  "selectNoMatch": "Nu s-a găsit nimic pentru „{query}”.",
+  "@selectNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "selectMissing": "Nu mai este în listă",
+  "reportSeasonLabel": "Sezon"
 }

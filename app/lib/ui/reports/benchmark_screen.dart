@@ -15,6 +15,7 @@ import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/readable.dart';
+import '../widgets/select_field.dart';
 
 /// The farm's AKh/ha next to other farms, the master's thesis and KTBL; admin
 /// (ADR-059).
@@ -147,11 +148,12 @@ class _BenchmarkScreenState extends ConsumerState<BenchmarkScreen> {
               padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 8, 16, 0)),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: DropdownButton<int>(
+                child: SelectButton<int>(
+                  label: l10n.reportSeasonLabel,
                   value: _season,
-                  items: [
+                  options: [
                     for (var s = current; s >= current - 5; s--)
-                      DropdownMenuItem(value: s, child: Text(l10n.reportSeason(s))),
+                      SelectOption(s, l10n.reportSeason(s)),
                   ],
                   onChanged: (v) {
                     if (v == null) return;

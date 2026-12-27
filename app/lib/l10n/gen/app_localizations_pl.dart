@@ -7329,4 +7329,18 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get exportShort => 'Eksportuj';
+
+  @override
+  String get selectSearch => 'Szukaj';
+
+  @override
+  String selectNoMatch(String query) {
+    return 'Nic nie znaleziono dla „$query”.';
+  }
+
+  @override
+  String get selectMissing => 'Nie ma już na liście';
+
+  @override
+  String get reportSeasonLabel => 'Sezon';
 }

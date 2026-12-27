@@ -16,6 +16,7 @@ import '../../map/place_names.dart';
 import '../../plots/geometry.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
+import '../widgets/select_field.dart';
 
 /// Plots with their boundaries from the cadastre; admin, online (ADR-090).
 final guidancePlotsProvider = FutureProvider.autoDispose<List<GuidancePlot>>((ref) async {
@@ -256,19 +257,12 @@ class _GuidanceExportScreenState extends ConsumerState<GuidanceExportScreen> {
             children: [
               Text(l10n.guidanceTapHint, style: theme.textTheme.bodySmall),
               const SizedBox(height: 12),
-              DropdownButtonFormField<GuidanceFormat>(
-                initialValue: _format,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: l10n.guidanceFormat,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
+              SelectField<GuidanceFormat>(
+                label: l10n.guidanceFormat,
+                value: _format,
+                options: [
                   for (final f in GuidanceFormat.values)
-                    DropdownMenuItem(
-                      value: f,
-                      child: Text(guidanceFormatLabel(l10n, f), overflow: TextOverflow.ellipsis),
-                    ),
+                    SelectOption(f, guidanceFormatLabel(l10n, f)),
                 ],
                 onChanged: (f) => setState(() => _format = f ?? _format),
               ),

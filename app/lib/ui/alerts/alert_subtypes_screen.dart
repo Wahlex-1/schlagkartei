@@ -12,6 +12,7 @@ import '../widgets/app_page.dart';
 import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/readable.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import 'alert_texts.dart';
 
@@ -168,13 +169,12 @@ class _SubtypeDialogState extends State<_SubtypeDialog> {
               mainAxisSize: MainAxisSize.min,
               children: spaced([
                 if (isNew)
-                  DropdownButtonFormField<AlertCategory>(
-                    initialValue: _category,
-                    decoration: InputDecoration(labelText: l10n.alertCategory),
-                    items: [
+                  SelectField<AlertCategory>(
+                    label: l10n.alertCategory,
+                    value: _category,
+                    options: [
                       for (final c in AlertCategory.values)
-                        if (c != AlertCategory.other)
-                          DropdownMenuItem(value: c, child: Text(categoryLabel(l10n, c))),
+                        if (c != AlertCategory.other) SelectOption(c, categoryLabel(l10n, c)),
                     ],
                     onChanged: (v) => setState(() => _category = v ?? _category),
                   ),

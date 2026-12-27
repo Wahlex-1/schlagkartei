@@ -9,6 +9,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 
 /// Online-only, admin manages master data on the server (rule 4).
@@ -122,23 +123,23 @@ class _CreateUserDialogState extends State<_CreateUserDialog> {
             },
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _role,
-            decoration: InputDecoration(labelText: l10n.adminRole),
-            items: [
+          SelectField<String>(
+            label: l10n.adminRole,
+            value: _role,
+            options: [
               for (final r in const ['seasonal', 'staff', 'admin'])
-                DropdownMenuItem(value: r, child: Text(roleLabel(l10n, r))),
+                SelectOption(r, roleLabel(l10n, r)),
             ],
             onChanged: (v) => setState(() => _role = v ?? _role),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: _language,
-            decoration: InputDecoration(labelText: l10n.adminLanguage),
+          SelectField<String>(
+            label: l10n.adminLanguage,
+            value: _language,
             // Language names are shown in their own language, not translated.
-            items: [
+            options: [
               for (final MapEntry(key: code, value: name) in uiLanguages.entries)
-                DropdownMenuItem(value: code, child: Text(name)),
+                SelectOption(code, name),
             ],
             onChanged: (v) => setState(() => _language = v ?? _language),
           ),

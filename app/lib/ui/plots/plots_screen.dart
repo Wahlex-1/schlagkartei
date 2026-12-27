@@ -27,6 +27,7 @@ import '../widgets/form_parts.dart';
 import '../widgets/glass.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/readable.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import 'plot_groups_screen.dart';
 import 'plot_layers.dart';
@@ -290,34 +291,26 @@ class _FilterBar extends ConsumerWidget {
       children: [
         if (both) const _KindFilter(),
         if (groups.isNotEmpty)
-          MenuAnchor(
-            menuChildren: [
-              MenuItemButton(
-                onPressed: () => ref.read(plotGroupFilterProvider.notifier).set(null),
-                child: Text(l10n.plotGroupFilterAll),
-              ),
+          SelectButton<String>(
+            label: l10n.plotGroups,
+            value: group?.id,
+            leading: _groupMark(group),
+            options: [
+              SelectOption(null, l10n.plotGroupFilterAll),
               for (final g in groups)
-                MenuItemButton(
-                  leadingIcon: CircleAvatar(backgroundColor: g.displayColor, radius: 6),
-                  onPressed: () => ref.read(plotGroupFilterProvider.notifier).set(g.id),
-                  child: Text(groupName(l10n, g)),
-                ),
+                SelectOption(g.id, groupName(l10n, g), leading: _groupMark(g)),
             ],
-            builder: (context, controller, _) => FilterChip(
-              avatar: group == null
-                  ? const Icon(Icons.workspaces_outline, size: 18)
-                  : CircleAvatar(backgroundColor: group!.displayColor, radius: 6),
-              label: Text(group == null ? l10n.plotGroupFilterAll : groupName(l10n, group!)),
-              selected: group != null,
-              showCheckmark: false,
-              onSelected: (_) => controller.isOpen ? controller.close() : controller.open(),
-            ),
+            onChanged: (id) => ref.read(plotGroupFilterProvider.notifier).set(id),
           ),
         search,
       ],
     );
   }
 }
+
+Widget _groupMark(PlotGroupInfo? group) => group == null
+    ? const Icon(Icons.workspaces_outline, size: 18)
+    : CircleAvatar(backgroundColor: group.displayColor, radius: 6);
 
 class _KindFilter extends ConsumerWidget {
   const _KindFilter();

@@ -20,6 +20,7 @@ import '../plots/plots_screen.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/select_field.dart';
 import 'alert_texts.dart';
 import 'photo_picker.dart';
 
@@ -213,16 +214,13 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
                   ],
                 ),
                 if (_category != null && _category != AlertCategory.other)
-                  DropdownButtonFormField<String?>(
-                    isExpanded: true,
-                    key: ValueKey(_category),
-                    initialValue: _subtype,
-                    decoration: InputDecoration(labelText: l10n.alertSubtype),
-                    items: [
-                      DropdownMenuItem(value: null, child: Text(l10n.alertSubtypeNone)),
-                      for (final s in subtypes)
-                        DropdownMenuItem(value: s.id, child: Text(s.nameIn(language))),
-                      DropdownMenuItem(value: _other, child: Text(l10n.alertSubtypeOther)),
+                  SelectField<String>(
+                    label: l10n.alertSubtype,
+                    value: _subtype,
+                    options: [
+                      SelectOption(null, l10n.alertSubtypeNone),
+                      for (final s in subtypes) SelectOption(s.id, s.nameIn(language)),
+                      SelectOption(_other, l10n.alertSubtypeOther),
                     ],
                     onChanged: (v) => setState(() => _subtype = v),
                   ),
@@ -297,22 +295,15 @@ class _AlertEditScreenState extends ConsumerState<AlertEditScreen> {
                 ),
                 KeyedSubtree(
                   key: _placeField,
-                  child: DropdownButtonFormField<String?>(
-                    isExpanded: true,
-                    // Follows a tap on the map.
-                    key: ValueKey(('plot', _plotId)),
-                    initialValue: _plotId,
-                    decoration: InputDecoration(
-                      labelText: l10n.alertPlot,
-                      errorText: missingPlace ? l10n.alertPlaceMissing : null,
-                    ),
-                    items: [
-                      DropdownMenuItem(value: null, child: Text(l10n.alertNoPlot)),
+                  child: SelectField<String>(
+                    label: l10n.alertPlot,
+                    value: _plotId,
+                    valueText: ref.watch(knownPlotsProvider)[_plotId]?.name,
+                    error: missingPlace ? l10n.alertPlaceMissing : null,
+                    options: [
+                      SelectOption(null, l10n.alertNoPlot),
                       for (final p in [...plots]..sort((a, b) => a.name.compareTo(b.name)))
-                        DropdownMenuItem(
-                          value: p.id,
-                          child: Text(p.name, overflow: TextOverflow.ellipsis),
-                        ),
+                        SelectOption(p.id, p.name),
                     ],
                     onChanged: (v) => setState(() => _plotId = v),
                   ),

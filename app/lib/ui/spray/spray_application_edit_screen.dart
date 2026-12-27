@@ -39,6 +39,7 @@ import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_edit_screen.dart';
 import '../work/work_session_texts.dart';
@@ -778,14 +779,11 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                     ],
                   ),
                   if (isAdmin && applicators.isNotEmpty)
-                    DropdownButtonFormField<String>(
-                      initialValue: _applicatorId,
-                      isExpanded: true,
-                      decoration: InputDecoration(labelText: l10n.applApplicator),
-                      items: [
-                        for (final a in applicators)
-                          DropdownMenuItem(value: a.id, child: Text(a.name)),
-                      ],
+                    SelectField<String>(
+                      label: l10n.applApplicator,
+                      value: _applicatorId,
+                      valueText: ref.watch(personNamesProvider).value?[_applicatorId],
+                      options: [for (final a in applicators) SelectOption(a.id, a.name)],
                       onChanged: (v) => _edit(() => _applicatorId = v ?? _applicatorId),
                     )
                   else

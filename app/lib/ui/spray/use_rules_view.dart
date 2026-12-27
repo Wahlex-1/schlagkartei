@@ -4,6 +4,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../../spray/use_rules.dart';
 import '../products/product_texts.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import 'treatment_choice_view.dart';
 
@@ -167,24 +168,19 @@ class _CropRules extends StatelessWidget {
           if (all.length > 1 && onChanged != null)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: DropdownButtonFormField<String?>(
-                key: ValueKey((code, purpose, chosen?.id)),
-                initialValue: chosen?.id,
-                isExpanded: true,
-                decoration: InputDecoration(labelText: l10n.rulesPick, isDense: true),
-                items: [
-                  DropdownMenuItem(child: Text(l10n.rulesPickNone)),
+              child: SelectField<String>(
+                label: l10n.rulesPick,
+                value: chosen?.id,
+                options: [
+                  SelectOption(null, l10n.rulesPickNone),
                   for (final u in all)
-                    DropdownMenuItem(
-                      value: u.id,
-                      child: Text(
-                        [
-                          _pests(l10n, u),
-                          if (u.bbchFrom != null || u.bbchTo != null)
-                            l10n.useStage(u.bbchFrom ?? '00', u.bbchTo ?? '99'),
-                        ].join(' · '),
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                    SelectOption(
+                      u.id,
+                      [
+                        _pests(l10n, u),
+                        if (u.bbchFrom != null || u.bbchTo != null)
+                          l10n.useStage(u.bbchFrom ?? '00', u.bbchTo ?? '99'),
+                      ].join(' · '),
                     ),
                 ],
                 onChanged: (id) {

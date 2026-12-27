@@ -23,8 +23,9 @@ import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/select_field.dart';
 import '../work/work_session_texts.dart';
-import '../work/work_type_menu.dart';
+import '../work/work_type_options.dart';
 import 'done_fields.dart';
 import 'done_task_save.dart';
 import 'task_texts.dart';
@@ -318,7 +319,6 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       for (final t in farm.pickable(widget.types, keep: _workTypeId))
         if (t.id == _workTypeId || _branch.showsWorkType(t)) t,
     ];
-    final typeMenu = WorkTypeMenu(context, types, (t) => t.id);
     final canBeDone = _canBeDone;
     final done = canBeDone && _done;
     final chosen = widget.types.where((t) => t.id == _workTypeId).firstOrNull;
@@ -375,16 +375,13 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
                       onChanged: (v) => _setBranch(FarmType(vineyard: v.$1, arable: v.$2)),
                     ),
                   ),
-                DropdownButtonFormField<String>(
+                SelectField<String>(
                   key: _typeField,
-                  isExpanded: true,
-                  initialValue: types.any((t) => t.id == _workTypeId) ? _workTypeId : null,
-                  decoration: InputDecoration(
-                    labelText: l10n.workType,
-                    errorText: _submitted && _workTypeId == null ? l10n.workTypeRequired : null,
-                  ),
-                  items: typeMenu.items,
-                  selectedItemBuilder: (_) => typeMenu.selected,
+                  label: l10n.workType,
+                  value: _workTypeId,
+                  valueText: chosen?.nameIn(Localizations.localeOf(context).languageCode),
+                  error: _submitted && _workTypeId == null ? l10n.workTypeRequired : null,
+                  options: workTypeOptions(context, types),
                   onChanged: _fromPlan ? null : (v) => setState(() => _workTypeId = v),
                 ),
                 if (done && hasRecord)

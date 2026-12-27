@@ -17,6 +17,8 @@ import '../messages.dart';
 import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/select_field.dart';
+import '../widgets/sheet.dart';
 import '../widgets/sideways_scroll.dart';
 import 'machine_usage.dart';
 
@@ -91,14 +93,12 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
   }
 
   Future<void> _pickRange() async {
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final q = _query;
-    final picked = await showDateRangePicker(
+    final picked = await pickDateRange(
       context: context,
-      initialDateRange: DateTimeRange(start: q.from, end: q.to),
+      initial: DateTimeRange(start: q.from, end: q.to),
       firstDate: DateTime(2020),
       lastDate: DateTime(berlinToday().year + 1, 12, 31),
-      locale: Locale(locale.split('-').first),
     );
     if (picked == null) return;
     setState(
@@ -205,16 +205,17 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              DropdownButton<int?>(
+              SelectButton<int>(
+                label: l10n.reportSeasonLabel,
                 value: _range == null ? _season : null,
-                hint: Text(
-                  _range == null
-                      ? ''
-                      : '${formatDate(_range!.start, locale)} – ${formatDate(_range!.end, locale)}',
-                ),
-                items: [
+                placeholder: switch (_range) {
+                  final range? =>
+                    '${formatDate(range.start, locale)} – ${formatDate(range.end, locale)}',
+                  null => null,
+                },
+                options: [
                   for (var s = current; s >= current - 5; s--)
-                    DropdownMenuItem(value: s, child: Text(l10n.reportSeason(s))),
+                    SelectOption(s, l10n.reportSeason(s)),
                 ],
                 onChanged: (v) => setState(() {
                   _range = null;

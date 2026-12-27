@@ -11,6 +11,7 @@ import 'package:schlagkartei/ui/fertilising/fert_need_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_texts.dart';
 import 'package:schlagkartei/ui/plots/plot_groups_screen.dart';
 import 'package:schlagkartei/ui/plots/plots_screen.dart';
+import 'package:schlagkartei/ui/widgets/select_field.dart';
 
 Map<String, Object?> _choice(String key, List<String> options, String? fallback) => {
   'key': key,
@@ -171,7 +172,7 @@ void main() {
     expect(find.text('Pflichtfeld'), findsNWidgets(2));
 
     Future<void> choose(int field, String option) async {
-      await tester.tap(find.byType(DropdownButtonFormField<String>).at(field));
+      await tester.tap(find.byType(SelectField<String>).at(field));
       await tester.pumpAndSettle();
       await tester.tap(find.text(option).last);
       await tester.pumpAndSettle();
@@ -316,7 +317,7 @@ void main() {
     await tester.tap(find.text('Anlegen'));
     expect(created, isEmpty);
 
-    await tester.tap(find.byType(DropdownButtonFormField<String>).last);
+    await tester.tap(find.byType(SelectField<String>).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text('ohne Blatternte').last);
     await tester.pumpAndSettle();

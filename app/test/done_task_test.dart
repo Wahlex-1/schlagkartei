@@ -27,6 +27,7 @@ import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
 import 'package:schlagkartei/ui/tasks/task_edit_screen.dart';
 import 'package:schlagkartei/ui/tasks/task_screen.dart';
 import 'package:schlagkartei/ui/theme.dart';
+import 'package:schlagkartei/ui/widgets/select_field.dart';
 import 'package:schlagkartei/ui/work/work_session_edit_screen.dart';
 import 'package:schlagkartei/ui/work/work_session_screen.dart';
 import 'package:schlagkartei/work/work_session.dart';
@@ -642,9 +643,7 @@ void main() {
       await tap(tester, l10n.taskDoneNext);
 
       Future<void> choose(int index, String name) async {
-        await tester.tap(
-          find.widgetWithText(DropdownButtonFormField<String>, l10n.fertFertiliser).at(index),
-        );
+        await tester.tap(find.widgetWithText(SelectField<String>, l10n.fertFertiliser).at(index));
         await tester.pumpAndSettle();
         await tap(tester, name);
       }

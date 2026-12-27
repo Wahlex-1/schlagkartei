@@ -16,6 +16,7 @@ import '../reports/machine_rate_view.dart';
 import '../widgets/app_page.dart';
 import '../widgets/form_parts.dart';
 import '../widgets/grouped_list.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import 'work_texts.dart';
 
@@ -218,14 +219,12 @@ class _MachineDialogState extends ConsumerState<_MachineDialog> {
                   buildCounter: counterNearLimit,
                   validator: (v) => (v ?? '').trim().isEmpty ? l10n.workNameRequired : null,
                 ),
-                DropdownButtonFormField<MachineKind?>(
-                  isExpanded: true,
-                  initialValue: _kind,
-                  decoration: InputDecoration(labelText: l10n.machineKind),
-                  items: [
-                    DropdownMenuItem(value: null, child: Text(l10n.machineKindNone)),
-                    for (final k in MachineKind.values)
-                      DropdownMenuItem(value: k, child: Text(machineKindText(l10n, k))),
+                SelectField<MachineKind>(
+                  label: l10n.machineKind,
+                  value: _kind,
+                  options: [
+                    SelectOption(null, l10n.machineKindNone),
+                    for (final k in MachineKind.values) SelectOption(k, machineKindText(l10n, k)),
                   ],
                   onChanged: (v) => setState(() => _kind = v),
                 ),

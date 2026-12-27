@@ -7314,4 +7314,18 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get exportShort => 'Exportați';
+
+  @override
+  String get selectSearch => 'Căutare';
+
+  @override
+  String selectNoMatch(String query) {
+    return 'Nu s-a găsit nimic pentru „$query”.';
+  }
+
+  @override
+  String get selectMissing => 'Nu mai este în listă';
+
+  @override
+  String get reportSeasonLabel => 'Sezon';
 }
