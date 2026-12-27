@@ -26,12 +26,13 @@ import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'crew_field.dart';
 import 'work_session_texts.dart';
 import 'work_task_field.dart';
-import 'work_type_menu.dart';
+import 'work_type_options.dart';
 
 /// Enters work afterwards for oneself or a crew, with from-to times (ADR-031)
 /// or only ticked off without them (ADR-047). Writes locally on mobile (rule 1).
@@ -518,6 +519,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
+    final language = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
     final candidates = ref.watch(crewCandidatesProvider).value ?? const <CrewMember>[];
     final type = _type;
@@ -535,11 +537,6 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
     // Loaded by the time the entry is saved and may lead on to a record.
     ref.watch(taskRecordsProvider);
-    final typeMenu = WorkTypeMenu(
-      context,
-      (farm.both ? _branch : farm).pickable(widget.types, keep: _type?.id),
-      (t) => t,
-    );
     final task = _task;
     final openTaskPlots = _openTaskPlots(
       task == null ? null : ref.watch(taskProgressProvider)[task.id],
@@ -582,17 +579,18 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                   branch: farm.both ? _branch : FarmType.all,
                   onChanged: _setTask,
                 ),
-                DropdownButtonFormField<WorkTypeInfo>(
+                SelectField<String>(
                   key: _typeField,
-                  isExpanded: true,
-                  initialValue: _type,
-                  decoration: InputDecoration(
-                    labelText: l10n.workType,
-                    errorText: _submitted && type == null ? l10n.workTypeRequired : null,
+                  label: l10n.workType,
+                  value: _type?.id,
+                  valueText: _type?.nameIn(language),
+                  error: _submitted && type == null ? l10n.workTypeRequired : null,
+                  options: workTypeOptions(
+                    context,
+                    (farm.both ? _branch : farm).pickable(widget.types, keep: _type?.id),
                   ),
-                  items: typeMenu.items,
-                  selectedItemBuilder: (_) => typeMenu.selected,
-                  onChanged: (v) => setState(() => _type = v),
+                  onChanged: (id) =>
+                      setState(() => _type = widget.types.where((t) => t.id == id).firstOrNull),
                 ),
               ],
             ),
@@ -709,6 +707,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                 title: l10n.formWithWhat,
                 children: [
                   FieldRow(
+                    minWidth: FieldRow.nameWidth,
                     children: [
                       MachineField(
                         label: l10n.workMachine,
@@ -840,17 +839,12 @@ class MachineField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DropdownButtonFormField<String?>(
-      initialValue: value,
-      isExpanded: true,
-      decoration: InputDecoration(labelText: label),
-      items: [
-        DropdownMenuItem(value: null, child: Text(l10n.workMachineNone)),
-        for (final m in machines)
-          DropdownMenuItem(
-            value: m.id,
-            child: Text(m.name, overflow: TextOverflow.ellipsis),
-          ),
+    return SelectField<String>(
+      label: label,
+      value: value,
+      options: [
+        SelectOption(null, l10n.workMachineNone),
+        for (final m in machines) SelectOption(m.id, m.name),
       ],
       onChanged: onChanged,
     );

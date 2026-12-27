@@ -20,6 +20,7 @@ import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/select_field.dart';
 import '../work/work_session_texts.dart';
 import 'fert_texts.dart';
 
@@ -128,12 +129,11 @@ class _FertilisingScreenState extends ConsumerState<FertilisingScreen> {
         children: [
           FilterBar(
             children: [
-              DropdownButton<int>(
+              SelectButton<int>(
+                label: l10n.fertSeasonLabel,
                 value: season,
-                underline: const SizedBox.shrink(),
-                items: [
-                  for (var y = now + 1; y >= now - 4; y--)
-                    DropdownMenuItem(value: y, child: Text(l10n.fertSeasonShort(y))),
+                options: [
+                  for (var y = now + 1; y >= now - 4; y--) SelectOption(y, l10n.fertSeasonShort(y)),
                 ],
                 onChanged: (v) => ref.read(fertSeasonProvider.notifier).set(v ?? season),
               ),

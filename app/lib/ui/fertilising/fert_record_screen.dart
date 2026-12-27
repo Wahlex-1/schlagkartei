@@ -29,6 +29,7 @@ import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/select_field.dart';
 import '../work/work_session_texts.dart';
 import 'fert_texts.dart';
 import 'fertiliser_field.dart';
@@ -547,31 +548,23 @@ class _RecordFormState extends ConsumerState<_RecordForm> {
                                 if (seasonFollows) _season = seasonOf(_day);
                               }),
                       ),
-                      DropdownButtonFormField<int>(
-                        // Built anew when the season follows the day.
-                        key: ValueKey(_season),
-                        initialValue: _season,
-                        isExpanded: true,
-                        decoration: InputDecoration(labelText: l10n.fertSeasonLabel),
-                        items: [
+                      SelectField<int>(
+                        label: l10n.fertSeasonLabel,
+                        value: _season,
+                        options: [
                           for (final y in {for (var y = now + 1; y >= now - 3; y--) y, _season})
-                            DropdownMenuItem(value: y, child: Text('$y')),
+                            SelectOption(y, '$y'),
                         ],
                         onChanged: (v) => _edit(() => _season = v ?? _season),
                       ),
                     ],
                   ),
                   if (_applicators.isNotEmpty)
-                    DropdownButtonFormField<String>(
-                      initialValue: _applicators.any((a) => a.id == _applicatorId)
-                          ? _applicatorId
-                          : null,
-                      isExpanded: true,
-                      decoration: InputDecoration(labelText: l10n.fertApplicator),
-                      items: [
-                        for (final a in _applicators)
-                          DropdownMenuItem(value: a.id, child: Text(a.name)),
-                      ],
+                    SelectField<String>(
+                      label: l10n.fertApplicator,
+                      value: _applicatorId,
+                      valueText: ref.watch(personNamesProvider).value?[_applicatorId],
+                      options: [for (final a in _applicators) SelectOption(a.id, a.name)],
                       onChanged: (v) => _edit(() => _applicatorId = v),
                     ),
                 ],

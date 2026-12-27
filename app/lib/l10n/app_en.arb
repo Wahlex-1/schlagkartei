@@ -2059,5 +2059,16 @@
   "applIntro": "Every spraying carried out is listed here with products, amounts and plots.",
   "productsIntro": "The products and fertilisers the farm uses are listed here.",
   "machinesIntro": "Tractors and implements are listed here with hours, defects and maintenance.",
-  "exportShort": "Export"
+  "exportShort": "Export",
+  "selectSearch": "Search",
+  "selectNoMatch": "Nothing found for “{query}”.",
+  "@selectNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "selectMissing": "No longer on the list",
+  "reportSeasonLabel": "Season"
 }

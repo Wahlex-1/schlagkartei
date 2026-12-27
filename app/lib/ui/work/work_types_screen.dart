@@ -11,6 +11,7 @@ import '../messages.dart';
 import '../widgets/app_page.dart';
 import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import 'work_texts.dart';
 
@@ -143,30 +144,29 @@ class _WorkTypeDialogState extends State<_WorkTypeDialog> {
                   buildCounter: counterNearLimit,
                   validator: (v) => (v ?? '').trim().isEmpty ? l10n.workNameRequired : null,
                 ),
-                DropdownButtonFormField<WorkCategory>(
-                  initialValue: _category,
-                  decoration: InputDecoration(labelText: l10n.workTypeCategory),
-                  items: [
-                    for (final c in WorkCategory.values)
-                      DropdownMenuItem(value: c, child: Text(workCategoryText(l10n, c))),
+                SelectField<WorkCategory>(
+                  label: l10n.workTypeCategory,
+                  value: _category,
+                  options: [
+                    for (final c in WorkCategory.values) SelectOption(c, workCategoryText(l10n, c)),
                   ],
                   onChanged: (v) => setState(() => _category = v ?? _category),
                 ),
-                DropdownButtonFormField<WorkGroup?>(
-                  initialValue: _group,
-                  decoration: InputDecoration(labelText: l10n.workTypeGroup),
-                  items: [
+                SelectField<WorkGroup>(
+                  label: l10n.workTypeGroup,
+                  value: _group,
+                  options: [
                     for (final g in [...WorkGroup.values, null])
-                      DropdownMenuItem(value: g, child: Text(workGroupText(l10n, g))),
+                      SelectOption(g, workGroupText(l10n, g)),
                   ],
                   onChanged: (v) => setState(() => _group = v),
                 ),
-                DropdownButtonFormField<WorkBranch?>(
-                  initialValue: _branch,
-                  decoration: InputDecoration(labelText: l10n.workTypeBranch),
-                  items: [
+                SelectField<WorkBranch>(
+                  label: l10n.workTypeBranch,
+                  value: _branch,
+                  options: [
                     for (final b in [null, ...WorkBranch.values])
-                      DropdownMenuItem(value: b, child: Text(workBranchText(l10n, b))),
+                      SelectOption(b, workBranchText(l10n, b)),
                   ],
                   onChanged: (v) => setState(() => _branch = v),
                 ),

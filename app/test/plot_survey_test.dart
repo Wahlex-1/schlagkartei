@@ -12,6 +12,7 @@ import 'package:schlagkartei/ui/overview/plot_season_notice.dart';
 import 'package:schlagkartei/ui/plots/plot_description_section.dart';
 import 'package:schlagkartei/ui/plots/plot_season_survey_screen.dart';
 import 'package:schlagkartei/ui/plots/plots_screen.dart';
+import 'package:schlagkartei/ui/widgets/select_field.dart';
 
 Map<String, Object?> _crop(int season, String code, String name) => {
   'id': '$code$season',
@@ -163,7 +164,7 @@ void main() {
     await tester.tap(find.text('Winterweichweizen'));
     await tester.pumpAndSettle();
     // The quality of wheat is asked for once, it decides on the fertiliser need.
-    await tester.tap(find.byType(DropdownButtonFormField<String?>));
+    await tester.tap(find.byType(SelectField<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('E-Weizen').last);
     await tester.pumpAndSettle();
@@ -180,7 +181,7 @@ void main() {
 
     await tester.tap(find.text('Zwischenfrucht setzen'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(DropdownButtonFormField<String?>));
+    await tester.tap(find.byType(SelectField<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text('abgefrorene Leguminose').last);
     await tester.pumpAndSettle();

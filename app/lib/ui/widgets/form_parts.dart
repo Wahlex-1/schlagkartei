@@ -336,7 +336,8 @@ bool showFirstError(BuildContext context, Map<GlobalKey, bool> errors) {
   return errors.containsValue(true);
 }
 
-/// A field whose value is chosen elsewhere: a day, plots, a variety.
+/// A field whose value is chosen elsewhere: a day, plots, a variety. For one
+/// entry of a list use `SelectField`.
 class PickField extends StatelessWidget {
   const PickField({
     required this.label,
@@ -346,6 +347,8 @@ class PickField extends StatelessWidget {
     this.onClear,
     this.helper,
     this.error,
+    this.maxLines,
+    this.focusNode,
     super.key,
   });
 
@@ -363,6 +366,10 @@ class PickField extends StatelessWidget {
   final String? helper;
   final String? error;
 
+  /// Longer values end in "…"; null shows them in full.
+  final int? maxLines;
+  final FocusNode? focusNode;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -371,6 +378,7 @@ class PickField extends StatelessWidget {
       button: onTap != null,
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
+        focusNode: focusNode,
         onTap: onTap,
         child: InputDecorator(
           isEmpty: value == null,
@@ -387,7 +395,13 @@ class PickField extends StatelessWidget {
                     onPressed: clear,
                   ),
           ),
-          child: value == null ? null : Text(value!),
+          child: value == null
+              ? null
+              : Text(
+                  value!,
+                  maxLines: maxLines,
+                  overflow: maxLines == null ? null : TextOverflow.ellipsis,
+                ),
         ),
       ),
     );
@@ -456,6 +470,9 @@ class FieldRow extends StatelessWidget {
 
   final List<Widget> children;
   final double minWidth;
+
+  /// For names chosen from a list, e.g. machines: one below the other on phones.
+  static const nameWidth = 210.0;
 
   static const _gap = 12.0;
 

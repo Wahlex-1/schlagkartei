@@ -195,6 +195,8 @@ class _PlotImportScreenState extends ConsumerState<PlotImportScreen> {
 
     return AppPage(
       title: l10n.plotImportTitle,
+      // The setup on the overview opens it by its address.
+      backTo: '/',
       body: ListView(
         padding: EdgeInsets.only(bottom: 24 + MediaQuery.paddingOf(context).bottom),
         children: [

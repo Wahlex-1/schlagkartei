@@ -11,6 +11,7 @@ import '../../products/product.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../stock/stock_section.dart';
+import '../widgets/select_field.dart';
 
 /// Harvest year shown in the fertilising area; starts with the current one.
 class FertSeason extends Notifier<int> {
@@ -223,6 +224,7 @@ Future<bool> fertConfirm(
   return await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
+          scrollable: true,
           title: Text(title),
           content: Text(message),
           actions: [
@@ -335,17 +337,10 @@ class _SkippedChoiceState extends State<_SkippedChoice> {
           for (final e in fields.entries)
             Padding(
               padding: const EdgeInsets.only(top: 8),
-              child: DropdownButtonFormField<String>(
-                initialValue: _values[e.key],
-                isExpanded: true,
-                decoration: InputDecoration(labelText: needFieldText(l10n, e.key), isDense: true),
-                items: [
-                  for (final c in e.value.candidates)
-                    DropdownMenuItem(
-                      value: c,
-                      child: Text(c, overflow: TextOverflow.ellipsis),
-                    ),
-                ],
+              child: SelectField<String>(
+                label: needFieldText(l10n, e.key),
+                value: _values[e.key],
+                options: [for (final c in e.value.candidates) SelectOption(c, c)],
                 onChanged: _busy || _created
                     ? null
                     : (v) => setState(() => v == null ? null : _values[e.key] = v),

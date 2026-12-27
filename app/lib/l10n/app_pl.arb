@@ -2042,5 +2042,16 @@
   "applIntro": "Tutaj znajduje się każdy wykonany oprysk: środki, ilość i działki.",
   "productsIntro": "Tutaj są środki i nawozy używane w gospodarstwie.",
   "machinesIntro": "Tutaj są ciągniki i maszyny z godzinami, usterkami i przeglądami.",
-  "exportShort": "Eksportuj"
+  "exportShort": "Eksportuj",
+  "selectSearch": "Szukaj",
+  "selectNoMatch": "Nic nie znaleziono dla „{query}”.",
+  "@selectNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "selectMissing": "Nie ma już na liście",
+  "reportSeasonLabel": "Sezon"
 }

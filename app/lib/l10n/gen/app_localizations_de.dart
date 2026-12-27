@@ -7309,4 +7309,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get exportShort => 'Exportieren';
+
+  @override
+  String get selectSearch => 'Suchen';
+
+  @override
+  String selectNoMatch(String query) {
+    return 'Nichts gefunden für „$query“.';
+  }
+
+  @override
+  String get selectMissing => 'Nicht mehr in der Auswahl';
+
+  @override
+  String get reportSeasonLabel => 'Saison';
 }

@@ -13,6 +13,7 @@ import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import 'fert_texts.dart';
 
@@ -137,47 +138,42 @@ class _CatalogPickerState extends State<CatalogPicker> {
       for (final f in widget.fertilisers)
         if (_query.isEmpty || f.name.toLowerCase().contains(_query)) f,
     ];
-    return Scaffold(
-      appBar: PageBar(
-        title: Text(l10n.fertFromCatalog),
-        actions: [
-          if (!widget.single)
-            TextButton(
+    return SheetList(
+      title: Text(l10n.fertFromCatalog),
+      action: widget.single
+          ? null
+          : FilledButton(
               onPressed: _chosen.isEmpty ? null : () => Navigator.pop(context, _chosen.toList()),
               child: Text(l10n.fertAddCount(_chosen.length)),
             ),
-        ],
-      ),
-      body: ListView(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
-                hintText: l10n.productsSearch,
-                isDense: true,
-              ),
-              onChanged: (q) => setState(() => _query = q.trim().toLowerCase()),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+          child: TextField(
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search),
+              hintText: l10n.productsSearch,
+              isDense: true,
             ),
+            onChanged: (q) => setState(() => _query = q.trim().toLowerCase()),
           ),
-          for (final f in shown)
-            if (widget.single)
-              ListTile(
-                title: Text(f.name),
-                subtitle: Text(l10n.fertContentLine(c(f.n), c(f.effect), c(f.p2o5), c(f.k2o))),
-                onTap: () => Navigator.pop(context, [f.name]),
-              )
-            else
-              CheckboxListTile(
-                value: _chosen.contains(f.name),
-                title: Text(f.name),
-                subtitle: Text(l10n.fertContentLine(c(f.n), c(f.effect), c(f.p2o5), c(f.k2o))),
-                onChanged: (v) =>
-                    setState(() => v == true ? _chosen.add(f.name) : _chosen.remove(f.name)),
-              ),
-        ],
-      ),
+        ),
+        for (final f in shown)
+          if (widget.single)
+            ListTile(
+              title: Text(f.name),
+              subtitle: Text(l10n.fertContentLine(c(f.n), c(f.effect), c(f.p2o5), c(f.k2o))),
+              onTap: () => Navigator.pop(context, [f.name]),
+            )
+          else
+            CheckboxListTile(
+              value: _chosen.contains(f.name),
+              title: Text(f.name),
+              subtitle: Text(l10n.fertContentLine(c(f.n), c(f.effect), c(f.p2o5), c(f.k2o))),
+              onChanged: (v) =>
+                  setState(() => v == true ? _chosen.add(f.name) : _chosen.remove(f.name)),
+            ),
+      ],
     );
   }
 }
@@ -275,7 +271,7 @@ class _FertiliserFormState extends ConsumerState<FertiliserForm> {
       refreshProducts(ref);
       if (mounted) Navigator.pop(context, saved);
     } on Object catch (e) {
-      if (mounted) showSnack(context, errorText(l10n, e));
+      if (mounted) showSheetError(context, errorText(l10n, e));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -297,23 +293,25 @@ class _FertiliserFormState extends ConsumerState<FertiliserForm> {
       validator: (v) => number(v, required: required),
     );
 
-    return Scaffold(
-      appBar: PageBar(
-        title: Text(f == null ? l10n.fertFertiliserAdd : f!.name),
-        actions: [SaveAction(label: l10n.save, onPressed: _busy ? null : _save)],
-      ),
-      body: Form(
+    return SheetForm(
+      title: Text(f == null ? l10n.fertFertiliserAdd : f!.name),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
+        FilledButton(onPressed: _busy ? null : _save, child: Text(l10n.save)),
+      ],
+      content: Form(
         key: _form,
         onChanged: () => setState(() {}),
         autovalidateMode: _submitted ? AutovalidateMode.always : AutovalidateMode.disabled,
-        child: FormBody(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const SizedBox(height: 8),
             TextFormField(
               controller: _name,
               decoration: InputDecoration(labelText: l10n.fertName),
               validator: (v) => (v ?? '').trim().isEmpty ? l10n.fertRequired : null,
             ),
+            const SizedBox(height: 24),
             FormSection(
               title: l10n.fertContent,
               children: [
@@ -393,7 +391,6 @@ class _FertiliserFormState extends ConsumerState<FertiliserForm> {
                 ),
               ],
             ),
-            SaveAtEnd(label: l10n.save, onPressed: _busy ? null : _save),
           ],
         ),
       ),
@@ -533,13 +530,13 @@ class _ZoneDialogState extends State<_ZoneDialog> {
 
   Widget _choice(String label, bool? value, ValueChanged<bool?> onChanged) {
     final l10n = AppLocalizations.of(context);
-    return DropdownButtonFormField<int>(
-      initialValue: value == null ? 0 : (value ? 1 : 2),
-      decoration: InputDecoration(labelText: label),
-      items: [
-        DropdownMenuItem(value: 0, child: Text(l10n.fertZoneAuto)),
-        DropdownMenuItem(value: 1, child: Text(l10n.fertZoneInside)),
-        DropdownMenuItem(value: 2, child: Text(l10n.fertZoneOutside)),
+    return SelectField<int>(
+      label: label,
+      value: value == null ? 0 : (value ? 1 : 2),
+      options: [
+        SelectOption(0, l10n.fertZoneAuto),
+        SelectOption(1, l10n.fertZoneInside),
+        SelectOption(2, l10n.fertZoneOutside),
       ],
       onChanged: (v) => onChanged(switch (v) {
         1 => true,
@@ -553,6 +550,7 @@ class _ZoneDialogState extends State<_ZoneDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.zone.plotName),
       content: Column(
         mainAxisSize: MainAxisSize.min,

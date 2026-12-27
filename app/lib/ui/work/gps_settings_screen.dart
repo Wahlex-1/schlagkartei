@@ -110,6 +110,7 @@ class _GpsSettingsScreenState extends ConsumerState<GpsSettingsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         content: Text(l10n.gpsStudyReleaseConfirm),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),

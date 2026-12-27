@@ -210,6 +210,7 @@ class _ServerScreenState extends ConsumerState<ServerScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(l10n.serverPasswordNoted),
         content: Text(l10n.serverPasswordNotedConfirm),
         actions: [

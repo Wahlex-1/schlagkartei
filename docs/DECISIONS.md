@@ -1853,6 +1853,23 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 
 ---
 
+## ADR-121 · Auswahl immer in einem Blatt mit sichtbarem Ausweg (27.12.2026)
+
+**Ergänzt:** ADR-042, ADR-118
+
+**Anlass:** Aus der Liste der Arbeitsarten kam man auf dem Handy nicht mehr heraus. Ein Aufklappmenü mit rund 55 Einträgen füllt den ganzen Bildschirm, daneben bleibt kein Rand zum Tippen, und das iPhone hat keine Zurück-Taste.
+
+**Entscheidung:**
+- **Ein Auswahlfeld für alles:** `SelectField` (Formular), `SelectButton` (über Listen) und `pickOption` (frei) in `lib/ui/widgets/select_field.dart`. Sie öffnen ein Blatt mit „Abbrechen“, das beim Blättern stehen bleibt. Die geltende Wahl trägt einen Haken und ist im Blick, ein Tipp wählt und schließt. Ab 12 Einträgen gibt es eine Suche, die Groß- und Kleinschreibung, Umlaute und Akzente übergeht und auch Gruppennamen findet; die Tastatur öffnet sich dafür auf dem Handy nicht von selbst.
+- **Verschwundene Werte** (stillgelegte Maschine oder Arbeitsart) bleiben im Feld und in der Liste stehen, statt einen Fehler auszulösen.
+- **Jedes Blatt hat einen Ausweg:** `SheetForm` und `SheetList` zeigen links oben immer „Abbrechen“, neben einem einzelnen Knopf „Schließen“, auch wenn der eigene Knopf gerade gesperrt ist. Auf dem Handy bleiben über einem Blatt mindestens 48 Punkte frei.
+- **Jede Seite hat einen Ausweg:** Seiten, die über eine Adresse geöffnet werden, haben einen Zurück-Pfeil oder die Tableiste, auch solange sie laden.
+- **Tests wachen darüber:** `select_field_test.dart` verbietet `DropdownButton`, `DropdownButtonFormField`, `DropdownMenu`, `showMenu`, `SimpleDialog` und ein eigenes `showModalBottomSheet`. `way_out_test.dart` öffnet jede Adresse und die Blätter auf 360 × 640 Punkten, die Blätter auch mit 1,6-facher Schrift und offener Tastatur.
+
+**Verworfen:** Die Höhe der Aufklappmenüs zu begrenzen. Dann bliebe ein Rand, aber kein sichtbarer Ausweg und keine Suche. Kurze Aktionsmenüs („…“) bleiben, sie füllen nie den Bildschirm.
+
+---
+
 ## ADR-122 · Aufgabe und Zweig beim Nachtragen von Arbeit (27.12.2026)
 
 **Kontext:** „Arbeit nachtragen“ gehörte nur zu einer Aufgabe, wenn man es auf deren Seite öffnete. Von der Übersicht aus blieb die Arbeit ohne Aufgabe, und der Fortschritt der geplanten Aufgabe stimmte nicht. Außerdem standen Arbeitsarten und Schläge beider Zweige durcheinander.

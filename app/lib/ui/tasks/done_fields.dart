@@ -252,6 +252,7 @@ class DoneFields extends ConsumerWidget {
             title: l10n.formWithWhat,
             children: [
               FieldRow(
+                minWidth: FieldRow.nameWidth,
                 children: [
                   MachineField(
                     label: l10n.workMachine,

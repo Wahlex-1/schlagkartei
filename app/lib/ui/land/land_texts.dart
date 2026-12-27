@@ -73,6 +73,7 @@ Future<bool> confirm(BuildContext context, String question) async {
   return await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
+          scrollable: true,
           content: Text(question),
           actions: [
             TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),

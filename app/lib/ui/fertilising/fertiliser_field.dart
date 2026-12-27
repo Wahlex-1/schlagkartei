@@ -5,6 +5,7 @@ import '../../fertilising/fertilising_api.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../products/add_product.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import 'fert_settings_screens.dart';
 import 'fert_texts.dart';
@@ -96,13 +97,10 @@ class _FertiliserFieldState extends ConsumerState<FertiliserField> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        DropdownButtonFormField<String>(
-          // The field keeps its own value: built anew when another one is set from here.
-          key: ValueKey(widget.value),
-          initialValue: options.any((p) => p.id == widget.value) ? widget.value : null,
-          isExpanded: true,
-          decoration: InputDecoration(labelText: l10n.fertFertiliser),
-          items: [for (final p in options) DropdownMenuItem(value: p.id, child: Text(p.name))],
+        SelectField<String>(
+          label: l10n.fertFertiliser,
+          value: options.any((p) => p.id == widget.value) ? widget.value : null,
+          options: [for (final p in options) SelectOption(p.id, p.name)],
           validator: (v) => v == null ? l10n.fertFertiliserRequired : null,
           onChanged: (v) {
             final chosen = options.where((p) => p.id == v).firstOrNull;

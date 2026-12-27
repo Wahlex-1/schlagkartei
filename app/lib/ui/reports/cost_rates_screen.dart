@@ -16,6 +16,7 @@ import '../products/product_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/form_parts.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import '../work/machines_screen.dart';
 import 'cost_providers.dart';
@@ -223,14 +224,11 @@ class _RateDialogState extends State<_RateDialog> {
                   // The helper rate has no subject to choose.
                   if (_type != CostSubject.helper) ...[
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
+                    SelectField<String>(
                       key: ValueKey(_type),
-                      initialValue: _subject,
-                      decoration: InputDecoration(labelText: l10n.costRateSubject),
-                      items: [
-                        for (final (id, name) in options)
-                          DropdownMenuItem(value: id, child: Text(name)),
-                      ],
+                      label: l10n.costRateSubject,
+                      value: _subject,
+                      options: [for (final (id, name) in options) SelectOption(id, name)],
                       onChanged: (v) => setState(() => _subject = v),
                       validator: (v) => v == null ? l10n.costRateSubjectRequired : null,
                     ),

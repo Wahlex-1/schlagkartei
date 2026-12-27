@@ -51,6 +51,7 @@ class HomeScreen extends ConsumerWidget {
 
     return AppPage(
       title: l10n.homeTitle,
+      backTo: '/more',
       actions: [
         if (services?.sync != null)
           IconButton(

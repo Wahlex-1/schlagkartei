@@ -15,6 +15,7 @@ import '../plots/plots_screen.dart';
 import '../widgets/app_page.dart';
 import '../widgets/discard_guard.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/select_field.dart';
 import 'fert_texts.dart';
 
 /// Düngebedarfsermittlung of one unit (Bewirtschaftungseinheit) or plot, after
@@ -340,22 +341,12 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
           for (final o in f.options)
             if (!fitting.contains(o.label)) o,
         ];
-        return DropdownButtonFormField<String>(
+        return SelectField<String>(
           key: ValueKey('$_kind/${f.key}/$_suggestRun'),
-          initialValue: f.options.any((o) => o.label == value) ? value : null,
-          isExpanded: true,
-          decoration: InputDecoration(
-            labelText: label,
-            helperText: _helper(f.key, l10n),
-            helperMaxLines: 4,
-          ),
-          items: [
-            for (final o in options)
-              DropdownMenuItem(
-                value: o.label,
-                child: Text(o.label, overflow: TextOverflow.ellipsis),
-              ),
-          ],
+          label: label,
+          value: f.options.any((o) => o.label == value) ? value : null,
+          helper: _helper(f.key, l10n),
+          options: [for (final o in options) SelectOption(o.label, o.label)],
           validator: (v) => (f.defaultValue == null || _mustChoose(f.key)) && v == null
               ? l10n.fertRequired
               : null,
@@ -466,20 +457,13 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
                     decoration: InputDecoration(labelText: l10n.fertUnitName),
                     validator: (v) => (v ?? '').trim().isEmpty ? l10n.fertRequired : null,
                   ),
-                  DropdownButtonFormField<String>(
-                    key: ValueKey('kind/$_suggestRun'),
-                    initialValue: _kind,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: l10n.fertKind,
-                      helperText: !_kindChosen && _suggestion?.kind == _kind
-                          ? l10n.fertSuggestKind
-                          : null,
-                    ),
-                    items: [
-                      for (final k in needKinds)
-                        DropdownMenuItem(value: k, child: Text(needKindText(l10n, k))),
-                    ],
+                  SelectField<String>(
+                    label: l10n.fertKind,
+                    value: _kind,
+                    helper: !_kindChosen && _suggestion?.kind == _kind
+                        ? l10n.fertSuggestKind
+                        : null,
+                    options: [for (final k in needKinds) SelectOption(k, needKindText(l10n, k))],
                     onChanged: (v) {
                       if (v == null || v == _kind) return;
                       _edit(() {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -12,8 +14,14 @@ bool get isApple =>
 /// From this width forms open as a card in the middle, like on the iPad.
 const _centredFromWidth = 700.0;
 
+/// What always stays free above a sheet on phones, so that a tap beside it
+/// closes it (ADR-121).
+const _freeAbove = 48.0;
+
 /// Opens a form as a sheet from below (phone) or a card in the middle
 /// (tablet, web). Above the tab bar; closes with [Navigator.pop] as before.
+/// [builder] gives a [SheetForm], a [SheetList] or another widget with a visible
+/// way out.
 Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder}) {
   if (MediaQuery.sizeOf(context).width >= _centredFromWidth) {
     return showDialog<T>(
@@ -36,9 +44,14 @@ Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: false,
-    builder: (context) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: builder(context),
+    builder: (context) => LayoutBuilder(
+      builder: (context, constraints) => ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: math.max(0, constraints.maxHeight - _freeAbove)),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+          child: builder(context),
+        ),
+      ),
     ),
   );
 }
@@ -53,10 +66,44 @@ Future<T?> showAppSheet<T>(BuildContext context, {required WidgetBuilder builder
 TextStyle? _barText(BuildContext context, FontWeight weight) =>
     Theme.of(context).textTheme.bodyLarge?.copyWith(fontSize: 17, fontWeight: weight);
 
+/// The main action top right in a sheet's bar.
+Widget _mainAction(BuildContext context, ({VoidCallback? onPressed, Widget child}) action) =>
+    TextButton(
+      onPressed: action.onPressed,
+      style: TextButton.styleFrom(
+        padding: _barPadding,
+        textStyle: _barText(context, FontWeight.w700),
+      ),
+      child: action.child,
+    );
+
 /// Narrow side padding leaves the title room between the bar's buttons.
 const _barPadding = EdgeInsets.symmetric(horizontal: 10);
 
+/// "Cancel" top left in a sheet: closes it without choosing or saving.
+class SheetCancel extends StatelessWidget {
+  const SheetCancel({this.label, this.onPressed, super.key});
+
+  /// Instead of "Cancel".
+  final Widget? label;
+
+  /// Instead of just closing.
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => TextButton(
+    onPressed: onPressed ?? () => Navigator.pop(context),
+    style: TextButton.styleFrom(
+      padding: _barPadding,
+      textStyle: _barText(context, FontWeight.w400),
+    ),
+    child: label ?? Text(AppLocalizations.of(context).cancel),
+  );
+}
+
 /// Bar of a sheet: "Cancel" left, title in the middle, the main action right.
+/// With large text the title gets a line of its own, so that it never pushes the
+/// way out aside.
 class SheetHeader extends StatelessWidget {
   const SheetHeader({this.leading, this.title, this.trailing, super.key});
 
@@ -67,6 +114,14 @@ class SheetHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.2;
+    Widget named(Widget child) => DefaultTextStyle.merge(
+      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+      maxLines: large ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+      textAlign: TextAlign.center,
+      child: Semantics(header: true, child: child),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -74,22 +129,32 @@ class SheetHeader extends StatelessWidget {
           height: 56,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: NavigationToolbar(
-              middleSpacing: 8,
-              leading: leading,
-              middle: title == null
-                  ? null
-                  : DefaultTextStyle.merge(
-                      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            child: large
+                ? Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      leading ?? const SizedBox(),
+                      if (trailing != null)
+                        Flexible(
+                          child: FittedBox(fit: BoxFit.scaleDown, child: trailing),
+                        ),
+                    ],
+                  )
+                : NavigationToolbar(
+                    middleSpacing: 8,
+                    leading: leading,
+                    middle: switch (title) {
                       // Slightly long titles shrink a little before they are cut.
-                      child: FittedBox(fit: BoxFit.scaleDown, child: title),
-                    ),
-              trailing: trailing,
-            ),
+                      final title? => named(FittedBox(fit: BoxFit.scaleDown, child: title)),
+                      null => null,
+                    },
+                    trailing: trailing,
+                  ),
           ),
         ),
+        if (large)
+          if (title case final title?)
+            Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 8), child: named(title)),
         Divider(height: 0.5, color: theme.dividerColor),
       ],
     );
@@ -99,7 +164,8 @@ class SheetHeader extends StatelessWidget {
 /// A form in a sheet, built like an [AlertDialog] so dialogs move over with
 /// their content unchanged: the last action becomes the main button top
 /// right, the one before it "Cancel" top left, any others (e.g. "Delete")
-/// go below the form.
+/// go below the form. There is always a way out top left: with fewer than two
+/// actions, or while the form's own "Cancel" is switched off, the sheet adds it.
 class SheetForm extends StatelessWidget {
   const SheetForm({this.title, this.content, this.actions = const [], super.key});
 
@@ -109,6 +175,7 @@ class SheetForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final primary = actions.isEmpty ? null : _parts(actions.last);
     final cancel = actions.length < 2 ? null : _parts(actions[actions.length - 2]);
@@ -121,27 +188,13 @@ class SheetForm extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SheetHeader(
-            leading: cancel == null
-                ? null
-                : TextButton(
-                    onPressed: cancel.onPressed,
-                    style: TextButton.styleFrom(
-                      padding: _barPadding,
-                      textStyle: _barText(context, FontWeight.w400),
-                    ),
-                    child: cancel.child,
-                  ),
+            leading: SheetCancel(
+              onPressed: cancel?.onPressed,
+              // Next to a lone "Done" there is nothing to cancel.
+              label: cancel?.child ?? (primary == null ? null : Text(l10n.close)),
+            ),
             title: title,
-            trailing: primary == null
-                ? null
-                : TextButton(
-                    onPressed: primary.onPressed,
-                    style: TextButton.styleFrom(
-                      padding: _barPadding,
-                      textStyle: _barText(context, FontWeight.w700),
-                    ),
-                    child: primary.child,
-                  ),
+            trailing: primary == null ? null : _mainAction(context, primary),
           ),
           Flexible(
             child: SingleChildScrollView(
@@ -170,29 +223,25 @@ class SheetForm extends StatelessWidget {
 
 /// A list to choose from in a sheet, in place of a [SimpleDialog].
 class SheetList extends StatelessWidget {
-  const SheetList({required this.children, this.title, super.key});
+  const SheetList({required this.children, this.title, this.action, super.key});
 
   final Widget? title;
+
+  /// Top right, where several entries are ticked and then taken over.
+  final Widget? action;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return SafeArea(
       top: false,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           SheetHeader(
-            leading: TextButton(
-              onPressed: () => Navigator.pop(context),
-              style: TextButton.styleFrom(
-                padding: _barPadding,
-                textStyle: _barText(context, FontWeight.w400),
-              ),
-              child: Text(l10n.cancel),
-            ),
+            leading: const SheetCancel(),
             title: title,
+            trailing: action == null ? null : _mainAction(context, _parts(action!)),
           ),
           Flexible(
             child: ListView(
@@ -230,6 +279,8 @@ class AppAlert extends StatelessWidget {
     if (!isApple) {
       final scheme = Theme.of(context).colorScheme;
       return AlertDialog(
+        // Its answers stay in view on a small phone with large text.
+        scrollable: true,
         title: title,
         content: content,
         actions: [
@@ -305,6 +356,23 @@ Future<DateTime?> pickDate({
   );
 }
 
+/// From one day to another. The page always shows its close button; the text
+/// grows only as far as the dates still fit a small phone.
+Future<DateTimeRange?> pickDateRange({
+  required BuildContext context,
+  required DateTimeRange initial,
+  required DateTime firstDate,
+  required DateTime lastDate,
+}) => showDateRangePicker(
+  context: context,
+  initialDateRange: initial,
+  firstDate: firstDate,
+  lastDate: lastDate,
+  locale: Locale(Localizations.localeOf(context).languageCode),
+  builder: (context, child) =>
+      MediaQuery.withClampedTextScaling(maxScaleFactor: 1.2, child: child!),
+);
+
 /// A time of day, with Apple's wheels on Apple devices. Same arguments as
 /// [showTimePicker]; always 24 hours.
 Future<TimeOfDay?> pickTime({required BuildContext context, required TimeOfDay initialTime}) {
@@ -347,14 +415,7 @@ Future<T?> _wheelSheet<T>(
         mainAxisSize: MainAxisSize.min,
         children: [
           SheetHeader(
-            leading: TextButton(
-              onPressed: () => Navigator.pop(context),
-              style: TextButton.styleFrom(
-                padding: _barPadding,
-                textStyle: _barText(context, FontWeight.w400),
-              ),
-              child: Text(l10n.cancel),
-            ),
+            leading: const SheetCancel(),
             trailing: TextButton(
               onPressed: () => Navigator.pop(context, result()),
               style: TextButton.styleFrom(

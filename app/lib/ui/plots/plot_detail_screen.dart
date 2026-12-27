@@ -46,6 +46,7 @@ class PlotDetailScreen extends ConsumerWidget {
     return AppPage(
       title: plot?.name ?? l10n.plotsTitle,
       large: false,
+      backTo: '/',
       actions: [
         if (plot != null)
           AssistantButton(page: {'page': 'plot', 'plot_id': plot.id, 'plot': plot.name}),

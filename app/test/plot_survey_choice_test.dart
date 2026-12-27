@@ -20,6 +20,7 @@ import 'package:schlagkartei/ui/plots/plot_groups_screen.dart';
 import 'package:schlagkartei/ui/plots/plot_season_survey_screen.dart';
 import 'package:schlagkartei/ui/plots/plots_screen.dart';
 import 'package:schlagkartei/ui/theme.dart';
+import 'package:schlagkartei/ui/widgets/select_field.dart';
 
 Map<String, Object?> _entry(String plot, int season, Map<String, Object?> values) => {
   'id': '$plot$season',
@@ -202,7 +203,7 @@ Offset _onMap(WidgetTester tester, int column) {
 }
 
 Future<void> _pickOption(WidgetTester tester, String option) async {
-  await tester.tap(find.byType(DropdownButtonFormField<String?>));
+  await tester.tap(find.byType(SelectField<String>));
   await tester.pumpAndSettle();
   await tester.tap(find.text(option).last);
   await tester.pumpAndSettle();

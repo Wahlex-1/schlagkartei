@@ -18,6 +18,7 @@ import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_plan_edit_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_plan_screen.dart';
 import 'package:schlagkartei/ui/theme.dart';
+import 'package:schlagkartei/ui/widgets/select_field.dart';
 import 'package:schlagkartei/ui/work/work_session_edit_screen.dart';
 
 /// Crop choice, growth stage and authorised uses in the forms (ADR-111), against a
@@ -320,7 +321,7 @@ void main() {
     expect(find.text('2-Knoten-Stadium'), findsOneWidget);
     expect(find.text(l10n.warnDepends('Halmfest', 'BBCH').replaceFirst('', '• ')), findsOneWidget);
 
-    await tap(tester, find.byType(DropdownButtonFormField<String?>));
+    await tap(tester, find.byType(SelectField<String>));
     await tap(tester, find.textContaining('Rost · ').last);
     expect(find.textContaining('Nicht für jeden Schaderreger'), findsNothing);
 

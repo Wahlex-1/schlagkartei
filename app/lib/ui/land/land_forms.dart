@@ -16,6 +16,7 @@ import '../messages.dart';
 import '../plots/parcel_picker.dart';
 import '../widgets/app_page.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/select_field.dart';
 import 'land_texts.dart';
 
 // --- shared ---------------------------------------------------------------------------
@@ -140,7 +141,7 @@ class _NumberField extends StatelessWidget {
   );
 }
 
-/// Choose one of the farm's parcels, searchable.
+/// Choose one of the farm's parcels.
 class _ParcelChoice extends StatelessWidget {
   const _ParcelChoice({
     required this.label,
@@ -161,20 +162,15 @@ class _ParcelChoice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return DropdownMenu<String?>(
-      key: ValueKey(value),
-      expandedInsets: EdgeInsets.zero,
-      label: Text(label),
-      errorText: error,
-      initialSelection: value,
-      enableFilter: true,
-      requestFocusOnTap: true,
-      menuHeight: 320,
-      dropdownMenuEntries: [
-        if (allowNone) DropdownMenuEntry(value: null, label: l10n.landNone),
-        for (final p in parcels) DropdownMenuEntry(value: p.id, label: p.label),
+    return SelectField<String>(
+      label: label,
+      value: value,
+      error: error,
+      options: [
+        if (allowNone) SelectOption(null, l10n.landNone),
+        for (final p in parcels) SelectOption(p.id, p.label),
       ],
-      onSelected: onChanged,
+      onChanged: onChanged,
     );
   }
 }
@@ -568,19 +564,14 @@ class _LeaseFormScreenState extends ConsumerState<_LeaseFormBody> with _Saving<_
                 onChanged: (v) => setState(() => _parcelId = v),
               ),
             ),
-            DropdownMenu<String?>(
-              key: ValueKey(_lessorId),
-              expandedInsets: EdgeInsets.zero,
-              label: Text(l10n.landLessor),
-              initialSelection: _lessorId,
-              enableFilter: true,
-              requestFocusOnTap: true,
-              menuHeight: 320,
-              dropdownMenuEntries: [
-                DropdownMenuEntry(value: null, label: l10n.landNoLessor),
-                for (final l in data.lessors) DropdownMenuEntry(value: l.id, label: l.name),
+            SelectField<String>(
+              label: l10n.landLessor,
+              value: _lessorId,
+              options: [
+                SelectOption(null, l10n.landNoLessor),
+                for (final l in data.lessors) SelectOption(l.id, l.name),
               ],
-              onSelected: (v) => setState(() => _lessorId = v),
+              onChanged: (v) => setState(() => _lessorId = v),
             ),
             Align(
               alignment: AlignmentDirectional.centerStart,
@@ -1207,7 +1198,10 @@ class _Loaded extends ConsumerWidget {
         appBar: PageBar(),
         body: Center(child: Text(landErrorText(l10n, error))),
       ),
-      _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      _ => Scaffold(
+        appBar: PageBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
     };
   }
 }

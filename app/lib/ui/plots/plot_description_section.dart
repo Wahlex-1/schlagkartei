@@ -12,6 +12,7 @@ import '../../plots/plot_description.dart';
 import '../../sync/server_features.dart';
 import '../messages.dart';
 import '../widgets/inset_group.dart';
+import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import 'crop_picker.dart';
 import 'description_texts.dart';
@@ -406,16 +407,14 @@ class ChoiceField extends StatelessWidget {
         if (!keys.contains(o)) o,
       if (value != null && !keys.contains(value) && !own.contains(value)) value!,
     ];
-    return DropdownButtonFormField<String?>(
-      // Rebuilt with the chosen value, also after own wording was typed in.
+    return SelectField<String>(
       key: ValueKey(value),
-      initialValue: value,
-      isExpanded: true,
-      decoration: InputDecoration(labelText: label),
-      items: [
-        DropdownMenuItem(child: Text(l10n.descNone)),
-        for (final o in options) DropdownMenuItem(value: o, child: Text(text(o))),
-        DropdownMenuItem(value: _ownMarker, child: Text(l10n.descOwn)),
+      label: label,
+      value: value,
+      options: [
+        SelectOption(null, l10n.descNone),
+        for (final o in options) SelectOption(o, text(o)),
+        SelectOption(_ownMarker, l10n.descOwn),
       ],
       onChanged: (v) async {
         if (v != _ownMarker) {
@@ -434,6 +433,7 @@ class ChoiceField extends StatelessWidget {
     return showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
+        scrollable: true,
         title: Text(label),
         content: TextField(
           controller: controller,

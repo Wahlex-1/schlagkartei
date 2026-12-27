@@ -4827,5 +4827,16 @@
   "applIntro": "Hier steht jede ausgebrachte Spritzung mit Mitteln, Menge und Schlägen.",
   "productsIntro": "Hier stehen die Mittel und Dünger, die der Betrieb nutzt.",
   "machinesIntro": "Hier stehen Schlepper und Geräte mit Stunden, Mängeln und Wartung.",
-  "exportShort": "Exportieren"
+  "exportShort": "Exportieren",
+  "selectSearch": "Suchen",
+  "selectNoMatch": "Nichts gefunden für „{query}“.",
+  "@selectNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "selectMissing": "Nicht mehr in der Auswahl",
+  "reportSeasonLabel": "Saison"
 }

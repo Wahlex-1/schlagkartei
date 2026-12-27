@@ -106,6 +106,7 @@ class PhotoThumbnails extends StatelessWidget {
             top: 8,
             right: 8,
             child: IconButton.filledTonal(
+              tooltip: AppLocalizations.of(context).close,
               icon: const Icon(Icons.close),
               onPressed: () => Navigator.pop(context),
             ),
