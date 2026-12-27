@@ -120,6 +120,13 @@ void main() {
     data: {..._master(1), 'name': 'Weißer Riesling', 'color': 'white'},
   );
 
+  test('a plot whose period has ended is former, no longer current', () async {
+    expect(await pullAndLoad([variety, _plot(2, validTo: '2026-11-30')]), isEmpty);
+    final [former] = await LocalPlotRepository(db).load(former: true);
+    expect((former.name, former.areaM2Official), ('Am Berg', 8100.0));
+    expect(await LocalPlotRepository(db).watchFormer().first, hasLength(1));
+  });
+
   test('pulled yearly values belong to their plot, newest first (ADR-099)', () async {
     PulledChange season(int seq, String id, int year, String training, {bool active = true}) =>
         PulledChange(

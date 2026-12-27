@@ -184,6 +184,19 @@ class PlotAdminApi {
     ];
   }
 
+  /// Plots whose period has ended or that were taken out.
+  Future<List<PlotInfo>> formerPlots() async {
+    final names = await _varietyNames();
+    return [
+      for (final p in await _api.get(
+        '/api/v1/admin/plots',
+        query: {'include_closed': 'true'},
+      ) as List<dynamic>)
+        if (p case {'valid_to': String()} || {'active': false})
+          PlotInfo.fromJson(p as Map<String, dynamic>, names),
+    ];
+  }
+
   Future<PlotInfo> plot(String id) async => PlotInfo.fromJson(
     await _api.get('/api/v1/admin/plots/$id') as Map<String, dynamic>,
     await _varietyNames(),

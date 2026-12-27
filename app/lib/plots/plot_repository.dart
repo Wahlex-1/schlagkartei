@@ -12,6 +12,10 @@ abstract class PlotRepository {
   /// Plots of the current validity period, sorted by name.
   Stream<List<PlotInfo>> watchCurrent();
 
+  /// Plots that are no longer current, such as the former period of a replanted
+  /// one. Older tasks and bookings still name them; nothing new is booked there.
+  Stream<List<PlotInfo>> watchFormer();
+
   /// Fetch again after an admin edit; a no-op where data arrives by sync.
   Future<void> refresh();
 
@@ -25,7 +29,12 @@ class LocalPlotRepository implements PlotRepository {
   final AppDatabase db;
 
   @override
-  Stream<List<PlotInfo>> watchCurrent() => db
+  Stream<List<PlotInfo>> watchCurrent() => _changes().asyncMap((_) => load());
+
+  @override
+  Stream<List<PlotInfo>> watchFormer() => _changes().asyncMap((_) => load(former: true));
+
+  Stream<void> _changes() => db
       .customSelect(
         'SELECT 1',
         readsFrom: {
@@ -36,13 +45,15 @@ class LocalPlotRepository implements PlotRepository {
           db.localVarieties,
         },
       )
-      .watch()
-      .asyncMap((_) => load());
+      .watch();
 
-  Future<List<PlotInfo>> load() async {
+  Future<List<PlotInfo>> load({bool former = false}) async {
     final plots =
         await (db.select(db.localPlots)
-              ..where((p) => p.active.equals(true) & p.validTo.isNull())
+              ..where((p) {
+                final current = p.active.equals(true) & p.validTo.isNull();
+                return former ? current.not() : current;
+              })
               ..orderBy([(p) => OrderingTerm.asc(p.name)]))
             .get();
     final varieties = {for (final v in await db.select(db.localVarieties).get()) v.id: v};
@@ -169,6 +180,7 @@ class RemotePlotRepository implements PlotRepository {
   /// The plot API is admin-only for now; others see an empty list.
   final bool enabled;
   final _plots = StreamController<List<PlotInfo>>.broadcast();
+  final _changed = StreamController<void>.broadcast();
   List<PlotInfo>? _last;
 
   @override
@@ -179,6 +191,22 @@ class RemotePlotRepository implements PlotRepository {
   }
 
   @override
+  Stream<List<PlotInfo>> watchFormer() async* {
+    if (!enabled) return;
+    yield await _former();
+    yield* _changed.stream.asyncMap((_) => _former());
+  }
+
+  /// Without an answer the names stay unknown; nothing else depends on them.
+  Future<List<PlotInfo>> _former() async {
+    try {
+      return await api.formerPlots();
+    } on Object {
+      return const [];
+    }
+  }
+
+  @override
   Future<void> refresh() async {
     if (!enabled) {
       _publish(const []);
@@ -186,6 +214,7 @@ class RemotePlotRepository implements PlotRepository {
     }
     try {
       _publish(await api.plots());
+      if (!_changed.isClosed) _changed.add(null);
     } on Object catch (e, s) {
       if (!_plots.isClosed) _plots.addError(e, s);
     }
@@ -197,5 +226,8 @@ class RemotePlotRepository implements PlotRepository {
   }
 
   @override
-  void dispose() => unawaited(_plots.close());
+  void dispose() {
+    unawaited(_plots.close());
+    unawaited(_changed.close());
+  }
 }

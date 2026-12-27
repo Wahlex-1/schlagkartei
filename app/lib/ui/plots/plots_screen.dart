@@ -23,7 +23,7 @@ import '../messages.dart';
 import '../shell/app_shell.dart';
 import '../theme.dart';
 import '../widgets/app_page.dart';
-import '../widgets/form_blocks.dart';
+import '../widgets/form_parts.dart';
 import '../widgets/glass.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/readable.dart';
@@ -45,6 +45,21 @@ final plotsProvider = Provider<AsyncValue<List<PlotInfo>>>((ref) {
     return [for (final p in plots) p.named(byField: true)]
       ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   });
+});
+
+final _formerPlotsProvider = StreamProvider<List<PlotInfo>>(
+  (ref) => ref.watch(servicesProvider)?.plots.watchFormer() ?? Stream.value(const []),
+);
+
+/// Every plot by its id, former periods included: only to name what older tasks
+/// and bookings belong to. For anything to choose from there is [plotsProvider].
+final knownPlotsProvider = Provider<Map<String, PlotInfo>>((ref) {
+  final byField = ref.watch(currentUserProvider.select((u) => u?.plotsByField ?? false));
+  return {
+    for (final p in ref.watch(_formerPlotsProvider).value ?? const <PlotInfo>[])
+      p.id: byField ? p.named(byField: true) : p,
+    for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p,
+  };
 });
 
 /// Show only the plots of one group; null shows all (ADR-027).
