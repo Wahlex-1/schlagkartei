@@ -9,16 +9,12 @@ import '../../auth/session.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../overview/overview.dart';
-import '../../products/product.dart';
 import '../../reports/report.dart';
-import '../../spray/spray_plan.dart';
 import '../../tasks/task.dart';
 import '../assistant/assistant_chat.dart';
 import '../products/product_texts.dart';
-import '../products/products_screen.dart';
 import '../reports/reports_screen.dart';
 import '../shell/farm_switcher.dart';
-import '../spray/spray_texts.dart';
 import '../tasks/task_texts.dart';
 import '../theme.dart';
 import '../widgets/app_page.dart';
@@ -101,7 +97,6 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
     ];
     final other = !state.loading && state.other.isNotEmpty ? const _OtherTasksBlock() : null;
     final drafts = !state.loading && state.drafts.isNotEmpty ? const _DraftsBlock() : null;
-    final plans = !state.loading && state.plans.isNotEmpty ? const _SprayBlock() : null;
     final season = !state.loading && admin ? const _SeasonBlock() : null;
 
     return LayoutBuilder(
@@ -120,25 +115,23 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
                 const UpdateNotice(),
                 ?other,
                 ?drafts,
-                ?plans,
                 ?season,
               ],
             ),
           );
         }
-        // Without anything of its own the right column takes the other tasks.
-        final side = [...notices, ?drafts, ?plans, ?season];
-        final free = plans == null && !admin;
+        // Only `admin` has more for the right column; for others it takes the other tasks.
+        final side = [...notices, ?drafts, ?season];
         return _WidePage(
           title: title,
           actions: actions,
           bottom: bottom,
           top: const QuickActions(),
-          left: [const AttentionSection(), const UpdateNotice(), if (!free) ?other],
+          left: [const AttentionSection(), const UpdateNotice(), if (admin) ?other],
           right: [
             if (state.loading) const OverviewPlaceholder(lines: 2),
             ...side,
-            if (free) ?other,
+            if (!admin) ?other,
           ],
         );
       },
@@ -322,49 +315,6 @@ class _DraftsBlock extends ConsumerWidget {
           ),
         if (drafts.length > _shown)
           _AllRow(title: l10n.taskDraftsAll(drafts.length), onTap: () => context.go('/tasks')),
-      ],
-    );
-  }
-}
-
-class _SprayBlock extends ConsumerWidget {
-  const _SprayBlock();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final plans = ref.watch(overviewStateProvider).plans;
-    final products = {
-      for (final p in ref.watch(productsProvider).value ?? const <ProductInfo>[]) p.id: p,
-    };
-    return InsetGroup(
-      header: l10n.overviewOpenSprayPlans,
-      children: [
-        for (final plan in plans.take(_shown))
-          ListTile(
-            leading: Icon(
-              plan.status == SprayPlanStatus.draft ? Icons.edit_note : Icons.playlist_add_check,
-            ),
-            title: Text(
-              [for (final item in plan.items) products[item.productId]?.name ?? l10n.sprayUnknown]
-                  .join(' + '),
-            ),
-            subtitle: Text(
-              [
-                formatDate(plan.plannedDate, locale),
-                l10n.sprayPlotsCount(plan.plotIds.length),
-                sprayStatusText(l10n, plan.status),
-              ].join(' · '),
-            ),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => context.push('/spray-plans/${plan.id}'),
-          ),
-        if (plans.length > _shown)
-          _AllRow(
-            title: l10n.overviewAllSprayPlans(plans.length),
-            onTap: () => context.go('/spray-plans'),
-          ),
       ],
     );
   }

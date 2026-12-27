@@ -4,34 +4,34 @@ import '../tasks/task.dart';
 import '../tasks/task_record.dart';
 import 'stock.dart';
 
-/// What a task or plan still needs, for its plots without an application or record
+/// What a task still needs, for its plots without an application or record
 /// (ADR-110, ADR-124).
-class PlanNeed {
-  const PlanNeed({this.planId, this.quantities = const {}, this.unknownKg = const {}});
+class TaskNeed {
+  const TaskNeed({this.taskId, this.quantities = const {}, this.unknownKg = const {}});
 
   /// One fertiliser at [amountKgPerHa] on plots of [areasM2] (plot id to m²);
   /// [recorded] plots need nothing more.
-  factory PlanNeed.fertiliser({
+  factory TaskNeed.fertiliser({
     required ProductInfo product,
     required double amountKgPerHa,
     required Map<String, double> areasM2,
     Set<String> recorded = const {},
-    String? planId,
+    String? taskId,
   }) {
     final m2 = areasM2.entries
         .where((e) => !recorded.contains(e.key))
         .fold(0.0, (sum, e) => sum + e.value);
     final kg = amountKgPerHa * m2 / 10000;
     final quantity = product.fromKg(kg);
-    return PlanNeed(
-      planId: planId,
+    return TaskNeed(
+      taskId: taskId,
       quantities: quantity == null ? const {} : {product.id: roundQuantity(quantity)},
       unknownKg: quantity == null ? {product.id: kg} : const {},
     );
   }
 
-  /// The task or plan it belongs to; null while a new one has not been saved.
-  final String? planId;
+  /// The task it belongs to; null while a new one has not been saved.
+  final String? taskId;
 
   /// By product id, in the product's unit.
   final Map<String, double> quantities;
@@ -53,7 +53,7 @@ class MaterialNeed {
 
   final ProductInfo product;
 
-  /// What the plan still needs, in the product's unit; 0 with [neededKg].
+  /// What the task still needs, in the product's unit; 0 with [neededKg].
   final double needed;
 
   /// The need in kg when it cannot be converted: nothing is compared then.
@@ -62,15 +62,15 @@ class MaterialNeed {
   /// Null where the reader sees no stock.
   final double? stock;
 
-  /// What the other open plans still need.
+  /// What the other open tasks still need.
   final double others;
 
-  /// Another plan needs the product in kg, which cannot be converted.
+  /// Another task needs the product in kg, which cannot be converted.
   final bool othersIncomplete;
 
   bool get densityMissing => neededKg != null || othersIncomplete;
 
-  /// What is missing for this plan and all other open ones; null without a stock
+  /// What is missing for this task and all other open ones; null without a stock
   /// or a need to compare.
   double? get toBuy {
     final stock = this.stock;
@@ -89,26 +89,26 @@ class MaterialNeed {
   }
 }
 
-/// Table of [plan] against [stock] (null: not shown) and [open], the needs of all
-/// open plans; the plan itself among them is not counted twice.
+/// Table of [need] against [stock] (null: not shown) and [open], the needs of all
+/// open tasks; the task itself among them is not counted twice.
 List<MaterialNeed> materialNeeds({
-  required PlanNeed plan,
-  required Iterable<PlanNeed> open,
+  required TaskNeed need,
+  required Iterable<TaskNeed> open,
   required Map<String, ProductInfo> products,
   Map<String, double>? stock,
 }) {
   final others = [
     for (final p in open)
-      if (plan.planId == null || p.planId != plan.planId) p,
+      if (need.taskId == null || p.taskId != need.taskId) p,
   ];
   return [
-    for (final id in {...plan.quantities.keys, ...plan.unknownKg.keys})
+    for (final id in {...need.quantities.keys, ...need.unknownKg.keys})
       if (products[id] case final product?)
-        if ((plan.quantities[id] ?? 0) > 0 || (plan.unknownKg[id] ?? 0) > 0)
+        if ((need.quantities[id] ?? 0) > 0 || (need.unknownKg[id] ?? 0) > 0)
           MaterialNeed(
             product: product,
-            needed: plan.quantities[id] ?? 0,
-            neededKg: plan.unknownKg[id],
+            needed: need.quantities[id] ?? 0,
+            neededKg: need.unknownKg[id],
             stock: stock == null ? null : stock[id] ?? 0,
             others: roundQuantity(others.fold(0, (sum, p) => sum + (p.quantities[id] ?? 0))),
             othersIncomplete: others.any((p) => (p.unknownKg[id] ?? 0) > 0),
@@ -117,9 +117,9 @@ List<MaterialNeed> materialNeeds({
 }
 
 /// What [task] still needs of its materials: plant protection for the treated share, in
-/// the product's unit, fertilising in kg converted as in [PlanNeed.fertiliser].
+/// the product's unit, fertilising in kg converted as in [TaskNeed.fertiliser].
 /// Fertilisers missing in [products] are left out, their unit is not known.
-PlanNeed taskNeed(
+TaskNeed taskNeed(
   TaskInfo task, {
   required RecordKind kind,
   required Map<String, double> areasM2,
@@ -131,8 +131,8 @@ PlanNeed taskNeed(
       if (!recorded.contains(id)) id: ?areasM2[id],
   };
   if (kind == RecordKind.spray) {
-    return PlanNeed(
-      planId: task.id,
+    return TaskNeed(
+      taskId: task.id,
       quantities: {
         for (final e in taskTank(task, rest).products.entries) e.key: roundQuantity(e.value),
       },
@@ -141,10 +141,10 @@ PlanNeed taskNeed(
   final needs = [
     for (final m in task.materials)
       if (products[m.productId] case final product?)
-        PlanNeed.fertiliser(product: product, amountKgPerHa: m.amountPerHa, areasM2: rest),
+        TaskNeed.fertiliser(product: product, amountKgPerHa: m.amountPerHa, areasM2: rest),
   ];
-  return PlanNeed(
-    planId: task.id,
+  return TaskNeed(
+    taskId: task.id,
     quantities: {for (final n in needs) ...n.quantities},
     unknownKg: {for (final n in needs) ...n.unknownKg},
   );
@@ -152,7 +152,7 @@ PlanNeed taskNeed(
 
 /// Needs of all [tasks] with materials that are neither finished nor cancelled, drafts
 /// included. [kindOf] is null where the module is off.
-List<PlanNeed> openTaskNeeds(
+List<TaskNeed> openTaskNeeds(
   Iterable<TaskInfo> tasks, {
   required RecordKind? Function(TaskInfo) kindOf,
   required Map<String, TaskProgressInfo> progress,
@@ -179,10 +179,3 @@ List<PlanNeed> openTaskNeeds(
           },
         ),
 ];
-
-/// Plans whose task carries the materials itself since ADR-124: they count with the
-/// task, not once more as a plan.
-Set<String> convertedPlans(Iterable<TaskInfo> tasks) => {
-  for (final t in tasks)
-    if (t.materials.isNotEmpty) ...[?t.sprayPlanId, ?t.fertiliserPlanId],
-};

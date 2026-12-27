@@ -11,7 +11,6 @@ import '../api/api_client.dart';
 import '../api/plot_admin_api.dart';
 import '../api/product_admin_api.dart';
 import '../api/report_api.dart';
-import '../api/spray_plan_admin_api.dart';
 import '../api/task_admin_api.dart';
 import '../api/work_admin_api.dart';
 import '../data/database.dart';
@@ -24,7 +23,6 @@ import '../plots/plot_group_repository.dart';
 import '../plots/plot_repository.dart';
 import '../products/product_repository.dart';
 import '../spray/spray_application_repository.dart';
-import '../spray/spray_plan_repository.dart';
 import '../stock/stock_repository.dart';
 import '../sync/sync_api.dart';
 import '../sync/sync_scheduler.dart';
@@ -55,8 +53,6 @@ class AppServices {
     required this.productAdmin,
     required this.products,
     required this.stock,
-    required this.sprayPlanAdmin,
-    required this.sprayPlans,
     required this.sprayApplications,
     required this.workAdmin,
     required this.work,
@@ -91,8 +87,6 @@ class AppServices {
   final ProductAdminApi productAdmin;
   final ProductRepository products;
   final StockRepository stock;
-  final SprayPlanAdminApi sprayPlanAdmin;
-  final SprayPlanRepository sprayPlans;
   final SprayApplicationRepository sprayApplications;
   final WorkAdminApi workAdmin;
   final WorkRepository work;
@@ -105,7 +99,7 @@ class AppServices {
   /// Readings, maintenance and defects of the machines (ADR-039).
   final MachineUpkeepRepository machineUpkeep;
 
-  /// Fertiliser plans and records (ADR-091).
+  /// Fertiliser records (ADR-091).
   final FertilisingRepository fertilising;
 
   /// Live work runs only on mobile, where it survives restarts (ADR-032).
@@ -146,7 +140,6 @@ class AppServices {
     final admin = AdminApi(api);
     final plotAdmin = PlotAdminApi(api);
     final productAdmin = ProductAdminApi(api);
-    final sprayPlanAdmin = SprayPlanAdminApi(api);
     final workAdmin = WorkAdminApi(api);
     final taskAdmin = TaskAdminApi(api);
 
@@ -163,8 +156,6 @@ class AppServices {
         productAdmin: productAdmin,
         products: RemoteProductRepository(productAdmin, enabled: session.isAdmin),
         stock: RemoteStockRepository(api, enabled: session.isAdmin),
-        sprayPlanAdmin: sprayPlanAdmin,
-        sprayPlans: RemoteSprayPlanRepository(sprayPlanAdmin, enabled: session.isAdmin),
         sprayApplications: RemoteSprayApplicationRepository(api, enabled: session.isAdmin),
         workAdmin: workAdmin,
         work: RemoteWorkRepository(workAdmin, enabled: session.isAdmin),
@@ -239,8 +230,6 @@ class AppServices {
       productAdmin: productAdmin,
       products: LocalProductRepository(db),
       stock: stock,
-      sprayPlanAdmin: sprayPlanAdmin,
-      sprayPlans: LocalSprayPlanRepository(db),
       sprayApplications: LocalSprayApplicationRepository(
         db: db,
         deviceId: session.deviceId,
@@ -316,7 +305,6 @@ class AppServices {
     plotGroups.dispose();
     products.dispose();
     stock.dispose();
-    sprayPlans.dispose();
     sprayApplications.dispose();
     work.dispose();
     workSessions.dispose();

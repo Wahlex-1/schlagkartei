@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../api/api_exception.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
@@ -9,29 +8,16 @@ import '../../plots/crop_purpose.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/plan_checks.dart';
-import '../../spray/spray_application.dart';
-import '../../spray/spray_plan.dart';
-import '../../spray/tank_calculator.dart';
 import '../../spray/use_rules.dart';
-import '../../tasks/task.dart';
-import '../messages.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
-import '../stock/material_need_view.dart';
 import '../stock/stock_texts.dart';
 import 'application_texts.dart';
-import 'materials_view.dart';
-import 'treatment_choice_view.dart';
 import 'use_rules_view.dart';
 
 /// Upper bound for tank volume, water and dose in the forms: far above any
 /// real value, low enough to catch extra digits.
 const sprayValueMax = 100000;
-
-final sprayPlansProvider = StreamProvider<List<SprayPlanInfo>>((ref) {
-  final plans = ref.watch(servicesProvider)?.sprayPlans;
-  return plans?.watchAll() ?? Stream.value(const []);
-});
 
 /// The farm's valid applications to count against (ADR-111); null where this device
 /// does not have them: in the browser the server gives them to `admin` only.
@@ -44,17 +30,6 @@ final sprayHistoryProvider = Provider<SprayHistory?>((ref) {
   return SprayHistory(applications, {for (final p in products) p.id: p});
 });
 
-String sprayErrorText(AppLocalizations l10n, Object error) => switch (error) {
-  ApiException(code: 'version_conflict') => l10n.sprayVersionConflict,
-  _ => errorText(l10n, error),
-};
-
-String sprayStatusText(AppLocalizations l10n, SprayPlanStatus status) => switch (status) {
-  SprayPlanStatus.draft => l10n.sprayStatusDraft,
-  SprayPlanStatus.released => l10n.sprayStatusReleased,
-  SprayPlanStatus.done => l10n.sprayStatusDone,
-};
-
 /// Area the tank calculator uses: official area (parcel shares), else the drawn one.
 double plotAreaM2(PlotInfo plot) => plot.areaM2Official ?? plot.areaM2Calc;
 
@@ -63,42 +38,6 @@ Map<String, double> plotAreasM2(Iterable<String> plotIds, Map<String, PlotInfo> 
   for (final id in plotIds)
     if (plots[id] case final plot?) id: plotAreaM2(plot),
 };
-
-/// Tank mix of a plan with the plots and products known on this device; for a task see
-/// `taskTank`.
-TankResult tankOf(SprayPlanDraft plan, Map<String, PlotInfo> plots) => calculateTank(
-  plotAreasM2: plotAreasM2(plan.plotIds, plots),
-  sharePct: plan.treatedSharePct,
-  waterPerHa: plan.waterLPerHa,
-  tankVolumeL: plan.tankVolumeL,
-  doses: {for (final i in plan.items) i.productId: i.dosePerHa},
-);
-
-SprayPlanDraft draftOf(SprayPlanInfo p) => SprayPlanDraft(
-  plannedDate: p.plannedDate,
-  plotIds: p.plotIds,
-  treatedSharePct: p.treatedSharePct,
-  waterLPerHa: p.waterLPerHa,
-  tankVolumeL: p.tankVolumeL,
-  items: p.items,
-  plotCrops: p.plotCrops,
-  bbchStage: p.bbchStage,
-  notes: p.notes,
-);
-
-/// The products of a plan as a task keeps them.
-List<TaskMaterial> sprayPlanMaterials(SprayPlanInfo p) => [
-  for (final i in p.items)
-    TaskMaterial(productId: i.productId, amountPerHa: i.dosePerHa, useIds: i.useIds),
-];
-
-TaskTreatment sprayPlanTreatment(SprayPlanInfo p) => TaskTreatment(
-  treatedSharePct: p.treatedSharePct,
-  waterLPerHa: p.waterLPerHa,
-  tankVolumeL: p.tankVolumeL,
-  bbchStage: p.bbchStage,
-  plotCrops: p.plotCrops,
-);
 
 String litres(double value, String locale) => '${Units.decimal(value, locale, digits: 0)} l';
 
@@ -199,151 +138,7 @@ class WarningsView extends StatelessWidget {
   }
 }
 
-/// What the checks say about [plan], with the plots they looked at: only what is
-/// still to come, the records themselves stay as they are.
-({List<PlotInfo> plots, List<PlanWarning> warnings}) checkedPlan(
-  SprayPlanDraft plan,
-  Map<String, PlotInfo> plots,
-  Map<String, ProductInfo> products,
-  List<SprayApplicationInfo> applications,
-  SprayHistory? history, {
-  SprayPlanInfo? saved,
-}) {
-  final planPlots = [for (final id in plan.plotIds) ?plots[id]];
-  final recorded = saved == null ? const <String>{} : recordedPlots(applications, saved.id);
-  final open = [
-    for (final p in planPlots)
-      if (!recorded.contains(p.id)) p,
-  ];
-  final checked = open.isEmpty ? planPlots : open;
-  return (
-    plots: checked,
-    warnings: checkPlan(
-      day: plan.plannedDate,
-      plots: checked,
-      cropSeasons: plan.cropSeasons,
-      bbchStage: plan.bbchStage,
-      useIds: {for (final i in plan.items) i.productId: i.useIds},
-      history: history,
-      exceptPlanId: saved?.id,
-      items: [
-        for (final i in plan.items)
-          if (products[i.productId] case final p?) (p, i.dosePerHa),
-      ],
-      totals: tankOf(plan, plots).products,
-      // The table of the material need shows what is missing.
-      stock: null,
-    ),
-  );
-}
-
-/// Tank mix, warnings and material need of [plan], from the data on this device.
-class PlanEvaluation extends ConsumerWidget {
-  const PlanEvaluation({
-    required this.plan,
-    required this.plots,
-    required this.products,
-    this.saved,
-    this.showRules = false,
-    this.showWarnings = true,
-    super.key,
-  });
-
-  final SprayPlanDraft plan;
-
-  /// The plan as it is stored; null while it is new.
-  final SprayPlanInfo? saved;
-
-  /// Lists the rules of every product; the form shows them at the product.
-  final bool showRules;
-
-  /// False in the form, which shows them at the amount of each product.
-  final bool showWarnings;
-  final Map<String, PlotInfo> plots;
-  final Map<String, ProductInfo> products;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final applications = ref.watch(sprayApplicationsProvider).value ?? const [];
-    // The tank mix lists the quantities already: without the stock the table adds nothing.
-    final showNeed = ref.watch(stockVisibleProvider) && saved?.status != SprayPlanStatus.done;
-    final result = tankOf(plan, plots);
-    final planPlots = [for (final id in plan.plotIds) ?plots[id]];
-    final history = ref.watch(sprayHistoryProvider);
-    final crops = cropsOfPlots(l10n, planPlots, plan.plannedDate, plan.cropSeasons);
-    final recorded = saved == null ? const <String>{} : recordedPlots(applications, saved!.id);
-    final (plots: checked, :warnings) = checkedPlan(
-      plan,
-      plots,
-      products,
-      applications,
-      history,
-      saved: saved,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (showWarnings) WarningsView(warnings: warnings),
-        if (showRules)
-          for (final i in plan.items)
-            if (products[i.productId] case final p? when p.kind == ProductKind.ppp)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(p.name, style: Theme.of(context).textTheme.titleSmall),
-                      UseRulesView(
-                        product: p,
-                        crops: crops,
-                        useIds: i.useIds,
-                        unchecked: checkUses(
-                          day: plan.plannedDate,
-                          plots: checked,
-                          product: p,
-                          dose: i.dosePerHa,
-                          cropSeasons: plan.cropSeasons,
-                          bbchStage: plan.bbchStage,
-                          useIds: i.useIds,
-                          history: history,
-                          exceptPlanId: saved?.id,
-                        ).unchecked,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-        if (showWarnings && plan.items.any((i) => products[i.productId]?.kind == ProductKind.ppp))
-          const RulesFooter(),
-        if (showNeed)
-          MaterialNeedCard(
-            need: sprayPlanNeed(plan, plots, planId: saved?.id, recorded: recorded),
-            products: products,
-          ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: MaterialsView(
-              title: l10n.sprayTankTitle,
-              materials: [
-                for (final i in plan.items)
-                  if (products[i.productId] case final p?)
-                    (id: p.id, name: p.name, perHa: i.dosePerHa, unit: p.unit),
-              ],
-              result: result,
-              sharePct: plan.treatedSharePct,
-              plotNames: {for (final id in plan.plotIds) id: plots[id]?.name ?? l10n.sprayUnknown},
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// What the checks cannot do, once per form or plan (ADR-111).
+/// What the checks cannot do, once per form (ADR-111).
 class RulesFooter extends StatelessWidget {
   const RulesFooter({super.key});
 

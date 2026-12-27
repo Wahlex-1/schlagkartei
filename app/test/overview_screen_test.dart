@@ -55,7 +55,12 @@ OverviewFarm _busy({
       plot('p4', 'Langacker', kind: PlotKind.arable),
     ],
     tasks: [
-      task('Später', due: 40),
+      task(
+        'Später',
+        due: 40,
+        type: 'plant_protection',
+        materials: const [TaskMaterial(productId: 'x', amountPerHa: 10)],
+      ),
       task('Bald', due: 3),
       task('Heute', due: 0),
       task('Verspätet', due: -2, plots: ['p1', 'p2', 'p4']),
@@ -82,9 +87,6 @@ OverviewFarm _busy({
     machineEvents: [oilDone, tyreDone, defect('d', 'm1', 'Schlauch undicht')],
     products: [product('x', 'Netzschwefel')],
     stock: {'x': 4},
-    plans: [
-      sprayPlan('s1', 12, {'x': 5}),
-    ],
     report: report(),
   );
 }
@@ -243,6 +245,8 @@ void main() {
         'Deutz',
         'Gesehen, nicht erledigt: 1',
       ]);
+      // Of an open task: 10 kg/ha on 0.8 ha.
+      expect(find.textContaining('Bestand 4 kg, für offene Aufgaben nötig 8 kg'), findsOneWidget);
       expect(find.text('Offene Mängel: 1 · Wartung fällig: 1'), findsOneWidget);
       expect(find.text('Schlauch undicht, Ölwechsel'), findsOneWidget);
       expect(find.text('In 3 Tagen fällig'), findsOneWidget);
@@ -251,7 +255,7 @@ void main() {
       expect(find.text(_nothing), findsNothing);
     });
 
-    testWidgets('admin: then the yearly survey, other tasks, plans and the season', (tester) async {
+    testWidgets('admin: then the yearly survey, other tasks and the season', (tester) async {
       await _show(tester, _busy());
       _inOrder(tester, [
         'Arbeit starten',
@@ -260,7 +264,6 @@ void main() {
         'WEITERE AUFGABEN',
         'Später',
         'Ohne Datum',
-        'OFFENE SPRITZPLÄNE',
         'Zu den Auswertungen',
       ]);
       expect(find.textContaining('6.240,00'), findsOneWidget);
@@ -284,7 +287,6 @@ void main() {
     testWidgets('staff: neither figures nor survey nor new tasks', (tester) async {
       await _show(tester, _busy(role: Role.staff));
       expect(find.text('Verspätet'), findsOneWidget);
-      expect(find.text('OFFENE SPRITZPLÄNE'), findsOneWidget);
       expect(find.text('Alle anzeigen (10)'), findsOneWidget);
       for (final t in ['Aufgabe anlegen', 'Zu den Auswertungen', 'Offen: Weinbau 2, Ackerbau 1']) {
         expect(find.text(t), findsNothing, reason: t);
@@ -302,7 +304,6 @@ void main() {
         expect(find.text(t), findsNothing, reason: t);
       }
       expect(find.text('Pflanzenschutz aufzeichnen'), findsNothing);
-      expect(find.text('OFFENE SPRITZPLÄNE'), findsNothing);
       expect(find.text('Zu den Auswertungen'), findsNothing);
     });
 

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:schlagkartei/assistant/prefill.dart';
 import 'package:schlagkartei/auth/app_services.dart';
 import 'package:schlagkartei/auth/auth_controller.dart';
 import 'package:schlagkartei/auth/farm_profiles.dart';
@@ -15,8 +16,7 @@ import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations_de.dart';
 import 'package:schlagkartei/ui/products/product_texts.dart';
 import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
-import 'package:schlagkartei/ui/spray/spray_plan_edit_screen.dart';
-import 'package:schlagkartei/ui/spray/spray_plan_screen.dart';
+import 'package:schlagkartei/ui/tasks/task_edit_screen.dart';
 import 'package:schlagkartei/ui/theme.dart';
 import 'package:schlagkartei/ui/widgets/select_field.dart';
 import 'package:schlagkartei/ui/work/work_session_edit_screen.dart';
@@ -26,7 +26,7 @@ import 'package:schlagkartei/ui/work/work_session_edit_screen.dart';
 class _Server {
   Object? saved;
   final season = seasonOf(berlinToday());
-  Map<String, Object?>? plan;
+  Map<String, Object?>? task;
 
   /// Three maize fields and a product for silage maize only.
   var maize = false;
@@ -157,11 +157,22 @@ class _Server {
         'active': true,
       },
     ],
-    ('GET', '/api/v1/admin/spray-plans') => [?plan],
+    ('GET', '/api/v1/tasks') => [?task],
+    ('GET', '/api/v1/work-types') || ('GET', '/api/v1/admin/work-types') => [
+      {
+        'id': 'pp',
+        'key': 'plant_protection',
+        'name_l10n': {'de': 'Pflanzenschutz'},
+        'category': 'machine',
+        'counts_area': true,
+        'active': true,
+        'version': 1,
+      },
+    ],
     ('GET', '/api/v1/admin/machines') => [
       for (final name in machines) {'id': name, 'name': name, 'active': true, 'version': 1},
     ],
-    ('POST', '/api/v1/admin/spray-plans') => saved = body,
+    ('POST', '/api/v1/admin/tasks') => saved = body,
     ('GET', _) => const <Object?>[],
     _ => null,
   };
@@ -223,19 +234,15 @@ void main() {
 
   Finder chip(String text) => find.widgetWithText(FilterChip, text);
 
-  Future<void> chooseWheat(WidgetTester tester) async {
-    await tap(tester, find.text(l10n.farmTypeArable));
-    await tap(tester, chip('Winterweichweizen'));
-  }
-
   Future<void> choosePlot(WidgetTester tester, String name) async {
-    await tap(tester, find.text(l10n.sprayPlotsChoose));
+    final button = find.text(l10n.sprayPlotsChoose);
+    await tap(tester, button.evaluate().isEmpty ? find.text(l10n.sprayPlots).last : button);
     await tap(tester, find.text(name).last);
     await tap(tester, find.textContaining('Fertig ('));
   }
 
   testWidgets('the choice narrows plots and products and drops nothing by itself', (tester) async {
-    await open(tester, const SprayPlanEditScreen());
+    await open(tester, const SprayApplicationEditScreen());
     await tap(tester, find.text(l10n.farmTypeArable));
     // The crops the farm grows this season; the field without one is named.
     expect(chip('Winterweichweizen'), findsOneWidget);
@@ -265,16 +272,16 @@ void main() {
     await tap(tester, chip('Zuckerrübe'));
     expect(find.text(l10n.treatPlotMismatch('Langer Acker')), findsOneWidget);
     expect(find.text(l10n.treatProductMismatch('Halmfest')), findsOneWidget);
-    expect(find.textContaining('Langer Acker · '), findsOneWidget);
+    expect(find.widgetWithText(CheckboxListTile, 'Langer Acker'), findsOneWidget);
     // The product stands above the plots; each notice removes only its own.
     await tap(tester, find.text(l10n.treatRemove).last);
     expect(find.text(l10n.treatProductMismatch('Halmfest')), findsOneWidget);
-    expect(find.textContaining('Langer Acker · '), findsNothing);
+    expect(find.widgetWithText(CheckboxListTile, 'Langer Acker'), findsNothing);
   });
 
   testWidgets('a product for silage maize is not offered for grain maize', (tester) async {
     server.maize = true;
-    await open(tester, const SprayPlanEditScreen());
+    await open(tester, const SprayApplicationEditScreen());
     await tap(tester, find.text(l10n.farmTypeArable));
     await tap(tester, chip('Körnermais'));
     await tap(tester, find.text(l10n.sprayProductAdd));
@@ -301,9 +308,8 @@ void main() {
     expect(find.textContaining(l10n.uncheckedPurpose), findsOneWidget);
   });
 
-  testWidgets('stage and use are chosen, checked and saved with the plan', (tester) async {
-    await open(tester, const SprayPlanEditScreen());
-    await chooseWheat(tester);
+  testWidgets('stage and use are chosen, checked and saved with the task', (tester) async {
+    await open(tester, const TaskEditScreen(prefill: TaskPrefill(workTypeKey: 'plant_protection')));
     await choosePlot(tester, 'Langer Acker');
     await tap(tester, find.text(l10n.sprayProductAdd));
     await tap(tester, find.text('Halmfest'));
@@ -315,13 +321,15 @@ void main() {
     expect(find.text(l10n.rulesOther(1)), findsOneWidget);
     expect(find.text(l10n.rulesFooter), findsOneWidget);
 
+    await tester.ensureVisible(find.text(l10n.formMore));
+    await tap(tester, find.text(l10n.formMore));
     await tap(tester, find.byTooltip(l10n.bbchPick));
     await tap(tester, find.textContaining('3 · '));
     await tap(tester, find.text('2-Knoten-Stadium'));
     expect(find.text('2-Knoten-Stadium'), findsOneWidget);
     expect(find.text(l10n.warnDepends('Halmfest', 'BBCH').replaceFirst('', '• ')), findsOneWidget);
 
-    await tap(tester, find.byType(SelectField<String>));
+    await tap(tester, find.byType(SelectField<String>).last);
     await tap(tester, find.textContaining('Rost · ').last);
     expect(find.textContaining('Nicht für jeden Schaderreger'), findsNothing);
 
@@ -330,47 +338,48 @@ void main() {
     await tester.tap(find.text(l10n.save));
     await tester.pump();
     final saved = server.saved! as Map<String, dynamic>;
-    expect(saved['bbch_stage'], '32');
-    expect(saved['plot_crops'], [
+    final treatment = saved['treatment'] as Map<String, dynamic>;
+    expect(treatment['bbch_stage'], '32');
+    expect(treatment['plot_crops'], [
       {'plot_id': 'a1', 'season': server.season, 'crop_eppo_code': 'TRZAW'},
     ]);
-    expect((saved['items'] as List<dynamic>).single, {
+    expect((saved['materials'] as List<dynamic>).single, {
       'product_id': '1',
-      'dose_per_ha': 1.0,
+      'amount_per_ha': 1.0,
       'use_ids': ['u2'],
     });
     await tester.pumpAndSettle();
-    tester.takeException(); // Opening the saved plan needs the router.
+    tester.takeException(); // Leaving the form needs the router.
   });
 
-  testWidgets('application and plan show the use planned; other stages stay possible', (
+  testWidgets('application and task show the use planned; other stages stay possible', (
     tester,
   ) async {
     final today = berlinToday();
-    server.plan = {
-      'id': 'plan',
-      'planned_date': today.toIso8601String().substring(0, 10),
+    server.task = {
+      'id': 't',
+      'work_type_id': 'pp',
+      'due_date': today.toIso8601String().substring(0, 10),
       'plot_ids': ['a1'],
-      'treated_share_pct': 100,
-      'water_l_per_ha': 300,
-      'tank_volume_l': 1000,
-      'status': 'released',
       'version': 1,
-      'bbch_stage': '32',
-      'plot_crops': [
-        {'plot_id': 'a1', 'season': server.season, 'crop_eppo_code': 'HORVW'},
-      ],
-      'items': [
+      'treatment': {
+        'treated_share_pct': 100,
+        'water_l_per_ha': 300,
+        'tank_volume_l': 1000,
+        'bbch_stage': '32',
+        'plot_crops': [
+          {'plot_id': 'a1', 'season': server.season, 'crop_eppo_code': 'HORVW'},
+        ],
+      },
+      'materials': [
         {
-          'id': 'i',
           'product_id': '1',
-          'dose_per_ha': 1,
-          'position': 0,
+          'amount_per_ha': 1,
           'use_ids': ['u2'],
         },
       ],
     };
-    await open(tester, const SprayApplicationEditScreen(planId: 'plan'));
+    await open(tester, const SprayApplicationEditScreen(taskId: 't'));
     // The crop of the plot was changed after planning.
     expect(
       find.text(l10n.treatCropChanged('Langer Acker', 'Wintergerste', 'Winterweichweizen')),
@@ -388,8 +397,8 @@ void main() {
     expect(find.text(l10n.bbchNotListed('38', 'Getreide')), findsOneWidget);
     expect(find.text(l10n.applBbchInvalid), findsNothing);
 
-    await open(tester, const SprayPlanScreen(planId: 'plan'));
-    expect(find.textContaining('BBCH 31 bis 69'), findsOneWidget);
+    await open(tester, const TaskEditScreen(taskId: 't'));
+    expect(find.textContaining('BBCH 31 bis 69'), findsWidgets);
     expect(find.textContaining('BBCH 13 bis 29'), findsNothing);
   });
 

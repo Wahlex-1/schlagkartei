@@ -8,15 +8,13 @@ import '../data/database.dart';
 import '../sync/sync_api.dart';
 import 'fertilising.dart';
 
-/// Fertiliser plans and records, independent of the platform (ADR-013, ADR-091).
+/// Fertiliser records, independent of the platform (ADR-013, ADR-091).
 abstract class FertilisingRepository {
-  /// Active plans, newest first.
-  Stream<List<FertiliserPlanInfo>> watchPlans();
-
   /// All records of a harvest year including reversals.
   Stream<List<FertiliserRecordInfo>> watchRecords(int season);
 
-  /// Plots with a record per plan, over all harvest years.
+  /// Plots with an older record that names a plan, by plan and over all harvest years:
+  /// that is how the task made from the plan finds it (ADR-124).
   Stream<Map<String, Set<String>>> watchRecordedPlots();
 
   /// Stores rows together, in the given order (a reversal before its new row).
@@ -55,29 +53,6 @@ class LocalFertilisingRepository implements FertilisingRepository {
 
   /// Asks the sync to run soon; must not block the caller.
   final void Function() onWritten;
-
-  @override
-  Stream<List<FertiliserPlanInfo>> watchPlans() =>
-      (db.select(db.localFertiliserPlans)
-            ..where((p) => p.active.equals(true))
-            ..orderBy([(p) => OrderingTerm.desc(p.plannedDate)]))
-          .watch()
-          .map(
-            (rows) => [
-              for (final r in rows)
-                FertiliserPlanInfo(
-                  id: r.id,
-                  plannedDate: r.plannedDate.toUtc(),
-                  plotIds: [for (final p in jsonDecode(r.plotIds) as List<dynamic>) p as String],
-                  productId: r.productId,
-                  amountKgPerHa: r.amountKgPerHa,
-                  notes: r.notes,
-                  status: FertiliserPlanStatus.fromWire(r.status),
-                  active: r.active,
-                  version: r.version,
-                ),
-            ],
-          );
 
   @override
   Stream<List<FertiliserRecordInfo>> watchRecords(int season) =>
@@ -167,15 +142,6 @@ class RemoteFertilisingRepository implements FertilisingRepository {
       yield await load();
     }
   }
-
-  @override
-  Stream<List<FertiliserPlanInfo>> watchPlans() => _watch(() async {
-    if (!enabled) return const <FertiliserPlanInfo>[];
-    return [
-      for (final p in await api.get('/api/v1/admin/fertilising/plans') as List<dynamic>)
-        FertiliserPlanInfo.fromJson(p as Map<String, dynamic>),
-    ];
-  });
 
   @override
   Stream<List<FertiliserRecordInfo>> watchRecords(int season) => _watch(() async {

@@ -18,7 +18,6 @@ import 'package:schlagkartei/plots/plot.dart';
 import 'package:schlagkartei/products/product.dart';
 import 'package:schlagkartei/reports/report.dart';
 import 'package:schlagkartei/spray/spray_application.dart';
-import 'package:schlagkartei/spray/spray_plan.dart';
 import 'package:schlagkartei/sync/server_features.dart';
 import 'package:schlagkartei/tasks/task.dart';
 import 'package:schlagkartei/ui/alerts/alert_texts.dart';
@@ -35,7 +34,6 @@ import 'package:schlagkartei/ui/reports/reports_screen.dart';
 import 'package:schlagkartei/ui/shell/app_shell.dart';
 import 'package:schlagkartei/ui/shell/farm_switcher.dart';
 import 'package:schlagkartei/ui/spray/application_texts.dart';
-import 'package:schlagkartei/ui/spray/spray_texts.dart';
 import 'package:schlagkartei/ui/stock/stock_section.dart';
 import 'package:schlagkartei/ui/tasks/task_texts.dart';
 import 'package:schlagkartei/ui/theme.dart';
@@ -61,7 +59,6 @@ class OverviewFarm {
     this.machineEvents = const [],
     this.products = const [],
     this.stock = const {},
-    this.plans = const [],
     this.applications = const [],
     this.live,
     this.backup,
@@ -87,7 +84,6 @@ class OverviewFarm {
   final List<MachineEventInfo> machineEvents;
   final List<ProductInfo> products;
   final Map<String, double> stock;
-  final List<SprayPlanInfo> plans;
   final List<SprayApplicationInfo> applications;
   final LiveWork? live;
   final BackupTrouble? backup;
@@ -140,9 +136,7 @@ class OverviewFarm {
       machineEventsProvider.overrideWith((ref) => Stream.value(machineEvents)),
       productsProvider.overrideWith((ref) => Stream.value(products)),
       stockProvider.overrideWith((ref) => stockStream?.call() ?? Stream.value(stock)),
-      sprayPlansProvider.overrideWith((ref) => Stream.value(plans)),
       sprayApplicationsProvider.overrideWith((ref) => Stream.value(applications)),
-      fertPlansProvider.overrideWith((ref) => Stream.value(const [])),
       fertRecordedPlotsProvider.overrideWith((ref) => Stream.value(const {})),
       fertRecordsProvider.overrideWith((ref, season) => Stream.value(const [])),
       backupTroubleProvider.overrideWith((ref) async => role == Role.admin ? backup : null),
@@ -263,6 +257,7 @@ TaskInfo task(
   List<String> assigned = const ['me'],
   TaskPriority priority = TaskPriority.normal,
   bool released = true,
+  List<TaskMaterial> materials = const [],
 }) => TaskInfo(
   id: id,
   title: title ?? id,
@@ -272,6 +267,7 @@ TaskInfo task(
   dueDate: due == null ? null : inDays(due),
   priority: priority,
   released: released,
+  materials: materials,
   active: true,
   version: 1,
 );
@@ -316,22 +312,6 @@ AlertInfo alert(
       ),
   ],
 );
-
-SprayPlanInfo sprayPlan(String id, int day, Map<String, double> doses, {bool draft = false}) =>
-    SprayPlanInfo(
-      id: id,
-      plannedDate: inDays(day),
-      plotIds: const ['p1', 'p2'],
-      treatedSharePct: 100,
-      waterLPerHa: 400,
-      tankVolumeL: 1000,
-      status: draft ? SprayPlanStatus.draft : SprayPlanStatus.released,
-      items: [
-        for (final (i, MapEntry(:key, :value)) in doses.entries.indexed)
-          SprayPlanItemInfo(productId: key, dosePerHa: value, position: i),
-      ],
-      version: 1,
-    );
 
 ProductInfo product(String id, String name) => ProductInfo(
   id: id,

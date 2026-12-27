@@ -375,14 +375,14 @@ void main() {
 
     test('plant protection for the treated share of the plots without a record', () {
       final t = _task('t', treatment: const TaskTreatment(treatedSharePct: 50));
-      PlanNeed need({Set<String> recorded = const {}}) => taskNeed(
+      TaskNeed need({Set<String> recorded = const {}}) => taskNeed(
         t,
         kind: RecordKind.spray,
         areasM2: areas,
         products: const {},
         recorded: recorded,
       );
-      expect((need().planId, need().quantities['x']), ('t', 3));
+      expect((need().taskId, need().quantities['x']), ('t', 3));
       expect(need(recorded: {'p1'}).quantities, {'x': 1});
       // Without details the whole area is treated.
       expect(
@@ -444,40 +444,34 @@ void main() {
         products: products,
       );
       expect(
-        {for (final n in needs) n.planId: n.quantities['x']},
+        {for (final n in needs) n.taskId: n.quantities['x']},
         {'open': 4, 'draft': 6, 'begun': 2},
       );
     });
 
-    test('a plan that became a task is not counted twice', () async {
-      expect(
-        convertedPlans([_task('a', spray: 's1'), _task('b', spray: 's2', materials: const [])]),
-        {'s1'},
-      );
-      Future<Map<String?, double?>> needs(Role role, {required bool released}) async {
+    test('the needs of the farm: drafts only where they are seen', () async {
+      Future<Iterable<String?>> needs(Role role) async {
         final container = ProviderContainer(
           overrides: farm.OverviewFarm(
             role: role,
             plots: [farm.plot('p1', 'Kirchberg'), farm.plot('p2', 'Sonnenhang')],
-            tasks: [_task('t', type: 'plant_protection', spray: 's1', released: released)],
-            plans: [
-              farm.sprayPlan('s1', 1, {'x': 2}),
-              farm.sprayPlan('s2', 1, {'x': 2}),
+            tasks: [
+              _task('t', type: 'plant_protection'),
+              _task('draft', type: 'plant_protection', released: false),
+              _task('other', type: 'pruning'),
             ],
           ).overrides,
         );
         addTearDown(container.dispose);
-        container.listen(openPlanNeedsProvider, (_, _) {});
+        container.listen(openTaskNeedsProvider, (_, _) {});
         for (var i = 0; i < 30; i++) {
           await Future<void>.delayed(Duration.zero);
         }
-        return {for (final n in container.read(openPlanNeedsProvider)) n.planId: n.quantities['x']};
+        return [for (final n in container.read(openTaskNeedsProvider)) n.taskId];
       }
 
-      final admin = await needs(Role.admin, released: false);
-      expect(admin.keys, ['t', 's2']);
-      expect(admin['t'], admin['s2']);
-      expect((await needs(Role.staff, released: true)).keys, ['t', 's2']);
+      expect(await needs(Role.admin), ['t', 'draft']);
+      expect(await needs(Role.staff), ['t']);
     });
   });
 

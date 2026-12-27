@@ -138,7 +138,7 @@ enum Area {
     overview => '/overview',
     plots => '/',
     work => '/tasks',
-    spray => '/spray-plans',
+    spray => '/spray-applications',
     products => '/products',
     alerts => '/alerts',
     machines => '/machines',
@@ -194,9 +194,7 @@ enum Area {
     if (under('/overview')) return overview;
     if (location == '/' || under('/plots')) return plots;
     if (under('/tasks') || under('/work') || under('/live')) return work;
-    if (under('/spray-plans') || under('/spray-applications') || under('/products')) {
-      return spray;
-    }
+    if (under('/spray-applications') || under('/products')) return spray;
     if (under('/alerts')) return alerts;
     if (under('/machines') || under('/admin/machines')) return machines;
     if (under('/reports')) return reports;
@@ -249,7 +247,6 @@ const tabRoots = {
   '/',
   '/tasks',
   '/work',
-  '/spray-plans',
   '/spray-applications',
   '/products',
   '/fertilising',

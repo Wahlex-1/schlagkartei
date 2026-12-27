@@ -164,10 +164,10 @@ class TaskInfo {
   final List<String> assignedUserIds;
   final String? notes;
 
-  /// Set on the task of a released spray plan; it is done by applications.
+  /// The spray plan the task was made from before ADR-124; old records name only that.
   final String? sprayPlanId;
 
-  /// Set on the task of a released fertiliser plan (ADR-091).
+  /// The same for a fertiliser plan.
   final String? fertiliserPlanId;
 
   /// Done only by its plant protection application or fertiliser records, not by

@@ -1,7 +1,6 @@
 import '../alerts/alert.dart';
 import '../core/units.dart';
 import '../reports/report.dart';
-import '../spray/spray_plan.dart';
 import '../tasks/task.dart';
 
 /// Figures of the overview page (ADR-067). Everything here is computed from
@@ -84,26 +83,20 @@ List<TaskInfo> pendingTasks(
   });
 }
 
-/// Plans not yet done, the earliest planned day first.
-List<SprayPlanInfo> openSprayPlans(Iterable<SprayPlanInfo> plans) => [
-  for (final p in plans)
-    if (p.status != SprayPlanStatus.done) p,
-]..sort((a, b) => a.plannedDate.compareTo(b.plannedDate));
-
-/// A product whose stock is negative or does not cover the open plans.
+/// A product whose stock is negative or does not cover the open tasks.
 class StockShortage {
   const StockShortage({required this.productId, required this.available, required this.needed});
 
   final String productId;
   final double available;
 
-  /// Total of all open plans; 0 when none uses the product.
+  /// Total of all open tasks; 0 when none uses the product.
   final double needed;
 
   bool get negative => available < -1e-9;
 }
 
-/// [needs] are the quantities of every open plan by product id, as the tank
+/// [needs] are the quantities of every open task by product id, as the tank
 /// calculator gives them.
 List<StockShortage> stockShortages(Map<String, double> stock, Iterable<Map<String, double>> needs) {
   final needed = <String, double>{};

@@ -132,7 +132,7 @@ class SprayApplicationInfo {
   final String id;
   final String? planId;
 
-  /// The task this record makes done (ADR-112); not set for those of a plan.
+  /// The task this record makes done (ADR-112); older ones name only their plan.
   final String? taskId;
   final String applicatorUserId;
 
@@ -201,19 +201,6 @@ List<SprayApplicationInfo> visibleApplications(Iterable<SprayApplicationInfo> al
     for (final a in all)
       if (!a.isReversal && !reversed.contains(a.id) && a.syncState != RowSyncState.rejected) a,
   ];
-}
-
-/// Plots of [planId] with a valid application.
-Set<String> recordedPlots(Iterable<SprayApplicationInfo> all, String planId) {
-  final reversed = reversedApplications(all);
-  return {
-    for (final a in all)
-      if (a.planId == planId &&
-          !a.isReversal &&
-          !reversed.contains(a.id) &&
-          a.syncState != RowSyncState.rejected)
-        for (final p in a.plots) p.plotId,
-  };
 }
 
 /// An application to store, with the stock consumption it books.

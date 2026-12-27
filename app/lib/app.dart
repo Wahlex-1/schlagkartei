@@ -29,7 +29,6 @@ import 'ui/assistant/connections_screen.dart';
 import 'ui/assistant/draft_screen.dart';
 import 'ui/enroll_screen.dart';
 import 'ui/fertilising/fert_need_screen.dart';
-import 'ui/fertilising/fert_plan_screen.dart';
 import 'ui/fertilising/fert_record_screen.dart';
 import 'ui/fertilising/fert_settings_screens.dart';
 import 'ui/fertilising/fert_texts.dart';
@@ -67,9 +66,6 @@ import 'ui/splash_screen.dart';
 import 'ui/spray/spray_application_edit_screen.dart';
 import 'ui/spray/spray_application_screen.dart';
 import 'ui/spray/spray_applications_screen.dart';
-import 'ui/spray/spray_plan_edit_screen.dart';
-import 'ui/spray/spray_plan_screen.dart';
-import 'ui/spray/spray_plans_screen.dart';
 import 'ui/tasks/task_edit_screen.dart';
 import 'ui/tasks/task_screen.dart';
 import 'ui/tasks/tasks_screen.dart';
@@ -94,21 +90,24 @@ class PendingEnrollLink extends Notifier<EnrollLink?> {
   void set(EnrollLink? link) => state = link;
 }
 
+/// Where the spray and fertiliser plans were (ADR-124).
+const _oldPlanPaths = ['/spray-plans', '/fertilising/plans'];
+
 /// Master data is maintained by `admin` only (CLAUDE.md rule 4).
 bool _adminOnly(String path) =>
-    path.startsWith('/admin') ||
-    path == '/plots/new' ||
-    path == '/plots/groups' ||
-    path == '/plots/import' ||
-    path == '/products/bvl' ||
-    path == '/reports' ||
-    path == '/reports/benchmark' ||
-    path == '/spray-plans/new' ||
-    path.endsWith('/edit') ||
-    path.endsWith('/parcels') ||
-    path.endsWith('/outline') ||
-    // Need, plans and settings of fertilising; records are open to staff (ADR-091).
-    (path.startsWith('/fertilising/') && !path.startsWith('/fertilising/records'));
+    !_oldPlanPaths.any(path.startsWith) &&
+    (path.startsWith('/admin') ||
+        path == '/plots/new' ||
+        path == '/plots/groups' ||
+        path == '/plots/import' ||
+        path == '/products/bvl' ||
+        path == '/reports' ||
+        path == '/reports/benchmark' ||
+        path.endsWith('/edit') ||
+        path.endsWith('/parcels') ||
+        path.endsWith('/outline') ||
+        // Need and settings of fertilising; records are open to staff (ADR-091).
+        (path.startsWith('/fertilising/') && !path.startsWith('/fertilising/records')));
 
 final routerProvider = Provider<GoRouter>((ref) {
   final refresh = ValueNotifier<int>(0);
@@ -206,7 +205,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'records/new',
                 builder: (_, state) => FertRecordScreen(
-                  planId: state.uri.queryParameters['plan'],
                   taskId: state.uri.queryParameters['task'],
                   plotIds: state.uri.queryParameters['plots']?.split(','),
                   draft: state.extra is DoneTaskDraft ? state.extra! as DoneTaskDraft : null,
@@ -227,33 +225,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                   season: int.tryParse(state.uri.queryParameters['season'] ?? ''),
                 ),
               ),
-              GoRoute(path: 'plans/new', builder: (_, _) => const FertPlanScreen()),
-              GoRoute(
-                path: 'plans/:id',
-                builder: (_, state) => FertPlanScreen(planId: state.pathParameters['id']),
-              ),
               GoRoute(path: 'fertilisers', builder: (_, _) => const FertilisersScreen()),
               GoRoute(path: 'zones', builder: (_, _) => const FertZonesScreen()),
               GoRoute(path: 'rules', builder: (_, _) => const FertRulesScreen()),
             ],
           ),
-          GoRoute(
-            path: '/spray-plans',
-            builder: (_, _) => const SprayPlansScreen(),
-            routes: [
-              GoRoute(path: 'new', builder: (_, _) => const SprayPlanEditScreen()),
-              GoRoute(
-                path: ':id',
-                builder: (_, state) => SprayPlanScreen(planId: state.pathParameters['id']!),
-                routes: [
-                  GoRoute(
-                    path: 'edit',
-                    builder: (_, state) => SprayPlanEditScreen(planId: state.pathParameters['id']),
-                  ),
-                ],
-              ),
-            ],
-          ),
+          // Plans are tasks since ADR-124; their old addresses still lead somewhere.
+          for (final path in _oldPlanPaths) ...[
+            GoRoute(path: path, redirect: (_, _) => '/tasks'),
+            GoRoute(path: '$path/:rest(.*)', redirect: (_, _) => '/tasks'),
+          ],
           GoRoute(
             path: '/spray-applications',
             builder: (_, _) => const SprayApplicationsScreen(),
@@ -261,7 +242,6 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: 'new',
                 builder: (_, state) => SprayApplicationEditScreen(
-                  planId: state.uri.queryParameters['plan'],
                   taskId: state.uri.queryParameters['task'],
                   plotIds: state.uri.queryParameters['plots']?.split(','),
                   draft: state.extra is DoneTaskDraft ? state.extra! as DoneTaskDraft : null,

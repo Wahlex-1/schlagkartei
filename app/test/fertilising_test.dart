@@ -5,6 +5,7 @@ import 'package:schlagkartei/fertilising/fertilising.dart';
 import 'package:schlagkartei/fertilising/fertilising_repository.dart';
 import 'package:schlagkartei/sync/sync_api.dart';
 import 'package:schlagkartei/sync/sync_service.dart';
+import 'package:schlagkartei/tasks/plan_materials.dart';
 import 'package:schlagkartei/tasks/task_repository.dart';
 
 class _Server implements SyncApi {
@@ -57,21 +58,6 @@ void main() {
     expect(validFertiliserRecords([old, reversal, corrected]).map((r) => r.id), ['c']);
     // 250 kg/ha on 2.303 ha
     expect(corrected.amountKg, closeTo(575.75, 0.001));
-  });
-
-  test('a plan gives the kg for each plot', () {
-    final plan = FertiliserPlanInfo.fromJson(const {
-      'id': 'plan1',
-      'planned_date': '2026-04-10',
-      'plot_ids': ['p1'],
-      'product_id': 'npk',
-      'amount_kg_per_ha': '300.00',
-      'status': 'released',
-      'active': true,
-      'version': 2,
-    });
-    expect(plan.status, FertiliserPlanStatus.released);
-    expect(plan.kgFor(8000), 240);
   });
 
   group('on the device', () {
@@ -128,9 +114,9 @@ void main() {
       ];
       await sync.run();
       final repo = LocalFertilisingRepository(db: db, deviceId: 'd1', onWritten: () {});
-      final [plan] = await repo.watchPlans().first;
-      expect(plan.plotIds, ['p1', 'p2']);
-      expect(plan.amountKgPerHa, 300);
+      final plan = (await watchPlanMaterials(db).first)['plan1']!;
+      expect((plan.materials.single.productId, plan.materials.single.amountPerHa), ('npk', 300));
+      expect(plan.treatment, isNull);
       final tasks = LocalTaskRepository(db: db, deviceId: 'd1', onWritten: () {});
       expect((await tasks.watchTasks().first).single.fertiliserPlanId, 'plan1');
 

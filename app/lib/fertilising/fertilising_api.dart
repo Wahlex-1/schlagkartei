@@ -106,21 +106,11 @@ class FertilisingApi {
   Future<void> saveRules(int season, int? version, Map<String, Object?> overrides) =>
       api.put('$_base/rules?season=$season', body: {'version': version, 'overrides': overrides});
 
-  // plans
-
-  Future<List<PlanDetail>> plans() async => [
-    for (final p in await api.get('$_base/plans') as List<dynamic>)
-      PlanDetail.fromJson(p as Map<String, dynamic>),
-  ];
-
-  Future<List<PlanPlot>> previewPlan(Map<String, Object?> body) async => [
-    for (final p in await api.post('$_base/plans/preview', body: body) as List<dynamic>)
-      PlanPlot.fromJson(p as Map<String, dynamic>),
-  ];
+  // limits of a task
 
   /// Limits of every plot for the fertilisers of a task (ADR-124); records of [taskId]
   /// itself are not counted as spread before.
-  Future<List<PlanPlot>> previewTask({
+  Future<List<PlotLimits>> previewTask({
     required DateTime day,
     required List<String> plotIds,
     required List<TaskMaterial> materials,
@@ -137,23 +127,8 @@ class FertilisingApi {
         'task_id': ?taskId,
       },
     ) as List<dynamic>)
-      PlanPlot.fromJson(p as Map<String, dynamic>),
+      PlotLimits.fromJson(p as Map<String, dynamic>),
   ];
-
-  Future<PlanDetail> savePlan(String? id, Map<String, Object?> body) async => PlanDetail.fromJson(
-    await (id == null
-            ? api.post('$_base/plans', body: body)
-            : api.put('$_base/plans/$id', body: body))
-        as Map<String, dynamic>,
-  );
-
-  Future<PlanDetail> patchPlan(String id, int version, {String? status, bool? active}) async =>
-      PlanDetail.fromJson(
-        await api.patch(
-          '$_base/plans/$id',
-          body: {'version': version, 'status': ?status, 'active': ?active},
-        ) as Map<String, dynamic>,
-      );
 
   // records (writes of `admin` online; devices use the repository)
 
@@ -599,8 +574,9 @@ class Warning {
   final Map<String, dynamic> params;
 }
 
-class PlanPlot {
-  const PlanPlot({
+/// What the rules say about one plot for the fertilisers entered.
+class PlotLimits {
+  const PlotLimits({
     required this.plotId,
     required this.plotName,
     required this.areaM2,
@@ -616,7 +592,7 @@ class PlanPlot {
     this.remainingP2o5,
   });
 
-  factory PlanPlot.fromJson(Map<String, dynamic> j) => PlanPlot(
+  factory PlotLimits.fromJson(Map<String, dynamic> j) => PlotLimits(
     plotId: j['plot_id'] as String,
     plotName: j['plot_name'] as String,
     areaM2: _num(j['area_m2']) ?? 0,
@@ -648,48 +624,4 @@ class PlanPlot {
   final double? remainingP2o5;
   final bool recorded;
   final List<Warning> warnings;
-}
-
-class PlanDetail {
-  const PlanDetail({
-    required this.id,
-    required this.plannedDate,
-    required this.plotIds,
-    required this.productId,
-    required this.productName,
-    required this.amountKgPerHa,
-    required this.status,
-    required this.version,
-    required this.totalKg,
-    required this.plots,
-    this.notes,
-  });
-
-  factory PlanDetail.fromJson(Map<String, dynamic> j) => PlanDetail(
-    id: j['id'] as String,
-    plannedDate: _day(j['planned_date'])!,
-    plotIds: [for (final p in j['plot_ids'] as List<dynamic>) p as String],
-    productId: j['product_id'] as String,
-    productName: j['product_name'] as String,
-    amountKgPerHa: _num(j['amount_kg_per_ha']) ?? 0,
-    notes: j['notes'] as String?,
-    status: j['status'] as String,
-    version: j['version'] as int,
-    totalKg: _num(j['total_kg']) ?? 0,
-    plots: [
-      for (final p in j['plots'] as List<dynamic>) PlanPlot.fromJson(p as Map<String, dynamic>),
-    ],
-  );
-
-  final String id;
-  final DateTime plannedDate;
-  final List<String> plotIds;
-  final String productId;
-  final String productName;
-  final double amountKgPerHa;
-  final String? notes;
-  final String status;
-  final int version;
-  final double totalKg;
-  final List<PlanPlot> plots;
 }

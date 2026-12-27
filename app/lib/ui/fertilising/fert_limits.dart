@@ -12,18 +12,18 @@ import 'fert_texts.dart';
 /// where there is nothing to say.
 String fertLimitText(
   AppLocalizations l10n,
-  PlanPlot row,
+  PlotLimits row,
   String locale, {
   bool showRecorded = true,
 }) => [
   if (row.needName != null && row.nLimit != null)
-    l10n.fertPlanNLine(
+    l10n.fertNLine(
       kgHa(row.applied['n_available'] ?? 0, locale),
       kgHa(row.planned['n_available'] ?? 0, locale),
       kgHa(row.nLimit!, locale),
     ),
   if (row.remainingN case final r?) l10n.fertRemaining(kgHa(r, locale)),
-  if (row.recorded && showRecorded) l10n.fertPlanPlotRecorded,
+  if (row.recorded && showRecorded) l10n.fertPlotRecorded,
   for (final w in row.warnings) fertWarningText(l10n, w, locale),
 ].join('\n');
 
@@ -55,7 +55,7 @@ class _FertLimitsState extends ConsumerState<FertLimits> {
   static const _wait = Duration(milliseconds: 350);
 
   Timer? _debounce;
-  List<PlanPlot> _rows = const [];
+  List<PlotLimits> _rows = const [];
 
   /// What was asked last, so that only changes ask again.
   late String _asked = _question(widget);

@@ -226,7 +226,6 @@
   "plotRowSpacing": "Zeilenbreite (m)",
   "plotVineSpacing": "Stockabstand (m)",
   "plotRowAzimuth": "Zeilenrichtung (°)",
-  "plotTrainingSystem": "Erziehung",
   "plotCropIn": "Kultur {season}",
   "@plotCropIn": {
     "placeholders": {
@@ -311,6 +310,7 @@
   "saved": "Gespeichert.",
   "add": "Hinzufügen",
   "versionConflict": "Jemand hat den Schlag inzwischen geändert. Bitte neu laden.",
+  "plotGroupVersionConflict": "Jemand hat die Gruppe inzwischen geändert. Bitte neu laden.",
   "yes": "ja",
   "no": "nein",
   "productsTitle": "Mittel",
@@ -489,7 +489,6 @@
   "stockInventory": "Inventur",
   "stockGiveBack": "Rückgabe an Händler",
   "stockDisposal": "Entsorgung",
-  "stockMore": "Weitere Buchung",
   "stockEmpty": "Noch keine Buchungen.",
   "stockDate": "Datum",
   "stockPackageCount": "Anzahl Gebinde",
@@ -606,39 +605,9 @@
       }
     }
   },
-  "navSprayPlans": "Spritzpläne",
-  "sprayPlansTitle": "Spritzpläne",
-  "sprayPlansEmpty": "Noch keine Spritzpläne.",
-  "sprayPlanAdd": "Spritzplan anlegen",
-  "sprayPlanTitle": "Spritzplan {date}",
-  "@sprayPlanTitle": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "sprayStatusDraft": "Entwurf",
-  "sprayStatusReleased": "Freigegeben",
-  "sprayStatusDone": "Erledigt",
   "sprayRelease": "Freigeben",
-  "sprayMarkDone": "Als erledigt markieren",
-  "sprayBackToDraft": "Zurück auf Entwurf",
-  "sprayReopen": "Wieder öffnen",
-  "sprayDelete": "Spritzplan löschen",
-  "sprayDeleteConfirm": "Spritzplan vom {date} löschen?",
-  "@sprayDeleteConfirm": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "sprayEdit": "Bearbeiten",
-  "sprayDate": "Geplant am",
   "sprayPlots": "Schläge",
   "sprayPlotsChoose": "Schläge wählen",
-  "sprayWaterTank": "Wasser und Tank",
   "sprayProductRemove": "{product} entfernen",
   "@sprayProductRemove": {
     "placeholders": {
@@ -674,7 +643,6 @@
   },
   "sprayAuthorisedDoses": "Zugelassen:",
   "sprayNotes": "Notiz (optional)",
-  "sprayTankTitle": "Tankrechner",
   "sprayTotalArea": "Behandelte Fläche: {area}",
   "@sprayTotalArea": {
     "placeholders": {
@@ -787,10 +755,6 @@
   },
   "sprayPickProduct": "Mittel wählen",
   "sprayUnknown": "Unbekannt",
-  "sprayVersionConflict": "Jemand hat den Plan inzwischen geändert. Bitte neu laden.",
-  "sprayDoneLater": "„Erledigt“ wird später automatisch gesetzt, sobald die Anwendungen erfasst sind.",
-  "sprayDraftHint": "Erst nach der Freigabe erscheint der Plan als Aufgabe.",
-  "sprayAll": "Alle",
   "sprayDone": "Fertig",
   "sprayPlotsSearch": "Schlag suchen",
   "plotPickMap": "Karte",
@@ -863,14 +827,6 @@
   },
   "applTitleOne": "Anwendung vom {date}",
   "@applTitleOne": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "applFromPlan": "Aus dem Spritzplan vom {date}",
-  "@applFromPlan": {
     "placeholders": {
       "date": {
         "type": "String"
@@ -962,18 +918,6 @@
   "applReversedSnack": "Anwendung storniert",
   "applReversal": "Storno",
   "applReversed": "storniert",
-  "applOpenPlan": "Spritzplan öffnen",
-  "applProgress": "{done} von {total} Schlägen erfasst",
-  "@applProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "applWarnBbch": "{product}: BBCH {stage} liegt außerhalb des zugelassenen Bereichs ({ranges}).",
   "@applWarnBbch": {
     "placeholders": {
@@ -1016,7 +960,6 @@
   "workInactive": "deaktiviert",
   "workNameRequired": "Bitte einen Namen eingeben.",
   "machinesTitle": "Maschinen",
-  "machinesEmpty": "Noch keine Maschinen.",
   "machineAdd": "Maschine anlegen",
   "machineEdit": "Maschine bearbeiten",
   "machineName": "Name",
@@ -1036,7 +979,6 @@
   "machineServiceLife": "Nutzungsdauer in Jahren (optional)",
   "navWork": "Arbeit",
   "workTitle": "Arbeitsgänge",
-  "workEmpty": "Noch keine Arbeitsgänge erfasst.",
   "workAdd": "Arbeit nachtragen",
   "workChange": "Arbeit ändern",
   "workChangeHint": "Beim Speichern wird der bisherige Eintrag storniert und der geänderte neu gebucht.",
@@ -1098,12 +1040,9 @@
   "workImplement": "Anbaugerät (optional)",
   "workMachineNone": "keine",
   "workSegments": "Schläge und Zeiten",
-  "workAddPlots": "Schläge",
   "workAddTimeSpan": "Zeitraum",
   "workSegmentsRequired": "Bitte mindestens einen Schlag mit Uhrzeit von–bis hinzufügen.",
   "workNoPlot": "ohne Schlag",
-  "workFrom": "von",
-  "workTo": "bis",
   "workAreaFull": "ganz",
   "workAreaRows": "Zeilen",
   "workAreaShare": "Prozent",
@@ -1192,7 +1131,7 @@
   "taskSaved": "Aufgabe gespeichert",
   "taskTitleLabel": "Titel (optional)",
   "taskTitleHint": "Leer: Name der Arbeitsart",
-  "taskFromPlanHint": "Aufgabe aus einem Spritzplan: Arbeitsart, Schläge und Datum folgen dem Plan.",
+  "taskFromPlanHint": "Arbeitsart, Schläge und Datum stammen aus einem Plan auf dem Server. Ändern lassen sie sich erst, wenn der Server aktualisiert ist.",
   "taskDue": "fällig {date}",
   "@taskDue": {
     "placeholders": {
@@ -1245,8 +1184,6 @@
   "tasksLater": "Später",
   "tasksNoDate": "Ohne Termin",
   "taskDescription": "Angaben zur Aufgabe",
-  "timesClear": "Uhrzeit leeren",
-  "taskDoneSwitchHint": "Legt die Aufgabe gleich als abgeschlossen an.",
   "taskAddDone": "Erledigte Aufgabe erfassen",
   "taskDoneOn": "erledigt am {date}",
   "@taskDoneOn": {
@@ -1262,7 +1199,6 @@
   "taskDoneTimeOptionalRecord": "Kann leer bleiben. Ohne Zeit werden Personen und Maschine nicht als Arbeit gebucht, die Aufzeichnung bleibt vollständig.",
   "taskDoneTimeSpan": "Von – bis",
   "taskDoneTimeHours": "Stundenzahl",
-  "taskDoneTimeClear": "Zeit leeren",
   "taskDoneTimeSplit": "gleichmäßig auf die Schläge verteilt",
   "taskDoneSpanIncomplete": "Bitte Beginn und Ende angeben oder beides leeren.",
   "taskDoneFuture": "Das liegt in der Zukunft.",
@@ -1271,7 +1207,7 @@
   "workHoursOnly": "nur Stundenzahl, keine Uhrzeit",
   "taskDoneNext": "Weiter",
   "taskDoneNextSpray": "Als Nächstes folgt die Aufzeichnung: BBCH, Beginn und was sonst noch fehlt. Erst damit wird die Aufgabe gespeichert.",
-  "taskDoneNextFertiliser": "Als Nächstes folgt die Aufzeichnung mit Dünger, Menge und Schlägen. Erst damit wird die Aufgabe gespeichert.",
+  "taskDoneNextFertiliser": "Als Nächstes folgt die Aufzeichnung. Was Sie hier eintragen, steht dort schon. Erst damit wird die Aufgabe gespeichert.",
   "taskDoneSaved": "Aufgabe als erledigt gespeichert",
   "taskDoneOffline": "Keine Verbindung zum Server. Die Eingaben bleiben hier; bitte später noch einmal speichern, doppelt wird dabei nichts.",
   "taskDoneConflict": "Diese Aufgabe ist schon mit anderen Angaben gespeichert. Bitte in der Aufgabenliste nachsehen.",
@@ -1313,6 +1249,8 @@
   "recordWithout": "Ohne Aufzeichnung abhaken",
   "recordWithoutHint": "Zum Beispiel, wenn sie schon woanders steht. An der Aufgabe steht dann „Aufzeichnung fehlt“.",
   "recordLater": "Später erfassen",
+  "recordWithoutTask": "Aufzeichnung ohne Aufgabe",
+  "recordTaskHint": "Steht etwas an? Legen Sie eine Aufgabe mit Mittel, Menge und Schlägen an. Beim Erledigen entsteht daraus die Aufzeichnung.",
   "recordMissing": "Aufzeichnung fehlt",
   "recordMissingFor": "Noch nicht aufgezeichnet: {plots}",
   "@recordMissingFor": {
@@ -1366,12 +1304,10 @@
   "timeFrom": "Von",
   "timeTo": "Bis",
   "noteLabel": "Notiz",
-  "taskDueNone": "Kein Fälligkeitsdatum",
   "taskPriority": "Priorität",
   "taskPriorityLow": "niedrig",
   "taskPriorityNormal": "normal",
   "taskPriorityHigh": "dringend",
-  "taskStatus": "Stand",
   "taskStatusOpen": "offen",
   "taskStatusInProgress": "in Arbeit",
   "taskStatusDone": "erledigt",
@@ -1948,8 +1884,6 @@
   "farmAddress": "Anschrift",
   "navSpray": "Pflanzenschutz",
   "sprayAreaTitle": "Pflanzenschutz",
-  "sprayTabPlans": "Pläne",
-  "sprayPlansOpen": "Noch offen",
   "navMore": "Mehr",
   "sourcesTitle": "Datenquellen",
   "sourcesIntro": "Die App nutzt offene Daten von Behörden. Deren Lizenzen verlangen diese Quellenvermerke.",
@@ -2347,14 +2281,6 @@
       }
     }
   },
-  "overviewAllSprayPlans": "Alle offenen Spritzpläne ({count})",
-  "@overviewAllSprayPlans": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "overviewStockNegative": "Bestand {available}: bitte Buchungen prüfen",
   "@overviewStockNegative": {
     "placeholders": {
@@ -2363,7 +2289,7 @@
       }
     }
   },
-  "overviewStockShort": "Bestand {available}, für offene Pläne nötig {needed}",
+  "overviewStockShort": "Bestand {available}, für offene Aufgaben nötig {needed}",
   "@overviewStockShort": {
     "placeholders": {
       "available": {
@@ -2472,7 +2398,6 @@
   },
   "overviewShowLess": "Weniger anzeigen",
   "overviewOtherTasks": "Weitere Aufgaben",
-  "overviewOpenSprayPlans": "Offene Spritzpläne",
   "overviewRecords": "Aufzeichnungen",
   "overviewRecordSpray": "Pflanzenschutz aufzeichnen",
   "overviewSetupAll": "Alle Schritte anzeigen",
@@ -2574,7 +2499,6 @@
       }
     }
   },
-  "machineRateRunning": "Variable Kosten je Stunde",
   "machineRateTotal": "Maschinenkosten je Stunde",
   "machineRateEntered": "Eingetragener Satz {rate} geht der Berechnung vor.",
   "@machineRateEntered": {
@@ -2787,7 +2711,6 @@
   "landPlots": "Schläge",
   "landLeases": "Pacht",
   "landTerm": "Laufzeit",
-  "landTermContents": "Verlängerung und Kündigung",
   "landPartContents": "Teilfläche und Notiz",
   "landSwapParcels": "Flurstücke",
   "landSwapWhom": "Mit wem und seit wann",
@@ -3030,7 +2953,7 @@
   },
   "fertTitle": "Düngung",
   "fertModule": "Düngung",
-  "fertModuleHint": "Düngebedarf, Düngeplan, Aufzeichnung und Export nach DüV, mit roten und gelben Gebieten",
+  "fertModuleHint": "Düngebedarf, Aufzeichnung, Auswertung und Export nach DüV, mit roten und gelben Gebieten",
   "fertSeasonShort": "Erntejahr {year}",
   "@fertSeasonShort": {
     "placeholders": {
@@ -3042,8 +2965,6 @@
   "fertSeasonLabel": "Erntejahr",
   "fertRecords": "Aufzeichnung",
   "fertNeeds": "Bedarf",
-  "fertPlans": "Pläne",
-  "fertPlan": "Düngeplan",
   "fertEvaluation": "Auswertung",
   "fertFertilisers": "Dünger",
   "fertZones": "Rote und gelbe Gebiete",
@@ -3260,19 +3181,8 @@
   "fertSuggestMixed": "Die gewählten Schläge gehören nicht in dieselbe Ermittlung, deshalb wird nichts vorgeschlagen.",
   "fertChooseFirst": "Zuerst die markierten Angaben auswählen.",
   "fertNumber": "Keine gültige Zahl",
-  "fertPlanAdd": "Düngeplan anlegen",
-  "fertPlansEmpty": "Noch kein Düngeplan.",
-  "fertPlanDraft": "Entwurf",
-  "fertPlanReleased": "Freigegeben – Aufgabe angelegt",
-  "fertPlanDone": "Erledigt – alle Schläge aufgezeichnet",
-  "fertPlanRelease": "Freigeben und Aufgabe anlegen",
-  "fertPlanReleaseHint": "Freigegeben erscheint der Plan als Aufgabe mit Menge je ha und je Schlag.",
-  "fertPlanReleasedHint": "Freigegeben – die Aufgabe ist angelegt.",
-  "fertPlanWithdraw": "Zurück zum Entwurf",
-  "fertPlanDelete": "Düngeplan löschen",
-  "fertPlanDeleteHint": "Der Plan und seine Aufgabe verschwinden; Aufzeichnungen bleiben.",
-  "fertPlanNLine": "N verfügbar: {before} + {planned} von {limit}",
-  "@fertPlanNLine": {
+  "fertNLine": "N verfügbar: {before} + {planned} von {limit}",
+  "@fertNLine": {
     "placeholders": {
       "before": {
         "type": "String"
@@ -3293,16 +3203,8 @@
       }
     }
   },
-  "fertPlanPlotRecorded": "Schon aufgezeichnet",
+  "fertPlotRecorded": "Schon aufgezeichnet",
   "fertNoContent": "Nährstoffgehalt fehlt – bitte unter Dünger eintragen",
-  "fertPlotCount": "{count, plural, =1{1 Schlag} other{{count} Schläge}}",
-  "@fertPlotCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "fertWarnings": "Hinweise",
   "fertFarm": "Betrieb",
   "fertAreaWithNeed": "Fläche mit Bedarfsermittlung",
@@ -3696,7 +3598,7 @@
   "modulesHint": "Was der Betrieb nutzt. Ausschalten blendet nur aus, die Daten bleiben.",
   "farmSetupModules": "Was möchten Sie nutzen?",
   "moduleSpray": "Pflanzenschutz",
-  "moduleSprayHint": "Mittel mit BVL-Zulassung, Spritzpläne mit Tankrechner, Anwendungen und Export für die Aufzeichnung",
+  "moduleSprayHint": "Mittel mit BVL-Zulassung, Mittel und Tankfüllungen in der Aufgabe, Anwendungen und Export für die Aufzeichnung",
   "moduleStock": "Lager",
   "moduleStockHint": "Bestand der Mittel mit Zugängen und Inventur; ausgeschaltet wird der Verbrauch trotzdem mitgebucht",
   "moduleMachines": "Maschinen und Maschinenpflege",
@@ -3930,7 +3832,6 @@
   "connectorNoticeSaving": "Gespeichert wird nichts: Vorschläge kommen als Link, der das normale Formular öffnet. Jede Verbindung lässt sich in der App jederzeit trennen.",
   "moduleDescription": "Schlagbeschreibung",
   "moduleDescriptionHint": "Unterlage, Zeilen und geschätzte Zeilenlängen; je Jahr Erziehung und Bodenpflege, auf Äckern Kultur, Zwischenfrucht und Bodenbearbeitung",
-  "descSection": "Beschreibung",
   "descWineYear": "Weinjahr {year}",
   "@descWineYear": {
     "placeholders": {
@@ -4493,7 +4394,6 @@
     }
   },
   "treatRemove": "Entfernen",
-  "treatNotStored": "Der Server ist älter als diese App: Kultur, Stadium und Anwendung werden nicht mit dem Plan gespeichert.",
   "treatCropChanged": "{plot}: Geplant war {planned}, jetzt gilt {crop}. Bitte prüfen.",
   "@treatCropChanged": {
     "placeholders": {
@@ -4519,7 +4419,7 @@
   "pickSome": "nicht für jede gewählte Kultur zugelassen",
   "pickNone": "für die gewählte Kultur nicht zugelassen",
   "pickUnknown": "Zulassung für die Kultur nicht geprüft",
-  "bbchPlanned": "BBCH geplant (optional)",
+  "bbchPlanned": "BBCH erwartet (optional)",
   "bbchPick": "BBCH-Stadium wählen",
   "bbchScaleVine": "Weinrebe",
   "bbchScaleBeet": "Rübe",
@@ -4821,8 +4721,6 @@
   "tasksIntro": "Hier planen Sie Arbeiten: was, auf welchem Schlag, bis wann und wer.",
   "tasksIntroOthers": "Hier stehen Ihre Aufgaben, sobald die Betriebsleitung welche anlegt.",
   "workIntro": "Hier steht, wer wann auf welchem Schlag gearbeitet hat.",
-  "sprayPlansIntro": "Hier planen Sie Spritzungen mit Mitteln, Schlägen und Tankmischung.",
-  "sprayPlansIntroOthers": "Hier stehen Spritzpläne, sobald die Betriebsleitung welche anlegt.",
   "applIntro": "Hier steht jede ausgebrachte Spritzung mit Mitteln, Menge und Schlägen.",
   "productsIntro": "Hier stehen die Mittel und Dünger, die der Betrieb nutzt.",
   "machinesIntro": "Hier stehen Schlepper und Geräte mit Stunden, Mängeln und Wartung.",
@@ -4838,7 +4736,7 @@
   },
   "selectMissing": "Nicht mehr in der Auswahl",
   "materialsTitle": "Mittel und Menge",
-  "materialsHint": "Freiwillig. Was hier steht, sehen alle in der Aufgabe, und es steht später schon in der Aufzeichnung.",
+  "materialsHint": "Kann leer bleiben. Was hier steht, sehen alle in der Aufgabe, und in der Aufzeichnung ist es schon eingetragen.",
   "materialsAddFertiliser": "Dünger hinzufügen",
   "materialsLikeLast": "Wie letztes Mal ({date})",
   "@materialsLikeLast": {
@@ -4857,7 +4755,7 @@
     }
   },
   "materialsInactive": "Dieses Mittel ist nicht mehr aktiv.",
-  "materialsNoCrop": "Ohne Kultur, deshalb nicht geprüft: {plots}",
+  "materialsNoCrop": "Keine Kultur eingetragen, deshalb nicht geprüft: {plots}",
   "@materialsNoCrop": {
     "placeholders": {
       "plots": {

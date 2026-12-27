@@ -7,24 +7,6 @@ import '../../tasks/task.dart';
 import 'record_flow.dart';
 import 'task_texts.dart';
 
-/// The open task a record belongs to: the given one, or that of its plan.
-TaskInfo? taskOfRecord(
-  WidgetRef ref, {
-  TaskInfo? task,
-  String? sprayPlanId,
-  String? fertiliserPlanId,
-}) =>
-    task ??
-    ref
-        .read(tasksProvider)
-        .value
-        ?.where(
-          (t) =>
-              (sprayPlanId != null && t.sprayPlanId == sprayPlanId) ||
-              (fertiliserPlanId != null && t.fertiliserPlanId == fertiliserPlanId),
-        )
-        .firstOrNull;
-
 /// The ticks that finish the plots of a record about to be stored (ADR-114).
 ///
 /// Ticks like those by hand, so that everybody sees the task finished, also those

@@ -73,11 +73,7 @@ class _AttentionSectionState extends ConsumerState<AttentionSection> {
             details: l10n.overviewChecked(
               _sources(
                 l10n,
-                state.checked.difference(const {
-                  OverviewSource.plots,
-                  OverviewSource.plans,
-                  OverviewSource.records,
-                }),
+                state.checked.difference(const {OverviewSource.plots, OverviewSource.records}),
               ),
             ),
           ),
@@ -263,7 +259,6 @@ String _sources(AppLocalizations l10n, Set<OverviewSource> sources) => [
         OverviewSource.alerts => l10n.alertsTitle,
         OverviewSource.machines => l10n.machinesTitle,
         OverviewSource.stock => l10n.stockTitle,
-        OverviewSource.plans => l10n.overviewOpenSprayPlans,
         OverviewSource.plots => l10n.navPlots,
       },
 ].join(', ');

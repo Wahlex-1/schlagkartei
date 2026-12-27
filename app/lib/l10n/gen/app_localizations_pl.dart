@@ -421,9 +421,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get plotRowAzimuth => 'Kierunek rzędów (°)';
 
   @override
-  String get plotTrainingSystem => 'Forma prowadzenia';
-
-  @override
   String plotCropIn(int season) {
     return 'Uprawa $season';
   }
@@ -610,6 +607,9 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get versionConflict => 'Ktoś w międzyczasie zmienił działkę. Załaduj ponownie.';
+
+  @override
+  String get plotGroupVersionConflict => 'Ktoś w międzyczasie zmienił grupę. Załaduj ponownie.';
 
   @override
   String get yes => 'tak';
@@ -880,9 +880,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get stockDisposal => 'Utylizacja';
 
   @override
-  String get stockMore => 'Inny wpis';
-
-  @override
   String get stockEmpty => 'Brak wpisów.';
 
   @override
@@ -985,65 +982,13 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get navSprayPlans => 'Plany oprysków';
-
-  @override
-  String get sprayPlansTitle => 'Plany oprysków';
-
-  @override
-  String get sprayPlansEmpty => 'Brak planów oprysków.';
-
-  @override
-  String get sprayPlanAdd => 'Utwórz plan oprysków';
-
-  @override
-  String sprayPlanTitle(String date) {
-    return 'Plan oprysków $date';
-  }
-
-  @override
-  String get sprayStatusDraft => 'Szkic';
-
-  @override
-  String get sprayStatusReleased => 'Zatwierdzony';
-
-  @override
-  String get sprayStatusDone => 'Wykonany';
-
-  @override
   String get sprayRelease => 'Zatwierdź';
-
-  @override
-  String get sprayMarkDone => 'Oznacz jako wykonany';
-
-  @override
-  String get sprayBackToDraft => 'Z powrotem do szkicu';
-
-  @override
-  String get sprayReopen => 'Otwórz ponownie';
-
-  @override
-  String get sprayDelete => 'Usuń plan oprysków';
-
-  @override
-  String sprayDeleteConfirm(String date) {
-    return 'Usunąć plan oprysków z $date?';
-  }
-
-  @override
-  String get sprayEdit => 'Edytuj';
-
-  @override
-  String get sprayDate => 'Zaplanowano na';
 
   @override
   String get sprayPlots => 'Działki';
 
   @override
   String get sprayPlotsChoose => 'Wybierz działki';
-
-  @override
-  String get sprayWaterTank => 'Woda i zbiornik';
 
   @override
   String sprayProductRemove(String product) {
@@ -1100,9 +1045,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sprayNotes => 'Notatka (opcjonalnie)';
-
-  @override
-  String get sprayTankTitle => 'Kalkulator zbiornika';
 
   @override
   String sprayTotalArea(String area) {
@@ -1176,19 +1118,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get sprayUnknown => 'Nieznane';
-
-  @override
-  String get sprayVersionConflict => 'Ktoś w międzyczasie zmienił plan. Załaduj ponownie.';
-
-  @override
-  String get sprayDoneLater =>
-      '„Wykonany” zostanie ustawione automatycznie, gdy zabiegi zostaną wpisane.';
-
-  @override
-  String get sprayDraftHint => 'Dopiero zwolniony plan pojawia się jako zadanie.';
-
-  @override
-  String get sprayAll => 'Wszystkie';
 
   @override
   String get sprayDone => 'Gotowe';
@@ -1320,11 +1249,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String applFromPlan(String date) {
-    return 'Z planu oprysków z $date';
-  }
-
-  @override
   String get applApplicator => 'Wykonawca';
 
   @override
@@ -1429,14 +1353,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get applReversed => 'anulowano';
 
   @override
-  String get applOpenPlan => 'Otwórz plan oprysków';
-
-  @override
-  String applProgress(int done, int total) {
-    return 'Wpisano $done z $total działek';
-  }
-
-  @override
   String applWarnBbch(String product, String stage, String ranges) {
     return '$product: BBCH $stage jest poza dozwolonym zakresem ($ranges).';
   }
@@ -1527,9 +1443,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get machinesTitle => 'Maszyny';
 
   @override
-  String get machinesEmpty => 'Brak maszyn.';
-
-  @override
   String get machineAdd => 'Dodaj maszynę';
 
   @override
@@ -1585,9 +1498,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get workTitle => 'Prace';
-
-  @override
-  String get workEmpty => 'Brak wpisanych prac.';
 
   @override
   String get workAdd => 'Dopisz pracę';
@@ -1694,9 +1604,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get workSegments => 'Działki i godziny';
 
   @override
-  String get workAddPlots => 'Działki';
-
-  @override
   String get workAddTimeSpan => 'Przedział czasu';
 
   @override
@@ -1704,12 +1611,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get workNoPlot => 'bez działki';
-
-  @override
-  String get workFrom => 'od';
-
-  @override
-  String get workTo => 'do';
 
   @override
   String get workAreaFull => 'cała';
@@ -1844,7 +1745,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get taskFromPlanHint =>
-      'Zadanie z planu oprysków: rodzaj pracy, działki i data wynikają z planu.';
+      'Rodzaj pracy, działki i data pochodzą z planu na serwerze. Można je zmienić dopiero po aktualizacji serwera.';
 
   @override
   String taskDue(String date) {
@@ -1908,12 +1809,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get taskDescription => 'O zadaniu';
 
   @override
-  String get timesClear => 'Wyczyść godzinę';
-
-  @override
-  String get taskDoneSwitchHint => 'Tworzy zadanie od razu jako zakończone.';
-
-  @override
   String get taskAddDone => 'Zapisz wykonane zadanie';
 
   @override
@@ -1942,9 +1837,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get taskDoneTimeHours => 'Liczba godzin';
 
   @override
-  String get taskDoneTimeClear => 'Wyczyść czas';
-
-  @override
   String get taskDoneTimeSplit => 'podzielone równo na działki';
 
   @override
@@ -1971,7 +1863,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get taskDoneNextFertiliser =>
-      'Dalej następuje zapis z nawozem, ilością i działkami. Dopiero wtedy zadanie zostanie zapisane.';
+      'Dalej następuje zapis. To, co wpiszesz tutaj, jest tam już wpisane. Dopiero wtedy zadanie zostanie zapisane.';
 
   @override
   String get taskDoneSaved => 'Zadanie zapisane jako wykonane';
@@ -2044,6 +1936,13 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get recordLater => 'Wpisz później';
+
+  @override
+  String get recordWithoutTask => 'Zapis bez zadania';
+
+  @override
+  String get recordTaskHint =>
+      'Coś jest do zrobienia? Utwórz zadanie ze środkiem, ilością i działkami. Po jego wykonaniu powstaje z niego zapis.';
 
   @override
   String get recordMissing => 'Brak dokumentacji';
@@ -2120,9 +2019,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get noteLabel => 'Notatka';
 
   @override
-  String get taskDueNone => 'Bez terminu';
-
-  @override
   String get taskPriority => 'Priorytet';
 
   @override
@@ -2133,9 +2029,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get taskPriorityHigh => 'pilne';
-
-  @override
-  String get taskStatus => 'Stan';
 
   @override
   String get taskStatusOpen => 'otwarte';
@@ -3117,12 +3010,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sprayAreaTitle => 'Ochrona roślin';
 
   @override
-  String get sprayTabPlans => 'Plany';
-
-  @override
-  String get sprayPlansOpen => 'Jeszcze otwarte';
-
-  @override
   String get navMore => 'Więcej';
 
   @override
@@ -3675,18 +3562,13 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String overviewAllSprayPlans(int count) {
-    return 'Wszystkie otwarte plany oprysków ($count)';
-  }
-
-  @override
   String overviewStockNegative(String available) {
     return 'Stan $available: sprawdź księgowania';
   }
 
   @override
   String overviewStockShort(String available, String needed) {
-    return 'Stan $available, otwarte plany wymagają $needed';
+    return 'Stan $available, otwarte zadania wymagają $needed';
   }
 
   @override
@@ -3809,9 +3691,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get overviewOtherTasks => 'Inne zadania';
-
-  @override
-  String get overviewOpenSprayPlans => 'Otwarte plany oprysków';
 
   @override
   String get overviewRecords => 'Dokumentacja';
@@ -3968,9 +3847,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String machineRateFuel(String litres) {
     return 'Olej napędowy i smar na godzinę ($litres l/h)';
   }
-
-  @override
-  String get machineRateRunning => 'Koszty zmienne na godzinę';
 
   @override
   String get machineRateTotal => 'Koszt maszyny na godzinę';
@@ -4321,9 +4197,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get landTerm => 'Okres';
-
-  @override
-  String get landTermContents => 'Przedłużenie i wypowiedzenie';
 
   @override
   String get landPartContents => 'Część działki i notatka';
@@ -4719,7 +4592,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get fertModuleHint =>
-      'Zapotrzebowanie, plany, ewidencja i eksport nawożenia wg DüV, z obszarami czerwonymi i żółtymi';
+      'Zapotrzebowanie, ewidencja, ocena i eksport nawożenia wg DüV, z obszarami czerwonymi i żółtymi';
 
   @override
   String fertSeasonShort(int year) {
@@ -4734,12 +4607,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get fertNeeds => 'Zapotrzebowanie';
-
-  @override
-  String get fertPlans => 'Plany';
-
-  @override
-  String get fertPlan => 'Plan nawożenia';
 
   @override
   String get fertEvaluation => 'Ocena';
@@ -5060,41 +4927,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get fertNumber => 'Nieprawidłowa liczba';
 
   @override
-  String get fertPlanAdd => 'Dodaj plan nawożenia';
-
-  @override
-  String get fertPlansEmpty => 'Brak planu nawożenia.';
-
-  @override
-  String get fertPlanDraft => 'Szkic';
-
-  @override
-  String get fertPlanReleased => 'Zatwierdzony – zadanie utworzone';
-
-  @override
-  String get fertPlanDone => 'Wykonany – wszystkie działki zapisane';
-
-  @override
-  String get fertPlanRelease => 'Zatwierdź i utwórz zadanie';
-
-  @override
-  String get fertPlanReleaseHint =>
-      'Po zatwierdzeniu plan pojawia się jako zadanie z dawką na ha i na działkę.';
-
-  @override
-  String get fertPlanReleasedHint => 'Zatwierdzono – zadanie zostało utworzone.';
-
-  @override
-  String get fertPlanWithdraw => 'Wróć do szkicu';
-
-  @override
-  String get fertPlanDelete => 'Usuń plan nawożenia';
-
-  @override
-  String get fertPlanDeleteHint => 'Plan i jego zadanie znikną; wpisy pozostaną.';
-
-  @override
-  String fertPlanNLine(String before, String planned, String limit) {
+  String fertNLine(String before, String planned, String limit) {
     return 'N dostępny: $before + $planned z $limit';
   }
 
@@ -5104,22 +4937,10 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String get fertPlanPlotRecorded => 'Już zapisane';
+  String get fertPlotRecorded => 'Już zapisane';
 
   @override
   String get fertNoContent => 'Brak zawartości składników – wpisz w Nawozy';
-
-  @override
-  String fertPlotCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count działek',
-      few: '$count działki',
-      one: '1 działka',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get fertWarnings => 'Uwagi';
@@ -5659,7 +5480,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get moduleSprayHint =>
-      'Środki z zezwoleniem BVL, plany oprysków z kalkulatorem zbiornika, zabiegi i eksport do ewidencji';
+      'Środki z zezwoleniem BVL, środki i napełnienia zbiornika w zadaniu, zabiegi i eksport do ewidencji';
 
   @override
   String get moduleStock => 'Magazyn';
@@ -6125,9 +5946,6 @@ class AppLocalizationsPl extends AppLocalizations {
   @override
   String get moduleDescriptionHint =>
       'Podkładka, rzędy i szacowane długości rzędów; co rok system prowadzenia i pielęgnacja gleby, na polach uprawa, międzyplon i uprawa gleby';
-
-  @override
-  String get descSection => 'Opis';
 
   @override
   String descWineYear(int year) {
@@ -6890,10 +6708,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get treatRemove => 'Usuń';
 
   @override
-  String get treatNotStored =>
-      'Serwer jest starszy niż ta aplikacja: uprawa, faza i zastosowanie nie zostaną zapisane w planie.';
-
-  @override
   String treatCropChanged(String plot, String planned, String crop) {
     return '$plot: Planowano: $planned, teraz obowiązuje $crop. Proszę sprawdzić.';
   }
@@ -6913,7 +6727,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get pickUnknown => 'dopuszczenie dla uprawy niesprawdzone';
 
   @override
-  String get bbchPlanned => 'Planowane BBCH (opcjonalnie)';
+  String get bbchPlanned => 'Oczekiwane BBCH (opcjonalnie)';
 
   @override
   String get bbchPick => 'Wybierz fazę BBCH';
@@ -7333,13 +7147,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get workIntro => 'Tutaj widać, kto, kiedy i na której działce pracował.';
 
   @override
-  String get sprayPlansIntro => 'Tutaj zaplanujesz opryski: środki, działki i mieszaninę.';
-
-  @override
-  String get sprayPlansIntroOthers =>
-      'Plany oprysków pojawią się tutaj, gdy doda je kierownik gospodarstwa.';
-
-  @override
   String get applIntro => 'Tutaj znajduje się każdy wykonany oprysk: środki, ilość i działki.';
 
   @override
@@ -7367,7 +7174,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get materialsHint =>
-      'Dobrowolne. To, co tu wpiszesz, wszyscy widzą w zadaniu, a później jest już wpisane w zapisie.';
+      'Może pozostać puste. To, co tu wpiszesz, wszyscy widzą w zadaniu, a w zapisie jest już wpisane.';
 
   @override
   String get materialsAddFertiliser => 'Dodaj nawóz';
@@ -7387,7 +7194,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String materialsNoCrop(String plots) {
-    return 'Bez uprawy, dlatego nie sprawdzono: $plots';
+    return 'Nie wpisano uprawy, dlatego nie sprawdzono: $plots';
   }
 
   @override

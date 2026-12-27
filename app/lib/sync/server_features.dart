@@ -12,9 +12,6 @@ abstract final class ServerFeature {
   /// density, products fixed prices (ADR-110).
   static const materialCosts = 'material_costs';
 
-  /// Spray plans keep crop per plot, growth stage and authorised use (ADR-111).
-  static const sprayPlanCrops = 'spray_plan_crops';
-
   /// Tasks can be created as already done, applications belong to a task (ADR-112).
   static const doneTasks = 'done_tasks';
 
@@ -37,7 +34,6 @@ final serverFeaturesProvider = StreamProvider<Set<String>>((ref) {
     return Stream.value(const {
       ServerFeature.plantHeight,
       ServerFeature.materialCosts,
-      ServerFeature.sprayPlanCrops,
       ServerFeature.doneTasks,
       ServerFeature.cropPurpose,
       ServerFeature.sprayMachines,

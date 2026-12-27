@@ -208,23 +208,20 @@ class _AddButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    return MenuAnchor(
-      menuChildren: [
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.search),
+    return AddMenuAction(
+      tooltip: l10n.productAdd,
+      choices: [
+        (
+          icon: Icons.search,
+          label: l10n.productAddFromBvl,
           onPressed: () => context.push('/products/bvl'),
-          child: Text(l10n.productAddFromBvl),
         ),
-        MenuItemButton(
-          leadingIcon: const Icon(Icons.edit_outlined),
+        (
+          icon: Icons.edit_outlined,
+          label: l10n.productAddManual,
           onPressed: () => _addManual(context, ref),
-          child: Text(l10n.productAddManual),
         ),
       ],
-      builder: (context, controller, _) => AddAction(
-        tooltip: l10n.productAdd,
-        onPressed: () => controller.isOpen ? controller.close() : controller.open(),
-      ),
     );
   }
 

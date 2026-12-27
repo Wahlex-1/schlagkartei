@@ -413,9 +413,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get plotRowAzimuth => 'Zeilenrichtung (°)';
 
   @override
-  String get plotTrainingSystem => 'Erziehung';
-
-  @override
   String plotCropIn(int season) {
     return 'Kultur $season';
   }
@@ -602,6 +599,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get versionConflict => 'Jemand hat den Schlag inzwischen geändert. Bitte neu laden.';
+
+  @override
+  String get plotGroupVersionConflict =>
+      'Jemand hat die Gruppe inzwischen geändert. Bitte neu laden.';
 
   @override
   String get yes => 'ja';
@@ -866,9 +867,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stockDisposal => 'Entsorgung';
 
   @override
-  String get stockMore => 'Weitere Buchung';
-
-  @override
   String get stockEmpty => 'Noch keine Buchungen.';
 
   @override
@@ -971,65 +969,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get navSprayPlans => 'Spritzpläne';
-
-  @override
-  String get sprayPlansTitle => 'Spritzpläne';
-
-  @override
-  String get sprayPlansEmpty => 'Noch keine Spritzpläne.';
-
-  @override
-  String get sprayPlanAdd => 'Spritzplan anlegen';
-
-  @override
-  String sprayPlanTitle(String date) {
-    return 'Spritzplan $date';
-  }
-
-  @override
-  String get sprayStatusDraft => 'Entwurf';
-
-  @override
-  String get sprayStatusReleased => 'Freigegeben';
-
-  @override
-  String get sprayStatusDone => 'Erledigt';
-
-  @override
   String get sprayRelease => 'Freigeben';
-
-  @override
-  String get sprayMarkDone => 'Als erledigt markieren';
-
-  @override
-  String get sprayBackToDraft => 'Zurück auf Entwurf';
-
-  @override
-  String get sprayReopen => 'Wieder öffnen';
-
-  @override
-  String get sprayDelete => 'Spritzplan löschen';
-
-  @override
-  String sprayDeleteConfirm(String date) {
-    return 'Spritzplan vom $date löschen?';
-  }
-
-  @override
-  String get sprayEdit => 'Bearbeiten';
-
-  @override
-  String get sprayDate => 'Geplant am';
 
   @override
   String get sprayPlots => 'Schläge';
 
   @override
   String get sprayPlotsChoose => 'Schläge wählen';
-
-  @override
-  String get sprayWaterTank => 'Wasser und Tank';
 
   @override
   String sprayProductRemove(String product) {
@@ -1084,9 +1030,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sprayNotes => 'Notiz (optional)';
-
-  @override
-  String get sprayTankTitle => 'Tankrechner';
 
   @override
   String sprayTotalArea(String area) {
@@ -1158,19 +1101,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get sprayUnknown => 'Unbekannt';
-
-  @override
-  String get sprayVersionConflict => 'Jemand hat den Plan inzwischen geändert. Bitte neu laden.';
-
-  @override
-  String get sprayDoneLater =>
-      '„Erledigt“ wird später automatisch gesetzt, sobald die Anwendungen erfasst sind.';
-
-  @override
-  String get sprayDraftHint => 'Erst nach der Freigabe erscheint der Plan als Aufgabe.';
-
-  @override
-  String get sprayAll => 'Alle';
 
   @override
   String get sprayDone => 'Fertig';
@@ -1298,11 +1228,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String applFromPlan(String date) {
-    return 'Aus dem Spritzplan vom $date';
-  }
-
-  @override
   String get applApplicator => 'Anwender';
 
   @override
@@ -1407,14 +1332,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get applReversed => 'storniert';
 
   @override
-  String get applOpenPlan => 'Spritzplan öffnen';
-
-  @override
-  String applProgress(int done, int total) {
-    return '$done von $total Schlägen erfasst';
-  }
-
-  @override
   String applWarnBbch(String product, String stage, String ranges) {
     return '$product: BBCH $stage liegt außerhalb des zugelassenen Bereichs ($ranges).';
   }
@@ -1505,9 +1422,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get machinesTitle => 'Maschinen';
 
   @override
-  String get machinesEmpty => 'Noch keine Maschinen.';
-
-  @override
   String get machineAdd => 'Maschine anlegen';
 
   @override
@@ -1563,9 +1477,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get workTitle => 'Arbeitsgänge';
-
-  @override
-  String get workEmpty => 'Noch keine Arbeitsgänge erfasst.';
 
   @override
   String get workAdd => 'Arbeit nachtragen';
@@ -1670,9 +1581,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get workSegments => 'Schläge und Zeiten';
 
   @override
-  String get workAddPlots => 'Schläge';
-
-  @override
   String get workAddTimeSpan => 'Zeitraum';
 
   @override
@@ -1681,12 +1589,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get workNoPlot => 'ohne Schlag';
-
-  @override
-  String get workFrom => 'von';
-
-  @override
-  String get workTo => 'bis';
 
   @override
   String get workAreaFull => 'ganz';
@@ -1822,7 +1724,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get taskFromPlanHint =>
-      'Aufgabe aus einem Spritzplan: Arbeitsart, Schläge und Datum folgen dem Plan.';
+      'Arbeitsart, Schläge und Datum stammen aus einem Plan auf dem Server. Ändern lassen sie sich erst, wenn der Server aktualisiert ist.';
 
   @override
   String taskDue(String date) {
@@ -1886,12 +1788,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskDescription => 'Angaben zur Aufgabe';
 
   @override
-  String get timesClear => 'Uhrzeit leeren';
-
-  @override
-  String get taskDoneSwitchHint => 'Legt die Aufgabe gleich als abgeschlossen an.';
-
-  @override
   String get taskAddDone => 'Erledigte Aufgabe erfassen';
 
   @override
@@ -1920,9 +1816,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskDoneTimeHours => 'Stundenzahl';
 
   @override
-  String get taskDoneTimeClear => 'Zeit leeren';
-
-  @override
   String get taskDoneTimeSplit => 'gleichmäßig auf die Schläge verteilt';
 
   @override
@@ -1949,7 +1842,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get taskDoneNextFertiliser =>
-      'Als Nächstes folgt die Aufzeichnung mit Dünger, Menge und Schlägen. Erst damit wird die Aufgabe gespeichert.';
+      'Als Nächstes folgt die Aufzeichnung. Was Sie hier eintragen, steht dort schon. Erst damit wird die Aufgabe gespeichert.';
 
   @override
   String get taskDoneSaved => 'Aufgabe als erledigt gespeichert';
@@ -2026,6 +1919,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recordLater => 'Später erfassen';
 
   @override
+  String get recordWithoutTask => 'Aufzeichnung ohne Aufgabe';
+
+  @override
+  String get recordTaskHint =>
+      'Steht etwas an? Legen Sie eine Aufgabe mit Mittel, Menge und Schlägen an. Beim Erledigen entsteht daraus die Aufzeichnung.';
+
+  @override
   String get recordMissing => 'Aufzeichnung fehlt';
 
   @override
@@ -2100,9 +2000,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noteLabel => 'Notiz';
 
   @override
-  String get taskDueNone => 'Kein Fälligkeitsdatum';
-
-  @override
   String get taskPriority => 'Priorität';
 
   @override
@@ -2113,9 +2010,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get taskPriorityHigh => 'dringend';
-
-  @override
-  String get taskStatus => 'Stand';
 
   @override
   String get taskStatusOpen => 'offen';
@@ -3081,12 +2975,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sprayAreaTitle => 'Pflanzenschutz';
 
   @override
-  String get sprayTabPlans => 'Pläne';
-
-  @override
-  String get sprayPlansOpen => 'Noch offen';
-
-  @override
   String get navMore => 'Mehr';
 
   @override
@@ -3638,18 +3526,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String overviewAllSprayPlans(int count) {
-    return 'Alle offenen Spritzpläne ($count)';
-  }
-
-  @override
   String overviewStockNegative(String available) {
     return 'Bestand $available: bitte Buchungen prüfen';
   }
 
   @override
   String overviewStockShort(String available, String needed) {
-    return 'Bestand $available, für offene Pläne nötig $needed';
+    return 'Bestand $available, für offene Aufgaben nötig $needed';
   }
 
   @override
@@ -3767,9 +3650,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get overviewOtherTasks => 'Weitere Aufgaben';
-
-  @override
-  String get overviewOpenSprayPlans => 'Offene Spritzpläne';
 
   @override
   String get overviewRecords => 'Aufzeichnungen';
@@ -3925,9 +3805,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String machineRateFuel(String litres) {
     return 'Diesel und Öl je Stunde ($litres l/h)';
   }
-
-  @override
-  String get machineRateRunning => 'Variable Kosten je Stunde';
 
   @override
   String get machineRateTotal => 'Maschinenkosten je Stunde';
@@ -4279,9 +4156,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get landTerm => 'Laufzeit';
-
-  @override
-  String get landTermContents => 'Verlängerung und Kündigung';
 
   @override
   String get landPartContents => 'Teilfläche und Notiz';
@@ -4665,7 +4539,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fertModuleHint =>
-      'Düngebedarf, Düngeplan, Aufzeichnung und Export nach DüV, mit roten und gelben Gebieten';
+      'Düngebedarf, Aufzeichnung, Auswertung und Export nach DüV, mit roten und gelben Gebieten';
 
   @override
   String fertSeasonShort(int year) {
@@ -4680,12 +4554,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fertNeeds => 'Bedarf';
-
-  @override
-  String get fertPlans => 'Pläne';
-
-  @override
-  String get fertPlan => 'Düngeplan';
 
   @override
   String get fertEvaluation => 'Auswertung';
@@ -5005,42 +4873,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fertNumber => 'Keine gültige Zahl';
 
   @override
-  String get fertPlanAdd => 'Düngeplan anlegen';
-
-  @override
-  String get fertPlansEmpty => 'Noch kein Düngeplan.';
-
-  @override
-  String get fertPlanDraft => 'Entwurf';
-
-  @override
-  String get fertPlanReleased => 'Freigegeben – Aufgabe angelegt';
-
-  @override
-  String get fertPlanDone => 'Erledigt – alle Schläge aufgezeichnet';
-
-  @override
-  String get fertPlanRelease => 'Freigeben und Aufgabe anlegen';
-
-  @override
-  String get fertPlanReleaseHint =>
-      'Freigegeben erscheint der Plan als Aufgabe mit Menge je ha und je Schlag.';
-
-  @override
-  String get fertPlanReleasedHint => 'Freigegeben – die Aufgabe ist angelegt.';
-
-  @override
-  String get fertPlanWithdraw => 'Zurück zum Entwurf';
-
-  @override
-  String get fertPlanDelete => 'Düngeplan löschen';
-
-  @override
-  String get fertPlanDeleteHint =>
-      'Der Plan und seine Aufgabe verschwinden; Aufzeichnungen bleiben.';
-
-  @override
-  String fertPlanNLine(String before, String planned, String limit) {
+  String fertNLine(String before, String planned, String limit) {
     return 'N verfügbar: $before + $planned von $limit';
   }
 
@@ -5050,21 +4883,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get fertPlanPlotRecorded => 'Schon aufgezeichnet';
+  String get fertPlotRecorded => 'Schon aufgezeichnet';
 
   @override
   String get fertNoContent => 'Nährstoffgehalt fehlt – bitte unter Dünger eintragen';
-
-  @override
-  String fertPlotCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Schläge',
-      one: '1 Schlag',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get fertWarnings => 'Hinweise';
@@ -5611,7 +5433,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get moduleSprayHint =>
-      'Mittel mit BVL-Zulassung, Spritzpläne mit Tankrechner, Anwendungen und Export für die Aufzeichnung';
+      'Mittel mit BVL-Zulassung, Mittel und Tankfüllungen in der Aufgabe, Anwendungen und Export für die Aufzeichnung';
 
   @override
   String get moduleStock => 'Lager';
@@ -6080,9 +5902,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get moduleDescriptionHint =>
       'Unterlage, Zeilen und geschätzte Zeilenlängen; je Jahr Erziehung und Bodenpflege, auf Äckern Kultur, Zwischenfrucht und Bodenbearbeitung';
-
-  @override
-  String get descSection => 'Beschreibung';
 
   @override
   String descWineYear(int year) {
@@ -6841,10 +6660,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get treatRemove => 'Entfernen';
 
   @override
-  String get treatNotStored =>
-      'Der Server ist älter als diese App: Kultur, Stadium und Anwendung werden nicht mit dem Plan gespeichert.';
-
-  @override
   String treatCropChanged(String plot, String planned, String crop) {
     return '$plot: Geplant war $planned, jetzt gilt $crop. Bitte prüfen.';
   }
@@ -6864,7 +6679,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get pickUnknown => 'Zulassung für die Kultur nicht geprüft';
 
   @override
-  String get bbchPlanned => 'BBCH geplant (optional)';
+  String get bbchPlanned => 'BBCH erwartet (optional)';
 
   @override
   String get bbchPick => 'BBCH-Stadium wählen';
@@ -7288,14 +7103,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get workIntro => 'Hier steht, wer wann auf welchem Schlag gearbeitet hat.';
 
   @override
-  String get sprayPlansIntro =>
-      'Hier planen Sie Spritzungen mit Mitteln, Schlägen und Tankmischung.';
-
-  @override
-  String get sprayPlansIntroOthers =>
-      'Hier stehen Spritzpläne, sobald die Betriebsleitung welche anlegt.';
-
-  @override
   String get applIntro => 'Hier steht jede ausgebrachte Spritzung mit Mitteln, Menge und Schlägen.';
 
   @override
@@ -7323,7 +7130,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get materialsHint =>
-      'Freiwillig. Was hier steht, sehen alle in der Aufgabe, und es steht später schon in der Aufzeichnung.';
+      'Kann leer bleiben. Was hier steht, sehen alle in der Aufgabe, und in der Aufzeichnung ist es schon eingetragen.';
 
   @override
   String get materialsAddFertiliser => 'Dünger hinzufügen';
@@ -7343,7 +7150,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String materialsNoCrop(String plots) {
-    return 'Ohne Kultur, deshalb nicht geprüft: $plots';
+    return 'Keine Kultur eingetragen, deshalb nicht geprüft: $plots';
   }
 
   @override

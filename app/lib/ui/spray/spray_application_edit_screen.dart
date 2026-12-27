@@ -12,8 +12,8 @@ import '../../plots/crop_purpose.dart';
 import '../../plots/plot.dart';
 import '../../products/product.dart';
 import '../../spray/plan_checks.dart';
+import '../../spray/plan_plot_crop.dart';
 import '../../spray/spray_application.dart';
-import '../../spray/spray_plan.dart';
 import '../../spray/treatment_choice.dart';
 import '../../spray/use_rules.dart';
 import '../../stock/stock.dart';
@@ -48,24 +48,21 @@ import 'application_crop_choice.dart';
 import 'application_texts.dart';
 import 'bbch_field.dart';
 import 'product_picker.dart';
-import 'spray_form_loading.dart';
 import 'spray_texts.dart';
 import 'treatment_choice_view.dart';
 import 'treatment_item_card.dart';
 import 'use_rules_view.dart';
 
-/// Records a plant protection application, prefilled from [planId] if given
+/// Records a plant protection application, prefilled from [taskId] if given
 /// (docs/SPEC.md §8, ADR-028). Writes locally on mobile (rule 1).
 class SprayApplicationEditScreen extends ConsumerWidget {
-  const SprayApplicationEditScreen({this.planId, this.taskId, this.plotIds, this.draft, super.key});
-
-  final String? planId;
+  const SprayApplicationEditScreen({this.taskId, this.plotIds, this.draft, super.key});
 
   /// The task this record belongs to (ADR-112, ADR-114); its plots without one and
   /// what recorded work tells are filled in.
   final String? taskId;
 
-  /// Plots to tick; else all of the plan or task without a record.
+  /// Plots to tick; else all of the task without a record.
   final List<String>? plotIds;
 
   /// A finished task to store together with the application (ADR-112).
@@ -74,18 +71,17 @@ class SprayApplicationEditScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final plans = ref.watch(sprayPlansProvider);
     final plots = ref.watch(plotsProvider);
     final products = ref.watch(productsProvider);
     final applications = ref.watch(sprayApplicationsProvider);
     final machines = ref.watch(machinesProvider);
     final tasks = taskId == null ? null : ref.watch(tasksProvider);
-    // The task of the plan is ticked with the record (ADR-114).
-    if (planId != null || taskId != null) ref.watch(taskRecordsProvider);
+    final plans = taskId == null ? null : ref.watch(planMaterialsProvider);
+    // The task is ticked with the record (ADR-114).
+    if (taskId != null) ref.watch(taskRecordsProvider);
     final sessions = tasks == null ? null : ref.watch(workSessionsProvider);
     final applicators = draft == null && tasks == null ? null : ref.watch(applicatorsProvider);
     final ready =
-        plans.hasValue &&
         plots.hasValue &&
         products.hasValue &&
         applications.hasValue &&
@@ -93,22 +89,26 @@ class SprayApplicationEditScreen extends ConsumerWidget {
         (draft == null || (applicators?.hasValue ?? true)) &&
         // Only a help for filling in.
         !(draft == null && (applicators?.isLoading ?? false)) &&
+        !(plans?.isLoading ?? false) &&
         !machines.isLoading &&
         !(sessions?.isLoading ?? false);
-    final plan = plans.value?.where((p) => p.id == planId).firstOrNull;
-    final error = plans.error ?? plots.error ?? products.error ?? applications.error;
+    final error = plots.error ?? products.error ?? applications.error;
 
-    if (!ready || (planId != null && plan == null)) {
-      return SprayFormLoading(title: l10n.applAdd, ready: ready, error: error);
+    if (!ready) {
+      return Scaffold(
+        appBar: PageBar(title: Text(l10n.applAdd)),
+        body: Center(
+          child: error == null ? const CircularProgressIndicator() : Text(errorText(l10n, error)),
+        ),
+      );
     }
     final task = taskId == null ? null : ref.watch(materialTaskProvider(taskId!));
-    final recorded = {
-      if (plan != null) ...recordedPlots(applications.value!, plan.id),
-      if (task != null) ...TaskRecords.spray(task, applications.value!).recorded,
-    };
+    final recorded = task == null
+        ? const <String>{}
+        : TaskRecords.spray(task, applications.value!).recorded;
     final progress = task == null ? null : ref.read(taskProgressProvider)[task.id];
     final wanted = [
-      for (final id in plotIds ?? plan?.plotIds ?? task?.plotIds ?? const <String>[])
+      for (final id in plotIds ?? task?.plotIds ?? const <String>[])
         if (!recorded.contains(id) &&
             !((task?.needsRecord ?? false) && progress?.plots[id] == PlotProgress.done))
           id,
@@ -117,11 +117,10 @@ class SprayApplicationEditScreen extends ConsumerWidget {
     final me = ref.read(servicesProvider)?.session;
     final crew = draft?.crewIds ?? work?.crewIds ?? const <String>[];
     return _ApplicationForm(
-      plan: plan,
       task: task,
       work: work,
       wanted: task == null && plotIds == null ? null : wanted.toSet(),
-      taskPlotIds: plan == null || task != null ? wanted : const [],
+      taskPlotIds: wanted,
       draft: draft,
       // Others may only be entered by `admin`; whoever fills it in goes first.
       draftApplicatorId: draft == null && (!(me?.isAdmin ?? false) || crew.contains(me?.user.id))
@@ -160,7 +159,6 @@ class _Item {
 
 class _ApplicationForm extends ConsumerStatefulWidget {
   const _ApplicationForm({
-    required this.plan,
     required this.recorded,
     required this.plots,
     required this.products,
@@ -173,7 +171,6 @@ class _ApplicationForm extends ConsumerStatefulWidget {
     this.draftApplicatorId,
   });
 
-  final SprayPlanInfo? plan;
   final TaskInfo? task;
 
   /// What recorded work tells about the day, the time and the person.
@@ -185,7 +182,7 @@ class _ApplicationForm extends ConsumerStatefulWidget {
   final DoneTaskDraft? draft;
   final String? draftApplicatorId;
 
-  /// Plots of the plan or task that already have an application.
+  /// Plots of the task that already have an application.
   final Set<String> recorded;
   final List<PlotInfo> plots;
   final List<ProductInfo> products;
@@ -207,16 +204,12 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
   late DateTime? _end = widget.draft == null ? widget.work?.end : null;
 
   /// The start is part of the record (§8) and never guessed: known from the work,
-  /// or to be chosen. Only a new application without plan and task starts with now.
+  /// or to be chosen. Only a new application without a task starts with now.
   late var _startChosen = switch (widget.draft) {
     final draft? => draft.time is DoneSpan,
-    null => widget.work?.start != null || (widget.plan == null && widget.task == null),
+    null => widget.work?.start != null || widget.task == null,
   };
-  late final _plotIds = <String>[
-    ...?widget.plan?.plotIds,
-    ...widget.taskPlotIds,
-    ...?widget.draft?.plotIds,
-  ];
+  late final _plotIds = <String>[...widget.taskPlotIds, ...?widget.draft?.plotIds];
   late final _checked = <String>{
     for (final id in _plotIds)
       if (!widget.recorded.contains(id) &&
@@ -226,18 +219,12 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
         id,
   };
 
-  /// What the task, the finished work or the plan says is to be applied (ADR-124).
+  /// What the task or the finished work says is to be applied (ADR-124).
   late final List<TaskMaterial> _named =
-      widget.draft?.materials ??
-      widget.task?.materials ??
-      (widget.plan == null ? const [] : sprayPlanMaterials(widget.plan!));
+      widget.draft?.materials ?? widget.task?.materials ?? const [];
   late final TaskTreatment? _planned = widget.draft != null
       ? widget.draft!.treatment
-      : widget.task != null
-      ? widget.task!.treatment
-      : widget.plan == null
-      ? null
-      : sprayPlanTreatment(widget.plan!);
+      : widget.task?.treatment;
 
   /// Named there but not active any more.
   late final _gone = [
@@ -299,7 +286,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
         _ => draft.noon,
       };
     }
-    final due = widget.task?.dueDate ?? widget.plan?.plannedDate;
+    final due = widget.task?.dueDate;
     final t = switch (widget.work) {
       TaskWork(:final start?) => start,
       final work? => AppTime.onDay(work.day),
@@ -402,7 +389,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       features: ref.read(serverFeaturesProvider).value,
     );
     final record = ApplicationBookings(userId: services.session.user.id).create(
-      planId: widget.task == null ? widget.plan?.id : planOfRecord(ref, widget.task),
+      planId: planOfRecord(ref, widget.task),
       taskId: widget.draft?.taskId ?? widget.task?.id,
       applicatorUserId: _applicatorId,
       machineId: withMachines ? _machineId : null,
@@ -449,12 +436,7 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
         if (id != null && mounted) context.pop(id);
         return;
       }
-      final ticks = recordTicks(
-        ref,
-        taskOfRecord(ref, task: widget.task, sprayPlanId: widget.plan?.id),
-        _checked,
-        day: berlinDay(_start),
-      );
+      final ticks = recordTicks(ref, widget.task, _checked, day: berlinDay(_start));
       await services.sprayApplications.record(record);
       final failed = await storeTicks(services, ticks);
       // The server ticks the plots of the task; the web has to ask for it.
@@ -588,7 +570,6 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
     final isAdmin = services?.session.isAdmin ?? false;
     final applicators = ref.watch(applicatorsProvider).value ?? const [];
     final stock = ref.watch(stockVisibleProvider) ? ref.watch(stockProvider).value : null;
-    final plan = widget.plan;
     final checkedPlots = _checkedPlots;
     final totalArea = _totalAreaM2;
     final water = Units.parse(_water.text);
@@ -636,14 +617,6 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
           onChanged: _changed,
           child: FormBody(
             children: [
-              if (plan != null && widget.task == null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    l10n.applFromPlan(formatDate(plan.plannedDate, locale)),
-                    style: theme.textTheme.bodySmall,
-                  ),
-                ),
               const SizedBox(height: 8),
               TreatmentChoiceView(
                 plots: widget.plots,
@@ -726,8 +699,8 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
                       onRemove: () => _edit(() {
                         for (final p in misplaced) {
                           _checked.remove(p.id);
-                          // Plots of the plan or task stay in the list, only without the tick.
-                          if (!(widget.task?.plotIds ?? plan?.plotIds ?? const []).contains(p.id)) {
+                          // Plots of the task stay in the list, only without the tick.
+                          if (!(widget.task?.plotIds ?? const []).contains(p.id)) {
                             _plotIds.remove(p.id);
                           }
                         }

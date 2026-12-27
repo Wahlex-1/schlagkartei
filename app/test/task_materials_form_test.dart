@@ -292,7 +292,6 @@ void main() {
         GoRoute(
           path: '/spray-applications/new',
           builder: (_, s) => SprayApplicationEditScreen(
-            planId: s.uri.queryParameters['plan'],
             taskId: s.uri.queryParameters['task'],
             plotIds: plots(s),
             draft: draft(s),
@@ -305,7 +304,6 @@ void main() {
         GoRoute(
           path: '/fertilising/records/new',
           builder: (_, s) => FertRecordScreen(
-            planId: s.uri.queryParameters['plan'],
             taskId: s.uri.queryParameters['task'],
             plotIds: plots(s),
             draft: draft(s),
@@ -526,6 +524,16 @@ void main() {
       final [body] = server.sent('POST', '/api/v1/admin/tasks');
       expect(body.keys, isNot(contains('materials')));
       expect(body.keys, isNot(contains('released')));
+    });
+
+    testWidgets('an older server: the task of a plan is locked where it would refuse', (
+      tester,
+    ) async {
+      server.tasks = [_task('plant_protection', sprayPlan: 's1')];
+      await open(tester, '/tasks/t1/edit', features: const {ServerFeature.doneTasks});
+      expect(find.text(l10n.taskFromPlanHint), findsOneWidget);
+      await tap(tester, find.textContaining('Kirchberg').first);
+      expect(find.textContaining('Fertig ('), findsNothing);
     });
 
     testWidgets('another kind of work drops the products only after asking', (tester) async {

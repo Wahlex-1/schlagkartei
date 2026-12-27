@@ -28,17 +28,12 @@ final fertilisingApiProvider = Provider<FertilisingApi?>((ref) {
   return api == null ? null : FertilisingApi(api);
 });
 
-final fertPlansProvider = StreamProvider<List<FertiliserPlanInfo>>((ref) {
-  final repo = ref.watch(servicesProvider)?.fertilising;
-  return repo?.watchPlans() ?? Stream.value(const []);
-});
-
 final fertRecordsProvider = StreamProvider.family<List<FertiliserRecordInfo>, int>((ref, season) {
   final repo = ref.watch(servicesProvider)?.fertilising;
   return repo?.watchRecords(season) ?? Stream.value(const []);
 });
 
-/// Plots with a record per fertiliser plan.
+/// Plots with an older record per fertiliser plan it names.
 final fertRecordedPlotsProvider = StreamProvider<Map<String, Set<String>>>((ref) {
   final repo = ref.watch(servicesProvider)?.fertilising;
   return repo?.watchRecordedPlots() ?? Stream.value(const {});
@@ -66,12 +61,6 @@ final fertNeedsProvider = FutureProvider.autoDispose.family<List<Need>, int>((re
   return api.needs(season);
 });
 
-final fertAdminPlansProvider = FutureProvider.autoDispose<List<PlanDetail>>((ref) async {
-  final api = ref.watch(fertilisingApiProvider);
-  if (api == null) return const [];
-  return api.plans();
-});
-
 final fertEvaluationProvider = FutureProvider.autoDispose.family<Map<String, dynamic>, int>((
   ref,
   season,
@@ -97,7 +86,6 @@ final fertZonesProvider = FutureProvider.autoDispose<List<Zone>>((ref) async {
 void refreshFertilising(WidgetRef ref) {
   ref
     ..invalidate(fertNeedsProvider)
-    ..invalidate(fertAdminPlansProvider)
     ..invalidate(fertEvaluationProvider)
     ..invalidate(fertilisersProvider)
     ..invalidate(fertZonesProvider)
@@ -161,12 +149,6 @@ String needStepText(AppLocalizations l10n, String code) => switch (code) {
   _ => code,
 };
 
-String planStatusText(AppLocalizations l10n, String status) => switch (status) {
-  'released' => l10n.fertPlanReleased,
-  'done' => l10n.fertPlanDone,
-  _ => l10n.fertPlanDraft,
-};
-
 String _p(Map<String, dynamic> params, String key, String locale) => switch (params[key]) {
   final num n => Units.decimal(n.toDouble(), locale, digits: n == n.roundToDouble() ? 0 : 1),
   final List<dynamic> l => l.join(', '),
@@ -181,7 +163,7 @@ String _p(Map<String, dynamic> params, String key, String locale) => switch (par
   null => '',
 };
 
-/// Hints of plan preview and evaluation, by code.
+/// Hints of limits and evaluation, by code.
 String fertWarningText(AppLocalizations l10n, Warning w, String locale) {
   String p(String key) => _p(w.params, key, locale);
   return switch (w.code) {

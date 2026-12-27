@@ -131,25 +131,6 @@ void main() {
       expect(m.quantity, 0.3);
       expect(m.sprayApplicationId, a.id);
     });
-
-    test('recorded plots of a plan leave out reversed and rejected applications', () {
-      final first = _record().application;
-      final reversal = _bookings.reversal(first, const []).application;
-      final second = _bookings
-          .create(
-            planId: 'plan-1',
-            applicatorUserId: 'user-1',
-            startedAt: _start,
-            bbchStage: '61',
-            plots: [(plotId: 'c', areaM2: 100, crop: 'VITVI')],
-            items: [(productId: 'fungicide', dosePerHa: 0.4, total: 0.004)],
-          )
-          .application;
-
-      expect(recordedPlots([first], 'plan-1'), {'a', 'b'});
-      expect(recordedPlots([first, reversal, second], 'plan-1'), {'c'});
-      expect(recordedPlots([first], 'plan-2'), isEmpty);
-    });
   });
 
   group('local repository', () {

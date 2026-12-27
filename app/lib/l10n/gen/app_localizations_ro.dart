@@ -417,9 +417,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get plotRowAzimuth => 'Direcția rândurilor (°)';
 
   @override
-  String get plotTrainingSystem => 'Sistem de conducere';
-
-  @override
   String plotCropIn(int season) {
     return 'Cultura $season';
   }
@@ -606,6 +603,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get versionConflict => 'Cineva a modificat între timp parcela. Vă rugăm reîncărcați.';
+
+  @override
+  String get plotGroupVersionConflict => 'Cineva a modificat grupul între timp. Reîncărcați.';
 
   @override
   String get yes => 'da';
@@ -874,9 +874,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get stockDisposal => 'Eliminare';
 
   @override
-  String get stockMore => 'Altă înregistrare';
-
-  @override
   String get stockEmpty => 'Încă nu există înregistrări.';
 
   @override
@@ -979,65 +976,13 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get navSprayPlans => 'Planuri de stropiri';
-
-  @override
-  String get sprayPlansTitle => 'Planuri de stropiri';
-
-  @override
-  String get sprayPlansEmpty => 'Încă nu există planuri de stropiri.';
-
-  @override
-  String get sprayPlanAdd => 'Creați plan de stropiri';
-
-  @override
-  String sprayPlanTitle(String date) {
-    return 'Plan de stropiri $date';
-  }
-
-  @override
-  String get sprayStatusDraft => 'Ciornă';
-
-  @override
-  String get sprayStatusReleased => 'Aprobat';
-
-  @override
-  String get sprayStatusDone => 'Efectuat';
-
-  @override
   String get sprayRelease => 'Aprobați';
-
-  @override
-  String get sprayMarkDone => 'Marcați ca efectuat';
-
-  @override
-  String get sprayBackToDraft => 'Înapoi la ciornă';
-
-  @override
-  String get sprayReopen => 'Redeschideți';
-
-  @override
-  String get sprayDelete => 'Ștergeți planul de stropiri';
-
-  @override
-  String sprayDeleteConfirm(String date) {
-    return 'Ștergeți planul de stropiri din $date?';
-  }
-
-  @override
-  String get sprayEdit => 'Editați';
-
-  @override
-  String get sprayDate => 'Planificat pentru';
 
   @override
   String get sprayPlots => 'Parcele';
 
   @override
   String get sprayPlotsChoose => 'Alegeți parcelele';
-
-  @override
-  String get sprayWaterTank => 'Apă și rezervor';
 
   @override
   String sprayProductRemove(String product) {
@@ -1093,9 +1038,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get sprayNotes => 'Notă (opțional)';
-
-  @override
-  String get sprayTankTitle => 'Calculator rezervor';
 
   @override
   String sprayTotalArea(String area) {
@@ -1168,19 +1110,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get sprayUnknown => 'Necunoscut';
-
-  @override
-  String get sprayVersionConflict => 'Cineva a modificat între timp planul. Vă rugăm reîncărcați.';
-
-  @override
-  String get sprayDoneLater =>
-      '„Efectuat” se setează automat mai târziu, după ce tratamentele sunt înregistrate.';
-
-  @override
-  String get sprayDraftHint => 'Planul apare ca sarcină abia după aprobare.';
-
-  @override
-  String get sprayAll => 'Toate';
 
   @override
   String get sprayDone => 'Gata';
@@ -1310,11 +1239,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String applFromPlan(String date) {
-    return 'Din planul de stropiri din $date';
-  }
-
-  @override
   String get applApplicator => 'Aplicator';
 
   @override
@@ -1419,14 +1343,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get applReversed => 'anulat';
 
   @override
-  String get applOpenPlan => 'Deschideți planul de stropiri';
-
-  @override
-  String applProgress(int done, int total) {
-    return '$done din $total parcele înregistrate';
-  }
-
-  @override
   String applWarnBbch(String product, String stage, String ranges) {
     return '$product: BBCH $stage este în afara intervalului omologat ($ranges).';
   }
@@ -1518,9 +1434,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get machinesTitle => 'Utilaje';
 
   @override
-  String get machinesEmpty => 'Încă nu există utilaje.';
-
-  @override
   String get machineAdd => 'Adăugați utilaj';
 
   @override
@@ -1576,9 +1489,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get workTitle => 'Lucrări';
-
-  @override
-  String get workEmpty => 'Încă nu există lucrări înregistrate.';
 
   @override
   String get workAdd => 'Înregistrați lucrare ulterior';
@@ -1683,9 +1593,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get workSegments => 'Parcele și ore';
 
   @override
-  String get workAddPlots => 'Parcele';
-
-  @override
   String get workAddTimeSpan => 'Interval de timp';
 
   @override
@@ -1693,12 +1600,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get workNoPlot => 'fără parcelă';
-
-  @override
-  String get workFrom => 'de la';
-
-  @override
-  String get workTo => 'până la';
 
   @override
   String get workAreaFull => 'întreagă';
@@ -1833,7 +1734,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get taskFromPlanHint =>
-      'Sarcină dintr-un plan de stropiri: tipul de lucrare, parcelele și data urmează planul.';
+      'Tipul de lucrare, parcelele și data provin dintr-un plan de pe server. Se pot modifica abia după actualizarea serverului.';
 
   @override
   String taskDue(String date) {
@@ -1897,12 +1798,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDescription => 'Despre sarcină';
 
   @override
-  String get timesClear => 'Golește ora';
-
-  @override
-  String get taskDoneSwitchHint => 'Creează sarcina direct ca finalizată.';
-
-  @override
   String get taskAddDone => 'Înregistrează o sarcină făcută';
 
   @override
@@ -1931,9 +1826,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDoneTimeHours => 'Număr de ore';
 
   @override
-  String get taskDoneTimeClear => 'Șterge ora';
-
-  @override
   String get taskDoneTimeSplit => 'împărțit egal pe parcele';
 
   @override
@@ -1960,7 +1852,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get taskDoneNextFertiliser =>
-      'Urmează înregistrarea cu îngrășământ, cantitate și parcele. Abia atunci se salvează sarcina.';
+      'Urmează înregistrarea. Ce scrieți aici este deja completat acolo. Abia atunci se salvează sarcina.';
 
   @override
   String get taskDoneSaved => 'Sarcina a fost salvată ca făcută';
@@ -2037,6 +1929,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get recordLater => 'Introduceți mai târziu';
 
   @override
+  String get recordWithoutTask => 'Înregistrare fără sarcină';
+
+  @override
+  String get recordTaskHint =>
+      'Urmează ceva de făcut? Creați o sarcină cu produs, cantitate și parcele. La finalizare rezultă înregistrarea.';
+
+  @override
   String get recordMissing => 'Evidența lipsește';
 
   @override
@@ -2111,9 +2010,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get noteLabel => 'Notă';
 
   @override
-  String get taskDueNone => 'Fără termen';
-
-  @override
   String get taskPriority => 'Prioritate';
 
   @override
@@ -2124,9 +2020,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get taskPriorityHigh => 'urgentă';
-
-  @override
-  String get taskStatus => 'Stare';
 
   @override
   String get taskStatusOpen => 'deschisă';
@@ -3099,12 +2992,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get sprayAreaTitle => 'Protecția plantelor';
 
   @override
-  String get sprayTabPlans => 'Planuri';
-
-  @override
-  String get sprayPlansOpen => 'Încă deschise';
-
-  @override
   String get navMore => 'Mai mult';
 
   @override
@@ -3657,18 +3544,13 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String overviewAllSprayPlans(int count) {
-    return 'Toate planurile de stropire deschise ($count)';
-  }
-
-  @override
   String overviewStockNegative(String available) {
     return 'Stoc $available: verificați înregistrările';
   }
 
   @override
   String overviewStockShort(String available, String needed) {
-    return 'Stoc $available, planurile deschise necesită $needed';
+    return 'Stoc $available, sarcinile deschise necesită $needed';
   }
 
   @override
@@ -3789,9 +3671,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get overviewOtherTasks => 'Alte sarcini';
-
-  @override
-  String get overviewOpenSprayPlans => 'Planuri de stropire deschise';
 
   @override
   String get overviewRecords => 'Evidențe';
@@ -3947,9 +3826,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String machineRateFuel(String litres) {
     return 'Motorină și ulei pe oră ($litres l/h)';
   }
-
-  @override
-  String get machineRateRunning => 'Costuri variabile pe oră';
 
   @override
   String get machineRateTotal => 'Cost utilaj pe oră';
@@ -4300,9 +4176,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get landTerm => 'Durată';
-
-  @override
-  String get landTermContents => 'Prelungire și reziliere';
 
   @override
   String get landPartContents => 'Suprafață parțială și notiță';
@@ -4693,7 +4566,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get fertModuleHint =>
-      'Necesar, planuri, evidență și export al fertilizării conform DüV, cu zone roșii și galbene';
+      'Necesar, evidență, evaluare și export al fertilizării conform DüV, cu zone roșii și galbene';
 
   @override
   String fertSeasonShort(int year) {
@@ -4708,12 +4581,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get fertNeeds => 'Necesar';
-
-  @override
-  String get fertPlans => 'Planuri';
-
-  @override
-  String get fertPlan => 'Plan de fertilizare';
 
   @override
   String get fertEvaluation => 'Evaluare';
@@ -5036,41 +4903,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get fertNumber => 'Număr nevalid';
 
   @override
-  String get fertPlanAdd => 'Adaugă plan de fertilizare';
-
-  @override
-  String get fertPlansEmpty => 'Niciun plan de fertilizare încă.';
-
-  @override
-  String get fertPlanDraft => 'Ciornă';
-
-  @override
-  String get fertPlanReleased => 'Aprobat – sarcină creată';
-
-  @override
-  String get fertPlanDone => 'Finalizat – toate parcelele înregistrate';
-
-  @override
-  String get fertPlanRelease => 'Aprobă și creează sarcina';
-
-  @override
-  String get fertPlanReleaseHint =>
-      'După aprobare, planul apare ca sarcină cu cantitatea pe ha și pe parcelă.';
-
-  @override
-  String get fertPlanReleasedHint => 'Aprobat – sarcina a fost creată.';
-
-  @override
-  String get fertPlanWithdraw => 'Înapoi la ciornă';
-
-  @override
-  String get fertPlanDelete => 'Șterge planul de fertilizare';
-
-  @override
-  String get fertPlanDeleteHint => 'Planul și sarcina dispar; înregistrările rămân.';
-
-  @override
-  String fertPlanNLine(String before, String planned, String limit) {
+  String fertNLine(String before, String planned, String limit) {
     return 'N disponibil: $before + $planned din $limit';
   }
 
@@ -5080,21 +4913,10 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get fertPlanPlotRecorded => 'Deja înregistrat';
+  String get fertPlotRecorded => 'Deja înregistrat';
 
   @override
   String get fertNoContent => 'Lipsește conținutul de nutrienți – introdu-l la Îngrășăminte';
-
-  @override
-  String fertPlotCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count parcele',
-      one: '1 parcelă',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get fertWarnings => 'Observații';
@@ -5638,7 +5460,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get moduleSprayHint =>
-      'Produse cu autorizare BVL, planuri de stropire cu calculator de rezervor, aplicări și export pentru evidență';
+      'Produse cu autorizare BVL, produse și umpleri de rezervor în sarcină, tratamente și export pentru evidență';
 
   @override
   String get moduleStock => 'Stoc';
@@ -6104,9 +5926,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get moduleDescriptionHint =>
       'Portaltoi, rânduri și lungimi estimate ale rândurilor; pe ani forma de conducere și întreținerea solului, pe câmpuri cultura, cultura intermediară și lucrarea solului';
-
-  @override
-  String get descSection => 'Descriere';
 
   @override
   String descWineYear(int year) {
@@ -6868,10 +6687,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get treatRemove => 'Elimină';
 
   @override
-  String get treatNotStored =>
-      'Serverul este mai vechi decât această aplicație: cultura, stadiul și utilizarea nu se salvează în plan.';
-
-  @override
   String treatCropChanged(String plot, String planned, String crop) {
     return '$plot: Era planificat pentru $planned, acum este $crop. Vă rugăm să verificați.';
   }
@@ -6891,7 +6706,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get pickUnknown => 'omologarea pentru cultură neverificată';
 
   @override
-  String get bbchPlanned => 'BBCH planificat (opțional)';
+  String get bbchPlanned => 'BBCH așteptat (opțional)';
 
   @override
   String get bbchPick => 'Alege stadiul BBCH';
@@ -7317,13 +7132,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get workIntro => 'Aici apare cine, când și pe ce parcelă a lucrat.';
 
   @override
-  String get sprayPlansIntro => 'Aici planificați stropirile cu produse, parcele și amestec.';
-
-  @override
-  String get sprayPlansIntroOthers =>
-      'Planurile de stropire apar aici după ce le adaugă conducerea fermei.';
-
-  @override
   String get applIntro =>
       'Aici apare fiecare stropire efectuată, cu produse, cantitate și parcele.';
 
@@ -7352,7 +7160,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get materialsHint =>
-      'Opțional. Ce scrieți aici văd toți în sarcină și apare mai târziu deja completat în înregistrare.';
+      'Poate rămâne gol. Ce scrieți aici văd toți în sarcină, iar în înregistrare este deja completat.';
 
   @override
   String get materialsAddFertiliser => 'Adaugă îngrășământ';
@@ -7372,7 +7180,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String materialsNoCrop(String plots) {
-    return 'Fără cultură, de aceea neverificate: $plots';
+    return 'Nicio cultură introdusă, de aceea neverificate: $plots';
   }
 
   @override

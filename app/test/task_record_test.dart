@@ -33,6 +33,7 @@ import 'package:schlagkartei/ui/fertilising/fert_record_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_texts.dart';
 import 'package:schlagkartei/ui/plots/plots_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
+import 'package:schlagkartei/ui/tasks/material_task.dart';
 import 'package:schlagkartei/ui/tasks/task_screen.dart';
 import 'package:schlagkartei/ui/tasks/task_texts.dart';
 import 'package:schlagkartei/ui/tasks/tasks_screen.dart';
@@ -485,11 +486,8 @@ void main() {
         GoRoute(path: '/live', builder: (_, _) => const LiveWorkScreen()),
         GoRoute(
           path: '/spray-applications/new',
-          builder: (_, s) => SprayApplicationEditScreen(
-            planId: s.uri.queryParameters['plan'],
-            taskId: s.uri.queryParameters['task'],
-            plotIds: plots(s),
-          ),
+          builder: (_, s) =>
+              SprayApplicationEditScreen(taskId: s.uri.queryParameters['task'], plotIds: plots(s)),
         ),
         GoRoute(
           path: '/spray-applications/:id',
@@ -497,11 +495,8 @@ void main() {
         ),
         GoRoute(
           path: '/fertilising/records/new',
-          builder: (_, s) => FertRecordScreen(
-            planId: s.uri.queryParameters['plan'],
-            taskId: s.uri.queryParameters['task'],
-            plotIds: plots(s),
-          ),
+          builder: (_, s) =>
+              FertRecordScreen(taskId: s.uri.queryParameters['task'], plotIds: plots(s)),
         ),
         GoRoute(
           path: '/work/:id/edit',
@@ -546,21 +541,16 @@ void main() {
                 ),
               ]),
             ),
-            fertPlansProvider.overrideWith(
-              (ref) => Stream.value([
-                FertiliserPlanInfo(
-                  id: 'f1',
-                  plannedDate: DateTime.utc(2027, 3),
-                  plotIds: const ['p1', 'p2'],
-                  productId: 'kas',
-                  amountKgPerHa: 100,
-                  status: FertiliserPlanStatus.released,
-                  active: true,
-                  version: 1,
+          ] else if (!features.contains(ServerFeature.taskMaterials))
+            // As a device next to an older server reads them from its database.
+            planMaterialsProvider.overrideWith(
+              (ref) => Stream.value(const {
+                'f1': (
+                  materials: [TaskMaterial(productId: 'kas', amountPerHa: 100)],
+                  treatment: null,
                 ),
-              ]),
+              }),
             ),
-          ],
         ],
         child: MaterialApp.router(
           theme: AppTheme.light(),
@@ -934,7 +924,95 @@ void main() {
       await db.close();
     }
 
+    /// The plan of a server before ADR-124, as the sync stored it.
+    Future<void> storePlan() => db
+        .into(db.localFertiliserPlans)
+        .insert(
+          LocalFertiliserPlansCompanion.insert(
+            id: 'f1',
+            plannedDate: DateTime.utc(2027, 3),
+            plotIds: '["p1","p2"]',
+            productId: 'kas',
+            amountKgPerHa: 100,
+            status: 'released',
+            active: true,
+            version: 1,
+            serverSeq: 1,
+          ),
+        );
+
+    test('an older server: products and treatment come from the spray plan', () async {
+      await db
+          .into(db.localSprayPlans)
+          .insert(
+            LocalSprayPlansCompanion.insert(
+              id: 's1',
+              plannedDate: DateTime.utc(2027, 3),
+              status: 'released',
+              data: '{"treated_share_pct": 50, "water_l_per_ha": 300, "tank_volume_l": 1000}',
+              active: true,
+              version: 1,
+              serverSeq: 1,
+            ),
+          );
+      await db
+          .into(db.localSprayPlanItems)
+          .insert(
+            LocalSprayPlanItemsCompanion.insert(
+              id: 'i1',
+              planId: 's1',
+              productId: 'sulphur',
+              dosePerHa: 2,
+              position: 0,
+              active: true,
+              version: 1,
+              serverSeq: 2,
+            ),
+          );
+      final container = ProviderContainer(
+        overrides: [
+          servicesProvider.overrideWithValue(services),
+          serverFeaturesProvider.overrideWith((ref) => Stream.value(const <String>{})),
+          tasksProvider.overrideWith(
+            (ref) => Stream.value(const [
+              TaskInfo(
+                id: 't1',
+                workTypeId: 'plant_protection',
+                plotIds: ['p1'],
+                sprayPlanId: 's1',
+                active: true,
+                version: 1,
+              ),
+            ]),
+          ),
+        ],
+      );
+      container.listen(materialTaskProvider('t1'), (_, _) {});
+      await container.read(planMaterialsProvider.future);
+      final task = container.read(materialTaskProvider('t1'))!;
+      expect((task.materials.single.productId, task.materials.single.amountPerHa), ('sulphur', 2));
+      expect(task.treatment!.treatedSharePct, 50);
+      container.dispose();
+      await db.close();
+    });
+
+    testWidgets('a new server: what its old plans say is not used any more', (tester) async {
+      await storePlan();
+      await show(
+        tester,
+        services,
+        '/tasks/t1',
+        features: const {ServerFeature.doneTasks, ServerFeature.taskMaterials},
+      );
+      final context = tester.element(find.byType(TaskScreen));
+      final container = ProviderScope.containerOf(context);
+      expect(container.read(planMaterialsProvider).value, isEmpty);
+      expect(container.read(materialTaskProvider('t1'))!.materials, isEmpty);
+      await close(tester);
+    });
+
     testWidgets('staff confirm a planned fertilising, the records go first', (tester) async {
+      await storePlan();
       await show(tester, services, '/tasks/t1');
       await tester.tap(find.byType(Checkbox).first);
       await tester.pumpAndSettle();
@@ -942,6 +1020,8 @@ void main() {
       final rows = await outbox();
       expect([for (final (t, _) in rows) t], ['fertiliser_records', 'task_events']);
       expect(rows.every((r) => r.$2['plot_id'] == 'p1'), isTrue);
+      // The older server counts the record at the plan.
+      expect((rows.first.$2['plan_id'], rows.first.$2['task_id']), ('f1', 't1'));
       // Again on the other plot; the first is not offered any more.
       await tester.tap(find.byType(Checkbox).last);
       await tester.pumpAndSettle();
@@ -953,6 +1033,7 @@ void main() {
     });
 
     testWidgets('finishing live work leads on to the confirmation', (tester) async {
+      await storePlan();
       final now = AppTime.nowUtc();
       await services.liveWork.save(
         LiveWork.start(

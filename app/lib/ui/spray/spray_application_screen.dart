@@ -20,6 +20,7 @@ import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../stock/stock_section.dart';
 import '../stock/stock_texts.dart';
+import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/sheet.dart';
@@ -61,6 +62,17 @@ class SprayApplicationScreen extends ConsumerWidget {
 
     final reversed = reversedApplications(all.value!);
     final isReversed = reversed.contains(a.id);
+    // Old applications name only the plan their task was made from (ADR-124).
+    final taskId =
+        a.taskId ??
+        (a.planId == null
+            ? null
+            : ref
+                  .watch(tasksProvider)
+                  .value
+                  ?.where((t) => t.sprayPlanId == a.planId)
+                  .firstOrNull
+                  ?.id);
     final canReverse = canReverseApplication(services, a, reversed);
     final machines = {
       for (final m in ref.watch(machinesProvider).value ?? const <MachineInfo>[]) m.id: m.name,
@@ -145,23 +157,13 @@ class SprayApplicationScreen extends ConsumerWidget {
             ],
           ),
           FactGroup(facts),
-          if (a.taskId case final taskId?)
+          if (taskId != null)
             InsetGroup(
               children: [
                 InsetRow(
                   icon: Icons.task_alt,
                   title: l10n.applOpenTask,
                   onTap: () => context.push('/tasks/$taskId'),
-                ),
-              ],
-            ),
-          if (a.planId != null)
-            InsetGroup(
-              children: [
-                InsetRow(
-                  icon: Icons.water_drop_outlined,
-                  title: l10n.applOpenPlan,
-                  onTap: () => context.push('/spray-plans/${a.planId}'),
                 ),
               ],
             ),

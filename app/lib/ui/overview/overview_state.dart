@@ -12,7 +12,6 @@ import '../../farm/modules.dart';
 import '../../machines/machine_upkeep.dart';
 import '../../overview/overview.dart';
 import '../../products/product.dart';
-import '../../spray/spray_plan.dart';
 import '../../sync/server_features.dart';
 import '../../tasks/task.dart';
 import '../../tasks/task_record.dart';
@@ -24,7 +23,6 @@ import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../products/products_screen.dart';
 import '../spray/application_texts.dart';
-import '../spray/spray_texts.dart';
 import '../stock/material_need_view.dart';
 import '../stock/stock_section.dart';
 import '../tasks/record_flow.dart';
@@ -239,7 +237,7 @@ List<AttentionItem> groupedAttention(List<AttentionItem> sorted, {int perKind = 
 ];
 
 /// What the overview is built from, for saying what was checked or is missing.
-enum OverviewSource { tasks, records, alerts, machines, stock, plans, plots }
+enum OverviewSource { tasks, records, alerts, machines, stock, plots }
 
 @immutable
 class OverviewState {
@@ -252,7 +250,6 @@ class OverviewState {
     this.other = const [],
     this.drafts = const [],
     this.openTasks = 0,
-    this.plans = const [],
   });
 
   /// Something has not answered yet; the page shows placeholders until then.
@@ -276,7 +273,6 @@ class OverviewState {
   /// Not released yet; only `admin` has any.
   final List<TaskInfo> drafts;
   final int openTasks;
-  final List<SprayPlanInfo> plans;
 
   /// Only then may the page say that nothing is due.
   bool get allKnown => !loading && !neverSynced && failed.isEmpty;
@@ -302,7 +298,7 @@ final overviewStateProvider = Provider.autoDispose<OverviewState>((ref) {
   final modules = modulesState.value ?? FarmModules.defaults;
   final now = AppTime.nowUtc();
   final today = berlinToday();
-  // In the browser the server gives plans, machines and stock to `admin` only.
+  // In the browser the server gives machines and stock to `admin` only.
   final sees = role == Role.admin || (role == Role.staff && services?.db != null);
   final web = ref.watch(overviewOnWebProvider);
   final synced = ref.watch(overviewSyncedProvider);
@@ -376,33 +372,27 @@ final overviewStateProvider = Provider.autoDispose<OverviewState>((ref) {
   }
 
   final products = sees && (modules.spray || modules.stock) ? ref.watch(productsProvider) : null;
-  final plansState = sees && modules.spray ? ref.watch(sprayPlansProvider) : null;
   if (ref.watch(stockVisibleProvider)) {
     final stock = ref.watch(stockProvider);
     check(OverviewSource.stock, [
       stock,
       tasksState,
       ?products,
-      ?plansState,
       if (modules.spray) ref.watch(sprayApplicationsProvider),
-      if (modules.fertilising) ...[
-        ref.watch(fertPlansProvider),
-        ref.watch(fertRecordedPlotsProvider),
-      ],
+      if (modules.fertilising) ref.watch(fertRecordedPlotsProvider),
     ]);
     final byId = {for (final p in products?.value ?? const <ProductInfo>[]) p.id: p};
-    // Without the stock figures every open plan would look short.
+    // Without the stock figures every open task would look short.
     if (stock.value case final booked?) {
       attention.addAll([
-        // Open tasks and plans, without what is recorded already (ADR-110).
+        // Open tasks, without what is recorded already (ADR-110).
         for (final s in stockShortages(booked, [
-          for (final need in ref.watch(openPlanNeedsProvider)) need.quantities,
+          for (final need in ref.watch(openTaskNeedsProvider)) need.quantities,
         ]))
           if (byId[s.productId] case final product?) StockShort(product, s),
       ]);
     }
   }
-  if (plansState != null) check(OverviewSource.plans, [plansState, ?products]);
 
   if (web && role == Role.admin) {
     // Both answer null when they cannot tell, so they only decide about waiting.
@@ -420,7 +410,6 @@ final overviewStateProvider = Provider.autoDispose<OverviewState>((ref) {
     other: otherTasks(tasks, progress, today),
     drafts: draftTasks(tasks, progress),
     openTasks: pendingTasks(tasks, progress, today).length,
-    plans: openSprayPlans(plansState?.value ?? const []),
   );
 });
 
@@ -443,9 +432,7 @@ void retryOverview(WidgetRef ref) {
     machineEventsProvider,
     stockProvider,
     productsProvider,
-    sprayPlansProvider,
     sprayApplicationsProvider,
-    fertPlansProvider,
     fertRecordedPlotsProvider,
   ];
   for (final source in sources) {

@@ -4,19 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../data/database.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../products/product.dart';
 import '../../spray/spray_application.dart';
-import '../../sync/server_features.dart';
 import '../day_text.dart';
 import '../home_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/products_screen.dart';
+import '../tasks/record_entry.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
 import 'application_texts.dart';
@@ -51,18 +50,7 @@ class SprayApplicationsScreen extends ConsumerWidget {
             icon: const Icon(Icons.sync),
             onPressed: () => unawaited(services!.scheduler!.runNow()),
           ),
-        // A finished task with its application and working hours (ADR-112).
-        if ((services?.session.isAdmin ?? false) &&
-            (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.doneTasks) ?? false))
-          IconButton(
-            tooltip: l10n.taskAddDone,
-            icon: const Icon(Icons.add_task),
-            onPressed: () => context.push(
-              '/tasks/new',
-              extra: const TaskPrefill(done: true, workTypeKey: 'plant_protection'),
-            ),
-          ),
-        AddAction(tooltip: l10n.applAdd, onPressed: () => context.push('/spray-applications/new')),
+        const AddRecordAction(RecordArea.spray),
       ],
       body: Column(
         children: [
@@ -70,11 +58,9 @@ class SprayApplicationsScreen extends ConsumerWidget {
           Expanded(
             child: switch (applications) {
               AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
-              AsyncData(:final value) when value.isEmpty => EmptyState(
-                icon: Icons.water_drop_outlined,
+              AsyncData(:final value) when value.isEmpty => NoRecords(
+                RecordArea.spray,
                 text: l10n.applIntro,
-                actionLabel: l10n.applAdd,
-                onAction: () => context.push('/spray-applications/new'),
               ),
               AsyncData(:final value) => _ApplicationList(applications: value),
               _ => const Center(child: CircularProgressIndicator()),

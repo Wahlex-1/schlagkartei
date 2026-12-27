@@ -91,14 +91,14 @@ void main() {
     };
 
     test('to buy is what this and the other open plans need beyond the stock', () {
-      const plan = PlanNeed(planId: 'a', quantities: {'sulphur': 12});
+      const need = TaskNeed(taskId: 'a', quantities: {'sulphur': 12});
       final [row] = materialNeeds(
-        plan: plan,
+        need: need,
         // The plan itself is among the open ones and must not count twice.
         open: const [
-          PlanNeed(planId: 'a', quantities: {'sulphur': 10}),
-          PlanNeed(planId: 'b', quantities: {'sulphur': 4}),
-          PlanNeed(planId: 'c', quantities: {'copper': 9}),
+          TaskNeed(taskId: 'a', quantities: {'sulphur': 10}),
+          TaskNeed(taskId: 'b', quantities: {'sulphur': 4}),
+          TaskNeed(taskId: 'c', quantities: {'copper': 9}),
         ],
         products: products,
         stock: const {'sulphur': 5},
@@ -109,7 +109,7 @@ void main() {
 
     test('enough, no figures, negative stock, exact packages', () {
       MaterialNeed row(double needed, Map<String, double>? stock) => materialNeeds(
-        plan: PlanNeed(quantities: {'sulphur': needed}),
+        need: TaskNeed(quantities: {'sulphur': needed}),
         open: const [],
         products: products,
         stock: stock,
@@ -125,7 +125,7 @@ void main() {
     });
 
     test('recorded plots need nothing more; litres need the density', () {
-      PlanNeed need(ProductInfo p, {Set<String> recorded = const {}}) => PlanNeed.fertiliser(
+      TaskNeed need(ProductInfo p, {Set<String> recorded = const {}}) => TaskNeed.fertiliser(
         product: p,
         amountKgPerHa: 300,
         areasM2: const {'p1': 20000, 'p2': 10000},
@@ -138,7 +138,7 @@ void main() {
       expect(unknown.quantities, isEmpty);
       expect(unknown.unknownKg, {'uan': 900});
       final [row] = materialNeeds(
-        plan: unknown,
+        need: unknown,
         open: const [],
         products: products,
         stock: const {'uan': 50},
@@ -147,7 +147,7 @@ void main() {
       // Everything recorded: no line at all.
       expect(
         materialNeeds(
-          plan: need(products['sulphur']!, recorded: {'p1', 'p2'}),
+          need: need(products['sulphur']!, recorded: {'p1', 'p2'}),
           open: const [],
           products: products,
           stock: const {},

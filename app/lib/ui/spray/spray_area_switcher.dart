@@ -4,10 +4,10 @@ import 'package:go_router/go_router.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../widgets/app_page.dart';
 
-enum SprayPart { plans, applications, products }
+enum SprayPart { applications, products }
 
-/// Plans, applications and products share the plant protection tab; this
-/// switches between them at the top, like Apple's segmented control (ADR-042).
+/// Applications and products share the plant protection tab; this switches
+/// between them at the top, like Apple's segmented control (ADR-042).
 class SprayAreaSwitcher extends StatelessWidget implements PreferredSizeWidget {
   const SprayAreaSwitcher({required this.current, super.key});
 
@@ -17,7 +17,6 @@ class SprayAreaSwitcher extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => const Size.fromHeight(60);
 
   static String _path(SprayPart part) => switch (part) {
-    SprayPart.plans => '/spray-plans',
     SprayPart.applications => '/spray-applications',
     SprayPart.products => '/products',
   };
@@ -26,11 +25,7 @@ class SprayAreaSwitcher extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PageTabs<SprayPart>(
-      tabs: {
-        SprayPart.plans: l10n.sprayTabPlans,
-        SprayPart.applications: l10n.navApplications,
-        SprayPart.products: l10n.navProducts,
-      },
+      tabs: {SprayPart.applications: l10n.navApplications, SprayPart.products: l10n.navProducts},
       current: current,
       onChanged: (part) => context.go(_path(part)),
     );

@@ -64,7 +64,7 @@ final taskRecordsProvider = Provider<Map<String, TaskRecords>>((ref) {
   final byYear = [for (final y in years) ref.watch(fertRecordsProvider(y))];
   final fertRecords = [for (final r in byYear) ...?r.value];
   // Kept loaded for the short confirmation.
-  if (years.isNotEmpty) ref.watch(fertPlansProvider);
+  if (years.isNotEmpty) ref.watch(planMaterialsProvider);
   final byPlan = years.isEmpty ? null : ref.watch(fertRecordedPlotsProvider);
   final fertKnown = byYear.every((r) => r.hasValue) && (byPlan?.hasValue ?? true);
   final applications = kinds.values.contains(RecordKind.spray)

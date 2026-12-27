@@ -790,12 +790,6 @@ abstract class AppLocalizations {
   /// **'Zeilenrichtung (°)'**
   String get plotRowAzimuth;
 
-  /// No description provided for @plotTrainingSystem.
-  ///
-  /// In de, this message translates to:
-  /// **'Erziehung'**
-  String get plotTrainingSystem;
-
   /// No description provided for @plotCropIn.
   ///
   /// In de, this message translates to:
@@ -1155,6 +1149,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Jemand hat den Schlag inzwischen geändert. Bitte neu laden.'**
   String get versionConflict;
+
+  /// No description provided for @plotGroupVersionConflict.
+  ///
+  /// In de, this message translates to:
+  /// **'Jemand hat die Gruppe inzwischen geändert. Bitte neu laden.'**
+  String get plotGroupVersionConflict;
 
   /// No description provided for @yes.
   ///
@@ -1576,12 +1576,6 @@ abstract class AppLocalizations {
   /// **'Entsorgung'**
   String get stockDisposal;
 
-  /// No description provided for @stockMore.
-  ///
-  /// In de, this message translates to:
-  /// **'Weitere Buchung'**
-  String get stockMore;
-
   /// No description provided for @stockEmpty.
   ///
   /// In de, this message translates to:
@@ -1738,101 +1732,11 @@ abstract class AppLocalizations {
   /// **'{price} €/{unit}'**
   String stockPriceText(String price, String unit);
 
-  /// No description provided for @navSprayPlans.
-  ///
-  /// In de, this message translates to:
-  /// **'Spritzpläne'**
-  String get navSprayPlans;
-
-  /// No description provided for @sprayPlansTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Spritzpläne'**
-  String get sprayPlansTitle;
-
-  /// No description provided for @sprayPlansEmpty.
-  ///
-  /// In de, this message translates to:
-  /// **'Noch keine Spritzpläne.'**
-  String get sprayPlansEmpty;
-
-  /// No description provided for @sprayPlanAdd.
-  ///
-  /// In de, this message translates to:
-  /// **'Spritzplan anlegen'**
-  String get sprayPlanAdd;
-
-  /// No description provided for @sprayPlanTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Spritzplan {date}'**
-  String sprayPlanTitle(String date);
-
-  /// No description provided for @sprayStatusDraft.
-  ///
-  /// In de, this message translates to:
-  /// **'Entwurf'**
-  String get sprayStatusDraft;
-
-  /// No description provided for @sprayStatusReleased.
-  ///
-  /// In de, this message translates to:
-  /// **'Freigegeben'**
-  String get sprayStatusReleased;
-
-  /// No description provided for @sprayStatusDone.
-  ///
-  /// In de, this message translates to:
-  /// **'Erledigt'**
-  String get sprayStatusDone;
-
   /// No description provided for @sprayRelease.
   ///
   /// In de, this message translates to:
   /// **'Freigeben'**
   String get sprayRelease;
-
-  /// No description provided for @sprayMarkDone.
-  ///
-  /// In de, this message translates to:
-  /// **'Als erledigt markieren'**
-  String get sprayMarkDone;
-
-  /// No description provided for @sprayBackToDraft.
-  ///
-  /// In de, this message translates to:
-  /// **'Zurück auf Entwurf'**
-  String get sprayBackToDraft;
-
-  /// No description provided for @sprayReopen.
-  ///
-  /// In de, this message translates to:
-  /// **'Wieder öffnen'**
-  String get sprayReopen;
-
-  /// No description provided for @sprayDelete.
-  ///
-  /// In de, this message translates to:
-  /// **'Spritzplan löschen'**
-  String get sprayDelete;
-
-  /// No description provided for @sprayDeleteConfirm.
-  ///
-  /// In de, this message translates to:
-  /// **'Spritzplan vom {date} löschen?'**
-  String sprayDeleteConfirm(String date);
-
-  /// No description provided for @sprayEdit.
-  ///
-  /// In de, this message translates to:
-  /// **'Bearbeiten'**
-  String get sprayEdit;
-
-  /// No description provided for @sprayDate.
-  ///
-  /// In de, this message translates to:
-  /// **'Geplant am'**
-  String get sprayDate;
 
   /// No description provided for @sprayPlots.
   ///
@@ -1845,12 +1749,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Schläge wählen'**
   String get sprayPlotsChoose;
-
-  /// No description provided for @sprayWaterTank.
-  ///
-  /// In de, this message translates to:
-  /// **'Wasser und Tank'**
-  String get sprayWaterTank;
 
   /// No description provided for @sprayProductRemove.
   ///
@@ -1936,12 +1834,6 @@ abstract class AppLocalizations {
   /// **'Notiz (optional)'**
   String get sprayNotes;
 
-  /// No description provided for @sprayTankTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Tankrechner'**
-  String get sprayTankTitle;
-
   /// No description provided for @sprayTotalArea.
   ///
   /// In de, this message translates to:
@@ -2025,30 +1917,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Unbekannt'**
   String get sprayUnknown;
-
-  /// No description provided for @sprayVersionConflict.
-  ///
-  /// In de, this message translates to:
-  /// **'Jemand hat den Plan inzwischen geändert. Bitte neu laden.'**
-  String get sprayVersionConflict;
-
-  /// No description provided for @sprayDoneLater.
-  ///
-  /// In de, this message translates to:
-  /// **'„Erledigt“ wird später automatisch gesetzt, sobald die Anwendungen erfasst sind.'**
-  String get sprayDoneLater;
-
-  /// No description provided for @sprayDraftHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Erst nach der Freigabe erscheint der Plan als Aufgabe.'**
-  String get sprayDraftHint;
-
-  /// No description provided for @sprayAll.
-  ///
-  /// In de, this message translates to:
-  /// **'Alle'**
-  String get sprayAll;
 
   /// No description provided for @sprayDone.
   ///
@@ -2248,12 +2116,6 @@ abstract class AppLocalizations {
   /// **'Anwendung vom {date}'**
   String applTitleOne(String date);
 
-  /// No description provided for @applFromPlan.
-  ///
-  /// In de, this message translates to:
-  /// **'Aus dem Spritzplan vom {date}'**
-  String applFromPlan(String date);
-
   /// No description provided for @applApplicator.
   ///
   /// In de, this message translates to:
@@ -2434,18 +2296,6 @@ abstract class AppLocalizations {
   /// **'storniert'**
   String get applReversed;
 
-  /// No description provided for @applOpenPlan.
-  ///
-  /// In de, this message translates to:
-  /// **'Spritzplan öffnen'**
-  String get applOpenPlan;
-
-  /// No description provided for @applProgress.
-  ///
-  /// In de, this message translates to:
-  /// **'{done} von {total} Schlägen erfasst'**
-  String applProgress(int done, int total);
-
   /// No description provided for @applWarnBbch.
   ///
   /// In de, this message translates to:
@@ -2620,12 +2470,6 @@ abstract class AppLocalizations {
   /// **'Maschinen'**
   String get machinesTitle;
 
-  /// No description provided for @machinesEmpty.
-  ///
-  /// In de, this message translates to:
-  /// **'Noch keine Maschinen.'**
-  String get machinesEmpty;
-
   /// No description provided for @machineAdd.
   ///
   /// In de, this message translates to:
@@ -2739,12 +2583,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Arbeitsgänge'**
   String get workTitle;
-
-  /// No description provided for @workEmpty.
-  ///
-  /// In de, this message translates to:
-  /// **'Noch keine Arbeitsgänge erfasst.'**
-  String get workEmpty;
 
   /// No description provided for @workAdd.
   ///
@@ -2902,12 +2740,6 @@ abstract class AppLocalizations {
   /// **'Schläge und Zeiten'**
   String get workSegments;
 
-  /// No description provided for @workAddPlots.
-  ///
-  /// In de, this message translates to:
-  /// **'Schläge'**
-  String get workAddPlots;
-
   /// No description provided for @workAddTimeSpan.
   ///
   /// In de, this message translates to:
@@ -2925,18 +2757,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'ohne Schlag'**
   String get workNoPlot;
-
-  /// No description provided for @workFrom.
-  ///
-  /// In de, this message translates to:
-  /// **'von'**
-  String get workFrom;
-
-  /// No description provided for @workTo.
-  ///
-  /// In de, this message translates to:
-  /// **'bis'**
-  String get workTo;
 
   /// No description provided for @workAreaFull.
   ///
@@ -3175,7 +2995,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskFromPlanHint.
   ///
   /// In de, this message translates to:
-  /// **'Aufgabe aus einem Spritzplan: Arbeitsart, Schläge und Datum folgen dem Plan.'**
+  /// **'Arbeitsart, Schläge und Datum stammen aus einem Plan auf dem Server. Ändern lassen sie sich erst, wenn der Server aktualisiert ist.'**
   String get taskFromPlanHint;
 
   /// No description provided for @taskDue.
@@ -3280,18 +3100,6 @@ abstract class AppLocalizations {
   /// **'Angaben zur Aufgabe'**
   String get taskDescription;
 
-  /// No description provided for @timesClear.
-  ///
-  /// In de, this message translates to:
-  /// **'Uhrzeit leeren'**
-  String get timesClear;
-
-  /// No description provided for @taskDoneSwitchHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Legt die Aufgabe gleich als abgeschlossen an.'**
-  String get taskDoneSwitchHint;
-
   /// No description provided for @taskAddDone.
   ///
   /// In de, this message translates to:
@@ -3339,12 +3147,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Stundenzahl'**
   String get taskDoneTimeHours;
-
-  /// No description provided for @taskDoneTimeClear.
-  ///
-  /// In de, this message translates to:
-  /// **'Zeit leeren'**
-  String get taskDoneTimeClear;
 
   /// No description provided for @taskDoneTimeSplit.
   ///
@@ -3397,7 +3199,7 @@ abstract class AppLocalizations {
   /// No description provided for @taskDoneNextFertiliser.
   ///
   /// In de, this message translates to:
-  /// **'Als Nächstes folgt die Aufzeichnung mit Dünger, Menge und Schlägen. Erst damit wird die Aufgabe gespeichert.'**
+  /// **'Als Nächstes folgt die Aufzeichnung. Was Sie hier eintragen, steht dort schon. Erst damit wird die Aufgabe gespeichert.'**
   String get taskDoneNextFertiliser;
 
   /// No description provided for @taskDoneSaved.
@@ -3519,6 +3321,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Später erfassen'**
   String get recordLater;
+
+  /// No description provided for @recordWithoutTask.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufzeichnung ohne Aufgabe'**
+  String get recordWithoutTask;
+
+  /// No description provided for @recordTaskHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Steht etwas an? Legen Sie eine Aufgabe mit Mittel, Menge und Schlägen an. Beim Erledigen entsteht daraus die Aufzeichnung.'**
+  String get recordTaskHint;
 
   /// No description provided for @recordMissing.
   ///
@@ -3652,12 +3466,6 @@ abstract class AppLocalizations {
   /// **'Notiz'**
   String get noteLabel;
 
-  /// No description provided for @taskDueNone.
-  ///
-  /// In de, this message translates to:
-  /// **'Kein Fälligkeitsdatum'**
-  String get taskDueNone;
-
   /// No description provided for @taskPriority.
   ///
   /// In de, this message translates to:
@@ -3681,12 +3489,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'dringend'**
   String get taskPriorityHigh;
-
-  /// No description provided for @taskStatus.
-  ///
-  /// In de, this message translates to:
-  /// **'Stand'**
-  String get taskStatus;
 
   /// No description provided for @taskStatusOpen.
   ///
@@ -5332,18 +5134,6 @@ abstract class AppLocalizations {
   /// **'Pflanzenschutz'**
   String get sprayAreaTitle;
 
-  /// No description provided for @sprayTabPlans.
-  ///
-  /// In de, this message translates to:
-  /// **'Pläne'**
-  String get sprayTabPlans;
-
-  /// No description provided for @sprayPlansOpen.
-  ///
-  /// In de, this message translates to:
-  /// **'Noch offen'**
-  String get sprayPlansOpen;
-
   /// No description provided for @navMore.
   ///
   /// In de, this message translates to:
@@ -6238,12 +6028,6 @@ abstract class AppLocalizations {
   /// **'Alle offenen Aufgaben ({count})'**
   String overviewAllTasks(int count);
 
-  /// No description provided for @overviewAllSprayPlans.
-  ///
-  /// In de, this message translates to:
-  /// **'Alle offenen Spritzpläne ({count})'**
-  String overviewAllSprayPlans(int count);
-
   /// No description provided for @overviewStockNegative.
   ///
   /// In de, this message translates to:
@@ -6253,7 +6037,7 @@ abstract class AppLocalizations {
   /// No description provided for @overviewStockShort.
   ///
   /// In de, this message translates to:
-  /// **'Bestand {available}, für offene Pläne nötig {needed}'**
+  /// **'Bestand {available}, für offene Aufgaben nötig {needed}'**
   String overviewStockShort(String available, String needed);
 
   /// No description provided for @overviewMaintenanceDue.
@@ -6423,12 +6207,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Weitere Aufgaben'**
   String get overviewOtherTasks;
-
-  /// No description provided for @overviewOpenSprayPlans.
-  ///
-  /// In de, this message translates to:
-  /// **'Offene Spritzpläne'**
-  String get overviewOpenSprayPlans;
 
   /// No description provided for @overviewRecords.
   ///
@@ -6705,12 +6483,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Diesel und Öl je Stunde ({litres} l/h)'**
   String machineRateFuel(String litres);
-
-  /// No description provided for @machineRateRunning.
-  ///
-  /// In de, this message translates to:
-  /// **'Variable Kosten je Stunde'**
-  String get machineRateRunning;
 
   /// No description provided for @machineRateTotal.
   ///
@@ -7342,12 +7114,6 @@ abstract class AppLocalizations {
   /// **'Laufzeit'**
   String get landTerm;
 
-  /// No description provided for @landTermContents.
-  ///
-  /// In de, this message translates to:
-  /// **'Verlängerung und Kündigung'**
-  String get landTermContents;
-
   /// No description provided for @landPartContents.
   ///
   /// In de, this message translates to:
@@ -7945,7 +7711,7 @@ abstract class AppLocalizations {
   /// No description provided for @fertModuleHint.
   ///
   /// In de, this message translates to:
-  /// **'Düngebedarf, Düngeplan, Aufzeichnung und Export nach DüV, mit roten und gelben Gebieten'**
+  /// **'Düngebedarf, Aufzeichnung, Auswertung und Export nach DüV, mit roten und gelben Gebieten'**
   String get fertModuleHint;
 
   /// No description provided for @fertSeasonShort.
@@ -7971,18 +7737,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Bedarf'**
   String get fertNeeds;
-
-  /// No description provided for @fertPlans.
-  ///
-  /// In de, this message translates to:
-  /// **'Pläne'**
-  String get fertPlans;
-
-  /// No description provided for @fertPlan.
-  ///
-  /// In de, this message translates to:
-  /// **'Düngeplan'**
-  String get fertPlan;
 
   /// No description provided for @fertEvaluation.
   ///
@@ -8530,77 +8284,11 @@ abstract class AppLocalizations {
   /// **'Keine gültige Zahl'**
   String get fertNumber;
 
-  /// No description provided for @fertPlanAdd.
-  ///
-  /// In de, this message translates to:
-  /// **'Düngeplan anlegen'**
-  String get fertPlanAdd;
-
-  /// No description provided for @fertPlansEmpty.
-  ///
-  /// In de, this message translates to:
-  /// **'Noch kein Düngeplan.'**
-  String get fertPlansEmpty;
-
-  /// No description provided for @fertPlanDraft.
-  ///
-  /// In de, this message translates to:
-  /// **'Entwurf'**
-  String get fertPlanDraft;
-
-  /// No description provided for @fertPlanReleased.
-  ///
-  /// In de, this message translates to:
-  /// **'Freigegeben – Aufgabe angelegt'**
-  String get fertPlanReleased;
-
-  /// No description provided for @fertPlanDone.
-  ///
-  /// In de, this message translates to:
-  /// **'Erledigt – alle Schläge aufgezeichnet'**
-  String get fertPlanDone;
-
-  /// No description provided for @fertPlanRelease.
-  ///
-  /// In de, this message translates to:
-  /// **'Freigeben und Aufgabe anlegen'**
-  String get fertPlanRelease;
-
-  /// No description provided for @fertPlanReleaseHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Freigegeben erscheint der Plan als Aufgabe mit Menge je ha und je Schlag.'**
-  String get fertPlanReleaseHint;
-
-  /// No description provided for @fertPlanReleasedHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Freigegeben – die Aufgabe ist angelegt.'**
-  String get fertPlanReleasedHint;
-
-  /// No description provided for @fertPlanWithdraw.
-  ///
-  /// In de, this message translates to:
-  /// **'Zurück zum Entwurf'**
-  String get fertPlanWithdraw;
-
-  /// No description provided for @fertPlanDelete.
-  ///
-  /// In de, this message translates to:
-  /// **'Düngeplan löschen'**
-  String get fertPlanDelete;
-
-  /// No description provided for @fertPlanDeleteHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Der Plan und seine Aufgabe verschwinden; Aufzeichnungen bleiben.'**
-  String get fertPlanDeleteHint;
-
-  /// No description provided for @fertPlanNLine.
+  /// No description provided for @fertNLine.
   ///
   /// In de, this message translates to:
   /// **'N verfügbar: {before} + {planned} von {limit}'**
-  String fertPlanNLine(String before, String planned, String limit);
+  String fertNLine(String before, String planned, String limit);
 
   /// No description provided for @fertRemaining.
   ///
@@ -8608,23 +8296,17 @@ abstract class AppLocalizations {
   /// **'Danach noch {amount}'**
   String fertRemaining(String amount);
 
-  /// No description provided for @fertPlanPlotRecorded.
+  /// No description provided for @fertPlotRecorded.
   ///
   /// In de, this message translates to:
   /// **'Schon aufgezeichnet'**
-  String get fertPlanPlotRecorded;
+  String get fertPlotRecorded;
 
   /// No description provided for @fertNoContent.
   ///
   /// In de, this message translates to:
   /// **'Nährstoffgehalt fehlt – bitte unter Dünger eintragen'**
   String get fertNoContent;
-
-  /// No description provided for @fertPlotCount.
-  ///
-  /// In de, this message translates to:
-  /// **'{count, plural, =1{1 Schlag} other{{count} Schläge}}'**
-  String fertPlotCount(int count);
 
   /// No description provided for @fertWarnings.
   ///
@@ -9559,7 +9241,7 @@ abstract class AppLocalizations {
   /// No description provided for @moduleSprayHint.
   ///
   /// In de, this message translates to:
-  /// **'Mittel mit BVL-Zulassung, Spritzpläne mit Tankrechner, Anwendungen und Export für die Aufzeichnung'**
+  /// **'Mittel mit BVL-Zulassung, Mittel und Tankfüllungen in der Aufgabe, Anwendungen und Export für die Aufzeichnung'**
   String get moduleSprayHint;
 
   /// No description provided for @moduleStock.
@@ -10359,12 +10041,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Unterlage, Zeilen und geschätzte Zeilenlängen; je Jahr Erziehung und Bodenpflege, auf Äckern Kultur, Zwischenfrucht und Bodenbearbeitung'**
   String get moduleDescriptionHint;
-
-  /// No description provided for @descSection.
-  ///
-  /// In de, this message translates to:
-  /// **'Beschreibung'**
-  String get descSection;
 
   /// No description provided for @descWineYear.
   ///
@@ -11560,12 +11236,6 @@ abstract class AppLocalizations {
   /// **'Entfernen'**
   String get treatRemove;
 
-  /// No description provided for @treatNotStored.
-  ///
-  /// In de, this message translates to:
-  /// **'Der Server ist älter als diese App: Kultur, Stadium und Anwendung werden nicht mit dem Plan gespeichert.'**
-  String get treatNotStored;
-
   /// No description provided for @treatCropChanged.
   ///
   /// In de, this message translates to:
@@ -11599,7 +11269,7 @@ abstract class AppLocalizations {
   /// No description provided for @bbchPlanned.
   ///
   /// In de, this message translates to:
-  /// **'BBCH geplant (optional)'**
+  /// **'BBCH erwartet (optional)'**
   String get bbchPlanned;
 
   /// No description provided for @bbchPick.
@@ -12316,18 +11986,6 @@ abstract class AppLocalizations {
   /// **'Hier steht, wer wann auf welchem Schlag gearbeitet hat.'**
   String get workIntro;
 
-  /// No description provided for @sprayPlansIntro.
-  ///
-  /// In de, this message translates to:
-  /// **'Hier planen Sie Spritzungen mit Mitteln, Schlägen und Tankmischung.'**
-  String get sprayPlansIntro;
-
-  /// No description provided for @sprayPlansIntroOthers.
-  ///
-  /// In de, this message translates to:
-  /// **'Hier stehen Spritzpläne, sobald die Betriebsleitung welche anlegt.'**
-  String get sprayPlansIntroOthers;
-
   /// No description provided for @applIntro.
   ///
   /// In de, this message translates to:
@@ -12379,7 +12037,7 @@ abstract class AppLocalizations {
   /// No description provided for @materialsHint.
   ///
   /// In de, this message translates to:
-  /// **'Freiwillig. Was hier steht, sehen alle in der Aufgabe, und es steht später schon in der Aufzeichnung.'**
+  /// **'Kann leer bleiben. Was hier steht, sehen alle in der Aufgabe, und in der Aufzeichnung ist es schon eingetragen.'**
   String get materialsHint;
 
   /// No description provided for @materialsAddFertiliser.
@@ -12409,7 +12067,7 @@ abstract class AppLocalizations {
   /// No description provided for @materialsNoCrop.
   ///
   /// In de, this message translates to:
-  /// **'Ohne Kultur, deshalb nicht geprüft: {plots}'**
+  /// **'Keine Kultur eingetragen, deshalb nicht geprüft: {plots}'**
   String materialsNoCrop(String plots);
 
   /// No description provided for @materialsDropTitle.

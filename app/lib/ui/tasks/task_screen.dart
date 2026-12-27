@@ -279,11 +279,10 @@ class TaskScreen extends ConsumerWidget {
           if (canWork) actions,
           // What to spray or spread, per hectare and per plot (ADR-124).
           TaskMaterialsCard(taskId: task.id),
-          if ((task.materials.isEmpty ? task.sprayPlanId ?? task.fertiliserPlanId : task.id)
-              case final planId? when open)
+          if (open)
             Padding(
               padding: Readable.padding(context, const EdgeInsets.symmetric(horizontal: 16)),
-              child: SavedPlanNeedCard(planId: planId),
+              child: SavedTaskNeedCard(taskId: task.id),
             ),
           InsetGroup(
             header: l10n.sprayPlots,

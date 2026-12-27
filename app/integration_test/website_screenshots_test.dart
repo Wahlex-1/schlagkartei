@@ -137,16 +137,17 @@ void main() {
     await _tap(tester, find.text('Verwerfen'));
     await _wait(tester, const Duration(seconds: 2));
 
-    // Plant protection: the planned treatment with its stock check, the
-    // documented applications and one of them in detail.
+    // Plant protection: the task with its products, amounts and stock check, then
+    // the documented applications and one of them in detail.
+    await _tap(tester, find.text('Arbeit'));
+    await _tap(tester, find.text('Arbeitsgänge'));
+    await _tap(tester, find.text('Aufgaben'));
+    await _openTask(tester, 'Pflanzenschutz');
+    await _shot(tester, '12_pflanzenschutz_aufgabe');
+    Navigator.of(tester.element(find.byType(TaskScreen))).pop();
+    await _wait(tester, const Duration(seconds: 1));
     await _tap(tester, find.text('Mehr'));
     await _tap(tester, find.text('Pflanzenschutz'));
-    await _tap(tester, find.text('Pläne'));
-    await _tap(tester, find.textContaining('FOLPAN'));
-    await _shot(tester, '12_spritzplan');
-    Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
-    await _wait(tester, const Duration(seconds: 1));
-    await _tap(tester, find.text('Anwendungen'));
     await _shot(tester, '13_anwendungen');
     await _until(tester, find.byIcon(Icons.water_drop_outlined));
     await tester.tap(find.byIcon(Icons.water_drop_outlined).first);
@@ -163,8 +164,8 @@ void main() {
     Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
     await _wait(tester, const Duration(seconds: 1));
 
-    // Fertilising (ADR-091): the records of the season, and the released plan as a
-    // task on the phone (demo-extras on the server).
+    // Fertilising (ADR-091): the records of the season, and the open task with its
+    // fertiliser on the phone (demo-extras on the server).
     for (var i = 0; i < 3 && find.text('Mehr').hitTestable().evaluate().isEmpty; i++) {
       Navigator.of(tester.element(find.byType(Scaffold).last)).pop();
       await _wait(tester, const Duration(seconds: 1));

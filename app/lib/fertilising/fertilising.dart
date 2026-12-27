@@ -20,57 +20,6 @@ double _num(Object? v) => switch (v) {
   _ => 0,
 };
 
-enum FertiliserPlanStatus {
-  draft,
-  released,
-  done;
-
-  static FertiliserPlanStatus fromWire(String v) =>
-      values.where((s) => s.name == v).firstOrNull ?? draft;
-}
-
-/// A fertiliser plan as devices receive it; its task carries the same id.
-class FertiliserPlanInfo {
-  const FertiliserPlanInfo({
-    required this.id,
-    required this.plannedDate,
-    required this.plotIds,
-    required this.productId,
-    required this.amountKgPerHa,
-    required this.status,
-    required this.active,
-    required this.version,
-    this.notes,
-  });
-
-  factory FertiliserPlanInfo.fromJson(Map<String, dynamic> j) => FertiliserPlanInfo(
-    id: j['id'] as String,
-    plannedDate: _day(j['planned_date'] as String),
-    plotIds: [for (final p in j['plot_ids'] as List<dynamic>) p as String],
-    productId: j['product_id'] as String,
-    amountKgPerHa: _num(j['amount_kg_per_ha']),
-    notes: j['notes'] as String?,
-    status: FertiliserPlanStatus.fromWire(j['status'] as String? ?? 'draft'),
-    active: j['active'] as bool? ?? true,
-    version: j['version'] as int? ?? 1,
-  );
-
-  final String id;
-
-  /// Calendar day as UTC midnight.
-  final DateTime plannedDate;
-  final List<String> plotIds;
-  final String productId;
-  final double amountKgPerHa;
-  final String? notes;
-  final FertiliserPlanStatus status;
-  final bool active;
-  final int version;
-
-  /// kg to spread on [areaM2].
-  double kgFor(double areaM2) => amountKgPerHa * areaM2 / 10000;
-}
-
 /// One fertiliser on one plot on one day (Düngeaufzeichnung). Movement data:
 /// changed by a reversal plus a new row (CLAUDE.md rule 2).
 class FertiliserRecordInfo {

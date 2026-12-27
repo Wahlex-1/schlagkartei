@@ -37,7 +37,7 @@ String groupName(AppLocalizations l10n, PlotGroupInfo g) => switch (g.auto) {
 
 String plotGroupErrorText(AppLocalizations l10n, Object error) => switch (error) {
   ApiException(code: 'plot_group_exists') => l10n.plotGroupExists,
-  ApiException(code: 'version_conflict') => l10n.sprayVersionConflict,
+  ApiException(code: 'version_conflict') => l10n.plotGroupVersionConflict,
   _ => errorText(l10n, error),
 };
 

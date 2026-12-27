@@ -15,10 +15,8 @@ import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations_de.dart';
 import 'package:schlagkartei/products/product.dart';
 import 'package:schlagkartei/stock/material_need.dart';
-import 'package:schlagkartei/sync/server_features.dart';
 import 'package:schlagkartei/ui/alerts/alert_edit_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_need_screen.dart';
-import 'package:schlagkartei/ui/fertilising/fert_plan_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_record_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_settings_screens.dart';
 import 'package:schlagkartei/ui/land/land_forms.dart';
@@ -31,7 +29,6 @@ import 'package:schlagkartei/ui/reports/cost_rates_screen.dart';
 import 'package:schlagkartei/ui/reports/reports_screen.dart';
 import 'package:schlagkartei/ui/spray/product_picker.dart';
 import 'package:schlagkartei/ui/spray/spray_application_edit_screen.dart';
-import 'package:schlagkartei/ui/spray/spray_plan_edit_screen.dart';
 import 'package:schlagkartei/ui/spray/spray_texts.dart';
 import 'package:schlagkartei/ui/spray/treatment_item_card.dart';
 import 'package:schlagkartei/ui/stock/material_need_view.dart';
@@ -111,30 +108,6 @@ class _FarmServer {
     'crops': <Object?>[],
   };
 
-  Map<String, Object?> _fertPlan(String id, List<String> recorded) => {
-    'id': id,
-    'planned_date': '2026-04-10',
-    'plot_ids': ['p1', 'p2'],
-    'product_id': 'kas',
-    'product_name': 'KAS',
-    'amount_kg_per_ha': 100,
-    'status': 'released',
-    'version': 1,
-    'total_kg': 300,
-    'plots': [
-      for (final p in ['p1', 'p2'])
-        {
-          'plot_id': p,
-          'plot_name': p,
-          'area_m2': 1,
-          'amount_kg': 1,
-          'applied': <String, Object?>{},
-          'planned': <String, Object?>{},
-          'recorded': recorded.contains(p),
-        },
-    ],
-  };
-
   Object? _answer(String method, String path, Object? body) {
     switch ((method, path)) {
       case ('POST', '/api/v1/auth/refresh'):
@@ -171,7 +144,7 @@ class _FarmServer {
         return path.endsWith('products') ? [p] : p;
       case ('GET', '/api/v1/tasks'):
         return tasks;
-      case ('GET', '/api/v1/work-types'):
+      case ('GET', '/api/v1/work-types') || ('GET', '/api/v1/admin/work-types'):
         return [
           {
             'id': 'fert',
@@ -182,33 +155,25 @@ class _FarmServer {
             'active': true,
             'version': 1,
           },
+          {
+            'id': 'pp',
+            'key': 'plant_protection',
+            'name_l10n': {'de': 'Pflanzenschutz'},
+            'category': 'machine',
+            'counts_area': true,
+            'active': true,
+            'version': 1,
+          },
         ];
       case ('GET', '/api/v1/admin/stock'):
         return [
           for (final e in stock.entries) {'product_id': e.key, 'quantity': e.value},
         ];
-      case ('GET', '/api/v1/admin/spray-plans'):
-        // An open plan: 1 kg/ha on 3 ha, Kirchberg (2 ha) is treated already.
-        return [
-          {
-            'id': 'plan-1',
-            'planned_date': '2026-06-02',
-            'plot_ids': ['p1', 'p2'],
-            'treated_share_pct': 100,
-            'water_l_per_ha': 400,
-            'tank_volume_l': 1000,
-            'status': 'released',
-            'version': 1,
-            'items': [
-              {'product_id': 'sulphur', 'dose_per_ha': 1, 'position': 0},
-            ],
-          },
-        ];
       case ('GET', '/api/v1/admin/spray-applications'):
         return [
           {
             'id': 'a1',
-            'plan_id': 'plan-1',
+            'task_id': 'open',
             'applicator_user_id': 'u',
             'started_at': '2026-06-02T06:00:00Z',
             'bbch_stage': '61',
@@ -241,8 +206,15 @@ class _FarmServer {
         fertilisers.add(f);
         return f;
       case ('GET', '/api/v1/admin/fertilising/plans'):
+        // Still readable: an old record names only the plan (ADR-124).
         return [
-          _fertPlan('fp1', const ['p1']),
+          {
+            'id': 'fp1',
+            'plots': [
+              {'plot_id': 'p1', 'recorded': true},
+              {'plot_id': 'p2', 'recorded': false},
+            ],
+          },
         ];
       case ('GET', '/api/v1/admin/product-prices'):
         return prices;
@@ -277,13 +249,7 @@ void main() {
 
   setUp(() => server = _FarmServer());
 
-  Future<void> open(
-    WidgetTester tester,
-    Widget screen, {
-    Role role = Role.admin,
-    // A server before ADR-124 has open plans.
-    bool plans = false,
-  }) async {
+  Future<void> open(WidgetTester tester, Widget screen, {Role role = Role.admin}) async {
     tester.view.physicalSize = const Size(900, 2600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -307,11 +273,7 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          servicesProvider.overrideWithValue(services),
-          if (plans)
-            serverFeaturesProvider.overrideWith((ref) => Stream.value({ServerFeature.doneTasks})),
-        ],
+        overrides: [servicesProvider.overrideWithValue(services)],
         child: MaterialApp(
           theme: AppTheme.light(),
           locale: const Locale('de'),
@@ -325,7 +287,8 @@ void main() {
   }
 
   Future<void> choosePlots(WidgetTester tester, List<String> names) async {
-    await tester.tap(find.text(l10n.sprayPlotsChoose));
+    final button = find.text(l10n.sprayPlotsChoose);
+    await tester.tap(button.evaluate().isEmpty ? find.text(l10n.sprayPlots).last : button);
     await tester.pumpAndSettle();
     for (final name in names) {
       await tester.tap(find.text(name).last);
@@ -335,10 +298,23 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  const sprayTask = TaskEditScreen(prefill: TaskPrefill(workTypeKey: 'plant_protection'));
+  const fertTask = TaskEditScreen(prefill: TaskPrefill(workTypeKey: 'fertilising'));
+
   Finder field(String label) => find.widgetWithText(TextFormField, label);
 
-  testWidgets('a spray plan shows live what is needed, in stock and to buy', (tester) async {
-    await open(tester, const SprayPlanEditScreen(), plans: true);
+  testWidgets('a task shows live what is needed, in stock and to buy', (tester) async {
+    // An open task: 1 kg/ha on 3 ha, Kirchberg (2 ha) is treated already.
+    server.tasks.add({
+      'id': 'open',
+      'work_type_id': 'pp',
+      'plot_ids': ['p1', 'p2'],
+      'materials': [
+        {'product_id': 'sulphur', 'amount_per_ha': 1, 'use_ids': <String>[]},
+      ],
+      'version': 1,
+    });
+    await open(tester, sprayTask);
     expect(find.text(l10n.needTitle), findsNothing);
     await choosePlots(tester, ['Kirchberg']);
     await tester.tap(find.text(l10n.sprayProductAdd));
@@ -348,7 +324,7 @@ void main() {
     await tester.enterText(field(l10n.sprayDose('kg')), '4');
     await tester.pumpAndSettle();
 
-    // 4 kg/ha on 2 ha; the open plan needs 1 kg for the plot not yet treated.
+    // 4 kg/ha on 2 ha; the open task needs 1 kg for the plot not yet treated.
     expect(find.text(l10n.needTitle), findsOneWidget);
     expect(find.text('8 kg'), findsOneWidget);
     expect(find.text('3 kg'), findsOneWidget);
@@ -362,7 +338,7 @@ void main() {
   });
 
   testWidgets('a product made by hand while planning is chosen, the entries stay', (tester) async {
-    await open(tester, const SprayPlanEditScreen());
+    await open(tester, sprayTask);
     await choosePlots(tester, ['Kirchberg']);
     await tester.enterText(field(l10n.sprayWater), '321');
     await tester.tap(find.text(l10n.sprayProductAdd));
@@ -379,7 +355,7 @@ void main() {
     expect(find.text('Haftmittel'), findsWidgets);
     expect(field(l10n.sprayDose('kg')), findsOneWidget);
     expect(find.text('321'), findsOneWidget);
-    expect(find.text('Kirchberg'), findsWidgets);
+    expect(find.textContaining('Kirchberg'), findsWidgets);
     // It counts in the table right away, with nothing in stock.
     await tester.enterText(field(l10n.sprayDose('kg')), '1');
     await tester.pumpAndSettle();
@@ -413,7 +389,7 @@ void main() {
   });
 
   testWidgets('offline says why nothing can be added', (tester) async {
-    await open(tester, const SprayPlanEditScreen());
+    await open(tester, sprayTask);
     await tester.tap(find.text(l10n.sprayProductAdd));
     await tester.pumpAndSettle();
     server.offline = true;
@@ -435,8 +411,10 @@ void main() {
     expect(find.text(l10n.productAddNew), findsNothing);
   });
 
-  testWidgets('a fertiliser of the RLP list is added and chosen in the plan', (tester) async {
-    await open(tester, const FertPlanScreen());
+  testWidgets('a fertiliser of the RLP list is added and chosen in the task', (tester) async {
+    await open(tester, fertTask);
+    await tester.tap(find.text(l10n.materialsAddFertiliser));
+    await tester.pumpAndSettle();
     await tester.enterText(field(l10n.fertAmountPerHa), '100');
     await choosePlots(tester, ['Kirchberg']);
     await tester.tap(find.text(l10n.productAddNew));
@@ -478,19 +456,8 @@ void main() {
     expect(find.text(l10n.productDensityMissing), findsOneWidget);
   });
 
-  testWidgets('a saved fertiliser plan counts only plots without a record', (tester) async {
-    server.stock['kas'] = 30;
-    await open(tester, const Scaffold(body: SavedPlanNeedCard(planId: 'fp1')), plans: true);
-    // 100 kg/ha on the one hectare left.
-    expect(find.text('100 kg'), findsOneWidget);
-    expect(find.text('30 kg'), findsOneWidget);
-    expect(find.text('70 kg'), findsOneWidget);
-    // The plan itself is no "other" plan.
-    expect(find.text(l10n.needOthers), findsNothing);
-  });
-
-  testWidgets('a task with materials counts instead of the plans (ADR-124)', (tester) async {
-    server.stock['kas'] = 30;
+  /// 50 kg/ha, made from the plan above.
+  void addOldPlanTask() {
     server.tasks.add({
       'id': 't1',
       'work_type_id': 'fert',
@@ -502,7 +469,14 @@ void main() {
       'released': false,
       'version': 1,
     });
-    await open(tester, const Scaffold(body: SavedPlanNeedCard(planId: 't1')));
+  }
+
+  testWidgets('a saved task counts only plots without a record, also of its old plan', (
+    tester,
+  ) async {
+    server.stock['kas'] = 30;
+    addOldPlanTask();
+    await open(tester, const Scaffold(body: SavedTaskNeedCard(taskId: 't1')));
     // 50 kg/ha on the hectare its plan has no record for.
     expect(find.text('50 kg'), findsOneWidget);
     expect(find.text('20 kg'), findsOneWidget);
@@ -512,7 +486,7 @@ void main() {
   testWidgets('no stock figures without the module or for others in the browser', (tester) async {
     const card = Scaffold(
       body: MaterialNeedCard(
-        need: PlanNeed(quantities: {'x': 7}),
+        need: TaskNeed(quantities: {'x': 7}),
         products: {
           'x': ProductInfo(
             id: 'x',
@@ -545,20 +519,20 @@ void main() {
 
   testWidgets('the table fits a small phone with large text', (tester) async {
     server.stock['kas'] = 30;
+    addOldPlanTask();
     await open(
       tester,
       MediaQuery(
         data: const MediaQueryData(textScaler: TextScaler.linear(1.6)),
         child: Scaffold(
-          body: ListView(children: const [SavedPlanNeedCard(planId: 'fp1')]),
+          body: ListView(children: const [SavedTaskNeedCard(taskId: 't1')]),
         ),
       ),
-      plans: true,
     );
     tester.view.physicalSize = const Size(320, 568);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(find.text('70 kg'), findsOneWidget);
+    expect(find.text('20 kg'), findsOneWidget);
   });
 
   testWidgets('a fixed price is added with its first day', (tester) async {
@@ -677,7 +651,7 @@ void main() {
   });
 
   testWidgets('leaving a form with input asks first, an untouched one closes', (tester) async {
-    await open(tester, const SprayPlanEditScreen());
+    await open(tester, sprayTask);
     DiscardGuard guard() => tester.widget<DiscardGuard>(find.byType(DiscardGuard));
     expect(guard().dirty, isFalse);
     await tester.enterText(field(l10n.sprayWater), '400');
@@ -689,9 +663,9 @@ void main() {
     server.products.add(_FarmServer.product('uan', 'AHL', 'fertilizer', unit: 'l'));
     for (final screen in <Widget>[
       const SprayApplicationEditScreen(),
-      const SprayPlanEditScreen(),
+      sprayTask,
       const FertRecordScreen(),
-      const FertPlanScreen(),
+      fertTask,
       const FertNeedScreen(season: 2027),
       const FertRulesScreen(),
       const TaskEditScreen(),

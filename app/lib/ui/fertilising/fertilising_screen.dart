@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
 import '../../core/units.dart';
 import '../../data/database.dart';
@@ -18,16 +17,18 @@ import '../day_text.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
+import '../tasks/record_entry.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/select_field.dart';
 import '../work/work_session_texts.dart';
 import 'fert_texts.dart';
 
-enum _Tab { records, needs, plans, evaluation }
+enum _Tab { records, needs, evaluation }
 
 /// Fertilising after the DüV (ADR-091). Staff see and add records; the farm
-/// manager also determines the need, plans, evaluates and exports.
+/// manager also determines the need, evaluates and exports. Work to be done is planned as
+/// a task (ADR-124).
 class FertilisingScreen extends ConsumerStatefulWidget {
   const FertilisingScreen({super.key});
 
@@ -75,9 +76,11 @@ class _FertilisingScreenState extends ConsumerState<FertilisingScreen> {
 
     // One main action per part, as on the other pages (ADR-116).
     final add = switch (tab) {
-      _Tab.records => (l10n.fertRecordAdd, '/fertilising/records/new'),
-      _Tab.needs => (l10n.fertNeedAdd, '/fertilising/needs/new'),
-      _Tab.plans => (l10n.fertPlanAdd, '/fertilising/plans/new'),
+      _Tab.records => const AddRecordAction(RecordArea.fertilising),
+      _Tab.needs => AddAction(
+        tooltip: l10n.fertNeedAdd,
+        onPressed: () => context.push('/fertilising/needs/new'),
+      ),
       _Tab.evaluation => null,
     };
 
@@ -89,19 +92,9 @@ class _FertilisingScreenState extends ConsumerState<FertilisingScreen> {
             enabled: !_busy,
             onSelected: (v) => switch (v) {
               'pdf' || 'xlsx' => _export(v),
-              'done' => context.push(
-                '/tasks/new',
-                extra: const TaskPrefill(done: true, workTypeKey: 'fertilising'),
-              ),
               final path => context.push(path),
             },
             itemBuilder: (_) => [
-              // A finished task with its records and working hours (ADR-112).
-              if (ref.read(serverFeaturesProvider).value?.contains(ServerFeature.doneTasks) ??
-                  false) ...[
-                PopupMenuItem(value: 'done', child: Text(l10n.taskAddDone)),
-                const PopupMenuDivider(),
-              ],
               PopupMenuItem(value: '/fertilising/fertilisers', child: Text(l10n.fertFertilisers)),
               PopupMenuItem(value: '/fertilising/zones', child: Text(l10n.fertZones)),
               PopupMenuItem(value: '/fertilising/rules', child: Text(l10n.fertRules)),
@@ -110,15 +103,13 @@ class _FertilisingScreenState extends ConsumerState<FertilisingScreen> {
               PopupMenuItem(value: 'xlsx', child: Text(l10n.fertExportXlsx)),
             ],
           ),
-        if (add case (final label, final path))
-          AddAction(tooltip: label, onPressed: () => context.push(path)),
+        ?add,
       ],
       bottom: isAdmin
           ? PageTabs<_Tab>(
               tabs: {
                 _Tab.records: l10n.fertRecords,
                 _Tab.needs: l10n.fertNeeds,
-                _Tab.plans: l10n.fertPlans,
                 _Tab.evaluation: l10n.fertEvaluation,
               },
               current: tab,
@@ -143,7 +134,6 @@ class _FertilisingScreenState extends ConsumerState<FertilisingScreen> {
             child: switch (tab) {
               _Tab.records => _RecordsList(season: season),
               _Tab.needs => _NeedsList(season: season),
-              _Tab.plans => const _PlansList(),
               _Tab.evaluation => _EvaluationView(season: season),
             },
           ),
@@ -177,12 +167,7 @@ class _RecordsList extends ConsumerWidget {
     return _loading(ref.watch(fertRecordsProvider(season)), l10n, (all) {
       final records = validFertiliserRecords(all);
       if (records.isEmpty) {
-        return EmptyState(
-          icon: Icons.grass_outlined,
-          text: l10n.fertRecordsEmpty,
-          actionLabel: l10n.fertRecordAdd,
-          onAction: () => context.push('/fertilising/records/new'),
-        );
+        return NoRecords(RecordArea.fertilising, text: l10n.fertRecordsEmpty);
       }
       final total = records.fold(0.0, (s, r) => s + r.amountKg);
       return ListView(
@@ -352,49 +337,6 @@ class _NeedsList extends ConsumerWidget {
                     ),
                   ),
                   onTap: () => context.push('/fertilising/needs/${n.id}?season=$season'),
-                ),
-            ],
-          ),
-        ],
-      );
-    });
-  }
-}
-
-class _PlansList extends ConsumerWidget {
-  const _PlansList();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    return _loading(ref.watch(fertAdminPlansProvider), l10n, (plans) {
-      if (plans.isEmpty) {
-        return EmptyState(
-          icon: Icons.grass_outlined,
-          text: l10n.fertPlansEmpty,
-          actionLabel: l10n.fertPlanAdd,
-          onAction: () => context.push('/fertilising/plans/new'),
-        );
-      }
-      return ListView(
-        padding: EdgeInsets.only(top: 8, bottom: 24 + MediaQuery.paddingOf(context).bottom),
-        children: [
-          InsetGroup(
-            dividerIndent: 16,
-            children: [
-              for (final p in plans)
-                ListTile(
-                  title: Text('${p.productName} · ${kgHa(p.amountKgPerHa, locale)}'),
-                  subtitle: Text(
-                    '${dayWords(l10n, p.plannedDate, locale)} · ${kg(p.totalKg, locale)} · '
-                    '${l10n.fertPlotCount(p.plotIds.length)}\n${planStatusText(l10n, p.status)}',
-                  ),
-                  isThreeLine: true,
-                  trailing: p.plots.any((x) => x.warnings.isNotEmpty)
-                      ? Icon(Icons.warning_amber, color: Theme.of(context).colorScheme.error)
-                      : null,
-                  onTap: () => context.push('/fertilising/plans/${p.id}'),
                 ),
             ],
           ),

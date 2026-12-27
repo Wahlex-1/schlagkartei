@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:schlagkartei/alerts/alert.dart';
 import 'package:schlagkartei/overview/overview.dart';
 import 'package:schlagkartei/reports/report.dart';
-import 'package:schlagkartei/spray/spray_plan.dart';
 import 'package:schlagkartei/tasks/task.dart';
 
 final _now = DateTime.utc(2026, 6, 10, 12);
@@ -41,18 +40,6 @@ TaskProgressInfo _progress(TaskStatus s) => TaskProgressInfo(
   doneBy: const {},
   manualDone: const {},
   workTime: Duration.zero,
-);
-
-SprayPlanInfo _plan(String id, DateTime day, SprayPlanStatus status) => SprayPlanInfo(
-  id: id,
-  plannedDate: day,
-  plotIds: const ['p'],
-  treatedSharePct: 100,
-  waterLPerHa: 400,
-  tankVolumeL: 1000,
-  status: status,
-  items: const [],
-  version: 1,
 );
 
 void main() {
@@ -102,16 +89,7 @@ void main() {
     expect([for (final t in pending) t.id], ['late', 'urgent', 'week', 'later', 'none']);
   });
 
-  test('open spray plans by day', () {
-    final plans = openSprayPlans([
-      _plan('b', DateTime.utc(2026, 6, 20), SprayPlanStatus.released),
-      _plan('done', DateTime.utc(2026, 6, 1), SprayPlanStatus.done),
-      _plan('a', DateTime.utc(2026, 6, 12), SprayPlanStatus.draft),
-    ]);
-    expect([for (final p in plans) p.id], ['a', 'b']);
-  });
-
-  test('stock short for the open plans together, or negative', () {
+  test('stock short for the open tasks together, or negative', () {
     final s = stockShortages(
       {'enough': 10, 'short': 3, 'negative': -3, 'unused': 5},
       [

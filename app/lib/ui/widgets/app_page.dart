@@ -288,6 +288,26 @@ class AddAction extends StatelessWidget {
         );
 }
 
+/// An [AddAction] with several ways to add something.
+class AddMenuAction extends StatelessWidget {
+  const AddMenuAction({required this.tooltip, required this.choices, super.key});
+
+  final String tooltip;
+  final List<({IconData icon, String label, VoidCallback onPressed})> choices;
+
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    menuChildren: [
+      for (final c in choices)
+        MenuItemButton(leadingIcon: Icon(c.icon), onPressed: c.onPressed, child: Text(c.label)),
+    ],
+    builder: (context, controller, _) => AddAction(
+      tooltip: tooltip,
+      onPressed: () => controller.isOpen ? controller.close() : controller.open(),
+    ),
+  );
+}
+
 /// A further action of a page: an icon, with its text on a roomy desktop.
 class PageAction extends StatelessWidget {
   const PageAction({
@@ -455,6 +475,8 @@ class EmptyState extends StatelessWidget {
     this.icon = Icons.inbox_outlined,
     this.actionLabel,
     this.onAction,
+    this.otherLabel,
+    this.onOther,
     super.key,
   });
 
@@ -464,6 +486,10 @@ class EmptyState extends StatelessWidget {
   /// Only for people who may do it.
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// A second, less usual way.
+  final String? otherLabel;
+  final VoidCallback? onOther;
 
   @override
   Widget build(BuildContext context) {
@@ -486,6 +512,10 @@ class EmptyState extends StatelessWidget {
                   icon: const Icon(Icons.add),
                   label: Text(actionLabel!),
                 ),
+              ],
+              if (otherLabel != null && onOther != null) ...[
+                const SizedBox(height: 8),
+                TextButton(onPressed: onOther, child: Text(otherLabel!)),
               ],
             ],
           ),

@@ -5,7 +5,7 @@ import '../plots/plot.dart';
 import '../products/product.dart';
 import 'use_rules.dart';
 
-/// Plausibility warnings of a spray plan (docs/SPEC.md §8). Warnings, never blocks.
+/// Plausibility warnings of a planned or recorded application (docs/SPEC.md §8). Warnings, never blocks.
 sealed class PlanWarning {
   const PlanWarning(this.product);
 

@@ -6,11 +6,10 @@ import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/plots/plot.dart';
 import 'package:schlagkartei/products/product.dart';
 import 'package:schlagkartei/spray/plan_checks.dart';
-import 'package:schlagkartei/spray/spray_plan.dart';
-import 'package:schlagkartei/spray/spray_plan_repository.dart';
 import 'package:schlagkartei/spray/tank_calculator.dart';
 import 'package:schlagkartei/sync/sync_api.dart';
 import 'package:schlagkartei/sync/sync_service.dart';
+import 'package:schlagkartei/tasks/plan_materials.dart';
 import 'package:schlagkartei/ui/spray/application_crop_choice.dart';
 
 PlotInfo _plot(
@@ -326,12 +325,10 @@ void main() {
       await sync.run();
       await sync.dispose();
 
-      final plan = (await LocalSprayPlanRepository(db).load()).single;
-      expect(plan.plannedDate, DateTime.utc(2026, 6, 2));
-      expect(plan.status, SprayPlanStatus.released);
-      expect(plan.plotIds, ['a', 'b']);
-      expect(plan.waterLPerHa, 400);
-      expect(plan.items.map((i) => (i.productId, i.dosePerHa)), [('p', 3.2), ('q', 0.4)]);
+      final plan = (await watchPlanMaterials(db).first)['plan-1']!;
+      expect(plan.treatment!.waterLPerHa, 400);
+      expect(plan.treatment!.tankVolumeL, 1000);
+      expect(plan.materials.map((m) => (m.productId, m.amountPerHa)), [('p', 3.2), ('q', 0.4)]);
     });
 
     test('crop, stage and use come with the plan (ADR-111)', () async {
@@ -370,10 +367,14 @@ void main() {
       await sync.run();
       await sync.dispose();
 
-      final plan = (await LocalSprayPlanRepository(db).load()).single;
-      expect(plan.plotCrops.single.season, 2027);
-      expect(plan.bbchStage, '09');
-      expect(plan.items.single.useIds, ['u1']);
+      final plan = (await watchPlanMaterials(db).first)['plan-1']!;
+      expect(plan.treatment!.plotCrops.single.season, 2027);
+      expect(plan.treatment!.bbchStage, '09');
+      expect(plan.materials.single.useIds, ['u1']);
+    });
+
+    test('without plans there is nothing to fall back to', () async {
+      expect(await watchPlanMaterials(db).first, isEmpty);
     });
 
     test('an update from schema 22 adds the uses and pulls again', () async {
@@ -395,31 +396,6 @@ void main() {
 
       expect(await db.pullCursor(), 0);
       expect(await db.select(db.localSprayPlans).get(), isEmpty);
-    });
-  });
-
-  test('the draft is sent as the API expects', () {
-    final draft = SprayPlanDraft(
-      plannedDate: DateTime.utc(2026, 6, 2),
-      plotIds: const ['a'],
-      treatedSharePct: 33,
-      waterLPerHa: 400,
-      tankVolumeL: 1000,
-      items: const [SprayPlanItemInfo(productId: 'p', dosePerHa: 0.4)],
-    );
-
-    expect(draft.toJson(), {
-      'planned_date': '2026-06-02',
-      'plot_ids': ['a'],
-      'treated_share_pct': 33.0,
-      'water_l_per_ha': 400.0,
-      'tank_volume_l': 1000.0,
-      'plot_crops': <Object>[],
-      'bbch_stage': null,
-      'notes': null,
-      'items': [
-        {'product_id': 'p', 'dose_per_ha': 0.4, 'use_ids': <String>[]},
-      ],
     });
   });
 }

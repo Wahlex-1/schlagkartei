@@ -224,7 +224,7 @@ void main() {
   });
 
   testWidgets('tablets and the web get the sidebar with the daily areas', (tester) async {
-    await _pump(tester, Role.admin, const Size(1200, 800), '/spray-plans');
+    await _pump(tester, Role.admin, const Size(1200, 800), '/spray-applications');
     expect(find.byType(Sidebar), findsOneWidget);
     expect(find.byType(GlassTabBar), findsNothing);
     expect(find.text('Pflanzenschutz'), findsOneWidget);
