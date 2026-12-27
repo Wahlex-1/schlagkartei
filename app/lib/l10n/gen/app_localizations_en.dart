@@ -1077,7 +1077,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String sprayWarnNotUsable(String product) {
-    return '$product: not authorised on the planned day.';
+    return '$product: no valid authorisation.';
   }
 
   @override

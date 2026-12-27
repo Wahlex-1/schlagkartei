@@ -297,7 +297,7 @@
   "sprayFill": "Napełnienie {n}: {water} wody",
   "sprayFillRest": "Napełnienie resztkowe: {water} wody",
   "sprayWarnings": "Uwagi",
-  "sprayWarnNotUsable": "{product}: w zaplanowanym dniu bez zezwolenia.",
+  "sprayWarnNotUsable": "{product}: brak ważnego zezwolenia.",
   "sprayWarnDose": "{product}: dawka {dose} przekracza dozwoloną maksymalną ilość {max}.",
   "sprayWarnCrop": "{product}: brak zezwolenia dla uprawy na {plots}.",
   "sprayWarnStock": "{product}: potrzeba {needed}, w magazynie {available}.",

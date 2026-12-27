@@ -237,7 +237,7 @@
   "sprayFill": "Filling {n}: {water} water",
   "sprayFillRest": "Rest filling: {water} water",
   "sprayWarnings": "Notes",
-  "sprayWarnNotUsable": "{product}: not authorised on the planned day.",
+  "sprayWarnNotUsable": "{product}: no valid authorisation.",
   "sprayWarnDose": "{product}: dose {dose} is above the authorised maximum {max}.",
   "sprayWarnCrop": "{product}: not authorised for the crop of {plots}.",
   "sprayWarnStock": "{product}: {needed} needed, {available} in stock.",

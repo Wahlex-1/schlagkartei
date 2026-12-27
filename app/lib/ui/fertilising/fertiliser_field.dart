@@ -107,14 +107,16 @@ class _FertiliserFieldState extends ConsumerState<FertiliserField> {
             if (chosen != null) widget.onChanged(chosen);
           },
         ),
-        AddNewButton(
-          busy: _busy,
-          error: _error,
-          choices: [
-            (Icons.library_add_outlined, l10n.fertFromCatalog, () => _add(catalog: true)),
-            (Icons.edit_outlined, l10n.fertFertiliserAdd, () => _add(catalog: false)),
-          ],
-        ),
+        // Only while none is chosen, so that several lines stay short.
+        if (widget.value == null)
+          AddNewButton(
+            busy: _busy,
+            error: _error,
+            choices: [
+              (Icons.library_add_outlined, l10n.fertFromCatalog, () => _add(catalog: true)),
+              (Icons.edit_outlined, l10n.fertFertiliserAdd, () => _add(catalog: false)),
+            ],
+          ),
       ],
     );
   }

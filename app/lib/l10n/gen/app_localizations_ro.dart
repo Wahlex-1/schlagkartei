@@ -1087,7 +1087,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String sprayWarnNotUsable(String product) {
-    return '$product: neomologat în ziua planificată.';
+    return '$product: fără omologare valabilă.';
   }
 
   @override

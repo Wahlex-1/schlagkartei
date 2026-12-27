@@ -1095,7 +1095,7 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String sprayWarnNotUsable(String product) {
-    return '$product: w zaplanowanym dniu bez zezwolenia.';
+    return '$product: brak ważnego zezwolenia.';
   }
 
   @override

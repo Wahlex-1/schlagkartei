@@ -706,7 +706,7 @@
     }
   },
   "sprayWarnings": "Hinweise",
-  "sprayWarnNotUsable": "{product}: am geplanten Tag nicht zugelassen.",
+  "sprayWarnNotUsable": "{product}: keine gültige Zulassung.",
   "@sprayWarnNotUsable": {
     "placeholders": {
       "product": {

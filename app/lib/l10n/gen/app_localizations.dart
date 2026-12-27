@@ -1885,7 +1885,7 @@ abstract class AppLocalizations {
   /// No description provided for @sprayWarnNotUsable.
   ///
   /// In de, this message translates to:
-  /// **'{product}: am geplanten Tag nicht zugelassen.'**
+  /// **'{product}: keine gültige Zulassung.'**
   String sprayWarnNotUsable(String product);
 
   /// No description provided for @sprayWarnDose.

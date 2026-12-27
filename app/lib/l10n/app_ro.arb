@@ -297,7 +297,7 @@
   "sprayFill": "Umplerea {n}: {water} apă",
   "sprayFillRest": "Umplere rest: {water} apă",
   "sprayWarnings": "Observații",
-  "sprayWarnNotUsable": "{product}: neomologat în ziua planificată.",
+  "sprayWarnNotUsable": "{product}: fără omologare valabilă.",
   "sprayWarnDose": "{product}: doza {dose} depășește cantitatea maximă omologată {max}.",
   "sprayWarnCrop": "{product}: nicio omologare pentru cultura de pe {plots}.",
   "sprayWarnStock": "{product}: necesar {needed}, în depozit {available}.",
