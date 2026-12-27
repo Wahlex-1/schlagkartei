@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../auth/session.dart';
+import '../../core/time.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../overview/overview.dart';
@@ -97,6 +98,7 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
     ];
     final other = !state.loading && state.other.isNotEmpty ? const _OtherTasksBlock() : null;
     final drafts = !state.loading && state.drafts.isNotEmpty ? const _DraftsBlock() : null;
+    final provisional = !state.loading && admin ? const _ProvisionalBlock() : null;
     final season = !state.loading && admin ? const _SeasonBlock() : null;
 
     return LayoutBuilder(
@@ -115,13 +117,14 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
                 const UpdateNotice(),
                 ?other,
                 ?drafts,
+                ?provisional,
                 ?season,
               ],
             ),
           );
         }
         // Only `admin` has more for the right column; for others it takes the other tasks.
-        final side = [...notices, ?drafts, ?season];
+        final side = [...notices, ?drafts, ?provisional, ?season];
         return _WidePage(
           title: title,
           actions: actions,
@@ -315,6 +318,58 @@ class _DraftsBlock extends ConsumerWidget {
           ),
         if (drafts.length > _shown)
           _AllRow(title: l10n.taskDraftsAll(drafts.length), onTap: () => context.go('/tasks')),
+      ],
+    );
+  }
+}
+
+/// Tasks staff created within the last week, planned or done: `admin` may still erase
+/// them (ADR-126).
+class _ProvisionalBlock extends ConsumerStatefulWidget {
+  const _ProvisionalBlock();
+
+  @override
+  ConsumerState<_ProvisionalBlock> createState() => _ProvisionalBlockState();
+}
+
+class _ProvisionalBlockState extends ConsumerState<_ProvisionalBlock> {
+  var _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final language = Localizations.localeOf(context).languageCode;
+    final types = ref.watch(workTypesProvider).value ?? const [];
+    final names = ref.watch(personNamesProvider).value ?? const <String, String>{};
+    final tasks = [
+      for (final t in ref.watch(tasksProvider).value ?? const <TaskInfo>[])
+        if (t.provisional) t,
+    ]..sort((a, b) => a.provisionalUntil!.compareTo(b.provisionalUntil!));
+    if (tasks.isEmpty) return const SizedBox.shrink();
+    final shown = _all ? tasks : tasks.take(_shown).toList();
+    return InsetGroup(
+      header: l10n.taskProvisional,
+      footer: l10n.taskProvisionalBlockHint,
+      children: [
+        for (final t in shown)
+          ListTile(
+            leading: const Icon(Icons.hourglass_empty),
+            title: Text(taskTitle(t, types, language, l10n)),
+            subtitle: Text(
+              [
+                names[t.createdBy] ?? l10n.sprayUnknown,
+                l10n.taskProvisionalUntil(AppTime.formatDateTime(t.provisionalUntil!, locale)),
+              ].join(' · '),
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => context.push('/tasks/${t.id}'),
+          ),
+        if (tasks.length > shown.length)
+          _AllRow(
+            title: l10n.overviewMore(tasks.length - shown.length),
+            onTap: () => setState(() => _all = true),
+          ),
       ],
     );
   }

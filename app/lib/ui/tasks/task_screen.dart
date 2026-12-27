@@ -18,11 +18,13 @@ import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../assistant/assistant_chat.dart';
 import '../day_text.dart';
+import '../fertilising/fert_texts.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../spray/application_texts.dart';
 import '../stock/material_need_view.dart';
+import '../stock/stock_section.dart';
 import '../text_input_dialog.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
@@ -204,6 +206,7 @@ class TaskScreen extends ConsumerWidget {
               'cancel' => _event(context, ref, task, TaskEventKind.cancelled),
               'reopen' => _reopen(context, ref, closing),
               'delete' => _delete(context, ref, task),
+              'erase' => _erase(context, ref, task, work.length),
               _ => null,
             },
             itemBuilder: (_) => [
@@ -214,7 +217,10 @@ class TaskScreen extends ConsumerWidget {
                 PopupMenuItem(value: 'cancel', child: Text(l10n.taskCancel))
               else
                 PopupMenuItem(value: 'reopen', child: Text(l10n.taskReopen)),
-              if (withMaterials || (task.sprayPlanId ?? task.fertiliserPlanId) == null)
+              // Of staff: gone completely for a week, afterwards it stays (ADR-126).
+              if (task.provisionalUntil != null) ...[
+                if (task.provisional) PopupMenuItem(value: 'erase', child: Text(l10n.taskDelete)),
+              ] else if (withMaterials || (task.sprayPlanId ?? task.fertiliserPlanId) == null)
                 PopupMenuItem(value: 'delete', child: Text(l10n.taskDelete)),
             ],
           ),
@@ -222,6 +228,31 @@ class TaskScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [
+          if (task.rejectReason case final reason?)
+            InsetGroup(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.error_outline, color: Theme.of(context).colorScheme.error),
+                  title: Text(l10n.workRejected(reason)),
+                ),
+              ],
+            )
+          else if (task.provisionalUntil case final until?
+              when task.provisional && me.role != Role.seasonal)
+            InsetGroup(
+              children: [
+                ListTile(
+                  leading: const Icon(Icons.hourglass_empty),
+                  title: Text(l10n.taskProvisional),
+                  subtitle: Text(
+                    l10n.taskProvisionalHint(
+                      person(task.createdBy ?? ''),
+                      AppTime.formatDateTime(until, locale),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           // Finished without the record that belongs to it (ADR-114).
           if (missing.isNotEmpty && records != null)
             InsetGroup(
@@ -264,7 +295,8 @@ class TaskScreen extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(taskStateText(l10n, progress, locale)),
-                    if (draft) const Padding(padding: EdgeInsets.only(top: 4), child: DraftBadge()),
+                    if (TaskBadge.of(l10n, task) case final badge?)
+                      Padding(padding: const EdgeInsets.only(top: 4), child: badge),
                     if (status == TaskStatus.inProgress) TaskProgressBar(progress),
                   ],
                 ),
@@ -477,6 +509,36 @@ class TaskScreen extends ConsumerWidget {
       );
       await refreshTasks(services);
       if (context.mounted) showSnack(context, l10n.taskReleased);
+    } on Object catch (e) {
+      if (context.mounted) showSnack(context, taskSaveErrorText(l10n, e));
+    }
+  }
+
+  Future<void> _erase(BuildContext context, WidgetRef ref, TaskInfo task, int work) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AppAlert(
+        destructive: true,
+        content: Text(l10n.taskEraseConfirm(work)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l10n.cancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l10n.taskDelete)),
+        ],
+      ),
+    );
+    final services = ref.read(servicesProvider);
+    if (!(confirmed ?? false) || services == null) return;
+    try {
+      await services.taskAdmin.erase(task.id);
+      await refreshTasks(services);
+      if (!context.mounted) return;
+      ref
+        ..invalidate(workSessionsProvider)
+        ..invalidate(sprayApplicationsProvider);
+      refreshFertilising(ref);
+      refreshStock(ref);
+      context.go('/tasks');
     } on Object catch (e) {
       if (context.mounted) showSnack(context, taskSaveErrorText(l10n, e));
     }

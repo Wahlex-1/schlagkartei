@@ -158,6 +158,10 @@ class SyncService {
         await (db.update(db.localWorkSessions)..where((s) => s.id.equals(id))).write(
           LocalWorkSessionsCompanion(syncState: Value(state), rejectReason: Value(reason)),
         );
+      case 'tasks':
+        await (db.update(
+          db.localTasks,
+        )..where((t) => t.id.equals(id))).write(LocalTasksCompanion(rejectReason: Value(reason)));
       case 'fertiliser_records':
         await (db.update(db.localFertiliserRecords)..where((r) => r.id.equals(id))).write(
           LocalFertiliserRecordsCompanion(syncState: Value(state), rejectReason: Value(reason)),
@@ -498,6 +502,7 @@ class SyncService {
           ),
         ]);
       case 'tasks':
+        if (d['erased_at'] != null) return _eraseTask(batch, change.id);
         batch.insertAllOnConflictUpdate(db.localTasks, [
           LocalTasksCompanion.insert(
             id: change.id,
@@ -514,6 +519,13 @@ class SyncService {
             materials: Value(jsonEncode(d['materials'] ?? const <Object?>[])),
             treatment: Value(d['treatment'] == null ? null : jsonEncode(d['treatment'])),
             released: Value(d['released'] as bool? ?? true),
+            createdBy: Value(d['created_by'] as String?),
+            provisionalUntil: Value(
+              d['provisional_until'] == null
+                  ? null
+                  : DateTime.parse(d['provisional_until'] as String),
+            ),
+            rejectReason: const Value(null),
             active: d['active'] as bool,
             version: d['version'] as int,
             serverSeq: change.serverSeq,
@@ -747,6 +759,36 @@ class SyncService {
         // that adds a table must reset the cursor in its Drift migration.
         break;
     }
+  }
+
+  /// Removes a task `admin` erased with everything that was booked for it (ADR-126).
+  /// The server reversed those rows before. What is not sent yet stays, and what
+  /// arrived there later comes again with a higher number.
+  void _eraseTask(Batch batch, String id) {
+    const synced = "sync_state = 'synced'";
+    void delete(TableInfo<Table, Object?> table, String where) => batch.customStatement(
+      'DELETE FROM ${table.actualTableName} WHERE $where',
+      [id],
+      [TableUpdate.onTable(table, kind: UpdateKind.delete)],
+    );
+    const applications = 'SELECT id FROM local_spray_applications WHERE task_id = ? AND $synced';
+    const sessions = 'SELECT id FROM local_work_sessions WHERE task_id = ? AND $synced';
+    const records = 'SELECT id FROM local_fertiliser_records WHERE task_id = ? AND $synced';
+    // What hangs on a row goes before the row itself.
+    delete(db.localStockMovements, '$synced AND spray_application_id IN ($applications)');
+    delete(db.localStockMovements, '$synced AND fertiliser_record_id IN ($records)');
+    delete(db.localSprayApplicationPlots, 'application_id IN ($applications)');
+    delete(db.localSprayApplicationItems, 'application_id IN ($applications)');
+    delete(db.localWorkRecords, 'session_id IN ($sessions)');
+    for (final table in <TableInfo<Table, Object?>>[
+      db.localSprayApplications,
+      db.localFertiliserRecords,
+      db.localWorkSessions,
+      db.localTaskEvents,
+    ]) {
+      delete(table, 'task_id = ? AND $synced');
+    }
+    delete(db.localTasks, 'id = ?');
   }
 
   Future<void> dispose() => _reports.close();

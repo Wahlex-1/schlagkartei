@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
+import '../../core/ids.dart';
 import '../../core/units.dart';
 import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
@@ -38,7 +39,8 @@ import 'task_materials_input.dart';
 import 'task_materials_section.dart';
 import 'task_texts.dart';
 
-/// Plans or changes a task; `admin`, online (rule 4, ADR-032).
+/// Plans or changes a task: `admin` online (rule 4, ADR-032). Staff only create them, on
+/// the device (ADR-126).
 class TaskEditScreen extends ConsumerWidget {
   const TaskEditScreen({this.taskId, this.prefill, super.key});
 
@@ -376,8 +378,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     if (services == null) return;
     // Products belong to these two kinds of work only; nothing hidden is sent along.
     final kind = materialKindOf(_typeOf(workTypeId));
-    final body = TaskInfo(
-      id: widget.task?.id ?? '',
+    final entered = TaskInfo(
+      id: widget.task?.id ?? newId(),
       title: _title.text.trim().isEmpty ? null : _title.text.trim(),
       workTypeId: workTypeId,
       plotIds: _plotIds,
@@ -393,18 +395,28 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       materials: kind == null ? const [] : _materials.materials,
       treatment: kind == RecordKind.spray ? _materials.treatment(_plots, _day(done: false)) : null,
       released: !_draft,
-    ).toJson(withMaterials: _withMaterials(ref.read(serverFeaturesProvider).value));
+    );
+    final body = entered.toJson(
+      withMaterials: _withMaterials(ref.read(serverFeaturesProvider).value),
+    );
     setState(() => _busy = true);
     try {
-      final saved = widget.task == null
-          ? await services.taskAdmin.create(body)
-          : await services.taskAdmin.update(widget.task!.id, widget.task!.version, body);
-      await refreshTasks(services);
+      final String id;
+      if (services.session.isAdmin) {
+        id = switch (widget.task) {
+          final task? => await services.taskAdmin.update(task.id, task.version, body),
+          null => await services.taskAdmin.create(body),
+        }.id;
+        await refreshTasks(services);
+      } else {
+        await services.tasks.create(entered, userId: services.session.user.id);
+        id = entered.id;
+      }
       final workId = widget.task == null ? widget.prefill?.workSessionId : null;
-      final booked = workId != null && await bookWorkToTask(ref, workId, saved.id);
+      final booked = workId != null && await bookWorkToTask(ref, workId, id);
       if (!mounted) return;
       showSnack(context, booked ? l10n.workBookedToTask : l10n.taskSaved);
-      context.pushReplacement('/tasks/${saved.id}');
+      context.pushReplacement('/tasks/$id');
     } on Object catch (e) {
       if (mounted) showSnack(context, taskSaveErrorText(l10n, e));
     } finally {
@@ -448,7 +460,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
     final begun =
         (ref.watch(taskProgressProvider)[widget.task?.id]?.status ?? TaskStatus.open) !=
         TaskStatus.open;
-    final showDraft = withMaterials && !done && (_draft || !begun);
+    final isAdmin = ref.watch(servicesProvider)?.session.isAdmin ?? false;
+    final showDraft = isAdmin && withMaterials && !done && (_draft || !begun);
 
     final saveLabel = done && hasRecord ? l10n.taskDoneNext : l10n.save;
     final save = _busy ? null : (done ? _saveDone : _save);
@@ -466,6 +479,11 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
           onChanged: _changed,
           child: FormBody(
             children: [
+              if (!isAdmin)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16),
+                  child: FieldNote(l10n.taskProvisionalFormHint),
+                ),
               if (_fromPlan)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),

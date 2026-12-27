@@ -584,6 +584,38 @@
   "taskReopen": "Otwórz ponownie",
   "taskDelete": "Usuń zadanie",
   "taskDeleteConfirm": "Usunąć zadanie? Wpisana już praca zostanie zachowana.",
+  "taskProvisional": "Warunkowo",
+  "taskProvisionalHint": "Utworzone przez: {name}. Kierownik gospodarstwa może całkowicie usunąć zadanie do {until}, potem pozostaje na stałe.",
+  "@taskProvisionalHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "taskProvisionalUntil": "można usunąć do {until}",
+  "@taskProvisionalUntil": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "taskProvisionalFormHint": "Zadanie jest warunkowe przez 7 dni. W tym czasie kierownik gospodarstwa może je całkowicie usunąć, potem pozostaje na stałe.",
+  "taskProvisionalBlockHint": "Utworzone przez pracowników. Po 7 dniach pozostają na stałe i nie można ich usunąć.",
+  "taskEraseConfirm": "Usunąć zadanie całkowicie? Zniknie też wszystko, co do niego należy: czas pracy{count, plural, =0{} =1{ (1 wpis)} few{ ({count} wpisy)} other{ ({count} wpisów)}}, dokumentacja i ruchy magazynowe. Tego nie można cofnąć.",
+  "@taskEraseConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskFixed": "Minęło 7 dni: zadanie pozostaje na stałe. Można je tylko przerwać, nie usunąć.",
+  "workNeedsRecordHint": "Do tej pracy należy dokumentacja. Jako wykonane zadanie zapiszesz razem czas pracy i dokumentację.",
   "workForTask": "Do zadania: {task}",
   "liveTitle": "Praca w toku",
   "liveStart": "Rozpocznij pracę",
@@ -1015,7 +1047,6 @@
   "overviewShowLess": "Pokaż mniej",
   "overviewOtherTasks": "Inne zadania",
   "overviewRecords": "Dokumentacja",
-  "overviewRecordSpray": "Zapisz ochronę roślin",
   "overviewSetupAll": "Pokaż wszystkie kroki",
   "mapDownloadTitle": "Zapisz mapy offline",
   "mapDownloadIntro": "Pobiera zdjęcie lotnicze i mapę wokół wszystkich działek we wszystkich powiększeniach na to urządzenie. Potem mapa wyświetla się od razu, także bez sieci. Najlepiej przez Wi-Fi.",

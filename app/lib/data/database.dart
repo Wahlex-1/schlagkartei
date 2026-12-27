@@ -457,6 +457,13 @@ class LocalTasks extends Table {
   TextColumn get materials => text().withDefault(const Constant('[]'))();
   TextColumn get treatment => text().nullable()();
   BoolColumn get released => boolean().withDefault(const Constant(true))();
+
+  /// Who created it and until when `admin` may erase it (ADR-126).
+  TextColumn get createdBy => text().nullable()();
+  DateTimeColumn get provisionalUntil => dateTime().nullable()();
+
+  /// Why the server did not take a task created on this device.
+  TextColumn get rejectReason => text().nullable()();
   BoolColumn get active => boolean()();
   IntColumn get version => integer()();
   IntColumn get serverSeq => integer()();
@@ -697,7 +704,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 27;
+  int get schemaVersion => 28;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -823,6 +830,12 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(localTasks, localTasks.materials);
         await m.addColumn(localTasks, localTasks.treatment);
         await m.addColumn(localTasks, localTasks.released);
+      }
+      // Tasks created by staff (ADR-126).
+      if (from >= 10 && from < 28 && !await _hasColumn('local_tasks', 'created_by')) {
+        await m.addColumn(localTasks, localTasks.createdBy);
+        await m.addColumn(localTasks, localTasks.provisionalUntil);
+        await m.addColumn(localTasks, localTasks.rejectReason);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

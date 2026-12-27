@@ -3604,6 +3604,54 @@ abstract class AppLocalizations {
   /// **'Aufgabe löschen? Bereits erfasste Arbeit bleibt erhalten.'**
   String get taskDeleteConfirm;
 
+  /// No description provided for @taskProvisional.
+  ///
+  /// In de, this message translates to:
+  /// **'Unter Vorbehalt'**
+  String get taskProvisional;
+
+  /// No description provided for @taskProvisionalHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Angelegt von {name}. Die Betriebsleitung kann die Aufgabe bis {until} ganz löschen, danach steht sie fest.'**
+  String taskProvisionalHint(String name, String until);
+
+  /// No description provided for @taskProvisionalUntil.
+  ///
+  /// In de, this message translates to:
+  /// **'löschbar bis {until}'**
+  String taskProvisionalUntil(String until);
+
+  /// No description provided for @taskProvisionalFormHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ihre Aufgabe steht 7 Tage unter Vorbehalt. So lange kann die Betriebsleitung sie ganz löschen, danach steht sie fest.'**
+  String get taskProvisionalFormHint;
+
+  /// No description provided for @taskProvisionalBlockHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Von Mitarbeitern angelegt. Nach 7 Tagen stehen sie fest und lassen sich nicht mehr löschen.'**
+  String get taskProvisionalBlockHint;
+
+  /// No description provided for @taskEraseConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe ganz löschen? Alles dazu wird mitgelöscht: Arbeitszeiten{count, plural, =0{} =1{ (1 Eintrag)} other{ ({count} Einträge)}}, Aufzeichnungen und Lagerbuchungen. Das lässt sich nicht rückgängig machen.'**
+  String taskEraseConfirm(int count);
+
+  /// No description provided for @taskFixed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die 7 Tage sind vorbei: Die Aufgabe steht fest und lässt sich nicht mehr löschen, nur noch abbrechen.'**
+  String get taskFixed;
+
+  /// No description provided for @workNeedsRecordHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Hierzu gehört eine Aufzeichnung. Als erledigte Aufgabe erfassen Sie Arbeitszeit und Aufzeichnung zusammen.'**
+  String get workNeedsRecordHint;
+
   /// No description provided for @workForTask.
   ///
   /// In de, this message translates to:
@@ -6189,12 +6237,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Aufzeichnungen'**
   String get overviewRecords;
-
-  /// No description provided for @overviewRecordSpray.
-  ///
-  /// In de, this message translates to:
-  /// **'Pflanzenschutz aufzeichnen'**
-  String get overviewRecordSpray;
 
   /// No description provided for @overviewSetupAll.
   ///

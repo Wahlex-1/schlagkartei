@@ -147,7 +147,7 @@ class WorkSessionScreen extends ConsumerWidget {
                 onPressed: () => _restore(context, ref, s),
               ),
             ),
-          if (canReverse && s.taskId == null && (services?.session.isAdmin ?? false))
+          if (canReverse && s.taskId == null && ref.watch(mayCreateTasksProvider))
             Padding(
               padding: Readable.padding(context, const EdgeInsets.fromLTRB(16, 0, 16, 8)),
               child: OutlinedButton.icon(

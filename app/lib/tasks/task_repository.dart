@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../api/api_client.dart';
+import '../core/time.dart';
 import '../data/database.dart';
 import '../sync/sync_api.dart';
 import 'task.dart';
@@ -17,6 +18,9 @@ abstract class TaskRepository {
   Stream<List<TaskEventInfo>> watchEvents();
 
   Future<void> recordEvent(TaskEventInfo event);
+
+  /// A new task of `staff` (ADR-126), also offline; `admin` uses the admin API.
+  Future<void> create(TaskInfo task, {required String userId});
 
   /// Fetch again after an admin edit; a no-op where data arrives by sync.
   Future<void> refresh();
@@ -54,6 +58,9 @@ class LocalTaskRepository implements TaskRepository {
               'materials': r.materials,
               'treatment': r.treatment,
               'released': r.released,
+              'created_by': r.createdBy,
+              'provisional_until': r.provisionalUntil?.toUtc().toIso8601String(),
+              'reject_reason': r.rejectReason,
               'active': r.active,
               'version': r.version,
             }),
@@ -109,6 +116,48 @@ class LocalTaskRepository implements TaskRepository {
               targetTable: 'task_events',
               rowId: e.id,
               payload: jsonEncode(e.toPayload()),
+              createdAt: DateTime.now().toUtc(),
+              status: OutboxStatus.pending,
+            ),
+          );
+    });
+    onWritten();
+  }
+
+  @override
+  Future<void> create(TaskInfo t, {required String userId}) async {
+    final body = t.toJson(withMaterials: true);
+    await db.transaction(() async {
+      await db
+          .into(db.localTasks)
+          .insert(
+            LocalTasksCompanion.insert(
+              id: t.id,
+              title: Value(t.title),
+              workTypeId: t.workTypeId,
+              plotIds: jsonEncode(t.plotIds),
+              dueDate: Value(t.dueDate),
+              priority: t.priority.name,
+              assignedUserIds: jsonEncode(t.assignedUserIds),
+              notes: Value(t.notes),
+              materials: Value(jsonEncode(body['materials'])),
+              treatment: Value(t.treatment == null ? null : jsonEncode(body['treatment'])),
+              createdBy: Value(userId),
+              // The server counts from the arrival there.
+              provisionalUntil: Value(AppTime.nowUtc().add(const Duration(days: 7))),
+              active: true,
+              version: 1,
+              serverSeq: 0,
+            ),
+          );
+      await db
+          .into(db.outbox)
+          .insert(
+            OutboxCompanion.insert(
+              targetTable: 'tasks',
+              rowId: t.id,
+              // Never a draft; the server does not take the field.
+              payload: jsonEncode(body..remove('released')),
               createdAt: DateTime.now().toUtc(),
               status: OutboxStatus.pending,
             ),
@@ -187,6 +236,10 @@ class RemoteTaskRepository implements TaskRepository {
       throw TaskEventRejected(result.reason ?? result.status.name);
     }
   }
+
+  @override
+  Future<void> create(TaskInfo task, {required String userId}) =>
+      throw UnsupportedError('staff create tasks in the app only');
 
   @override
   Future<void> refresh() async => _changes.add(null);

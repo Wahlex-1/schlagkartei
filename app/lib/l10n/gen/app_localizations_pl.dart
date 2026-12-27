@@ -2090,6 +2090,48 @@ class AppLocalizationsPl extends AppLocalizations {
   String get taskDeleteConfirm => 'Usunąć zadanie? Wpisana już praca zostanie zachowana.';
 
   @override
+  String get taskProvisional => 'Warunkowo';
+
+  @override
+  String taskProvisionalHint(String name, String until) {
+    return 'Utworzone przez: $name. Kierownik gospodarstwa może całkowicie usunąć zadanie do $until, potem pozostaje na stałe.';
+  }
+
+  @override
+  String taskProvisionalUntil(String until) {
+    return 'można usunąć do $until';
+  }
+
+  @override
+  String get taskProvisionalFormHint =>
+      'Zadanie jest warunkowe przez 7 dni. W tym czasie kierownik gospodarstwa może je całkowicie usunąć, potem pozostaje na stałe.';
+
+  @override
+  String get taskProvisionalBlockHint =>
+      'Utworzone przez pracowników. Po 7 dniach pozostają na stałe i nie można ich usunąć.';
+
+  @override
+  String taskEraseConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' ($count wpisów)',
+      few: ' ($count wpisy)',
+      one: ' (1 wpis)',
+      zero: '',
+    );
+    return 'Usunąć zadanie całkowicie? Zniknie też wszystko, co do niego należy: czas pracy$_temp0, dokumentacja i ruchy magazynowe. Tego nie można cofnąć.';
+  }
+
+  @override
+  String get taskFixed =>
+      'Minęło 7 dni: zadanie pozostaje na stałe. Można je tylko przerwać, nie usunąć.';
+
+  @override
+  String get workNeedsRecordHint =>
+      'Do tej pracy należy dokumentacja. Jako wykonane zadanie zapiszesz razem czas pracy i dokumentację.';
+
+  @override
   String workForTask(String task) {
     return 'Do zadania: $task';
   }
@@ -3678,9 +3720,6 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get overviewRecords => 'Dokumentacja';
-
-  @override
-  String get overviewRecordSpray => 'Zapisz ochronę roślin';
 
   @override
   String get overviewSetupAll => 'Pokaż wszystkie kroki';

@@ -12,6 +12,7 @@ import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
+import '../../sync/server_features.dart';
 import '../../tasks/done_task.dart';
 import '../../tasks/task.dart';
 import '../../work/work_master.dart';
@@ -538,6 +539,14 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     // Loaded by the time the entry is saved and may lead on to a record.
     ref.watch(taskRecordsProvider);
     final task = _task;
+    final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
+    final needsRecord =
+        widget.original == null &&
+        task == null &&
+        type != null &&
+        (type.plantProtection && modules.spray || type.fertilising && modules.fertilising) &&
+        ref.watch(mayCreateTasksProvider) &&
+        (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.doneTasks) ?? false);
     final openTaskPlots = _openTaskPlots(
       task == null ? null : ref.watch(taskProgressProvider)[task.id],
     );
@@ -592,6 +601,24 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                   onChanged: (id) =>
                       setState(() => _type = widget.types.where((t) => t.id == id).firstOrNull),
                 ),
+                // Without a task nothing would ask for the mandatory record (ADR-126).
+                if (needsRecord) ...[
+                  FieldNote(l10n.workNeedsRecordHint),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.task_alt),
+                    label: Text(l10n.taskAddDone),
+                    onPressed: () => context.pushReplacement(
+                      '/tasks/new',
+                      extra: TaskPrefill(
+                        done: true,
+                        workTypeId: type.id,
+                        plotIds: [
+                          ...{for (final s in segments) ?s.plotId},
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
             FormSection(

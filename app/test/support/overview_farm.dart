@@ -110,7 +110,9 @@ class OverviewFarm {
       assistantStatusProvider.overrideWith((ref) => throw StateError('off')),
       farmModulesProvider.overrideWith((ref) => Stream.value(modules)),
       farmTypeProvider.overrideWith((ref) => Stream.value(farm)),
-      serverFeaturesProvider.overrideWith((ref) => Stream.value({ServerFeature.doneTasks})),
+      serverFeaturesProvider.overrideWith(
+        (ref) => Stream.value(const {ServerFeature.doneTasks, ServerFeature.staffTasks}),
+      ),
       overviewOnWebProvider.overrideWithValue(!phone),
       overviewSyncedProvider.overrideWith((ref) => Stream.value(synced)),
       tasksProvider.overrideWith(
@@ -257,6 +259,7 @@ TaskInfo task(
   List<String> assigned = const ['me'],
   TaskPriority priority = TaskPriority.normal,
   bool released = true,
+  DateTime? provisionalUntil,
   List<TaskMaterial> materials = const [],
 }) => TaskInfo(
   id: id,
@@ -267,6 +270,7 @@ TaskInfo task(
   dueDate: due == null ? null : inDays(due),
   priority: priority,
   released: released,
+  provisionalUntil: provisionalUntil,
   materials: materials,
   active: true,
   version: 1,

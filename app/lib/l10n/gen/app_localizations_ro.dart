@@ -2081,6 +2081,48 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDeleteConfirm => 'Ștergeți sarcina? Lucrul deja înregistrat rămâne.';
 
   @override
+  String get taskProvisional => 'Provizorie';
+
+  @override
+  String taskProvisionalHint(String name, String until) {
+    return 'Creată de $name. Conducerea fermei poate șterge complet sarcina până la $until, apoi rămâne definitivă.';
+  }
+
+  @override
+  String taskProvisionalUntil(String until) {
+    return 'se poate șterge până la $until';
+  }
+
+  @override
+  String get taskProvisionalFormHint =>
+      'Sarcina dvs. este provizorie timp de 7 zile. Până atunci conducerea fermei o poate șterge complet, apoi rămâne definitivă.';
+
+  @override
+  String get taskProvisionalBlockHint =>
+      'Create de angajați. După 7 zile rămân definitive și nu mai pot fi șterse.';
+
+  @override
+  String taskEraseConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' ($count de înregistrări)',
+      few: ' ($count înregistrări)',
+      one: ' (1 înregistrare)',
+      zero: '',
+    );
+    return 'Ștergeți complet sarcina? Se șterge și tot ce ține de ea: orele de lucru$_temp0, evidențele și mișcările de stoc. Nu se poate anula.';
+  }
+
+  @override
+  String get taskFixed =>
+      'Cele 7 zile au trecut: sarcina este definitivă. Mai poate fi doar anulată, nu ștearsă.';
+
+  @override
+  String get workNeedsRecordHint =>
+      'Pentru această lucrare trebuie o evidență. Ca sarcină făcută, introduceți orele și evidența împreună.';
+
+  @override
   String workForTask(String task) {
     return 'Pentru sarcina: $task';
   }
@@ -3658,9 +3700,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get overviewRecords => 'Evidențe';
-
-  @override
-  String get overviewRecordSpray => 'Înregistrați tratamentul';
 
   @override
   String get overviewSetupAll => 'Afișați toți pașii';

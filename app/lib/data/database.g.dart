@@ -12642,6 +12642,33 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("released" IN (0, 1))'),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _provisionalUntilMeta = const VerificationMeta('provisionalUntil');
+  @override
+  late final GeneratedColumn<DateTime> provisionalUntil = GeneratedColumn<DateTime>(
+    'provisional_until',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  @override
+  late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
+    'reject_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _activeMeta = const VerificationMeta('active');
   @override
   late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
@@ -12686,6 +12713,9 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     materials,
     treatment,
     released,
+    createdBy,
+    provisionalUntil,
+    rejectReason,
     active,
     version,
     serverSeq,
@@ -12781,6 +12811,24 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
         released.isAcceptableOrUnknown(data['released']!, _releasedMeta),
       );
     }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    }
+    if (data.containsKey('provisional_until')) {
+      context.handle(
+        _provisionalUntilMeta,
+        provisionalUntil.isAcceptableOrUnknown(data['provisional_until']!, _provisionalUntilMeta),
+      );
+    }
+    if (data.containsKey('reject_reason')) {
+      context.handle(
+        _rejectReasonMeta,
+        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+      );
+    }
     if (data.containsKey('active')) {
       context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
     } else if (isInserting) {
@@ -12861,6 +12909,18 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
         DriftSqlType.bool,
         data['${effectivePrefix}released'],
       )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      ),
+      provisionalUntil: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}provisional_until'],
+      ),
+      rejectReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reject_reason'],
+      ),
       active: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}active'],
@@ -12899,6 +12959,13 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
   final String materials;
   final String? treatment;
   final bool released;
+
+  /// Who created it and until when `admin` may erase it (ADR-126).
+  final String? createdBy;
+  final DateTime? provisionalUntil;
+
+  /// Why the server did not take a task created on this device.
+  final String? rejectReason;
   final bool active;
   final int version;
   final int serverSeq;
@@ -12917,6 +12984,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     required this.materials,
     this.treatment,
     required this.released,
+    this.createdBy,
+    this.provisionalUntil,
+    this.rejectReason,
     required this.active,
     required this.version,
     required this.serverSeq,
@@ -12950,6 +13020,15 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       map['treatment'] = Variable<String>(treatment);
     }
     map['released'] = Variable<bool>(released);
+    if (!nullToAbsent || createdBy != null) {
+      map['created_by'] = Variable<String>(createdBy);
+    }
+    if (!nullToAbsent || provisionalUntil != null) {
+      map['provisional_until'] = Variable<DateTime>(provisionalUntil);
+    }
+    if (!nullToAbsent || rejectReason != null) {
+      map['reject_reason'] = Variable<String>(rejectReason);
+    }
     map['active'] = Variable<bool>(active);
     map['version'] = Variable<int>(version);
     map['server_seq'] = Variable<int>(serverSeq);
@@ -12974,6 +13053,13 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       materials: Value(materials),
       treatment: treatment == null && nullToAbsent ? const Value.absent() : Value(treatment),
       released: Value(released),
+      createdBy: createdBy == null && nullToAbsent ? const Value.absent() : Value(createdBy),
+      provisionalUntil: provisionalUntil == null && nullToAbsent
+          ? const Value.absent()
+          : Value(provisionalUntil),
+      rejectReason: rejectReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectReason),
       active: Value(active),
       version: Value(version),
       serverSeq: Value(serverSeq),
@@ -12997,6 +13083,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       materials: serializer.fromJson<String>(json['materials']),
       treatment: serializer.fromJson<String?>(json['treatment']),
       released: serializer.fromJson<bool>(json['released']),
+      createdBy: serializer.fromJson<String?>(json['createdBy']),
+      provisionalUntil: serializer.fromJson<DateTime?>(json['provisionalUntil']),
+      rejectReason: serializer.fromJson<String?>(json['rejectReason']),
       active: serializer.fromJson<bool>(json['active']),
       version: serializer.fromJson<int>(json['version']),
       serverSeq: serializer.fromJson<int>(json['serverSeq']),
@@ -13020,6 +13109,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       'materials': serializer.toJson<String>(materials),
       'treatment': serializer.toJson<String?>(treatment),
       'released': serializer.toJson<bool>(released),
+      'createdBy': serializer.toJson<String?>(createdBy),
+      'provisionalUntil': serializer.toJson<DateTime?>(provisionalUntil),
+      'rejectReason': serializer.toJson<String?>(rejectReason),
       'active': serializer.toJson<bool>(active),
       'version': serializer.toJson<int>(version),
       'serverSeq': serializer.toJson<int>(serverSeq),
@@ -13041,6 +13133,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     String? materials,
     Value<String?> treatment = const Value.absent(),
     bool? released,
+    Value<String?> createdBy = const Value.absent(),
+    Value<DateTime?> provisionalUntil = const Value.absent(),
+    Value<String?> rejectReason = const Value.absent(),
     bool? active,
     int? version,
     int? serverSeq,
@@ -13059,6 +13154,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     materials: materials ?? this.materials,
     treatment: treatment.present ? treatment.value : this.treatment,
     released: released ?? this.released,
+    createdBy: createdBy.present ? createdBy.value : this.createdBy,
+    provisionalUntil: provisionalUntil.present ? provisionalUntil.value : this.provisionalUntil,
+    rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
     active: active ?? this.active,
     version: version ?? this.version,
     serverSeq: serverSeq ?? this.serverSeq,
@@ -13083,6 +13181,11 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       materials: data.materials.present ? data.materials.value : this.materials,
       treatment: data.treatment.present ? data.treatment.value : this.treatment,
       released: data.released.present ? data.released.value : this.released,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      provisionalUntil: data.provisionalUntil.present
+          ? data.provisionalUntil.value
+          : this.provisionalUntil,
+      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
       active: data.active.present ? data.active.value : this.active,
       version: data.version.present ? data.version.value : this.version,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
@@ -13106,6 +13209,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ..write('materials: $materials, ')
           ..write('treatment: $treatment, ')
           ..write('released: $released, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('provisionalUntil: $provisionalUntil, ')
+          ..write('rejectReason: $rejectReason, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
           ..write('serverSeq: $serverSeq')
@@ -13129,6 +13235,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     materials,
     treatment,
     released,
+    createdBy,
+    provisionalUntil,
+    rejectReason,
     active,
     version,
     serverSeq,
@@ -13151,6 +13260,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           other.materials == this.materials &&
           other.treatment == this.treatment &&
           other.released == this.released &&
+          other.createdBy == this.createdBy &&
+          other.provisionalUntil == this.provisionalUntil &&
+          other.rejectReason == this.rejectReason &&
           other.active == this.active &&
           other.version == this.version &&
           other.serverSeq == this.serverSeq);
@@ -13171,6 +13283,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
   final Value<String> materials;
   final Value<String?> treatment;
   final Value<bool> released;
+  final Value<String?> createdBy;
+  final Value<DateTime?> provisionalUntil;
+  final Value<String?> rejectReason;
   final Value<bool> active;
   final Value<int> version;
   final Value<int> serverSeq;
@@ -13190,6 +13305,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     this.materials = const Value.absent(),
     this.treatment = const Value.absent(),
     this.released = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.provisionalUntil = const Value.absent(),
+    this.rejectReason = const Value.absent(),
     this.active = const Value.absent(),
     this.version = const Value.absent(),
     this.serverSeq = const Value.absent(),
@@ -13210,6 +13328,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     this.materials = const Value.absent(),
     this.treatment = const Value.absent(),
     this.released = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.provisionalUntil = const Value.absent(),
+    this.rejectReason = const Value.absent(),
     required bool active,
     required int version,
     required int serverSeq,
@@ -13237,6 +13358,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     Expression<String>? materials,
     Expression<String>? treatment,
     Expression<bool>? released,
+    Expression<String>? createdBy,
+    Expression<DateTime>? provisionalUntil,
+    Expression<String>? rejectReason,
     Expression<bool>? active,
     Expression<int>? version,
     Expression<int>? serverSeq,
@@ -13257,6 +13381,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       if (materials != null) 'materials': materials,
       if (treatment != null) 'treatment': treatment,
       if (released != null) 'released': released,
+      if (createdBy != null) 'created_by': createdBy,
+      if (provisionalUntil != null) 'provisional_until': provisionalUntil,
+      if (rejectReason != null) 'reject_reason': rejectReason,
       if (active != null) 'active': active,
       if (version != null) 'version': version,
       if (serverSeq != null) 'server_seq': serverSeq,
@@ -13279,6 +13406,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     Value<String>? materials,
     Value<String?>? treatment,
     Value<bool>? released,
+    Value<String?>? createdBy,
+    Value<DateTime?>? provisionalUntil,
+    Value<String?>? rejectReason,
     Value<bool>? active,
     Value<int>? version,
     Value<int>? serverSeq,
@@ -13299,6 +13429,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       materials: materials ?? this.materials,
       treatment: treatment ?? this.treatment,
       released: released ?? this.released,
+      createdBy: createdBy ?? this.createdBy,
+      provisionalUntil: provisionalUntil ?? this.provisionalUntil,
+      rejectReason: rejectReason ?? this.rejectReason,
       active: active ?? this.active,
       version: version ?? this.version,
       serverSeq: serverSeq ?? this.serverSeq,
@@ -13351,6 +13484,15 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     if (released.present) {
       map['released'] = Variable<bool>(released.value);
     }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (provisionalUntil.present) {
+      map['provisional_until'] = Variable<DateTime>(provisionalUntil.value);
+    }
+    if (rejectReason.present) {
+      map['reject_reason'] = Variable<String>(rejectReason.value);
+    }
     if (active.present) {
       map['active'] = Variable<bool>(active.value);
     }
@@ -13383,6 +13525,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
           ..write('materials: $materials, ')
           ..write('treatment: $treatment, ')
           ..write('released: $released, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('provisionalUntil: $provisionalUntil, ')
+          ..write('rejectReason: $rejectReason, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
           ..write('serverSeq: $serverSeq, ')
@@ -27714,6 +27859,9 @@ typedef $$LocalTasksTableCreateCompanionBuilder = LocalTasksCompanion Function({
   Value<String> materials,
   Value<String?> treatment,
   Value<bool> released,
+  Value<String?> createdBy,
+  Value<DateTime?> provisionalUntil,
+  Value<String?> rejectReason,
   required bool active,
   required int version,
   required int serverSeq,
@@ -27734,6 +27882,9 @@ typedef $$LocalTasksTableUpdateCompanionBuilder = LocalTasksCompanion Function({
   Value<String> materials,
   Value<String?> treatment,
   Value<bool> released,
+  Value<String?> createdBy,
+  Value<DateTime?> provisionalUntil,
+  Value<String?> rejectReason,
   Value<bool> active,
   Value<int> version,
   Value<int> serverSeq,
@@ -27793,6 +27944,17 @@ class $$LocalTasksTableFilterComposer extends Composer<_$AppDatabase, $LocalTask
 
   ColumnFilters<bool> get released =>
       $composableBuilder(column: $table.released, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get provisionalUntil => $composableBuilder(
+    column: $table.provisionalUntil,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
@@ -27858,6 +28020,17 @@ class $$LocalTasksTableOrderingComposer extends Composer<_$AppDatabase, $LocalTa
   ColumnOrderings<bool> get released =>
       $composableBuilder(column: $table.released, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get provisionalUntil => $composableBuilder(
+    column: $table.provisionalUntil,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
 
@@ -27918,6 +28091,15 @@ class $$LocalTasksTableAnnotationComposer extends Composer<_$AppDatabase, $Local
   GeneratedColumn<bool> get released =>
       $composableBuilder(column: $table.released, builder: (column) => column);
 
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get provisionalUntil =>
+      $composableBuilder(column: $table.provisionalUntil, builder: (column) => column);
+
+  GeneratedColumn<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
 
@@ -27968,6 +28150,9 @@ class $$LocalTasksTableTableManager
                 Value<String> materials = const Value.absent(),
                 Value<String?> treatment = const Value.absent(),
                 Value<bool> released = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<DateTime?> provisionalUntil = const Value.absent(),
+                Value<String?> rejectReason = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<int> serverSeq = const Value.absent(),
@@ -27987,6 +28172,9 @@ class $$LocalTasksTableTableManager
                 materials: materials,
                 treatment: treatment,
                 released: released,
+                createdBy: createdBy,
+                provisionalUntil: provisionalUntil,
+                rejectReason: rejectReason,
                 active: active,
                 version: version,
                 serverSeq: serverSeq,
@@ -28008,6 +28196,9 @@ class $$LocalTasksTableTableManager
                 Value<String> materials = const Value.absent(),
                 Value<String?> treatment = const Value.absent(),
                 Value<bool> released = const Value.absent(),
+                Value<String?> createdBy = const Value.absent(),
+                Value<DateTime?> provisionalUntil = const Value.absent(),
+                Value<String?> rejectReason = const Value.absent(),
                 required bool active,
                 required int version,
                 required int serverSeq,
@@ -28027,6 +28218,9 @@ class $$LocalTasksTableTableManager
                 materials: materials,
                 treatment: treatment,
                 released: released,
+                createdBy: createdBy,
+                provisionalUntil: provisionalUntil,
+                rejectReason: rejectReason,
                 active: active,
                 version: version,
                 serverSeq: serverSeq,

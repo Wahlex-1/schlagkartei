@@ -231,9 +231,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    for (final (screen, type, record) in [
-      (const SprayApplicationsScreen(), 'plant_protection', '/spray-applications/new'),
-      (const FertilisingScreen(), 'fertilising', '/fertilising/records/new'),
+    for (final (screen, type) in [
+      (const SprayApplicationsScreen(), 'plant_protection'),
+      (const FertilisingScreen(), 'fertilising'),
     ]) {
       testWidgets('an empty list tells admin to create a task ($type)', (tester) async {
         await open(tester, screen);
@@ -246,35 +246,30 @@ void main() {
         expect((extra as TaskPrefill).done, isFalse);
       });
 
-      testWidgets('a record without a task stays possible ($type)', (tester) async {
+      testWidgets('what is done is entered as a finished task ($type)', (tester) async {
         await open(tester, screen);
-        await tap(tester, find.text(l10n.recordWithoutTask));
-        expect(opened.single.$1, record);
+        expect(find.text(l10n.recordWithoutTask), findsNothing);
+        await tap(tester, find.text(l10n.taskAddDone));
+        final (path, extra) = opened.single;
+        expect(path, '/tasks/new');
+        expect((extra! as TaskPrefill).done, isTrue);
       });
 
-      testWidgets('the "+" of admin offers all ways ($type)', (tester) async {
+      testWidgets('the "+" offers a planned and a finished task ($type)', (tester) async {
         await open(tester, screen);
         await tap(tester, find.byType(AddAction));
         final menu = find.byType(MenuItemButton);
-        expect(
-          [
-            l10n.taskAdd,
-            l10n.taskAddDone,
-            l10n.recordWithoutTask,
-          ].map((t) => find.descendant(of: menu, matching: find.text(t)).evaluate().length),
-          [1, 1, 1],
-        );
+        expect(menu, findsNWidgets(2));
+        expect(find.descendant(of: menu, matching: find.text(l10n.taskAdd)), findsOneWidget);
         await tap(tester, find.descendant(of: menu, matching: find.text(l10n.taskAddDone)));
         final extra = opened.single.$2! as TaskPrefill;
         expect((extra.workTypeKey, extra.done), (type, true));
       });
 
-      testWidgets('staff only record ($type)', (tester) async {
+      testWidgets('staff in the browser add nothing here ($type)', (tester) async {
         await open(tester, screen, role: Role.staff);
-        expect(find.textContaining(l10n.recordTaskHint), findsNothing);
-        expect(find.text(l10n.taskAdd), findsNothing);
-        await tap(tester, find.byType(AddAction));
-        expect(opened.single.$1, record);
+        expect(find.byType(AddAction), findsNothing);
+        expect(find.text(l10n.recordWithoutTask), findsNothing);
       });
 
       testWidgets('hint and menu fit a small phone with large text ($type)', (tester) async {
@@ -289,7 +284,8 @@ void main() {
       await open(tester, const SprayApplicationsScreen(), features: const {});
       await tap(tester, find.byType(AddAction));
       expect(find.text(l10n.taskAddDone), findsNothing);
-      expect(find.byType(MenuItemButton), findsNWidgets(2));
+      // The mandatory record must stay possible there.
+      expect(find.widgetWithText(MenuItemButton, l10n.recordWithoutTask), findsOneWidget);
     });
 
     testWidgets('plant protection has applications and products, fertilising no plans', (

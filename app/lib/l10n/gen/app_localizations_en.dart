@@ -2065,6 +2065,47 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDeleteConfirm => 'Delete the task? Work already recorded is kept.';
 
   @override
+  String get taskProvisional => 'Provisional';
+
+  @override
+  String taskProvisionalHint(String name, String until) {
+    return 'Created by $name. The farm manager can delete the task completely until $until; after that it is final.';
+  }
+
+  @override
+  String taskProvisionalUntil(String until) {
+    return 'can be deleted until $until';
+  }
+
+  @override
+  String get taskProvisionalFormHint =>
+      'Your task is provisional for 7 days. Until then the farm manager can delete it completely; after that it is final.';
+
+  @override
+  String get taskProvisionalBlockHint =>
+      'Created by staff. After 7 days they are final and can no longer be deleted.';
+
+  @override
+  String taskEraseConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' ($count entries)',
+      one: ' (1 entry)',
+      zero: '',
+    );
+    return 'Delete the task completely? Everything that belongs to it goes too: working hours$_temp0, records and stock bookings. This cannot be undone.';
+  }
+
+  @override
+  String get taskFixed =>
+      'The 7 days are over: the task is final. It can only be cancelled, no longer deleted.';
+
+  @override
+  String get workNeedsRecordHint =>
+      'This work needs a record. As a finished task you enter hours and record together.';
+
+  @override
   String workForTask(String task) {
     return 'For task: $task';
   }
@@ -3627,9 +3668,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overviewRecords => 'Records';
-
-  @override
-  String get overviewRecordSpray => 'Record plant protection';
 
   @override
   String get overviewSetupAll => 'Show all steps';

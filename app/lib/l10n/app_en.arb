@@ -524,6 +524,38 @@
   "taskReopen": "Reopen",
   "taskDelete": "Delete task",
   "taskDeleteConfirm": "Delete the task? Work already recorded is kept.",
+  "taskProvisional": "Provisional",
+  "taskProvisionalHint": "Created by {name}. The farm manager can delete the task completely until {until}; after that it is final.",
+  "@taskProvisionalHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "taskProvisionalUntil": "can be deleted until {until}",
+  "@taskProvisionalUntil": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "taskProvisionalFormHint": "Your task is provisional for 7 days. Until then the farm manager can delete it completely; after that it is final.",
+  "taskProvisionalBlockHint": "Created by staff. After 7 days they are final and can no longer be deleted.",
+  "taskEraseConfirm": "Delete the task completely? Everything that belongs to it goes too: working hours{count, plural, =0{} =1{ (1 entry)} other{ ({count} entries)}}, records and stock bookings. This cannot be undone.",
+  "@taskEraseConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskFixed": "The 7 days are over: the task is final. It can only be cancelled, no longer deleted.",
+  "workNeedsRecordHint": "This work needs a record. As a finished task you enter hours and record together.",
   "workForTask": "For task: {task}",
   "liveTitle": "Work running",
   "liveStart": "Start work",
@@ -1032,7 +1064,6 @@
   "overviewShowLess": "Show less",
   "overviewOtherTasks": "Other tasks",
   "overviewRecords": "Records",
-  "overviewRecordSpray": "Record plant protection",
   "overviewSetupAll": "Show all steps",
   "mapDownloadTitle": "Save maps offline",
   "mapDownloadIntro": "Loads the aerial image and the map around all plots in every zoom level onto this device. The map then shows up there at once, also without network. Best over Wi-Fi.",

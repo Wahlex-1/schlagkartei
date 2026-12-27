@@ -122,33 +122,30 @@ void main() {
   setUpAll(AppTime.init);
 
   group('quick actions', () {
-    List<QuickAction> of(
-      Role role, {
+    List<QuickAction> of({
       FarmModules modules = _modules,
       bool live = true,
-      bool records = true,
+      bool create = true,
+      bool done = true,
       bool working = false,
-    }) => quickActionsFor(
-      role: role,
-      modules: modules,
-      live: live,
-      records: records,
-      working: working,
-    );
+    }) =>
+        quickActionsFor(modules: modules, live: live, create: create, done: done, working: working);
 
     test('fit role, modules and device', () {
-      expect(of(Role.admin), QuickAction.values);
-      expect(of(Role.staff), QuickAction.values.where((a) => a != QuickAction.addTask));
-      expect(of(Role.seasonal, records: false), [
+      expect(of(), QuickAction.values);
+      // An older server takes no finished tasks.
+      expect(of(done: false), QuickAction.values.where((a) => a != QuickAction.addDone));
+      expect(of(create: false), [
         QuickAction.startWork,
         QuickAction.addWork,
         QuickAction.reportAlert,
       ]);
-      expect(of(Role.admin, live: false), isNot(contains(QuickAction.startWork)));
-      expect(of(Role.admin, working: true), isNot(contains(QuickAction.startWork)));
-      expect(of(Role.admin, modules: const FarmModules(spray: false, alerts: false)), [
+      expect(of(live: false), isNot(contains(QuickAction.startWork)));
+      expect(of(working: true), isNot(contains(QuickAction.startWork)));
+      expect(of(modules: const FarmModules(alerts: false)), [
         QuickAction.startWork,
         QuickAction.addWork,
+        QuickAction.addDone,
         QuickAction.addTask,
       ]);
     });
@@ -171,9 +168,12 @@ void main() {
       );
       handle.dispose();
       expect(tester.getSize(find.text('Hinweis melden')).height, lessThan(84));
-      await tester.tap(find.text('Pflanzenschutz aufzeichnen'));
+      // Records come from tasks only (ADR-126).
+      expect(find.text('Pflanzenschutz aufzeichnen'), findsNothing);
+      expect(find.text('Düngung aufzeichnen'), findsNothing);
+      await tester.tap(find.text('Erledigte Aufgabe erfassen'));
       await tester.pumpAndSettle();
-      expect(find.text('/spray-applications/new'), findsOneWidget);
+      expect(find.text('/tasks/new'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox());
       await _show(tester, _busy(phone: false));
@@ -284,11 +284,34 @@ void main() {
       expect(find.text('Noch offen'), findsNothing);
     });
 
-    testWidgets('staff: neither figures nor survey nor new tasks', (tester) async {
+    testWidgets('admin sees what staff created within the week (ADR-126)', (tester) async {
+      final now = DateTime.now().toUtc();
+      final tasks = [
+        for (var i = 0; i < 9; i++)
+          task('Neu $i', provisionalUntil: now.add(Duration(days: 1, hours: i))),
+        task('Steht fest', provisionalUntil: now.subtract(const Duration(days: 1))),
+      ];
+      const heading = 'UNTER VORBEHALT';
+      await _show(tester, OverviewFarm(tasks: tasks));
+      expect(find.text(heading), findsOneWidget);
+      expect(find.textContaining('löschbar bis'), findsWidgets);
+      final before = find.textContaining('löschbar bis').evaluate().length;
+      expect(before, lessThan(9));
+      await tester.tap(find.text('Noch ${9 - before} weitere').last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('löschbar bis'), findsNWidgets(9));
+      await tester.pumpWidget(const SizedBox());
+      await _show(tester, OverviewFarm(role: Role.staff, tasks: tasks));
+      expect(find.text(heading), findsNothing);
+    });
+
+    testWidgets('staff: neither figures nor survey, but new tasks (ADR-126)', (tester) async {
       await _show(tester, _busy(role: Role.staff));
       expect(find.text('Verspätet'), findsOneWidget);
       expect(find.text('Alle anzeigen (10)'), findsOneWidget);
-      for (final t in ['Aufgabe anlegen', 'Zu den Auswertungen', 'Offen: Weinbau 2, Ackerbau 1']) {
+      expect(find.text('Aufgabe anlegen'), findsOneWidget);
+      expect(find.text('Erledigte Aufgabe erfassen'), findsOneWidget);
+      for (final t in ['Zu den Auswertungen', 'Offen: Weinbau 2, Ackerbau 1']) {
         expect(find.text(t), findsNothing, reason: t);
       }
     });

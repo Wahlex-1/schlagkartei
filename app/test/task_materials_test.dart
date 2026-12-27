@@ -343,7 +343,7 @@ void main() {
         expect((row.materials, row.treatment, row.released), ('[]', null, true));
       }
       expect(await db.pullCursor(), 0);
-      expect(db.schemaVersion, 27);
+      expect(db.schemaVersion, 28);
     });
   });
 

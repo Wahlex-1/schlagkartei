@@ -4,11 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 
 /// The "+" of the list of work, the same for open and done (ADR-125): plan it, start it
-/// now or enter it afterwards. Only `admin` creates tasks (rule 4), and only phones
-/// have live work (ADR-106).
+/// now or enter it afterwards. Only phones have live work (ADR-106).
 class AddWorkAction extends ConsumerWidget {
   const AddWorkAction({super.key});
 
@@ -18,7 +18,7 @@ class AddWorkAction extends ConsumerWidget {
     final services = ref.watch(servicesProvider);
     void later() => context.push('/work/new');
     final choices = [
-      if (services?.session.isAdmin ?? false)
+      if (ref.watch(mayCreateTasksProvider))
         (
           icon: Icons.add_task,
           label: l10n.taskAdd,

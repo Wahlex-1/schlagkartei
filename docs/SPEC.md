@@ -22,7 +22,8 @@ Nicht im Umfang: digitale Stempeluhr (arbeitsrechtliche Arbeitszeiterfassung), T
 |---|---|---|---|
 | Stammdaten (Schläge, Mittel, Maschinen, Arbeitsarten) pflegen | ✔ | – | – |
 | Benutzer anlegen, QR-Codes erzeugen, Geräte sperren | ✔ | – | – |
-| Aufgaben planen und zuweisen | ✔ | – | – |
+| Aufgaben planen und zuweisen | ✔ | in der App, 7 Tage unter Vorbehalt (ADR-126) | – |
+| Aufgaben ändern, löschen, als Entwurf anlegen | ✔ | – | – |
 | Arbeitsmodus nutzen, Arbeitsgänge erfassen | ✔ | ✔ | ✔ |
 | Arbeit für eine Kolonne (andere Personen) erfassen | ✔ | ✔ | mit Befugnis „Darf Kolonne führen“ |
 | Eigene Arbeitsgänge sehen | ✔ | ✔ | ✔ |
@@ -124,18 +125,22 @@ Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geän
 | `track_chunks` | `session_id`, `started_at`, `ended_at`, `points` (JSON-Liste mit `ts`, `lat`, `lon`, `accuracy_m`, `speed_mps`; bis 1000 Punkte je Paket; nur Push, nur `admin` liest; Löschfrist §12, ADR-035) |
 | `live_tracks` | `task_id`, `user_id`, `machine_id`, `points` (laufende GPS-Arbeit für eine Aufgabe, nicht synchronisiert; sehen alle auf der offenen Aufgabe; gelöscht nach dem Speichern bzw. spätestens nach 7 Tagen, ADR-087) |
 | `farm_settings` | `key`, `value` (JSON), z. B. die GPS-Parameter; Stammdaten von `admin` (ADR-035) |
-| `tasks` | `title`, `work_type_id`, `plot_ids`, `due_date`, `priority`, `assigned_user_ids`, `notes`, `materials` (Mittel mit `product_id`, `amount_per_ha`, `use_ids`, Kopien `product_name` und `unit`), `treatment` (nur Pflanzenschutz: `treated_share_pct`, `water_l_per_ha`, `tank_volume_l`, `bbch_stage`, `plot_crops`), `released` (falsch = Entwurf, nur für `admin` sichtbar) (ADR-124), `spray_plan_id`, `needs_record` (erst mit Anwendung bzw. Düngeaufzeichnung erledigt, ADR-112) (Stammdaten-Charakter, nur `admin`; ADR-032) |
+| `tasks` | `title`, `work_type_id`, `plot_ids`, `due_date`, `priority`, `assigned_user_ids`, `notes`, `materials` (Mittel mit `product_id`, `amount_per_ha`, `use_ids`, Kopien `product_name` und `unit`), `treatment` (nur Pflanzenschutz: `treated_share_pct`, `water_l_per_ha`, `tank_volume_l`, `bbch_stage`, `plot_crops`), `released` (falsch = Entwurf, nur für `admin` sichtbar) (ADR-124), `spray_plan_id`, `needs_record` (erst mit Anwendung bzw. Düngeaufzeichnung erledigt, ADR-112) ; `created_by`, `provisional_until` (Aufgaben von `staff`), `erased_at` (ganz gelöscht) (ADR-126) (Stammdaten-Charakter, ändern nur `admin`; ADR-032) |
 | `task_events` | `task_id`, `user_id`, `kind` (`started`/`plot_done`/`done`/`comment`/`cancelled`), `plot_id`, `ts`, `text` |
 
 Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeichert.
 
 **Schon erledigte Aufgaben (ADR-112):** `admin` kann eine Aufgabe gleich als erledigt anlegen (nur online). Angegeben werden der Tag (höchstens heute), die Personen, auf Wunsch die Maschine und die Arbeitszeit: von–bis, eine Stundenzahl je Person oder nichts. Aufgabe, Arbeit und Aufzeichnung gehen in einer Anfrage an den Server (`POST /api/v1/admin/tasks/done`), entweder ganz oder gar nicht; dieselbe Anfrage noch einmal ändert nichts. Eine Stundenzahl bekommt keine erfundenen Uhrzeiten, ohne Angabe bleiben die Stunden unbekannt. Pflanzenschutz (auch Herbizid und Pheromon-Dispenser) und Düngung (auch Gülle/Gärrest und Kompost/Mist) verlangen bei eingeschaltetem Modul ihre Aufzeichnung; Kalken, Vogelschutznetze und eigene Arbeitsarten nicht. Eine solche Aufgabe ist nur so lange erledigt, wie eine gültige Aufzeichnung ihre Schläge abdeckt.
 
+**Aufgaben von `staff` (ADR-126):** Feste Mitarbeiter legen in der App Aufgaben an, geplante und schon erledigte, auch offline. Entwürfe machen sie nicht, ändern und löschen können sie die Aufgaben nicht. Eine solche Aufgabe gilt sofort und für alle, steht aber 7 Tage ab Eingang am Server „unter Vorbehalt“. So lange kann `admin` sie ganz löschen (`DELETE /api/v1/admin/tasks/{id}`): Arbeit, Aufzeichnungen und Lagerbuchungen dazu werden storniert und verschwinden aus App und Web. Danach steht sie fest und lässt sich nur noch abbrechen. Die Übersicht der Betriebsleitung nennt die Aufgaben unter Vorbehalt.
+
+**Kein Eintrag ohne Aufgabe (ADR-126):** Neue Pflanzenschutz- und Düngeaufzeichnungen entstehen aus einer Aufgabe, geplant oder schon erledigt. „Arbeit nachtragen“ mit einer Arbeitsart, zu der eine Aufzeichnung gehört, weist ohne gewählte Aufgabe auf „Erledigte Aufgabe erfassen“ hin.
+
 **Erledigen (ADR-125):** Jede offene Aufgabe wird mit demselben Knopf „Erledigt“ abgeschlossen, auch offline. Das Blatt fragt Schläge (alle offenen sind angehakt), Tag, Personen, auf Wunsch Maschine und Arbeitszeit (von–bis, Stundenzahl je Person oder nichts). Daraus wird ein Arbeitseintrag der Aufgabe, ohne Zeit ein abgehakter (ADR-047). Nicht angehakte Schläge bleiben offen. Zeiten je Schlag gehen über „Zeiten je Schlag eintragen“ (ADR-031). Ein einzelner Schlag lässt sich in der Aufgabe weiter antippen. Die Betriebsleitung kann eine Aufgabe mit offenen Schlägen über das Menü als erledigt markieren.
 
 **Aufzeichnung beim Erledigen (ADR-114, ADR-125):** Gehört zur Aufgabe eine Aufzeichnung (dieselben Arbeitsarten wie bei ADR-112), führt „Erledigt“ dorthin, ausgefüllt mit allem, was aus Aufgabe, Arbeit und Blatt bekannt ist. Eine Düngung, deren Dünger in der Aufgabe stehen, wird gleich im Blatt aufgezeichnet; BBCH-Stadium und ein unbekannter Beginn werden immer abgefragt. Ohne Zeit entsteht dabei kein Arbeitseintrag. Mit dem Speichern der Aufzeichnung sind die Schläge fertig. Auch Live-Arbeit und ein Arbeitseintrag führen zur Aufzeichnung. Speichern ohne Aufzeichnung geht nach ausdrücklicher Wahl; die Aufgabe zeigt dann „Aufzeichnung fehlt“ (nur Aufgaben, die ab dem 26.12.2026 erledigt wurden, und nur für `admin` und in der App für `staff`). Saisonkräfte erledigen ohne Aufzeichnung.
 
-**Eine Liste (ADR-125):** Der Bereich „Arbeit“ hat zwei Hälften. „Offen“ zeigt Aufgaben nach Dringlichkeit, Entwürfe und fehlende Aufzeichnungen. „Erledigt“ zeigt nach Tagen, was gemacht wurde: Arbeitseinträge sowie erledigte Aufgaben ohne Arbeitseintrag und abgebrochene Aufgaben. Eine Aufgabe mit Arbeit steht dort nur mit ihren Einträgen, Eintrag und Aufgabe verweisen aufeinander. Das „+“ ist in beiden Hälften gleich: Aufgabe anlegen (`admin`), Arbeit starten (App), Arbeit nachtragen.
+**Eine Liste (ADR-125):** Der Bereich „Arbeit“ hat zwei Hälften. „Offen“ zeigt Aufgaben nach Dringlichkeit, Entwürfe und fehlende Aufzeichnungen. „Erledigt“ zeigt nach Tagen, was gemacht wurde: Arbeitseinträge sowie erledigte Aufgaben ohne Arbeitseintrag und abgebrochene Aufgaben. Eine Aufgabe mit Arbeit steht dort nur mit ihren Einträgen, Eintrag und Aufgabe verweisen aufeinander. Das „+“ ist in beiden Hälften gleich: Aufgabe anlegen (`admin`, in der App auch `staff`), Arbeit starten (App), Arbeit nachtragen.
 
 ### Pflanzenschutz und Lager
 
@@ -324,7 +329,7 @@ Es gibt keine Auswertung je Person (§12).
 
 **Übersicht** (Startseite, ADR-067, ADR-117), von oben nach unten:
 
-1. **Schnellzugriffe:** Arbeit starten (nur in der App; läuft schon Arbeit, steht sie hier), Arbeit nachtragen, Pflanzenschutz aufzeichnen, Düngung aufzeichnen, Aufgabe anlegen (`admin`), Hinweis melden. Was Rolle, Module oder Gerät nicht erlauben, fehlt.
+1. **Schnellzugriffe:** Arbeit starten (nur in der App; läuft schon Arbeit, steht sie hier), Arbeit nachtragen, erledigte Aufgabe erfassen und Aufgabe anlegen (`admin`, in der App auch `staff`), Hinweis melden. Was Rolle, Module oder Gerät nicht erlauben, fehlt.
 2. **Das steht an**, das Dringendste zuerst, je Zeile mit dem Grund in Worten: überfällige Aufgaben, gescheiterte Sicherung (`admin`, Web), Hinweise ab Stufe 4, heute fällige Aufgaben, übrige offene Hinweise, fehlende Aufzeichnungen, Mängel und fällige Wartungen, zu wenig im Lager (Bedarf aller offenen Aufgaben mit Mitteln), Aufgaben der nächsten sechs Tage, bald fällige Wartungen, gesehene Hinweise. Ist nichts fällig, steht das da, mit dem, was geprüft wurde. Was noch lädt, nicht geladen werden konnte oder auf dem Gerät noch nie ankam, gilt nie als erledigt.
 3. **Jahresabfrage** (`admin`), bis sie vollständig ist, und **Einrichtung** (`admin`, Web) mit Fortschritt und nächstem Schritt.
 4. **Weitere Aufgaben** ohne oder mit späterem Datum und für `admin` die Kennzahlen der laufenden Saison bis heute (Arbeitsstunden, Fläche, Wegzeitanteil, mit dem Modul Kosten auch Kosten gesamt und je ha).

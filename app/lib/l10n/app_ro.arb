@@ -584,6 +584,38 @@
   "taskReopen": "Redeschideți",
   "taskDelete": "Ștergeți sarcina",
   "taskDeleteConfirm": "Ștergeți sarcina? Lucrul deja înregistrat rămâne.",
+  "taskProvisional": "Provizorie",
+  "taskProvisionalHint": "Creată de {name}. Conducerea fermei poate șterge complet sarcina până la {until}, apoi rămâne definitivă.",
+  "@taskProvisionalHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "taskProvisionalUntil": "se poate șterge până la {until}",
+  "@taskProvisionalUntil": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "taskProvisionalFormHint": "Sarcina dvs. este provizorie timp de 7 zile. Până atunci conducerea fermei o poate șterge complet, apoi rămâne definitivă.",
+  "taskProvisionalBlockHint": "Create de angajați. După 7 zile rămân definitive și nu mai pot fi șterse.",
+  "taskEraseConfirm": "Ștergeți complet sarcina? Se șterge și tot ce ține de ea: orele de lucru{count, plural, =0{} =1{ (1 înregistrare)} few{ ({count} înregistrări)} other{ ({count} de înregistrări)}}, evidențele și mișcările de stoc. Nu se poate anula.",
+  "@taskEraseConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskFixed": "Cele 7 zile au trecut: sarcina este definitivă. Mai poate fi doar anulată, nu ștearsă.",
+  "workNeedsRecordHint": "Pentru această lucrare trebuie o evidență. Ca sarcină făcută, introduceți orele și evidența împreună.",
   "workForTask": "Pentru sarcina: {task}",
   "liveTitle": "Lucru în desfășurare",
   "liveStart": "Începeți lucrul",
@@ -1015,7 +1047,6 @@
   "overviewShowLess": "Afișați mai puțin",
   "overviewOtherTasks": "Alte sarcini",
   "overviewRecords": "Evidențe",
-  "overviewRecordSpray": "Înregistrați tratamentul",
   "overviewSetupAll": "Afișați toți pașii",
   "mapDownloadTitle": "Salvează hărțile offline",
   "mapDownloadIntro": "Descarcă imaginea aeriană și harta din jurul tuturor parcelelor, la toate nivelurile de zoom, pe acest dispozitiv. Apoi harta apare imediat, și fără rețea. Cel mai bine prin Wi-Fi.",

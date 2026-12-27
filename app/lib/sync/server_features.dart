@@ -23,6 +23,9 @@ abstract final class ServerFeature {
 
   /// Tasks carry products, treatment and drafts; there are no plans any more (ADR-124).
   static const taskMaterials = 'task_materials';
+
+  /// `staff` creates tasks by push; `admin` may erase them for a week (ADR-126).
+  static const staffTasks = 'staff_tasks';
 }
 
 /// What the server understands: on mobile from the last pull, on the web always all,
@@ -38,6 +41,7 @@ final serverFeaturesProvider = StreamProvider<Set<String>>((ref) {
       ServerFeature.cropPurpose,
       ServerFeature.sprayMachines,
       ServerFeature.taskMaterials,
+      ServerFeature.staffTasks,
     });
   }
   return db.watchKeyValue(AppDatabase.serverFeaturesKey).map(parseServerFeatures);

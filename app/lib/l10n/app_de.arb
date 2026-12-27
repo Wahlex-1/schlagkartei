@@ -1330,6 +1330,38 @@
   "taskReopen": "Wieder öffnen",
   "taskDelete": "Aufgabe löschen",
   "taskDeleteConfirm": "Aufgabe löschen? Bereits erfasste Arbeit bleibt erhalten.",
+  "taskProvisional": "Unter Vorbehalt",
+  "taskProvisionalHint": "Angelegt von {name}. Die Betriebsleitung kann die Aufgabe bis {until} ganz löschen, danach steht sie fest.",
+  "@taskProvisionalHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "taskProvisionalUntil": "löschbar bis {until}",
+  "@taskProvisionalUntil": {
+    "placeholders": {
+      "until": {
+        "type": "String"
+      }
+    }
+  },
+  "taskProvisionalFormHint": "Ihre Aufgabe steht 7 Tage unter Vorbehalt. So lange kann die Betriebsleitung sie ganz löschen, danach steht sie fest.",
+  "taskProvisionalBlockHint": "Von Mitarbeitern angelegt. Nach 7 Tagen stehen sie fest und lassen sich nicht mehr löschen.",
+  "taskEraseConfirm": "Aufgabe ganz löschen? Alles dazu wird mitgelöscht: Arbeitszeiten{count, plural, =0{} =1{ (1 Eintrag)} other{ ({count} Einträge)}}, Aufzeichnungen und Lagerbuchungen. Das lässt sich nicht rückgängig machen.",
+  "@taskEraseConfirm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskFixed": "Die 7 Tage sind vorbei: Die Aufgabe steht fest und lässt sich nicht mehr löschen, nur noch abbrechen.",
+  "workNeedsRecordHint": "Hierzu gehört eine Aufzeichnung. Als erledigte Aufgabe erfassen Sie Arbeitszeit und Aufzeichnung zusammen.",
   "workForTask": "Zur Aufgabe: {task}",
   "@workForTask": {
     "placeholders": {
@@ -2381,7 +2413,6 @@
   "overviewShowLess": "Weniger anzeigen",
   "overviewOtherTasks": "Weitere Aufgaben",
   "overviewRecords": "Aufzeichnungen",
-  "overviewRecordSpray": "Pflanzenschutz aufzeichnen",
   "overviewSetupAll": "Alle Schritte anzeigen",
   "mapDownloadTitle": "Karten offline speichern",
   "mapDownloadIntro": "Lädt Luftbild und Karte rund um alle Schläge in allen Zoomstufen auf dieses Gerät. Danach erscheint die Karte dort sofort, auch ohne Netz. Am besten im WLAN.",

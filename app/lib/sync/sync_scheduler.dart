@@ -19,6 +19,9 @@ class SyncScheduler {
   final Duration interval;
   final Duration debounce;
 
+  /// A write may ask from inside a transaction; the sync must not run in its zone.
+  final Zone _zone = Zone.current;
+
   Timer? _periodic;
   Timer? _debounced;
   StreamSubscription<List<ConnectivityResult>>? _connectivity;
@@ -42,7 +45,7 @@ class SyncScheduler {
   /// After a local write: sync shortly, coalescing several quick writes.
   void requestSoon() {
     _debounced?.cancel();
-    _debounced = Timer(debounce, _trigger);
+    _debounced = _zone.run(() => Timer(debounce, _trigger));
   }
 
   /// Manual sync button.

@@ -22,6 +22,9 @@ class TaskAdminApi {
             as Map<String, dynamic>,
       );
 
+  /// Removes a provisional task with everything booked for it (ADR-126).
+  Future<void> erase(String id) => _api.delete('/api/v1/admin/tasks/$id');
+
   Future<TaskInfo> setActive(String id, int version, {required bool active}) async =>
       TaskInfo.fromJson(
         await _api.patch('/api/v1/admin/tasks/$id', body: {'version': version, 'active': active})

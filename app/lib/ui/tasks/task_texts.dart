@@ -9,6 +9,7 @@ import '../../auth/session.dart';
 import '../../core/units.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../spray/spray_application.dart';
+import '../../sync/server_features.dart';
 import '../../tasks/task.dart';
 import '../../tasks/task_repository.dart';
 import '../../work/live_work.dart';
@@ -36,6 +37,17 @@ final tasksProvider = StreamProvider<List<TaskInfo>>((ref) {
         if (t.visibleTo(userId: me.id, admin: me.role == Role.admin, seasonal: seasonal)) t,
     ],
   );
+});
+
+/// `admin`, and staff in the app; the browser gives staff no plots (ADR-126).
+final mayCreateTasksProvider = Provider<bool>((ref) {
+  final services = ref.watch(servicesProvider);
+  return switch (services?.session.user.role) {
+    Role.admin => true,
+    Role.staff when services!.db != null =>
+      ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.staffTasks) ?? false,
+    _ => false,
+  };
 });
 
 final taskEventsProvider = StreamProvider<List<TaskEventInfo>>((ref) {
@@ -101,6 +113,7 @@ String taskErrorText(AppLocalizations l10n, Object error) => switch (error) {
 /// Why the server did not take a task.
 String taskSaveErrorText(AppLocalizations l10n, Object error) => switch (error) {
   ApiException(code: 'version_conflict') => l10n.taskVersionConflict,
+  ApiException(code: 'task_fixed') => l10n.taskFixed,
   ApiException(code: 'product_not_found') => l10n.materialsErrorProduct,
   ApiException(code: 'product_not_fertiliser') => l10n.materialsErrorFertiliser,
   ApiException(code: 'materials_not_allowed' || 'treatment_not_allowed') =>
@@ -108,9 +121,17 @@ String taskSaveErrorText(AppLocalizations l10n, Object error) => switch (error) 
   _ => errorText(l10n, error),
 };
 
-/// Marks a task only `admin` sees (ADR-124).
-class DraftBadge extends StatelessWidget {
-  const DraftBadge({super.key});
+/// Marks a task only `admin` sees (ADR-124) or may still erase (ADR-126).
+class TaskBadge extends StatelessWidget {
+  const TaskBadge(this.text, {super.key});
+
+  static Widget? of(AppLocalizations l10n, TaskInfo task) => !task.released
+      ? TaskBadge(l10n.taskDraft)
+      : task.provisional
+      ? TaskBadge(l10n.taskProvisional)
+      : null;
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -123,7 +144,7 @@ class DraftBadge extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
         child: Text(
-          AppLocalizations.of(context).taskDraft,
+          text,
           style: Theme.of(context).textTheme.labelMedium
               ?.copyWith(color: scheme.onSecondaryContainer),
         ),

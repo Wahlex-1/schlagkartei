@@ -447,6 +447,8 @@ class _ApplicationFormState extends ConsumerState<_ApplicationForm> {
       // The server ticks the plots of the task; the web has to ask for it.
       if (widget.task != null && ticks.isEmpty) await services.tasks.refresh();
       if (!mounted) return;
+      // A fresh read, so the task has its record at once.
+      ref.invalidate(sprayApplicationsProvider);
       refreshStock(ref);
       showSnack(context, failed == null ? l10n.applSaved : taskErrorText(l10n, failed));
       context.pushReplacement('/spray-applications/${record.application.id}');

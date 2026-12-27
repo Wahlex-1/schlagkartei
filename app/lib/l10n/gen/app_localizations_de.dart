@@ -2071,6 +2071,47 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskDeleteConfirm => 'Aufgabe löschen? Bereits erfasste Arbeit bleibt erhalten.';
 
   @override
+  String get taskProvisional => 'Unter Vorbehalt';
+
+  @override
+  String taskProvisionalHint(String name, String until) {
+    return 'Angelegt von $name. Die Betriebsleitung kann die Aufgabe bis $until ganz löschen, danach steht sie fest.';
+  }
+
+  @override
+  String taskProvisionalUntil(String until) {
+    return 'löschbar bis $until';
+  }
+
+  @override
+  String get taskProvisionalFormHint =>
+      'Ihre Aufgabe steht 7 Tage unter Vorbehalt. So lange kann die Betriebsleitung sie ganz löschen, danach steht sie fest.';
+
+  @override
+  String get taskProvisionalBlockHint =>
+      'Von Mitarbeitern angelegt. Nach 7 Tagen stehen sie fest und lassen sich nicht mehr löschen.';
+
+  @override
+  String taskEraseConfirm(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: ' ($count Einträge)',
+      one: ' (1 Eintrag)',
+      zero: '',
+    );
+    return 'Aufgabe ganz löschen? Alles dazu wird mitgelöscht: Arbeitszeiten$_temp0, Aufzeichnungen und Lagerbuchungen. Das lässt sich nicht rückgängig machen.';
+  }
+
+  @override
+  String get taskFixed =>
+      'Die 7 Tage sind vorbei: Die Aufgabe steht fest und lässt sich nicht mehr löschen, nur noch abbrechen.';
+
+  @override
+  String get workNeedsRecordHint =>
+      'Hierzu gehört eine Aufzeichnung. Als erledigte Aufgabe erfassen Sie Arbeitszeit und Aufzeichnung zusammen.';
+
+  @override
   String workForTask(String task) {
     return 'Zur Aufgabe: $task';
   }
@@ -3637,9 +3678,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get overviewRecords => 'Aufzeichnungen';
-
-  @override
-  String get overviewRecordSpray => 'Pflanzenschutz aufzeichnen';
 
   @override
   String get overviewSetupAll => 'Alle Schritte anzeigen';

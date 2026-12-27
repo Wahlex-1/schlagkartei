@@ -1965,3 +1965,27 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 *Eine Liste.* „Aufgaben“ und „Arbeitsgänge“ werden „Offen“ und „Erledigt“. Eine Aufgabe mit Arbeitseinträgen steht unter „Erledigt“ nur mit diesen, sonst stünde sie doppelt da. Das „+“ bietet in beiden Hälften dasselbe an. Die Adressen `/tasks` und `/work` bleiben.
 
 **Folgen:** Nur die App ändert sich. Abgehakte Einträge erscheinen häufiger in der Liste; in die Auswertungen gehen sie weiterhin nicht ein.
+
+## ADR-126 · Feste Mitarbeiter legen Aufgaben an, Aufzeichnungen nur noch aus Aufgaben (27.12.2026)
+
+**Kontext:** Nach ADR-124 und ADR-125 läuft alles über Aufgaben. Trotzdem boten Startseite, „+“ und leere Listen weiter eine Aufzeichnung ohne Aufgabe an. Für `staff` war das der einzige Weg, etwas Ungeplantes aufzuzeichnen, weil nur `admin` Aufgaben anlegte. Die Betriebsleitung wünscht: Diese Wege fallen für alle weg, feste Mitarbeiter legen selbst Aufgaben an, diese stehen 7 Tage unter Vorbehalt und lassen sich so lange restlos löschen, danach stehen sie fest.
+
+**Entscheidung** (ändert ADR-032, ADR-106, ADR-112, ADR-117 und ADR-124):
+
+*Anlegen.* `staff` schickt neue Aufgaben über den Abgleich (`tasks` in `POST /sync/push`), also auch offline und mit ID vom Gerät (Regeln 1 und 3). Die Aufgabe steht in der Ausgangsliste vor Arbeit, Anwendung und Aufzeichnung, die auf sie verweisen. `admin` legt weiter online an; Ändern bleibt allein bei `admin` (Regel 4). Ein wiederholter Eingang ist kein Konflikt, wenn die Aufgabe inzwischen geändert oder gelöscht wurde. Im Browser legt `staff` nichts an, dort fehlen Schläge und Mittel.
+
+*Schon erledigt.* Die App speichert Aufgabe, Aufzeichnung mit Lagerbuchung und Arbeit in einem Schritt. `needs_record` bleibt dabei falsch: Die Schläge schließt die Arbeit, ohne Arbeit ein Haken je Schlag.
+
+*Vorbehalt.* Der Server setzt `created_by` und `provisional_until` = Eingang + 7 Tage. Er zählt ab Eingang, weil `admin` die Aufgabe vorher nicht sehen kann.
+
+*Löschen.* `DELETE /admin/tasks/{id}` geht nur vor `provisional_until`, sonst 409 `task_fixed`; das Ausblenden über `active` ist danach ebenso gesperrt. In einer Transaktion storniert der Server jede gültige Anwendung mit ihrem Verbrauch, jede Düngeaufzeichnung und jede Arbeit der Aufgabe, löscht `live_tracks` und leert zuletzt die Aufgabe (`erased_at`). Bewegungsdaten bleiben nur anfügbar (Regel 2): In der Datenbank stehen Originale und Stornos weiter, sonst zeigt sie niemand mehr. Die App löscht Aufgabe und zugehörige Zeilen vom Gerät, die Listen für den Browser lassen sie weg, auch bei „Gelöschte Arbeiten“ und im Lagerverlauf.
+
+*Was später eintrifft.* Arbeit, die ein Gerät erst nach dem Löschen schickt, wird angenommen und bleibt sichtbar. Niemand verliert Stunden, die `admin` beim Löschen nicht sehen konnte.
+
+*Wege ohne Aufgabe.* „Pflanzenschutz aufzeichnen“, „Düngung aufzeichnen“ und „Aufzeichnung ohne Aufgabe“ entfallen. An ihre Stelle tritt „Erledigte Aufgabe erfassen“. „Aufgabe dazu anlegen“ an einer Arbeit gibt es jetzt auch für `staff`.
+
+**Folgen:**
+- Neues Feature `staff_tasks`. An einem älteren Server behält die App „Aufzeichnung ohne Aufgabe“, sonst könnte `staff` dort keine Pflichtaufzeichnung machen (Regel 8).
+- Ältere Apps zeigen Aufgaben von `staff` wie gewöhnliche und behalten den alten Weg ohne Aufgabe. Eine gelöschte Aufgabe blenden sie aus, zeigen Arbeit und Aufzeichnungen aber als storniert.
+- GPS-Rohpunkte einer gelöschten Aufgabe laufen über ihre normale Frist ab.
+- Migration 0046, Drift-Schema 28.

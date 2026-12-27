@@ -4,11 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
-import '../../auth/session.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
-import '../tasks/record_flow.dart';
+import '../../sync/server_features.dart';
 import '../tasks/task_texts.dart';
 import '../theme.dart';
 import '../widgets/readable.dart';
@@ -18,8 +18,7 @@ import '../work/live_work_banner.dart';
 enum QuickAction {
   startWork('/live/start', Icons.play_arrow_rounded),
   addWork('/work/new', Icons.edit_calendar_outlined),
-  spray('/spray-applications/new', Icons.water_drop_outlined),
-  fertilise('/fertilising/records/new', Icons.grass_outlined),
+  addDone('/tasks/new', Icons.task_alt),
   addTask('/tasks/new', Icons.add_task),
   reportAlert('/alerts/new', Icons.report_outlined);
 
@@ -31,28 +30,29 @@ enum QuickAction {
   String label(AppLocalizations l10n) => switch (this) {
     startWork => l10n.liveStart,
     addWork => l10n.workAdd,
-    spray => l10n.overviewRecordSpray,
-    fertilise => l10n.fertRecordAdd,
+    addDone => l10n.taskAddDone,
     addTask => l10n.taskAdd,
     reportAlert => l10n.overviewReportAlert,
   };
+
+  void open(BuildContext context) =>
+      context.push(path, extra: this == addDone ? const TaskPrefill(done: true) : null);
 }
 
-/// [live] is live work on this device: phones only (ADR-032). [records] is whether
-/// this person may record applications and fertilising here (ADR-114).
+/// [live] is live work on this device: phones only (ADR-032). [create] is whether
+/// this person creates tasks here (ADR-126), [done] whether also finished ones.
 List<QuickAction> quickActionsFor({
-  required Role role,
   required FarmModules modules,
   required bool live,
-  required bool records,
+  required bool create,
+  required bool done,
   bool working = false,
 }) => [
   // While work runs, that work stands above instead.
   if (live && !working) QuickAction.startWork,
   QuickAction.addWork,
-  if (records && modules.spray) QuickAction.spray,
-  if (records && modules.fertilising) QuickAction.fertilise,
-  if (role == Role.admin) QuickAction.addTask,
+  if (create && done) QuickAction.addDone,
+  if (create) QuickAction.addTask,
   if (modules.alerts) QuickAction.reportAlert,
 ];
 
@@ -75,15 +75,16 @@ class QuickActions extends ConsumerWidget {
     final services = ref.watch(servicesProvider);
     final modules = ref.watch(farmModulesProvider);
     final work = ref.watch(liveWorkProvider);
+    final features = ref.watch(serverFeaturesProvider);
     // Which tiles there are is known only with the modules; until then their place
     // stays free, so that nobody hits a tile that moves away.
-    final known = (modules.hasValue || modules.hasError) && (work.hasValue || work.hasError);
+    final known = [modules, work, features].every((v) => v.hasValue || v.hasError);
     final l10n = AppLocalizations.of(context);
     final actions = quickActionsFor(
-      role: services?.session.user.role ?? Role.seasonal,
       modules: modules.value ?? FarmModules.defaults,
       live: services?.liveWork != null,
-      records: mayRecord(services),
+      create: ref.watch(mayCreateTasksProvider),
+      done: features.value?.contains(ServerFeature.doneTasks) ?? false,
       working: work.value != null,
     );
     final style = Theme.of(context).textTheme.labelLarge!
@@ -191,7 +192,7 @@ class _Tile extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.push(action.path),
+          onTap: () => action.open(context),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: beside ? 60 : 84),
             child: Padding(

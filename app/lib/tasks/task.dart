@@ -123,6 +123,9 @@ class TaskInfo {
     this.materials = const [],
     this.treatment,
     this.released = true,
+    this.createdBy,
+    this.provisionalUntil,
+    this.rejectReason,
   });
 
   /// Lists and objects may also come as JSON text, as the local database keeps them.
@@ -147,6 +150,11 @@ class TaskInfo {
       _ => null,
     },
     released: j['released'] as bool? ?? true,
+    createdBy: j['created_by'] as String?,
+    provisionalUntil: j['provisional_until'] == null
+        ? null
+        : DateTime.parse(j['provisional_until'] as String).toUtc(),
+    rejectReason: j['reject_reason'] as String?,
     active: j['active'] as bool? ?? true,
     version: j['version'] as int,
   );
@@ -182,6 +190,16 @@ class TaskInfo {
 
   /// False for a draft, which only `admin` sees.
   final bool released;
+
+  /// Null for tasks from before ADR-126.
+  final String? createdBy;
+
+  /// Only on tasks created by `staff`: until then `admin` may erase them completely,
+  /// afterwards they are fixed (ADR-126).
+  final DateTime? provisionalUntil;
+
+  /// Why the server did not take a task created on this device.
+  final String? rejectReason;
   final bool active;
   final int version;
 
@@ -201,9 +219,14 @@ class TaskInfo {
         materials: materials ?? this.materials,
         treatment: treatment ?? this.treatment,
         released: released ?? this.released,
+        createdBy: createdBy,
+        provisionalUntil: provisionalUntil,
+        rejectReason: rejectReason,
         active: active,
         version: version,
       );
+
+  bool get provisional => provisionalUntil?.isAfter(AppTime.nowUtc()) ?? false;
 
   /// Seasonal workers work on tasks assigned to them, admin and staff on all (§2).
   bool mayWorkOn({required String userId, required bool seasonal}) =>

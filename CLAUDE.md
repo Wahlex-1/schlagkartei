@@ -7,7 +7,7 @@ Selbst gehostete Weinbau-Schlagkartei für einen einzelnen Familienbetrieb mit W
 Nutzer sind ausschließlich Personen des eigenen Betriebs:
 
 - **Betriebsleitung** (`admin`): Stammdaten, Planung, Auswertungen, Benutzerverwaltung
-- **Feste Mitarbeiter** (`staff`): Arbeitserfassung, Pflanzenschutz-Anwendungen, Meldungen
+- **Feste Mitarbeiter** (`staff`): Arbeitserfassung, Pflanzenschutz-Anwendungen, Meldungen, Aufgaben anlegen (7 Tage unter Vorbehalt, ADR-126)
 - **Saisonkräfte** (`seasonal`): Arbeitserfassung und Meldungen, teils auf privaten Handys, mehrsprachig
 
 Ausführliche Anforderungen: `docs/SPEC.md`. Architekturentscheidungen: `docs/DECISIONS.md`. Einrichtung für neue Betriebe: `docs/INSTALLATION.md`. Vor der Umsetzung eines Features immer den passenden Abschnitt der SPEC lesen.

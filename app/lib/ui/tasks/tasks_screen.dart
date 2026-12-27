@@ -28,7 +28,7 @@ class TasksScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final services = ref.watch(servicesProvider);
-    final isAdmin = services?.session.isAdmin ?? false;
+    final mayCreate = ref.watch(mayCreateTasksProvider);
     final tasks = ref.watch(tasksProvider);
     final progress = ref.watch(taskProgressProvider);
     final missing = ref.watch(missingRecordsProvider);
@@ -65,8 +65,8 @@ class TasksScreen extends ConsumerWidget {
                 if (value.isEmpty) {
                   return EmptyState(
                     icon: Icons.task_alt,
-                    text: isAdmin ? l10n.tasksIntro : l10n.tasksIntroOthers,
-                    actionLabel: isAdmin ? l10n.taskAdd : null,
+                    text: mayCreate ? l10n.tasksIntro : l10n.tasksIntroOthers,
+                    actionLabel: mayCreate ? l10n.taskAdd : null,
                     onAction: () => context.push('/tasks/new'),
                   );
                 }

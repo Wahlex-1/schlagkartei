@@ -52,6 +52,7 @@ class TaskTile extends ConsumerWidget {
         taskStatusText(l10n, status),
       if (task.priority == TaskPriority.high && status != TaskStatus.done) l10n.taskStateUrgent,
       if (showMissing && noRecord) l10n.recordMissing,
+      if (task.rejectReason case final reason?) l10n.workRejected(reason),
     ];
     final area = status == TaskStatus.inProgress
         ? taskAreaText(l10n, p, locale)
@@ -72,7 +73,7 @@ class TaskTile extends ConsumerWidget {
           if (state.isNotEmpty)
             Text(
               toBeginningOfSentenceCase(state.join(' · '), locale),
-              style: overdue || noRecord
+              style: overdue || noRecord || task.rejectReason != null
                   ? TextStyle(color: theme.colorScheme.error, fontWeight: FontWeight.w600)
                   : const TextStyle(fontWeight: FontWeight.w600),
             ),
@@ -87,7 +88,7 @@ class TaskTile extends ConsumerWidget {
             _OneLine(text: people.take(_namesShown).join(', '), end: _more(people.length)),
         ],
       ),
-      trailing: task.released ? null : const DraftBadge(),
+      trailing: TaskBadge.of(l10n, task),
       onTap: () => context.push('/tasks/${task.id}'),
     );
   }
