@@ -1932,7 +1932,7 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - `released`, Vorgabe wahr. Falsch ist ein Entwurf, den nur `admin` sieht.
 
 *Regeln am Server:*
-- Mittel nur bei Arbeitsarten, die eine Aufzeichnung verlangen (`is_plant_protection`, `is_fertilising`), sonst `materials_not_allowed`. Bei Düngung nur Produkte mit `kind = fertilizer`, sonst `product_not_fertiliser`. Unbekannte oder inaktive Mittel: `product_not_found`; ein schon eingetragenes, inzwischen inaktives Mittel bleibt erlaubt.
+- Mittel nur bei Arbeitsarten, die eine Aufzeichnung verlangen (`is_plant_protection`, `is_fertilising`), sonst `materials_not_allowed`. Bei Düngung nur Produkte mit `kind = fertilizer`, sonst `product_not_fertiliser`. Behandlung nur bei Pflanzenschutz, sonst `treatment_not_allowed`. Unbekannte oder inaktive Mittel: `product_not_found`; ein schon eingetragenes, inzwischen inaktives Mittel bleibt erlaubt.
 - Schickt eine ältere App beim Ändern die drei Felder nicht, bleiben sie stehen. Wechselt sie dabei die Arbeitsart, sodass sie nicht mehr passen, werden Mittel und Behandlung geleert. `plot_crops` entfernter Schläge fallen heraus.
 - Die Namenskopien sind nötig, weil Saisonkräfte keine Mittel bekommen, aber Mittel und Menge ihrer Aufgaben sehen sollen. Aufzeichnen dürfen sie weiter nicht.
 - Entwürfe gehen beim Abgleich mit (`released` steht dabei) und werden in der App ausgeblendet, damit ein zurückgezogener Entwurf vom Gerät verschwindet. `GET /tasks` lässt sie für andere als `admin` weg.
@@ -1944,4 +1944,6 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 
 **Folgen:**
 - Ältere Apps zeigen Entwürfe wie gewöhnliche Aufgaben und nennen keine Mittel. Aufzeichnen und Abhaken gehen dort wie bisher.
+- Eine neue App an einem älteren Server zeigt den Abschnitt „Mittel und Menge“ nicht und kann keine Pläne anlegen. Zuerst also den Server ausliefern, dann die App.
+- Die Warnung zum Lager rechnet bei `staff` ohne Entwürfe, bei `admin` mit.
 - Migration 0045, Drift-Schema 27.

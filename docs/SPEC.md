@@ -28,7 +28,7 @@ Nicht im Umfang: digitale Stempeluhr (arbeitsrechtliche Arbeitszeiterfassung), T
 | Eigene Arbeitsgänge sehen | ✔ | ✔ | ✔ |
 | Arbeitsgänge aller Personen sehen | ✔ | ✔ | – |
 | Pflanzenschutz-Anwendung erfassen | ✔ | ✔ | – |
-| Spritzplan anlegen, Lager buchen | ✔ | – | – |
+| Mittel in Aufgaben festlegen, Lager buchen | ✔ | – | – |
 | Meldungen (Alerts) erfassen | ✔ | ✔ | ✔ |
 | Auswertungen und Kosten | ✔ | – | – |
 | GPS-Rohspuren einsehen | ✔ | – | – |
@@ -52,7 +52,7 @@ Umfang:
 - Schläge anlegen, bearbeiten und auf der Karte anzeigen, inkl. Flurstückszuordnung. Der Bestand wurde einmalig aus der bisherigen Weingut.db übernommen; ein Dateiimport (GeoJSON, Shapefile, KML) ist auf Wunsch der Betriebsleitung entfallen.
 - Mittelstamm aus der BVL-Zulassungsdatenbank plus manuelle Mittel (Dünger, sonstige Betriebsmittel).
 - Lager: Zugänge, Verbrauch, Inventurkorrektur, Bestandsanzeige.
-- Spritzplan mit Tankrechner.
+- Aufgaben mit Mitteln und Tankrechner (früher Spritzplan, ADR-124).
 - Erfassung von Pflanzenschutz-Anwendungen (mobil und Web), Verbrauch wird automatisch aus dem Lager gebucht.
 - Export der Pflanzenschutz-Aufzeichnungen (CSV, JSON, PDF).
 
@@ -124,21 +124,21 @@ Schläge werden nie gelöscht. Rodung, Neupflanzung oder eine tatsächlich geän
 | `track_chunks` | `session_id`, `started_at`, `ended_at`, `points` (JSON-Liste mit `ts`, `lat`, `lon`, `accuracy_m`, `speed_mps`; bis 1000 Punkte je Paket; nur Push, nur `admin` liest; Löschfrist §12, ADR-035) |
 | `live_tracks` | `task_id`, `user_id`, `machine_id`, `points` (laufende GPS-Arbeit für eine Aufgabe, nicht synchronisiert; sehen alle auf der offenen Aufgabe; gelöscht nach dem Speichern bzw. spätestens nach 7 Tagen, ADR-087) |
 | `farm_settings` | `key`, `value` (JSON), z. B. die GPS-Parameter; Stammdaten von `admin` (ADR-035) |
-| `tasks` | `title`, `work_type_id`, `plot_ids`, `due_date`, `priority`, `assigned_user_ids`, `notes`, `spray_plan_id`, `needs_record` (erst mit Anwendung bzw. Düngeaufzeichnung erledigt, ADR-112) (Stammdaten-Charakter, nur `admin`; ADR-032) |
+| `tasks` | `title`, `work_type_id`, `plot_ids`, `due_date`, `priority`, `assigned_user_ids`, `notes`, `materials` (Mittel mit `product_id`, `amount_per_ha`, `use_ids`, Kopien `product_name` und `unit`), `treatment` (nur Pflanzenschutz: `treated_share_pct`, `water_l_per_ha`, `tank_volume_l`, `bbch_stage`, `plot_crops`), `released` (falsch = Entwurf, nur für `admin` sichtbar) (ADR-124), `spray_plan_id`, `needs_record` (erst mit Anwendung bzw. Düngeaufzeichnung erledigt, ADR-112) (Stammdaten-Charakter, nur `admin`; ADR-032) |
 | `task_events` | `task_id`, `user_id`, `kind` (`started`/`plot_done`/`done`/`comment`/`cancelled`), `plot_id`, `ts`, `text` |
 
 Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeichert.
 
 **Schon erledigte Aufgaben (ADR-112):** `admin` kann eine Aufgabe gleich als erledigt anlegen (nur online). Angegeben werden der Tag (höchstens heute), die Personen, auf Wunsch die Maschine und die Arbeitszeit: von–bis, eine Stundenzahl je Person oder nichts. Aufgabe, Arbeit und Aufzeichnung gehen in einer Anfrage an den Server (`POST /api/v1/admin/tasks/done`), entweder ganz oder gar nicht; dieselbe Anfrage noch einmal ändert nichts. Eine Stundenzahl bekommt keine erfundenen Uhrzeiten, ohne Angabe bleiben die Stunden unbekannt. Pflanzenschutz (auch Herbizid und Pheromon-Dispenser) und Düngung (auch Gülle/Gärrest und Kompost/Mist) verlangen bei eingeschaltetem Modul ihre Aufzeichnung; Kalken, Vogelschutznetze und eigene Arbeitsarten nicht. Eine solche Aufgabe ist nur so lange erledigt, wie eine gültige Aufzeichnung ihre Schläge abdeckt.
 
-**Aufzeichnung beim Erledigen (ADR-114):** Wird eine Aufgabe für Pflanzenschutz oder Düngung erledigt (dieselben Arbeitsarten wie bei ADR-112; Haken, „Als erledigt markieren“, Live-Arbeit oder Arbeitseintrag), führt die App zur Aufzeichnung, ausgefüllt mit allem, was aus Plan und Arbeit bekannt ist. Eine Düngung nach Plan braucht nur eine Bestätigung; BBCH-Stadium und ein unbekannter Beginn werden immer abgefragt. Mit dem Speichern sind die Schläge fertig. Abhaken ohne Aufzeichnung geht nach ausdrücklicher Wahl; die Aufgabe zeigt dann „Aufzeichnung fehlt“ (nur Aufgaben, die ab dem 26.12.2026 erledigt wurden, und nur für `admin` und in der App für `staff`). Saisonkräfte haken ab wie bisher.
+**Aufzeichnung beim Erledigen (ADR-114):** Wird eine Aufgabe für Pflanzenschutz oder Düngung erledigt (dieselben Arbeitsarten wie bei ADR-112; Haken, „Als erledigt markieren“, Live-Arbeit oder Arbeitseintrag), führt die App zur Aufzeichnung, ausgefüllt mit allem, was aus Aufgabe und Arbeit bekannt ist. Eine Düngung, deren Dünger in der Aufgabe stehen, braucht nur eine Bestätigung; BBCH-Stadium und ein unbekannter Beginn werden immer abgefragt. Mit dem Speichern sind die Schläge fertig. Abhaken ohne Aufzeichnung geht nach ausdrücklicher Wahl; die Aufgabe zeigt dann „Aufzeichnung fehlt“ (nur Aufgaben, die ab dem 26.12.2026 erledigt wurden, und nur für `admin` und in der App für `staff`). Saisonkräfte haken ab wie bisher.
 
 ### Pflanzenschutz und Lager
 
 | Tabelle | Wichtige Felder |
 |---|---|
-| `spray_plans` | `planned_date`, `plot_ids`, `treated_share_pct` (behandelter Anteil der Schlagfläche, Standard 100), `water_l_per_ha`, `tank_volume_l`, `plot_crops` (je Ackerschlag `plot_id`, `season`, `crop_eppo_code`), `bbch_stage` (erwartet, freiwillig), `notes`, `status` (`draft`/`released`/`done`) (ADR-026, ADR-111) |
-| `spray_plan_items` | `plan_id`, `product_id`, `dose_per_ha`, `use_ids` (gewählte BVL-Anwendungen, höchstens eine je Kultur und Verwendungszweck, ADR-111, ADR-113), `position` |
+| `spray_plans` | Nur noch lesbar für ältere Apps, ersetzt durch `tasks.materials` (ADR-124). `planned_date`, `plot_ids`, `treated_share_pct` (behandelter Anteil der Schlagfläche, Standard 100), `water_l_per_ha`, `tank_volume_l`, `plot_crops` (je Ackerschlag `plot_id`, `season`, `crop_eppo_code`), `bbch_stage` (erwartet, freiwillig), `notes`, `status` (`draft`/`released`/`done`) (ADR-026, ADR-111) |
+| `spray_plan_items` | Wie `spray_plans`. `plan_id`, `product_id`, `dose_per_ha`, `use_ids` (gewählte BVL-Anwendungen, höchstens eine je Kultur und Verwendungszweck, ADR-111, ADR-113), `position` |
 | `spray_applications` | `plan_id` (optional), `task_id` (optional, ADR-112), `applicator_user_id`, `machine_id` (folgt in Phase 2), `started_at`, `ended_at` (optional), `bbch_stage` (zweistellig, Pflicht), `water_l_per_ha`, `target` (Schaderreger, optional), `weather_note`, `notes` (ADR-028) |
 | `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code`, `crop_purpose` (Kopie des Verwendungszwecks, leer wenn unbekannt, ADR-113); IDs vom Client |
 | `spray_application_items` | `application_id`, `product_id`, `dose_per_ha`, `total_quantity`, `product_name` und `registration_number` (Stand bei der Aufzeichnung, vom Server); IDs vom Client |
@@ -271,15 +271,15 @@ Rechtsgrundlage: § 11 PflSchG, Art. 67 VO (EG) Nr. 1107/2009, Durchführungsver
 
 **Aufbau des Formulars (ADR-119):** Mittel mit Menge, Schläge, wann und wer, Stadium und Wetter. Hinweise stehen direkt unter der Menge des Mittels und lassen sich nicht einklappen. Nur freiwillige Angaben (Schaderreger, Pflanzenhöhe, Notiz) liegen eingeklappt unter „Weitere Angaben“. Beim Speichern werden alle Pflichtfelder geprüft, auch die gerade nicht sichtbaren.
 
-**Auswahl nach Kultur (ADR-111):** Spritzplan und Anwendung fragen zuerst nach Weinbau oder Ackerbau, im Ackerbau nach Erntejahr und Kulturen oder Kulturgruppe. Schlag- und Mittelauswahl richten sich danach. Eingetragenes verschwindet nie von selbst. Der Plan speichert die Kultur je Schlag; Aufgabe und Anwendung nehmen dieselbe.
+**Auswahl nach Kultur (ADR-111):** Die Anwendung fragt zuerst nach Weinbau oder Ackerbau, im Ackerbau nach Erntejahr und Kulturen oder Kulturgruppe; in der Aufgabe ergibt sich die Kultur aus den Schlägen. Schlag- und Mittelauswahl richten sich danach. Eingetragenes verschwindet nie von selbst. Die Aufgabe speichert die Kultur je Ackerschlag; die Anwendung nimmt dieselbe.
 
-**Verwendungszweck (ADR-113):** Eine Ackerkultur kann einen Verwendungszweck haben, etwa Körner- oder Silomais, Speise- oder Pflanzkartoffel, die Qualität von Weizen oder Saatguterzeugung. Angeboten wird er nur, wo Zulassung oder Düngebedarf davon abhängen, in der Jahresabfrage und am Schlag. Was der Name schon sagt (Körnermais, Silomais), gilt ohne weitere Eingabe. Plan und Anwendung prüfen nur Anwendungen, deren Zweck passt; „ausgenommen …“ ist ein Ausschluss. Ist der Zweck nicht bekannt oder die Angabe des BVL nicht eindeutig, steht „Nicht geprüft“ da. Weinberge gelten als Keltertrauben. Die Aufzeichnung behält den Zweck.
+**Verwendungszweck (ADR-113):** Eine Ackerkultur kann einen Verwendungszweck haben, etwa Körner- oder Silomais, Speise- oder Pflanzkartoffel, die Qualität von Weizen oder Saatguterzeugung. Angeboten wird er nur, wo Zulassung oder Düngebedarf davon abhängen, in der Jahresabfrage und am Schlag. Was der Name schon sagt (Körnermais, Silomais), gilt ohne weitere Eingabe. Aufgabe und Anwendung prüfen nur Anwendungen, deren Zweck passt; „ausgenommen …“ ist ein Ausschluss. Ist der Zweck nicht bekannt oder die Angabe des BVL nicht eindeutig, steht „Nicht geprüft“ da. Weinberge gelten als Keltertrauben. Die Aufzeichnung behält den Zweck.
 
 **BBCH-Stadium (ADR-111):** Auswahl mit Beschreibung nach Kultur (Rebe, Getreide, Mais, Rübe, Raps, Kartoffel, sonst allgemein). Jeder zweistellige Code bleibt eingebbar.
 
-**Bestimmungen der Zulassung (ADR-111):** Plan und Anwendung zeigen je Mittel und Kultur Stadium, Aufwand, Höchstzahl, Abstand, Wartezeit und Anwendungsbestimmungen, getrennt von den übrigen Auflagen, je Schaderreger wählbar. Geprüft werden Aufwand, Stadium, Zahl und Abstand der erfassten Anwendungen und die festen Sperrzeiten. Das sind Hinweise, keine Sperren. Was sich nicht prüfen lässt, steht als „Nicht geprüft“ da; maßgeblich ist die Gebrauchsanleitung.
+**Bestimmungen der Zulassung (ADR-111):** Aufgabe und Anwendung zeigen je Mittel und Kultur Stadium, Aufwand, Höchstzahl, Abstand, Wartezeit und Anwendungsbestimmungen, getrennt von den übrigen Auflagen, je Schaderreger wählbar. Geprüft werden Aufwand, Stadium, Zahl und Abstand der erfassten Anwendungen und die festen Sperrzeiten. Das sind Hinweise, keine Sperren. Was sich nicht prüfen lässt, steht als „Nicht geprüft“ da; maßgeblich ist die Gebrauchsanleitung.
 
-**Materialbedarf (ADR-110):** Spritzpläne, Düngepläne und ihre Aufgaben zeigen je Mittel: gebraucht (nur Schläge ohne Anwendung bzw. Aufzeichnung), im Lager, für andere offene Pläne, noch zu kaufen, mit Gebindegröße auch in ganzen Gebinden. Bestandszahlen erscheinen nur mit Lager-Modul und nur für `admin` und `staff`, im Browser nur für `admin`; Saisonkräfte sehen die Tabelle nicht. Fehlt beim Planen oder Erfassen ein Mittel, legt `admin` es über „Neu hinzufügen“ an, ohne das Formular zu verlassen (nur online).
+**Materialbedarf (ADR-110):** Aufgaben mit Mitteln zeigen je Mittel: gebraucht (nur Schläge ohne Anwendung bzw. Aufzeichnung), im Lager, für andere offene Aufgaben, noch zu kaufen, mit Gebindegröße auch in ganzen Gebinden. Bestandszahlen erscheinen nur mit Lager-Modul und nur für `admin` und `staff`, im Browser nur für `admin`; Saisonkräfte sehen die Tabelle nicht. Fehlt beim Planen oder Erfassen ein Mittel, legt `admin` es über „Neu hinzufügen“ an, ohne das Formular zu verlassen (nur online).
 
 **Düngeaufzeichnungen und Lager (ADR-110):** Der Server bucht mit jeder Düngeaufzeichnung den Verbrauch ab und mit ihrem Storno zurück. Dünger in Litern braucht dafür die Dichte; ohne sie und bei Stück wird nichts gebucht und darauf hingewiesen. Aufzeichnungen von vor dieser Änderung buchen nichts, auch nicht bei Korrektur oder Löschung.
 
@@ -321,11 +321,11 @@ Es gibt keine Auswertung je Person (§12).
 **Übersicht** (Startseite, ADR-067, ADR-117), von oben nach unten:
 
 1. **Schnellzugriffe:** Arbeit starten (nur in der App; läuft schon Arbeit, steht sie hier), Arbeit nachtragen, Pflanzenschutz aufzeichnen, Düngung aufzeichnen, Aufgabe anlegen (`admin`), Hinweis melden. Was Rolle, Module oder Gerät nicht erlauben, fehlt.
-2. **Das steht an**, das Dringendste zuerst, je Zeile mit dem Grund in Worten: überfällige Aufgaben, gescheiterte Sicherung (`admin`, Web), Hinweise ab Stufe 4, heute fällige Aufgaben, übrige offene Hinweise, fehlende Aufzeichnungen, Mängel und fällige Wartungen, zu wenig im Lager (Bedarf aller offenen Spritz- und Düngepläne), Aufgaben der nächsten sechs Tage, bald fällige Wartungen, gesehene Hinweise. Ist nichts fällig, steht das da, mit dem, was geprüft wurde. Was noch lädt, nicht geladen werden konnte oder auf dem Gerät noch nie ankam, gilt nie als erledigt.
+2. **Das steht an**, das Dringendste zuerst, je Zeile mit dem Grund in Worten: überfällige Aufgaben, gescheiterte Sicherung (`admin`, Web), Hinweise ab Stufe 4, heute fällige Aufgaben, übrige offene Hinweise, fehlende Aufzeichnungen, Mängel und fällige Wartungen, zu wenig im Lager (Bedarf aller offenen Aufgaben mit Mitteln), Aufgaben der nächsten sechs Tage, bald fällige Wartungen, gesehene Hinweise. Ist nichts fällig, steht das da, mit dem, was geprüft wurde. Was noch lädt, nicht geladen werden konnte oder auf dem Gerät noch nie ankam, gilt nie als erledigt.
 3. **Jahresabfrage** (`admin`), bis sie vollständig ist, und **Einrichtung** (`admin`, Web) mit Fortschritt und nächstem Schritt.
-4. **Weitere Aufgaben** ohne oder mit späterem Datum, **offene Spritzpläne** und für `admin` die Kennzahlen der laufenden Saison bis heute (Arbeitsstunden, Fläche, Wegzeitanteil, mit dem Modul Kosten auch Kosten gesamt und je ha).
+4. **Weitere Aufgaben** ohne oder mit späterem Datum und für `admin` die Kennzahlen der laufenden Saison bis heute (Arbeitsstunden, Fläche, Wegzeitanteil, mit dem Modul Kosten auch Kosten gesamt und je ha).
 
-Lager, Maschinen und Spritzpläne sehen `admin` und in der App `staff`; Saisonkräfte sehen ihre Aufgaben und die Hinweise. Ab 900 Punkten Seitenbreite neben der Seitenleiste zweispaltig. Alles außer den Kennzahlen funktioniert offline.
+Lager und Maschinen sehen `admin` und in der App `staff`; Saisonkräfte sehen ihre Aufgaben und die Hinweise. Ab 900 Punkten Seitenbreite neben der Seitenleiste zweispaltig. Alles außer den Kennzahlen funktioniert offline.
 
 **Formulare und Listen (ADR-118):** Formulare fragen in der Reihenfolge was, wo, wann, wer, womit. Pflichtangaben stehen zuerst, Seltenes unter „Weitere Angaben“, das bei einem Eintrag oder Fehler von selbst aufgeht. Speichern zeigt, was fehlt, und springt zum ersten Fehler. Eine Aufgabe braucht nur Arbeitsart und Schläge. Die Aufgabenliste ist nach Fälligkeit gruppiert und nennt den Stand in Worten, zugewiesene Personen nur für `admin`. Schläge mit beendetem Zeitraum behalten in Aufgaben und Buchungen Namen und Fläche. Arbeitsgänge stehen nach Tagen.
 

@@ -154,12 +154,12 @@ Zum Kern gehören immer: Schläge, Arbeit und Aufgaben (auch ohne GPS per Antipp
 
 | Modul | Vorgabe | Inhalt |
 |---|---|---|
-| Pflanzenschutz | an | Mittel mit BVL-Zulassung, Spritzpläne mit Tankrechner, Anwendungen, Export für die Aufzeichnung |
+| Pflanzenschutz | an | Mittel mit BVL-Zulassung, Aufgaben mit Mitteln und Tankrechner, Anwendungen, Export für die Aufzeichnung |
 | Lager | an | Bestand der Mittel; ausgeschaltet wird der Verbrauch trotzdem mitgebucht |
 | Maschinen und Maschinenpflege | an | Maschinen bei der Arbeit, Betriebsstunden, Wartung, Mängel |
 | Meldungen | an | Schäden, Befall und Bonituren mit Foto |
 | GPS und Fahrlinien | an | Schläge per GPS zuordnen, Fahrlinien, Standort der Kollegen; ausgeschaltet wird per Antippen gebucht |
-| Düngung | aus | Düngebedarf, rote und gelbe Gebiete, Düngepläne, Aufzeichnung, Export als PDF und Excel (ADR-091) |
+| Düngung | aus | Düngebedarf, rote und gelbe Gebiete, Aufgaben mit Dünger und Menge, Aufzeichnung, Export als PDF und Excel (ADR-091) |
 | Pacht und Pflugtausch | aus | Karte nach Eigentum, Pacht und Tausch, Verträge, Übersicht zum 11.11. (ADR-089) |
 | Kosten | aus | Kostensätze, Maschinensatz nach Kurs, Kosten in den Auswertungen |
 | Betriebsvergleich | an | Arbeitszeiten je Hektar ohne Namen mit anderen Betrieben vergleichen; die Daten werden zusätzlich für die Forschung aufbewahrt. Gesendet wird erst nach Zustimmung (nur Weinbau, nur in der Web-App) |
