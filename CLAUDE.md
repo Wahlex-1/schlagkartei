@@ -109,6 +109,7 @@ Diese Regeln nicht ohne Rückfrage brechen. Wenn eine Aufgabe sie zu verletzen s
 - Bei Aufgaben, die mehr als eine Datei betreffen: erst einen kurzen Plan vorschlagen, dann umsetzen.
 - Jede fachliche Funktion bekommt Tests. Backend: pytest gegen eine echte PostGIS-Instanz (Testcontainer). App: Unit-Tests für Logik, vor allem Sync, Tankrechner und GPS-Zuordnung.
 - Datenbankänderungen nur über Alembic-Migrationen. In der App bei Schemaänderungen die Drift-`schemaVersion` erhöhen und eine Migration schreiben.
+- In der App jede Auswahl über `SelectField`, `SelectButton` oder `pickOption` (`lib/ui/widgets/select_field.dart`), nie über Aufklappmenüs; jedes Blatt und jede Seite hat einen sichtbaren Ausweg (ADR-121).
 - Neue Architekturentscheidungen als Eintrag in `docs/DECISIONS.md` festhalten.
 - Kleine, thematisch abgegrenzte Commits im Format Conventional Commits.
 - Bei fachlichen Fragen zu Weinbau oder Pflanzenschutzrecht nicht raten, sondern nachfragen.

@@ -329,6 +329,8 @@ Lager, Maschinen und Spritzpläne sehen `admin` und in der App `staff`; Saisonkr
 
 **Formulare und Listen (ADR-118):** Formulare fragen in der Reihenfolge was, wo, wann, wer, womit. Pflichtangaben stehen zuerst, Seltenes unter „Weitere Angaben“, das bei einem Eintrag oder Fehler von selbst aufgeht. Speichern zeigt, was fehlt, und springt zum ersten Fehler. Eine Aufgabe braucht nur Arbeitsart und Schläge. Die Aufgabenliste ist nach Fälligkeit gruppiert und nennt den Stand in Worten, zugewiesene Personen nur für `admin`. Schläge mit beendetem Zeitraum behalten in Aufgaben und Buchungen Namen und Fläche. Arbeitsgänge stehen nach Tagen.
 
+**Auswahlfelder (ADR-121):** Jede Auswahl öffnet ein Blatt mit „Abbrechen“, der geltenden Wahl mit Haken und ab 12 Einträgen einer Suche. Jedes Blatt und jede Seite lässt sich über einen sichtbaren Knopf verlassen, ohne etwas zu ändern.
+
 ## 10. Karten und Stammdatenquellen
 
 - **Hintergrundkarte:** basemap.de mit Schummerung (BKG, CC BY 4.0), umschaltbar auf die Digitalen Orthophotos DOP20 Rheinland-Pfalz (dl-de/by-2.0) mit Ortsnamen aus GN250 (ADR-023).
