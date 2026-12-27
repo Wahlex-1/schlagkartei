@@ -148,6 +148,7 @@ class _PlotCreateScreenState extends ConsumerState<PlotCreateScreen> {
     final varieties = _varieties;
     return Scaffold(
       appBar: PageBar(
+        backTo: '/',
         title: Text(l10n.plotAdd),
         actions: [SaveAction(label: l10n.save, onPressed: _saving ? null : _save)],
       ),
