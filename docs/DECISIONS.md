@@ -1917,3 +1917,31 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Die Verbindung zur Datenbank läuft fest in UTC, weil die Datenbank jetzt Zeiten als Text schreibt.
 - Die Antworten sind gepackt bis zu 10 % größer (gzip-Stufe, Leerzeichen im JSON).
 - Eigene Auswertungen über `SyncTable.serialize` gibt es nicht mehr; neue Tabellen brauchen weiter nur einen Eintrag in `SYNC_TABLES`.
+
+---
+
+## ADR-124 · Mittel und Menge stehen in der Aufgabe, Spritz- und Düngepläne entfallen (27.12.2026)
+
+**Kontext:** Für eine Spritzung gab es vier Stellen: Spritzplan, Aufgabe, Arbeit und Anwendung. Mittel und Menge standen nur im Plan, eine von Hand angelegte Aufgabe konnte sie nicht nennen. Die Betriebsleitung wünscht einen einzigen Weg: Aufgabe anlegen, machen, erledigen. Eigene Pläne hat sie noch nicht.
+
+**Entscheidung:**
+
+*Die Aufgabe trägt das Mittel* (ersetzt ADR-026 und die Pläne aus ADR-091, ändert ADR-032, ADR-110, ADR-111 und ADR-114). Drei neue Felder an `tasks`:
+- `materials`, JSON-Liste in der Reihenfolge der Eingabe, leer erlaubt: `product_id`, `amount_per_ha`, `use_ids`, dazu vom Server gesetzte Kopien `product_name` und `unit`. Bei Pflanzenschutz gilt `amount_per_ha` in der Einheit des Mittels, bei Düngung immer in kg (`unit` ist dann `kg`). Jedes Mittel höchstens einmal.
+- `treatment`, JSON oder null, nur bei Pflanzenschutz: `treated_share_pct` (Vorgabe 100), `water_l_per_ha`, `tank_volume_l`, `bbch_stage` (erwartet), `plot_crops` (je Ackerschlag `plot_id`, `season`, `crop_eppo_code`). Alles außer dem Anteil ist freiwillig.
+- `released`, Vorgabe wahr. Falsch ist ein Entwurf, den nur `admin` sieht.
+
+*Regeln am Server:*
+- Mittel nur bei Arbeitsarten, die eine Aufzeichnung verlangen (`is_plant_protection`, `is_fertilising`), sonst `materials_not_allowed`. Bei Düngung nur Produkte mit `kind = fertilizer`, sonst `product_not_fertiliser`. Unbekannte oder inaktive Mittel: `product_not_found`; ein schon eingetragenes, inzwischen inaktives Mittel bleibt erlaubt.
+- Schickt eine ältere App beim Ändern die drei Felder nicht, bleiben sie stehen. Wechselt sie dabei die Arbeitsart, sodass sie nicht mehr passen, werden Mittel und Behandlung geleert. `plot_crops` entfernter Schläge fallen heraus.
+- Die Namenskopien sind nötig, weil Saisonkräfte keine Mittel bekommen, aber Mittel und Menge ihrer Aufgaben sehen sollen. Aufzeichnen dürfen sie weiter nicht.
+- Entwürfe gehen beim Abgleich mit (`released` steht dabei) und werden in der App ausgeblendet, damit ein zurückgezogener Entwurf vom Gerät verschwindet. `GET /tasks` lässt sie für andere als `admin` weg.
+- Der Server meldet `task_materials` in `features`.
+
+*Aufzeichnungen* bleiben eigene, unveränderliche Einträge (Regel 2). Neue verweisen nur noch mit `task_id` auf die Aufgabe; `plan_id` bleibt für alte Einträge und ältere Apps. Eine Änderung an der Aufgabe ändert nie eine Aufzeichnung.
+
+*Bestehende Pläne* wandelt Migration 0045 um: Die Aufgabe eines Plans bekommt dessen Mittel und Angaben, ein Entwurf wird eine Aufgabe mit `released = false`. Die Tabellen `spray_plans`, `spray_plan_items` und `fertiliser_plans` sowie `tasks.spray_plan_id` und `tasks.fertiliser_plan_id` bleiben lesbar, damit ältere Apps weiterlaufen und alte Anwendungen ihre Aufgabe finden. Schreiben lassen sie sich nicht mehr (410, `plans_replaced`). Schläge, Termin und Arbeitsart solcher Aufgaben sind jetzt frei änderbar.
+
+**Folgen:**
+- Ältere Apps zeigen Entwürfe wie gewöhnliche Aufgaben und nennen keine Mittel. Aufzeichnen und Abhaken gehen dort wie bisher.
+- Migration 0045, Drift-Schema 27.
