@@ -1082,6 +1082,18 @@
       }
     }
   },
+  "workTask": "Aufgabe (optional)",
+  "workTaskPick": "Aufgabe wählen",
+  "workTaskHint": "Gehört die Arbeit zu einer geplanten Aufgabe? Dann zählt sie dort mit.",
+  "workBranch": "Arbeit im",
+  "workTaskPlots": "{count, plural, =1{Offenen Schlag der Aufgabe übernehmen} other{{count} offene Schläge der Aufgabe übernehmen}}",
+  "@workTaskPlots": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "workMachine": "Maschine (optional)",
   "workImplement": "Anbaugerät (optional)",
   "workMachineNone": "keine",

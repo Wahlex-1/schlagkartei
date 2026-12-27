@@ -65,7 +65,7 @@ Abnahme:
 
 Umfang:
 - GPS-Arbeitsmodus mit automatischer Zuordnung zu Schlägen (§7).
-- Manuelle Nacherfassung und Korrektur von Arbeitsgängen, immer mit Uhrzeit von–bis, auch für eine ganze Kolonne (ADR-031).
+- Manuelle Nacherfassung und Korrektur von Arbeitsgängen, immer mit Uhrzeit von–bis, auch für eine ganze Kolonne (ADR-031). Die Arbeit kann dabei einer offenen Aufgabe zugeordnet werden (ADR-122).
 - Aufgaben mit Zuweisung, Fortschritt je Schlag; Live-Erfassung mit Start/Stopp für eine Kolonne, auch ohne GPS (ADR-032).
 - Auswertungen und Kostenrechnung (§9).
 

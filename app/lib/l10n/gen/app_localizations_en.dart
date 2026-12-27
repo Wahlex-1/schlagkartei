@@ -1631,6 +1631,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get workTask => 'Task (optional)';
+
+  @override
+  String get workTaskPick => 'Choose task';
+
+  @override
+  String get workTaskHint => 'Is the work part of a planned task? Then it counts towards it.';
+
+  @override
+  String get workBranch => 'Work in';
+
+  @override
+  String workTaskPlots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Add $count open plots of the task',
+      one: 'Add the open plot of the task',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get workMachine => 'Machine (optional)';
 
   @override

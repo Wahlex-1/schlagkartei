@@ -1647,6 +1647,30 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get workTask => 'Sarcină (opțional)';
+
+  @override
+  String get workTaskPick => 'Alegeți sarcina';
+
+  @override
+  String get workTaskHint =>
+      'Lucrarea face parte dintr-o sarcină planificată? Atunci se adaugă la ea.';
+
+  @override
+  String get workBranch => 'Lucru în';
+
+  @override
+  String workTaskPlots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Adăugați parcelele deschise ale sarcinii ($count)',
+      one: 'Adăugați parcela deschisă a sarcinii',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get workMachine => 'Utilaj (opțional)';
 
   @override

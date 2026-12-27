@@ -1658,6 +1658,30 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
+  String get workTask => 'Zadanie (opcjonalnie)';
+
+  @override
+  String get workTaskPick => 'Wybierz zadanie';
+
+  @override
+  String get workTaskHint =>
+      'Czy praca należy do zaplanowanego zadania? Wtedy zostanie do niego zaliczona.';
+
+  @override
+  String get workBranch => 'Praca w';
+
+  @override
+  String workTaskPlots(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dodaj otwarte działki zadania ($count)',
+      one: 'Dodaj otwartą działkę zadania',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get workMachine => 'Maszyna (opcjonalnie)';
 
   @override

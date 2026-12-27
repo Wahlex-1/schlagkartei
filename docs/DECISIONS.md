@@ -1850,3 +1850,17 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Fähigkeit `spray_machines` im Pull (ADR-076): Die App zeigt die Felder nur, wenn der Server sie kennt.
 
 **Folgen:** Migration 0044, lokales Schema 26 (zieht einmal alles neu). Frühere Anwendungen bleiben ohne Angabe; ändern lassen sie sich nicht (Regel 2), nur stornieren und neu erfassen.
+
+---
+
+## ADR-122 · Aufgabe und Zweig beim Nachtragen von Arbeit (27.12.2026)
+
+**Kontext:** „Arbeit nachtragen“ gehörte nur zu einer Aufgabe, wenn man es auf deren Seite öffnete. Von der Übersicht aus blieb die Arbeit ohne Aufgabe, und der Fortschritt der geplanten Aufgabe stimmte nicht. Außerdem standen Arbeitsarten und Schläge beider Zweige durcheinander.
+
+**Entscheidung:**
+- Das Formular bietet im Abschnitt „Was“ das freiwillige Feld „Aufgabe“ mit den offenen Aufgaben an, die die Person bearbeiten darf, die dringendsten zuerst. Aufgaben eines Spritzplans fehlen; sie werden nur durch Anwendungen erledigt.
+- Die Wahl setzt Arbeitsart und Zweig. Schläge kommen nicht von selbst dazu, weil oft nur ein Teil bearbeitet wurde; ein Knopf übernimmt die noch offenen Schläge der Aufgabe. Wird die Aufgabe entfernt, bleiben Arbeitsart und Schläge.
+- Betriebe mit beiden Zweigen wählen „Beides“, „Weinbau“ oder „Ackerbau“ wie bei der Aufgabe (ADR-086); das grenzt Aufgaben, Arbeitsarten und Schlagauswahl ein und wird nicht gespeichert. Ein Wechsel nimmt eine unpassende Aufgabe und Arbeitsart heraus. Schon gewählte Schläge bleiben mit ihren Zeiten stehen.
+- Beim Ändern eines Eintrags zeigt das Feld seine Aufgabe, auch wenn sie erledigt ist; sie lässt sich ändern oder entfernen (Storno und Neubuchung).
+
+**Folgen:** Server und Datenmodell bleiben unverändert, `task_id` gab es schon.

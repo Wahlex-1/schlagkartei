@@ -2848,6 +2848,36 @@ abstract class AppLocalizations {
   /// **'{count} übernehmen'**
   String workCrewApply(int count);
 
+  /// No description provided for @workTask.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe (optional)'**
+  String get workTask;
+
+  /// No description provided for @workTaskPick.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe wählen'**
+  String get workTaskPick;
+
+  /// No description provided for @workTaskHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gehört die Arbeit zu einer geplanten Aufgabe? Dann zählt sie dort mit.'**
+  String get workTaskHint;
+
+  /// No description provided for @workBranch.
+  ///
+  /// In de, this message translates to:
+  /// **'Arbeit im'**
+  String get workBranch;
+
+  /// No description provided for @workTaskPlots.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Offenen Schlag der Aufgabe übernehmen} other{{count} offene Schläge der Aufgabe übernehmen}}'**
+  String workTaskPlots(int count);
+
   /// No description provided for @workMachine.
   ///
   /// In de, this message translates to:

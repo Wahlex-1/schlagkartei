@@ -30,6 +30,7 @@ import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
 import 'crew_field.dart';
 import 'work_session_texts.dart';
+import 'work_task_field.dart';
 import 'work_type_menu.dart';
 
 /// Enters work afterwards for oneself or a crew, with from-to times (ADR-031)
@@ -38,7 +39,7 @@ import 'work_type_menu.dart';
 class WorkSessionEditScreen extends ConsumerWidget {
   const WorkSessionEditScreen({this.taskId, this.correctsId, this.prefill, super.key});
 
-  /// Prefills the work type from this task; the plots are chosen one by one.
+  /// Chosen at first; the work is part of it (ADR-122).
   final String? taskId;
 
   /// The entry to change; the form starts with all of it.
@@ -167,6 +168,20 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   late var _helpers = widget.original?.helpers ?? 0;
   final _segments = <_Segment>[];
   late final _note = TextEditingController(text: widget.original?.note ?? widget.prefill?.note);
+
+  /// The planned task this work is part of; may be chosen here, too (ADR-122).
+  late TaskInfo? _task = widget.task;
+
+  /// Narrows tasks, work types and plots where the farm has both branches; it only
+  /// helps choosing and is not stored (ADR-086).
+  late FarmType _branch = taskBranch([
+    for (final id in [
+      ...?widget.original?.segments.map((r) => r.plotId),
+      ...?widget.prefill?.plotIds,
+      if (widget.original == null) ...?widget.task?.plotIds,
+    ])
+      ?_plotById[id]?.kind,
+  ], _type);
   var _busy = false;
   var _submitted = false;
 
@@ -232,6 +247,7 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     _implementId,
     _day,
     _crew.join(','),
+    _task?.id,
     _helpers,
     _check,
     _note.text.trim(),
@@ -321,11 +337,54 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     return _segments.map((s) => s.end).reduce((a, b) => _minutes(a) >= _minutes(b) ? a : b);
   }
 
+  void _setBranch(FarmType branch) => setState(() {
+    _branch = branch;
+    if (_type case final type? when !branch.showsWorkType(type)) _type = null;
+    if (_task case final task? when !taskInBranch(task, branch, _plotById, widget.types)) {
+      _task = null;
+    }
+    // Plots chosen already keep their times and can be removed one by one.
+  });
+
+  /// The work is part of [task]: its work type, its branch. The plots stay to be
+  /// chosen, as often only some of them were worked on.
+  void _setTask(TaskInfo? task) => setState(() {
+    _task = task;
+    if (task == null) return;
+    final type = widget.types.where((t) => t.id == task.workTypeId).firstOrNull;
+    if (type != null) _type = type;
+    final own = taskBranch([for (final id in task.plotIds) ?_plotById[id]?.kind], type);
+    final chosen = {for (final s in _segments) ?s.plot?.kind};
+    _branch = chosen.every(own.allows) ? own : FarmType.all;
+  });
+
+  /// Plots of the task that are still open and not in the form yet.
+  List<PlotInfo> _openTaskPlots(TaskProgressInfo? progress) {
+    final taken = {for (final s in _segments) ?s.plot?.id};
+    return [
+      for (final id in _task?.plotIds ?? const <String>[])
+        if (!taken.contains(id) && progress?.plots[id] != PlotProgress.done) ?_plotById[id],
+    ];
+  }
+
+  void _addPlots(Iterable<PlotInfo> plots) {
+    for (final plot in plots) {
+      final start = _nextStart;
+      final s = _Segment(plot: plot, start: start, end: _plusMinutes(start, 60));
+      s.hours.addListener(_changed);
+      _segments.add(s);
+    }
+  }
+
   /// Plots on the map or from the list; the whole plot each time, no part of it.
   Future<void> _choosePlots() async {
     final chosen = await showPlotMapPicker(
       context,
-      plots: widget.plots,
+      // Plots chosen already stay, also where they do not match the branch.
+      plots: [
+        for (final p in widget.plots)
+          if (_branch.allows(p.kind) || _segments.any((s) => s.plot?.id == p.id)) p,
+      ],
       selected: [for (final s in _segments) ?s.plot?.id],
       fertiliserAreas: _type?.fertilising ?? false,
     );
@@ -338,14 +397,10 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
         s.dispose();
       }
       final taken = {for (final s in _segments) ?s.plot?.id};
-      for (final id in chosen) {
-        final plot = _plotById[id];
-        if (plot == null || taken.contains(id)) continue;
-        final start = _nextStart;
-        final s = _Segment(plot: plot, start: start, end: _plusMinutes(start, 60));
-        s.hours.addListener(_changed);
-        _segments.add(s);
-      }
+      _addPlots([
+        for (final id in chosen)
+          if (!taken.contains(id)) ?_plotById[id],
+      ]);
     });
   }
 
@@ -424,7 +479,8 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
       workTypeId: type.id,
       machineId: _machineId,
       implementId: _implementId,
-      taskId: original?.taskId ?? widget.task?.id,
+      // A task the person no longer sees stays with a changed entry.
+      taskId: _task?.id ?? (widget.task == null ? original?.taskId : null),
       source: _check
           ? checkSource
           : original != null && !original.isCheck
@@ -462,7 +518,6 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final language = Localizations.localeOf(context).languageCode;
     final theme = Theme.of(context);
     final candidates = ref.watch(crewCandidatesProvider).value ?? const <CrewMember>[];
     final type = _type;
@@ -480,7 +535,15 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     final farm = ref.watch(farmTypeProvider).value ?? FarmType.all;
     // Loaded by the time the entry is saved and may lead on to a record.
     ref.watch(taskRecordsProvider);
-    final typeMenu = WorkTypeMenu(context, farm.pickable(widget.types, keep: _type?.id), (t) => t);
+    final typeMenu = WorkTypeMenu(
+      context,
+      (farm.both ? _branch : farm).pickable(widget.types, keep: _type?.id),
+      (t) => t,
+    );
+    final task = _task;
+    final openTaskPlots = _openTaskPlots(
+      task == null ? null : ref.watch(taskProgressProvider)[task.id],
+    );
 
     return DiscardGuard(
       dirty: !_busy && _fingerprint() != _initial,
@@ -498,11 +561,27 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
               ),
             FormSection(
               title: l10n.formWhat,
-              hint: switch (widget.task) {
-                final task? => l10n.workForTask(taskTitle(task, widget.types, language, l10n)),
-                null => null,
-              },
               children: [
+                if (farm.both)
+                  Semantics(
+                    label: l10n.workBranch,
+                    container: true,
+                    explicitChildNodes: true,
+                    child: ChoiceFilter<(bool, bool)>(
+                      choices: {
+                        (true, true): l10n.farmTypeBoth,
+                        (true, false): l10n.farmTypeVineyard,
+                        (false, true): l10n.farmTypeArable,
+                      },
+                      current: (_branch.vineyard, _branch.arable),
+                      onChanged: (v) => _setBranch(FarmType(vineyard: v.$1, arable: v.$2)),
+                    ),
+                  ),
+                WorkTaskField(
+                  task: task,
+                  branch: farm.both ? _branch : FarmType.all,
+                  onChanged: _setTask,
+                ),
                 DropdownButtonFormField<WorkTypeInfo>(
                   key: _typeField,
                   isExpanded: true,
@@ -566,6 +645,12 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                       label: Text(l10n.workPlotsPick),
                       onPressed: _choosePlots,
                     ),
+                    if (openTaskPlots.isNotEmpty)
+                      TextButton.icon(
+                        icon: const Icon(Icons.playlist_add),
+                        label: Text(l10n.workTaskPlots(openTaskPlots.length)),
+                        onPressed: () => setState(() => _addPlots(openTaskPlots)),
+                      ),
                     if (type != null && !type.countsArea && !_check && !_hoursOnly)
                       TextButton.icon(
                         icon: const Icon(Icons.more_time),
