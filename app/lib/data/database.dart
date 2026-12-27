@@ -861,6 +861,13 @@ class AppDatabase extends _$AppDatabase {
       : into(syncKeyValues)
             .insertOnConflictUpdate(SyncKeyValuesCompanion.insert(key: key, value: value));
 
+  /// [setKeyValue] as part of a batch.
+  void setKeyValueIn(Batch batch, String key, String? value) => value == null
+      ? batch.deleteWhere(syncKeyValues, (t) => t.key.equals(key))
+      : batch.insertAllOnConflictUpdate(syncKeyValues, [
+          SyncKeyValuesCompanion.insert(key: key, value: value),
+        ]);
+
   Future<int> pullCursor() async {
     final row = await (select(
       syncKeyValues,

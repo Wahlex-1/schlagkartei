@@ -171,9 +171,11 @@ class SyncService {
       final page = await api.pull(cursor);
       // Rows and cursor are stored together, so an interrupted pull resumes cleanly.
       await db.transaction(() async {
-        for (final change in page.changes) {
-          await _apply(change);
-        }
+        await db.batch((batch) {
+          for (final change in page.changes) {
+            _apply(batch, change);
+          }
+        });
         await db.setPullCursor(page.cursor);
       });
       cursor = page.cursor;
@@ -184,602 +186,542 @@ class SyncService {
     }
   }
 
-  Future<void> _apply(PulledChange change) async {
+  /// Adds the change to [batch]. One message for the whole page instead of one per
+  /// row to the isolate that runs the database (ADR-123).
+  void _apply(Batch batch, PulledChange change) {
     final d = change.data;
     switch (change.table) {
       case 'users':
-        await db
-            .into(db.localUsers)
-            .insertOnConflictUpdate(
-              LocalUsersCompanion.insert(
-                id: change.id,
-                displayName: d['display_name'] as String,
-                role: d['role'] as String,
-                language: d['language'] as String,
-                canLeadCrew: Value(d['can_lead_crew'] as bool? ?? false),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localUsers, [
+          LocalUsersCompanion.insert(
+            id: change.id,
+            displayName: d['display_name'] as String,
+            role: d['role'] as String,
+            language: d['language'] as String,
+            canLeadCrew: Value(d['can_lead_crew'] as bool? ?? false),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'sync_probes':
-        await db
-            .into(db.syncProbes)
-            .insertOnConflictUpdate(
-              SyncProbesCompanion.insert(
-                id: change.id,
-                note: d['note'] as String,
-                recordedAt: DateTime.parse(d['recorded_at'] as String),
-                createdAt: DateTime.parse(d['created_at'] as String),
-                createdBy: d['created_by'] as String,
-                deviceId: Value(d['device_id'] as String?),
-                correctsId: Value(d['corrects_id'] as String?),
-                isReversal: Value(d['is_reversal'] as bool),
-                serverSeq: Value(change.serverSeq),
-                syncState: RowSyncState.synced,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.syncProbes, [
+          SyncProbesCompanion.insert(
+            id: change.id,
+            note: d['note'] as String,
+            recordedAt: DateTime.parse(d['recorded_at'] as String),
+            createdAt: DateTime.parse(d['created_at'] as String),
+            createdBy: d['created_by'] as String,
+            deviceId: Value(d['device_id'] as String?),
+            correctsId: Value(d['corrects_id'] as String?),
+            isReversal: Value(d['is_reversal'] as bool),
+            serverSeq: Value(change.serverSeq),
+            syncState: RowSyncState.synced,
+          ),
+        ]);
       case 'varieties':
-        await db
-            .into(db.localVarieties)
-            .insertOnConflictUpdate(
-              LocalVarietiesCompanion.insert(
-                id: change.id,
-                name: d['name'] as String,
-                color: d['color'] as String,
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localVarieties, [
+          LocalVarietiesCompanion.insert(
+            id: change.id,
+            name: d['name'] as String,
+            color: d['color'] as String,
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'plots':
-        await db
-            .into(db.localPlots)
-            .insertOnConflictUpdate(
-              LocalPlotsCompanion.insert(
-                id: change.id,
-                name: d['name'] as String,
-                fieldName: Value(d['field_name'] as String?),
-                fieldLabel: Value(d['field_label'] as String?),
-                kind: d['kind'] as String,
-                geometry: jsonEncode(d['geometry']),
-                areaM2Calc: (d['area_m2_calc'] as num).toDouble(),
-                areaM2Official: Value(_double(d['area_m2_official'])),
-                varietyId: Value(d['variety_id'] as String?),
-                rootstock: Value(d['rootstock'] as String?),
-                plantingYear: Value(d['planting_year'] as int?),
-                rowSpacingM: Value(_double(d['row_spacing_m'])),
-                vineSpacingM: Value(_double(d['vine_spacing_m'])),
-                rowCount: Value(d['row_count'] as int?),
-                rowAzimuthDeg: Value(_double(d['row_azimuth_deg'])),
-                trainingSystem: Value(d['training_system'] as String?),
-                cropEppoCode: Value(d['crop_eppo_code'] as String?),
-                status: d['status'] as String,
-                validFrom: _date(d['valid_from'])!,
-                validTo: Value(_date(d['valid_to'])),
-                predecessorId: Value(d['predecessor_id'] as String?),
-                geometryNeedsReview: d['geometry_needs_review'] as bool,
-                notes: Value(d['notes'] as String?),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localPlots, [
+          LocalPlotsCompanion.insert(
+            id: change.id,
+            name: d['name'] as String,
+            fieldName: Value(d['field_name'] as String?),
+            fieldLabel: Value(d['field_label'] as String?),
+            kind: d['kind'] as String,
+            geometry: jsonEncode(d['geometry']),
+            areaM2Calc: (d['area_m2_calc'] as num).toDouble(),
+            areaM2Official: Value(_double(d['area_m2_official'])),
+            varietyId: Value(d['variety_id'] as String?),
+            rootstock: Value(d['rootstock'] as String?),
+            plantingYear: Value(d['planting_year'] as int?),
+            rowSpacingM: Value(_double(d['row_spacing_m'])),
+            vineSpacingM: Value(_double(d['vine_spacing_m'])),
+            rowCount: Value(d['row_count'] as int?),
+            rowAzimuthDeg: Value(_double(d['row_azimuth_deg'])),
+            trainingSystem: Value(d['training_system'] as String?),
+            cropEppoCode: Value(d['crop_eppo_code'] as String?),
+            status: d['status'] as String,
+            validFrom: _date(d['valid_from'])!,
+            validTo: Value(_date(d['valid_to'])),
+            predecessorId: Value(d['predecessor_id'] as String?),
+            geometryNeedsReview: d['geometry_needs_review'] as bool,
+            notes: Value(d['notes'] as String?),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'plot_parcels':
         final geometry = d['geometry'];
-        await db
-            .into(db.localPlotParcels)
-            .insertOnConflictUpdate(
-              LocalPlotParcelsCompanion.insert(
-                id: change.id,
-                plotId: d['plot_id'] as String,
-                cadastralParcelId: Value(d['cadastral_parcel_id'] as String?),
-                districtNumber: d['district_number'] as String,
-                district: d['district'] as String,
-                flur: d['flur'] as int,
-                parcelNumber: d['parcel_number'] as String,
-                parcelAreaM2: Value(_double(d['parcel_area_m2'])),
-                shareM2: (d['share_m2'] as num).toDouble(),
-                siteName: Value(d['site_name'] as String?),
-                siteNumber: Value(d['site_number'] as String?),
-                owned: Value(d['owned'] as bool?),
-                cooperativeDelivery: Value(d['cooperative_delivery'] as bool?),
-                geometry: Value(geometry == null ? null : jsonEncode(geometry)),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localPlotParcels, [
+          LocalPlotParcelsCompanion.insert(
+            id: change.id,
+            plotId: d['plot_id'] as String,
+            cadastralParcelId: Value(d['cadastral_parcel_id'] as String?),
+            districtNumber: d['district_number'] as String,
+            district: d['district'] as String,
+            flur: d['flur'] as int,
+            parcelNumber: d['parcel_number'] as String,
+            parcelAreaM2: Value(_double(d['parcel_area_m2'])),
+            shareM2: (d['share_m2'] as num).toDouble(),
+            siteName: Value(d['site_name'] as String?),
+            siteNumber: Value(d['site_number'] as String?),
+            owned: Value(d['owned'] as bool?),
+            cooperativeDelivery: Value(d['cooperative_delivery'] as bool?),
+            geometry: Value(geometry == null ? null : jsonEncode(geometry)),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'plot_crops':
-        await db
-            .into(db.localPlotCrops)
-            .insertOnConflictUpdate(
-              LocalPlotCropsCompanion.insert(
-                id: change.id,
-                plotId: d['plot_id'] as String,
-                season: d['season'] as int,
-                cropEppoCode: d['crop_eppo_code'] as String,
-                cropName: d['crop_name'] as String,
-                purpose: Value(d['purpose'] as String?),
-                notes: Value(d['notes'] as String?),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localPlotCrops, [
+          LocalPlotCropsCompanion.insert(
+            id: change.id,
+            plotId: d['plot_id'] as String,
+            season: d['season'] as int,
+            cropEppoCode: d['crop_eppo_code'] as String,
+            cropName: d['crop_name'] as String,
+            purpose: Value(d['purpose'] as String?),
+            notes: Value(d['notes'] as String?),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'plot_seasons':
-        await db
-            .into(db.localPlotSeasons)
-            .insertOnConflictUpdate(
-              LocalPlotSeasonsCompanion.insert(
-                id: change.id,
-                plotId: d['plot_id'] as String,
-                season: d['season'] as int,
-                training: Value(d['training'] as String?),
-                trainingCanes: Value(d['training_canes'] as int?),
-                soil: Value(d['soil'] as String?),
-                catchCrop: Value(d['catch_crop'] as String?),
-                notes: Value(d['notes'] as String?),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localPlotSeasons, [
+          LocalPlotSeasonsCompanion.insert(
+            id: change.id,
+            plotId: d['plot_id'] as String,
+            season: d['season'] as int,
+            training: Value(d['training'] as String?),
+            trainingCanes: Value(d['training_canes'] as int?),
+            soil: Value(d['soil'] as String?),
+            catchCrop: Value(d['catch_crop'] as String?),
+            notes: Value(d['notes'] as String?),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'plot_groups':
-        await db
-            .into(db.localPlotGroups)
-            .insertOnConflictUpdate(
-              LocalPlotGroupsCompanion.insert(
-                id: change.id,
-                name: d['name'] as String,
-                color: d['color'] as String,
-                plotIds: jsonEncode(d['plot_ids']),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localPlotGroups, [
+          LocalPlotGroupsCompanion.insert(
+            id: change.id,
+            name: d['name'] as String,
+            color: d['color'] as String,
+            plotIds: jsonEncode(d['plot_ids']),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'products':
-        await db
-            .into(db.localProducts)
-            .insertOnConflictUpdate(
-              LocalProductsCompanion.insert(
-                id: change.id,
-                kind: d['kind'] as String,
-                name: d['name'] as String,
-                registrationNumber: Value(d['registration_number'] as String?),
-                unit: d['unit'] as String,
-                approvalStatus: Value(d['approval_status'] as String?),
-                authorizedUntil: Value(_date(d['authorized_until'])),
-                useBy: Value(_date(d['use_by'])),
-                data: jsonEncode(d),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localProducts, [
+          LocalProductsCompanion.insert(
+            id: change.id,
+            kind: d['kind'] as String,
+            name: d['name'] as String,
+            registrationNumber: Value(d['registration_number'] as String?),
+            unit: d['unit'] as String,
+            approvalStatus: Value(d['approval_status'] as String?),
+            authorizedUntil: Value(_date(d['authorized_until'])),
+            useBy: Value(_date(d['use_by'])),
+            data: jsonEncode(d),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'spray_plans':
-        await db
-            .into(db.localSprayPlans)
-            .insertOnConflictUpdate(
-              LocalSprayPlansCompanion.insert(
-                id: change.id,
-                plannedDate: _date(d['planned_date'])!,
-                status: d['status'] as String,
-                data: jsonEncode(d),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localSprayPlans, [
+          LocalSprayPlansCompanion.insert(
+            id: change.id,
+            plannedDate: _date(d['planned_date'])!,
+            status: d['status'] as String,
+            data: jsonEncode(d),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'spray_plan_items':
-        await db
-            .into(db.localSprayPlanItems)
-            .insertOnConflictUpdate(
-              LocalSprayPlanItemsCompanion.insert(
-                id: change.id,
-                planId: d['plan_id'] as String,
-                productId: d['product_id'] as String,
-                dosePerHa: _double(d['dose_per_ha'])!,
-                useIds: Value(jsonEncode(d['use_ids'] ?? const <String>[])),
-                position: d['position'] as int,
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localSprayPlanItems, [
+          LocalSprayPlanItemsCompanion.insert(
+            id: change.id,
+            planId: d['plan_id'] as String,
+            productId: d['product_id'] as String,
+            dosePerHa: _double(d['dose_per_ha'])!,
+            useIds: Value(jsonEncode(d['use_ids'] ?? const <String>[])),
+            position: d['position'] as int,
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'stock_movements':
-        await db
-            .into(db.localStockMovements)
-            .insertOnConflictUpdate(
-              LocalStockMovementsCompanion.insert(
-                id: change.id,
-                productId: d['product_id'] as String,
-                kind: d['kind'] as String,
-                quantity: _double(d['quantity'])!,
-                packageCount: Value(d['package_count'] as int?),
-                packageSize: Value(_double(d['package_size'])),
-                unitPrice: Value(_double(d['unit_price'])),
-                countedQuantity: Value(_double(d['counted_quantity'])),
-                ts: DateTime.parse(d['ts'] as String),
-                notes: Value(d['notes'] as String?),
-                sprayApplicationId: Value(d['spray_application_id'] as String?),
-                fertiliserRecordId: Value(d['fertiliser_record_id'] as String?),
-                createdAt: DateTime.parse(d['created_at'] as String),
-                createdBy: d['created_by'] as String,
-                deviceId: Value(d['device_id'] as String?),
-                correctsId: Value(d['corrects_id'] as String?),
-                isReversal: Value(d['is_reversal'] as bool),
-                serverSeq: Value(change.serverSeq),
-                syncState: RowSyncState.synced,
-                rejectReason: const Value(null),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localStockMovements, [
+          LocalStockMovementsCompanion.insert(
+            id: change.id,
+            productId: d['product_id'] as String,
+            kind: d['kind'] as String,
+            quantity: _double(d['quantity'])!,
+            packageCount: Value(d['package_count'] as int?),
+            packageSize: Value(_double(d['package_size'])),
+            unitPrice: Value(_double(d['unit_price'])),
+            countedQuantity: Value(_double(d['counted_quantity'])),
+            ts: DateTime.parse(d['ts'] as String),
+            notes: Value(d['notes'] as String?),
+            sprayApplicationId: Value(d['spray_application_id'] as String?),
+            fertiliserRecordId: Value(d['fertiliser_record_id'] as String?),
+            createdAt: DateTime.parse(d['created_at'] as String),
+            createdBy: d['created_by'] as String,
+            deviceId: Value(d['device_id'] as String?),
+            correctsId: Value(d['corrects_id'] as String?),
+            isReversal: Value(d['is_reversal'] as bool),
+            serverSeq: Value(change.serverSeq),
+            syncState: RowSyncState.synced,
+            rejectReason: const Value(null),
+          ),
+        ]);
       case 'spray_applications':
-        await db
-            .into(db.localSprayApplications)
-            .insertOnConflictUpdate(
-              LocalSprayApplicationsCompanion.insert(
-                id: change.id,
-                planId: Value(d['plan_id'] as String?),
-                taskId: Value(d['task_id'] as String?),
-                applicatorUserId: d['applicator_user_id'] as String,
-                machineId: Value(d['machine_id'] as String?),
-                implementId: Value(d['implement_id'] as String?),
-                startedAt: DateTime.parse(d['started_at'] as String),
-                endedAt: Value(
-                  d['ended_at'] == null ? null : DateTime.parse(d['ended_at'] as String),
-                ),
-                bbchStage: d['bbch_stage'] as String,
-                waterLPerHa: Value(_double(d['water_l_per_ha'])),
-                plantHeightCm: Value(_double(d['plant_height_cm'])),
-                target: Value(d['target'] as String?),
-                weatherNote: Value(d['weather_note'] as String?),
-                notes: Value(d['notes'] as String?),
-                createdAt: DateTime.parse(d['created_at'] as String),
-                createdBy: d['created_by'] as String,
-                deviceId: Value(d['device_id'] as String?),
-                correctsId: Value(d['corrects_id'] as String?),
-                isReversal: Value(d['is_reversal'] as bool),
-                serverSeq: Value(change.serverSeq),
-                syncState: RowSyncState.synced,
-                rejectReason: const Value(null),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localSprayApplications, [
+          LocalSprayApplicationsCompanion.insert(
+            id: change.id,
+            planId: Value(d['plan_id'] as String?),
+            taskId: Value(d['task_id'] as String?),
+            applicatorUserId: d['applicator_user_id'] as String,
+            machineId: Value(d['machine_id'] as String?),
+            implementId: Value(d['implement_id'] as String?),
+            startedAt: DateTime.parse(d['started_at'] as String),
+            endedAt: Value(d['ended_at'] == null ? null : DateTime.parse(d['ended_at'] as String)),
+            bbchStage: d['bbch_stage'] as String,
+            waterLPerHa: Value(_double(d['water_l_per_ha'])),
+            plantHeightCm: Value(_double(d['plant_height_cm'])),
+            target: Value(d['target'] as String?),
+            weatherNote: Value(d['weather_note'] as String?),
+            notes: Value(d['notes'] as String?),
+            createdAt: DateTime.parse(d['created_at'] as String),
+            createdBy: d['created_by'] as String,
+            deviceId: Value(d['device_id'] as String?),
+            correctsId: Value(d['corrects_id'] as String?),
+            isReversal: Value(d['is_reversal'] as bool),
+            serverSeq: Value(change.serverSeq),
+            syncState: RowSyncState.synced,
+            rejectReason: const Value(null),
+          ),
+        ]);
       case 'spray_application_plots':
-        await db
-            .into(db.localSprayApplicationPlots)
-            .insertOnConflictUpdate(
-              LocalSprayApplicationPlotsCompanion.insert(
-                id: change.id,
-                applicationId: d['application_id'] as String,
-                plotId: d['plot_id'] as String,
-                treatedAreaM2: _double(d['treated_area_m2'])!,
-                cropEppoCode: d['crop_eppo_code'] as String,
-                cropPurpose: Value(d['crop_purpose'] as String?),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localSprayApplicationPlots, [
+          LocalSprayApplicationPlotsCompanion.insert(
+            id: change.id,
+            applicationId: d['application_id'] as String,
+            plotId: d['plot_id'] as String,
+            treatedAreaM2: _double(d['treated_area_m2'])!,
+            cropEppoCode: d['crop_eppo_code'] as String,
+            cropPurpose: Value(d['crop_purpose'] as String?),
+          ),
+        ]);
       case 'spray_application_items':
-        await db
-            .into(db.localSprayApplicationItems)
-            .insertOnConflictUpdate(
-              LocalSprayApplicationItemsCompanion.insert(
-                id: change.id,
-                applicationId: d['application_id'] as String,
-                productId: d['product_id'] as String,
-                dosePerHa: _double(d['dose_per_ha'])!,
-                totalQuantity: _double(d['total_quantity'])!,
-                productName: Value(d['product_name'] as String?),
-                registrationNumber: Value(d['registration_number'] as String?),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localSprayApplicationItems, [
+          LocalSprayApplicationItemsCompanion.insert(
+            id: change.id,
+            applicationId: d['application_id'] as String,
+            productId: d['product_id'] as String,
+            dosePerHa: _double(d['dose_per_ha'])!,
+            totalQuantity: _double(d['total_quantity'])!,
+            productName: Value(d['product_name'] as String?),
+            registrationNumber: Value(d['registration_number'] as String?),
+          ),
+        ]);
       case 'work_types':
-        await db
-            .into(db.localWorkTypes)
-            .insertOnConflictUpdate(
-              LocalWorkTypesCompanion.insert(
-                id: change.id,
-                key: Value(d['key'] as String?),
-                nameL10n: jsonEncode(d['name_l10n']),
-                category: d['category'] as String,
-                countsArea: d['counts_area'] as bool,
-                workGroup: Value(d['work_group'] as String?),
-                branch: Value(d['branch'] as String?),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localWorkTypes, [
+          LocalWorkTypesCompanion.insert(
+            id: change.id,
+            key: Value(d['key'] as String?),
+            nameL10n: jsonEncode(d['name_l10n']),
+            category: d['category'] as String,
+            countsArea: d['counts_area'] as bool,
+            workGroup: Value(d['work_group'] as String?),
+            branch: Value(d['branch'] as String?),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'machines':
-        await db
-            .into(db.localMachines)
-            .insertOnConflictUpdate(
-              LocalMachinesCompanion.insert(
-                id: change.id,
-                name: d['name'] as String,
-                kind: Value(d['kind'] as String?),
-                hourMeterStart: Value(_double(d['hour_meter_start'])),
-                notes: Value(d['notes'] as String?),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localMachines, [
+          LocalMachinesCompanion.insert(
+            id: change.id,
+            name: d['name'] as String,
+            kind: Value(d['kind'] as String?),
+            hourMeterStart: Value(_double(d['hour_meter_start'])),
+            notes: Value(d['notes'] as String?),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'work_sessions':
-        await db
-            .into(db.localWorkSessions)
-            .insertOnConflictUpdate(
-              LocalWorkSessionsCompanion.insert(
-                id: change.id,
-                crewUserIds: jsonEncode(d['crew_user_ids']),
-                helpers: Value(d['helpers'] as int? ?? 0),
-                workTypeId: d['work_type_id'] as String,
-                machineId: Value(d['machine_id'] as String?),
-                implementId: Value(d['implement_id'] as String?),
-                taskId: Value(d['task_id'] as String?),
-                startedAt: DateTime.parse(d['started_at'] as String),
-                endedAt: DateTime.parse(d['ended_at'] as String),
-                source: d['source'] as String,
-                note: Value(d['note'] as String?),
-                createdAt: DateTime.parse(d['created_at'] as String),
-                createdBy: d['created_by'] as String,
-                deviceId: Value(d['device_id'] as String?),
-                correctsId: Value(d['corrects_id'] as String?),
-                isReversal: Value(d['is_reversal'] as bool),
-                serverSeq: Value(change.serverSeq),
-                syncState: RowSyncState.synced,
-                rejectReason: const Value(null),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localWorkSessions, [
+          LocalWorkSessionsCompanion.insert(
+            id: change.id,
+            crewUserIds: jsonEncode(d['crew_user_ids']),
+            helpers: Value(d['helpers'] as int? ?? 0),
+            workTypeId: d['work_type_id'] as String,
+            machineId: Value(d['machine_id'] as String?),
+            implementId: Value(d['implement_id'] as String?),
+            taskId: Value(d['task_id'] as String?),
+            startedAt: DateTime.parse(d['started_at'] as String),
+            endedAt: DateTime.parse(d['ended_at'] as String),
+            source: d['source'] as String,
+            note: Value(d['note'] as String?),
+            createdAt: DateTime.parse(d['created_at'] as String),
+            createdBy: d['created_by'] as String,
+            deviceId: Value(d['device_id'] as String?),
+            correctsId: Value(d['corrects_id'] as String?),
+            isReversal: Value(d['is_reversal'] as bool),
+            serverSeq: Value(change.serverSeq),
+            syncState: RowSyncState.synced,
+            rejectReason: const Value(null),
+          ),
+        ]);
       case 'tasks':
-        await db
-            .into(db.localTasks)
-            .insertOnConflictUpdate(
-              LocalTasksCompanion.insert(
-                id: change.id,
-                title: Value(d['title'] as String?),
-                workTypeId: d['work_type_id'] as String,
-                plotIds: jsonEncode(d['plot_ids']),
-                dueDate: Value(_date(d['due_date'])),
-                priority: d['priority'] as String,
-                assignedUserIds: jsonEncode(d['assigned_user_ids']),
-                notes: Value(d['notes'] as String?),
-                sprayPlanId: Value(d['spray_plan_id'] as String?),
-                fertiliserPlanId: Value(d['fertiliser_plan_id'] as String?),
-                needsRecord: Value(d['needs_record'] as bool? ?? false),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localTasks, [
+          LocalTasksCompanion.insert(
+            id: change.id,
+            title: Value(d['title'] as String?),
+            workTypeId: d['work_type_id'] as String,
+            plotIds: jsonEncode(d['plot_ids']),
+            dueDate: Value(_date(d['due_date'])),
+            priority: d['priority'] as String,
+            assignedUserIds: jsonEncode(d['assigned_user_ids']),
+            notes: Value(d['notes'] as String?),
+            sprayPlanId: Value(d['spray_plan_id'] as String?),
+            fertiliserPlanId: Value(d['fertiliser_plan_id'] as String?),
+            needsRecord: Value(d['needs_record'] as bool? ?? false),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'task_events':
-        await db
-            .into(db.localTaskEvents)
-            .insertOnConflictUpdate(
-              LocalTaskEventsCompanion.insert(
-                id: change.id,
-                taskId: d['task_id'] as String,
-                kind: d['kind'] as String,
-                plotId: Value(d['plot_id'] as String?),
-                ts: DateTime.parse(d['ts'] as String),
-                eventText: Value(d['text'] as String?),
-                createdAt: DateTime.parse(d['created_at'] as String),
-                createdBy: d['created_by'] as String,
-                deviceId: Value(d['device_id'] as String?),
-                correctsId: Value(d['corrects_id'] as String?),
-                isReversal: Value(d['is_reversal'] as bool),
-                serverSeq: Value(change.serverSeq),
-                syncState: RowSyncState.synced,
-                rejectReason: const Value(null),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localTaskEvents, [
+          LocalTaskEventsCompanion.insert(
+            id: change.id,
+            taskId: d['task_id'] as String,
+            kind: d['kind'] as String,
+            plotId: Value(d['plot_id'] as String?),
+            ts: DateTime.parse(d['ts'] as String),
+            eventText: Value(d['text'] as String?),
+            createdAt: DateTime.parse(d['created_at'] as String),
+            createdBy: d['created_by'] as String,
+            deviceId: Value(d['device_id'] as String?),
+            correctsId: Value(d['corrects_id'] as String?),
+            isReversal: Value(d['is_reversal'] as bool),
+            serverSeq: Value(change.serverSeq),
+            syncState: RowSyncState.synced,
+            rejectReason: const Value(null),
+          ),
+        ]);
       case 'work_records':
-        await db
-            .into(db.localWorkRecords)
-            .insertOnConflictUpdate(
-              LocalWorkRecordsCompanion.insert(
-                id: change.id,
-                sessionId: d['session_id'] as String,
-                userId: d['user_id'] as String,
-                plotId: Value(d['plot_id'] as String?),
-                startedAt: DateTime.parse(d['started_at'] as String),
-                endedAt: DateTime.parse(d['ended_at'] as String),
-                workedAreaM2: Value(_double(d['worked_area_m2'])),
-                workedRows: Value(d['worked_rows'] as int?),
-                workedSharePct: Value(_double(d['worked_share_pct'])),
-                fieldTimeS: Value(d['field_time_s'] as int?),
-                transitTimeS: Value(d['transit_time_s'] as int? ?? 0),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localWorkRecords, [
+          LocalWorkRecordsCompanion.insert(
+            id: change.id,
+            sessionId: d['session_id'] as String,
+            userId: d['user_id'] as String,
+            plotId: Value(d['plot_id'] as String?),
+            startedAt: DateTime.parse(d['started_at'] as String),
+            endedAt: DateTime.parse(d['ended_at'] as String),
+            workedAreaM2: Value(_double(d['worked_area_m2'])),
+            workedRows: Value(d['worked_rows'] as int?),
+            workedSharePct: Value(_double(d['worked_share_pct'])),
+            fieldTimeS: Value(d['field_time_s'] as int?),
+            transitTimeS: Value(d['transit_time_s'] as int? ?? 0),
+          ),
+        ]);
       case 'alert_subtypes':
-        await db
-            .into(db.localAlertSubtypes)
-            .insertOnConflictUpdate(
-              LocalAlertSubtypesCompanion.insert(
-                id: change.id,
-                category: d['category'] as String,
-                nameL10n: jsonEncode(d['name_l10n']),
-                sortOrder: d['sort_order'] as int,
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localAlertSubtypes, [
+          LocalAlertSubtypesCompanion.insert(
+            id: change.id,
+            category: d['category'] as String,
+            nameL10n: jsonEncode(d['name_l10n']),
+            sortOrder: d['sort_order'] as int,
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'alerts':
-        await db
-            .into(db.localAlerts)
-            .insertOnConflictUpdate(
-              LocalAlertsCompanion.insert(
-                id: change.id,
-                ts: DateTime.parse(d['ts'] as String),
-                lat: Value(_double(d['lat'])),
-                lon: Value(_double(d['lon'])),
-                plotId: Value(d['plot_id'] as String?),
-                category: d['category'] as String,
-                subtypeId: Value(d['subtype_id'] as String?),
-                subtypeText: Value(d['subtype_text'] as String?),
-                severity: Value(d['severity'] as int?),
-                incidencePct: Value(_double(d['incidence_pct'])),
-                description: Value(d['description'] as String?),
-                createdAt: DateTime.parse(d['created_at'] as String),
-                createdBy: d['created_by'] as String,
-                deviceId: Value(d['device_id'] as String?),
-                correctsId: Value(d['corrects_id'] as String?),
-                isReversal: Value(d['is_reversal'] as bool),
-                serverSeq: Value(change.serverSeq),
-                syncState: RowSyncState.synced,
-                rejectReason: const Value(null),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localAlerts, [
+          LocalAlertsCompanion.insert(
+            id: change.id,
+            ts: DateTime.parse(d['ts'] as String),
+            lat: Value(_double(d['lat'])),
+            lon: Value(_double(d['lon'])),
+            plotId: Value(d['plot_id'] as String?),
+            category: d['category'] as String,
+            subtypeId: Value(d['subtype_id'] as String?),
+            subtypeText: Value(d['subtype_text'] as String?),
+            severity: Value(d['severity'] as int?),
+            incidencePct: Value(_double(d['incidence_pct'])),
+            description: Value(d['description'] as String?),
+            createdAt: DateTime.parse(d['created_at'] as String),
+            createdBy: d['created_by'] as String,
+            deviceId: Value(d['device_id'] as String?),
+            correctsId: Value(d['corrects_id'] as String?),
+            isReversal: Value(d['is_reversal'] as bool),
+            serverSeq: Value(change.serverSeq),
+            syncState: RowSyncState.synced,
+            rejectReason: const Value(null),
+          ),
+        ]);
       case 'alert_events':
-        await db
-            .into(db.localAlertEvents)
-            .insertOnConflictUpdate(
-              LocalAlertEventsCompanion.insert(
-                id: change.id,
-                alertId: d['alert_id'] as String,
-                kind: d['kind'] as String,
-                ts: DateTime.parse(d['ts'] as String),
-                eventText: Value(d['text'] as String?),
-                createdAt: DateTime.parse(d['created_at'] as String),
-                createdBy: d['created_by'] as String,
-                deviceId: Value(d['device_id'] as String?),
-                correctsId: Value(d['corrects_id'] as String?),
-                isReversal: Value(d['is_reversal'] as bool),
-                serverSeq: Value(change.serverSeq),
-                syncState: RowSyncState.synced,
-                rejectReason: const Value(null),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localAlertEvents, [
+          LocalAlertEventsCompanion.insert(
+            id: change.id,
+            alertId: d['alert_id'] as String,
+            kind: d['kind'] as String,
+            ts: DateTime.parse(d['ts'] as String),
+            eventText: Value(d['text'] as String?),
+            createdAt: DateTime.parse(d['created_at'] as String),
+            createdBy: d['created_by'] as String,
+            deviceId: Value(d['device_id'] as String?),
+            correctsId: Value(d['corrects_id'] as String?),
+            isReversal: Value(d['is_reversal'] as bool),
+            serverSeq: Value(change.serverSeq),
+            syncState: RowSyncState.synced,
+            rejectReason: const Value(null),
+          ),
+        ]);
       case 'alert_photos':
         // `uploaded` is left out: a photo of this device keeps its upload state,
         // one from elsewhere is on the server already (the default).
-        await db
-            .into(db.localAlertPhotos)
-            .insertOnConflictUpdate(
-              LocalAlertPhotosCompanion.insert(
-                id: change.id,
-                alertId: d['alert_id'] as String,
-                sha256: d['sha256'] as String,
-                contentType: d['content_type'] as String,
-                sizeBytes: d['size_bytes'] as int,
-                width: d['width'] as int,
-                height: d['height'] as int,
-                createdAt: DateTime.parse(d['created_at'] as String),
-                createdBy: d['created_by'] as String,
-                deviceId: Value(d['device_id'] as String?),
-                correctsId: Value(d['corrects_id'] as String?),
-                isReversal: Value(d['is_reversal'] as bool),
-                serverSeq: Value(change.serverSeq),
-                syncState: RowSyncState.synced,
-                rejectReason: const Value(null),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localAlertPhotos, [
+          LocalAlertPhotosCompanion.insert(
+            id: change.id,
+            alertId: d['alert_id'] as String,
+            sha256: d['sha256'] as String,
+            contentType: d['content_type'] as String,
+            sizeBytes: d['size_bytes'] as int,
+            width: d['width'] as int,
+            height: d['height'] as int,
+            createdAt: DateTime.parse(d['created_at'] as String),
+            createdBy: d['created_by'] as String,
+            deviceId: Value(d['device_id'] as String?),
+            correctsId: Value(d['corrects_id'] as String?),
+            isReversal: Value(d['is_reversal'] as bool),
+            serverSeq: Value(change.serverSeq),
+            syncState: RowSyncState.synced,
+            rejectReason: const Value(null),
+          ),
+        ]);
       case 'maintenance_items':
-        await db
-            .into(db.localMaintenanceItems)
-            .insertOnConflictUpdate(
-              LocalMaintenanceItemsCompanion.insert(
-                id: change.id,
-                machineId: d['machine_id'] as String,
-                title: d['title'] as String,
-                intervalHours: Value(_double(d['interval_hours'])),
-                intervalDays: Value(d['interval_days'] as int?),
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localMaintenanceItems, [
+          LocalMaintenanceItemsCompanion.insert(
+            id: change.id,
+            machineId: d['machine_id'] as String,
+            title: d['title'] as String,
+            intervalHours: Value(_double(d['interval_hours'])),
+            intervalDays: Value(d['interval_days'] as int?),
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'machine_events':
-        await db
-            .into(db.localMachineEvents)
-            .insertOnConflictUpdate(
-              LocalMachineEventsCompanion.insert(
-                id: change.id,
-                machineId: d['machine_id'] as String,
-                kind: d['kind'] as String,
-                ts: DateTime.parse(d['ts'] as String),
-                hours: Value(_double(d['hours'])),
-                maintenanceItemId: Value(d['maintenance_item_id'] as String?),
-                defectId: Value(d['defect_id'] as String?),
-                eventText: Value(d['text'] as String?),
-                createdAt: DateTime.parse(d['created_at'] as String),
-                createdBy: d['created_by'] as String,
-                deviceId: Value(d['device_id'] as String?),
-                correctsId: Value(d['corrects_id'] as String?),
-                isReversal: Value(d['is_reversal'] as bool),
-                serverSeq: Value(change.serverSeq),
-                syncState: RowSyncState.synced,
-                rejectReason: const Value(null),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localMachineEvents, [
+          LocalMachineEventsCompanion.insert(
+            id: change.id,
+            machineId: d['machine_id'] as String,
+            kind: d['kind'] as String,
+            ts: DateTime.parse(d['ts'] as String),
+            hours: Value(_double(d['hours'])),
+            maintenanceItemId: Value(d['maintenance_item_id'] as String?),
+            defectId: Value(d['defect_id'] as String?),
+            eventText: Value(d['text'] as String?),
+            createdAt: DateTime.parse(d['created_at'] as String),
+            createdBy: d['created_by'] as String,
+            deviceId: Value(d['device_id'] as String?),
+            correctsId: Value(d['corrects_id'] as String?),
+            isReversal: Value(d['is_reversal'] as bool),
+            serverSeq: Value(change.serverSeq),
+            syncState: RowSyncState.synced,
+            rejectReason: const Value(null),
+          ),
+        ]);
       case 'machine_event_photos':
         // `uploaded` is left out, as with alert photos.
-        await db
-            .into(db.localMachineEventPhotos)
-            .insertOnConflictUpdate(
-              LocalMachineEventPhotosCompanion.insert(
-                id: change.id,
-                machineEventId: d['machine_event_id'] as String,
-                sha256: d['sha256'] as String,
-                contentType: d['content_type'] as String,
-                sizeBytes: d['size_bytes'] as int,
-                width: d['width'] as int,
-                height: d['height'] as int,
-                createdAt: DateTime.parse(d['created_at'] as String),
-                createdBy: d['created_by'] as String,
-                deviceId: Value(d['device_id'] as String?),
-                correctsId: Value(d['corrects_id'] as String?),
-                isReversal: Value(d['is_reversal'] as bool),
-                serverSeq: Value(change.serverSeq),
-                syncState: RowSyncState.synced,
-                rejectReason: const Value(null),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localMachineEventPhotos, [
+          LocalMachineEventPhotosCompanion.insert(
+            id: change.id,
+            machineEventId: d['machine_event_id'] as String,
+            sha256: d['sha256'] as String,
+            contentType: d['content_type'] as String,
+            sizeBytes: d['size_bytes'] as int,
+            width: d['width'] as int,
+            height: d['height'] as int,
+            createdAt: DateTime.parse(d['created_at'] as String),
+            createdBy: d['created_by'] as String,
+            deviceId: Value(d['device_id'] as String?),
+            correctsId: Value(d['corrects_id'] as String?),
+            isReversal: Value(d['is_reversal'] as bool),
+            serverSeq: Value(change.serverSeq),
+            syncState: RowSyncState.synced,
+            rejectReason: const Value(null),
+          ),
+        ]);
       case 'fertiliser_plans':
-        await db
-            .into(db.localFertiliserPlans)
-            .insertOnConflictUpdate(
-              LocalFertiliserPlansCompanion.insert(
-                id: change.id,
-                plannedDate: _date(d['planned_date'])!,
-                plotIds: jsonEncode(d['plot_ids']),
-                productId: d['product_id'] as String,
-                amountKgPerHa: _double(d['amount_kg_per_ha'])!,
-                notes: Value(d['notes'] as String?),
-                status: d['status'] as String,
-                active: d['active'] as bool,
-                version: d['version'] as int,
-                serverSeq: change.serverSeq,
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localFertiliserPlans, [
+          LocalFertiliserPlansCompanion.insert(
+            id: change.id,
+            plannedDate: _date(d['planned_date'])!,
+            plotIds: jsonEncode(d['plot_ids']),
+            productId: d['product_id'] as String,
+            amountKgPerHa: _double(d['amount_kg_per_ha'])!,
+            notes: Value(d['notes'] as String?),
+            status: d['status'] as String,
+            active: d['active'] as bool,
+            version: d['version'] as int,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
       case 'fertiliser_records':
-        await db
-            .into(db.localFertiliserRecords)
-            .insertOnConflictUpdate(
-              LocalFertiliserRecordsCompanion.insert(
-                id: change.id,
-                plotId: d['plot_id'] as String,
-                productId: d['product_id'] as String,
-                appliedOn: _date(d['applied_on'])!,
-                season: d['season'] as int,
-                amountKgPerHa: _double(d['amount_kg_per_ha'])!,
-                areaM2: _double(d['area_m2'])!,
-                planId: Value(d['plan_id'] as String?),
-                taskId: Value(d['task_id'] as String?),
-                applicatorUserId: d['applicator_user_id'] as String,
-                notes: Value(d['notes'] as String?),
-                productName: Value(d['product_name'] as String?),
-                createdAt: DateTime.parse(d['created_at'] as String),
-                createdBy: d['created_by'] as String,
-                deviceId: Value(d['device_id'] as String?),
-                correctsId: Value(d['corrects_id'] as String?),
-                isReversal: Value(d['is_reversal'] as bool),
-                serverSeq: Value(change.serverSeq),
-                syncState: RowSyncState.synced,
-                rejectReason: const Value(null),
-              ),
-            );
+        batch.insertAllOnConflictUpdate(db.localFertiliserRecords, [
+          LocalFertiliserRecordsCompanion.insert(
+            id: change.id,
+            plotId: d['plot_id'] as String,
+            productId: d['product_id'] as String,
+            appliedOn: _date(d['applied_on'])!,
+            season: d['season'] as int,
+            amountKgPerHa: _double(d['amount_kg_per_ha'])!,
+            areaM2: _double(d['area_m2'])!,
+            planId: Value(d['plan_id'] as String?),
+            taskId: Value(d['task_id'] as String?),
+            applicatorUserId: d['applicator_user_id'] as String,
+            notes: Value(d['notes'] as String?),
+            productName: Value(d['product_name'] as String?),
+            createdAt: DateTime.parse(d['created_at'] as String),
+            createdBy: d['created_by'] as String,
+            deviceId: Value(d['device_id'] as String?),
+            correctsId: Value(d['corrects_id'] as String?),
+            isReversal: Value(d['is_reversal'] as bool),
+            serverSeq: Value(change.serverSeq),
+            syncState: RowSyncState.synced,
+            rejectReason: const Value(null),
+          ),
+        ]);
       case 'farm_settings':
         // GPS parameters (ADR-035), the farm type (ADR-061) and the modules
         // (ADR-089); defaults apply
@@ -791,7 +733,11 @@ class SyncService {
           _ => null,
         };
         if (key != null) {
-          await db.setKeyValue(key, (d['active'] as bool? ?? true) ? jsonEncode(d['value']) : null);
+          db.setKeyValueIn(
+            batch,
+            key,
+            (d['active'] as bool? ?? true) ? jsonEncode(d['value']) : null,
+          );
         }
       default:
         // Table from a newer server. The cursor still advances, so an app update

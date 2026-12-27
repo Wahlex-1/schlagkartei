@@ -14,7 +14,7 @@ from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -92,6 +92,8 @@ class Rates:
             v.sort()
         self._machines = machines
         self._defaults = sorted(defaults or [], key=lambda d: d.valid_from)
+        # Costs of a machine by the defaults used: the same for thousands of records.
+        self._machine_costs: dict[tuple[uuid.UUID, uuid.UUID], MachineCosts | None] = {}
 
     def _on(self, key: tuple[CostSubject, Any], day: date) -> Decimal | None:
         valid = [rate for start, rate in self._rates.get(key, ()) if start <= day]
@@ -115,7 +117,12 @@ class Rates:
     def machine_costs(self, machine_id: uuid.UUID, day: date) -> MachineCosts | None:
         """Fixed and running costs with the defaults valid on the day (ADR-077)."""
         m, d = self._machines.get(machine_id), self.defaults(day)
-        return None if m is None or d is None else machine_costs(m, d)
+        if m is None or d is None:
+            return None
+        key = (machine_id, d.id)
+        if key not in self._machine_costs:
+            self._machine_costs[key] = machine_costs(m, d)
+        return self._machine_costs[key]
 
     def machine(self, machine_id: uuid.UUID, day: date) -> Decimal | None:
         """Entered rate, else the rate from fixed and running costs."""
@@ -270,6 +277,75 @@ class _TaskPace:
     machine_s: dict[uuid.UUID, Decimal] = field(default_factory=lambda: defaultdict(Decimal))
 
 
+# What the report reads of an entry and its records. Columns instead of objects: a
+# season has thousands of rows, and loading them took longer than the sums (ADR-123).
+_SESSION_COLUMNS = (
+    WorkSession.id,
+    WorkSession.crew_user_ids,
+    WorkSession.helpers,
+    WorkSession.work_type_id,
+    WorkSession.machine_id,
+    WorkSession.implement_id,
+    WorkSession.task_id,
+)
+_RECORD_COLUMNS = (
+    WorkRecord.session_id,
+    WorkRecord.user_id,
+    WorkRecord.plot_id,
+    WorkRecord.started_at,
+    WorkRecord.field_time_s,
+    WorkRecord.transit_time_s,
+    WorkRecord.worked_area_m2,
+)
+
+
+@dataclass(slots=True)
+class _Work:
+    """A work session as the report needs it."""
+
+    crew_user_ids: list[uuid.UUID]
+    helpers: int
+    work_type_id: uuid.UUID
+    machine_id: uuid.UUID | None
+    implement_id: uuid.UUID | None
+    task_id: uuid.UUID | None
+    # Rows of _RECORD_COLUMNS, by id.
+    records: list[Any]
+
+
+async def _load_work(session: AsyncSession, *conditions: ColumnElement[bool]) -> list[_Work]:
+    """Entries that count (neither reversed nor a reversal), oldest first."""
+    reversed_sessions = select(WorkSession.corrects_id).where(WorkSession.is_reversal)
+    valid = (
+        WorkSession.is_reversal.is_(False),
+        WorkSession.id.not_in(reversed_sessions),
+        *conditions,
+    )
+    records: dict[uuid.UUID, list[Any]] = defaultdict(list)
+    for r in await session.execute(
+        select(*_RECORD_COLUMNS)
+        .join(WorkSession, WorkSession.id == WorkRecord.session_id)
+        .where(*valid)
+        .order_by(WorkRecord.id)
+    ):
+        records[r.session_id].append(r)
+    rows = await session.execute(
+        select(*_SESSION_COLUMNS).where(*valid).order_by(WorkSession.started_at)
+    )
+    return [
+        _Work(
+            crew_user_ids=s.crew_user_ids,
+            helpers=s.helpers,
+            work_type_id=s.work_type_id,
+            machine_id=s.machine_id,
+            implement_id=s.implement_id,
+            task_id=s.task_id,
+            records=records.get(s.id, []),
+        )
+        for s in rows
+    ]
+
+
 async def build_report(
     session: AsyncSession,
     first_day: date,
@@ -291,28 +367,19 @@ async def build_report(
     roles = {u.id: u.role for u in await session.scalars(select(User))}
     work_types = {t.id: t for t in await session.scalars(select(WorkType))}
 
-    reversed_sessions = select(WorkSession.corrects_id).where(WorkSession.is_reversal)
-    valid_work = (
-        select(WorkSession)
-        .where(WorkSession.is_reversal.is_(False), WorkSession.id.not_in(reversed_sessions))
-        .options(selectinload(WorkSession.records))
-        .order_by(WorkSession.started_at)
-    )
     # Ticked off without times: no hours, costs or area (ADR-047).
-    booked_work = valid_work.where(WorkSession.source != WorkSource.check)
-    sessions = list(
-        await session.scalars(
-            booked_work.where(WorkSession.started_at >= start, WorkSession.started_at < end)
-        )
+    booked = WorkSession.source != WorkSource.check
+    sessions = await _load_work(
+        session, booked, WorkSession.started_at >= start, WorkSession.started_at < end
     )
     plot_area = {
         p.id: p.area_m2_official if p.area_m2_official is not None else p.area_m2_calc
         for p in await session.scalars(select(Plot))
     }
     # Area booked so far per pass over a plot: within a task, else per work type and day.
-    booked: dict[tuple[Any, ...], Decimal] = defaultdict(Decimal)
+    booked_area: dict[tuple[Any, ...], Decimal] = defaultdict(Decimal)
 
-    def worked_area(s: WorkSession, r: WorkRecord) -> Decimal | None:
+    def worked_area(s: _Work, r: Any) -> Decimal | None:
         """The record's area, at most what is left of the plot in this pass: after
         part of a plot, "whole plot" is the rest of it (ADR-055, ADR-079)."""
         if not work_types[s.work_type_id].counts_area or r.worked_area_m2 is None:
@@ -323,17 +390,17 @@ async def build_report(
             else ("day", s.work_type_id, r.plot_id, _berlin_day(r.started_at))
         )
         limit = plot_area.get(r.plot_id) if r.plot_id is not None else None
-        area = r.worked_area_m2
+        area: Decimal = r.worked_area_m2
         if limit is not None:
-            area = max(Decimal(0), min(area, limit - booked[key]))
-        booked[key] += area
+            area = max(Decimal(0), min(area, limit - booked_area[key]))
+        booked_area[key] += area
         return area
 
     # A task begun before the period: what was done of it then is not done again.
     task_ids = {s.task_id for s in sessions if s.task_id is not None}
     if task_ids:
-        for s in await session.scalars(
-            booked_work.where(WorkSession.started_at < start, WorkSession.task_id.in_(task_ids))
+        for s in await _load_work(
+            session, booked, WorkSession.started_at < start, WorkSession.task_id.in_(task_ids)
         ):
             first = min(s.crew_user_ids)
             for r in s.records:
@@ -391,13 +458,8 @@ async def build_report(
     if estimate_ticked:
         await _estimate_ticked(
             session,
-            valid_work.where(
-                WorkSession.source == WorkSource.check,
-                WorkSession.task_id.is_not(None),
-                WorkSession.started_at >= start,
-                WorkSession.started_at < end,
-            ),
-            booked_work,
+            start,
+            end,
             include_transit=include_transit,
             work_types=work_types,
             plot_area=plot_area,
@@ -627,7 +689,7 @@ async def _meter_hours(
     return result
 
 
-def _crew_records(s: WorkSession) -> list[WorkRecord]:
+def _crew_records(s: _Work) -> list[Any]:
     """Plots and times of the entry, from one person of the crew (ADR-031)."""
     first = min(s.crew_user_ids)
     return [r for r in s.records if r.user_id == first]
@@ -635,8 +697,8 @@ def _crew_records(s: WorkSession) -> list[WorkRecord]:
 
 async def _estimate_ticked(
     session: AsyncSession,
-    ticked_work: Any,
-    booked_work: Any,
+    start: datetime,
+    end: datetime,
     *,
     include_transit: bool,
     work_types: dict[uuid.UUID, WorkType],
@@ -650,14 +712,24 @@ async def _estimate_ticked(
     the task's work with times, on any day (ADR-080). Hours, area and machine
     meters stay without it."""
     ticked = [
-        s for s in await session.scalars(ticked_work) if work_types[s.work_type_id].counts_area
+        s
+        for s in await _load_work(
+            session,
+            WorkSession.source == WorkSource.check,
+            WorkSession.task_id.is_not(None),
+            WorkSession.started_at >= start,
+            WorkSession.started_at < end,
+        )
+        if work_types[s.work_type_id].counts_area
     ]
     task_ids = {s.task_id for s in ticked}
     if not task_ids:
         return
     paces: dict[uuid.UUID, _TaskPace] = defaultdict(_TaskPace)
     booked: dict[tuple[uuid.UUID, uuid.UUID], Decimal] = defaultdict(Decimal)
-    for s in await session.scalars(booked_work.where(WorkSession.task_id.in_(task_ids))):
+    for s in await _load_work(
+        session, WorkSession.source != WorkSource.check, WorkSession.task_id.in_(task_ids)
+    ):
         if s.task_id is None:
             continue
         pace = paces[s.task_id]

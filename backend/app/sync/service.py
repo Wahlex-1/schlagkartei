@@ -2,12 +2,23 @@
 
 import logging
 import uuid
+from collections import defaultdict
 from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
 from pydantic import ValidationError
-from sqlalchemy import select, text
+from sqlalchemy import (
+    ARRAY,
+    BigInteger,
+    Text,
+    any_,
+    literal,
+    literal_column,
+    select,
+    text,
+    union_all,
+)
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -172,16 +183,9 @@ def _log_conflict(
 
 
 @dataclass(frozen=True)
-class PulledRow:
-    table: str
-    id: uuid.UUID
-    server_seq: int
-    data: dict[str, Any]
-
-
-@dataclass(frozen=True)
 class PullPage:
-    changes: list[PulledRow]
+    # Each one a JSON object {"table", "id", "server_seq", "data"} (ADR-123).
+    changes: list[str]
     cursor: int
     has_more: bool
 
@@ -189,29 +193,55 @@ class PullPage:
 async def pull(session: AsyncSession, principal: Principal, cursor: int, limit: int) -> PullPage:
     """All rows visible to `principal` with server_seq > cursor, oldest first.
 
-    Every table is queried for up to `limit` rows; the first `limit` of the merged
-    result are returned. The whole read runs in one REPEATABLE READ snapshot so a
-    push committing between two table queries cannot make the cursor skip a row.
+    First the numbers alone: which rows of which tables make up this page. Then only
+    those rows are read. The whole read runs in one REPEATABLE READ snapshot so a push
+    committing between the queries cannot make the cursor skip a row.
     """
     # Loading the principal already opened a transaction; end it (objects stay loaded,
     # expire_on_commit is off) so the snapshot starts with the queries below.
     await session.commit()
     await session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
-    rows: list[PulledRow] = []
+    # Most pulls find nothing new. Numbers are only ever handed out upwards, so none
+    # above the cursor means no row above it either.
+    last_number = await session.scalar(text("SELECT last_value FROM server_seq"))
+    if last_number is not None and last_number <= cursor:
+        await session.commit()
+        return PullPage([], cursor, False)
+
+    heads = []
     for table in SYNC_TABLES.values():
         model: Any = table.model
-        query = select(model).where(model.server_seq > cursor)
+        head = select(
+            literal_column(f"'{table.name}'", Text).label("name"),
+            model.server_seq.label("server_seq"),
+        ).where(model.server_seq > cursor)
         condition = table.visible(principal)
         if condition is not None:
-            query = query.where(condition)
-        for row in await session.scalars(query.order_by(model.server_seq).limit(limit + 1)):
-            rows.append(PulledRow(table.name, row.id, row.server_seq, table.serialize(row)))
-    await session.commit()
+            head = head.where(condition)
+        heads.append(select(head.order_by(model.server_seq).limit(limit + 1).subquery()))
+    merged = union_all(*heads).subquery()
+    found = (
+        await session.execute(select(merged).order_by(merged.c.server_seq).limit(limit + 1))
+    ).all()
+    page = found[:limit]
+    if not page:
+        await session.commit()
+        return PullPage([], cursor, False)
 
-    rows.sort(key=lambda r: r.server_seq)
-    page = rows[:limit]
-    return PullPage(
-        changes=page,
-        cursor=page[-1].server_seq if page else cursor,
-        has_more=len(rows) > limit,
-    )
+    numbers: dict[str, list[int]] = defaultdict(list)
+    for name, number in page:
+        numbers[name].append(number)
+    parts = []
+    for name, wanted in numbers.items():
+        table = SYNC_TABLES[name]
+        model = table.model
+        parts.append(
+            select(model.server_seq.label("server_seq"), table.change().label("change")).where(
+                # One array instead of up to `limit` parameters.
+                model.server_seq == any_(literal(wanted, ARRAY(BigInteger)))
+            )
+        )
+    rows = union_all(*parts).subquery()
+    changes = list(await session.scalars(select(rows.c.change).order_by(rows.c.server_seq)))
+    await session.commit()
+    return PullPage(changes, page[-1].server_seq, len(found) > limit)

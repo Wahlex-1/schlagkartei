@@ -165,8 +165,15 @@ class FarmContext:
 
 
 async def farm_context(session: AsyncSession) -> FarmContext:
-    groups = {c.code: list(c.groups) for c in await session.scalars(select(BvlCrop))}
-    texts = {r.code: r.text for r in await session.scalars(select(BvlRestriction))}
+    # Columns instead of objects: thousands of rows, read for two dicts (ADR-123).
+    groups = {
+        code: list(groups)
+        for code, groups in await session.execute(select(BvlCrop.code, BvlCrop.groups))
+    }
+    texts = {
+        code: text
+        for code, text in await session.execute(select(BvlRestriction.code, BvlRestriction.text))
+    }
     return FarmContext(await farm_crops(session), groups, texts)
 
 

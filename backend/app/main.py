@@ -1,5 +1,6 @@
 import asyncio
 import contextlib
+import gc
 import logging
 import mimetypes
 import stat
@@ -60,6 +61,25 @@ class WebFiles(StaticFiles):
         return response
 
 
+_memory_settled = False
+
+
+def _settle_memory() -> None:
+    """Take everything loaded at start out of the garbage collector's sight (ADR-123).
+
+    With the default settings a request that reads a few thousand rows had the whole
+    program searched for garbage several times over. Once per process: tests start the
+    app many times.
+    """
+    global _memory_settled
+    if _memory_settled:
+        return
+    _memory_settled = True
+    gc.collect()
+    gc.freeze()
+    gc.set_threshold(10_000, 10, 10)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     logging.basicConfig(level=settings.log_level.upper())
@@ -89,6 +109,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         research_task = (
             asyncio.create_task(run_loop(app.state.sessionmaker, inbox)) if inbox else None
         )
+        _settle_memory()
         yield
         if research_task is not None:
             research_task.cancel()
@@ -124,7 +145,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.auth_rate_limiter = RateLimiter(settings.auth_rate_limit_per_minute)
     app.add_middleware(SecurityHeaders)
     # The home upload is the bottleneck behind the tunnel; compress web build and sync JSON.
-    app.add_middleware(GZipMiddleware, minimum_size=1024)
+    # Level 6 instead of 9: a third of the time for some 5 % more bytes (ADR-123).
+    app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
     register_error_handlers(app)
     app.include_router(v1_router)
     # Connector for Claude and ChatGPT (ADR-098); off until switched on in the module.

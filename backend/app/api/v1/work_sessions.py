@@ -6,12 +6,13 @@ Entries arrive via sync push, also from the web; devices read their local copy.
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 
 from app.auth.deps import AdminDep, PrincipalDep, SessionDep
-from app.models import TrackChunk, User, WorkSession, WorkSource
+from app.json_sql import as_text, children, json_list, model_object, or_empty
+from app.models import TrackChunk, User, WorkRecord, WorkSession, WorkSource
 from app.work.service import sessions_visible, users_visible
 
 router = APIRouter(tags=["work-sessions"])
@@ -49,20 +50,23 @@ class WorkSessionOut(BaseModel):
     records: list[WorkRecordOut]
 
 
-@router.get("/work-sessions")
+@router.get("/work-sessions", response_model=list[WorkSessionOut])
 async def list_work_sessions(
     principal: PrincipalDep, session: SessionDep, since: datetime | None = None
-) -> list[WorkSessionOut]:
+) -> Response:
     """Entries the signed-in person may see, newest first (§2)."""
-    query = select(WorkSession).order_by(WorkSession.started_at.desc())
+    records = children(WorkRecordOut, WorkRecord, WorkRecord.session_id)
+    query = (
+        select(as_text(model_object(WorkSessionOut, WorkSession, records=or_empty(records.c.rows))))
+        .outerjoin(records, records.c.parent_id == WorkSession.id)
+        .order_by(WorkSession.started_at.desc(), WorkSession.id)
+    )
     condition = sessions_visible(principal)
     if condition is not None:
         query = query.where(condition)
     if since is not None:
         query = query.where(WorkSession.started_at >= since)
-    return [
-        WorkSessionOut.model_validate(s, from_attributes=True) for s in await session.scalars(query)
-    ]
+    return await json_list(session, query)
 
 
 class PersonOut(BaseModel):

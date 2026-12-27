@@ -6,7 +6,7 @@ from typing import Any
 
 from geoalchemy2 import WKBElement, WKTElement
 from geoalchemy2.shape import to_shape
-from shapely.geometry import mapping
+from shapely import to_geojson
 from sqlalchemy import ColumnElement, Numeric, cast, func, literal, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -17,8 +17,7 @@ METRIC_SRID = 25832
 def geojson_of(geometry: WKBElement | WKTElement | None) -> dict[str, Any] | None:
     if geometry is None:
         return None
-    # json round trip turns shapely's coordinate tuples into lists
-    result: dict[str, Any] = json.loads(json.dumps(mapping(to_shape(geometry))))
+    result: dict[str, Any] = json.loads(to_geojson(to_shape(geometry)))
     return result
 
 

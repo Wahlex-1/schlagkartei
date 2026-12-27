@@ -5,13 +5,15 @@ Devices get tasks and task events by pull; the web client reads them here.
 
 import uuid
 from datetime import date, datetime
+from typing import Any
 
 from fastapi import APIRouter, Response, status
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 
 from app.auth.deps import AdminDep, PrincipalDep, SessionDep
 from app.errors import ApiError
+from app.json_sql import as_text, json_list, model_object
 from app.models import Plot, Task, TaskEvent, TaskEventKind, TaskPriority, User, WorkType
 from app.tasks.done import DoneTaskIn, UniqueIds, create_done_task
 from app.tasks.service import assigned_tasks
@@ -115,31 +117,34 @@ async def _commit(session: SessionDep, task: Task) -> TaskOut:
     return TaskOut.model_validate(task, from_attributes=True)
 
 
-@router.get("/tasks")
-async def list_tasks(principal: PrincipalDep, session: SessionDep) -> list[TaskOut]:
+def _task_rows() -> Select[Any]:
+    return select(as_text(model_object(TaskOut, Task))).order_by(
+        Task.due_date.nulls_last(), Task.created_at
+    )
+
+
+@router.get("/tasks", response_model=list[TaskOut])
+async def list_tasks(principal: PrincipalDep, session: SessionDep) -> Response:
     """Active tasks the signed-in person works on (§2), by due date."""
-    query = select(Task).where(Task.active).order_by(Task.due_date.nulls_last(), Task.created_at)
+    query = _task_rows().where(Task.active)
     condition = assigned_tasks(principal)
     if condition is not None:
         query = query.where(condition)
-    return [TaskOut.model_validate(t, from_attributes=True) for t in await session.scalars(query)]
+    return await json_list(session, query)
 
 
-@router.get("/tasks/events")
-async def list_task_events(principal: PrincipalDep, session: SessionDep) -> list[TaskEventOut]:
-    query = select(TaskEvent).order_by(TaskEvent.ts)
+@router.get("/tasks/events", response_model=list[TaskEventOut])
+async def list_task_events(principal: PrincipalDep, session: SessionDep) -> Response:
+    query = select(as_text(model_object(TaskEventOut, TaskEvent))).order_by(TaskEvent.ts)
     condition = assigned_tasks(principal)
     if condition is not None:
         query = query.where(TaskEvent.task_id.in_(select(Task.id).where(condition)))
-    return [
-        TaskEventOut.model_validate(e, from_attributes=True) for e in await session.scalars(query)
-    ]
+    return await json_list(session, query)
 
 
-@router.get("/admin/tasks")
-async def list_all_tasks(_: AdminDep, session: SessionDep) -> list[TaskOut]:
-    query = select(Task).order_by(Task.due_date.nulls_last(), Task.created_at)
-    return [TaskOut.model_validate(t, from_attributes=True) for t in await session.scalars(query)]
+@router.get("/admin/tasks", response_model=list[TaskOut])
+async def list_all_tasks(_: AdminDep, session: SessionDep) -> Response:
+    return await json_list(session, _task_rows())
 
 
 @router.post("/admin/tasks", status_code=status.HTTP_201_CREATED)

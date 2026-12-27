@@ -9,7 +9,7 @@ from decimal import Decimal
 from typing import Annotated, Any
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Query, Request, status
+from fastapi import APIRouter, Query, Request, Response, status
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -22,6 +22,7 @@ from app.cadastre.auto import fetch_missing_districts
 from app.cadastre.sites import fill_field_names
 from app.config import Settings
 from app.errors import ApiError
+from app.json_sql import as_text, json_list, model_object
 from app.models import (
     CadastralParcel,
     District,
@@ -139,12 +140,12 @@ MAX_BBOX_DEGREES = 0.05
 MAX_BBOX_PARCELS = 3000
 
 
-@router.get("/cadastral-parcels")
+@router.get("/cadastral-parcels", response_model=list[CadastralParcelOut])
 async def parcels_in_bbox(
     _: AdminDep,
     session: SessionDep,
     bbox: Annotated[str, Query(description="west,south,east,north in EPSG:4326")],
-) -> list[CadastralParcelOut]:
+) -> Response:
     try:
         west, south, east, north = (float(v) for v in bbox.split(","))
     except ValueError as exc:
@@ -152,12 +153,12 @@ async def parcels_in_bbox(
     if not (0 < east - west <= MAX_BBOX_DEGREES and 0 < north - south <= MAX_BBOX_DEGREES):
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "bbox_too_large")
     envelope = func.ST_MakeEnvelope(west, south, east, north, geo.STORAGE_SRID)
-    rows = await session.scalars(
-        select(CadastralParcel)
+    return await json_list(
+        session,
+        select(as_text(model_object(CadastralParcelOut, CadastralParcel)))
         .where(CadastralParcel.geometry.intersects(envelope))
-        .limit(MAX_BBOX_PARCELS)
+        .limit(MAX_BBOX_PARCELS),
     )
-    return [CadastralParcelOut.of(p) for p in rows]
 
 
 # --- varieties ---------------------------------------------------------------

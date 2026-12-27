@@ -1,19 +1,23 @@
 """Sync endpoints (docs/SPEC.md §5)."""
 
+import json
 import uuid
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, Response
 from pydantic import BaseModel, Field
 
 from app.auth.deps import PrincipalDep, SessionDep
+from app.json_sql import json_array, json_response
 from app.sync import service
 from app.sync.service import PushStatus
 
 router = APIRouter(prefix="/sync", tags=["sync"])
 
 MAX_PUSH_BATCH = 500
-MAX_PULL_PAGE = 500
+# Apps ask without a limit. Each page is a round trip, on the phone network easily
+# 100 ms, so a first sync gets large ones (ADR-123).
+MAX_PULL_PAGE = 2000
 
 
 class ChangeIn(BaseModel):
@@ -79,19 +83,15 @@ class PullResponse(BaseModel):
     features: list[str] = FEATURES
 
 
-@router.get("/pull")
+@router.get("/pull", response_model=PullResponse)
 async def pull(
     principal: PrincipalDep,
     session: SessionDep,
     cursor: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=MAX_PULL_PAGE)] = MAX_PULL_PAGE,
-) -> PullResponse:
+) -> Response:
     page = await service.pull(session, principal, cursor, limit)
-    return PullResponse(
-        changes=[
-            ChangeOut(table=c.table, id=c.id, server_seq=c.server_seq, data=c.data)
-            for c in page.changes
-        ],
-        cursor=page.cursor,
-        has_more=page.has_more,
+    return json_response(
+        f'{{"changes":{json_array(page.changes)},"cursor":{page.cursor},'
+        f'"has_more":{json.dumps(page.has_more)},"features":{json.dumps(FEATURES)}}}'
     )

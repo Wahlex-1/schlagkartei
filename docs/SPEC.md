@@ -161,7 +161,7 @@ Grundprinzip: Der Client hält eine vollständige lokale Datenbank für seinen B
 
 **Push:** `POST /api/v1/sync/push` mit einem Stapel von Änderungen `{table, id, payload}` aus der Outbox. Der Server prüft Berechtigung und Pflichtfelder, legt neue Datensätze an und quittiert jede ID einzeln (`accepted`, `duplicate`, `conflict`, `rejected` mit Grund). Bestätigte Einträge werden aus der Outbox entfernt; abgelehnte werden dem Nutzer angezeigt.
 
-**Pull:** `GET /api/v1/sync/pull?cursor=<server_seq>` liefert alle für den Nutzer sichtbaren Datensätze mit `server_seq > cursor`, seitenweise (z. B. 500 Datensätze). Der Client speichert den letzten Cursor.
+**Pull:** `GET /api/v1/sync/pull?cursor=<server_seq>` liefert alle für den Nutzer sichtbaren Datensätze mit `server_seq > cursor`, seitenweise (2000 Datensätze, ADR-123). Der Client speichert den letzten Cursor.
 
 **Konfliktregeln:**
 - Bewegungsdaten sind append-only und haben clientseitig erzeugte IDs. Konflikte entstehen nur bei gleicher ID mit abweichendem Inhalt (Fehlerfall, wird protokolliert).

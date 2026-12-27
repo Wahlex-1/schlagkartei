@@ -11,12 +11,10 @@ from decimal import Decimal
 from itertools import pairwise
 from typing import Annotated, Any, Literal
 
-from geoalchemy2 import WKBElement
 from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import ColumnElement, false
+from sqlalchemy import ColumnElement, false, literal_column
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app import geo
 from app.alerts.service import (
     alert_events_visible,
     alert_photos_visible,
@@ -28,6 +26,7 @@ from app.alerts.service import (
 from app.auth.deps import Principal
 from app.farm import FARM_TYPE_KEY, MODULES_KEY
 from app.fertilising.service import check_record, store_record
+from app.json_sql import as_text, json_object
 from app.machines.service import check_machine_event, check_machine_event_photo
 from app.models import (
     Alert,
@@ -127,22 +126,19 @@ class SyncTable:
     push_check: PushCheck | None = None
     push_store: PushStore | None = None
 
-    def serialize(self, row: Any) -> dict[str, Any]:
-        data: dict[str, Any] = {}
-        for name in self.pull_fields:
-            value = getattr(row, name)
-            if isinstance(value, uuid.UUID):
-                value = str(value)
-            elif isinstance(value, list) and value and isinstance(value[0], uuid.UUID):
-                value = [str(v) for v in value]
-            elif isinstance(value, datetime | date):
-                value = value.isoformat()
-            elif isinstance(value, Decimal):
-                value = float(value)
-            elif isinstance(value, WKBElement):
-                value = geo.geojson_of(value)
-            data[name] = value
-        return data
+    def change(self) -> ColumnElement[str]:
+        """A row as the client gets it, written by the database (ADR-123)."""
+        data = json_object({name: getattr(self.model, name) for name in self.pull_fields})
+        return as_text(
+            json_object(
+                {
+                    "table": literal_column(f"'{self.name}'"),
+                    "id": self.model.id,  # type: ignore[attr-defined]
+                    "server_seq": self.model.server_seq,  # type: ignore[attr-defined]
+                    "data": data,
+                }
+            )
+        )
 
 
 # --- sync_probes (Phase 0 test table) -----------------------------------------

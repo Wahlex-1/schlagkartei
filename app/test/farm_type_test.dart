@@ -100,4 +100,34 @@ void main() {
     final type = await watchLocalFarmType(db).first;
     expect(type.onlyKind, PlotKind.arable);
   });
+
+  test('later rows of one page win, and a setting switched off is removed', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    PulledChange setting(int seq, {required bool active, required bool vineyard}) => PulledChange(
+      table: 'farm_settings',
+      id: 'f1',
+      serverSeq: seq,
+      data: {
+        'version': seq,
+        'active': active,
+        'key': 'farm_type',
+        'value': {'vineyard': vineyard, 'arable': !vineyard},
+      },
+    );
+    Future<void> pull(List<PulledChange> changes) async {
+      final sync = SyncService(db: db, api: _Server(changes));
+      expect((await sync.run()).outcome, SyncOutcome.done);
+      await sync.dispose();
+    }
+
+    await pull([
+      setting(1, active: true, vineyard: false),
+      setting(2, active: true, vineyard: true),
+    ]);
+    expect((await watchLocalFarmType(db).first).onlyKind, PlotKind.vineyard);
+
+    await pull([setting(3, active: false, vineyard: true)]);
+    expect((await watchLocalFarmType(db).first).both, isTrue);
+  });
 }

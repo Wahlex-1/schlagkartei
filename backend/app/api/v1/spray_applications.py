@@ -14,7 +14,8 @@ from sqlalchemy import select
 from app.auth.deps import AdminDep, SessionDep, SettingsDep
 from app.errors import ApiError
 from app.farm import load_farm
-from app.models import SprayApplication, User
+from app.json_sql import as_text, children, json_list, model_object, or_empty
+from app.models import SprayApplication, SprayApplicationItem, SprayApplicationPlot, User
 from app.spray.export import ExportFormat, ExportOrder, export_rows, to_csv, to_json, to_pdf
 from app.spray.service import APPLICATOR_ROLES
 
@@ -61,17 +62,30 @@ class SprayApplicationOut(BaseModel):
     items: list[ApplicationItemOut]
 
 
-@router.get("/spray-applications")
+@router.get("/spray-applications", response_model=list[SprayApplicationOut])
 async def list_spray_applications(
     _: AdminDep, session: SessionDep, since: datetime | None = None
-) -> list[SprayApplicationOut]:
-    query = select(SprayApplication).order_by(SprayApplication.started_at.desc())
+) -> Response:
+    plots = children(ApplicationPlotOut, SprayApplicationPlot, SprayApplicationPlot.application_id)
+    items = children(ApplicationItemOut, SprayApplicationItem, SprayApplicationItem.application_id)
+    query = (
+        select(
+            as_text(
+                model_object(
+                    SprayApplicationOut,
+                    SprayApplication,
+                    plots=or_empty(plots.c.rows),
+                    items=or_empty(items.c.rows),
+                )
+            )
+        )
+        .outerjoin(plots, plots.c.parent_id == SprayApplication.id)
+        .outerjoin(items, items.c.parent_id == SprayApplication.id)
+        .order_by(SprayApplication.started_at.desc(), SprayApplication.id)
+    )
     if since is not None:
         query = query.where(SprayApplication.started_at >= since)
-    return [
-        SprayApplicationOut.model_validate(a, from_attributes=True)
-        for a in await session.scalars(query)
-    ]
+    return await json_list(session, query)
 
 
 MEDIA_TYPES = {

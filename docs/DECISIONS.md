@@ -1881,3 +1881,39 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Beim Ändern eines Eintrags zeigt das Feld seine Aufgabe, auch wenn sie erledigt ist; sie lässt sich ändern oder entfernen (Storno und Neubuchung).
 
 **Folgen:** Server und Datenmodell bleiben unverändert, `task_id` gab es schon.
+
+---
+
+## ADR-123 · Schneller Abgleich und lange Listen (27.12.2026)
+
+**Kontext:** Gemessen mit 128 Schlägen, 479.099 Flurstücken und dem BVL-Bestand, einmal in heutiger Größe und einmal mit fünf Jahren Arbeit (5.091 Buchungen, 32.420 Arbeitsgänge). Der Erstabgleich eines Handys brauchte mit fünf Jahren am Server 44 s und in der App weitere 10 s, die Arbeitsliste im Browser 2,6 s, die Katasterkarte schon heute 0,4 s. Ursachen:
+- Jede Seite des Abgleichs las aus jeder der rund 30 Tabellen bis zu 501 Zeilen samt Unterzeilen und verwarf fast alles.
+- Lange Listen wurden zu Python-Objekten, dann zu Antwortmodellen, dann zu JSON.
+- Die App schickte jede Zeile einzeln an den Hintergrund-Thread der Datenbank.
+- Pythons Speicherbereinigung durchsuchte während einer Anfrage mehrfach das ganze Programm.
+
+**Entscheidung:**
+- *Abgleich in zwei Schritten:* erst nur die Nummern (`server_seq`) aller Tabellen, dann genau die Zeilen der Seite, beides in derselben Momentaufnahme. Ist die zuletzt vergebene Nummer nicht größer als der Cursor, gibt es nichts Neues und keine weitere Abfrage.
+- *Seiten mit 2000 statt 500 Zeilen.* Die App fragt ohne Angabe, bestehende Installationen profitieren also sofort.
+- *PostgreSQL schreibt das JSON* (`app/json_sql.py`) für Abgleich, Arbeit, Anwendungen, Aufgaben, Ereignisse und Katasterkarte. Die Felder kommen weiter aus den Antwortmodellen bzw. `SYNC_TABLES`. Nur für reines Lesen; wo gerechnet wird, bleibt es bei Python.
+- *Die Auswertung* liest nur die Spalten, die sie braucht.
+- *Die App* schreibt eine Seite als einen Stapel.
+- gzip mit Stufe 6 statt 9; nach dem Start nimmt `gc.freeze()` das geladene Programm von der Speicherbereinigung aus.
+
+**Gemessen** (alt und neu abwechselnd auf demselben Rechner, Mediane):
+
+| | heute alt | heute neu | 5 Jahre alt | 5 Jahre neu |
+|---|---|---|---|---|
+| Erstabgleich, Server | 273 ms | 73 ms | 43,7 s | 2,2 s |
+| Erstabgleich, App (Speichern) | – | – | 9,8 s | 1,4 s |
+| Abgleich ohne Neues | 39 ms | 10 ms | 55 ms | 13 ms |
+| Arbeitsliste | 17 ms | 11 ms | 2587 ms | 440 ms |
+| Anwendungen | 11 ms | 9 ms | 432 ms | 66 ms |
+| Katasterkarte | 454 ms | 58 ms | 426 ms | 66 ms |
+| Auswertung einer Saison | 45 ms | 42 ms | 748 ms | 365 ms |
+
+**Folgen:**
+- Inhalt und Format der Antworten bleiben gleich; Zeiten enden bei den Listen auf `+00:00` statt `Z`. Alte Apps und neuer Server passen zusammen und umgekehrt. Keine Migration.
+- Die Verbindung zur Datenbank läuft fest in UTC, weil die Datenbank jetzt Zeiten als Text schreibt.
+- Die Antworten sind gepackt bis zu 10 % größer (gzip-Stufe, Leerzeichen im JSON).
+- Eigene Auswertungen über `SyncTable.serialize` gibt es nicht mehr; neue Tabellen brauchen weiter nur einen Eintrag in `SYNC_TABLES`.
