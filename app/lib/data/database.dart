@@ -452,6 +452,11 @@ class LocalTasks extends Table {
   TextColumn get sprayPlanId => text().nullable()();
   TextColumn get fertiliserPlanId => text().nullable()();
   BoolColumn get needsRecord => boolean().withDefault(const Constant(false))();
+
+  /// JSON list and object as the server sends them (ADR-124).
+  TextColumn get materials => text().withDefault(const Constant('[]'))();
+  TextColumn get treatment => text().nullable()();
+  BoolColumn get released => boolean().withDefault(const Constant(true))();
   BoolColumn get active => boolean()();
   IntColumn get version => integer()();
   IntColumn get serverSeq => integer()();
@@ -692,7 +697,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 26;
+  int get schemaVersion => 27;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -812,6 +817,12 @@ class AppDatabase extends _$AppDatabase {
       if (from >= 7 && from < 26 && !await _hasColumn('local_spray_applications', 'machine_id')) {
         await m.addColumn(localSprayApplications, localSprayApplications.machineId);
         await m.addColumn(localSprayApplications, localSprayApplications.implementId);
+      }
+      // Products, treatment and drafts of a task (ADR-124).
+      if (from >= 10 && from < 27 && !await _hasColumn('local_tasks', 'materials')) {
+        await m.addColumn(localTasks, localTasks.materials);
+        await m.addColumn(localTasks, localTasks.treatment);
+        await m.addColumn(localTasks, localTasks.released);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);

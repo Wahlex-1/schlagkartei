@@ -10,7 +10,8 @@ import 'task.dart';
 
 /// Tasks and their events, independent of the platform (ADR-013, ADR-032).
 abstract class TaskRepository {
-  /// Active tasks by due date.
+  /// Active tasks by due date, drafts included: read them through `tasksProvider`,
+  /// which leaves out what this person must not see (ADR-124).
   Stream<List<TaskInfo>> watchTasks();
 
   Stream<List<TaskEventInfo>> watchEvents();
@@ -50,6 +51,9 @@ class LocalTaskRepository implements TaskRepository {
               'spray_plan_id': r.sprayPlanId,
               'fertiliser_plan_id': r.fertiliserPlanId,
               'needs_record': r.needsRecord,
+              'materials': r.materials,
+              'treatment': r.treatment,
+              'released': r.released,
               'active': r.active,
               'version': r.version,
             }),

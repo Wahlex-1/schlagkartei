@@ -23,6 +23,9 @@ abstract final class ServerFeature {
 
   /// Applications keep machine and implement (ADR-120).
   static const sprayMachines = 'spray_machines';
+
+  /// Tasks carry products, treatment and drafts; there are no plans any more (ADR-124).
+  static const taskMaterials = 'task_materials';
 }
 
 /// What the server understands: on mobile from the last pull, on the web always all,
@@ -38,6 +41,7 @@ final serverFeaturesProvider = StreamProvider<Set<String>>((ref) {
       ServerFeature.doneTasks,
       ServerFeature.cropPurpose,
       ServerFeature.sprayMachines,
+      ServerFeature.taskMaterials,
     });
   }
   return db.watchKeyValue(AppDatabase.serverFeaturesKey).map(parseServerFeatures);

@@ -266,7 +266,8 @@ class TaskScreen extends ConsumerWidget {
           // What to spread per hectare and per plot (ADR-091).
           if (task.fertiliserPlanId case final planId?)
             FertiliserPlanCard(planId: planId, plotIds: task.plotIds),
-          if (task.sprayPlanId ?? task.fertiliserPlanId case final planId? when open)
+          if ((task.materials.isEmpty ? task.sprayPlanId ?? task.fertiliserPlanId : task.id)
+              case final planId? when open)
             Padding(
               padding: Readable.padding(context, const EdgeInsets.symmetric(horizontal: 16)),
               child: SavedPlanNeedCard(planId: planId),

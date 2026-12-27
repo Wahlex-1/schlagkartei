@@ -377,6 +377,7 @@ final overviewStateProvider = Provider.autoDispose<OverviewState>((ref) {
     final stock = ref.watch(stockProvider);
     check(OverviewSource.stock, [
       stock,
+      tasksState,
       ?products,
       ?plansState,
       if (modules.spray) ref.watch(sprayApplicationsProvider),
@@ -389,7 +390,7 @@ final overviewStateProvider = Provider.autoDispose<OverviewState>((ref) {
     // Without the stock figures every open plan would look short.
     if (stock.value case final booked?) {
       attention.addAll([
-        // Spray and fertiliser plans, without what is recorded already (ADR-110).
+        // Open tasks and plans, without what is recorded already (ADR-110).
         for (final s in stockShortages(booked, [
           for (final need in ref.watch(openPlanNeedsProvider)) need.quantities,
         ]))

@@ -21,7 +21,8 @@ import '../spray/spray_texts.dart';
 import '../widgets/app_page.dart';
 import '../work/work_session_texts.dart';
 
-/// Active tasks; seasonal workers only see those assigned to them (§2, ADR-032).
+/// Active tasks this person sees: drafts only `admin` (ADR-124), seasonal workers only
+/// those assigned to them (§2, ADR-032). Every reader of tasks goes through here.
 final tasksProvider = StreamProvider<List<TaskInfo>>((ref) {
   final services = ref.watch(servicesProvider);
   if (services == null) return Stream.value(const []);
@@ -30,7 +31,7 @@ final tasksProvider = StreamProvider<List<TaskInfo>>((ref) {
   return services.tasks.watchTasks().map(
     (tasks) => [
       for (final t in tasks)
-        if (t.mayWorkOn(userId: me.id, seasonal: seasonal)) t,
+        if (t.visibleTo(userId: me.id, admin: me.role == Role.admin, seasonal: seasonal)) t,
     ],
   );
 });

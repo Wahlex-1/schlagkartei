@@ -290,7 +290,8 @@ class _TaskFormState extends ConsumerState<_TaskForm> {
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
       active: true,
       version: widget.task?.version ?? 1,
-    ).toJson();
+      // This form does not know materials; left out, the server keeps them.
+    ).toJson(withMaterials: false);
     setState(() => _busy = true);
     try {
       final saved = widget.task == null

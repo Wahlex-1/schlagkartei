@@ -13,11 +13,18 @@ import '../../spray/spray_application.dart';
 import '../../spray/spray_plan.dart';
 import '../../stock/material_need.dart';
 import '../../stock/stock.dart' show roundQuantity;
+import '../../sync/server_features.dart';
+import '../../tasks/task.dart';
+import '../../tasks/task_record.dart';
+import '../../work/work_master.dart';
 import '../fertilising/fert_texts.dart';
 import '../plots/plots_screen.dart';
 import '../products/products_screen.dart';
 import '../spray/application_texts.dart';
 import '../spray/spray_texts.dart';
+import '../tasks/record_flow.dart';
+import '../tasks/task_texts.dart';
+import '../work/work_session_texts.dart';
 import 'stock_section.dart';
 import 'stock_texts.dart';
 
@@ -74,32 +81,49 @@ PlanNeed fertiliserPlanNeed({
   planId: planId,
   product: product,
   amountKgPerHa: amountKgPerHa,
-  areasM2: {
-    for (final id in plotIds)
-      if (plots[id] case final plot?) id: plotAreaM2(plot),
-  },
+  areasM2: plotAreasM2(plotIds, plots),
   recorded: recorded,
 );
 
-/// Needs of all open spray and fertiliser plans, from the data on this device.
+/// Needs of all open tasks with materials this person sees, from the data on this
+/// device; on a server before ADR-124 also those of the open plans.
 final openPlanNeedsProvider = Provider<List<PlanNeed>>((ref) {
   final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
   final plots = {for (final p in ref.watch(plotsProvider).value ?? const <PlotInfo>[]) p.id: p};
-  final needs = <PlanNeed>[];
+  final products = _productsById(ref.watch(productsProvider).value);
+  final tasks = ref.watch(tasksProvider).value ?? const <TaskInfo>[];
+  final types = ref.watch(workTypesProvider).value ?? const <WorkTypeInfo>[];
+  final needs = openTaskNeeds(
+    tasks,
+    kindOf: (t) => recordKindOf(t, types, modules),
+    progress: ref.watch(taskProgressProvider),
+    records: ref.watch(taskRecordsProvider),
+    areasM2: plotAreasM2(plots.keys, plots),
+    products: products,
+  );
+  // Such a server has turned every plan into a task, also those deleted since.
+  final features = ref.watch(serverFeaturesProvider).value ?? const {};
+  if (features.contains(ServerFeature.taskMaterials)) return needs;
+  final converted = convertedPlans(tasks);
   if (modules.spray) {
     final applications = ref.watch(sprayApplicationsProvider).value ?? const [];
     for (final p in openSprayPlans(ref.watch(sprayPlansProvider).value ?? const [])) {
+      if (converted.contains(p.id)) continue;
       needs.add(
         sprayPlanNeed(draftOf(p), plots, planId: p.id, recorded: recordedPlots(applications, p.id)),
       );
     }
   }
   if (modules.fertilising) {
-    final products = _productsById(ref.watch(productsProvider).value);
     final recorded = ref.watch(fertRecordedPlotsProvider).value ?? const {};
     for (final p in ref.watch(fertPlansProvider).value ?? const <FertiliserPlanInfo>[]) {
       final product = products[p.productId];
-      if (product == null || !p.active || p.status == FertiliserPlanStatus.done) continue;
+      if (product == null ||
+          !p.active ||
+          p.status == FertiliserPlanStatus.done ||
+          converted.contains(p.id)) {
+        continue;
+      }
       needs.add(
         fertiliserPlanNeed(
           product: product,
@@ -115,7 +139,7 @@ final openPlanNeedsProvider = Provider<List<PlanNeed>>((ref) {
   return needs;
 });
 
-/// Table "needed, in stock, for other open plans, still to buy" of one plan
+/// Table "needed, in stock, for other open ones, still to buy" of one task or plan
 /// (ADR-110). Without access to the stock only what is needed; empty without a need
 /// and for seasonal workers. [products] adds ones the list does not hold yet.
 class MaterialNeedCard extends ConsumerWidget {
@@ -234,11 +258,12 @@ class _NeedRow extends StatelessWidget {
 String unconvertibleText(AppLocalizations l10n, ProductInfo product) =>
     product.unit == ProductUnit.pcs ? l10n.productPiecesNoStock : l10n.productDensityMissing;
 
-/// The table for a saved spray or fertiliser plan, e.g. in its task; empty once the
-/// plan is done.
+/// The table for a saved task with materials or, on a server before ADR-124, a plan;
+/// empty once it is done.
 class SavedPlanNeedCard extends ConsumerWidget {
   const SavedPlanNeedCard({required this.planId, super.key});
 
+  /// Id of the task or plan.
   final String planId;
 
   @override

@@ -55,6 +55,8 @@ class DoneTaskDraft {
     this.machineId,
     this.implementId,
     this.time,
+    this.materials = const [],
+    this.treatment,
   });
 
   final DoneTaskSender sender;
@@ -72,6 +74,10 @@ class DoneTaskDraft {
 
   /// Null when nobody knows how long it took.
   final DoneTime? time;
+
+  /// Only on a server with `ServerFeature.taskMaterials` (ADR-124).
+  final List<TaskMaterial> materials;
+  final TaskTreatment? treatment;
 
   String get taskId => sender.taskId;
 
@@ -134,15 +140,20 @@ class DoneTaskDraft {
     List<FertiliserRecordInfo> records = const [],
   }) => {
     ...TaskInfo(
-      id: taskId,
-      title: title,
-      workTypeId: workTypeId,
-      plotIds: plotIds,
-      assignedUserIds: crewIds,
-      notes: notes,
-      active: true,
-      version: 1,
-    ).toJson()..remove('due_date'),
+        id: taskId,
+        title: title,
+        workTypeId: workTypeId,
+        plotIds: plotIds,
+        assignedUserIds: crewIds,
+        notes: notes,
+        active: true,
+        version: 1,
+        materials: materials,
+        treatment: treatment,
+      ).toJson(withMaterials: materials.isNotEmpty || treatment != null)
+      ..remove('due_date')
+      // Never a draft; the server does not take the field here.
+      ..remove('released'),
     'id': taskId,
     'done_on': dayText(day),
     'changes': [

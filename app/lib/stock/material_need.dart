@@ -1,7 +1,11 @@
 import '../products/product.dart';
+import '../spray/tank_calculator.dart';
+import '../tasks/task.dart';
+import '../tasks/task_record.dart';
 import 'stock.dart';
 
-/// What a plan still needs, for its plots without an application or record (ADR-110).
+/// What a task or plan still needs, for its plots without an application or record
+/// (ADR-110, ADR-124).
 class PlanNeed {
   const PlanNeed({this.planId, this.quantities = const {}, this.unknownKg = const {}});
 
@@ -26,7 +30,7 @@ class PlanNeed {
     );
   }
 
-  /// Null while a new plan has not been saved.
+  /// The task or plan it belongs to; null while a new one has not been saved.
   final String? planId;
 
   /// By product id, in the product's unit.
@@ -111,3 +115,74 @@ List<MaterialNeed> materialNeeds({
           ),
   ];
 }
+
+/// What [task] still needs of its materials: plant protection for the treated share, in
+/// the product's unit, fertilising in kg converted as in [PlanNeed.fertiliser].
+/// Fertilisers missing in [products] are left out, their unit is not known.
+PlanNeed taskNeed(
+  TaskInfo task, {
+  required RecordKind kind,
+  required Map<String, double> areasM2,
+  required Map<String, ProductInfo> products,
+  Set<String> recorded = const {},
+}) {
+  final rest = {
+    for (final id in task.plotIds)
+      if (!recorded.contains(id)) id: ?areasM2[id],
+  };
+  if (kind == RecordKind.spray) {
+    return PlanNeed(
+      planId: task.id,
+      quantities: {
+        for (final e in taskTank(task, rest).products.entries) e.key: roundQuantity(e.value),
+      },
+    );
+  }
+  final needs = [
+    for (final m in task.materials)
+      if (products[m.productId] case final product?)
+        PlanNeed.fertiliser(product: product, amountKgPerHa: m.amountPerHa, areasM2: rest),
+  ];
+  return PlanNeed(
+    planId: task.id,
+    quantities: {for (final n in needs) ...n.quantities},
+    unknownKg: {for (final n in needs) ...n.unknownKg},
+  );
+}
+
+/// Needs of all [tasks] with materials that are neither finished nor cancelled, drafts
+/// included. [kindOf] is null where the module is off.
+List<PlanNeed> openTaskNeeds(
+  Iterable<TaskInfo> tasks, {
+  required RecordKind? Function(TaskInfo) kindOf,
+  required Map<String, TaskProgressInfo> progress,
+  required Map<String, TaskRecords> records,
+  required Map<String, double> areasM2,
+  required Map<String, ProductInfo> products,
+}) => [
+  for (final t in tasks)
+    if (t.materials.isNotEmpty &&
+        progress[t.id]?.status != TaskStatus.done &&
+        progress[t.id]?.status != TaskStatus.cancelled)
+      if (kindOf(t) case final kind?)
+        taskNeed(
+          t,
+          kind: kind,
+          areasM2: areasM2,
+          products: products,
+          recorded: {
+            ...?records[t.id]?.recorded,
+            // Ticked by a record that this device does not have.
+            for (final MapEntry(key: id, value: by)
+                in (progress[t.id]?.doneBy ?? const <String, DoneBy>{}).entries)
+              if (by == DoneBy.application || by == DoneBy.record) id,
+          },
+        ),
+];
+
+/// Plans whose task carries the materials itself since ADR-124: they count with the
+/// task, not once more as a plan.
+Set<String> convertedPlans(Iterable<TaskInfo> tasks) => {
+  for (final t in tasks)
+    if (t.materials.isNotEmpty) ...[?t.sprayPlanId, ?t.fertiliserPlanId],
+};

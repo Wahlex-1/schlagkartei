@@ -56,12 +56,16 @@ String sprayStatusText(AppLocalizations l10n, SprayPlanStatus status) => switch 
 /// Area the tank calculator uses: official area (parcel shares), else the drawn one.
 double plotAreaM2(PlotInfo plot) => plot.areaM2Official ?? plot.areaM2Calc;
 
-/// Tank mix of a plan with the plots and products known on this device.
+/// Areas of [plotIds] as far as [plots] knows them, by id.
+Map<String, double> plotAreasM2(Iterable<String> plotIds, Map<String, PlotInfo> plots) => {
+  for (final id in plotIds)
+    if (plots[id] case final plot?) id: plotAreaM2(plot),
+};
+
+/// Tank mix of a plan with the plots and products known on this device; for a task see
+/// `taskTank`.
 TankResult tankOf(SprayPlanDraft plan, Map<String, PlotInfo> plots) => calculateTank(
-  plotAreasM2: {
-    for (final id in plan.plotIds)
-      if (plots[id] case final plot?) id: plotAreaM2(plot),
-  },
+  plotAreasM2: plotAreasM2(plan.plotIds, plots),
   sharePct: plan.treatedSharePct,
   waterPerHa: plan.waterLPerHa,
   tankVolumeL: plan.tankVolumeL,

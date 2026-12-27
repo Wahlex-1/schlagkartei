@@ -3,6 +3,8 @@ import 'dart:convert';
 import '../core/ids.dart';
 import '../core/time.dart';
 import '../data/database.dart';
+import '../products/product.dart' show ProductUnit;
+import '../spray/plan_plot_crop.dart';
 import '../spray/spray_application.dart';
 import '../work/work_session.dart';
 
@@ -21,6 +23,87 @@ enum TaskEventKind {
       value == 'plot_done' ? plotDone : TaskEventKind.values.byName(value);
 }
 
+/// A product of a plant protection or fertilising task (ADR-124).
+class TaskMaterial {
+  const TaskMaterial({
+    required this.productId,
+    required this.amountPerHa,
+    this.useIds = const [],
+    this.productName,
+    this.unit,
+  });
+
+  factory TaskMaterial.fromJson(Map<String, dynamic> j) => TaskMaterial(
+    productId: j['product_id'] as String,
+    amountPerHa: _num(j['amount_per_ha'])!,
+    useIds: _ids(j['use_ids'] ?? const []),
+    productName: j['product_name'] as String?,
+    unit: ProductUnit.values.where((u) => u.name == j['unit']).firstOrNull,
+  );
+
+  final String productId;
+
+  /// Plant protection: in the product's unit. Fertilising: always kg.
+  final double amountPerHa;
+
+  /// Authorised uses the product is applied for, at most one per crop (ADR-111).
+  final List<String> useIds;
+
+  /// Copies the server keeps for seasonal workers, who get no products; never sent.
+  final String? productName;
+  final ProductUnit? unit;
+
+  Map<String, Object?> toJson() => {
+    'product_id': productId,
+    'amount_per_ha': amountPerHa,
+    'use_ids': useIds,
+  };
+}
+
+/// How a plant protection task is to be applied (ADR-124); only the share is always
+/// known.
+class TaskTreatment {
+  const TaskTreatment({
+    this.treatedSharePct = 100,
+    this.waterLPerHa,
+    this.tankVolumeL,
+    this.bbchStage,
+    this.plotCrops = const [],
+  });
+
+  factory TaskTreatment.fromJson(Map<String, dynamic> j) => TaskTreatment(
+    treatedSharePct: _num(j['treated_share_pct']) ?? 100,
+    waterLPerHa: _num(j['water_l_per_ha']),
+    tankVolumeL: _num(j['tank_volume_l']),
+    bbchStage: j['bbch_stage'] as String?,
+    plotCrops: [
+      for (final c in j['plot_crops'] as List<dynamic>? ?? const [])
+        PlanPlotCrop.fromJson(c as Map<String, dynamic>),
+    ],
+  );
+
+  final double treatedSharePct;
+  final double? waterLPerHa;
+  final double? tankVolumeL;
+
+  /// Expected stage for the checks; the record needs its own.
+  final String? bbchStage;
+
+  /// The crop per arable plot.
+  final List<PlanPlotCrop> plotCrops;
+
+  /// Season of the crop per plot id, as the checks take it.
+  Map<String, int> get cropSeasons => {for (final c in plotCrops) c.plotId: c.season};
+
+  Map<String, Object?> toJson() => {
+    'treated_share_pct': treatedSharePct,
+    'water_l_per_ha': waterLPerHa,
+    'tank_volume_l': tankVolumeL,
+    'bbch_stage': bbchStage,
+    'plot_crops': [for (final c in plotCrops) c.toJson()],
+  };
+}
+
 /// A task planned by `admin` (docs/SPEC.md §4, ADR-032).
 class TaskInfo {
   const TaskInfo({
@@ -37,8 +120,12 @@ class TaskInfo {
     this.sprayPlanId,
     this.fertiliserPlanId,
     this.needsRecord = false,
+    this.materials = const [],
+    this.treatment,
+    this.released = true,
   });
 
+  /// Lists and objects may also come as JSON text, as the local database keeps them.
   factory TaskInfo.fromJson(Map<String, dynamic> j) => TaskInfo(
     id: j['id'] as String,
     title: j['title'] as String?,
@@ -51,6 +138,15 @@ class TaskInfo {
     sprayPlanId: j['spray_plan_id'] as String?,
     fertiliserPlanId: j['fertiliser_plan_id'] as String?,
     needsRecord: j['needs_record'] as bool? ?? false,
+    materials: [
+      for (final m in _json(j['materials']) as List<dynamic>? ?? const [])
+        TaskMaterial.fromJson(m as Map<String, dynamic>),
+    ],
+    treatment: switch (_json(j['treatment'])) {
+      final Map<String, dynamic> t => TaskTreatment.fromJson(t),
+      _ => null,
+    },
+    released: j['released'] as bool? ?? true,
     active: j['active'] as bool? ?? true,
     version: j['version'] as int,
   );
@@ -77,6 +173,15 @@ class TaskInfo {
   /// Done only by its plant protection application or fertiliser records, not by
   /// work or by hand; the server ticks the plots they cover (ADR-112).
   final bool needsRecord;
+
+  /// What to spray or spread, in the order entered; may be empty (ADR-124).
+  final List<TaskMaterial> materials;
+
+  /// Only for plant protection.
+  final TaskTreatment? treatment;
+
+  /// False for a draft, which only `admin` sees.
+  final bool released;
   final bool active;
   final int version;
 
@@ -84,8 +189,15 @@ class TaskInfo {
   bool mayWorkOn({required String userId, required bool seasonal}) =>
       !seasonal || assignedUserIds.contains(userId);
 
-  /// Body for the admin API.
-  Map<String, Object?> toJson() => {
+  /// Whether this person sees the task at all: drafts only `admin`, seasonal workers
+  /// only what is assigned to them.
+  bool visibleTo({required String userId, required bool admin, required bool seasonal}) =>
+      (released || admin) && mayWorkOn(userId: userId, seasonal: seasonal);
+
+  /// Body for the admin API. [withMaterials] also sends materials, treatment and
+  /// release: only to a server with `ServerFeature.taskMaterials`. Left out of an
+  /// update they stay as they are.
+  Map<String, Object?> toJson({required bool withMaterials}) => {
     'title': title,
     'work_type_id': workTypeId,
     'plot_ids': plotIds,
@@ -93,6 +205,11 @@ class TaskInfo {
     'priority': priority.name,
     'assigned_user_ids': assignedUserIds,
     'notes': notes,
+    if (withMaterials) ...{
+      'materials': [for (final m in materials) m.toJson()],
+      'treatment': treatment?.toJson(),
+      'released': released,
+    },
   };
 }
 
@@ -245,8 +362,8 @@ List<TaskEventInfo> validEvents(Iterable<TaskEventInfo> events, String taskId) {
 /// Status derived from events, recorded work and applications, never stored
 /// (docs/SPEC.md §4). A plot is done when work for the task covered the whole
 /// plot, also in parts that add up (rows by [rowCounts] of the plots, shares to
-/// 100 %), an application of the task's spray plan treated it, or someone
-/// ticked it. Each row counts once, also when worked from both sides.
+/// 100 %), an application of the task or of the plan it came from treated it, or
+/// someone ticked it. Each row counts once, also when worked from both sides.
 /// Where the task needs its record, only that makes a plot done (ADR-112).
 TaskProgressInfo taskProgress(
   TaskInfo task, {
@@ -294,23 +411,18 @@ TaskProgressInfo taskProgress(
       }
     }
   }
-  if (task.sprayPlanId case final planId?) {
-    for (final id in recordedPlots(applications, planId)) {
-      if (!plots.containsKey(id)) continue;
-      plots[id] = PlotProgress.done;
-      doneBy[id] ??= DoneBy.application;
-    }
-    final withdrawn = reversedApplications(applications);
-    for (final a in applications) {
-      if (a.planId == planId && !a.isReversal && !withdrawn.contains(a.id)) finished(a.startedAt);
-    }
-  }
-  if (task.needsRecord) {
-    // Recorded here and not synchronised yet; the server's ticks follow.
-    for (final id in taskRecordedPlots(applications, task.id)) {
-      if (!plots.containsKey(id)) continue;
-      plots[id] = PlotProgress.done;
-      doneBy[id] ??= DoneBy.record;
+  // Linked by the task, older ones by the plan it came from (ADR-124). Fertiliser
+  // records count through the ticks that follow them (ADR-114).
+  bool ofTask(SprayApplicationInfo a) =>
+      a.taskId == task.id || (a.planId != null && a.planId == task.sprayPlanId);
+  if (applications.any(ofTask)) {
+    for (final a in visibleApplications(applications).where(ofTask)) {
+      finished(a.startedAt);
+      for (final p in a.plots) {
+        if (!plots.containsKey(p.plotId)) continue;
+        plots[p.plotId] = PlotProgress.done;
+        doneBy[p.plotId] ??= task.needsRecord ? DoneBy.record : DoneBy.application;
+      }
     }
   }
   final manualDone = <String, TaskEventInfo>{};
@@ -363,9 +475,17 @@ DateTime berlinDay(DateTime utc) {
   return DateTime.utc(t.year, t.month, t.day);
 }
 
-List<String> _ids(Object? value) => [
-  for (final id in (value is String ? jsonDecode(value) : value) as List<dynamic>) id as String,
-];
+Object? _json(Object? value) => value is String ? jsonDecode(value) : value;
+
+List<String> _ids(Object? value) => [for (final id in _json(value) as List<dynamic>) id as String];
+
+/// Decimals may arrive as text.
+double? _num(Object? value) => switch (value) {
+  null => null,
+  final num v => v.toDouble(),
+  final String v => double.parse(v),
+  _ => throw FormatException('not a number: $value'),
+};
 
 DateTime _day(String text) {
   final d = DateTime.parse(text);

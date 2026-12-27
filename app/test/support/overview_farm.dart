@@ -120,7 +120,12 @@ class OverviewFarm {
       tasksProvider.overrideWith(
         (ref) => Stream.value([
           for (final t in tasks)
-            if (t.mayWorkOn(userId: user.id, seasonal: role == Role.seasonal)) t,
+            if (t.visibleTo(
+              userId: user.id,
+              admin: role == Role.admin,
+              seasonal: role == Role.seasonal,
+            ))
+              t,
         ]),
       ),
       taskEventsProvider.overrideWith((ref) => Stream.value(events)),

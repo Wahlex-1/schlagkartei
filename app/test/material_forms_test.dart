@@ -15,6 +15,7 @@ import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations_de.dart';
 import 'package:schlagkartei/products/product.dart';
 import 'package:schlagkartei/stock/material_need.dart';
+import 'package:schlagkartei/sync/server_features.dart';
 import 'package:schlagkartei/ui/alerts/alert_edit_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_need_screen.dart';
 import 'package:schlagkartei/ui/fertilising/fert_plan_screen.dart';
@@ -49,6 +50,7 @@ class _FarmServer {
   final prices = <Map<String, Object?>>[];
   var pricesFail = false;
   final stock = <String, double>{'sulphur': 3};
+  final tasks = <Map<String, Object?>>[];
 
   static Map<String, Object?> product(
     String id,
@@ -166,6 +168,20 @@ class _FarmServer {
           'farm_use_count': 1,
         };
         return path.endsWith('products') ? [p] : p;
+      case ('GET', '/api/v1/tasks'):
+        return tasks;
+      case ('GET', '/api/v1/work-types'):
+        return [
+          {
+            'id': 'fert',
+            'key': 'fertilising',
+            'name_l10n': {'de': 'Düngung'},
+            'category': 'machine',
+            'counts_area': true,
+            'active': true,
+            'version': 1,
+          },
+        ];
       case ('GET', '/api/v1/admin/stock'):
         return [
           for (final e in stock.entries) {'product_id': e.key, 'quantity': e.value},
@@ -260,7 +276,13 @@ void main() {
 
   setUp(() => server = _FarmServer());
 
-  Future<void> open(WidgetTester tester, Widget screen, {Role role = Role.admin}) async {
+  Future<void> open(
+    WidgetTester tester,
+    Widget screen, {
+    Role role = Role.admin,
+    // A server before ADR-124 has open plans.
+    bool plans = false,
+  }) async {
     tester.view.physicalSize = const Size(900, 2600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -284,7 +306,11 @@ void main() {
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [servicesProvider.overrideWithValue(services)],
+        overrides: [
+          servicesProvider.overrideWithValue(services),
+          if (plans)
+            serverFeaturesProvider.overrideWith((ref) => Stream.value({ServerFeature.doneTasks})),
+        ],
         child: MaterialApp(
           theme: AppTheme.light(),
           locale: const Locale('de'),
@@ -311,7 +337,7 @@ void main() {
   Finder field(String label) => find.widgetWithText(TextFormField, label);
 
   testWidgets('a spray plan shows live what is needed, in stock and to buy', (tester) async {
-    await open(tester, const SprayPlanEditScreen());
+    await open(tester, const SprayPlanEditScreen(), plans: true);
     expect(find.text(l10n.needTitle), findsNothing);
     await choosePlots(tester, ['Kirchberg']);
     await tester.tap(find.text(l10n.sprayProductAdd));
@@ -453,12 +479,32 @@ void main() {
 
   testWidgets('a saved fertiliser plan counts only plots without a record', (tester) async {
     server.stock['kas'] = 30;
-    await open(tester, const Scaffold(body: SavedPlanNeedCard(planId: 'fp1')));
+    await open(tester, const Scaffold(body: SavedPlanNeedCard(planId: 'fp1')), plans: true);
     // 100 kg/ha on the one hectare left.
     expect(find.text('100 kg'), findsOneWidget);
     expect(find.text('30 kg'), findsOneWidget);
     expect(find.text('70 kg'), findsOneWidget);
     // The plan itself is no "other" plan.
+    expect(find.text(l10n.needOthers), findsNothing);
+  });
+
+  testWidgets('a task with materials counts instead of the plans (ADR-124)', (tester) async {
+    server.stock['kas'] = 30;
+    server.tasks.add({
+      'id': 't1',
+      'work_type_id': 'fert',
+      'plot_ids': ['p1', 'p2'],
+      'fertiliser_plan_id': 'fp1',
+      'materials': [
+        {'product_id': 'kas', 'amount_per_ha': 50, 'use_ids': <String>[]},
+      ],
+      'released': false,
+      'version': 1,
+    });
+    await open(tester, const Scaffold(body: SavedPlanNeedCard(planId: 't1')));
+    // 50 kg/ha on the hectare its plan has no record for.
+    expect(find.text('50 kg'), findsOneWidget);
+    expect(find.text('20 kg'), findsOneWidget);
     expect(find.text(l10n.needOthers), findsNothing);
   });
 
@@ -506,6 +552,7 @@ void main() {
           body: ListView(children: const [SavedPlanNeedCard(planId: 'fp1')]),
         ),
       ),
+      plans: true,
     );
     tester.view.physicalSize = const Size(320, 568);
     await tester.pumpAndSettle();

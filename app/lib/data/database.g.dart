@@ -12612,6 +12612,36 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("needs_record" IN (0, 1))'),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _materialsMeta = const VerificationMeta('materials');
+  @override
+  late final GeneratedColumn<String> materials = GeneratedColumn<String>(
+    'materials',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _treatmentMeta = const VerificationMeta('treatment');
+  @override
+  late final GeneratedColumn<String> treatment = GeneratedColumn<String>(
+    'treatment',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _releasedMeta = const VerificationMeta('released');
+  @override
+  late final GeneratedColumn<bool> released = GeneratedColumn<bool>(
+    'released',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("released" IN (0, 1))'),
+    defaultValue: const Constant(true),
+  );
   static const VerificationMeta _activeMeta = const VerificationMeta('active');
   @override
   late final GeneratedColumn<bool> active = GeneratedColumn<bool>(
@@ -12653,6 +12683,9 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
     sprayPlanId,
     fertiliserPlanId,
     needsRecord,
+    materials,
+    treatment,
+    released,
     active,
     version,
     serverSeq,
@@ -12730,6 +12763,24 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
         needsRecord.isAcceptableOrUnknown(data['needs_record']!, _needsRecordMeta),
       );
     }
+    if (data.containsKey('materials')) {
+      context.handle(
+        _materialsMeta,
+        materials.isAcceptableOrUnknown(data['materials']!, _materialsMeta),
+      );
+    }
+    if (data.containsKey('treatment')) {
+      context.handle(
+        _treatmentMeta,
+        treatment.isAcceptableOrUnknown(data['treatment']!, _treatmentMeta),
+      );
+    }
+    if (data.containsKey('released')) {
+      context.handle(
+        _releasedMeta,
+        released.isAcceptableOrUnknown(data['released']!, _releasedMeta),
+      );
+    }
     if (data.containsKey('active')) {
       context.handle(_activeMeta, active.isAcceptableOrUnknown(data['active']!, _activeMeta));
     } else if (isInserting) {
@@ -12798,6 +12849,18 @@ class $LocalTasksTable extends LocalTasks with TableInfo<$LocalTasksTable, Local
         DriftSqlType.bool,
         data['${effectivePrefix}needs_record'],
       )!,
+      materials: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}materials'],
+      )!,
+      treatment: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}treatment'],
+      ),
+      released: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}released'],
+      )!,
       active: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}active'],
@@ -12831,6 +12894,11 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
   final String? sprayPlanId;
   final String? fertiliserPlanId;
   final bool needsRecord;
+
+  /// JSON list and object as the server sends them (ADR-124).
+  final String materials;
+  final String? treatment;
+  final bool released;
   final bool active;
   final int version;
   final int serverSeq;
@@ -12846,6 +12914,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     this.sprayPlanId,
     this.fertiliserPlanId,
     required this.needsRecord,
+    required this.materials,
+    this.treatment,
+    required this.released,
     required this.active,
     required this.version,
     required this.serverSeq,
@@ -12874,6 +12945,11 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       map['fertiliser_plan_id'] = Variable<String>(fertiliserPlanId);
     }
     map['needs_record'] = Variable<bool>(needsRecord);
+    map['materials'] = Variable<String>(materials);
+    if (!nullToAbsent || treatment != null) {
+      map['treatment'] = Variable<String>(treatment);
+    }
+    map['released'] = Variable<bool>(released);
     map['active'] = Variable<bool>(active);
     map['version'] = Variable<int>(version);
     map['server_seq'] = Variable<int>(serverSeq);
@@ -12895,6 +12971,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ? const Value.absent()
           : Value(fertiliserPlanId),
       needsRecord: Value(needsRecord),
+      materials: Value(materials),
+      treatment: treatment == null && nullToAbsent ? const Value.absent() : Value(treatment),
+      released: Value(released),
       active: Value(active),
       version: Value(version),
       serverSeq: Value(serverSeq),
@@ -12915,6 +12994,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       sprayPlanId: serializer.fromJson<String?>(json['sprayPlanId']),
       fertiliserPlanId: serializer.fromJson<String?>(json['fertiliserPlanId']),
       needsRecord: serializer.fromJson<bool>(json['needsRecord']),
+      materials: serializer.fromJson<String>(json['materials']),
+      treatment: serializer.fromJson<String?>(json['treatment']),
+      released: serializer.fromJson<bool>(json['released']),
       active: serializer.fromJson<bool>(json['active']),
       version: serializer.fromJson<int>(json['version']),
       serverSeq: serializer.fromJson<int>(json['serverSeq']),
@@ -12935,6 +13017,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
       'sprayPlanId': serializer.toJson<String?>(sprayPlanId),
       'fertiliserPlanId': serializer.toJson<String?>(fertiliserPlanId),
       'needsRecord': serializer.toJson<bool>(needsRecord),
+      'materials': serializer.toJson<String>(materials),
+      'treatment': serializer.toJson<String?>(treatment),
+      'released': serializer.toJson<bool>(released),
       'active': serializer.toJson<bool>(active),
       'version': serializer.toJson<int>(version),
       'serverSeq': serializer.toJson<int>(serverSeq),
@@ -12953,6 +13038,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     Value<String?> sprayPlanId = const Value.absent(),
     Value<String?> fertiliserPlanId = const Value.absent(),
     bool? needsRecord,
+    String? materials,
+    Value<String?> treatment = const Value.absent(),
+    bool? released,
     bool? active,
     int? version,
     int? serverSeq,
@@ -12968,6 +13056,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     sprayPlanId: sprayPlanId.present ? sprayPlanId.value : this.sprayPlanId,
     fertiliserPlanId: fertiliserPlanId.present ? fertiliserPlanId.value : this.fertiliserPlanId,
     needsRecord: needsRecord ?? this.needsRecord,
+    materials: materials ?? this.materials,
+    treatment: treatment.present ? treatment.value : this.treatment,
+    released: released ?? this.released,
     active: active ?? this.active,
     version: version ?? this.version,
     serverSeq: serverSeq ?? this.serverSeq,
@@ -12989,6 +13080,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ? data.fertiliserPlanId.value
           : this.fertiliserPlanId,
       needsRecord: data.needsRecord.present ? data.needsRecord.value : this.needsRecord,
+      materials: data.materials.present ? data.materials.value : this.materials,
+      treatment: data.treatment.present ? data.treatment.value : this.treatment,
+      released: data.released.present ? data.released.value : this.released,
       active: data.active.present ? data.active.value : this.active,
       version: data.version.present ? data.version.value : this.version,
       serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
@@ -13009,6 +13103,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           ..write('sprayPlanId: $sprayPlanId, ')
           ..write('fertiliserPlanId: $fertiliserPlanId, ')
           ..write('needsRecord: $needsRecord, ')
+          ..write('materials: $materials, ')
+          ..write('treatment: $treatment, ')
+          ..write('released: $released, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
           ..write('serverSeq: $serverSeq')
@@ -13029,6 +13126,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
     sprayPlanId,
     fertiliserPlanId,
     needsRecord,
+    materials,
+    treatment,
+    released,
     active,
     version,
     serverSeq,
@@ -13048,6 +13148,9 @@ class LocalTask extends DataClass implements Insertable<LocalTask> {
           other.sprayPlanId == this.sprayPlanId &&
           other.fertiliserPlanId == this.fertiliserPlanId &&
           other.needsRecord == this.needsRecord &&
+          other.materials == this.materials &&
+          other.treatment == this.treatment &&
+          other.released == this.released &&
           other.active == this.active &&
           other.version == this.version &&
           other.serverSeq == this.serverSeq);
@@ -13065,6 +13168,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
   final Value<String?> sprayPlanId;
   final Value<String?> fertiliserPlanId;
   final Value<bool> needsRecord;
+  final Value<String> materials;
+  final Value<String?> treatment;
+  final Value<bool> released;
   final Value<bool> active;
   final Value<int> version;
   final Value<int> serverSeq;
@@ -13081,6 +13187,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     this.sprayPlanId = const Value.absent(),
     this.fertiliserPlanId = const Value.absent(),
     this.needsRecord = const Value.absent(),
+    this.materials = const Value.absent(),
+    this.treatment = const Value.absent(),
+    this.released = const Value.absent(),
     this.active = const Value.absent(),
     this.version = const Value.absent(),
     this.serverSeq = const Value.absent(),
@@ -13098,6 +13207,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     this.sprayPlanId = const Value.absent(),
     this.fertiliserPlanId = const Value.absent(),
     this.needsRecord = const Value.absent(),
+    this.materials = const Value.absent(),
+    this.treatment = const Value.absent(),
+    this.released = const Value.absent(),
     required bool active,
     required int version,
     required int serverSeq,
@@ -13122,6 +13234,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     Expression<String>? sprayPlanId,
     Expression<String>? fertiliserPlanId,
     Expression<bool>? needsRecord,
+    Expression<String>? materials,
+    Expression<String>? treatment,
+    Expression<bool>? released,
     Expression<bool>? active,
     Expression<int>? version,
     Expression<int>? serverSeq,
@@ -13139,6 +13254,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       if (sprayPlanId != null) 'spray_plan_id': sprayPlanId,
       if (fertiliserPlanId != null) 'fertiliser_plan_id': fertiliserPlanId,
       if (needsRecord != null) 'needs_record': needsRecord,
+      if (materials != null) 'materials': materials,
+      if (treatment != null) 'treatment': treatment,
+      if (released != null) 'released': released,
       if (active != null) 'active': active,
       if (version != null) 'version': version,
       if (serverSeq != null) 'server_seq': serverSeq,
@@ -13158,6 +13276,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     Value<String?>? sprayPlanId,
     Value<String?>? fertiliserPlanId,
     Value<bool>? needsRecord,
+    Value<String>? materials,
+    Value<String?>? treatment,
+    Value<bool>? released,
     Value<bool>? active,
     Value<int>? version,
     Value<int>? serverSeq,
@@ -13175,6 +13296,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
       sprayPlanId: sprayPlanId ?? this.sprayPlanId,
       fertiliserPlanId: fertiliserPlanId ?? this.fertiliserPlanId,
       needsRecord: needsRecord ?? this.needsRecord,
+      materials: materials ?? this.materials,
+      treatment: treatment ?? this.treatment,
+      released: released ?? this.released,
       active: active ?? this.active,
       version: version ?? this.version,
       serverSeq: serverSeq ?? this.serverSeq,
@@ -13218,6 +13342,15 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
     if (needsRecord.present) {
       map['needs_record'] = Variable<bool>(needsRecord.value);
     }
+    if (materials.present) {
+      map['materials'] = Variable<String>(materials.value);
+    }
+    if (treatment.present) {
+      map['treatment'] = Variable<String>(treatment.value);
+    }
+    if (released.present) {
+      map['released'] = Variable<bool>(released.value);
+    }
     if (active.present) {
       map['active'] = Variable<bool>(active.value);
     }
@@ -13247,6 +13380,9 @@ class LocalTasksCompanion extends UpdateCompanion<LocalTask> {
           ..write('sprayPlanId: $sprayPlanId, ')
           ..write('fertiliserPlanId: $fertiliserPlanId, ')
           ..write('needsRecord: $needsRecord, ')
+          ..write('materials: $materials, ')
+          ..write('treatment: $treatment, ')
+          ..write('released: $released, ')
           ..write('active: $active, ')
           ..write('version: $version, ')
           ..write('serverSeq: $serverSeq, ')
@@ -27575,6 +27711,9 @@ typedef $$LocalTasksTableCreateCompanionBuilder = LocalTasksCompanion Function({
   Value<String?> sprayPlanId,
   Value<String?> fertiliserPlanId,
   Value<bool> needsRecord,
+  Value<String> materials,
+  Value<String?> treatment,
+  Value<bool> released,
   required bool active,
   required int version,
   required int serverSeq,
@@ -27592,6 +27731,9 @@ typedef $$LocalTasksTableUpdateCompanionBuilder = LocalTasksCompanion Function({
   Value<String?> sprayPlanId,
   Value<String?> fertiliserPlanId,
   Value<bool> needsRecord,
+  Value<String> materials,
+  Value<String?> treatment,
+  Value<bool> released,
   Value<bool> active,
   Value<int> version,
   Value<int> serverSeq,
@@ -27642,6 +27784,15 @@ class $$LocalTasksTableFilterComposer extends Composer<_$AppDatabase, $LocalTask
 
   ColumnFilters<bool> get needsRecord =>
       $composableBuilder(column: $table.needsRecord, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get materials =>
+      $composableBuilder(column: $table.materials, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get treatment =>
+      $composableBuilder(column: $table.treatment, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get released =>
+      $composableBuilder(column: $table.released, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => ColumnFilters(column));
@@ -27698,6 +27849,15 @@ class $$LocalTasksTableOrderingComposer extends Composer<_$AppDatabase, $LocalTa
   ColumnOrderings<bool> get needsRecord =>
       $composableBuilder(column: $table.needsRecord, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get materials =>
+      $composableBuilder(column: $table.materials, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get treatment =>
+      $composableBuilder(column: $table.treatment, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get released =>
+      $composableBuilder(column: $table.released, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => ColumnOrderings(column));
 
@@ -27749,6 +27909,15 @@ class $$LocalTasksTableAnnotationComposer extends Composer<_$AppDatabase, $Local
   GeneratedColumn<bool> get needsRecord =>
       $composableBuilder(column: $table.needsRecord, builder: (column) => column);
 
+  GeneratedColumn<String> get materials =>
+      $composableBuilder(column: $table.materials, builder: (column) => column);
+
+  GeneratedColumn<String> get treatment =>
+      $composableBuilder(column: $table.treatment, builder: (column) => column);
+
+  GeneratedColumn<bool> get released =>
+      $composableBuilder(column: $table.released, builder: (column) => column);
+
   GeneratedColumn<bool> get active =>
       $composableBuilder(column: $table.active, builder: (column) => column);
 
@@ -27796,6 +27965,9 @@ class $$LocalTasksTableTableManager
                 Value<String?> sprayPlanId = const Value.absent(),
                 Value<String?> fertiliserPlanId = const Value.absent(),
                 Value<bool> needsRecord = const Value.absent(),
+                Value<String> materials = const Value.absent(),
+                Value<String?> treatment = const Value.absent(),
+                Value<bool> released = const Value.absent(),
                 Value<bool> active = const Value.absent(),
                 Value<int> version = const Value.absent(),
                 Value<int> serverSeq = const Value.absent(),
@@ -27812,6 +27984,9 @@ class $$LocalTasksTableTableManager
                 sprayPlanId: sprayPlanId,
                 fertiliserPlanId: fertiliserPlanId,
                 needsRecord: needsRecord,
+                materials: materials,
+                treatment: treatment,
+                released: released,
                 active: active,
                 version: version,
                 serverSeq: serverSeq,
@@ -27830,6 +28005,9 @@ class $$LocalTasksTableTableManager
                 Value<String?> sprayPlanId = const Value.absent(),
                 Value<String?> fertiliserPlanId = const Value.absent(),
                 Value<bool> needsRecord = const Value.absent(),
+                Value<String> materials = const Value.absent(),
+                Value<String?> treatment = const Value.absent(),
+                Value<bool> released = const Value.absent(),
                 required bool active,
                 required int version,
                 required int serverSeq,
@@ -27846,6 +28024,9 @@ class $$LocalTasksTableTableManager
                 sprayPlanId: sprayPlanId,
                 fertiliserPlanId: fertiliserPlanId,
                 needsRecord: needsRecord,
+                materials: materials,
+                treatment: treatment,
+                released: released,
                 active: active,
                 version: version,
                 serverSeq: serverSeq,

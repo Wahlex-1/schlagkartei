@@ -1,28 +1,10 @@
 import '../products/product.dart';
+import 'plan_plot_crop.dart';
+
+export 'plan_plot_crop.dart';
 
 /// `spray_plans.status` (docs/SPEC.md §4).
 enum SprayPlanStatus { draft, released, done }
-
-/// The crop an arable plot of a plan is treated for (ADR-111).
-class PlanPlotCrop {
-  const PlanPlotCrop({required this.plotId, required this.season, required this.cropEppoCode});
-
-  factory PlanPlotCrop.fromJson(Map<String, dynamic> j) => PlanPlotCrop(
-    plotId: j['plot_id'] as String,
-    season: j['season'] as int,
-    cropEppoCode: j['crop_eppo_code'] as String,
-  );
-
-  final String plotId;
-  final int season;
-  final String cropEppoCode;
-
-  Map<String, Object?> toJson() => {
-    'plot_id': plotId,
-    'season': season,
-    'crop_eppo_code': cropEppoCode,
-  };
-}
 
 class SprayPlanItemInfo {
   const SprayPlanItemInfo({

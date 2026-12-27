@@ -216,13 +216,6 @@ Set<String> recordedPlots(Iterable<SprayApplicationInfo> all, String planId) {
   };
 }
 
-/// Plots with a valid application for the task [taskId] (ADR-112).
-Set<String> taskRecordedPlots(Iterable<SprayApplicationInfo> all, String taskId) => {
-  for (final a in visibleApplications(all))
-    if (a.taskId == taskId)
-      for (final p in a.plots) p.plotId,
-};
-
 /// An application to store, with the stock consumption it books.
 typedef ApplicationRecord = ({SprayApplicationInfo application, List<StockMovement> stock});
 
