@@ -14,6 +14,7 @@ import '../day_text.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
 import '../spray/spray_texts.dart';
+import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
@@ -58,6 +59,7 @@ class WorkSessionScreen extends ConsumerWidget {
       );
     }
 
+    final task = ref.watch(tasksProvider).value?.where((t) => t.id == s.taskId).firstOrNull;
     final reversed = reversedSessions(all.value!);
     final isReversed = reversed.contains(s.id);
     // A change books a reversal and a new entry in its place (ADR-081).
@@ -159,6 +161,17 @@ class WorkSessionScreen extends ConsumerWidget {
             _LinkTile(
               text: sameWork(earlier, s) ? l10n.workRestoredHint : l10n.workChangedHint,
               to: earlier.id,
+            ),
+          // From what was done to its task, with materials and records (ADR-125).
+          if (task != null)
+            InsetGroup(
+              children: [
+                InsetRow(
+                  icon: Icons.task_alt,
+                  title: l10n.workTaskOf(taskTitle(task, types, language, l10n)),
+                  onTap: () => context.push('/tasks/${task.id}'),
+                ),
+              ],
             ),
           FactGroup(facts),
           InsetGroup(

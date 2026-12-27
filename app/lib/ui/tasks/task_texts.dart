@@ -138,11 +138,11 @@ Future<void> refreshTasks(AppServices services) async {
   await services.scheduler?.runNow();
 }
 
-/// Switches the work area between tasks and recorded work.
+/// The two halves of the one list of work: still open or done (ADR-125).
 class WorkAreaSwitch extends StatelessWidget implements PreferredSizeWidget {
-  const WorkAreaSwitch({required this.tasks, super.key});
+  const WorkAreaSwitch({required this.open, super.key});
 
-  final bool tasks;
+  final bool open;
 
   @override
   Size get preferredSize => const Size.fromHeight(60);
@@ -151,9 +151,9 @@ class WorkAreaSwitch extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return PageTabs<bool>(
-      tabs: {true: l10n.tasksTitle, false: l10n.workTitle},
-      current: tasks,
-      onChanged: (tasks) => context.go(tasks ? '/tasks' : '/work'),
+      tabs: {true: l10n.workTabOpen, false: l10n.workTabDone},
+      current: open,
+      onChanged: (open) => context.go(open ? '/tasks' : '/work'),
     );
   }
 }

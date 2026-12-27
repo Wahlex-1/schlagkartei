@@ -1947,3 +1947,21 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Eine neue App an einem älteren Server zeigt den Abschnitt „Mittel und Menge“ nicht und kann keine Pläne anlegen. Zuerst also den Server ausliefern, dann die App.
 - Die Warnung zum Lager rechnet bei `staff` ohne Entwürfe, bei `admin` mit.
 - Migration 0045, Drift-Schema 27.
+
+## ADR-125 · Ein Blatt zum Erledigen, eine Liste für offen und erledigt (27.12.2026)
+
+**Kontext:** An einer Aufgabe standen bis zu drei Knöpfe, die alle „fertig“ bedeuten: Aufzeichnung, „Arbeit nachtragen“ und „Als erledigt markieren“. Welcher der richtige war, hing von der Arbeitsart ab. Aufgaben und Arbeitsgänge standen in zwei Listen, erledigte Aufgaben hinter einem Schalter.
+
+**Entscheidung:**
+
+*Ein Knopf, ein Blatt* (ändert ADR-114 und ADR-118). „Erledigt“ öffnet für jede Aufgabe dasselbe Blatt mit den Feldern der schon erledigten Aufgabe (ADR-112): Schläge, Tag, Zeit, Personen, Maschine.
+- Gespeichert wird ein Arbeitseintrag statt einzelner Haken, ohne Zeit mit `source = check` (ADR-047). So steht fest, wer es wann war, und es lässt sich an einer Stelle berichtigen oder stornieren. Neue Tabellen, Felder oder Endpunkte braucht es nicht; alles läuft über die lokale Datenbank (Regel 1).
+- Dünger mit Menge aus der Aufgabe werden im selben Blatt aufgezeichnet. Die kurze Bestätigung aus ADR-114 ist dasselbe Blatt ohne Arbeitsteil, wenn die Arbeit schon gespeichert ist.
+- Bei Pflanzenschutz und bei Düngung ohne Dünger folgt das volle Formular. Tag, Personen, Maschine und Zeit des Blatts gehen mit. Eine angegebene Arbeitszeit wird vorher gespeichert: Wird das Formular abgebrochen, bleibt die Arbeit erhalten und die Aufzeichnung fehlt sichtbar, wie nach Live-Arbeit.
+- Mit einem Arbeitseintrag entstehen keine zusätzlichen Haken, sie würden dessen Storno überdauern.
+- Scheitert das Speichern, schickt der nächste Versuch dieselben Zeilen mit denselben IDs, eine schon gespeicherte Arbeit nicht noch einmal (Regel 3).
+- „Als erledigt markieren“ bleibt im Menü der Betriebsleitung für Aufgaben, deren restliche Schläge niemand mehr bearbeitet.
+
+*Eine Liste.* „Aufgaben“ und „Arbeitsgänge“ werden „Offen“ und „Erledigt“. Eine Aufgabe mit Arbeitseinträgen steht unter „Erledigt“ nur mit diesen, sonst stünde sie doppelt da. Das „+“ bietet in beiden Hälften dasselbe an. Die Adressen `/tasks` und `/work` bleiben.
+
+**Folgen:** Nur die App ändert sich. Abgehakte Einträge erscheinen häufiger in der Liste; in die Auswertungen gehen sie weiterhin nicht ein.

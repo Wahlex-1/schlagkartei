@@ -690,7 +690,7 @@ void main() {
         },
       ];
       await open(tester, at: '/tasks/t1');
-      expect(find.text(l10n.taskRecordApplication), findsOneWidget);
+      expect(find.text(l10n.taskFinish), findsOneWidget);
       expect(find.text(l10n.taskNeedsRecordHint), findsOneWidget);
       expect(tester.widget<CheckboxListTile>(find.byType(CheckboxListTile)).onChanged, isNull);
       expect(find.text(l10n.taskMarkDone), findsNothing);

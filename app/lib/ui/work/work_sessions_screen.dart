@@ -9,23 +9,29 @@ import '../../core/time.dart';
 import '../../core/units.dart';
 import '../../data/database.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../tasks/done_entries.dart';
+import '../../tasks/task.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
 import '../day_text.dart';
 import '../home_screen.dart';
 import '../messages.dart';
 import '../plots/plots_screen.dart';
+import '../products/product_texts.dart';
 import '../spray/spray_texts.dart';
+import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
+import '../tasks/task_tile.dart';
 import '../widgets/app_page.dart';
 import '../widgets/grouped_list.dart';
-import '../widgets/sheet.dart';
+import 'add_work.dart';
 import 'helper_counter.dart';
 import 'live_work_banner.dart';
 import 'work_session_screen.dart';
 import 'work_session_texts.dart';
 
-/// Recorded work, newest first (docs/SPEC.md §2, ADR-031).
+/// What was done, newest first: recorded work and the tasks finished without any
+/// (docs/SPEC.md §2, ADR-031, ADR-125).
 class WorkSessionsScreen extends ConsumerWidget {
   const WorkSessionsScreen({super.key});
 
@@ -34,15 +40,17 @@ class WorkSessionsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final services = ref.watch(servicesProvider);
     final sessions = ref.watch(workSessionsProvider);
-    // On the phone work can be started right away, also without a task
-    // (ADR-106); the web has no live work and books afterwards only.
-    void add() => services?.liveWork == null
-        ? unawaited(context.push('/work/new'))
-        : unawaited(_chooseAdd(context));
+    final done = doneEntries(
+      sessions: sessions.value ?? const [],
+      tasks: ref.watch(tasksProvider).value ?? const [],
+      progress: ref.watch(taskProgressProvider),
+      events: ref.watch(taskEventsProvider).value ?? const [],
+      today: berlinToday(),
+    );
 
     return AppPage(
       title: l10n.navWork,
-      bottom: const WorkAreaSwitch(tasks: false),
+      bottom: const WorkAreaSwitch(open: false),
       actions: [
         if (services?.scheduler != null)
           IconButton(
@@ -54,7 +62,7 @@ class WorkSessionsScreen extends ConsumerWidget {
           onSelected: (v) => context.push('/work/deleted'),
           itemBuilder: (_) => [PopupMenuItem(value: 'deleted', child: Text(l10n.workDeleted))],
         ),
-        AddAction(tooltip: l10n.workAdd, onPressed: add),
+        const AddWorkAction(),
       ],
       body: Column(
         children: [
@@ -63,13 +71,13 @@ class WorkSessionsScreen extends ConsumerWidget {
           Expanded(
             child: switch (sessions) {
               AsyncError(:final error) => Center(child: Text(errorText(l10n, error))),
-              AsyncData(:final value) when visibleSessions(value).isEmpty => EmptyState(
+              AsyncData() when done.isEmpty => EmptyState(
                 icon: Icons.history,
                 text: l10n.workIntro,
                 actionLabel: l10n.workAdd,
-                onAction: add,
+                onAction: () => context.push('/work/new'),
               ),
-              AsyncData(:final value) => _SessionList(all: value, shown: visibleSessions(value)),
+              AsyncData(:final value) => _DoneList(all: value, shown: done),
               _ => const Center(child: CircularProgressIndicator()),
             },
           ),
@@ -96,9 +104,12 @@ class DeletedWorkScreen extends ConsumerWidget {
         AsyncData(:final value) when deletedSessions(value).isEmpty => Center(
           child: Text(l10n.workDeletedEmpty),
         ),
-        AsyncData(:final value) => _SessionList(
+        AsyncData(:final value) => _DoneList(
           all: value,
-          shown: deletedSessions(value),
+          shown: [
+            for (final s in deletedSessions(value))
+              (day: berlinDay(s.startedAt), work: s, task: null),
+          ],
           swipe: false,
         ),
         _ => const Center(child: CircularProgressIndicator()),
@@ -110,12 +121,12 @@ class DeletedWorkScreen extends ConsumerWidget {
 /// Plots named in a line of the list; the others as "+3 more".
 const _plotsShown = 2;
 
-class _SessionList extends ConsumerWidget {
-  const _SessionList({required this.all, required this.shown, this.swipe = true});
+class _DoneList extends ConsumerWidget {
+  const _DoneList({required this.all, required this.shown, this.swipe = true});
 
-  /// All entries, for what is reversed; [shown] are the lines.
+  /// All work, for what is reversed; [shown] are the lines.
   final List<WorkSessionInfo> all;
-  final List<WorkSessionInfo> shown;
+  final List<DoneEntry> shown;
   final bool swipe;
 
   @override
@@ -131,13 +142,27 @@ class _SessionList extends ConsumerWidget {
     // After part of a plot, "whole plot" on a later day is the rest (ADR-079).
     final pass = passAreas(all, {for (final p in plots.values) p.id: plotAreaM2(p)});
     // A block per day, built lazily: the list holds years.
-    final days = [for (final s in shown) _dayOf(s)];
+    final missing = ref.watch(missingRecordsProvider);
     return ListView.builder(
       padding: EdgeInsets.only(top: 8, bottom: 24 + MediaQuery.paddingOf(context).bottom),
       itemCount: shown.length,
       itemBuilder: (context, i) {
-        final s = shown[i];
-        final first = i == 0 || days[i - 1] != days[i];
+        final (:day, :work, :task) = shown[i];
+        final first = i == 0 || shown[i - 1].day != day;
+        final last = i == shown.length - 1 || shown[i + 1].day != day;
+        Widget cell(Widget row) {
+          final cell = GroupedCell(first: first, last: last, child: row);
+          return first
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [GroupHeader(dayWords(l10n, day, locale)), cell],
+                )
+              : cell;
+        }
+
+        final s = work;
+        if (s == null) return cell(TaskTile(task: task!));
+        final type = workTypeName(types, s.workTypeId, language, l10n);
         final plotNames = {
           for (final r in s.segments)
             if (r.plotId case final id?) plots[id]?.name ?? l10n.sprayUnknown,
@@ -163,12 +188,7 @@ class _SessionList extends ConsumerWidget {
               _ when s.isCheck => Icons.checklist,
               _ => Icons.work_outline,
             }),
-            title: Text(
-              [
-                if (s.isReversal) l10n.applReversal,
-                workTypeName(types, s.workTypeId, language, l10n),
-              ].join(' · '),
-            ),
+            title: Text([if (s.isReversal) l10n.applReversal, task?.title ?? type].join(' · ')),
             subtitle: DefaultTextStyle.merge(
               overflow: TextOverflow.ellipsis,
               child: Column(
@@ -186,6 +206,7 @@ class _SessionList extends ConsumerWidget {
                     ),
                   Text(
                     [
+                      if (task?.title != null) type,
                       if (s.isCheck)
                         l10n.checkTicked
                       else ...[
@@ -199,6 +220,11 @@ class _SessionList extends ConsumerWidget {
                     maxLines: 2,
                   ),
                   if (s.people > 1) Text(crewText(l10n, crew, s.helpers), maxLines: 1),
+                  if (missing.containsKey(s.taskId))
+                    Text(
+                      l10n.recordMissing,
+                      style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    ),
                   if (s.syncState == RowSyncState.rejected)
                     Text(l10n.workRejected(s.rejectReason ?? ''), maxLines: 2),
                 ],
@@ -207,50 +233,8 @@ class _SessionList extends ConsumerWidget {
             onTap: () => context.push('/work/${s.id}'),
           ),
         );
-        final cell = GroupedCell(
-          first: first,
-          last: i == shown.length - 1 || days[i + 1] != days[i],
-          child: row,
-        );
-        return first
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [GroupHeader(dayWords(l10n, days[i], locale)), cell],
-              )
-            : cell;
+        return cell(row);
       },
     );
   }
-}
-
-/// The day in Berlin, as UTC midnight.
-DateTime _dayOf(WorkSessionInfo s) {
-  final t = AppTime.toBerlin(s.startedAt);
-  return DateTime.utc(t.year, t.month, t.day);
-}
-
-/// "Start now" or "Book afterwards" (ADR-106).
-Future<void> _chooseAdd(BuildContext context) async {
-  final l10n = AppLocalizations.of(context);
-  final route = await showAppSheet<String>(
-    context,
-    builder: (context) => SheetList(
-      title: Text(l10n.workAdd),
-      children: [
-        ListTile(
-          leading: const Icon(Icons.play_arrow_outlined),
-          title: Text(l10n.workStartNow),
-          subtitle: Text(l10n.workStartNowHint),
-          onTap: () => Navigator.pop(context, '/live/start'),
-        ),
-        ListTile(
-          leading: const Icon(Icons.edit_calendar_outlined),
-          title: Text(l10n.workBookLater),
-          subtitle: Text(l10n.workBookLaterHint),
-          onTap: () => Navigator.pop(context, '/work/new'),
-        ),
-      ],
-    ),
-  );
-  if (route != null && context.mounted) await context.push(route);
 }

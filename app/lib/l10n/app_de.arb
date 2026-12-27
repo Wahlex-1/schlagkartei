@@ -1118,14 +1118,6 @@
   "tasksTitle": "Aufgaben",
   "tasksEmpty": "Keine Aufgaben.",
   "tasksAllDone": "Alle Aufgaben erledigt.",
-  "tasksShowFinished": "Erledigte zeigen ({count})",
-  "@tasksShowFinished": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "taskAdd": "Aufgabe anlegen",
   "taskEdit": "Aufgabe bearbeiten",
   "taskSaved": "Aufgabe gespeichert",
@@ -1238,15 +1230,6 @@
       }
     }
   },
-  "recordForAllOpen": "Für alle {count} offenen Schläge zusammen",
-  "@recordForAllOpen": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recordWithout": "Ohne Aufzeichnung abhaken",
   "recordWithoutHint": "Zum Beispiel, wenn sie schon woanders steht. An der Aufgabe steht dann „Aufzeichnung fehlt“.",
   "recordLater": "Später erfassen",
   "recordWithoutTask": "Aufzeichnung ohne Aufgabe",
@@ -1339,7 +1322,6 @@
       }
     }
   },
-  "taskRecordApplication": "Anwendung erfassen",
   "taskComment": "Kommentar",
   "taskCommentLabel": "Text",
   "taskComments": "Kommentare",
@@ -4284,10 +4266,6 @@
   "plotAzimuthInvalid": "Bitte eine Gradzahl von 0 bis unter 360 eingeben.",
   "plotParcelsMissing": "Bitte mindestens ein Flurstück wählen.",
   "sprayValueTooLarge": "Der Wert ist sehr groß. Bitte prüfen.",
-  "workStartNow": "Jetzt starten",
-  "workStartNowHint": "Läuft mit, auch ohne Aufgabe.",
-  "workBookLater": "Nachtragen",
-  "workBookLaterHint": "Erledigte Arbeit mit Tag und Uhrzeit eintragen.",
   "liveNoTaskHint": "Ohne Aufgabe. Die Betriebsleitung kann die Aufgabe später dazu anlegen.",
   "workAddTask": "Aufgabe dazu anlegen",
   "workBookedToTask": "Aufgabe angelegt und die Arbeit ihr zugeordnet.",
@@ -4720,7 +4698,7 @@
   "plotsIntroOthers": "Hier stehen die Schläge, sobald die Betriebsleitung sie anlegt.",
   "tasksIntro": "Hier planen Sie Arbeiten: was, auf welchem Schlag, bis wann und wer.",
   "tasksIntroOthers": "Hier stehen Ihre Aufgaben, sobald die Betriebsleitung welche anlegt.",
-  "workIntro": "Hier steht, wer wann auf welchem Schlag gearbeitet hat.",
+  "workIntro": "Hier steht, was gemacht wurde: wer, wann und auf welchem Schlag.",
   "applIntro": "Hier steht jede ausgebrachte Spritzung mit Mitteln, Menge und Schlägen.",
   "productsIntro": "Hier stehen die Mittel und Dünger, die der Betrieb nutzt.",
   "machinesIntro": "Hier stehen Schlepper und Geräte mit Stunden, Mängeln und Wartung.",
@@ -4799,5 +4777,20 @@
       }
     }
   },
-  "reportSeasonLabel": "Saison"
+  "reportSeasonLabel": "Saison",
+  "taskFinish": "Erledigt",
+  "finishTimesPerPlot": "Zeiten je Schlag eintragen",
+  "finishWithoutRecord": "Ohne Aufzeichnung speichern",
+  "finishNextSpray": "Als Nächstes folgt die Aufzeichnung: BBCH, Beginn und was sonst noch fehlt.",
+  "finishNextFertiliser": "Als Nächstes folgt die Aufzeichnung: Dünger und Menge.",
+  "workTabOpen": "Offen",
+  "workTabDone": "Erledigt",
+  "workTaskOf": "Aufgabe: {title}",
+  "@workTaskOf": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  }
 }

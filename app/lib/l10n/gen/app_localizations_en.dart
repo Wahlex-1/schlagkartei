@@ -1697,11 +1697,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasksAllDone => 'All tasks done.';
 
   @override
-  String tasksShowFinished(int count) {
-    return 'Show finished ($count)';
-  }
-
-  @override
   String get taskAdd => 'New task';
 
   @override
@@ -1898,14 +1893,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String recordForAllOpen(int count) {
-    return 'For all $count open plots together';
-  }
-
-  @override
-  String get recordWithout => 'Tick off without a record';
-
-  @override
   String get recordWithoutHint =>
       'For example if it is kept elsewhere. The task then says “Record missing”.';
 
@@ -2052,9 +2039,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String taskPlotDoneByHand(String name) {
     return 'ticked by hand: $name';
   }
-
-  @override
-  String get taskRecordApplication => 'Record application';
 
   @override
   String get taskComment => 'Comment';
@@ -6482,18 +6466,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sprayValueTooLarge => 'This value is very large. Please check it.';
 
   @override
-  String get workStartNow => 'Start now';
-
-  @override
-  String get workStartNowHint => 'Records as you work, also without a task.';
-
-  @override
-  String get workBookLater => 'Add afterwards';
-
-  @override
-  String get workBookLaterHint => 'Enter finished work with day and time.';
-
-  @override
   String get liveNoTaskHint => 'Without a task. The farm manager can add the task later.';
 
   @override
@@ -7076,7 +7048,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tasksIntroOthers => 'Your tasks appear here once the farm manager adds some.';
 
   @override
-  String get workIntro => 'Who worked when on which plot is listed here.';
+  String get workIntro => 'What was done is listed here: who, when and on which plot.';
 
   @override
   String get applIntro =>
@@ -7188,4 +7160,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportSeasonLabel => 'Season';
+
+  @override
+  String get taskFinish => 'Done';
+
+  @override
+  String get finishTimesPerPlot => 'Enter times per plot';
+
+  @override
+  String get finishWithoutRecord => 'Save without a record';
+
+  @override
+  String get finishNextSpray => 'The record comes next: BBCH, start and whatever is still missing.';
+
+  @override
+  String get finishNextFertiliser => 'The record comes next: fertiliser and amount.';
+
+  @override
+  String get workTabOpen => 'Open';
+
+  @override
+  String get workTabDone => 'Done';
+
+  @override
+  String workTaskOf(String title) {
+    return 'Task: $title';
+  }
 }

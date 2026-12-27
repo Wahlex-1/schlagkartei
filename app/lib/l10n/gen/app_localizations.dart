@@ -2956,12 +2956,6 @@ abstract class AppLocalizations {
   /// **'Alle Aufgaben erledigt.'**
   String get tasksAllDone;
 
-  /// No description provided for @tasksShowFinished.
-  ///
-  /// In de, this message translates to:
-  /// **'Erledigte zeigen ({count})'**
-  String tasksShowFinished(int count);
-
   /// No description provided for @taskAdd.
   ///
   /// In de, this message translates to:
@@ -3298,18 +3292,6 @@ abstract class AppLocalizations {
   /// **'Aufzeichnung erfassen: {plots}'**
   String recordForPlots(String plots);
 
-  /// No description provided for @recordForAllOpen.
-  ///
-  /// In de, this message translates to:
-  /// **'Für alle {count} offenen Schläge zusammen'**
-  String recordForAllOpen(int count);
-
-  /// No description provided for @recordWithout.
-  ///
-  /// In de, this message translates to:
-  /// **'Ohne Aufzeichnung abhaken'**
-  String get recordWithout;
-
   /// No description provided for @recordWithoutHint.
   ///
   /// In de, this message translates to:
@@ -3573,12 +3555,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'von Hand abgehakt: {name}'**
   String taskPlotDoneByHand(String name);
-
-  /// No description provided for @taskRecordApplication.
-  ///
-  /// In de, this message translates to:
-  /// **'Anwendung erfassen'**
-  String get taskRecordApplication;
 
   /// No description provided for @taskComment.
   ///
@@ -10966,30 +10942,6 @@ abstract class AppLocalizations {
   /// **'Der Wert ist sehr groß. Bitte prüfen.'**
   String get sprayValueTooLarge;
 
-  /// No description provided for @workStartNow.
-  ///
-  /// In de, this message translates to:
-  /// **'Jetzt starten'**
-  String get workStartNow;
-
-  /// No description provided for @workStartNowHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Läuft mit, auch ohne Aufgabe.'**
-  String get workStartNowHint;
-
-  /// No description provided for @workBookLater.
-  ///
-  /// In de, this message translates to:
-  /// **'Nachtragen'**
-  String get workBookLater;
-
-  /// No description provided for @workBookLaterHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Erledigte Arbeit mit Tag und Uhrzeit eintragen.'**
-  String get workBookLaterHint;
-
   /// No description provided for @liveNoTaskHint.
   ///
   /// In de, this message translates to:
@@ -11983,7 +11935,7 @@ abstract class AppLocalizations {
   /// No description provided for @workIntro.
   ///
   /// In de, this message translates to:
-  /// **'Hier steht, wer wann auf welchem Schlag gearbeitet hat.'**
+  /// **'Hier steht, was gemacht wurde: wer, wann und auf welchem Schlag.'**
   String get workIntro;
 
   /// No description provided for @applIntro.
@@ -12165,6 +12117,54 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Saison'**
   String get reportSeasonLabel;
+
+  /// No description provided for @taskFinish.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt'**
+  String get taskFinish;
+
+  /// No description provided for @finishTimesPerPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeiten je Schlag eintragen'**
+  String get finishTimesPerPlot;
+
+  /// No description provided for @finishWithoutRecord.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Aufzeichnung speichern'**
+  String get finishWithoutRecord;
+
+  /// No description provided for @finishNextSpray.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Nächstes folgt die Aufzeichnung: BBCH, Beginn und was sonst noch fehlt.'**
+  String get finishNextSpray;
+
+  /// No description provided for @finishNextFertiliser.
+  ///
+  /// In de, this message translates to:
+  /// **'Als Nächstes folgt die Aufzeichnung: Dünger und Menge.'**
+  String get finishNextFertiliser;
+
+  /// No description provided for @workTabOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Offen'**
+  String get workTabOpen;
+
+  /// No description provided for @workTabDone.
+  ///
+  /// In de, this message translates to:
+  /// **'Erledigt'**
+  String get workTabDone;
+
+  /// No description provided for @workTaskOf.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufgabe: {title}'**
+  String workTaskOf(String title);
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

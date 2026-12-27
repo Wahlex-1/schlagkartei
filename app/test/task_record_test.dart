@@ -42,6 +42,7 @@ import 'package:schlagkartei/ui/widgets/form_parts.dart';
 import 'package:schlagkartei/ui/work/live_work_screen.dart';
 import 'package:schlagkartei/ui/work/work_session_edit_screen.dart';
 import 'package:schlagkartei/ui/work/work_session_texts.dart';
+import 'package:schlagkartei/ui/work/work_sessions_screen.dart';
 import 'package:schlagkartei/work/live_work.dart';
 import 'package:schlagkartei/work/work_master.dart';
 import 'package:schlagkartei/work/work_session.dart';
@@ -67,6 +68,9 @@ class _Server {
 
   /// Replanted: its period has ended, a new plot follows (ADR-003).
   var replanted = false;
+
+  /// Changes of this table are not taken.
+  String? failing;
   final rows = <String, List<Json>>{};
   final pushed = <(String, Json)>[];
 
@@ -210,6 +214,7 @@ class _Server {
         return of('work_sessions');
       case '/api/v1/sync/push':
         final changes = ((body! as Map)['changes'] as List).cast<Map<String, dynamic>>();
+        if (changes.any((c) => c['table'] == failing)) return null;
         for (final c in changes) {
           final payload = c['payload'] as Json;
           pushed.add((c['table'] as String, payload));
@@ -225,15 +230,17 @@ class _Server {
     }
   }
 
-  http.Client get client => MockClient(
-    (request) async => http.Response(
-      jsonEncode(
-        _answer(request.url, request.body.isEmpty ? null : jsonDecode(request.body) as Object?),
-      ),
-      200,
+  http.Client get client => MockClient((request) async {
+    final answer = _answer(
+      request.url,
+      request.body.isEmpty ? null : jsonDecode(request.body) as Object?,
+    );
+    return http.Response(
+      jsonEncode(answer),
+      answer == null ? 503 : 200,
       headers: {'content-type': 'application/json; charset=utf-8'},
-    ),
-  );
+    );
+  });
 }
 
 /// The app of a staff member: everything goes to the local database.
@@ -479,6 +486,7 @@ void main() {
       initialLocation: at,
       routes: [
         GoRoute(path: '/tasks', builder: (_, _) => const TasksScreen()),
+        GoRoute(path: '/work', builder: (_, _) => const WorkSessionsScreen()),
         GoRoute(
           path: '/tasks/:id',
           builder: (_, s) => TaskScreen(taskId: s.pathParameters['id']!),
@@ -486,8 +494,11 @@ void main() {
         GoRoute(path: '/live', builder: (_, _) => const LiveWorkScreen()),
         GoRoute(
           path: '/spray-applications/new',
-          builder: (_, s) =>
-              SprayApplicationEditScreen(taskId: s.uri.queryParameters['task'], plotIds: plots(s)),
+          builder: (_, s) => SprayApplicationEditScreen(
+            taskId: s.uri.queryParameters['task'],
+            plotIds: plots(s),
+            stated: s.extra as TaskWork?,
+          ),
         ),
         GoRoute(
           path: '/spray-applications/:id',
@@ -495,8 +506,11 @@ void main() {
         ),
         GoRoute(
           path: '/fertilising/records/new',
-          builder: (_, s) =>
-              FertRecordScreen(taskId: s.uri.queryParameters['task'], plotIds: plots(s)),
+          builder: (_, s) => FertRecordScreen(
+            taskId: s.uri.queryParameters['task'],
+            plotIds: plots(s),
+            stated: s.extra as TaskWork?,
+          ),
         ),
         GoRoute(
           path: '/work/:id/edit',
@@ -600,9 +614,31 @@ void main() {
       await show(tester, services, at, features: features);
     }
 
+    Future<void> pickYesterday(WidgetTester tester) async {
+      final day = berlinDay(AppTime.nowUtc()).subtract(const Duration(days: 1));
+      await tester.tap(find.widgetWithText(PickField, l10n.taskDoneOnLabel));
+      await tester.pumpAndSettle();
+      if (day.month != berlinDay(AppTime.nowUtc()).month) {
+        await tester.tap(find.byIcon(Icons.chevron_left));
+        await tester.pumpAndSettle();
+      }
+      await tap(tester, '${day.day}');
+      await tap(tester, 'OK');
+    }
+
+    Future<void> enterHour(WidgetTester tester, String hour) async {
+      await tester.tap(find.byIcon(Icons.keyboard_outlined));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField).at(find.byType(TextField).evaluate().length - 2),
+        hour,
+      );
+      await tester.pumpAndSettle();
+    }
+
     Future<void> menuDone(WidgetTester tester) async {
-      // In plain sight, not in the menu (ADR-118).
-      await tap(tester, l10n.taskMarkDone);
+      // One button for every task (ADR-125).
+      await tap(tester, l10n.taskFinish);
     }
 
     testWidgets('a task still names a plot that was replanted since', (tester) async {
@@ -618,19 +654,74 @@ void main() {
       expect(find.textContaining('3,00 ha'), findsOneWidget);
     });
 
-    testWidgets('one clear next step: the record where one belongs to the task', (tester) async {
-      for (final (type, primary) in [
-        ('pruning', l10n.liveStartButton),
-        ('plant_protection', l10n.taskRecordApplication),
-        ('fertilising', l10n.fertRecordAdd),
-      ]) {
+    testWidgets('every task is finished with the same button', (tester) async {
+      for (final type in ['pruning', 'plant_protection', 'fertilising']) {
         server = _Server()..tasks = [_task('t1', type)];
         await open(tester);
         final filled = find.bySubtype<FilledButton>();
         expect(filled, findsOneWidget, reason: type);
-        expect(find.descendant(of: filled, matching: find.text(primary)), findsOneWidget);
+        expect(find.descendant(of: filled, matching: find.text(l10n.taskFinish)), findsOneWidget);
+        expect(find.text(l10n.workAdd), findsNothing);
         await tester.pumpWidget(const SizedBox());
       }
+    });
+
+    testWidgets('ordinary work: one tap more and it is done, without a time', (tester) async {
+      server.tasks = [_task('t1', 'pruning')];
+      await open(tester);
+      await menuDone(tester);
+      expect(find.text(l10n.finishWithoutRecord), findsNothing);
+      await tap(tester, l10n.save);
+      final [work] = server.pushedTo('work_sessions');
+      expect((work['source'], work['task_id']), (checkSource, 't1'));
+      expect(work['crew_user_ids'], ['u']);
+      expect(work['records'], hasLength(2));
+      expect(server.pushed, hasLength(1));
+      expect(find.textContaining(l10n.taskDoneOnDay('')), findsOneWidget);
+      // The entry can be opened, to correct it or take it back.
+      expect(find.textContaining(l10n.checkTicked), findsOneWidget);
+    });
+
+    testWidgets('only some plots, with hours: the others stay open', (tester) async {
+      server.tasks = [_task('t1', 'pruning')];
+      await open(tester);
+      await menuDone(tester);
+      await tap(tester, 'Sonnenhang');
+      await tap(tester, l10n.taskDoneTimeHours);
+      await tester.enterText(find.widgetWithText(TextField, l10n.doneHoursPerPerson), 'x');
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.save);
+      expect(server.pushed, isEmpty);
+      await tester.enterText(find.widgetWithText(TextField, l10n.doneHoursPerPerson), '1,5');
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.save);
+      final [work] = server.pushedTo('work_sessions');
+      final [row] = (work['records']! as List).cast<Map<String, Object?>>();
+      expect((work['source'], row['plot_id'], row['field_time_s']), (hoursSource, 'p1', 5400));
+      expect(find.textContaining(l10n.taskDoneOnDay('')), findsNothing);
+      expect(find.text(l10n.taskFinish), findsOneWidget);
+    });
+
+    testWidgets('a failed attempt sends the same entry again, not a second one', (tester) async {
+      server
+        ..tasks = [_task('t1', 'fertilising', fert: 'f1')]
+        ..failing = 'fertiliser_records';
+      await open(tester);
+      await menuDone(tester);
+      await tap(tester, l10n.taskDoneTimeHours);
+      await tester.enterText(find.widgetWithText(TextField, l10n.doneHoursPerPerson), '2');
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.save);
+      expect(server.pushedTo('work_sessions'), hasLength(1));
+      expect(server.pushedTo('fertiliser_records'), isEmpty);
+      await tap(tester, 'OK');
+      server.failing = null;
+      await tap(tester, l10n.save);
+      expect(server.pushedTo('work_sessions'), hasLength(1));
+      expect(server.pushedTo('fertiliser_records'), hasLength(2));
+      // The work finished the plots.
+      expect(server.pushedTo('task_events'), isEmpty);
+      expect(find.text(l10n.recordMissing), findsNothing);
     });
 
     testWidgets('the list names two people and how many more, only for admin', (tester) async {
@@ -647,52 +738,69 @@ void main() {
       expect(find.text(' +2'), findsNothing);
     });
 
-    testWidgets('ticking plant protection asks; closing changes nothing, without ticks', (
-      tester,
-    ) async {
+    testWidgets('ticking plant protection asks; closing changes nothing', (tester) async {
       server.tasks = [_task('t1', 'plant_protection')];
       await open(tester);
       await tap(tester, 'Kirchberg');
-      expect(find.text(l10n.recordDueTitle), findsOneWidget);
+      expect(find.text(l10n.finishNextSpray), findsOneWidget);
       await tap(tester, l10n.cancel);
       expect(server.pushed, isEmpty);
       await tap(tester, 'Kirchberg');
-      await tap(tester, l10n.recordWithout);
-      final [event] = server.pushedTo('task_events');
-      expect((event['kind'], event['plot_id']), ('plot_done', 'p1'));
+      await tester.ensureVisible(find.text(l10n.finishWithoutRecord));
+      await tap(tester, l10n.finishWithoutRecord);
+      final [work] = server.pushedTo('work_sessions');
+      expect((work['records']! as List).map((r) => (r as Map)['plot_id']), ['p1']);
       expect(server.pushed, hasLength(1));
     });
 
-    testWidgets('the record of all open plots finishes the task, the start is asked for', (
+    testWidgets('the record finishes the task: day and time of the sheet are taken over', (
       tester,
     ) async {
-      server.tasks = [_task('t1', 'plant_protection')];
-      await open(tester);
-      await tap(tester, 'Kirchberg');
-      await tap(tester, l10n.recordForAllOpen(2));
-      await tap(tester, l10n.sprayProductAdd);
-      await tap(tester, 'Netzschwefel');
-      await tester.enterText(field(l10n.sprayDose('kg')), '2');
-      await tester.enterText(field(l10n.applBbch), '61');
-      await tester.pumpAndSettle();
-      await tap(tester, l10n.save);
-      expect(find.text(l10n.applStartRequired), findsOneWidget);
-      expect(server.pushed, isEmpty);
-
-      await tester.tap(find.text(l10n.applStart));
-      await tester.pumpAndSettle();
-      await tap(tester, 'OK');
-      await tap(tester, 'OK');
-      await tap(tester, l10n.save);
-      expect(find.text('Anwendung'), findsOneWidget);
-      final [application] = server.pushedTo('spray_applications');
-      expect(application['task_id'], 't1');
-      expect(application['plots'], hasLength(2));
-      expect(server.pushedTo('stock_movements').single['quantity'], -6);
-      expect(
-        [for (final e in server.pushedTo('task_events')) (e['kind'], e['plot_id'])],
-        [('plot_done', 'p1'), ('plot_done', 'p2')],
-      );
+      for (final timed in [false, true]) {
+        server = _Server()..tasks = [_task('t1', 'plant_protection')];
+        await open(tester);
+        await menuDone(tester);
+        await pickYesterday(tester);
+        if (timed) {
+          for (final label in [l10n.timeFrom, l10n.timeTo]) {
+            await tester.tap(find.widgetWithText(PickField, label));
+            await tester.pumpAndSettle();
+            if (label == l10n.timeTo) await enterHour(tester, '09');
+            await tap(tester, 'OK');
+          }
+        }
+        await tap(tester, l10n.taskDoneNext);
+        // Work is kept with a time only.
+        expect(server.pushedTo('work_sessions'), hasLength(timed ? 1 : 0));
+        await tap(tester, l10n.sprayProductAdd);
+        await tap(tester, 'Netzschwefel');
+        await tester.enterText(field(l10n.sprayDose('kg')), '2');
+        await tester.enterText(field(l10n.applBbch), '61');
+        await tester.pumpAndSettle();
+        await tap(tester, l10n.save);
+        if (!timed) {
+          expect(find.text(l10n.applStartRequired), findsOneWidget);
+          expect(server.pushed, isEmpty);
+          await tester.tap(find.text(l10n.applStart));
+          await tester.pumpAndSettle();
+          await tap(tester, 'OK');
+          await tap(tester, 'OK');
+          await tap(tester, l10n.save);
+        }
+        expect(find.text('Anwendung'), findsOneWidget);
+        final [application] = server.pushedTo('spray_applications');
+        expect(application['task_id'], 't1');
+        expect(application['plots'], hasLength(2));
+        expect(
+          berlinDay(DateTime.parse('${application['started_at']}').toUtc()),
+          berlinDay(AppTime.nowUtc()).subtract(const Duration(days: 1)),
+        );
+        expect(server.pushedTo('stock_movements').single['quantity'], -6);
+        expect([
+          for (final e in server.pushedTo('task_events')) (e['kind'], e['plot_id']),
+        ], timed ? isEmpty : [('plot_done', 'p1'), ('plot_done', 'p2')]);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('a planned fertilising is confirmed with changed amount', (tester) async {
@@ -750,7 +858,8 @@ void main() {
       expect(find.text(l10n.recordMissing), findsOneWidget);
       expect(find.text(l10n.recordMissingFor('Kirchberg, Sonnenhang')), findsOneWidget);
       await tap(tester, l10n.recordAddMissing);
-      expect(find.text(l10n.recordWithout), findsNothing);
+      expect(find.text(l10n.finishWithoutRecord), findsNothing);
+      expect(find.text(l10n.taskDoneTime), findsNothing);
       await tap(tester, l10n.save);
       expect(find.text(l10n.recordMissing), findsNothing);
       // The ticks were there already.
@@ -785,8 +894,10 @@ void main() {
         ..tick('t1', 'p2', before);
       await open(tester, at: '/tasks');
       expect(find.text(l10n.recordMissing.toUpperCase()), findsNothing);
-      await tester.tap(find.byType(Switch));
-      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+      // It stands among what was done.
+      await tap(tester, l10n.workTabDone);
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
       expect(find.textContaining(l10n.recordMissing), findsNothing);
     });
 
@@ -798,8 +909,7 @@ void main() {
         server = _Server()..tasks = [_task('t1', type)];
         await open(tester);
         await menuDone(tester);
-        await tester.tap(find.textContaining('Aufzeichnung erfassen:'));
-        await tester.pumpAndSettle();
+        await tap(tester, l10n.taskDoneNext);
         expect(find.text(form), findsWidgets);
         expect(server.pushedTo(table), isEmpty);
         await tester.pumpWidget(const SizedBox());
@@ -810,8 +920,7 @@ void main() {
       server.tasks = [_task('t1', 'mating_disruption')];
       await open(tester);
       await menuDone(tester);
-      await tester.tap(find.textContaining('Aufzeichnung erfassen:'));
-      await tester.pumpAndSettle();
+      await tap(tester, l10n.taskDoneNext);
       await tap(tester, l10n.sprayProductAdd);
       await tap(tester, 'RAK 1+2 M');
       // The authorised number of dispensers per hectare is suggested.

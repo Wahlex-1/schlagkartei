@@ -13,6 +13,7 @@ import 'auth/enroll_link.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'land/land.dart';
 import 'tasks/done_task.dart';
+import 'tasks/task_record.dart';
 import 'ui/admin/cadastre_screen.dart';
 import 'ui/admin/farm_screen.dart';
 import 'ui/admin/guidance_export_screen.dart';
@@ -208,6 +209,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   taskId: state.uri.queryParameters['task'],
                   plotIds: state.uri.queryParameters['plots']?.split(','),
                   draft: state.extra is DoneTaskDraft ? state.extra! as DoneTaskDraft : null,
+                  stated: state.extra is TaskWork ? state.extra! as TaskWork : null,
                 ),
               ),
               GoRoute(
@@ -245,6 +247,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                   taskId: state.uri.queryParameters['task'],
                   plotIds: state.uri.queryParameters['plots']?.split(','),
                   draft: state.extra is DoneTaskDraft ? state.extra! as DoneTaskDraft : null,
+                  stated: state.extra is TaskWork ? state.extra! as TaskWork : null,
                 ),
               ),
               GoRoute(

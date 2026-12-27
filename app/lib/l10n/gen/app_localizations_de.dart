@@ -1703,11 +1703,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tasksAllDone => 'Alle Aufgaben erledigt.';
 
   @override
-  String tasksShowFinished(int count) {
-    return 'Erledigte zeigen ($count)';
-  }
-
-  @override
   String get taskAdd => 'Aufgabe anlegen';
 
   @override
@@ -1904,14 +1899,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String recordForAllOpen(int count) {
-    return 'Für alle $count offenen Schläge zusammen';
-  }
-
-  @override
-  String get recordWithout => 'Ohne Aufzeichnung abhaken';
-
-  @override
   String get recordWithoutHint =>
       'Zum Beispiel, wenn sie schon woanders steht. An der Aufgabe steht dann „Aufzeichnung fehlt“.';
 
@@ -2058,9 +2045,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String taskPlotDoneByHand(String name) {
     return 'von Hand abgehakt: $name';
   }
-
-  @override
-  String get taskRecordApplication => 'Anwendung erfassen';
 
   @override
   String get taskComment => 'Kommentar';
@@ -6501,18 +6485,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sprayValueTooLarge => 'Der Wert ist sehr groß. Bitte prüfen.';
 
   @override
-  String get workStartNow => 'Jetzt starten';
-
-  @override
-  String get workStartNowHint => 'Läuft mit, auch ohne Aufgabe.';
-
-  @override
-  String get workBookLater => 'Nachtragen';
-
-  @override
-  String get workBookLaterHint => 'Erledigte Arbeit mit Tag und Uhrzeit eintragen.';
-
-  @override
   String get liveNoTaskHint =>
       'Ohne Aufgabe. Die Betriebsleitung kann die Aufgabe später dazu anlegen.';
 
@@ -7100,7 +7072,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hier stehen Ihre Aufgaben, sobald die Betriebsleitung welche anlegt.';
 
   @override
-  String get workIntro => 'Hier steht, wer wann auf welchem Schlag gearbeitet hat.';
+  String get workIntro => 'Hier steht, was gemacht wurde: wer, wann und auf welchem Schlag.';
 
   @override
   String get applIntro => 'Hier steht jede ausgebrachte Spritzung mit Mitteln, Menge und Schlägen.';
@@ -7210,4 +7182,31 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reportSeasonLabel => 'Saison';
+
+  @override
+  String get taskFinish => 'Erledigt';
+
+  @override
+  String get finishTimesPerPlot => 'Zeiten je Schlag eintragen';
+
+  @override
+  String get finishWithoutRecord => 'Ohne Aufzeichnung speichern';
+
+  @override
+  String get finishNextSpray =>
+      'Als Nächstes folgt die Aufzeichnung: BBCH, Beginn und was sonst noch fehlt.';
+
+  @override
+  String get finishNextFertiliser => 'Als Nächstes folgt die Aufzeichnung: Dünger und Menge.';
+
+  @override
+  String get workTabOpen => 'Offen';
+
+  @override
+  String get workTabDone => 'Erledigt';
+
+  @override
+  String workTaskOf(String title) {
+    return 'Aufgabe: $title';
+  }
 }

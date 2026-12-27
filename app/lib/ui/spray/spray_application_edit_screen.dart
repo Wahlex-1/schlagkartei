@@ -56,7 +56,7 @@ import 'use_rules_view.dart';
 /// Records a plant protection application, prefilled from [taskId] if given
 /// (docs/SPEC.md §8, ADR-028). Writes locally on mobile (rule 1).
 class SprayApplicationEditScreen extends ConsumerWidget {
-  const SprayApplicationEditScreen({this.taskId, this.plotIds, this.draft, super.key});
+  const SprayApplicationEditScreen({this.taskId, this.plotIds, this.draft, this.stated, super.key});
 
   /// The task this record belongs to (ADR-112, ADR-114); its plots without one and
   /// what recorded work tells are filled in.
@@ -64,6 +64,9 @@ class SprayApplicationEditScreen extends ConsumerWidget {
 
   /// Plots to tick; else all of the task without a record.
   final List<String>? plotIds;
+
+  /// Day, people and machine as just entered (ADR-125); else recorded work tells them.
+  final TaskWork? stated;
 
   /// A finished task to store together with the application (ADR-112).
   final DoneTaskDraft? draft;
@@ -113,7 +116,9 @@ class SprayApplicationEditScreen extends ConsumerWidget {
             !((task?.needsRecord ?? false) && progress?.plots[id] == PlotProgress.done))
           id,
     ];
-    final work = task == null ? null : taskWork(task.id, sessions?.value ?? const [], wanted);
+    final work = task == null
+        ? null
+        : stated ?? taskWork(task.id, sessions?.value ?? const [], wanted);
     final me = ref.read(servicesProvider)?.session;
     final crew = draft?.crewIds ?? work?.crewIds ?? const <String>[];
     return _ApplicationForm(

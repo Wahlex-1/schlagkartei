@@ -646,7 +646,7 @@ void main() {
       expect(find.text(l10n.needTitle), findsOneWidget);
       // Work can be started for it, and the record is one tap away.
       expect(find.text(l10n.liveStartButton), findsOneWidget);
-      expect(find.text(l10n.taskRecordApplication), findsOneWidget);
+      expect(find.text(l10n.taskFinish), findsOneWidget);
       expect(find.bySubtype<FilledButton>(), findsOneWidget);
     });
 
@@ -669,17 +669,14 @@ void main() {
       expect(find.text(l10n.sprayProductTotal('1,5 l', '4,5 l')), findsOneWidget);
       expect(find.text('2,00 ha · 3 l'), findsOneWidget);
       expect(find.text(l10n.needTitle), findsNothing);
-      expect(find.text(l10n.taskRecordApplication), findsNothing);
+      expect(find.text(l10n.taskFinish), findsOneWidget);
       expect(find.text(l10n.taskEdit), findsNothing);
     });
   });
 
   testWidgets('form, page and confirmation fit a small phone with large text', (tester) async {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    for (final (type, material, record) in [
-      ('plant_protection', 'sulphur', l10n.taskRecordApplication),
-      ('fertilising', 'kas', l10n.fertRecordAdd),
-    ]) {
+    for (final (type, material) in [('plant_protection', 'sulphur'), ('fertilising', 'kas')]) {
       server = _Server()
         ..tasks = [
           _task(
@@ -696,8 +693,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '$type $at');
         if (at == '/tasks/t1') {
-          await tap(tester, find.text(record));
-          expect(tester.takeException(), isNull, reason: record);
+          await tap(tester, find.text(l10n.taskFinish));
+          expect(tester.takeException(), isNull, reason: 'finishing $type');
         }
         await tester.pumpWidget(const SizedBox());
       }
@@ -711,7 +708,7 @@ void main() {
         _task('fertilising', materials: [_material('kas', 150), _material('kali', 300.5)]),
       ];
       await open(tester, '/tasks/t1');
-      await tap(tester, find.text(l10n.fertRecordAdd));
+      await tap(tester, find.text(l10n.taskFinish));
       expect(find.text('KAS 300 kg · Patentkali 601 kg'), findsWidgets);
       await tap(tester, find.text(l10n.save));
       final records = server.pushedTo('fertiliser_records');
@@ -735,7 +732,7 @@ void main() {
         _task('fertilising', materials: [_material('kas', 150), _material('kali', 300)]),
       ];
       await open(tester, '/tasks/t1');
-      await tap(tester, find.text(l10n.fertRecordAdd));
+      await tap(tester, find.text(l10n.taskFinish));
       await enter(tester, find.widgetWithText(TextField, l10n.fertAmountPerHa).last, 'x');
       expect(find.text(l10n.fertAmountRequired), findsOneWidget);
       await tap(tester, find.text(l10n.save));
@@ -757,7 +754,8 @@ void main() {
           ),
         ];
       await open(tester, '/tasks/t1');
-      await tap(tester, find.text(l10n.taskRecordApplication));
+      await tap(tester, find.text(l10n.taskFinish));
+      await tap(tester, find.text(l10n.taskDoneNext));
       expect(text(tester, l10n.sprayDose('kg')), '2');
       expect(text(tester, l10n.applWater), '400');
       expect(text(tester, l10n.sprayShare), '50');

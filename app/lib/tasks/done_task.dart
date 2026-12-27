@@ -179,7 +179,10 @@ class DoneTaskDraft {
 /// request got lost and nothing was changed since, the same request goes out again
 /// and the server recognises it, so nothing is stored twice (rule 3, ADR-112).
 class DoneTaskSender {
-  final String taskId = newId();
+  /// [taskId] of a task that exists already (ADR-125); else a new one.
+  DoneTaskSender({String? taskId}) : taskId = taskId ?? newId();
+
+  final String taskId;
   Map<String, Object?>? _last;
 
   /// [request], or the one sent before if it says the same with other row ids.

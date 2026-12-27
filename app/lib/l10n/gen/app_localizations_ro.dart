@@ -1713,11 +1713,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get tasksAllDone => 'Toate sarcinile sunt efectuate.';
 
   @override
-  String tasksShowFinished(int count) {
-    return 'Afișați efectuate ($count)';
-  }
-
-  @override
   String get taskAdd => 'Creați sarcină';
 
   @override
@@ -1914,14 +1909,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String recordForAllOpen(int count) {
-    return 'Pentru toate parcelele deschise împreună ($count)';
-  }
-
-  @override
-  String get recordWithout => 'Bifați fără evidență';
-
-  @override
   String get recordWithoutHint =>
       'De exemplu, dacă există deja în altă parte. La sarcină va apărea „Evidența lipsește”.';
 
@@ -2068,9 +2055,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String taskPlotDoneByHand(String name) {
     return 'bifat manual: $name';
   }
-
-  @override
-  String get taskRecordApplication => 'Înregistrați tratament';
 
   @override
   String get taskComment => 'Comentariu';
@@ -6529,18 +6513,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get sprayValueTooLarge => 'Valoarea este foarte mare. Verificați-o.';
 
   @override
-  String get workStartNow => 'Începeți acum';
-
-  @override
-  String get workStartNowHint => 'Înregistrează pe loc, și fără sarcină.';
-
-  @override
-  String get workBookLater => 'Adăugați ulterior';
-
-  @override
-  String get workBookLaterHint => 'Introduceți lucrarea făcută cu ziua și ora.';
-
-  @override
   String get liveNoTaskHint => 'Fără sarcină. Conducerea fermei poate adăuga sarcina mai târziu.';
 
   @override
@@ -7129,7 +7101,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get tasksIntroOthers => 'Sarcinile dvs. apar aici după ce le adaugă conducerea fermei.';
 
   @override
-  String get workIntro => 'Aici apare cine, când și pe ce parcelă a lucrat.';
+  String get workIntro => 'Aici apare ce s-a făcut: cine, când și pe ce parcelă.';
 
   @override
   String get applIntro =>
@@ -7240,4 +7212,30 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get reportSeasonLabel => 'Sezon';
+
+  @override
+  String get taskFinish => 'Efectuat';
+
+  @override
+  String get finishTimesPerPlot => 'Introduceți orele pe parcelă';
+
+  @override
+  String get finishWithoutRecord => 'Salvați fără evidență';
+
+  @override
+  String get finishNextSpray => 'Urmează evidența: BBCH, începutul și ce mai lipsește.';
+
+  @override
+  String get finishNextFertiliser => 'Urmează evidența: îngrășământul și cantitatea.';
+
+  @override
+  String get workTabOpen => 'Deschise';
+
+  @override
+  String get workTabDone => 'Efectuate';
+
+  @override
+  String workTaskOf(String title) {
+    return 'Sarcină: $title';
+  }
 }

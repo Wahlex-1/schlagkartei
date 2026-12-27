@@ -47,6 +47,7 @@ class FertRecordScreen extends ConsumerWidget {
     this.taskId,
     this.plotIds,
     this.draft,
+    this.stated,
     super.key,
   });
 
@@ -56,6 +57,9 @@ class FertRecordScreen extends ConsumerWidget {
 
   /// Plots to fill in; else those of the task without a record.
   final List<String>? plotIds;
+
+  /// Day and people as just entered (ADR-125); else recorded work tells them.
+  final TaskWork? stated;
 
   /// A finished task to store together with its records (ADR-112).
   final DoneTaskDraft? draft;
@@ -115,7 +119,7 @@ class FertRecordScreen extends ConsumerWidget {
       plots: plots.value!,
       draft: draft,
       task: task,
-      work: task == null ? null : taskWork(task.id, sessions?.value ?? const [], open),
+      work: task == null ? null : stated ?? taskWork(task.id, sessions?.value ?? const [], open),
       taskPlotIds: open,
       record: record,
       taskId: record?.taskId ?? taskId,

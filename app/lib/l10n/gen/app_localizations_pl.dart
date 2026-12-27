@@ -1724,11 +1724,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get tasksAllDone => 'Wszystkie zadania wykonane.';
 
   @override
-  String tasksShowFinished(int count) {
-    return 'Pokaż wykonane ($count)';
-  }
-
-  @override
   String get taskAdd => 'Utwórz zadanie';
 
   @override
@@ -1923,14 +1918,6 @@ class AppLocalizationsPl extends AppLocalizations {
   }
 
   @override
-  String recordForAllOpen(int count) {
-    return 'Dla wszystkich otwartych działek razem ($count)';
-  }
-
-  @override
-  String get recordWithout => 'Odhacz bez dokumentacji';
-
-  @override
   String get recordWithoutHint =>
       'Na przykład gdy jest prowadzona gdzie indziej. Przy zadaniu pojawi się „Brak dokumentacji”.';
 
@@ -2077,9 +2064,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String taskPlotDoneByHand(String name) {
     return 'odhaczone ręcznie: $name';
   }
-
-  @override
-  String get taskRecordApplication => 'Wpisz zabieg';
 
   @override
   String get taskComment => 'Komentarz';
@@ -6550,18 +6534,6 @@ class AppLocalizationsPl extends AppLocalizations {
   String get sprayValueTooLarge => 'Ta wartość jest bardzo duża. Sprawdź ją.';
 
   @override
-  String get workStartNow => 'Rozpocznij teraz';
-
-  @override
-  String get workStartNowHint => 'Rejestruje na bieżąco, także bez zadania.';
-
-  @override
-  String get workBookLater => 'Dopisz później';
-
-  @override
-  String get workBookLaterHint => 'Wpisz wykonaną pracę z dniem i godziną.';
-
-  @override
   String get liveNoTaskHint => 'Bez zadania. Kierownictwo może później dodać do niej zadanie.';
 
   @override
@@ -7144,7 +7116,7 @@ class AppLocalizationsPl extends AppLocalizations {
   String get tasksIntroOthers => 'Zadania pojawią się tutaj, gdy doda je kierownik gospodarstwa.';
 
   @override
-  String get workIntro => 'Tutaj widać, kto, kiedy i na której działce pracował.';
+  String get workIntro => 'Tutaj widać, co zostało zrobione: kto, kiedy i na której działce.';
 
   @override
   String get applIntro => 'Tutaj znajduje się każdy wykonany oprysk: środki, ilość i działki.';
@@ -7253,4 +7225,31 @@ class AppLocalizationsPl extends AppLocalizations {
 
   @override
   String get reportSeasonLabel => 'Sezon';
+
+  @override
+  String get taskFinish => 'Wykonane';
+
+  @override
+  String get finishTimesPerPlot => 'Wpisz czas dla każdej działki';
+
+  @override
+  String get finishWithoutRecord => 'Zapisz bez dokumentacji';
+
+  @override
+  String get finishNextSpray =>
+      'Następnie dokumentacja: BBCH, początek i to, czego jeszcze brakuje.';
+
+  @override
+  String get finishNextFertiliser => 'Następnie dokumentacja: nawóz i ilość.';
+
+  @override
+  String get workTabOpen => 'Otwarte';
+
+  @override
+  String get workTabDone => 'Wykonane';
+
+  @override
+  String workTaskOf(String title) {
+    return 'Zadanie: $title';
+  }
 }

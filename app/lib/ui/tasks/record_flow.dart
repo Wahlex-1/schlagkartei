@@ -13,17 +13,17 @@ import '../../tasks/task.dart';
 import '../../tasks/task_record.dart';
 import '../../work/work_master.dart';
 import '../../work/work_session.dart';
-import '../fertilising/fert_quick_record.dart';
 import '../fertilising/fert_texts.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../spray/application_texts.dart';
 import '../widgets/sheet.dart';
 import '../work/work_session_texts.dart';
+import 'finish_task.dart';
 import 'material_task.dart';
 import 'task_texts.dart';
 
-/// From finishing a plant protection or fertilising task to its record (ADR-114).
+/// From finishing a task to its record, where one belongs to it (ADR-114, ADR-125).
 
 /// Who may make a record and whose device holds the others: `admin`, and staff in
 /// the app. The browser gives the records to `admin` only, seasonal workers never
@@ -100,30 +100,30 @@ final missingRecordsProvider = Provider<Map<String, List<String>>>((ref) {
   };
 });
 
-/// Asks for the record before [plotIds] of [task] are ticked. True when they are to
-/// be ticked as usual: no record is due, or the user chose to go on without one.
-/// Otherwise the record ticks them once it is stored, or nothing happens.
-Future<bool> recordBeforeTick(
+/// Finishes [plotIds] of [task] in the one sheet for all tasks and goes on to the
+/// record where one belongs to it (ADR-125). [more] are further open plots.
+Future<void> finishTask(
   BuildContext context,
   WidgetRef ref,
   TaskInfo task,
-  List<String> plotIds,
-) async {
-  final records = ref.read(taskRecordsProvider)[task.id];
-  if (records == null) return true;
-  final due = [
-    for (final id in plotIds)
-      if (!records.recorded.contains(id)) id,
-  ];
-  if (due.isEmpty) return true;
-  final progress = ref.read(taskProgressProvider)[task.id];
-  final open = [
-    for (final id in task.plotIds)
-      if (progress?.plots[id] != PlotProgress.done && !records.recorded.contains(id)) id,
-  ];
-  final answer = await _ask(context, ref, task, records, due, open: open, worked: false);
-  answer.open?.call();
-  return answer.without;
+  List<String> plotIds, {
+  RecordKind? kind,
+  List<String> more = const [],
+}) async {
+  final router = GoRouter.of(context);
+  final answer = await showFinishTask(
+    context,
+    task: ref.read(materialTaskProvider(task.id)) ?? task,
+    plotIds: plotIds,
+    more: more,
+    kind: kind,
+  );
+  if (answer == null) return;
+  if (answer.times) {
+    await router.push<Object?>('/work/new?task=${task.id}');
+  } else if (kind != null && answer.recordFor.isNotEmpty) {
+    await router.push<Object?>(_formUri(task, kind, answer.recordFor), extra: answer.work);
+  }
 }
 
 /// After work was stored for a task: asks for the record of the plots it finished.
@@ -171,7 +171,7 @@ Future<VoidCallback?> recordAfterWork(
         id,
   ];
   if (due.isEmpty) return null;
-  return (await _ask(context, ref, task, records, due, open: due, worked: true)).open;
+  return _ask(context, ref, task, records, due);
 }
 
 /// Opens the record for [plotIds], as short as what is known allows.
@@ -184,8 +184,16 @@ Future<void> openRecord(
 ) async {
   final router = GoRouter.of(context);
   if (_spread(ref, task, kind) case final known?) {
-    final answer = await showFertQuickRecord(context, task: known, plotIds: plotIds);
-    if (answer?.details case final plots?) await router.push<Object?>(_formUri(task, kind, plots));
+    final answer = await showFinishTask(
+      context,
+      task: known,
+      plotIds: plotIds,
+      kind: kind,
+      worked: true,
+    );
+    if (answer != null && answer.recordFor.isNotEmpty) {
+      await router.push<Object?>(_formUri(task, kind, answer.recordFor));
+    }
     return;
   }
   await router.push<Object?>(_formUri(task, kind, plotIds));
@@ -206,32 +214,28 @@ String _formUri(TaskInfo task, RecordKind kind, List<String> plotIds) => Uri(
   queryParameters: {'task': task.id, 'plots': plotIds.join(',')},
 ).toString();
 
-/// [open] opens the full form, [without] is the explicit choice against a record.
-typedef _Answer = ({VoidCallback? open, bool without});
-
-Future<_Answer> _ask(
+/// Asks for the record of [due], whose work is stored. Returns what opens the form.
+Future<VoidCallback?> _ask(
   BuildContext context,
   WidgetRef ref,
   TaskInfo task,
   TaskRecords records,
-  List<String> due, {
-  required List<String> open,
-  required bool worked,
-}) async {
+  List<String> due,
+) async {
   final router = GoRouter.of(context);
-  _Answer form(List<String> plots) =>
-      (open: () => router.push<Object?>(_formUri(task, records.kind, plots)), without: false);
+  VoidCallback form(List<String> plots) =>
+      () => router.push<Object?>(_formUri(task, records.kind, plots));
   if (_spread(ref, task, records.kind) case final known?) {
     // Everything is planned: a confirmation is enough.
-    final answer = await showFertQuickRecord(
+    final answer = await showFinishTask(
       context,
       task: known,
       plotIds: due,
-      more: open,
-      without: worked ? FertWithout.later : FertWithout.tick,
+      kind: records.kind,
+      worked: true,
+      later: true,
     );
-    if (answer?.details case final plots?) return form(plots);
-    return (open: null, without: answer?.without ?? false);
+    return answer == null || answer.recordFor.isEmpty ? null : form(answer.recordFor);
   }
 
   final l10n = AppLocalizations.of(context);
@@ -242,7 +246,7 @@ Future<_Answer> _ask(
   final sessions = ref.read(workSessionsProvider).value ?? const <WorkSessionInfo>[];
   final day = taskWork(task.id, sessions, due)?.day ?? berlinToday();
   final maybe = records.maybeRecorded(due, day);
-  final chosen = await showAppSheet<(List<String>?,)>(
+  final chosen = await showAppSheet<bool>(
     context,
     builder: (context) {
       final theme = Theme.of(context);
@@ -266,27 +270,16 @@ Future<_Answer> _ask(
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
             ),
-            onTap: () => Navigator.pop(context, (due,)),
+            onTap: () => Navigator.pop(context, true),
           ),
-          if (open.length > due.length)
-            ListTile(
-              leading: const Icon(Icons.checklist),
-              title: Text(l10n.recordForAllOpen(open.length)),
-              onTap: () => Navigator.pop(context, (open,)),
-            ),
           ListTile(
-            leading: Icon(worked ? Icons.schedule : Icons.check),
-            title: Text(worked ? l10n.recordLater : l10n.recordWithout),
-            subtitle: worked ? null : Text(l10n.recordWithoutHint),
-            onTap: () => Navigator.pop(context, (null,)),
+            leading: const Icon(Icons.schedule),
+            title: Text(l10n.recordLater),
+            onTap: () => Navigator.pop(context, false),
           ),
         ],
       );
     },
   );
-  return switch (chosen) {
-    null => (open: null, without: false),
-    (final plots?,) => form(plots),
-    _ => (open: null, without: true),
-  };
+  return chosen ?? false ? form(due) : null;
 }

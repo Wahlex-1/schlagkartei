@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,7 +13,9 @@ import '../../overview/overview.dart';
 import '../../spray/spray_application.dart';
 import '../../sync/server_features.dart';
 import '../../tasks/task.dart';
+import '../../tasks/task_record.dart';
 import '../../work/work_master.dart';
+import '../../work/work_session.dart';
 import '../assistant/assistant_chat.dart';
 import '../day_text.dart';
 import '../messages.dart';
@@ -25,6 +29,7 @@ import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
 import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
+import '../work/helper_counter.dart';
 import '../work/work_session_texts.dart';
 import 'record_flow.dart';
 import 'task_materials_card.dart';
@@ -84,6 +89,14 @@ class TaskScreen extends ConsumerWidget {
         for (final a in visibleApplications(ref.watch(sprayApplicationsProvider).value ?? const []))
           if (a.taskId == task.id) a,
     ];
+    final work = [
+      for (final s in visibleSessions(
+        ref.watch(workSessionsProvider).value ?? const <WorkSessionInfo>[],
+      ))
+        if (s.taskId == task.id) s,
+    ];
+    // Who may be entered is known by the time it is finished.
+    ref.watch(crewCandidatesProvider);
     final open = status != TaskStatus.done && status != TaskStatus.cancelled;
     final records = ref.watch(taskRecordsProvider)[task.id];
     final missing = ref.watch(missingRecordsProvider)[task.id] ?? const <String>[];
@@ -113,21 +126,29 @@ class TaskScreen extends ConsumerWidget {
         (l10n.workCrewTimeLabel, formatHours(progress.workTime)),
     ];
 
-    // Done again only with its record (ADR-112).
-    final hasRecord = task.needsRecord || (records != null && unrecorded.isNotEmpty);
-    final record = switch (records) {
-      _ when !hasRecord => null,
-      _ when task.needsRecord =>
-        me.role == Role.seasonal
-            ? null
-            : () => context.push(
-                fertilising
-                    ? '/fertilising/records/new?task=${task.id}'
-                    : '/spray-applications/new?task=${task.id}',
-              ),
-      final r? => () => openRecord(context, ref, task, r.kind, unrecorded),
-      null => null,
+    // Which record finishing leads to; none where this person cannot make it.
+    final kind = switch (records) {
+      final r? when unrecorded.isNotEmpty => r.kind,
+      null when task.needsRecord && me.role != Role.seasonal =>
+        fertilising ? RecordKind.fertiliser : RecordKind.spray,
+      _ => null,
     };
+    final openPlots = [
+      for (final id in task.plotIds)
+        if (progress?.plots[id] != PlotProgress.done) id,
+    ];
+    // Only the record counts there (ADR-112): others just enter their work.
+    final onlyWork = task.needsRecord && kind == null;
+    void finish() {
+      final due = kind == null || unrecorded.isEmpty ? openPlots : unrecorded;
+      // Everything is worked on already: the record alone is missing.
+      final worked = kind != null && due.every((id) => progress?.plots[id] == PlotProgress.started);
+      if (worked && task.needsRecord) {
+        unawaited(openRecord(context, ref, task, kind, due));
+      } else {
+        unawaited(finishTask(context, ref, task, due, kind: kind));
+      }
+    }
 
     // An older server deletes the task of a plan with the plan only.
     final withMaterials =
@@ -140,33 +161,18 @@ class TaskScreen extends ConsumerWidget {
           spacing: 12,
           runSpacing: 8,
           children: [
-            // One clear next step: the record where one belongs to the task
-            // (ADR-114), else starting work, in the browser booking it.
-            if (hasRecord)
-              FilledButton.icon(
-                icon: Icon(fertilising ? Icons.grass_outlined : Icons.water_drop_outlined),
-                label: Text(fertilising ? l10n.fertRecordAdd : l10n.taskRecordApplication),
-                onPressed: record,
-              ),
+            // One way to finish every task (ADR-125).
+            FilledButton.icon(
+              icon: Icon(onlyWork ? Icons.edit_calendar : Icons.check),
+              label: Text(onlyWork ? l10n.workAdd : l10n.taskFinish),
+              onPressed: onlyWork ? () => context.push('/work/new?task=${task.id}') : finish,
+            ),
             if (!kIsWeb)
-              _button(
-                primary: record == null,
-                icon: Icons.play_arrow,
-                label: live == null ? l10n.liveStartButton : l10n.liveOpen,
+              OutlinedButton.icon(
+                icon: const Icon(Icons.play_arrow),
+                label: Text(live == null ? l10n.liveStartButton : l10n.liveOpen),
                 onPressed: () =>
                     context.push(live == null ? '/live/start?task=${task.id}' : '/live'),
-              ),
-            _button(
-              primary: kIsWeb && record == null,
-              icon: Icons.edit_calendar,
-              label: l10n.workAdd,
-              onPressed: () => context.push('/work/new?task=${task.id}'),
-            ),
-            if (isAdmin && closing.isEmpty && !task.needsRecord)
-              OutlinedButton.icon(
-                icon: const Icon(Icons.task_alt),
-                label: Text(l10n.taskMarkDone),
-                onPressed: () => _finish(context, ref, task, progress),
               ),
           ],
         ),
@@ -194,12 +200,16 @@ class TaskScreen extends ConsumerWidget {
         if (isAdmin)
           PopupMenuButton<String>(
             onSelected: (v) => switch (v) {
+              'done' => _event(context, ref, task, TaskEventKind.done),
               'cancel' => _event(context, ref, task, TaskEventKind.cancelled),
               'reopen' => _reopen(context, ref, closing),
               'delete' => _delete(context, ref, task),
               _ => null,
             },
             itemBuilder: (_) => [
+              // Also with open plots left that nobody will work on any more.
+              if (closing.isEmpty && open && !draft && !task.needsRecord)
+                PopupMenuItem(value: 'done', child: Text(l10n.taskMarkDone)),
               if (closing.isEmpty)
                 PopupMenuItem(value: 'cancel', child: Text(l10n.taskCancel))
               else
@@ -322,12 +332,43 @@ class TaskScreen extends ConsumerWidget {
                         ? null
                         : state == PlotProgress.done
                         ? (canUntick ? (_) => _untick(context, ref, tick) : null)
-                        : (_) => _tick(context, ref, task, id),
+                        : kind != null && !(records?.recorded.contains(id) ?? false)
+                        ? (_) => finishTask(
+                            context,
+                            ref,
+                            task,
+                            [id],
+                            kind: kind,
+                            more: [
+                              for (final other in unrecorded)
+                                if (other != id) other,
+                            ],
+                          )
+                        : (_) => _event(context, ref, task, TaskEventKind.plotDone, plotId: id),
                   );
                 }(),
             ],
           ),
           FactGroup(facts, header: l10n.taskDescription),
+          // What was booked for it: to look at, to correct or to take back.
+          if (work.isNotEmpty)
+            InsetGroup(
+              header: l10n.navWork,
+              children: [
+                for (final s in work)
+                  InsetRow(
+                    icon: s.isCheck ? Icons.checklist : Icons.schedule,
+                    title: [
+                      dayWords(l10n, berlinDay(s.startedAt), locale),
+                      if (s.isCheck) l10n.checkTicked else formatHours(s.fieldTime),
+                    ].join(' · '),
+                    subtitle: crewText(l10n, [
+                      for (final id in s.crewUserIds) person(id),
+                    ], s.helpers),
+                    onTap: () => context.push('/work/${s.id}'),
+                  ),
+              ],
+            ),
           if (applications.isNotEmpty)
             InsetGroup(
               header: l10n.applTitle,
@@ -375,15 +416,6 @@ class TaskScreen extends ConsumerWidget {
     );
   }
 
-  Widget _button({
-    required bool primary,
-    required IconData icon,
-    required String label,
-    required VoidCallback onPressed,
-  }) => primary
-      ? FilledButton.icon(icon: Icon(icon), label: Text(label), onPressed: onPressed)
-      : OutlinedButton.icon(icon: Icon(icon), label: Text(label), onPressed: onPressed);
-
   Future<void> _record(
     BuildContext context,
     WidgetRef ref,
@@ -406,26 +438,6 @@ class TaskScreen extends ConsumerWidget {
     TaskEventKind kind, {
     String? plotId,
   }) => _record(context, ref, (b) => b.event(task.id, kind, ts: AppTime.nowUtc(), plotId: plotId));
-
-  /// Leads to the record first where one belongs to the task (ADR-114).
-  Future<void> _tick(BuildContext context, WidgetRef ref, TaskInfo task, String plotId) async {
-    if (!await recordBeforeTick(context, ref, task, [plotId]) || !context.mounted) return;
-    await _event(context, ref, task, TaskEventKind.plotDone, plotId: plotId);
-  }
-
-  Future<void> _finish(
-    BuildContext context,
-    WidgetRef ref,
-    TaskInfo task,
-    TaskProgressInfo? progress,
-  ) async {
-    final open = [
-      for (final id in task.plotIds)
-        if (progress?.plots[id] != PlotProgress.done) id,
-    ];
-    if (!await recordBeforeTick(context, ref, task, open) || !context.mounted) return;
-    await _event(context, ref, task, TaskEventKind.done);
-  }
 
   Future<void> _untick(BuildContext context, WidgetRef ref, TaskEventInfo tick) =>
       _record(context, ref, (b) => b.reversal(tick, ts: AppTime.nowUtc()));
