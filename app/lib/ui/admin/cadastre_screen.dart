@@ -11,6 +11,7 @@ import '../../core/time.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
+import '../widgets/district_search.dart';
 import '../widgets/readable.dart';
 
 /// A district stored on the server, from GET /api/v1/admin/cadastre/districts.
@@ -116,30 +117,18 @@ class _CadastreScreenState extends ConsumerState<CadastreScreen> {
             Wrap(
               spacing: 12,
               runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.end,
+              crossAxisAlignment: WrapCrossAlignment.start,
               children: [
                 SizedBox(
                   width: 300,
-                  child: Autocomplete<District>(
-                    displayStringForOption: (d) => d.name,
-                    optionsBuilder: (value) async {
-                      if (value.text.trim().length < 2) return const [];
-                      try {
-                        return await PlotAdminApi(api).districts(value.text.trim());
-                      } on Object {
-                        return const [];
-                      }
-                    },
+                  child: DistrictSearch(
+                    search: PlotAdminApi(api).districts,
                     onSelected: (d) => setState(() => _chosen = d),
-                    fieldViewBuilder: (context, controller, focus, onSubmit) => TextField(
-                      controller: controller,
-                      focusNode: focus,
-                      decoration: InputDecoration(
-                        labelText: l10n.cadastreSearch,
-                        helperText: _chosen == null
-                            ? l10n.cadastreSearchHint
-                            : '${_chosen!.number} · ${_chosen!.county}',
-                      ),
+                    decoration: InputDecoration(
+                      labelText: l10n.cadastreSearch,
+                      helperText: _chosen == null
+                          ? l10n.cadastreSearchHint
+                          : '${_chosen!.number} · ${_chosen!.county}',
                     ),
                   ),
                 ),

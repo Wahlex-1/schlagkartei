@@ -432,6 +432,7 @@ class _NeedFormState extends ConsumerState<_NeedForm> {
           child: FormBody(
             children: [
               Text(l10n.fertSeasonShort(widget.season), style: theme.textTheme.titleSmall),
+              const SizedBox(height: 16),
               FormSection(
                 title: l10n.sprayPlots,
                 trailing: _plotIds.isEmpty ? null : _choosePlotsButton(l10n),

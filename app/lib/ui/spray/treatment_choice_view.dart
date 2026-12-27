@@ -55,7 +55,7 @@ class TreatmentChoiceView extends ConsumerWidget {
             selected: {?choice.branch},
             onSelectionChanged: (v) => onChanged(TreatmentChoice(branch: v.firstOrNull)),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 20),
         ],
         if (choice.isArable) ..._arable(context, ref, l10n, theme),
       ],

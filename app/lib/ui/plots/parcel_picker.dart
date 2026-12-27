@@ -8,6 +8,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
 import '../messages.dart';
+import '../widgets/district_search.dart';
 import '../widgets/form_parts.dart';
 
 /// A parcel chosen for a plot, with its outline for the map preview.
@@ -155,27 +156,15 @@ class _ParcelPickerState extends State<ParcelPicker> {
         FieldRow(
           minWidth: 200,
           children: [
-            Autocomplete<District>(
-              displayStringForOption: (d) => d.name,
-              optionsBuilder: (value) async {
-                if (value.text.trim().length < 2) return const [];
-                try {
-                  return await widget.api.districts(value.text.trim());
-                } on Object {
-                  return const [];
-                }
-              },
+            DistrictSearch(
+              search: widget.api.districts,
               onSelected: (d) => setState(() => _district = d),
-              fieldViewBuilder: (context, controller, focus, onSubmit) => TextField(
-                controller: controller,
-                focusNode: focus,
-                decoration: InputDecoration(
-                  labelText: l10n.parcelDistrictSearch,
-                  helperText: _district == null
-                      ? null
-                      : '${_district!.number} · ${_district!.county}',
-                  errorText: _asked && _district == null ? l10n.parcelDistrictMissing : null,
-                ),
+              decoration: InputDecoration(
+                labelText: l10n.parcelDistrictSearch,
+                helperText: _district == null
+                    ? null
+                    : '${_district!.number} · ${_district!.county}',
+                errorText: _asked && _district == null ? l10n.parcelDistrictMissing : null,
               ),
             ),
             TextField(

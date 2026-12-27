@@ -17,6 +17,7 @@ import '../widgets/form_parts.dart';
 import '../widgets/grouped_list.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
+import '../widgets/readable.dart';
 import '../widgets/sheet.dart';
 import 'product_dialogs.dart';
 import 'product_prices.dart';
@@ -192,7 +193,10 @@ class ProductBody extends StatelessWidget {
         ),
       if (p.notes != null) (l10n.productNotes, p.notes!),
     ];
-    const inset = EdgeInsets.symmetric(horizontal: 16, vertical: 6);
+    final inset = Readable.padding(
+      context,
+      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+    );
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: 8),
       children: [
