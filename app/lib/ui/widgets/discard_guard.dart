@@ -28,6 +28,7 @@ Future<bool> confirmDiscard(BuildContext context) async {
   return await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
+          scrollable: true,
           title: Text(l10n.discardTitle),
           content: Text(l10n.discardBody),
           actions: [

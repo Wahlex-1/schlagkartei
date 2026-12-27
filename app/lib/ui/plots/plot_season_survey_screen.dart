@@ -105,6 +105,7 @@ class _PlotSeasonSurveyScreenState extends ConsumerState<PlotSeasonSurveyScreen>
     return AppPage(
       title: l10n.surveyTitle(season),
       large: false,
+      backTo: '/',
       actions: [
         IconButton(
           icon: const Icon(Icons.chevron_left),

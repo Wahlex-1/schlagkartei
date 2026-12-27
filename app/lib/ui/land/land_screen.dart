@@ -15,6 +15,7 @@ import '../widgets/app_page.dart';
 import '../widgets/glass.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/readable.dart';
+import '../widgets/sheet.dart';
 import 'land_texts.dart';
 
 enum _View { map, list, payday }
@@ -423,7 +424,7 @@ class _PaydayViewState extends ConsumerState<_PaydayView> {
   }
 
   Future<void> _pick(DateTime current) async {
-    final picked = await showDatePicker(
+    final picked = await pickDate(
       context: context,
       initialDate: current,
       firstDate: DateTime(2000),

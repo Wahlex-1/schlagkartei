@@ -99,7 +99,7 @@ class _AssistantDraftScreenState extends ConsumerState<AssistantDraftScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: PageBar(title: Text(l10n.assistantTitle)),
+      appBar: PageBar(title: Text(l10n.assistantTitle), backTo: '/overview'),
       body: Center(
         child: _failed
             ? Padding(

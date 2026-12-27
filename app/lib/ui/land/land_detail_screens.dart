@@ -35,7 +35,10 @@ class LandParcelScreen extends ConsumerWidget {
         appBar: PageBar(),
         body: Center(child: Text(landErrorText(l10n, error))),
       ),
-      _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      _ => Scaffold(
+        appBar: PageBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
     };
   }
 }
@@ -54,6 +57,7 @@ class _ParcelPage extends ConsumerWidget {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
+          scrollable: true,
           title: Text(l10n.landTenure),
           content: Column(
             mainAxisSize: MainAxisSize.min,

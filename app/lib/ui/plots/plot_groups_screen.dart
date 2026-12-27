@@ -86,6 +86,7 @@ class PlotGroupsScreen extends ConsumerWidget {
 
     return AppPage(
       title: l10n.plotGroupsTitle,
+      backTo: '/',
       actions: [
         AddAction(tooltip: l10n.plotGroupAdd, onPressed: () => _edit(context, ref, null, plots)),
       ],

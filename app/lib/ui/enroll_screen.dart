@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
 import '../api/api_exception.dart';
@@ -130,7 +131,13 @@ class _EnrollScreenState extends ConsumerState<EnrollScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(title: Text(widget.adding ? l10n.farmAdd : l10n.enrollTitle)),
+      appBar: AppBar(
+        // Also when opened by its address, with nothing below it.
+        leading: widget.adding && !Navigator.canPop(context)
+            ? BackButton(onPressed: () => context.go('/overview'))
+            : null,
+        title: Text(widget.adding ? l10n.farmAdd : l10n.enrollTitle),
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

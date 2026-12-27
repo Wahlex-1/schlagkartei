@@ -196,19 +196,16 @@ class _PlanFormState extends ConsumerState<_PlanForm> {
 
   /// Where the day fits the standing and the next crop of a plot.
   Future<void> _chooseCrop(PlotInfo plot) async {
-    final season = await showDialog<int>(
-      context: context,
-      builder: (context) => SimpleDialog(
+    final season = await showAppSheet<int>(
+      context,
+      builder: (context) => SheetForm(
         title: Text(plot.name),
-        contentPadding: const EdgeInsets.all(16),
-        children: [
-          ApplicationCropChoice(
-            plot: plot,
-            day: _day,
-            season: _cropSeasons[plot.id],
-            onChanged: (season) => Navigator.pop(context, season),
-          ),
-        ],
+        content: ApplicationCropChoice(
+          plot: plot,
+          day: _day,
+          season: _cropSeasons[plot.id],
+          onChanged: (season) => Navigator.pop(context, season),
+        ),
       ),
     );
     if (season != null) _edit(() => _cropSeasons[plot.id] = season);
@@ -684,7 +681,6 @@ class _ProductPickerDialogState extends State<ProductPickerDialog> {
           ],
         ),
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel))],
     );
   }
 }

@@ -87,13 +87,11 @@ class _ExportDialogState extends ConsumerState<_ExportDialog> {
   });
 
   Future<void> _pickPeriod() async {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final picked = await showDateRangePicker(
+    final picked = await pickDateRange(
       context: context,
-      initialDateRange: DateTimeRange(start: _from, end: _to),
+      initial: DateTimeRange(start: _from, end: _to),
       firstDate: DateTime(2020),
       lastDate: DateTime(berlinToday().year + 1, 12, 31),
-      locale: Locale(locale.split('-').first),
     );
     if (picked == null) return;
     setState(() {

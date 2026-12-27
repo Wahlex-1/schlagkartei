@@ -171,97 +171,105 @@ class _AssistantPanelState extends ConsumerState<AssistantPanel> {
             ),
         ],
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              controller: _scroll,
-              padding: const EdgeInsets.all(12),
-              children: [
-                if (turns.isEmpty) ...[
-                  Text(l10n.assistantIntro, style: theme.textTheme.bodyMedium),
-                  const SizedBox(height: 8),
-                  for (final example in [
-                    l10n.assistantExample1,
-                    l10n.assistantExample2,
-                    l10n.assistantExample3,
-                  ])
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: ActionChip(
-                        label: Text(example),
-                        onPressed: () {
-                          _input.text = example;
-                          _send();
-                        },
-                      ),
-                    ),
-                ],
-                for (final t in turns) ...[
-                  _Bubble(turn: t),
-                  for (final p in t.proposals) _ProposalCard(proposal: p, onOpen: () => _open(p)),
-                ],
-                if (_busy)
-                  const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: CircularProgressIndicator(),
-                    ),
-                  ),
-                if (_error != null)
-                  Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Text(
-                      assistantErrorText(l10n, _error!),
-                      style: TextStyle(color: theme.colorScheme.error),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const Divider(height: 1),
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+      body: LayoutBuilder(
+        builder: (context, room) => Column(
+          children: [
+            Expanded(
+              child: ListView(
+                controller: _scroll,
+                padding: const EdgeInsets.all(12),
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _input,
-                          minLines: 1,
-                          maxLines: 4,
-                          maxLength: 2000,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _send(),
-                          decoration: InputDecoration(
-                            hintText: l10n.assistantInputHint,
-                            counterText: '',
-                          ),
+                  if (turns.isEmpty) ...[
+                    Text(l10n.assistantIntro, style: theme.textTheme.bodyMedium),
+                    const SizedBox(height: 8),
+                    for (final example in [
+                      l10n.assistantExample1,
+                      l10n.assistantExample2,
+                      l10n.assistantExample3,
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 6),
+                        child: ActionChip(
+                          label: Text(example),
+                          onPressed: () {
+                            _input.text = example;
+                            _send();
+                          },
                         ),
                       ),
-                      IconButton(
-                        tooltip: l10n.assistantSend,
-                        icon: const Icon(Icons.send),
-                        onPressed: _busy ? null : _send,
+                  ],
+                  for (final t in turns) ...[
+                    _Bubble(turn: t),
+                    for (final p in t.proposals) _ProposalCard(proposal: p, onOpen: () => _open(p)),
+                  ],
+                  if (_busy)
+                    const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: CircularProgressIndicator(),
                       ),
-                    ],
-                  ),
-                  Text(
-                    remaining == null
-                        ? l10n.assistantCloudNote
-                        : '${l10n.assistantCloudNote} ${l10n.assistantRemaining(remaining)}',
-                    style: theme.textTheme.bodySmall,
-                  ),
+                    ),
+                  if (_error != null)
+                    Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Text(
+                        assistantErrorText(l10n, _error!),
+                        style: TextStyle(color: theme.colorScheme.error),
+                      ),
+                    ),
                 ],
               ),
             ),
-          ),
-        ],
+            const Divider(height: 1),
+            // Large text above an open keyboard: the note below scrolls away.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: room.maxHeight * 0.7),
+              child: SingleChildScrollView(
+                child: SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: _input,
+                                minLines: 1,
+                                maxLines: 4,
+                                maxLength: 2000,
+                                textInputAction: TextInputAction.send,
+                                onSubmitted: (_) => _send(),
+                                decoration: InputDecoration(
+                                  hintText: l10n.assistantInputHint,
+                                  counterText: '',
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: l10n.assistantSend,
+                              icon: const Icon(Icons.send),
+                              onPressed: _busy ? null : _send,
+                            ),
+                          ],
+                        ),
+                        Text(
+                          remaining == null
+                              ? l10n.assistantCloudNote
+                              : '${l10n.assistantCloudNote} ${l10n.assistantRemaining(remaining)}',
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
