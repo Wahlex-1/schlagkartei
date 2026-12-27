@@ -8,8 +8,10 @@ status of a task is derived from them and the recorded work, never stored.
 import uuid
 from datetime import date, datetime
 from enum import StrEnum
+from typing import Any
 
 from sqlalchemy import ARRAY, Date, ForeignKey, String, Text, Uuid, text
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base, MasterDataMixin, MovementMixin, str_enum
@@ -24,7 +26,7 @@ class TaskPriority(StrEnum):
 class Task(MasterDataMixin, Base):
     __tablename__ = "tasks"
 
-    # Null shows the work type's name, e.g. for the task of a spray plan.
+    # Null shows the work type's name, e.g. for a task converted from a plan.
     title: Mapped[str | None] = mapped_column(String(200))
     work_type_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("work_types.id"), index=True)
     # Plot periods (plots.id) to be worked.
@@ -38,11 +40,21 @@ class Task(MasterDataMixin, Base):
         ARRAY(Uuid), server_default=text("'{}'")
     )
     notes: Mapped[str | None] = mapped_column(Text)
-    # Set on the task a released spray plan creates (ADR-032).
+    # What is used, in the order entered (ADR-124): "product_id", "amount_per_ha",
+    # "use_ids" and the copies "product_name" and "unit", see app/tasks/materials.py.
+    materials: Mapped[list[dict[str, Any]]] = mapped_column(
+        JSONB, default=list, server_default=text("'[]'::jsonb")
+    )
+    # Plant protection only: "treated_share_pct", "water_l_per_ha", "tank_volume_l",
+    # "bbch_stage" (expected) and "plot_crops" (ADR-124).
+    treatment: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    # False is a draft only `admin` sees; devices get it too and hide it (ADR-124).
+    released: Mapped[bool] = mapped_column(server_default=text("true"))
+    # Plans were replaced by the task's own products (ADR-124); the links stay, so
+    # records made for a plan still find their task.
     spray_plan_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("spray_plans.id"), unique=True
     )
-    # Set on the task a released fertiliser plan creates (ADR-091).
     fertiliser_plan_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("fertiliser_plans.id"), unique=True
     )

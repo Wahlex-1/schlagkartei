@@ -1,4 +1,4 @@
-"""Records, plans and their task (ADR-091)."""
+"""Fertiliser records and what follows from them (ADR-091)."""
 
 import uuid
 from decimal import Decimal
@@ -19,7 +19,6 @@ from app.models import (
     Task,
     User,
     UserRole,
-    WorkType,
 )
 from app.stock.service import (
     book_fertiliser,
@@ -31,7 +30,6 @@ from app.stock.service import (
 from app.tasks.service import sync_record_task
 
 RECORDER_ROLES = (UserRole.admin, UserRole.staff)
-FERTILISING = "fertilising"
 SAME_FIELDS = (
     "plot_id",
     "product_id",
@@ -142,40 +140,6 @@ async def update_plan_status(session: AsyncSession, plan_id: uuid.UUID) -> None:
     if plan.status != wanted:
         plan.status = wanted
         await session.flush()
-
-
-async def sync_plan_task(session: AsyncSession, plan: FertiliserPlan) -> None:
-    """A released fertiliser plan has a task "fertilising" for its plots."""
-    task = await session.scalar(select(Task).where(Task.fertiliser_plan_id == plan.id))
-    wanted = plan.active and plan.status in (
-        FertiliserPlanStatus.released,
-        FertiliserPlanStatus.done,
-    )
-    if task is None:
-        if not wanted:
-            return
-        work_type = await session.scalar(select(WorkType).where(WorkType.key == FERTILISING))
-        if work_type is None:
-            return
-        session.add(
-            Task(
-                work_type_id=work_type.id,
-                plot_ids=list(plan.plot_ids),
-                due_date=plan.planned_date,
-                fertiliser_plan_id=plan.id,
-                assigned_user_ids=[],
-            )
-        )
-        await session.flush()
-        return
-    if task.active != wanted:
-        task.active = wanted
-    if wanted:
-        if sorted(task.plot_ids) != sorted(plan.plot_ids):
-            task.plot_ids = list(plan.plot_ids)
-        if task.due_date != plan.planned_date:
-            task.due_date = plan.planned_date
-    await session.flush()
 
 
 async def _booking_differs(

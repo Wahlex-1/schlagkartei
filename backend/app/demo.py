@@ -38,8 +38,6 @@ from app.models import (
     EnrollmentToken,
     FarmSetting,
     FertiliserNeed,
-    FertiliserPlan,
-    FertiliserPlanStatus,
     FertiliserRecord,
     LandParcel,
     Lease,
@@ -63,9 +61,6 @@ from app.models import (
     SprayApplication,
     SprayApplicationItem,
     SprayApplicationPlot,
-    SprayPlan,
-    SprayPlanItem,
-    SprayPlanStatus,
     StockMovement,
     StockMovementKind,
     Task,
@@ -82,6 +77,7 @@ from app.models import (
 )
 from app.plots.naming import refresh_field_labels
 from app.reports.service import season_of
+from app.tasks.materials import TaskTreatmentIn, material_row, treatment_row
 
 BERLIN = ZoneInfo("Europe/Berlin")
 DEMO_ADMIN = "demo"
@@ -212,8 +208,8 @@ TREATMENTS = {
     ("ZEAMX", 5): Treatment("05", 300, "Unkräuter und Hirsen im Vorauflauf",
                             (("spectrum", "4"),)),
 }  # fmt: skip
-# First treatment of the next season, still a draft: base doses (before ES 61).
-NEXT_PLAN = (("folpan", "0.6"), ("vivando", "0.08"))
+# First treatment of the next season: base doses (before ES 61).
+NEXT_TREATMENT = (("folpan", "0.6"), ("vivando", "0.08"))
 
 
 class NotDemo(RuntimeError):
@@ -426,7 +422,7 @@ async def protection(session: AsyncSession, settings: Settings) -> str:
 
 async def _protection(session: AsyncSession, today: date) -> str:
     """Spray records for the plant protection work already booked, the stock behind them,
-    a draft plan for the next season and the upkeep of the machines."""
+    a task for the next season and the upkeep of the machines."""
     admin = await session.scalar(select(User).where(User.username == DEMO_ADMIN))
     staff = await session.scalar(select(User).where(User.display_name == DEMO_STAFF))
     if admin is None or staff is None:
@@ -553,23 +549,18 @@ async def _protection(session: AsyncSession, today: date) -> str:
 
     vineyards = [p for p in plots.values() if p.kind == PlotKind.vineyard and p.active]
     may = date(today.year, 5, 20)
-    plan = SprayPlan(
-        planned_date=may if may > today else date(today.year + 1, 5, 20),
-        plot_ids=[p.id for p in vineyards],
-        water_l_per_ha=Decimal(400),
-        tank_volume_l=Decimal(1000),
-        notes="Erste Behandlung nach dem Austrieb.",
-        status=SprayPlanStatus.draft,
-    )
-    session.add(plan)
-    await session.flush()
-    for position, (key, dose) in enumerate(NEXT_PLAN):
+    if spray_type is not None:
+        coming = TaskTreatmentIn(water_l_per_ha=Decimal(400), tank_volume_l=Decimal(1000))
         session.add(
-            SprayPlanItem(
-                plan_id=plan.id,
-                product_id=products[key].id,
-                dose_per_ha=Decimal(dose),
-                position=position,
+            Task(
+                work_type_id=spray_type.id,
+                plot_ids=[p.id for p in vineyards],
+                due_date=may if may > today else date(today.year + 1, 5, 20),
+                notes="Erste Behandlung nach dem Austrieb.",
+                materials=[
+                    material_row(products[key], Decimal(dose)) for key, dose in NEXT_TREATMENT
+                ],
+                treatment=treatment_row(coming),
             )
         )
 
@@ -753,10 +744,8 @@ DEMO_VINE_NEED = {
 
 
 async def _fertilising(session: AsyncSession, today: date) -> None:
-    """Needs, records of the past season and a released plan for spring (ADR-091), so the
+    """Needs, records of the past season and tasks for spring (ADR-091, ADR-124), so the
     fertilising pages, the evaluation and a task "Düngen" have something to show."""
-    from app.fertilising.service import sync_plan_task
-
     staff = await session.scalar(select(User).where(User.display_name == DEMO_STAFF))
     if staff is None:
         raise NotDemo("Erst den Musterbetrieb anlegen (demo-seed).")
@@ -819,21 +808,20 @@ async def _fertilising(session: AsyncSession, today: date) -> None:
         rows.append(record(maize, "Rindergülle 7,5% TM", date(last, 4, 28), 25_000))
     session.add_all(rows)
 
-    # Spring: the first dose on the wheat, released, so it is a task on the phones.
+    # Spring: the first dose on the wheat as a task on the phones, the one on the vines
+    # still a draft.
+    work_type = await session.scalar(select(WorkType).where(WorkType.key == "fertilising"))
+    doses = [("NPK 15+15+15", vines, date(coming, 4, 20), "Nach dem Austrieb", False)]
     if wheat is not None:
-        plan = FertiliserPlan(
-            planned_date=date(coming, 3, 10), plot_ids=[wheat.id], product_id=products["KAS"].id,
-            amount_kg_per_ha=Decimal(200), status=FertiliserPlanStatus.released,
-            notes="Erste Gabe, vor der Bestockung",
-        )  # fmt: skip
-        session.add(plan)
-        await session.flush()
-        await sync_plan_task(session, plan)
-    session.add(FertiliserPlan(
-        planned_date=date(coming, 4, 20), plot_ids=[p.id for p in vines],
-        product_id=products["NPK 15+15+15"].id, amount_kg_per_ha=Decimal(200),
-        notes="Nach dem Austrieb",
-    ))  # fmt: skip
+        doses.append(("KAS", [wheat], date(coming, 3, 10), "Erste Gabe, vor der Bestockung", True))
+    for name, treated, day, notes, released in doses:
+        if work_type is None:
+            break
+        session.add(Task(
+            work_type_id=work_type.id, plot_ids=[p.id for p in treated], due_date=day,
+            notes=notes, released=released,
+            materials=[material_row(products[name], Decimal(200), fertilising=True)],
+        ))  # fmt: skip
     await session.flush()
 
 

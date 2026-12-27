@@ -1,7 +1,7 @@
 """Fertilising after the DüV: needs, plans, records and nitrate areas (ADR-091).
 
-Needs (Düngebedarfsermittlung) are planning data for `admin`, online only. Plans
-go to the devices like spray plans and create a task. Records are movement data
+Needs (Düngebedarfsermittlung) are planning data for `admin`, online only. Plans are
+no longer written: tasks carry the fertilisers (ADR-124). Records are movement data
 (rule 2): pushed by devices or written online, corrected by reversal and a new row.
 """
 

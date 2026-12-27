@@ -301,6 +301,19 @@ class _PrincipalLike:
     user: User
 
 
+def _materials(task: Task) -> dict[str, Any]:
+    """Only where there is something to say, to keep the answer short."""
+    out: dict[str, Any] = {}
+    if task.materials:
+        out["materials"] = [
+            {"name": m["product_name"], "per_ha": m["amount_per_ha"], "unit": m["unit"]}
+            for m in task.materials
+        ]
+    if not task.released:
+        out["draft"] = True
+    return out
+
+
 async def open_tasks(ctx: ToolContext, _: dict[str, Any]) -> Any:
     reversed_events = select(TaskEvent.corrects_id).where(TaskEvent.is_reversal)
     closed = select(TaskEvent.task_id).where(
@@ -323,6 +336,7 @@ async def open_tasks(ctx: ToolContext, _: dict[str, Any]) -> Any:
                 "due": t.due_date.isoformat() if t.due_date else None,
                 "priority": t.priority.value,
                 "assigned": [ctx.people.ref(u) for u in t.assigned_user_ids],
+                **_materials(t),
             }
             for t in tasks
         ]

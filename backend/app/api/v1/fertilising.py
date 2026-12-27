@@ -1,5 +1,6 @@
 """Fertilising after the DüV for `admin` (ADR-091): fertilisers with their content,
-Düngebedarfsermittlung, nitrate areas, plans, records, evaluation and export.
+Düngebedarfsermittlung, nitrate areas, records, evaluation and export. The fertilisers
+of a task belong to the task (ADR-124); its form gets the limits from `/preview`.
 
 Everything here answers only while the module "fertilising" is switched on.
 Records may also come from devices by sync; here `admin` writes and corrects them
@@ -7,6 +8,7 @@ online, always as reversal plus new row (CLAUDE.md rule 2).
 """
 
 import uuid
+from collections.abc import Callable
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from enum import StrEnum
@@ -44,7 +46,6 @@ from app.fertilising.service import (
     check_record,
     is_reversed,
     store_record,
-    sync_plan_task,
     update_plan_status,
 )
 from app.models import (
@@ -59,6 +60,7 @@ from app.models import (
     ProductKind,
     ProductSource,
     ProductUnit,
+    Task,
     User,
 )
 from app.reports.service import season_of
@@ -688,27 +690,42 @@ async def copy_needs(
     return NeedCopyOut(needs=needs, skipped=skipped) if body.report else needs
 
 
-# plans
+# what a task or plan brings per plot
+
+
+class PreviewMaterial(BaseModel):
+    product_id: uuid.UUID
+    amount_per_ha: Annotated[Decimal, Field(gt=0, max_digits=10, decimal_places=4)]
+
+
+class PreviewIn(BaseModel):
+    # The day planned or, for work already done, the day it was applied.
+    planned_date: date
+    plot_ids: list[uuid.UUID] = Field(min_length=1, max_length=1000)
+    # In kg per ha; none yet shows what is left without them.
+    materials: list[PreviewMaterial] = Field(default_factory=list, max_length=50)
+    # Records of this task are not counted as applied: they are what is planned here.
+    task_id: uuid.UUID | None = None
+
+    _plots_unique = field_validator("plot_ids")(_unique)
+
+    @field_validator("materials")
+    @classmethod
+    def _products_unique(cls, v: list[PreviewMaterial]) -> list[PreviewMaterial]:
+        if len({m.product_id for m in v}) != len(v):
+            raise ValueError("products must be unique")
+        return v
 
 
 class PlanIn(BaseModel):
+    """Only for the preview of apps from before ADR-124."""
+
     planned_date: date
     plot_ids: list[uuid.UUID] = Field(min_length=1)
     product_id: uuid.UUID
     amount_kg_per_ha: Annotated[Decimal, Field(gt=0, max_digits=9, decimal_places=2)]
-    notes: Text | None = None
 
     _plots_unique = field_validator("plot_ids")(_unique)
-
-
-class PlanUpdate(PlanIn):
-    version: int
-
-
-class PlanPatch(BaseModel):
-    version: int
-    status: FertiliserPlanStatus | None = None
-    active: bool | None = None
 
 
 class PlanPlot(BaseModel):
@@ -752,26 +769,26 @@ async def _plan_plots(
     session: SessionDep,
     planned_date: date,
     plot_ids: list[uuid.UUID],
-    product: Product,
-    amount: Decimal,
-    plan_id: uuid.UUID | None = None,
+    materials: list[tuple[Product, Decimal]],
+    own: Callable[[FertiliserRecord], bool] = lambda _: False,
 ) -> list[PlanPlot]:
+    """Limits, what is applied and what the materials bring, per plot. `own` marks the
+    records of this plan or task."""
     season = season_of(planned_date)
     rules, _, _ = await r.load(session, season)
     plots = await _plots(session, plot_ids)
     needs = await needs_for(session, season, plot_ids)
     records = await valid_records(session, season, plot_ids)
     # Of any harvest year, like the plan's status: a record may count for the next one.
-    recorded = (
-        {x.plot_id for x in await valid_records(session, None, plot_ids) if x.plan_id == plan_id}
-        if plan_id is not None
-        else set()
-    )
+    recorded = {x.plot_id for x in await valid_records(session, None, plot_ids) if own(x)}
     applied: dict[uuid.UUID, Nutrients] = {p: Nutrients() for p in plot_ids}
     for x in records:
-        if plan_id is None or x.plan_id != plan_id:
+        if not own(x):
             applied[x.plot_id].add(per_ha(x))
-    dose = product_dose(amount, product)
+    dose = Nutrients()
+    for product, amount in materials:
+        dose.add(product_dose(amount, product))
+    total_amount = float(sum(amount for _, amount in materials))
     zone = await zones.load(session, plot_ids)
     out = []
     for plot_id in plot_ids:
@@ -803,20 +820,23 @@ async def _plan_plots(
                 }
             )
         kind = str(need.kind) if need else str(plot.kind)
-        period = closed_period(
-            rules, kind, zone.get(plot_id, zones.UNKNOWN).nitrate, product.solid_organic
-        )
-        if (product.n_per_dt or 0) > 0 and r.in_period(planned_date, period):
-            warnings.append(
-                {"code": "closed_period", "params": {"start": period.start, "end": period.end}}
-            )
+        nitrate = zone.get(plot_id, zones.UNKNOWN).nitrate
+        for product, _ in materials:
+            period = closed_period(rules, kind, nitrate, product.solid_organic)
+            warning = {
+                "code": "closed_period",
+                "params": {"start": period.start, "end": period.end},
+            }
+            closed = (product.n_per_dt or 0) > 0 and r.in_period(planned_date, period)
+            if closed and warning not in warnings:
+                warnings.append(warning)
         area = plot_area(plot)
         out.append(
             PlanPlot(
                 plot_id=plot_id,
                 plot_name=plot.name,
                 area_m2=area,
-                amount_kg=round(float(amount) * area / 10_000, 1),
+                amount_kg=round(total_amount * area / 10_000, 1),
                 need_name=need.name if need else None,
                 n_limit=n_limit,
                 p2o5_limit=p_limit,
@@ -838,7 +858,11 @@ async def _plan_plots(
 async def _plan_out(session: SessionDep, plan: FertiliserPlan) -> PlanOut:
     product = await _check_product(session, plan.product_id)
     plots = await _plan_plots(
-        session, plan.planned_date, plan.plot_ids, product, plan.amount_kg_per_ha, plan.id
+        session,
+        plan.planned_date,
+        plan.plot_ids,
+        [(product, plan.amount_kg_per_ha)],
+        lambda x: x.plan_id == plan.id,
     )
     return PlanOut(
         id=plan.id,
@@ -855,11 +879,41 @@ async def _plan_out(session: SessionDep, plan: FertiliserPlan) -> PlanOut:
     )
 
 
+@router.post("/preview")
+async def preview(body: PreviewIn, _: FertDep, session: SessionDep) -> list[PlanPlot]:
+    """What the fertilisers of a task bring per plot, for its form (ADR-124)."""
+    products = {
+        p.id: p
+        for p in await session.scalars(
+            select(Product).where(Product.id.in_([m.product_id for m in body.materials]))
+        )
+    }
+    if len(products) != len(body.materials):
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "product_not_found")
+    if any(p.kind != ProductKind.fertilizer for p in products.values()):
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "product_not_fertiliser")
+    materials = [(products[m.product_id], m.amount_per_ha) for m in body.materials]
+    if body.task_id is None:
+        return await _plan_plots(session, body.planned_date, body.plot_ids, materials)
+    task = await session.get(Task, body.task_id)
+    if task is None:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "task_not_found")
+    plan_id = task.fertiliser_plan_id
+    return await _plan_plots(
+        session,
+        body.planned_date,
+        body.plot_ids,
+        materials,
+        # Records of older apps may name only the plan the task was converted from.
+        lambda x: x.task_id == task.id or (plan_id is not None and x.plan_id == plan_id),
+    )
+
+
 @router.post("/plans/preview")
 async def preview_plan(body: PlanIn, _: FertDep, session: SessionDep) -> list[PlanPlot]:
     product = await _check_product(session, body.product_id)
     return await _plan_plots(
-        session, body.planned_date, body.plot_ids, product, body.amount_kg_per_ha
+        session, body.planned_date, body.plot_ids, [(product, body.amount_kg_per_ha)]
     )
 
 
@@ -873,61 +927,12 @@ async def list_plans(_: FertDep, session: SessionDep) -> list[PlanOut]:
     return [await _plan_out(session, p) for p in rows]
 
 
-@router.post("/plans", status_code=status.HTTP_201_CREATED)
-async def create_plan(body: PlanIn, _: FertDep, session: SessionDep) -> PlanOut:
-    await _check_product(session, body.product_id)
-    await _plots(session, body.plot_ids)
-    plan = FertiliserPlan(**body.model_dump())
-    session.add(plan)
-    await session.flush()
-    await sync_plan_task(session, plan)
-    await session.commit()
-    await session.refresh(plan)
-    return await _plan_out(session, plan)
-
-
-async def _get_plan(session: SessionDep, plan_id: uuid.UUID, version: int) -> FertiliserPlan:
-    plan = await session.get(FertiliserPlan, plan_id)
-    if plan is None:
-        raise ApiError(status.HTTP_404_NOT_FOUND, "fertiliser_plan_not_found")
-    _check_version(plan, version)
-    return plan
-
-
+@router.post("/plans")
 @router.put("/plans/{plan_id}")
-async def update_plan(
-    plan_id: uuid.UUID, body: PlanUpdate, _: FertDep, session: SessionDep
-) -> PlanOut:
-    plan = await _get_plan(session, plan_id, body.version)
-    await _check_product(session, body.product_id)
-    await _plots(session, body.plot_ids)
-    for key, value in body.model_dump(exclude={"version"}).items():
-        if getattr(plan, key) != value:
-            setattr(plan, key, value)
-    await session.flush()
-    await update_plan_status(session, plan.id)
-    await sync_plan_task(session, plan)
-    await session.commit()
-    await session.refresh(plan)
-    return await _plan_out(session, plan)
-
-
 @router.patch("/plans/{plan_id}")
-async def patch_plan(
-    plan_id: uuid.UUID, body: PlanPatch, _: FertDep, session: SessionDep
-) -> PlanOut:
-    plan = await _get_plan(session, plan_id, body.version)
-    if body.status is not None and plan.status != body.status:
-        plan.status = body.status
-    if body.active is not None and plan.active != body.active:
-        plan.active = body.active
-    await session.flush()
-    if body.status == FertiliserPlanStatus.released:
-        await update_plan_status(session, plan.id)
-    await sync_plan_task(session, plan)
-    await session.commit()
-    await session.refresh(plan)
-    return await _plan_out(session, plan)
+async def write_plan(_: FertDep) -> None:
+    """Whatever an app from before ADR-124 sends: fertilisers belong to the task now."""
+    raise ApiError(status.HTTP_410_GONE, "plans_replaced")
 
 
 # records
@@ -943,6 +948,8 @@ class RecordIn(BaseModel):
     # Empty: the whole plot.
     area_m2: Annotated[Decimal, Field(gt=0, max_digits=12, decimal_places=1)] | None = None
     plan_id: uuid.UUID | None = None
+    # The task it was done for; a correction without it keeps that of the original.
+    task_id: uuid.UUID | None = None
     applicator_user_id: uuid.UUID
     notes: Text | None = None
 
@@ -1052,7 +1059,7 @@ async def list_records(season: Season, _: FertDep, session: SessionDep) -> list[
 
 @router.post("/records", status_code=status.HTTP_201_CREATED)
 async def create_record(body: RecordIn, principal: FertDep, session: SessionDep) -> RecordOut:
-    await _store(session, principal, body)
+    await _store(session, principal, body, task_id=body.task_id)
     await session.commit()
     return next(x for x in await _records_out(session, body.season) if x.id == body.id)
 
@@ -1097,7 +1104,8 @@ async def correct_record(
 ) -> RecordOut:
     """Changing a record: reversal of the old one plus the record as it should read."""
     original = await _reverse(session, principal, record_id, reversal_id)
-    await _store(session, principal, body, corrects_id=original.id, task_id=original.task_id)
+    task_id = body.task_id or original.task_id
+    await _store(session, principal, body, corrects_id=original.id, task_id=task_id)
     if original.plan_id is not None and original.plan_id != body.plan_id:
         await update_plan_status(session, original.plan_id)
     await session.commit()

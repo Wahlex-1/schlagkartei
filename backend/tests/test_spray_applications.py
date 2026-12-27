@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.ids import uuid7
 from app.models import Machine, MachineKind, UserRole
 from tests.conftest import AdminLogin, enrolled_device
-from tests.test_spray_plans import PLANS, create_plan, plan_body
+from tests.test_spray_plans import listed_plan, stored_plan
 from tests.test_spray_plans import refs as refs  # fixture
 from tests.test_sync import pull_all, push
 
@@ -77,8 +77,7 @@ async def record(
 
 
 async def plan_status(client: AsyncClient, admin: AdminLogin, plan_id: str) -> str:
-    plans = (await client.get(PLANS, headers=admin.headers)).json()
-    return str(next(p for p in plans if p["id"] == plan_id)["status"])
+    return str((await listed_plan(client, admin, plan_id))["status"])
 
 
 async def test_staff_record_their_application_and_pull_it_with_plots_and_items(
@@ -167,9 +166,14 @@ async def test_mandatory_record_fields_are_enforced(
 
 
 async def test_plan_is_done_once_all_plots_are_recorded_and_reopens_on_reversal(
-    client: AsyncClient, admin: AdminLogin, refs: dict[str, Any], staff: dict[str, Any]
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    staff: dict[str, Any],
+    sessionmaker: async_sessionmaker[AsyncSession],
 ) -> None:
-    plan = await create_plan(client, admin, plan_body(refs))
+    """Older apps still record for a plan (ADR-124)."""
+    plan = await stored_plan(sessionmaker, refs)
     me = staff["user"]["id"]
     first = application(refs, me, plots=[0], plan_id=plan["id"])
 

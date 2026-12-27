@@ -28,6 +28,7 @@ from app.models import (
     AssistantConfig,
     AssistantProvider,
     AssistantUsage,
+    Task,
     User,
     UserRole,
     WorkRecord,
@@ -459,3 +460,50 @@ async def test_list_plots_names_the_crop_of_the_farm_year(
 
     assert await crop(date(2041, 10, 31)) == "Zuckerrübe"
     assert await crop(date(2041, 11, 1)) == "Winterweizen"
+
+
+async def test_open_tasks_name_the_products_and_drafts_only_to_admin(
+    client: AsyncClient,
+    admin: AdminLogin,
+    sessionmaker: async_sessionmaker[AsyncSession],
+    work_types: dict[str, str],
+    fakes: Fakes,
+) -> None:
+    """ADR-124."""
+    staff = await person(client, admin, sessionmaker, "Max Beispiel", UserRole.staff)
+    await configure(client, admin)
+    mark = uuid.uuid4().hex[:8]
+    async with sessionmaker() as session, session.begin():
+        product = {"product_id": str(uuid.uuid4()), "use_ids": []}
+        for title, released in ((f"Spritzen {mark}", True), (f"Entwurf {mark}", False)):
+            session.add(
+                Task(
+                    title=title,
+                    work_type_id=uuid.UUID(work_types["plant_protection"]),
+                    plot_ids=[],
+                    due_date=date(2000, 1, 1),
+                    released=released,
+                    materials=[
+                        {**product, "amount_per_ha": 3.2, "product_name": "Schwefel", "unit": "kg"}
+                    ],
+                )
+            )
+
+    async def found(headers: dict[str, str]) -> dict[str, Any]:
+        fake = FakeProvider([("open_tasks", {})], "ok")
+        fakes.next = fake
+        response = await client.post(
+            CHAT, json={"turns": [{"role": "user", "text": "Was steht an?"}]}, headers=headers
+        )
+        assert response.status_code == 200, response.text
+        [result] = fake.results
+        rows = result["rows"]
+        return {t["title"]: t for t in rows if mark in (t["title"] or "")}
+
+    tasks = await found(admin.headers)
+    assert tasks[f"Spritzen {mark}"]["materials"] == [
+        {"name": "Schwefel", "per_ha": 3.2, "unit": "kg"}
+    ]
+    assert "draft" not in tasks[f"Spritzen {mark}"]
+    assert tasks[f"Entwurf {mark}"]["draft"] is True
+    assert set(await found(staff["headers"])) == {f"Spritzen {mark}"}

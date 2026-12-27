@@ -55,9 +55,9 @@ class Modules(BaseModel):
 
     # Leases, plough swaps and their agreements.
     leases: bool = False
-    # Fertiliser needs, plans and records after the DüV (ADR-091).
+    # Fertiliser needs and records after the DüV (ADR-091).
     fertilising: bool = False
-    # Plant protection: plans with tank calculator, applications, export (ADR-026, ADR-028).
+    # Plant protection: applications, tank calculator, export (ADR-026, ADR-028).
     spray: bool = True
     # Stock of products, as the sum of its bookings (ADR-025).
     stock: bool = True

@@ -42,6 +42,13 @@ from app.sync.registry import (
     WorkSessionPayload,
 )
 from app.sync.service import PushChange, PushStatus, apply_change
+from app.tasks.materials import (
+    MaterialsIn,
+    check_materials,
+    check_treatment,
+    crops_of,
+    same_materials,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +83,7 @@ class DoneChange(BaseModel):
     payload: dict[str, Any]
 
 
-class DoneTaskIn(BaseModel):
+class DoneTaskIn(MaterialsIn):
     id: uuid.UUID
     title: str | None = Field(default=None, max_length=200)
     work_type_id: uuid.UUID
@@ -207,7 +214,16 @@ async def _check(session: AsyncSession, body: DoneTaskIn) -> bool:
     return needs_record
 
 
-def _values(body: DoneTaskIn, needs_record: bool) -> dict[str, Any]:
+async def _values(
+    session: AsyncSession, body: DoneTaskIn, needs_record: bool, task: Task | None
+) -> dict[str, Any]:
+    work_type = await session.get(WorkType, body.work_type_id)
+    assert work_type is not None  # noqa: S101 - checked in _check
+    known = [m["product_id"] for m in task.materials] if task is not None else []
+    materials = await check_materials(session, work_type, body.materials, known)
+    if task is not None and same_materials(task.materials, materials):
+        # A repeated request, with the product renamed in between.
+        materials = task.materials
     return {
         "title": (body.title or "").strip() or None,
         "work_type_id": body.work_type_id,
@@ -216,6 +232,8 @@ def _values(body: DoneTaskIn, needs_record: bool) -> dict[str, Any]:
         "priority": body.priority,
         "assigned_user_ids": body.assigned_user_ids,
         "notes": (body.notes or "").strip() or None,
+        "materials": materials,
+        "treatment": crops_of(check_treatment(work_type, body.treatment), body.plot_ids),
         "needs_record": needs_record,
     }
 
@@ -261,8 +279,8 @@ async def create_done_task(
     user_id, device_id = principal.user.id, principal.device.id
 
     needs_record = await _check(session, body)
-    values = _values(body, needs_record)
     task = await session.get(Task, body.id)
+    values = await _values(session, body, needs_record, task)
     is_new = task is None
     same = True
     if task is None:

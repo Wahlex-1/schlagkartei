@@ -1,7 +1,7 @@
 """Spray plans and spray applications (docs/SPEC.md §4, §8, ADR-026, ADR-028).
 
-Plans are planning data with master data character: `admin` edits them online,
-devices get them by pull (CLAUDE.md rule 4). Removed items are deactivated.
+Plans are no longer written: tasks carry the products (ADR-124). The rows stay for
+apps from before that and for the applications made for them.
 
 Applications are the legal record (§8) and movement data (rule 2): pushed by the
 device as one payload with their plots and products, never changed afterwards.

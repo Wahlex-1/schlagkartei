@@ -1,4 +1,4 @@
-"""Fertilising after the DüV (ADR-091): need, areas, plans with task, records, export."""
+"""Fertilising after the DüV (ADR-091): need, areas, preview, records, export."""
 
 import io
 import uuid
@@ -17,7 +17,14 @@ from app.fertilising import catalog, from_plots
 from app.fertilising import rules as r
 from app.fertilising.need import InvalidInputs, NeedKind, compute
 from app.ids import uuid7
-from app.models import FarmSetting, PlotCrop, PlotSeason, UserRole
+from app.models import (
+    FarmSetting,
+    FertiliserPlan,
+    FertiliserPlanStatus,
+    PlotCrop,
+    PlotSeason,
+    UserRole,
+)
 from tests.conftest import AdminLogin, bearer, enrolled_device
 from tests.test_plots import create_plot
 from tests.test_sync import pull_all, push
@@ -156,7 +163,7 @@ async def _get(client: AsyncClient, admin: AdminLogin, path: str, **params: Any)
 
 
 @pytest.mark.usefixtures("cadastre", "module")
-async def test_need_plan_task_record_and_export(
+async def test_need_preview_task_record_and_export(
     client: AsyncClient,
     admin: AdminLogin,
     sessionmaker: async_sessionmaker[AsyncSession],
@@ -235,36 +242,46 @@ async def test_need_plan_task_record_and_export(
     )
     assert bad.status_code == 422
 
-    # Plan: 300 kg/ha of the NPK on the vineyard is 72 kg N/ha, above the 50.
-    plan = await _post(
-        client,
-        admin,
-        "plans",
-        {
-            "planned_date": "2026-04-10",
-            "plot_ids": [hill["id"]],
-            "product_id": npk["id"],
-            "amount_kg_per_ha": 300,
-        },
-    )
-    [row] = plan["plots"]
+    # 300 kg/ha of the NPK on the vineyard is 72 kg N/ha, above the 50.
+    wanted = {"planned_date": "2026-04-10", "plot_ids": [hill["id"]]}
+    chosen = {"materials": [{"product_id": npk["id"], "amount_per_ha": 300}]}
+    [row] = await _post(client, admin, "preview", {**wanted, **chosen}, 200)
     assert row["planned"]["n_available"] == pytest.approx(72)
     assert row["remaining_n"] == pytest.approx(-22)
     assert [w["code"] for w in row["warnings"]] == ["n_limit_exceeded"]
-    assert plan["total_kg"] == pytest.approx(300 * row["area_m2"] / 10_000, abs=0.1)
+    assert row["amount_kg"] == pytest.approx(300 * row["area_m2"] / 10_000, abs=0.1)
+    # Apps from before ADR-124 still ask with one fertiliser and get the same.
+    old = {**wanted, "product_id": npk["id"], "amount_kg_per_ha": 300}
+    assert await _post(client, admin, "plans/preview", old, 200) == [row]
 
-    tasks = (await client.get("/api/v1/admin/tasks", headers=admin.headers)).json()
-    assert not [t for t in tasks if t["fertiliser_plan_id"] == plan["id"]]
-    response = await client.patch(
-        f"{BASE}/plans/{plan['id']}",
-        json={"version": plan["version"], "status": "released"},
+    # The task and, for an older app that records for it, the plan it came from.
+    async with sessionmaker() as session, session.begin():
+        plan = FertiliserPlan(
+            planned_date=date(2026, 4, 10),
+            plot_ids=[uuid.UUID(hill["id"])],
+            product_id=uuid.UUID(npk["id"]),
+            amount_kg_per_ha=300,
+            status=FertiliserPlanStatus.released,
+        )
+        session.add(plan)
+    for method, path in (("POST", ""), ("PUT", f"/{plan.id}"), ("PATCH", f"/{plan.id}")):
+        response = await client.request(
+            method, f"{BASE}/plans{path}", json={"version": 1}, headers=admin.headers
+        )
+        assert (response.status_code, response.json()["code"]) == (410, "plans_replaced")
+    types = (await client.get("/api/v1/admin/work-types", headers=admin.headers)).json()
+    response = await client.post(
+        "/api/v1/admin/tasks",
+        json={
+            "work_type_id": next(t["id"] for t in types if t["key"] == "fertilising"),
+            "plot_ids": [hill["id"]],
+            "due_date": "2026-04-10",
+            **chosen,
+        },
         headers=admin.headers,
     )
-    assert response.status_code == 200, response.text
-    tasks = (await client.get("/api/v1/admin/tasks", headers=admin.headers)).json()
-    [task] = [t for t in tasks if t["fertiliser_plan_id"] == plan["id"]]
-    assert task["plot_ids"] == [hill["id"]]
-    assert task["due_date"] == "2026-04-10"
+    assert response.status_code == 201, response.text
+    task = response.json()
 
     # Staff record on the device; seasonal workers do not.
     staff = await enrolled_device(client, admin, sessionmaker, UserRole.staff)
@@ -277,7 +294,7 @@ async def test_need_plan_task_record_and_export(
         "season": season,
         "amount_kg_per_ha": "200",
         "area_m2": str(row["area_m2"]),
-        "plan_id": plan["id"],
+        "plan_id": str(plan.id),
         "task_id": task["id"],
         "applicator_user_id": staff["user"]["id"],
     }
@@ -303,7 +320,13 @@ async def test_need_plan_task_record_and_export(
         if x["table"] == "fertiliser_records"
     ]
     plans = await _get(client, admin, "plans")
-    assert next(p for p in plans if p["id"] == plan["id"])["status"] == "done"
+    assert next(p for p in plans if p["id"] == str(plan.id))["status"] == "done"
+    assert (await _post(client, admin, "preview", {**wanted, **chosen}, 200))[0]["applied"][
+        "n_available"
+    ] == pytest.approx(48)
+    for_task = {**wanted, **chosen, "task_id": task["id"]}
+    [mine] = await _post(client, admin, "preview", for_task, 200)
+    assert (mine["applied"]["n_available"], mine["recorded"]) == (0, True)
 
     # Change the record afterwards by hand: reversal plus new row.
     [record] = await _get(client, admin, "records", season=season)

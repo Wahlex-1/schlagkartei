@@ -1,5 +1,6 @@
-"""Tasks, task events and the task of a spray plan (docs/SPEC.md §4, ADR-032)."""
+"""Tasks and task events (docs/SPEC.md §4, ADR-032)."""
 
+import uuid
 from typing import Any
 
 import pytest
@@ -7,10 +8,10 @@ from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.ids import uuid7
-from app.models import UserRole
+from app.models import Task, UserRole
 from tests.conftest import AdminLogin, bearer, enrolled_device
-from tests.test_spray_plans import PLANS, create_plan, plan_body
 from tests.test_spray_plans import refs as refs  # fixture
+from tests.test_spray_plans import stored_plan
 from tests.test_sync import pull_all, push
 from tests.test_work_sessions import MORNING, entry, record
 from tests.test_work_sessions import work_types as work_types  # fixture
@@ -189,62 +190,40 @@ async def test_work_for_a_task_needs_the_assignment_for_seasonal_workers(
     assert [s["task_id"] for s in web if s["id"] == str(row_id)] == [task["id"]]
 
 
-async def test_a_released_spray_plan_has_a_plant_protection_task(
-    client: AsyncClient, admin: AdminLogin, refs: dict[str, Any], work_types: dict[str, str]
+async def test_the_task_of_a_former_plan_is_changed_like_any_other(
+    client: AsyncClient,
+    admin: AdminLogin,
+    refs: dict[str, Any],
+    work_types: dict[str, str],
+    sessionmaker: async_sessionmaker[AsyncSession],
 ) -> None:
-    plan = await create_plan(client, admin, plan_body(refs))
-
-    async def plan_task() -> Any:
-        tasks = (await client.get(TASKS, headers=admin.headers)).json()
-        return next((t for t in tasks if t["spray_plan_id"] == plan["id"]), None)
-
-    async def patch(**body: Any) -> None:
-        nonlocal plan
-        response = await client.patch(
-            f"{PLANS}/{plan['id']}",
-            json={"version": plan["version"], **body},
-            headers=admin.headers,
+    """ADR-124: plots, date, work type and activity no longer follow the plan."""
+    plan = await stored_plan(sessionmaker, refs)
+    plots = [p["id"] for p in refs["plots"]]
+    async with sessionmaker() as session, session.begin():
+        row = Task(
+            work_type_id=uuid.UUID(work_types["plant_protection"]),
+            plot_ids=[uuid.UUID(p) for p in plots],
+            spray_plan_id=uuid.UUID(plan["id"]),
         )
-        assert response.status_code == 200, response.text
-        plan = response.json()
-
-    assert await plan_task() is None
-    await patch(status="released")
-    task = await plan_task()
-    assert task["work_type_id"] == work_types["plant_protection"]
-    assert sorted(task["plot_ids"]) == sorted(plan["plot_ids"])
-    assert task["due_date"] == plan["planned_date"]
-    assert task["active"] is True
-
-    locked = await client.put(
-        f"{TASKS}/{task['id']}",
+        session.add(row)
+    url = f"{TASKS}/{row.id}"
+    changed = await client.put(
+        url,
         json={
-            "work_type_id": task["work_type_id"],
-            "plot_ids": task["plot_ids"][:1],
-            "version": task["version"],
+            "work_type_id": work_types["tucking"],
+            "plot_ids": plots[:1],
+            "due_date": "2026-07-01",
+            "version": 1,
         },
         headers=admin.headers,
     )
-    assert locked.status_code == 409
-    assigned = await client.put(
-        f"{TASKS}/{task['id']}",
-        json={
-            "work_type_id": task["work_type_id"],
-            "plot_ids": task["plot_ids"],
-            "due_date": task["due_date"],
-            "assigned_user_ids": [str(admin.user_id)],
-            "version": task["version"],
-        },
-        headers=admin.headers,
+    assert changed.status_code == 200, changed.text
+    task = changed.json()
+    assert (task["plot_ids"], task["due_date"]) == (plots[:1], "2026-07-01")
+    assert (task["work_type_id"], task["spray_plan_id"]) == (work_types["tucking"], plan["id"])
+    removed = await client.patch(
+        url, json={"version": task["version"], "active": False}, headers=admin.headers
     )
-    assert assigned.status_code == 200, assigned.text
-
-    await patch(status="draft")
-    assert (await plan_task())["active"] is False
-    await patch(status="released")
-    again = await plan_task()
-    assert again["id"] == task["id"]
-    assert again["active"] is True
-    assert again["assigned_user_ids"] == [str(admin.user_id)]
-    await patch(active=False)
-    assert (await plan_task())["active"] is False
+    assert removed.status_code == 200, removed.text
+    assert removed.json()["active"] is False

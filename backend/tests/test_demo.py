@@ -22,7 +22,6 @@ from app.models import (
     CostRate,
     FarmSetting,
     FertiliserNeed,
-    FertiliserPlan,
     FertiliserRecord,
     LandParcel,
     MaintenanceItem,
@@ -32,7 +31,6 @@ from app.models import (
     ProductPrice,
     SprayApplication,
     SprayApplicationItem,
-    SprayPlan,
     StockMovement,
     Task,
     TaskEvent,
@@ -140,7 +138,17 @@ async def test_seed_records_plant_protection_and_upkeep(demo_settings: Settings)
         )
         # Bought what was used plus one, and one more as priced opening stock.
         assert all(2 <= left < 3 for _, left in stock.all())
-        assert await session.scalar(select(func.count()).select_from(SprayPlan)) == 1
+        # The next treatment is a task with products, there are no plans (ADR-124).
+        [spraying] = [t for t in await session.scalars(select(Task)) if t.treatment]
+        assert [(m["product_name"], m["amount_per_ha"], m["unit"]) for m in spraying.materials] == [
+            ("FOLPAN 500 SC", 0.6, "l"),
+            ("Vivando", 0.08, "l"),
+        ]
+        assert spraying.treatment["water_l_per_ha"] == 400
+        assert spraying.released is True
+        assert len(spraying.plot_ids) == 6
+        for table in ("spray_plans", "fertiliser_plans"):
+            assert await session.scalar(text(f"SELECT count(*) FROM {table}")) == 0  # noqa: S608
         assert await session.scalar(select(func.count()).select_from(MaintenanceItem)) == 4
         with pytest.raises(demo.NotDemo):
             await demo.protection(session, demo_settings)
@@ -208,13 +216,16 @@ async def test_seed_shows_fertilising_with_a_task(demo_settings: Settings) -> No
         await demo.seed(session, demo_settings, "demo-passwort-123")
         assert await session.scalar(select(func.count()).select_from(FertiliserNeed)) == 6
         assert await session.scalar(select(func.count()).select_from(FertiliserRecord)) == 10
-        released = await session.scalar(
-            select(FertiliserPlan).where(FertiliserPlan.status == "released")
-        )
-        assert released is not None
-        task = await session.scalar(select(Task).where(Task.fertiliser_plan_id == released.id))
-        assert task is not None
-        assert task.due_date == released.planned_date
+        tasks = [
+            t
+            for t in await session.scalars(select(Task).order_by(Task.due_date))
+            if t.materials and not t.treatment
+        ]
+        assert [
+            (m["product_name"], m["amount_per_ha"], m["unit"], t.released)
+            for t in tasks
+            for m in t.materials
+        ] == [("KAS", 200, "kg", True), ("NPK 15+15+15", 200, "kg", False)]
         setting = await session.scalar(select(FarmSetting).where(FarmSetting.key == "modules"))
         assert setting is not None
         assert setting.value == demo.DEMO_MODULES

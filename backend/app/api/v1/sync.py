@@ -66,6 +66,8 @@ class ChangeOut(BaseModel):
 # "done_tasks": tasks created as already done, `task_id` of an application (ADR-112).
 # "crop_purpose": intended use of a crop, also with an application (ADR-113).
 # "spray_machines": machine and implement of an application (ADR-120).
+# "task_materials": tasks carry products, treatment and draft state; plans are read only
+# (ADR-124).
 FEATURES = [
     "plant_height",
     "material_costs",
@@ -73,6 +75,7 @@ FEATURES = [
     "done_tasks",
     "crop_purpose",
     "spray_machines",
+    "task_materials",
 ]
 
 

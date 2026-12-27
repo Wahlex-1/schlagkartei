@@ -16,12 +16,21 @@ from app.errors import ApiError
 from app.json_sql import as_text, json_list, model_object
 from app.models import Plot, Task, TaskEvent, TaskEventKind, TaskPriority, User, WorkType
 from app.tasks.done import DoneTaskIn, UniqueIds, create_done_task
+from app.tasks.materials import (
+    MaterialsIn,
+    TaskMaterialOut,
+    TaskTreatmentOut,
+    check_materials,
+    check_treatment,
+    crops_of,
+    fits,
+)
 from app.tasks.service import assigned_tasks
 
 router = APIRouter(tags=["tasks"])
 
 
-class TaskIn(BaseModel):
+class TaskIn(MaterialsIn):
     title: str | None = Field(default=None, max_length=200)
     work_type_id: uuid.UUID
     plot_ids: UniqueIds = Field(min_length=1, max_length=1000)
@@ -29,6 +38,8 @@ class TaskIn(BaseModel):
     priority: TaskPriority = TaskPriority.normal
     assigned_user_ids: UniqueIds = Field(default_factory=list, max_length=100)
     notes: str | None = Field(default=None, max_length=5000)
+    # False is a draft only `admin` sees (ADR-124).
+    released: bool = True
 
 
 class TaskUpdate(TaskIn):
@@ -50,6 +61,9 @@ class TaskOut(BaseModel):
     priority: TaskPriority
     assigned_user_ids: list[uuid.UUID]
     notes: str | None
+    materials: list[TaskMaterialOut]
+    treatment: TaskTreatmentOut | None
+    released: bool
     spray_plan_id: uuid.UUID | None
     fertiliser_plan_id: uuid.UUID | None
     needs_record: bool
@@ -76,16 +90,42 @@ async def _count(session: SessionDep, model: type[Plot] | type[User], ids: list[
     return int(await session.scalar(select(func.count()).where(model.id.in_(ids))) or 0)
 
 
-async def _check_refs(session: SessionDep, body: TaskIn | DoneTaskIn) -> None:
-    if await session.get(WorkType, body.work_type_id) is None:
+async def _check_refs(session: SessionDep, body: TaskIn | DoneTaskIn) -> WorkType:
+    work_type = await session.get(WorkType, body.work_type_id)
+    if work_type is None:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "work_type_not_found")
     if await _count(session, Plot, body.plot_ids) != len(body.plot_ids):
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "plot_not_found")
     if await _count(session, User, body.assigned_user_ids) != len(body.assigned_user_ids):
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "user_not_found")
+    return work_type
 
 
-def _set_fields(task: Task, body: TaskIn) -> None:
+async def _material_values(
+    session: SessionDep, task: Task, body: TaskIn, work_type: WorkType
+) -> dict[str, Any]:
+    """Products, treatment and draft state. What an older app does not send stays, as
+    far as it still fits the work type and the plots (ADR-124)."""
+    sent = body.model_fields_set
+    old_type = await session.get(WorkType, task.work_type_id) if task.work_type_id else None
+    fitting = old_type is None or fits(old_type, work_type)
+    values: dict[str, Any] = {}
+    if "materials" in sent:
+        known = [m["product_id"] for m in task.materials or []]
+        values["materials"] = await check_materials(session, work_type, body.materials, known)
+    elif not fitting:
+        values["materials"] = []
+    if "treatment" in sent:
+        treatment = check_treatment(work_type, body.treatment)
+    else:
+        treatment = task.treatment if fitting else None
+    values["treatment"] = crops_of(treatment, body.plot_ids)
+    if "released" in sent:
+        values["released"] = body.released
+    return values
+
+
+def _set_fields(task: Task, body: TaskIn, materials: dict[str, Any]) -> None:
     """Only changed fields, so an unchanged save keeps the version."""
     title = (body.title or "").strip() or None
     values = {
@@ -96,6 +136,7 @@ def _set_fields(task: Task, body: TaskIn) -> None:
         "priority": body.priority,
         "assigned_user_ids": body.assigned_user_ids,
         "notes": (body.notes or "").strip() or None,
+        **materials,
     }
     for name, value in values.items():
         if getattr(task, name) != value:
@@ -149,9 +190,9 @@ async def list_all_tasks(_: AdminDep, session: SessionDep) -> Response:
 
 @router.post("/admin/tasks", status_code=status.HTTP_201_CREATED)
 async def create_task(body: TaskIn, _: AdminDep, session: SessionDep) -> TaskOut:
-    await _check_refs(session, body)
+    work_type = await _check_refs(session, body)
     task = Task()
-    _set_fields(task, body)
+    _set_fields(task, body, await _material_values(session, task, body, work_type))
     session.add(task)
     return await _commit(session, task)
 
@@ -174,22 +215,11 @@ async def update_task(
     task_id: uuid.UUID, body: TaskUpdate, _: AdminDep, session: SessionDep
 ) -> TaskOut:
     task = await _get_task(session, task_id, body.version)
-    await _check_refs(session, body)
-    # Work type, plots and date of a spray plan's task follow the plan (ADR-032).
-    changes_plan = (
-        body.work_type_id != task.work_type_id
-        or sorted(body.plot_ids) != sorted(task.plot_ids)
-        or body.due_date != task.due_date
-    )
-    if task.spray_plan_id is not None and changes_plan:
-        raise ApiError(status.HTTP_409_CONFLICT, "task_follows_spray_plan")
-    # The same for a fertiliser plan's task (ADR-091).
-    if task.fertiliser_plan_id is not None and changes_plan:
-        raise ApiError(status.HTTP_409_CONFLICT, "task_follows_fertiliser_plan")
+    work_type = await _check_refs(session, body)
     # Its record belongs to this kind of work (ADR-112).
     if task.needs_record and body.work_type_id != task.work_type_id:
         raise ApiError(status.HTTP_409_CONFLICT, "task_has_record")
-    _set_fields(task, body)
+    _set_fields(task, body, await _material_values(session, task, body, work_type))
     return await _commit(session, task)
 
 
@@ -198,9 +228,5 @@ async def patch_task(
     task_id: uuid.UUID, body: TaskPatch, _: AdminDep, session: SessionDep
 ) -> TaskOut:
     task = await _get_task(session, task_id, body.version)
-    if task.spray_plan_id is not None:
-        raise ApiError(status.HTTP_409_CONFLICT, "task_follows_spray_plan")
-    if task.fertiliser_plan_id is not None:
-        raise ApiError(status.HTTP_409_CONFLICT, "task_follows_fertiliser_plan")
     task.active = body.active
     return await _commit(session, task)
