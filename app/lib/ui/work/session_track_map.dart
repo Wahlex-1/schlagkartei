@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
+import '../../map/cased_polygons.dart';
 import '../../plots/plot.dart';
 import '../../work/gps_assignment.dart';
 import '../messages.dart';
@@ -97,7 +98,7 @@ class _SessionTrackMapState extends ConsumerState<SessionTrackMap> {
               layers: [
                 ...plotLayers(widget.plots),
                 IgnorePointer(
-                  child: PolygonLayer<Object>(
+                  child: CasedPolygonLayer<Object>(
                     polygons: [
                       for (final plot in worked)
                         for (final rings in plot.polygons)

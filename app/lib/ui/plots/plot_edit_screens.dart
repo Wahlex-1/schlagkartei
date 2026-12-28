@@ -8,6 +8,7 @@ import '../../api/plot_admin_api.dart';
 import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
+import '../../map/cased_polygons.dart';
 import '../../plots/geometry.dart';
 import '../messages.dart';
 import '../widgets/app_page.dart';
@@ -17,11 +18,11 @@ import 'plot_fields_form.dart';
 import 'plots_screen.dart';
 
 List<Widget> _previewLayers(List<PickedParcel> parcels) => [
-  PolygonLayer(
+  CasedPolygonLayer<Object>(
     polygons: [
       for (final p in parcels)
         for (final rings in p.polygons)
-          Polygon(
+          Polygon<Object>(
             points: rings.outer,
             holePointsList: rings.holes,
             color: Colors.amber.withValues(alpha: 0.35),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 
+import '../../map/cased_polygons.dart';
 import '../../map/label_placement.dart';
 import '../../map/place_names.dart';
 import '../../plots/geometry.dart';
@@ -31,7 +32,7 @@ Polygon<T> _polygon<T extends Object>(
   required double width,
   T? hitValue,
   bool dashed = false,
-  double fillOpacity = 0.35,
+  double fillOpacity = 0.45,
 }) => Polygon<T>(
   points: rings.outer,
   holePointsList: rings.holes,
@@ -71,7 +72,7 @@ List<Widget> plotLayers(
               ? _review
               : color(plot),
           width: plot.id == selectedId || chosenIds.contains(plot.id) ? 4 : 2,
-          fillOpacity: chosenIds.contains(plot.id) ? 0.7 : 0.35,
+          fillOpacity: chosenIds.contains(plot.id) ? 0.7 : 0.45,
           // Fallow plots keep a dashed edge in every view, also when picking (ADR-054).
           dashed:
               dashedOf?.call(plot) ??
@@ -93,15 +94,15 @@ List<Widget> plotLayers(
             ),
   ];
   return [
-    PolygonLayer<String>(polygons: polygons, hitNotifier: hits, simplificationTolerance: 0.3),
-    if (parcels.isNotEmpty) IgnorePointer(child: PolygonLayer<String>(polygons: parcels)),
+    CasedPolygonLayer<String>(polygons: polygons, hitNotifier: hits),
+    if (parcels.isNotEmpty) IgnorePointer(child: CasedPolygonLayer<String>(polygons: parcels)),
     if (showLabels) _PlotLabels(plots, showParcels: showParcels, markOf: markOf),
   ];
 }
 
 /// Parcels of one plot at Flurstücksebene, each with its number.
 List<Widget> parcelLayers(PlotInfo plot) => [
-  PolygonLayer(
+  CasedPolygonLayer<Object>(
     polygons: [
       for (final rings in plot.polygons)
         _polygon<Object>(rings, color: plotColor(plot), border: plotColor(plot), width: 3),

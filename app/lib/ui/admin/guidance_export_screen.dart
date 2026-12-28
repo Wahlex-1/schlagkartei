@@ -12,6 +12,7 @@ import '../../export/file_saver.dart';
 import '../../guidance/guidance.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
+import '../../map/cased_polygons.dart';
 import '../../map/place_names.dart';
 import '../../plots/geometry.dart';
 import '../messages.dart';
@@ -180,9 +181,8 @@ class _GuidanceExportScreenState extends ConsumerState<GuidanceExportScreen> {
       layers: [
         GestureDetector(
           onTap: () => _tap(plots),
-          child: PolygonLayer<String>(
+          child: CasedPolygonLayer<String>(
             hitNotifier: _hits,
-            simplificationTolerance: 0.3,
             polygons: [
               for (final p in plots)
                 for (final rings
@@ -196,13 +196,13 @@ class _GuidanceExportScreenState extends ConsumerState<GuidanceExportScreen> {
                         ? blocked.withValues(alpha: 0.35)
                         : _chosen.contains(p.id)
                         ? chosenColor.withValues(alpha: 0.45)
-                        : idle.withValues(alpha: 0.12),
+                        : idle.withValues(alpha: 0.25),
                     borderColor: !p.exportable
                         ? blocked
                         : _chosen.contains(p.id)
                         ? chosenColor
                         : idle,
-                    borderStrokeWidth: _chosen.contains(p.id) ? 3 : 1.5,
+                    borderStrokeWidth: _chosen.contains(p.id) ? 3 : 2,
                     pattern: p.exportable
                         ? const StrokePattern.solid()
                         : StrokePattern.dashed(segments: const [6, 4]),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
+import '../../map/cased_polygons.dart';
 import '../../plots/plot.dart';
 import '../../work/task_tracks.dart';
 import '../plots/plot_layers.dart';
@@ -74,7 +75,7 @@ class _TaskTrackMapState extends ConsumerState<TaskTrackMap> {
               layers: [
                 ...plotLayers(widget.plots),
                 IgnorePointer(
-                  child: PolygonLayer<Object>(
+                  child: CasedPolygonLayer<Object>(
                     polygons: [
                       for (final plot in taskPlots)
                         for (final rings in plot.polygons)

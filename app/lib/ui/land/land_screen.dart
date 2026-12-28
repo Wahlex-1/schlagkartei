@@ -9,6 +9,7 @@ import 'package:latlong2/latlong.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../land/land.dart';
 import '../../map/base_map.dart';
+import '../../map/cased_polygons.dart';
 import '../../map/place_names.dart';
 import '../../plots/geometry.dart';
 import '../widgets/app_page.dart';
@@ -146,9 +147,8 @@ class _LandMapState extends State<_LandMap> {
             final hit = _hits.value?.hitValues.firstOrNull;
             if (hit != null) unawaited(context.push('/admin/land/parcels/$hit'));
           },
-          child: PolygonLayer<String>(
+          child: CasedPolygonLayer<String>(
             hitNotifier: _hits,
-            simplificationTolerance: 0.3,
             polygons: [
               for (final p in shown)
                 for (final rings in p.polygons)

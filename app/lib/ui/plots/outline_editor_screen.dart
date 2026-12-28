@@ -11,6 +11,7 @@ import '../../api/plot_admin_api.dart';
 import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
+import '../../map/cased_polygons.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
 import '../messages.dart';
@@ -193,11 +194,11 @@ class _OutlineEditorScreenState extends ConsumerState<OutlineEditorScreen> {
                 onMapReady: () => _loadCadastreSoon(_controller.camera),
                 layers: [
                   IgnorePointer(
-                    child: PolygonLayer(
+                    child: CasedPolygonLayer<Object>(
                       polygons: [
                         for (final c in _cadastre)
                           for (final rings in c.polygons)
-                            Polygon(
+                            Polygon<Object>(
                               points: rings.outer,
                               holePointsList: rings.holes,
                               borderColor: Colors.white70,
@@ -207,11 +208,11 @@ class _OutlineEditorScreenState extends ConsumerState<OutlineEditorScreen> {
                     ),
                   ),
                   IgnorePointer(
-                    child: PolygonLayer(
+                    child: CasedPolygonLayer<Object>(
                       polygons: [
                         for (final rings in drawing == null ? _polygons : [PolygonRings(drawing)])
                           if (rings.outer.length >= 2)
-                            Polygon(
+                            Polygon<Object>(
                               points: rings.outer,
                               holePointsList: rings.holes,
                               color: plotColor(plot).withValues(alpha: 0.3),

@@ -12,6 +12,7 @@ import '../../core/units.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../map/base_map.dart';
+import '../../map/cased_polygons.dart';
 import '../../map/position_layer.dart';
 import '../../plots/geometry.dart';
 import '../../plots/plot.dart';
@@ -304,7 +305,7 @@ class _LiveWorkMapState extends ConsumerState<LiveWorkMap> {
             children: [
               ...plotLayers(widget.plots, hits: _hits, colorOf: colorOf),
               IgnorePointer(
-                child: PolygonLayer<Object>(
+                child: CasedPolygonLayer<Object>(
                   polygons: [
                     // Blocked areas get a dashed red edge, like a barrier tape.
                     for (final id in blocked)
