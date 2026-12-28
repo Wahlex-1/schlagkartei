@@ -11,6 +11,7 @@ Stops with an error if the build does not look as expected, rather than ship a b
 """
 
 import hashlib
+import shutil
 import sys
 from pathlib import Path
 
@@ -40,7 +41,8 @@ def move(root: Path, names: list[str]) -> str:
     base = f"v/{digest(root, names)}/"
     (root / base).mkdir(parents=True)
     for name in names:
-        (root / name).rename(root / base / name)
+        # Not rename(): Docker refuses that for folders from an earlier image layer.
+        shutil.move(root / name, root / base / name)
     return base
 
 
