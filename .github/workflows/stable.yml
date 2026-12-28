@@ -20,7 +20,7 @@ permissions:
 env:
   IMAGE: ghcr.io/wahlex-1/schlagkartei-api
   # Same paths as the trigger of image.yml, without the workflow file
-  IMAGE_PATHS: app backend infra/Dockerfile.prod infra/Dockerfile.prod.dockerignore
+  IMAGE_PATHS: app backend infra/Dockerfile.prod infra/Dockerfile.prod.dockerignore infra/version_web.py
 
 jobs:
   stable:

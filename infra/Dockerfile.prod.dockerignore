@@ -1,7 +1,8 @@
-# Build context is the repository root; only app/ and backend/ are needed.
+# Build context is the repository root; only app/, backend/ and one script are needed.
 *
 !app/
 !backend/
+!infra/version_web.py
 app/build/
 app/.dart_tool/
 app/ios/Pods/

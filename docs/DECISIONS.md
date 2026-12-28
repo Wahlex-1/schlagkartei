@@ -2008,3 +2008,16 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 *Karte.* Jede Umrandung bekommt einen Gegenrand: dunkel um helle, weiß um dunkle Farben (`CasedPolygonLayer`). So steht mindestens eine der beiden Linien klar vor jedem Hintergrund, ohne dass Farben ihre Bedeutung wechseln. Die Füllung steigt von 35 auf 45 %. Alle Karten mit Schlägen oder Flurstücken nutzen diese Ebene.
 
 **Folgen:** Nur die App ändert sich.
+
+## ADR-128 · Große Dateien der Web-App dürfen bei Cloudflare und im Browser bleiben (28.12.2026)
+
+**Kontext:** Im Browser lud die Web-App vom Heimserver zeitweise minutenlang. Gemessen: Der Server braucht für `main.dart.js` 0,01 s, der Anschluss hat aber nur 2 Mbit/s Upload, und den lastete ein anderes Gerät im Haus aus. Durch diesen Upload mussten beim ersten Öffnen etwa 3,6 MB. Weil Flutter seine Dateien in jedem Build gleich nennt, galt für alles `no-cache`; `.wasm` legt Cloudflare ohnehin nicht ab. Trotz `no-cache` lieferte Cloudflare zwei Tage nach einem Update noch die alte `main.dart.js` aus (`cf-cache-status: STALE`).
+
+**Entscheidung** (ergänzt ADR-096):
+- `infra/version_web.py` verschiebt beim Image-Bau die großen Dateien nach `v/<Prüfsumme>/…`. App, Engine (CanvasKit) und Assets haben je eine eigene Prüfsumme; Engine und Assets bleiben bei den meisten Updates gleich. Passt der Flutter-Build nicht zum Erwarteten, bricht der Bau ab.
+- `WebFiles` liefert `v/…` mit `max-age` von einem Jahr und `immutable`. Alles andere bleibt `no-cache`. `index.html` nennt die aktuellen Adressen und wird von Cloudflare nicht abgelegt, deshalb kann keine alte Version mehr erscheinen.
+- `canvaskit.wasm` heißt dort `canvaskit.wasm.bin`, weil Cloudflare nach Dateiendung entscheidet. So braucht kein Betrieb eine eigene Cache-Regel. Der Inhaltstyp bleibt `application/wasm`.
+- Fragt eine vor dem Update geöffnete Seite nach einer alten Adresse, bekommt sie die heutige Datei mit `no-store`.
+- `infra/deploy.sh` ruft die Startdateien nach dem Einspielen einmal über die öffentliche Adresse ab (`app.warm_web`), aber nur, wenn Cloudflare davorsteht.
+
+**Folgen:** Durch den Upload zu Hause gehen beim Öffnen nur noch die kleine Startseite und die Daten des Betriebs. Diese bleiben von einem ausgelasteten Anschluss abhängig. Lokal (`flutter run`, `app/build/web` per Volume) ändert sich nichts.

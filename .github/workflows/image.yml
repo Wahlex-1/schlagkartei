@@ -7,7 +7,7 @@ name: Image
 on:
   push:
     branches: [main]
-    paths: [app/**, backend/**, infra/Dockerfile.prod, infra/Dockerfile.prod.dockerignore, .github/workflows/image.yml]
+    paths: [app/**, backend/**, infra/Dockerfile.prod, infra/Dockerfile.prod.dockerignore, infra/version_web.py, .github/workflows/image.yml]
   workflow_dispatch:
 
 concurrency:

@@ -22,12 +22,16 @@ COPY app/pubspec.yaml app/pubspec.lock ./
 RUN flutter pub get
 COPY app/ ./
 RUN flutter build web --release
+# Addresses that change with the content, so Cloudflare and browsers may keep the files.
+COPY infra/version_web.py /src/
+RUN python /src/version_web.py build/web
 # Brotli copies of the large start files, served by app/main.py (WebFiles) to browsers
 # that accept br: CanvasKit and main.dart.js are about a quarter smaller than with gzip.
-RUN find build/web -path 'build/web/canvaskit/*' ! -name 'canvaskit.js' ! -name 'canvaskit.wasm' ! -name chromium -prune \
-      -o -path 'build/web/canvaskit/*/*' ! -path 'build/web/canvaskit/chromium/*' -prune \
-      -o -type f \( -name '*.js' -o -name '*.wasm' -o -name '*.ttf' -o -name '*.otf' -o -name '*.json' \) \
-      -size +4k -exec brotli --best --keep {} +
+# Of the engine only the two variants in use.
+RUN find build/web -type f -size +4k \
+      \( -name '*.js' -o -name '*.wasm.bin' -o -name '*.ttf' -o -name '*.otf' -o -name '*.json' \) \
+      ! -name 'skwasm*' ! -name 'wimp*' ! -path '*/webparagraph/*' \
+      -exec brotli --best --keep {} +
 
 # --- api (as backend/Dockerfile) ------------------------------------------
 FROM ghcr.io/astral-sh/uv:0.12.2 AS uv

@@ -40,6 +40,9 @@ for _ in $(seq 1 40); do
   if [[ "$status" == healthy ]]; then
     "${compose[@]}" exec -T api alembic current
     docker image prune -f
+    # Steht Cloudflare davor, die neuen Dateien einmal abrufen: Dann warten nicht die
+    # Ersten, die die Seite öffnen, auf den Upload zu Hause (ADR-128). Ohne Folgen, wenn es scheitert.
+    "${compose[@]}" exec -T api python -m app.warm_web || true
     echo "Fertig."
     exit 0
   fi

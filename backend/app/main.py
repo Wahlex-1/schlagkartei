@@ -13,6 +13,7 @@ from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from starlette.datastructures import Headers
+from starlette.exceptions import HTTPException
 from starlette.responses import Response
 from starlette.types import Scope
 
@@ -30,17 +31,49 @@ from app.work.gps import run_retention_nightly
 
 
 class WebFiles(StaticFiles):
-    """Flutter web build. File names carry no hash, so caches must revalidate every time;
-    otherwise Cloudflare keeps serving an old app for hours after an update.
+    """Flutter web build. The image keeps the large files under v/<hash>/
+    (infra/version_web.py): their address changes with the content, so browsers and
+    Cloudflare may keep them and the home upload carries them once (ADR-128). Everything
+    else has a fixed name and must be revalidated every time.
 
     Where the image build left a Brotli copy (`<file>.br`, infra/Dockerfile.prod) and the
     browser accepts br, that copy goes out instead; the gzip middleware leaves it alone."""
 
     async def get_response(self, path: str, scope: Scope) -> Response:
-        response = await self._brotli(path, scope) or await super().get_response(path, scope)
-        response.headers["Cache-Control"] = "no-cache"
+        cache = "no-cache"
+        if path.startswith("v/"):
+            cache = "public, max-age=31536000, immutable"
+            if not await self._exists(path):
+                # A page opened before the update asks for a file of the old version: give it
+                # today's, but let nobody remember that under the old address.
+                cache = "no-store"
+                path = await self._current(path) or path
+        try:
+            response = await self._brotli(path, scope) or await super().get_response(path, scope)
+        except HTTPException as error:
+            if cache != "no-cache":
+                error.headers = {"Cache-Control": "no-store"}
+            raise
+        if path.endswith(".wasm.bin"):
+            response.headers["Content-Type"] = "application/wasm"
+        response.headers["Cache-Control"] = cache
         response.headers.add_vary_header("Accept-Encoding")
         return response
+
+    async def _exists(self, path: str) -> bool:
+        _, found = await anyio.to_thread.run_sync(self.lookup_path, path)
+        return found is not None and stat.S_ISREG(found.st_mode)
+
+    async def _current(self, path: str) -> str | None:
+        """The same file in the version served now."""
+        name = path.split("/", 2)[-1]
+        folders = await anyio.to_thread.run_sync(
+            lambda: [p.name for p in Path(str(self.directory), "v").glob("*")]
+        )
+        for folder in folders:
+            if await self._exists(f"v/{folder}/{name}"):
+                return f"v/{folder}/{name}"
+        return None
 
     async def _brotli(self, path: str, scope: Scope) -> Response | None:
         accepted = Headers(scope=scope).get("accept-encoding", "")
