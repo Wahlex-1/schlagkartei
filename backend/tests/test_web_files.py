@@ -134,6 +134,10 @@ def test_warming_asks_for_every_start_file_behind_cloudflare_only(tmp_path: Path
     assert asked == ["index.html"]
 
     assert warm("https://farm.example", client({"cf-ray": "1-FRA"})) == 6
+
+    (root / "index.html").write_text("something unreadable")
+    with pytest.raises(ValueError, match="Startseite"):
+        warm("https://farm.example", client({"cf-ray": "1-FRA"}))
     names = {re.sub(r"^v/\w+/", "", path) for path in asked}
     assert {
         "main.dart.js",

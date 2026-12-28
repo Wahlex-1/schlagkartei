@@ -20,7 +20,7 @@ def warm(base_url: str, client: httpx.Client) -> int:
     paths = re.findall(r'(?:src|href)="(v/[^"]+)"', page.text)
     script = next((path for path in paths if path.endswith("flutter_bootstrap.js")), None)
     if script is None:
-        return 0
+        raise ValueError("Startseite nennt keine Dateien unter v/")
     engine = re.search(r'engineBase = "(v/[^"]+)"', client.get(f"{base_url}/{script}").text)
     if engine:
         for variant in ("canvaskit/", "canvaskit/chromium/"):
@@ -34,7 +34,9 @@ if __name__ == "__main__":
     base = get_settings().public_base_url
     if base and base.startswith("https://"):
         try:
-            with httpx.Client(timeout=120, headers={"Accept-Encoding": "br, gzip"}) as http:
+            # Leave Accept-Encoding to httpx: it cannot read br. Cloudflare asks the server
+            # for br on its own.
+            with httpx.Client(timeout=120) as http:
                 print(f"Dateien bei Cloudflare abgelegt: {warm(base.rstrip('/'), http)}")
-        except httpx.HTTPError as error:
+        except (httpx.HTTPError, ValueError) as error:
             print(f"Vorab-Abruf übersprungen: {error}", file=sys.stderr)
