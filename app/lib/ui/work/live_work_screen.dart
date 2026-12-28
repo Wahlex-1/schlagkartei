@@ -10,6 +10,7 @@ import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../machines/machine_upkeep.dart';
+import '../../overview/overview.dart';
 import '../../plots/plot.dart';
 import '../../tasks/task.dart';
 import '../../work/gps_assignment.dart';
@@ -24,11 +25,13 @@ import '../messages.dart';
 import '../plots/plot_groups_screen.dart';
 import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
+import '../products/product_texts.dart';
 import '../spray/spray_texts.dart';
 import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/form_parts.dart';
+import '../widgets/inset_group.dart';
 import '../widgets/select_field.dart';
 import '../widgets/sheet.dart';
 import 'area_mode_editor.dart';
@@ -37,6 +40,7 @@ import 'helper_counter.dart';
 import 'live_work_map.dart';
 import 'work_session_edit_screen.dart';
 import 'work_session_texts.dart';
+import 'work_task_field.dart';
 import 'work_type_options.dart';
 
 /// Chooses a plot for live work: the open plots of the task first, any other
@@ -117,17 +121,25 @@ class _OtherPlot {
   const _OtherPlot();
 }
 
-/// Starts live work for oneself or a crew, optionally for a task (ADR-032).
+/// Starts live work for oneself or a crew (ADR-032). Opened without a task it first
+/// asks which one, or none, and goes on from there (ADR-127).
 class LiveWorkStartScreen extends ConsumerStatefulWidget {
-  const LiveWorkStartScreen({this.taskId, super.key});
+  const LiveWorkStartScreen({this.taskId, this.plotId, super.key});
 
   final String? taskId;
+
+  /// Where the work begins, when started from the page of a plot.
+  final String? plotId;
 
   @override
   ConsumerState<LiveWorkStartScreen> createState() => _LiveWorkStartScreenState();
 }
 
 class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
+  late String? _taskId = widget.taskId;
+
+  /// A task or "without a task" is chosen; only then the form follows.
+  late var _chosen = widget.taskId != null;
   WorkTypeInfo? _type;
   String? _machineId;
   String? _implementId;
@@ -145,8 +157,15 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
   var _busy = false;
   final _typeField = GlobalKey();
 
-  TaskInfo? get _task =>
-      ref.read(tasksProvider).value?.where((t) => t.id == widget.taskId).firstOrNull;
+  TaskInfo? get _task => ref.read(tasksProvider).value?.where((t) => t.id == _taskId).firstOrNull;
+
+  void _choose(TaskInfo? task) => setState(() {
+    _taskId = task?.id;
+    _chosen = true;
+    if (task == null) return;
+    final types = ref.read(workTypesProvider).value ?? const <WorkTypeInfo>[];
+    _type = types.where((t) => t.id == task.workTypeId).firstOrNull;
+  });
 
   Future<void> _start(List<PlotInfo> plots) async {
     setState(() => _submitted = true);
@@ -187,6 +206,7 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
           machineId: _machineId,
           implementId: _implementId,
           taskId: task?.id,
+          plotId: _check ? null : widget.plotId,
           gps: gps,
           check: _check,
           now: now,
@@ -218,7 +238,8 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
     final validDefects = ref.watch(validMachineEventsProvider);
     final plots = ref.watch(plotsProvider).value ?? const <PlotInfo>[];
     final candidates = ref.watch(crewCandidatesProvider).value ?? const <CrewMember>[];
-    final task = ref.watch(tasksProvider).value?.where((t) => t.id == widget.taskId).firstOrNull;
+    final tasks = ref.watch(tasksProvider);
+    final task = tasks.value?.where((t) => t.id == _taskId).firstOrNull;
     if (task != null && _type == null) {
       _type = types.where((t) => t.id == task.workTypeId).firstOrNull;
     }
@@ -240,6 +261,44 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
       );
     }
 
+    if (!_chosen) {
+      if (tasks.isLoading && !tasks.hasValue) {
+        return Scaffold(
+          appBar: PageBar(title: Text(l10n.liveStart)),
+          body: const Center(child: CircularProgressIndicator()),
+        );
+      }
+      final progress = ref.watch(taskProgressProvider);
+      final plotId = widget.plotId;
+      final open = [
+        for (final t in pendingTasks(tasks.value ?? const [], progress, berlinToday()))
+          if (plotId == null ||
+              t.plotIds.contains(plotId) && progress[t.id]?.plots[plotId] != PlotProgress.done)
+            t,
+      ];
+      if (open.isNotEmpty) {
+        return AppPage(
+          title: l10n.liveStart,
+          large: false,
+          body: ListView(
+            padding: EdgeInsets.only(top: 8, bottom: 24 + MediaQuery.paddingOf(context).bottom),
+            children: [
+              // First, so that it is in sight however many tasks there are.
+              InsetGroup(
+                header: l10n.liveWhichTask,
+                children: [NoTaskTile(onTap: () => _choose(null))],
+              ),
+              InsetGroup(
+                header: l10n.tasksTitle,
+                dividerIndent: 16,
+                children: [for (final t in open) TaskChoiceTile(task: t, onTap: () => _choose(t))],
+              ),
+            ],
+          ),
+        );
+      }
+    }
+
     return Scaffold(
       appBar: PageBar(title: Text(l10n.liveStart)),
       body: FormBody(
@@ -251,12 +310,8 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
         children: [
           FormSection(
             title: l10n.formWhat,
-            hint: task != null
-                ? l10n.workForTask(taskTitle(task, types, language, l10n))
-                : widget.taskId == null
-                ? l10n.liveNoTaskHint
-                : null,
             children: [
+              WorkTaskField(task: task, branch: FarmType.all, onChanged: _choose),
               SelectField<String>(
                 key: _typeField,
                 label: l10n.workType,
@@ -268,6 +323,10 @@ class _LiveWorkStartScreenState extends ConsumerState<LiveWorkStartScreen> {
                     ? (id) => setState(() => _type = types.where((t) => t.id == id).firstOrNull)
                     : null,
               ),
+              if (task == null)
+                FieldNote(
+                  recordNeedsTask(ref, _type) ? l10n.liveNeedsRecordHint : l10n.liveNoTaskHint,
+                ),
             ],
           ),
           FormSection(
@@ -735,10 +794,13 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
                   children: [
                     Text(l10n.liveNone),
                     const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () => context.go('/tasks'),
-                      child: Text(l10n.tasksTitle),
+                    FilledButton.icon(
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(l10n.liveStart),
+                      onPressed: () => context.push('/live/start'),
                     ),
+                    const SizedBox(height: 8),
+                    TextButton(onPressed: () => context.go('/tasks'), child: Text(l10n.tasksTitle)),
                   ],
                 ),
         ),
@@ -783,6 +845,16 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
       );
     }
 
+    Future<void> goOn() async {
+      if (work.gps) await _update((w, now) => w.switchTo(null, now));
+      if (!mounted) return;
+      setState(() {
+        _clearAreas();
+        _finished = null;
+        _finishedAt = null;
+      });
+    }
+
     return Scaffold(
       appBar: PageBar(
         backTo: '/tasks',
@@ -800,32 +872,25 @@ class _LiveWorkScreenState extends ConsumerState<LiveWorkScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Nothing to book: saving is not possible, discarding is.
-            if (finished.isEmpty)
-              FilledButton.icon(
-                style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
+            // Nothing to book: going on is the way out, discarding deletes the work.
+            if (finished.isEmpty) ...[
+              FilledButton(onPressed: _busy ? null : goOn, child: Text(l10n.liveContinue)),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(foregroundColor: theme.colorScheme.error),
                 icon: const Icon(Icons.delete_outline),
                 label: Text(l10n.liveDiscard),
                 onPressed: _busy ? null : _discard,
-              )
-            else
+              ),
+            ] else ...[
               FilledButton.icon(
                 icon: const Icon(Icons.save),
                 label: Text(l10n.save),
                 onPressed: _busy ? null : () => _save(work, plots, type),
               ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () async {
-                if (work.gps) await _update((w, now) => w.switchTo(null, now));
-                setState(() {
-                  _clearAreas();
-                  _finished = null;
-                  _finishedAt = null;
-                });
-              },
-              child: Text(l10n.liveContinue),
-            ),
+              const SizedBox(height: 8),
+              OutlinedButton(onPressed: _busy ? null : goOn, child: Text(l10n.liveContinue)),
+            ],
           ],
         ),
         children: [

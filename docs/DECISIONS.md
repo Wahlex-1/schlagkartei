@@ -1989,3 +1989,22 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Ältere Apps zeigen Aufgaben von `staff` wie gewöhnliche und behalten den alten Weg ohne Aufgabe. Eine gelöschte Aufgabe blenden sie aus, zeigen Arbeit und Aufzeichnungen aber als storniert.
 - GPS-Rohpunkte einer gelöschten Aufgabe laufen über ihre normale Frist ab.
 - Migration 0046, Drift-Schema 28.
+
+## ADR-127 · Arbeit starten führt, Aufgabe beim Start wählen, Schläge auf jeder Karte erkennbar (28.12.2026)
+
+**Kontext:** „Arbeit starten“ auf der Startseite ließ keine Aufgabe wählen. In der Aufgabe war „Erledigt“ der hervorgehobene Knopf, obwohl das der seltenere Weg ist. Auf der Karte gingen helle Farben auf dem hellen Grund und dunkle auf dem Luftbild unter.
+
+**Entscheidung** (ändert ADR-106, ADR-122 und ADR-125):
+
+*Aufgabe beim Start.* Ohne bekannte Aufgabe fragt „Arbeit starten“ zuerst, woran gearbeitet wird: „Ohne Aufgabe“ oder eine offene Aufgabe, die dringendste oben. Ein Tipp führt ins Formular, die Arbeitsart ist dann gesetzt. Dort lässt sich die Aufgabe noch wechseln. Gibt es keine offene Aufgabe, kommt gleich das Formular. Ohne Aufgabe weist es bei Arbeitsarten mit Pflichtaufzeichnung darauf hin, dass dafür eine Aufgabe nötig ist.
+
+*Der hervorgehobene Knopf ist der übliche nächste Schritt.*
+- Aufgabe: „Arbeit starten“ zuerst und gefüllt, „Erledigt“ daneben. Ist alles bearbeitet und fehlt nur die Aufzeichnung, führt „Erledigt“. Im Browser gibt es keine Live-Arbeit, dort bleibt „Erledigt“ der Hauptknopf.
+- Live-Arbeit ohne Buchung beendet: „Weiter arbeiten“ statt „Verwerfen“.
+- Keine laufende Arbeit: „Arbeit starten“ statt nur „Aufgaben“.
+- „+“ bei laufender Arbeit: öffnet diese, statt auf eine Hinweisseite zu führen.
+- Schlag: „Arbeit starten“ gibt es auch dort, mit den Aufgaben dieses Schlags und dem Schlag als Beginn.
+
+*Karte.* Jede Umrandung bekommt einen Gegenrand: dunkel um helle, weiß um dunkle Farben (`CasedPolygonLayer`). So steht mindestens eine der beiden Linien klar vor jedem Hintergrund, ohne dass Farben ihre Bedeutung wechseln. Die Füllung steigt von 35 auf 45 %. Alle Karten mit Schlägen oder Flurstücken nutzen diese Ebene.
+
+**Folgen:** Nur die App ändert sich.

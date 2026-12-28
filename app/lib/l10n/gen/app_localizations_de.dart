@@ -6527,6 +6527,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ohne Aufgabe. Die Betriebsleitung kann die Aufgabe später dazu anlegen.';
 
   @override
+  String get liveWhichTask => 'Woran arbeiten Sie?';
+
+  @override
+  String get workWithoutTask => 'Ohne Aufgabe';
+
+  @override
+  String get liveNeedsRecordHint =>
+      'Zu dieser Arbeit gehört eine Aufzeichnung. Wählen Sie eine Aufgabe oder legen Sie nach der Arbeit eine dazu an.';
+
+  @override
   String get workAddTask => 'Aufgabe dazu anlegen';
 
   @override

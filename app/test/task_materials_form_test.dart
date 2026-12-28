@@ -505,10 +505,10 @@ void main() {
       expect(server.sent('POST', '/api/v1/admin/tasks').single['released'], isFalse);
       // The page says so and releases it with one tap.
       expect(find.text(l10n.taskDraft), findsOneWidget);
-      expect(find.text(l10n.liveStartButton), findsNothing);
+      expect(find.text(l10n.liveStart), findsNothing);
       await tap(tester, find.text(l10n.sprayRelease));
       expect(server.sent('PUT', '/api/v1/admin/tasks/t1').single['released'], isTrue);
-      expect(find.text(l10n.liveStartButton), findsOneWidget);
+      expect(find.text(l10n.liveStart), findsOneWidget);
     });
 
     testWidgets('an older server gets nothing it does not know', (tester) async {
@@ -645,7 +645,7 @@ void main() {
       expect(find.text('Netzschwefel 2 kg · Kupfer 1 kg'), findsNWidgets(2));
       expect(find.text(l10n.needTitle), findsOneWidget);
       // Work can be started for it, and the record is one tap away.
-      expect(find.text(l10n.liveStartButton), findsOneWidget);
+      expect(find.text(l10n.liveStart), findsOneWidget);
       expect(find.text(l10n.taskFinish), findsOneWidget);
       expect(find.bySubtype<FilledButton>(), findsOneWidget);
     });

@@ -34,7 +34,6 @@ class WorkTaskField extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final language = Localizations.localeOf(context).languageCode;
     final types = ref.watch(workTypesProvider).value ?? const <WorkTypeInfo>[];
     final progress = ref.watch(taskProgressProvider);
@@ -50,47 +49,88 @@ class WorkTaskField extends ConsumerWidget {
     final current = task;
     if (open.isEmpty && current == null) return const SizedBox.shrink();
 
-    String names(TaskInfo t) =>
-        [for (final id in t.plotIds) plots[id]?.name ?? l10n.sprayUnknown].join(', ');
-
     Future<void> choose() async {
-      final chosen = await showAppSheet<TaskInfo>(
+      final chosen = await showAppSheet<(TaskInfo?,)>(
         context,
         builder: (context) => SheetList(
           title: Text(l10n.workTaskPick),
           children: [
+            NoTaskTile(selected: current == null, onTap: () => Navigator.pop(context, (null,))),
             for (final t in open)
-              ListTile(
-                minTileHeight: 56,
+              TaskChoiceTile(
+                task: t,
                 selected: t.id == current?.id,
-                title: Text(taskTitle(t, types, language, l10n)),
-                subtitle: Text(
-                  [
-                    if (taskWhenText(l10n, t, progress[t.id], locale) case final due?)
-                      toBeginningOfSentenceCase(due, locale),
-                    names(t),
-                  ].join('\n'),
-                  maxLines: 3,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                trailing: t.id == current?.id ? const Icon(Icons.check) : null,
-                onTap: () => Navigator.pop(context, t),
+                onTap: () => Navigator.pop(context, (t,)),
               ),
           ],
         ),
       );
-      if (chosen != null) onChanged(chosen);
+      if (chosen != null && chosen.$1?.id != current?.id) onChanged(chosen.$1);
     }
 
     return PickField(
       label: l10n.workTask,
       value: current == null ? null : taskTitle(current, types, language, l10n),
       icon: Icons.task_alt,
-      helper: current == null ? l10n.workTaskHint : names(current),
+      helper: current == null ? l10n.workTaskHint : _plotNames(current, plots, l10n),
       onClear: () => onChanged(null),
       onTap: open.isEmpty ? null : choose,
     );
   }
+}
+
+String _plotNames(TaskInfo task, Map<String, PlotInfo> plots, AppLocalizations l10n) =>
+    [for (final id in task.plotIds) plots[id]?.name ?? l10n.sprayUnknown].join(', ');
+
+/// A task to choose for work: what, when and where.
+class TaskChoiceTile extends ConsumerWidget {
+  const TaskChoiceTile({required this.task, required this.onTap, this.selected = false, super.key});
+
+  final TaskInfo task;
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final language = Localizations.localeOf(context).languageCode;
+    final types = ref.watch(workTypesProvider).value ?? const <WorkTypeInfo>[];
+    final progress = ref.watch(taskProgressProvider)[task.id];
+    return ListTile(
+      minTileHeight: 56,
+      selected: selected,
+      title: Text(taskTitle(task, types, language, l10n)),
+      subtitle: Text(
+        [
+          if (taskWhenText(l10n, task, progress, locale) case final due?)
+            toBeginningOfSentenceCase(due, locale),
+          _plotNames(task, ref.watch(knownPlotsProvider), l10n),
+        ].join('\n'),
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+      ),
+      trailing: selected ? const Icon(Icons.check) : null,
+      onTap: onTap,
+    );
+  }
+}
+
+/// The choice next to the tasks: work that belongs to none.
+class NoTaskTile extends StatelessWidget {
+  const NoTaskTile({required this.onTap, this.selected = false, super.key});
+
+  final VoidCallback onTap;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    minTileHeight: 56,
+    selected: selected,
+    title: Text(AppLocalizations.of(context).workWithoutTask),
+    trailing: selected ? const Icon(Icons.check) : null,
+    onTap: onTap,
+  );
 }
 
 /// Whether [task] belongs to [branch]: by its plots, without any by its work type.

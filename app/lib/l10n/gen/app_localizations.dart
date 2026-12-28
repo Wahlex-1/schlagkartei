@@ -10990,6 +10990,24 @@ abstract class AppLocalizations {
   /// **'Ohne Aufgabe. Die Betriebsleitung kann die Aufgabe später dazu anlegen.'**
   String get liveNoTaskHint;
 
+  /// No description provided for @liveWhichTask.
+  ///
+  /// In de, this message translates to:
+  /// **'Woran arbeiten Sie?'**
+  String get liveWhichTask;
+
+  /// No description provided for @workWithoutTask.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Aufgabe'**
+  String get workWithoutTask;
+
+  /// No description provided for @liveNeedsRecordHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu dieser Arbeit gehört eine Aufzeichnung. Wählen Sie eine Aufgabe oder legen Sie nach der Arbeit eine dazu an.'**
+  String get liveNeedsRecordHint;
+
   /// No description provided for @workAddTask.
   ///
   /// In de, this message translates to:

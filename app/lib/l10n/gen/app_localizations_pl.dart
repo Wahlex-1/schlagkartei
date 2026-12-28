@@ -6576,6 +6576,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get liveNoTaskHint => 'Bez zadania. Kierownictwo może później dodać do niej zadanie.';
 
   @override
+  String get liveWhichTask => 'Nad czym pracujesz?';
+
+  @override
+  String get workWithoutTask => 'Bez zadania';
+
+  @override
+  String get liveNeedsRecordHint =>
+      'Do tej pracy należy dokumentacja. Wybierz zadanie lub utwórz je po zakończeniu pracy.';
+
+  @override
   String get workAddTask => 'Utwórz do tego zadanie';
 
   @override

@@ -18,6 +18,7 @@ import '../../plots/plot.dart';
 import '../../sync/server_features.dart';
 import '../assistant/assistant_chat.dart';
 import '../messages.dart';
+import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 import '../widgets/inset_group.dart';
 import '../widgets/not_found_view.dart';
@@ -159,6 +160,7 @@ class _PlotBodyState extends ConsumerState<_PlotBody> {
         ),
       ),
     );
+    final running = ref.watch(liveWorkProvider).value != null;
     return ListView(
       children: [
         map,
@@ -169,6 +171,12 @@ class _PlotBodyState extends ConsumerState<_PlotBody> {
             spacing: 8,
             runSpacing: 8,
             children: [
+              if (ref.watch(servicesProvider)?.liveWork != null)
+                FilledButton.icon(
+                  icon: const Icon(Icons.play_arrow),
+                  label: Text(running ? l10n.liveOpen : l10n.liveStart),
+                  onPressed: () => context.push(running ? '/live' : '/live/start?plot=${plot.id}'),
+                ),
               OutlinedButton.icon(
                 icon: const Icon(Icons.edit_calendar),
                 label: Text(l10n.workAdd),

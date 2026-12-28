@@ -140,6 +140,10 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 
 **Aufzeichnung beim Erledigen (ADR-114, ADR-125):** Gehört zur Aufgabe eine Aufzeichnung (dieselben Arbeitsarten wie bei ADR-112), führt „Erledigt“ dorthin, ausgefüllt mit allem, was aus Aufgabe, Arbeit und Blatt bekannt ist. Eine Düngung, deren Dünger in der Aufgabe stehen, wird gleich im Blatt aufgezeichnet; BBCH-Stadium und ein unbekannter Beginn werden immer abgefragt. Ohne Zeit entsteht dabei kein Arbeitseintrag. Mit dem Speichern der Aufzeichnung sind die Schläge fertig. Auch Live-Arbeit und ein Arbeitseintrag führen zur Aufzeichnung. Speichern ohne Aufzeichnung geht nach ausdrücklicher Wahl; die Aufgabe zeigt dann „Aufzeichnung fehlt“ (nur Aufgaben, die ab dem 26.12.2026 erledigt wurden, und nur für `admin` und in der App für `staff`). Saisonkräfte erledigen ohne Aufzeichnung.
 
+**Arbeit starten (ADR-127):** Ohne bekannte Aufgabe fragt die App zuerst nach einer offenen Aufgabe oder „Ohne Aufgabe“ und geht von dort ins Startformular. In der Aufgabe ist „Arbeit starten“ der Hauptknopf, „Erledigt“ der zweite; fehlt nur noch die Aufzeichnung, ist es umgekehrt. Vom Schlag aus stehen dessen Aufgaben zur Wahl und die Arbeit beginnt dort.
+
+**Schläge auf der Karte (ADR-127):** Umrandungen von Schlägen und Flurstücken tragen auf allen Karten einen hellen oder dunklen Gegenrand, damit sie auf Karte und Luftbild erkennbar sind.
+
 **Eine Liste (ADR-125):** Der Bereich „Arbeit“ hat zwei Hälften. „Offen“ zeigt Aufgaben nach Dringlichkeit, Entwürfe und fehlende Aufzeichnungen. „Erledigt“ zeigt nach Tagen, was gemacht wurde: Arbeitseinträge sowie erledigte Aufgaben ohne Arbeitseintrag und abgebrochene Aufgaben. Eine Aufgabe mit Arbeit steht dort nur mit ihren Einträgen, Eintrag und Aufgabe verweisen aufeinander. Das „+“ ist in beiden Hälften gleich: Aufgabe anlegen (`admin`, in der App auch `staff`), Arbeit starten (App), Arbeit nachtragen.
 
 ### Pflanzenschutz und Lager

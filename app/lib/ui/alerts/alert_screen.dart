@@ -202,17 +202,17 @@ class _AlertScreenState extends ConsumerState<AlertScreen> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  if (maySetStatus(seasonal: seasonal) && status == AlertStatus.open)
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.visibility),
-                      label: Text(l10n.alertMarkSeen),
-                      onPressed: _busy ? null : () => _event(a, AlertEventKind.seen),
-                    ),
                   if (maySetStatus(seasonal: seasonal) && status != AlertStatus.resolved)
                     FilledButton.icon(
                       icon: const Icon(Icons.check),
                       label: Text(l10n.alertMarkResolved),
                       onPressed: _busy ? null : () => _event(a, AlertEventKind.resolved),
+                    ),
+                  if (maySetStatus(seasonal: seasonal) && status == AlertStatus.open)
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.visibility),
+                      label: Text(l10n.alertMarkSeen),
+                      onPressed: _busy ? null : () => _event(a, AlertEventKind.seen),
                     ),
                   if (maySetStatus(seasonal: seasonal) && lastStatus != null)
                     TextButton.icon(

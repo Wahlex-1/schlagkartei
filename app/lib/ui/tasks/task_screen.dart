@@ -141,11 +141,15 @@ class TaskScreen extends ConsumerWidget {
     ];
     // Only the record counts there (ADR-112): others just enter their work.
     final onlyWork = task.needsRecord && kind == null;
+    final due = kind == null || unrecorded.isEmpty ? openPlots : unrecorded;
+    // Everything is worked on already: the record alone is missing.
+    final onlyRecord =
+        kind != null &&
+        task.needsRecord &&
+        due.isNotEmpty &&
+        due.every((id) => progress?.plots[id] == PlotProgress.started);
     void finish() {
-      final due = kind == null || unrecorded.isEmpty ? openPlots : unrecorded;
-      // Everything is worked on already: the record alone is missing.
-      final worked = kind != null && due.every((id) => progress?.plots[id] == PlotProgress.started);
-      if (worked && task.needsRecord) {
+      if (onlyRecord) {
         unawaited(openRecord(context, ref, task, kind, due));
       } else {
         unawaited(finishTask(context, ref, task, due, kind: kind));
@@ -156,6 +160,32 @@ class TaskScreen extends ConsumerWidget {
     final withMaterials =
         ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.taskMaterials) ?? false;
 
+    // The browser has no live work.
+    final startFirst = !kIsWeb && !onlyRecord;
+    Widget button({
+      required bool main,
+      required IconData icon,
+      required String label,
+      required VoidCallback onPressed,
+    }) => main
+        ? FilledButton.icon(icon: Icon(icon), label: Text(label), onPressed: onPressed)
+        : OutlinedButton.icon(icon: Icon(icon), label: Text(label), onPressed: onPressed);
+    Widget? startButton({required bool main}) => kIsWeb
+        ? null
+        : button(
+            main: main,
+            icon: Icons.play_arrow,
+            label: live == null ? l10n.liveStart : l10n.liveOpen,
+            onPressed: () => context.push(live == null ? '/live/start?task=${task.id}' : '/live'),
+          );
+    // One way to finish every task (ADR-125).
+    Widget finishButton({required bool main}) => button(
+      main: main,
+      icon: onlyWork ? Icons.edit_calendar : Icons.check,
+      label: onlyWork ? l10n.workAdd : l10n.taskFinish,
+      onPressed: onlyWork ? () => context.push('/work/new?task=${task.id}') : finish,
+    );
+
     final actions = Builder(
       builder: (context) => Padding(
         padding: Readable.padding(context, const EdgeInsets.symmetric(horizontal: 16, vertical: 6)),
@@ -163,19 +193,10 @@ class TaskScreen extends ConsumerWidget {
           spacing: 12,
           runSpacing: 8,
           children: [
-            // One way to finish every task (ADR-125).
-            FilledButton.icon(
-              icon: Icon(onlyWork ? Icons.edit_calendar : Icons.check),
-              label: Text(onlyWork ? l10n.workAdd : l10n.taskFinish),
-              onPressed: onlyWork ? () => context.push('/work/new?task=${task.id}') : finish,
-            ),
-            if (!kIsWeb)
-              OutlinedButton.icon(
-                icon: const Icon(Icons.play_arrow),
-                label: Text(live == null ? l10n.liveStartButton : l10n.liveOpen),
-                onPressed: () =>
-                    context.push(live == null ? '/live/start?task=${task.id}' : '/live'),
-              ),
+            // Working comes first, finishing is for what was done without the phone
+            // (ADR-127). Once all is worked and only the record is missing, that leads.
+            for (final main in [true, false])
+              if (main == startFirst) ?startButton(main: main) else finishButton(main: main),
           ],
         ),
       ),

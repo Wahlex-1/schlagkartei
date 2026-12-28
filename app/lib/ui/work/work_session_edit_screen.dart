@@ -12,7 +12,6 @@ import '../../farm/farm_type.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../plots/plot.dart';
-import '../../sync/server_features.dart';
 import '../../tasks/done_task.dart';
 import '../../tasks/task.dart';
 import '../../work/work_master.dart';
@@ -539,14 +538,8 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     // Loaded by the time the entry is saved and may lead on to a record.
     ref.watch(taskRecordsProvider);
     final task = _task;
-    final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
-    final needsRecord =
-        widget.original == null &&
-        task == null &&
-        type != null &&
-        (type.plantProtection && modules.spray || type.fertilising && modules.fertilising) &&
-        ref.watch(mayCreateTasksProvider) &&
-        (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.doneTasks) ?? false);
+    final recordHint = recordNeedsTask(ref, type);
+    final needsRecord = widget.original == null && task == null && type != null && recordHint;
     final openTaskPlots = _openTaskPlots(
       task == null ? null : ref.watch(taskProgressProvider)[task.id],
     );

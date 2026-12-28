@@ -660,7 +660,8 @@ void main() {
         await open(tester);
         final filled = find.bySubtype<FilledButton>();
         expect(filled, findsOneWidget, reason: type);
-        expect(find.descendant(of: filled, matching: find.text(l10n.taskFinish)), findsOneWidget);
+        expect(find.descendant(of: filled, matching: find.text(l10n.liveStart)), findsOneWidget);
+        expect(find.widgetWithText(OutlinedButton, l10n.taskFinish), findsOneWidget);
         expect(find.text(l10n.workAdd), findsNothing);
         await tester.pumpWidget(const SizedBox());
       }

@@ -16,8 +16,19 @@ class AddWorkAction extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final services = ref.watch(servicesProvider);
+    final running = ref.watch(liveWorkProvider).value != null;
     void later() => context.push('/work/new');
     final choices = [
+      if (services?.liveWork != null)
+        (
+          icon: Icons.play_arrow_outlined,
+          // Only one work runs at a time.
+          label: running ? l10n.liveOpen : l10n.liveStart,
+          onPressed: () {
+            context.push(running ? '/live' : '/live/start');
+          },
+        ),
+      (icon: Icons.edit_calendar_outlined, label: l10n.workAdd, onPressed: later),
       if (ref.watch(mayCreateTasksProvider))
         (
           icon: Icons.add_task,
@@ -26,15 +37,6 @@ class AddWorkAction extends ConsumerWidget {
             context.push('/tasks/new');
           },
         ),
-      if (services?.liveWork != null)
-        (
-          icon: Icons.play_arrow_outlined,
-          label: l10n.liveStart,
-          onPressed: () {
-            context.push('/live/start');
-          },
-        ),
-      (icon: Icons.edit_calendar_outlined, label: l10n.workAdd, onPressed: later),
     ];
     return choices.length == 1
         ? AddAction(tooltip: l10n.workAdd, onPressed: later)

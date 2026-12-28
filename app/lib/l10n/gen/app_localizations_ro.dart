@@ -6555,6 +6555,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get liveNoTaskHint => 'Fără sarcină. Conducerea fermei poate adăuga sarcina mai târziu.';
 
   @override
+  String get liveWhichTask => 'La ce lucrați?';
+
+  @override
+  String get workWithoutTask => 'Fără sarcină';
+
+  @override
+  String get liveNeedsRecordHint =>
+      'Pentru această lucrare trebuie o evidență. Alegeți o sarcină sau creați una după lucru.';
+
+  @override
   String get workAddTask => 'Creați o sarcină pentru aceasta';
 
   @override

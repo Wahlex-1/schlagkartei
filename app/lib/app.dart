@@ -310,8 +310,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: 'start',
-                builder: (_, state) =>
-                    LiveWorkStartScreen(taskId: state.uri.queryParameters['task']),
+                builder: (_, state) => LiveWorkStartScreen(
+                  taskId: state.uri.queryParameters['task'],
+                  plotId: state.uri.queryParameters['plot'],
+                ),
               ),
             ],
           ),

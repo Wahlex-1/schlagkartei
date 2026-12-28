@@ -282,7 +282,7 @@ class _NeedsList extends ConsumerWidget {
               children: [
                 Text(l10n.fertNeedsEmpty, textAlign: TextAlign.center),
                 const SizedBox(height: 16),
-                OutlinedButton.icon(
+                FilledButton.icon(
                   icon: const Icon(Icons.copy_all),
                   label: Text(l10n.fertNeedsCopy(season - 1)),
                   onPressed: () => _copy(context, ref),

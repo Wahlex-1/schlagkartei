@@ -6507,6 +6507,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liveNoTaskHint => 'Without a task. The farm manager can add the task later.';
 
   @override
+  String get liveWhichTask => 'What are you working on?';
+
+  @override
+  String get workWithoutTask => 'Without a task';
+
+  @override
+  String get liveNeedsRecordHint =>
+      'This work needs a record. Choose a task, or create one for it after the work.';
+
+  @override
   String get workAddTask => 'Create a task for it';
 
   @override

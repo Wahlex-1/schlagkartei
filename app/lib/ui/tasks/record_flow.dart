@@ -32,6 +32,18 @@ bool mayRecord(AppServices? services) =>
     services != null &&
     (services.session.isAdmin || (services.db != null && services.session.user.role == Role.staff));
 
+/// Whether work of [type] needs a mandatory record that only a task asks for, so
+/// that work without one needs a hint (ADR-126).
+bool recordNeedsTask(WidgetRef ref, WorkTypeInfo? type) {
+  final modules = ref.watch(farmModulesProvider).value ?? FarmModules.defaults;
+  final mayCreate = ref.watch(mayCreateTasksProvider);
+  final features = ref.watch(serverFeaturesProvider).value;
+  return type != null &&
+      (type.plantProtection && modules.spray || type.fertilising && modules.fertilising) &&
+      mayCreate &&
+      (features?.contains(ServerFeature.doneTasks) ?? false);
+}
+
 /// The records of every plant protection and fertilising task; tasks where this
 /// person cannot make or see them are missing here.
 final taskRecordsProvider = Provider<Map<String, TaskRecords>>((ref) {
