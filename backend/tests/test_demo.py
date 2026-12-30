@@ -328,6 +328,11 @@ async def test_arable_plots_show_every_module(demo_settings: Settings) -> None:
             codes = {w.code for w in unit.warnings}
             assert not codes & {"n_limit_exceeded", "inputs_invalid", "need_after_first_dose"}
         assert not over.record_warnings
+        # The running year is what the fertilising page opens with.
+        if today.month in (11, 12):
+            running = await evaluate(session, season_of(today), today)
+            assert len(running.records) == 4
+            assert not running.record_warnings
         # Nothing was used that had not been bought before.
         for key, (number, *_) in demo_fields.PRODUCTS.items():
             product = await session.scalar(

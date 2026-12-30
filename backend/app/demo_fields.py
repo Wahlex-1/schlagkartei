@@ -147,8 +147,14 @@ PRODUCTS = {
     "infinito": ("025876-00", "Infinito", ProductUnit.l, "24.00"),
     "revus": ("026221-00", "REVUS", ProductUnit.l, "39.00"),
 }
-# Ammonium sulphate nitrate of the RLP list, next to the fertilisers of app/demo.py.
-ASS = ("ASS", "26", "0.41")
+# From the RLP list, next to those of app/demo.py: N, N effect %, P2O5, K2O per dt, solid
+# organic, EUR per kg.
+ASS, TSP, COMPOST = "ASS", "Triplephosphat", "Grüngut-Kompost 59% TM"
+FERTILISERS = {
+    ASS: ("26", "100", "0", "0", False, "0.41"),
+    TSP: ("0", "100", "46", "0", False, "0.58"),
+    COMPOST: ("0.68", "3", "0.3", "0.51", True, "0.01"),
+}
 KAS_PRICE, NPK_PRICE = "0.36", "0.52"
 KAS, NPK = "KAS", "NPK 15+15+15"
 
@@ -181,13 +187,14 @@ def _spray(year: int, month: int, day: int, bbch: str, water: int, target: str,
                 spray=Spray(bbch, water, target, doses))  # fmt: skip
 
 
-def _dose(month: int, day: int, name: str, kg: int) -> Step:
-    return Step(0, month, day, "fertilising", 0.35, "spreader", dose=(name, kg))
+def _dose(month: int, day: int, name: str, kg: int, year: int = 0) -> Step:
+    return Step(year, month, day, "fertilising", 0.35, "spreader", dose=(name, kg))
 
 
 GRASSES_AND_WEEDS = "Windhalm, Einjährige Rispe, zweikeimblättrige Unkräuter"
 STEPS: dict[Crop, list[Step]] = {
     WHEAT: [
+        _dose(10, 13, TSP, 100, year=-1),
         Step(-1, 10, 14, "cultivating", 0.7, "cultivator"),
         Step(-1, 10, 16, "sowing", 0.8, "drill"),
         _spray(-1, 11, 6, "11", 300, GRASSES_AND_WEEDS, ("boxer", "3")),
@@ -201,6 +208,7 @@ STEPS: dict[Crop, list[Step]] = {
         Step(0, 8, 3, "stubble_cultivation", 0.6, "cultivator"),
     ],
     BARLEY: [
+        _dose(9, 23, TSP, 100, year=-1),
         Step(-1, 9, 24, "cultivating", 0.7, "cultivator"),
         Step(-1, 9, 28, "sowing", 0.8, "drill"),
         _spray(-1, 10, 14, "11", 300, GRASSES_AND_WEEDS, ("boxer", "3")),
@@ -214,12 +222,14 @@ STEPS: dict[Crop, list[Step]] = {
     ],
     RAPE: [
         Step(-1, 8, 20, "cultivating", 0.7, "cultivator"),
+        # Rape after cereals may get up to 60 kg N/ha in autumn, 30 of it ammonium (DüV).
+        _dose(8, 26, NPK, 200, year=-1),
         Step(-1, 8, 27, "sowing", 0.8, "drill"),
         _spray(-1, 8, 31, "03", 300, "Einjährige ein- und zweikeimblättrige Unkräuter",
                ("butisan", "2.5")),
         _spray(-1, 10, 6, "15", 300, "Phoma, Winterfestigkeit", ("tilmor", "1.2")),
-        _dose(2, 24, ASS[0], 300),
-        _dose(3, 20, ASS[0], 280),
+        _dose(2, 24, ASS, 250),
+        _dose(3, 20, ASS, 240),
         _spray(0, 4, 29, "65", 300, "Weißstängeligkeit", ("propulse", "1")),
         Step(0, 7, 14, "arable_harvest", 0.7),
         Step(0, 7, 27, "stubble_cultivation", 0.6, "cultivator"),
@@ -253,7 +263,8 @@ STEPS: dict[Crop, list[Step]] = {
         _spray(0, 7, 9, "70", 300, "Kraut- und Knollenfäule", ("infinito", "1.6")),
         Step(0, 9, 8, "root_crop_lifting", 6.0),
     ],
-    SPRING_BARLEY: [Step(-1, 11, 12, "ploughing", 1.4, "plough")],
+    SPRING_BARLEY: [_dose(11, 10, COMPOST, 15_000, year=-1),
+                    Step(-1, 11, 12, "ploughing", 1.4, "plough")],
 }  # fmt: skip
 
 # key -> name, kind, meter, EUR, years, hours a year, bought in
@@ -336,7 +347,7 @@ async def add(session: AsyncSession, today: date) -> str:
                 inputs={"crop": year.crop.need, "target_yield_dt": year.crop.yield_dt,
                         "previous_crop": year.previous, "catch_crop": year.catch_crop,
                         "nmin": year.nmin},
-                determined_on=min(date(season, 2, 15), today),
+                determined_on=min(_determined(year.crop, season), today),
             ))  # fmt: skip
     await _land(session, over)
     by_name = {plot.name: plot for _, plot in plots}
@@ -385,7 +396,8 @@ async def _older_plots(session: AsyncSession, over: int) -> None:
         if last is not None and over + 1 not in years and plot.name != open_plot:
             session.add(PlotSeason(
                 plot_id=plot.id, season=over + 1, training=last.training,
-                training_canes=last.training_canes, soil=last.soil, catch_crop=last.catch_crop,
+                training_canes=last.training_canes, soil=last.soil,
+                catch_crop=last.catch_crop or ("keine" if crop else None),
             ))  # fmt: skip
     await session.flush()
 
@@ -481,16 +493,18 @@ async def _products(session: AsyncSession) -> dict[str, Product]:
         bvl_service.apply_values(product, bvl_service.product_values(bvl, ctx))
         session.add(product)
         products[key] = product
-    name, n, price = ASS
-    ass = Product(
-        kind=ProductKind.fertilizer, unit=ProductUnit.kg, source=ProductSource.manual, name=name,
-        n_per_dt=Decimal(n), n_effect_pct=Decimal(100), p2o5_per_dt=Decimal(0),
-        k2o_per_dt=Decimal(0), solid_organic=False,
-    )  # fmt: skip
-    session.add(ass)
-    await session.flush()
-    session.add(ProductPrice(product_id=ass.id, price=Decimal(price), valid_from=date(2000, 1, 1)))
-    products[name] = ass
+    for name, (n, effect, p2o5, k2o, solid, price) in FERTILISERS.items():
+        product = Product(
+            kind=ProductKind.fertilizer, unit=ProductUnit.kg, source=ProductSource.manual,
+            name=name, n_per_dt=Decimal(n), n_effect_pct=Decimal(effect),
+            p2o5_per_dt=Decimal(p2o5), k2o_per_dt=Decimal(k2o), solid_organic=solid,
+        )  # fmt: skip
+        session.add(product)
+        await session.flush()
+        session.add(ProductPrice(
+            product_id=product.id, price=Decimal(price), valid_from=date(2000, 1, 1)
+        ))  # fmt: skip
+        products[name] = product
     for fertiliser in (KAS, NPK):
         found = await session.scalar(
             select(Product)
@@ -502,6 +516,12 @@ async def _products(session: AsyncSession) -> dict[str, Product]:
             raise NotDemo("Erst die Düngung anlegen (demo-extras).")
         products[fertiliser] = found
     return products
+
+
+def _determined(crop: Crop, season: int) -> date:
+    """The need is determined in February, or before the first dose of the autumn."""
+    doses = [date(season + s.year, s.month, s.day) for s in STEPS[crop] if s.dose]
+    return min([date(season, 2, 15), *(d - timedelta(days=5) for d in doses)])
 
 
 Done = list[tuple[date, Step, Crop, Plot, int]]
@@ -525,7 +545,8 @@ async def _purchases(
             used[key] = used.get(key, Decimal(0)) + total
             first.setdefault(key, day)
     prices = {key: values[3] for key, values in PRODUCTS.items()}
-    prices |= {ASS[0]: ASS[2], KAS: KAS_PRICE, NPK: NPK_PRICE}
+    prices |= {name: values[-1] for name, values in FERTILISERS.items()}
+    prices |= {KAS: KAS_PRICE, NPK: NPK_PRICE}
     for key, total in used.items():
         # Canisters of 5 l, fertiliser by the 500 kg bag.
         pack = 5 if key in PRODUCTS else 500
@@ -698,7 +719,7 @@ async def _tasks(
     session.add_all([
         Task(work_type_id=types["fertilising"].id, plot_ids=[plots["Eckacker"].id],
              due_date=due(2, 24), priority=TaskPriority.high, assigned_user_ids=[staff.id],
-             notes="Raps, erste Gabe zu Vegetationsbeginn.", materials=fertiliser(ASS[0], 300)),
+             notes="Raps, erste Gabe zu Vegetationsbeginn.", materials=fertiliser(ASS, 250)),
         Task(work_type_id=types["fertilising"].id,
              plot_ids=[plots["Oberer Rans West"].id, wheat.id], due_date=due(3, 5),
              assigned_user_ids=[staff.id], notes="Gerste und Weizen, erste Gabe.",
