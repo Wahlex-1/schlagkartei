@@ -171,6 +171,12 @@ ARABLE_WORK = [
     ("arable_harvest", 7, 24, 0.6, 1, "tractor"),
     ("tillage", 9, 5, 0.9, 1, "tractor"),
 ]
+# Silage maize is chopped in September, the soil is worked after that.
+MAIZE_WORK = [
+    *ARABLE_WORK[:2],
+    ("chopping", 9, 3, 0.6, 1, "tractor"),
+    ("tillage", 9, 14, 0.9, 1, "tractor"),
+]
 
 
 # Plant protection of the season, checked against the BVL authorisations (data of
@@ -234,6 +240,8 @@ def _season_date(month: int, day: int, today: date) -> date:
 
 async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
     """Fills an empty demo database; returns a summary."""
+    from app import demo_fields  # builds on this module
+
     _check(settings)
     if await session.scalar(select(func.count()).select_from(Plot)):
         raise NotDemo("Es gibt schon Schläge; der Musterbetrieb wird nur einmal angelegt.")
@@ -313,6 +321,8 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
     entries = 0
     for p, plot in plots:
         work = VINEYARD_WORK if p.kind == PlotKind.vineyard else ARABLE_WORK
+        if p.crop and p.crop[0] == "ZEAMX":
+            work = MAIZE_WORK
         for key, month, day, hours_per_ha, crew_size, machine in work:
             if key not in types:
                 continue
@@ -401,10 +411,11 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
     await _descriptions(session, [plot for _, plot in plots], today)
     await _costs(session)
     await _fixed_prices(session)
+    fields = await demo_fields.add(session, today)
     await session.commit()
     return (
         f"{len(plots)} Schläge, {len(people) + 1} Personen, {entries} Arbeitseinträge, "
-        f"{sprayed} angelegt."
+        f"{sprayed}, dazu {fields} angelegt."
     )
 
 
@@ -571,8 +582,10 @@ async def _protection(session: AsyncSession, today: date) -> str:
 async def extras(
     session: AsyncSession, settings: Settings, transport: httpx.AsyncBaseTransport | None = None
 ) -> str:
-    """Brings a demo farm seeded earlier up to date: modules on, leases and fertilising
-    added where missing. Safe to run again."""
+    """Brings a demo farm seeded earlier up to date: modules on, leases, fertilising
+    and the arable plots added where missing. Safe to run again."""
+    from app import demo_fields  # builds on this module
+
     _check(settings)
     by_name = {p.name: p for p in await session.scalars(select(Plot).where(Plot.active))}
     if not by_name:
@@ -602,6 +615,10 @@ async def extras(
     if not await session.scalar(select(func.count()).select_from(PlotSeason)):
         await _descriptions(session, list(by_name.values()), today)
         done.append("Schlagbeschreibung")
+    if not await demo_fields.present(session):
+        done.append(await demo_fields.add(session, today))
+        with contextlib.suppress(zones.ZonesUnavailable):
+            await zones.refresh(session, transport)
     await session.commit()
     return ", ".join(done) + " angelegt."
 

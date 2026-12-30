@@ -14,9 +14,10 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app import demo, demo_tracks
+from app import demo, demo_fields, demo_tracks
 from app.config import Settings
 from app.db import create_engine, create_sessionmaker
+from app.fertilising.evaluation import evaluate
 from app.main import create_app
 from app.models import (
     CostRate,
@@ -26,6 +27,8 @@ from app.models import (
     LandParcel,
     MaintenanceItem,
     Plot,
+    PlotCrop,
+    PlotSeason,
     Product,
     ProductKind,
     ProductPrice,
@@ -38,7 +41,9 @@ from app.models import (
     User,
     WorkRecord,
     WorkSession,
+    WorkType,
 )
+from app.reports.service import season_of
 from app.work.task_tracks import task_lines
 from tests.conftest import BACKEND_DIR
 
@@ -60,6 +65,16 @@ async def demo_settings(settings: Settings) -> AsyncIterator[Settings]:
     await admin.dispose()
 
 
+@pytest.fixture
+def older_demo(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The demo farm before it got more arable plots (ADR-129)."""
+
+    async def nothing(*_: object) -> str:
+        return ""
+
+    monkeypatch.setattr(demo_fields, "add", nothing)
+
+
 async def test_demo_needs_demo_mode(settings: Settings) -> None:
     engine = create_engine(settings.database_url)
     async with create_sessionmaker(engine)() as session:
@@ -76,7 +91,7 @@ async def test_seed_and_sign_in_with_a_demo_code(demo_settings: Settings) -> Non
     async with maker() as session:
         summary = await demo.seed(session, demo_settings, "demo-passwort-123")
         assert "8 Schläge" in summary
-        assert await session.scalar(select(func.count()).select_from(Plot)) == 8
+        assert await session.scalar(select(func.count()).select_from(Plot)) == 13
         assert await session.scalar(select(func.count()).select_from(WorkRecord)) > 50
         with pytest.raises(demo.NotDemo):
             await demo.seed(session, demo_settings, "demo-passwort-123")
@@ -109,11 +124,12 @@ async def test_seed_and_sign_in_with_a_demo_code(demo_settings: Settings) -> Non
         )
         assert land.status_code == 200, land.text
         body = land.json()
-        assert len(body["parcels"]) == 7
+        assert len(body["parcels"]) == 14
         assert {lease["status"] for lease in body["leases"]} >= {"renewed", "running"}
         assert len(body["swaps"]) == 2
 
 
+@pytest.mark.usefixtures("older_demo")
 async def test_seed_records_plant_protection_and_upkeep(demo_settings: Settings) -> None:
     engine = create_engine(demo_settings.database_url)
     async with create_sessionmaker(engine)() as session:
@@ -210,6 +226,7 @@ async def test_demo_task_starts_anew_once_visitors_tick_it_off(demo_settings: Se
     assert sorted(line.live for line in lines) == [False, False, True, True]
 
 
+@pytest.mark.usefixtures("older_demo")
 async def test_seed_shows_fertilising_with_a_task(demo_settings: Settings) -> None:
     engine = create_engine(demo_settings.database_url)
     async with create_sessionmaker(engine)() as session:
@@ -256,18 +273,84 @@ async def test_extras_bring_an_older_demo_up_to_date(
             m.setattr(demo, "_costs", nothing)
             m.setattr(demo, "_descriptions", nothing)
             m.setattr(demo, "DEMO_MODULES", {})
+            m.setattr(demo_fields, "add", nothing)
+            # Silage maize was combined in July.
+            m.setattr(demo, "MAIZE_WORK", demo.ARABLE_WORK)
             await demo.seed(session, demo_settings, "demo-passwort-123")
         assert not await session.scalar(select(func.count()).select_from(LandParcel))
 
         summary = await demo.extras(session, demo_settings, httpx.MockTransport(offline))
-        assert summary == "Module an, Pacht, Düngung, Kosten, Schlagbeschreibung angelegt."
-        assert await session.scalar(select(func.count()).select_from(LandParcel)) == 7
-        assert await session.scalar(select(func.count()).select_from(FertiliserNeed)) == 6
+        assert summary.startswith("Module an, Pacht, Düngung, Kosten, Schlagbeschreibung, 5 Acker")
+        assert await session.scalar(select(func.count()).select_from(LandParcel)) == 14
+        assert await session.scalar(select(func.count()).select_from(FertiliserNeed)) == 16
+        maize = await session.scalars(
+            select(WorkSession)
+            .join(WorkRecord, WorkRecord.session_id == WorkSession.id)
+            .join(Plot, Plot.id == WorkRecord.plot_id)
+            .join(WorkType, WorkType.id == WorkSession.work_type_id)
+            .where(Plot.name == "Oberer Rans Ost", WorkType.key.in_(["arable_harvest", "chopping"]))
+            .order_by(WorkSession.id)
+        )
+        july, reversal, september = maize.all()
+        assert reversal.is_reversal
+        assert reversal.corrects_id == july.id
+        assert september.corrects_id == july.id
+        assert september.started_at.month == 9
         setting = await session.scalar(select(FarmSetting).where(FarmSetting.key == "modules"))
         assert setting is not None
         await session.refresh(setting)
         assert setting.value == demo.DEMO_MODULES
         # Again: nothing doubled.
         assert await demo.extras(session, demo_settings) == "Module an angelegt."
-        assert await session.scalar(select(func.count()).select_from(FertiliserNeed)) == 6
+        assert await session.scalar(select(func.count()).select_from(FertiliserNeed)) == 16
     await engine.dispose()
+
+
+async def test_arable_plots_show_every_module(demo_settings: Settings) -> None:
+    """ADR-129: crops of two years, work, plant protection, fertilising and stock."""
+    today = datetime.now(demo.BERLIN).date()
+    engine = create_engine(demo_settings.database_url)
+    async with create_sessionmaker(engine)() as session:
+        summary = await demo.seed(session, demo_settings, "demo-passwort-123")
+        assert "5 Ackerschläge" in summary
+        for field in demo_fields.FIELDS:
+            plot = await session.scalar(select(Plot).where(Plot.name == field.plot.name))
+            assert plot is not None
+            for model in (PlotCrop, PlotSeason):
+                rows = await session.scalars(select(model).where(model.plot_id == plot.id))
+                assert {r.season for r in rows} == {season_of(today) - 1, season_of(today)}
+            applied = select(func.count()).select_from(FertiliserRecord)
+            assert await session.scalar(applied.where(FertiliserRecord.plot_id == plot.id))
+        # Needs fit their crops, no limit is exceeded and everything was written down in time.
+        over = await evaluate(session, season_of(today) - 1, today)
+        assert len([u for u in over.units if u.need.name != "Weinberge"]) == 7
+        for unit in over.units:
+            codes = {w.code for w in unit.warnings}
+            assert not codes & {"n_limit_exceeded", "inputs_invalid", "need_after_first_dose"}
+        assert not over.record_warnings
+        # Nothing was used that had not been bought before.
+        for key, (number, *_) in demo_fields.PRODUCTS.items():
+            product = await session.scalar(
+                select(Product).where(Product.registration_number == number)
+            )
+            assert product is not None, key
+            balance = 0
+            for m in await session.scalars(
+                select(StockMovement)
+                .where(StockMovement.product_id == product.id)
+                .order_by(StockMovement.ts)
+            ):
+                balance += m.quantity
+                assert balance >= 0, key
+        with pytest.raises(demo.NotDemo):
+            await demo_fields.add(session, today)
+    await engine.dispose()
+
+
+def test_steps_of_a_year_never_overlap() -> None:
+    """On one plot the next crop is only sown after the last one is harvested."""
+    for field in demo_fields.FIELDS:
+        old, new = field.harvested.crop, field.growing.crop
+        last = max((s.year - 1, s.month, s.day) for s in demo_fields.STEPS[old])
+        first = min((s.year, s.month, s.day) for s in demo_fields.STEPS[new])
+        assert last < first, field.plot.name

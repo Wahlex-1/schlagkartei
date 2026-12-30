@@ -2021,3 +2021,17 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - `infra/deploy.sh` ruft die Startdateien nach dem Einspielen einmal über die öffentliche Adresse ab (`app.warm_web`), aber nur, wenn Cloudflare davorsteht.
 
 **Folgen:** Durch den Upload zu Hause gehen beim Öffnen nur noch die kleine Startseite und die Daten des Betriebs. Diese bleiben von einem ausgelasteten Anschluss abhängig. Lokal (`flutter run`, `app/build/web` per Volume) ändert sich nichts.
+
+## ADR-129 · Musterbetrieb mit Fruchtfolge auf sieben Äckern (30.12.2026)
+
+**Kontext:** Der Musterbetrieb (ADR-062) hatte zwei Ackerschläge mit wenigen Einträgen. Wer die Demo als Ackerbaubetrieb ansah, fand kaum etwas zu Kulturen, Pflanzenschutz und Düngung.
+
+**Entscheidung:**
+- `app/demo_fields.py` legt fünf weitere Ackerschläge an, auf echten Flurstücken neben den vorhandenen. Sie zeigen eine Fruchtfolge über zwei Erntejahre: Zuckerrübe, Raps, Gerste, Weizen und Kartoffel.
+- Je Schlag entstehen Arbeiten von der Saat bis zur Ernte, Pflanzenschutz, Bedarfsermittlung und Düngeaufzeichnung, Einkauf und Verbrauch im Lager, Flurstück und Pacht. Dazu kommen Ackermaschinen, Meldungen und Aufgaben für das Frühjahr.
+- Alle Anwendungen sind gegen die BVL-Daten geprüft: Kultur, Schaderreger, BBCH, Aufwand, Wassermenge und Zahl der Anwendungen.
+- Angelegt wird nur, was am Tag des Einspielens schon vergangen wäre. Späteres steht als Aufgabe da.
+- `demo-seed` legt die Schläge gleich mit an. `demo-extras` ergänzt sie in einem bestehenden Musterbetrieb, wiederholbar und ohne Doppeltes.
+- Silomais wird im Musterbetrieb im September gehäckselt statt im Juli gedroschen. In einer bestehenden Demo geschieht das als Storno mit Neueintrag (Regel 2).
+
+**Folgen:** Nur Server mit `DEMO_MODE=true` sind betroffen.

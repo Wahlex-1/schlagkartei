@@ -13,7 +13,7 @@ from itertools import pairwise
 from typing import Any
 
 from shapely.geometry import LineString, Polygon
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import Select, delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.security import hash_token, new_secret
@@ -61,6 +61,11 @@ SPACING_M = 4.0
 HEADLAND_M = 3.0
 SPEED_MPS = 1.5
 INTERVAL_S = 5
+
+
+def _first(kind: MachineKind) -> Select[Machine]:
+    """The vineyard machines were seeded before those for the arable plots."""
+    return select(Machine).where(Machine.kind == kind).order_by(Machine.id).limit(1)
 
 
 def serpentine(outline: tuple[tuple[float, float], ...]) -> list[tuple[float, float]]:
@@ -154,8 +159,8 @@ async def tracks(session: AsyncSession, settings: Settings) -> str:
     }
     people = {u.display_name: u for u in await session.scalars(select(User))}
     mulching = await session.scalar(select(WorkType).where(WorkType.key == "mulching"))
-    tractor = await session.scalar(select(Machine).where(Machine.kind == MachineKind.tractor))
-    mulcher = await session.scalar(select(Machine).where(Machine.kind == MachineKind.implement))
+    tractor = await session.scalar(_first(MachineKind.tractor))
+    mulcher = await session.scalar(_first(MachineKind.implement))
     if mulching is None or len(plots) < len(TASK_PLOTS) or DEMO_STAFF not in people:
         raise NotDemo("Erst den Musterbetrieb anlegen (demo-seed).")
     now = datetime.now(UTC).replace(microsecond=0)
