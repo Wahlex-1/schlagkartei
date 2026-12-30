@@ -12243,6 +12243,426 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Aufgabe: {title}'**
   String workTaskOf(String title);
+
+  /// No description provided for @harvestTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Ernte'**
+  String get harvestTitle;
+
+  /// No description provided for @harvestModuleHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Fuhren mit Gewicht erfassen und sehen, was jeder Schlag gebracht hat'**
+  String get harvestModuleHint;
+
+  /// No description provided for @harvestAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Fuhre eintragen'**
+  String get harvestAdd;
+
+  /// No description provided for @harvestEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Fuhre ändern'**
+  String get harvestEdit;
+
+  /// No description provided for @harvestEditHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die alte Fuhre bleibt als Storno erhalten.'**
+  String get harvestEditHint;
+
+  /// No description provided for @harvestGone.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Fuhre wurde schon geändert oder gelöscht.'**
+  String get harvestGone;
+
+  /// No description provided for @harvestDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Fuhre löschen'**
+  String get harvestDelete;
+
+  /// No description provided for @harvestDeleteHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Fuhre wird storniert und zählt nicht mehr mit.'**
+  String get harvestDeleteHint;
+
+  /// No description provided for @harvestLoads.
+  ///
+  /// In de, this message translates to:
+  /// **'Fuhren'**
+  String get harvestLoads;
+
+  /// No description provided for @harvestLoadsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Fuhre} other{{count} Fuhren}}'**
+  String harvestLoadsCount(int count);
+
+  /// No description provided for @harvestLoadNumber.
+  ///
+  /// In de, this message translates to:
+  /// **'Fuhre {number}'**
+  String harvestLoadNumber(int number);
+
+  /// No description provided for @harvestEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Für dieses Erntejahr ist noch keine Fuhre eingetragen.'**
+  String get harvestEmpty;
+
+  /// No description provided for @harvestFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Von welchen Schlägen'**
+  String get harvestFrom;
+
+  /// No description provided for @harvestSameAsLast.
+  ///
+  /// In de, this message translates to:
+  /// **'Wie bei der letzten Fuhre: {plots}'**
+  String harvestSameAsLast(String plots);
+
+  /// No description provided for @harvestWhole.
+  ///
+  /// In de, this message translates to:
+  /// **'Ganz'**
+  String get harvestWhole;
+
+  /// No description provided for @harvestPercent.
+  ///
+  /// In de, this message translates to:
+  /// **'Prozent'**
+  String get harvestPercent;
+
+  /// No description provided for @harvestRows.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilen'**
+  String get harvestRows;
+
+  /// No description provided for @harvestPercentOfPlot.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil vom Schlag'**
+  String get harvestPercentOfPlot;
+
+  /// No description provided for @harvestRowsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilen geerntet'**
+  String get harvestRowsCount;
+
+  /// No description provided for @harvestRowsTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeilen insgesamt'**
+  String get harvestRowsTotal;
+
+  /// No description provided for @harvestPercentInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr als 0 bis 100'**
+  String get harvestPercentInvalid;
+
+  /// No description provided for @harvestRowsInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr als 0, höchstens alle Zeilen'**
+  String get harvestRowsInvalid;
+
+  /// No description provided for @harvestRowsTotalInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Ganze Zahl eintragen'**
+  String get harvestRowsTotalInvalid;
+
+  /// No description provided for @harvestPartArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Geerntet: {area}'**
+  String harvestPartArea(String area);
+
+  /// No description provided for @harvestFinished.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertig abgeerntet'**
+  String get harvestFinished;
+
+  /// No description provided for @harvestFinishedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Erst dann zählt der Ertrag je Hektar für den ganzen Schlag.'**
+  String get harvestFinishedHint;
+
+  /// No description provided for @harvestWeight.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewicht'**
+  String get harvestWeight;
+
+  /// No description provided for @harvestNetOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Nur netto'**
+  String get harvestNetOnly;
+
+  /// No description provided for @harvestFullEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Voll und leer'**
+  String get harvestFullEmpty;
+
+  /// No description provided for @harvestNet.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewicht netto'**
+  String get harvestNet;
+
+  /// No description provided for @harvestGross.
+  ///
+  /// In de, this message translates to:
+  /// **'Voll gewogen'**
+  String get harvestGross;
+
+  /// No description provided for @harvestTare.
+  ///
+  /// In de, this message translates to:
+  /// **'Leer gewogen'**
+  String get harvestTare;
+
+  /// No description provided for @harvestNetIs.
+  ///
+  /// In de, this message translates to:
+  /// **'Netto: {weight}'**
+  String harvestNetIs(String weight);
+
+  /// No description provided for @harvestWeightInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Gewicht in kg eintragen'**
+  String get harvestWeightInvalid;
+
+  /// No description provided for @harvestTareInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Muss kleiner sein als voll gewogen'**
+  String get harvestTareInvalid;
+
+  /// No description provided for @harvestMoreLoads.
+  ///
+  /// In de, this message translates to:
+  /// **'Weitere Fuhre von denselben Schlägen'**
+  String get harvestMoreLoads;
+
+  /// No description provided for @harvestMoreLoadsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Fuhren hier kommen zusammen von den Schlägen und Teilen oben.'**
+  String get harvestMoreLoadsHint;
+
+  /// No description provided for @harvestLoadRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Fuhre {number} entfernen'**
+  String harvestLoadRemove(int number);
+
+  /// No description provided for @harvestTotal.
+  ///
+  /// In de, this message translates to:
+  /// **'Zusammen: {weight}'**
+  String harvestTotal(String weight);
+
+  /// No description provided for @harvestOechsle.
+  ///
+  /// In de, this message translates to:
+  /// **'Oechsle'**
+  String get harvestOechsle;
+
+  /// No description provided for @harvestMoisture.
+  ///
+  /// In de, this message translates to:
+  /// **'Feuchte'**
+  String get harvestMoisture;
+
+  /// No description provided for @harvestProtein.
+  ///
+  /// In de, this message translates to:
+  /// **'Eiweiß'**
+  String get harvestProtein;
+
+  /// No description provided for @harvestSugar.
+  ///
+  /// In de, this message translates to:
+  /// **'Zuckergehalt'**
+  String get harvestSugar;
+
+  /// No description provided for @harvestValueInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Zahl prüfen'**
+  String get harvestValueInvalid;
+
+  /// No description provided for @harvestSplit.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufteilung auf die Schläge'**
+  String get harvestSplit;
+
+  /// No description provided for @harvestSplitArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach Fläche'**
+  String get harvestSplitArea;
+
+  /// No description provided for @harvestSplitManual.
+  ///
+  /// In de, this message translates to:
+  /// **'Selbst eintragen'**
+  String get harvestSplitManual;
+
+  /// No description provided for @harvestSplitAreaHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschätzt nach der geernteten Fläche. Der wirkliche Ertrag je Schlag kann abweichen.'**
+  String get harvestSplitAreaHint;
+
+  /// No description provided for @harvestSplitLeft.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch zu verteilen: {weight}'**
+  String harvestSplitLeft(String weight);
+
+  /// No description provided for @harvestSplitOver.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu viel verteilt: {weight}'**
+  String harvestSplitOver(String weight);
+
+  /// No description provided for @harvestDay.
+  ///
+  /// In de, this message translates to:
+  /// **'Tag der Ernte'**
+  String get harvestDay;
+
+  /// No description provided for @harvestWhen.
+  ///
+  /// In de, this message translates to:
+  /// **'Wann'**
+  String get harvestWhen;
+
+  /// No description provided for @harvestBuyer.
+  ///
+  /// In de, this message translates to:
+  /// **'Abnehmer'**
+  String get harvestBuyer;
+
+  /// No description provided for @harvestTicket.
+  ///
+  /// In de, this message translates to:
+  /// **'Lieferschein-Nr.'**
+  String get harvestTicket;
+
+  /// No description provided for @harvestMoreContents.
+  ///
+  /// In de, this message translates to:
+  /// **'Abnehmer, Notiz'**
+  String get harvestMoreContents;
+
+  /// No description provided for @harvestSaveNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern und nächste Fuhre'**
+  String get harvestSaveNext;
+
+  /// No description provided for @harvestSavedNext.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeichert: {weight}. Nächste Fuhre eintragen.'**
+  String harvestSavedNext(String weight);
+
+  /// No description provided for @harvestYield.
+  ///
+  /// In de, this message translates to:
+  /// **'Ertrag'**
+  String get harvestYield;
+
+  /// No description provided for @harvestAmount.
+  ///
+  /// In de, this message translates to:
+  /// **'Menge'**
+  String get harvestAmount;
+
+  /// No description provided for @harvestArea.
+  ///
+  /// In de, this message translates to:
+  /// **'Geerntete Fläche'**
+  String get harvestArea;
+
+  /// No description provided for @harvestProvisional.
+  ///
+  /// In de, this message translates to:
+  /// **'vorläufig'**
+  String get harvestProvisional;
+
+  /// No description provided for @harvestEstimated.
+  ///
+  /// In de, this message translates to:
+  /// **'geschätzt'**
+  String get harvestEstimated;
+
+  /// No description provided for @harvestLegend.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorläufig: Der Schlag ist noch nicht als abgeerntet vermerkt. Geschätzt: Eine Fuhre kam von mehreren Schlägen und wurde nach Fläche aufgeteilt.'**
+  String get harvestLegend;
+
+  /// No description provided for @harvestVineyards.
+  ///
+  /// In de, this message translates to:
+  /// **'Weinberge'**
+  String get harvestVineyards;
+
+  /// No description provided for @harvestFields.
+  ///
+  /// In de, this message translates to:
+  /// **'Ackerbau'**
+  String get harvestFields;
+
+  /// No description provided for @harvestNoVariety.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Rebsorte'**
+  String get harvestNoVariety;
+
+  /// No description provided for @harvestNoCrop.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne Kultur'**
+  String get harvestNoCrop;
+
+  /// No description provided for @harvestAllYears.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Jahre'**
+  String get harvestAllYears;
+
+  /// No description provided for @harvestSeasonHeader.
+  ///
+  /// In de, this message translates to:
+  /// **'Ernte {year}'**
+  String harvestSeasonHeader(String year);
+
+  /// No description provided for @harvestOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Alles zur Ernte'**
+  String get harvestOpen;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

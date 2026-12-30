@@ -11,6 +11,7 @@ from app.api.v1 import (
     costs,
     fertilising,
     guidance,
+    harvest,
     health,
     land,
     machines,
@@ -59,6 +60,7 @@ router.include_router(machines.router)
 router.include_router(land.router)
 router.include_router(guidance.router)
 router.include_router(fertilising.router)
+router.include_router(harvest.router)
 router.include_router(work_sessions.router)
 router.include_router(costs.router)
 router.include_router(reports.router)

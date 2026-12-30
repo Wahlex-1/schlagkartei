@@ -2048,3 +2048,17 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Der Betreiber der Demo setzt die Datenbank jede Nacht zurück und begrenzt Arbeitsspeicher und Rechenleistung der Container.
 
 **Folgen:** Neue Endpunkte, die Konten, Schlüssel, Dateien oder fremde Dienste betreffen, gehören in die Liste `LOCKED`. Wer in der Demo ein Handy verbinden will, braucht einen Link vom Betreiber (`demo-codes`).
+
+## ADR-131 · Ernte: Fuhren mit Gewicht, aufgeteilt auf die Schläge (30.12.2026)
+
+**Kontext:** Erntemengen standen bisher nicht in der Schlagkartei. Gewogen wird die Fuhre, gebraucht wird der Ertrag je Schlag. Eine Fuhre kommt oft von mehreren Schlägen oder nur von einem Teil, im Weinbau nach Zeilen.
+
+**Entscheidung:**
+- `harvest_loads` hält je Fuhre das Gewicht und in `parts` die Schläge mit Anteil bzw. Zeilen, Fläche und kg. Eine Liste in der Zeile statt einer Untertabelle, weil Fuhre und Aufteilung nur zusammen gelten und die Summe stimmen muss. Der Server prüft Summe, Brutto minus Tara und die Schläge.
+- `harvest_marks` hält „Fertig abgeerntet“ je Schlag und Erntejahr; der neueste Eintrag gilt. So bleibt auch das append-only (Regel 2).
+- Ohne weitere Angabe verteilt die App nach geernteter Fläche und nennt den Ertrag dann geschätzt. Die App rechnet und speichert kg je Schlag; der Server rechnet nichts nach, damit offline und online dasselbe steht.
+- Ändern ist Storno plus neue Fuhre. Haben zwei Geräte dieselbe Fuhre offline geändert, gilt die erste Änderung, die zweite wird abgelehnt (`already_corrected`), damit kein Gewicht doppelt zählt.
+- Das Erntejahr ist nicht das Wirtschaftsjahr (November bis Oktober): Rüben und Körnermais aus dem November gehören zum Jahr, in dem sie gewachsen sind.
+- Eigenes Modul `harvest`, ab Werk an. Ein älterer Server meldet es nicht; die App zeigt den Bereich dann nicht.
+
+**Folgen:** Noch nicht enthalten sind die Übernahme alter Ernten, Auswertungen über mehrere Jahre, Kosten je Tonne und die Umrechnung auf eine Standardfeuchte.

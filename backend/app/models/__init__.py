@@ -45,6 +45,7 @@ from app.models.fertilising import (
     FertiliserZone,
     NeedKindColumn,
 )
+from app.models.harvest import HarvestLoad, HarvestMark, HarvestSplit
 from app.models.land import (
     Agreement,
     AgreementFile,
@@ -155,6 +156,9 @@ __all__ = [
     "FertiliserPlanStatus",
     "FertiliserRecord",
     "FertiliserZone",
+    "HarvestLoad",
+    "HarvestMark",
+    "HarvestSplit",
     "HintStatus",
     "LandParcel",
     "Language",

@@ -21626,6 +21626,1653 @@ class LocalFertiliserRecordsCompanion extends UpdateCompanion<LocalFertiliserRec
   }
 }
 
+class $LocalHarvestLoadsTable extends LocalHarvestLoads
+    with TableInfo<$LocalHarvestLoadsTable, LocalHarvestLoad> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalHarvestLoadsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _harvestedOnMeta = const VerificationMeta('harvestedOn');
+  @override
+  late final GeneratedColumn<DateTime> harvestedOn = GeneratedColumn<DateTime>(
+    'harvested_on',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seasonMeta = const VerificationMeta('season');
+  @override
+  late final GeneratedColumn<int> season = GeneratedColumn<int>(
+    'season',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _netKgMeta = const VerificationMeta('netKg');
+  @override
+  late final GeneratedColumn<double> netKg = GeneratedColumn<double>(
+    'net_kg',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _grossKgMeta = const VerificationMeta('grossKg');
+  @override
+  late final GeneratedColumn<double> grossKg = GeneratedColumn<double>(
+    'gross_kg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _tareKgMeta = const VerificationMeta('tareKg');
+  @override
+  late final GeneratedColumn<double> tareKg = GeneratedColumn<double>(
+    'tare_kg',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _partsMeta = const VerificationMeta('parts');
+  @override
+  late final GeneratedColumn<String> parts = GeneratedColumn<String>(
+    'parts',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _splitMeta = const VerificationMeta('split');
+  @override
+  late final GeneratedColumn<String> split = GeneratedColumn<String>(
+    'split',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _oechsleMeta = const VerificationMeta('oechsle');
+  @override
+  late final GeneratedColumn<double> oechsle = GeneratedColumn<double>(
+    'oechsle',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _moisturePctMeta = const VerificationMeta('moisturePct');
+  @override
+  late final GeneratedColumn<double> moisturePct = GeneratedColumn<double>(
+    'moisture_pct',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _proteinPctMeta = const VerificationMeta('proteinPct');
+  @override
+  late final GeneratedColumn<double> proteinPct = GeneratedColumn<double>(
+    'protein_pct',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sugarPctMeta = const VerificationMeta('sugarPct');
+  @override
+  late final GeneratedColumn<double> sugarPct = GeneratedColumn<double>(
+    'sugar_pct',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _buyerMeta = const VerificationMeta('buyer');
+  @override
+  late final GeneratedColumn<String> buyer = GeneratedColumn<String>(
+    'buyer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ticketNumberMeta = const VerificationMeta('ticketNumber');
+  @override
+  late final GeneratedColumn<String> ticketNumber = GeneratedColumn<String>(
+    'ticket_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _correctsIdMeta = const VerificationMeta('correctsId');
+  @override
+  late final GeneratedColumn<String> correctsId = GeneratedColumn<String>(
+    'corrects_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isReversalMeta = const VerificationMeta('isReversal');
+  @override
+  late final GeneratedColumn<bool> isReversal = GeneratedColumn<bool>(
+    'is_reversal',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("is_reversal" IN (0, 1))'),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RowSyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RowSyncState>($LocalHarvestLoadsTable.$convertersyncState);
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  @override
+  late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
+    'reject_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    harvestedOn,
+    season,
+    netKg,
+    grossKg,
+    tareKg,
+    parts,
+    split,
+    oechsle,
+    moisturePct,
+    proteinPct,
+    sugarPct,
+    buyer,
+    ticketNumber,
+    notes,
+    createdAt,
+    createdBy,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_harvest_loads';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalHarvestLoad> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('harvested_on')) {
+      context.handle(
+        _harvestedOnMeta,
+        harvestedOn.isAcceptableOrUnknown(data['harvested_on']!, _harvestedOnMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_harvestedOnMeta);
+    }
+    if (data.containsKey('season')) {
+      context.handle(_seasonMeta, season.isAcceptableOrUnknown(data['season']!, _seasonMeta));
+    } else if (isInserting) {
+      context.missing(_seasonMeta);
+    }
+    if (data.containsKey('net_kg')) {
+      context.handle(_netKgMeta, netKg.isAcceptableOrUnknown(data['net_kg']!, _netKgMeta));
+    } else if (isInserting) {
+      context.missing(_netKgMeta);
+    }
+    if (data.containsKey('gross_kg')) {
+      context.handle(_grossKgMeta, grossKg.isAcceptableOrUnknown(data['gross_kg']!, _grossKgMeta));
+    }
+    if (data.containsKey('tare_kg')) {
+      context.handle(_tareKgMeta, tareKg.isAcceptableOrUnknown(data['tare_kg']!, _tareKgMeta));
+    }
+    if (data.containsKey('parts')) {
+      context.handle(_partsMeta, parts.isAcceptableOrUnknown(data['parts']!, _partsMeta));
+    } else if (isInserting) {
+      context.missing(_partsMeta);
+    }
+    if (data.containsKey('split')) {
+      context.handle(_splitMeta, split.isAcceptableOrUnknown(data['split']!, _splitMeta));
+    } else if (isInserting) {
+      context.missing(_splitMeta);
+    }
+    if (data.containsKey('oechsle')) {
+      context.handle(_oechsleMeta, oechsle.isAcceptableOrUnknown(data['oechsle']!, _oechsleMeta));
+    }
+    if (data.containsKey('moisture_pct')) {
+      context.handle(
+        _moisturePctMeta,
+        moisturePct.isAcceptableOrUnknown(data['moisture_pct']!, _moisturePctMeta),
+      );
+    }
+    if (data.containsKey('protein_pct')) {
+      context.handle(
+        _proteinPctMeta,
+        proteinPct.isAcceptableOrUnknown(data['protein_pct']!, _proteinPctMeta),
+      );
+    }
+    if (data.containsKey('sugar_pct')) {
+      context.handle(
+        _sugarPctMeta,
+        sugarPct.isAcceptableOrUnknown(data['sugar_pct']!, _sugarPctMeta),
+      );
+    }
+    if (data.containsKey('buyer')) {
+      context.handle(_buyerMeta, buyer.isAcceptableOrUnknown(data['buyer']!, _buyerMeta));
+    }
+    if (data.containsKey('ticket_number')) {
+      context.handle(
+        _ticketNumberMeta,
+        ticketNumber.isAcceptableOrUnknown(data['ticket_number']!, _ticketNumberMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(_notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('corrects_id')) {
+      context.handle(
+        _correctsIdMeta,
+        correctsId.isAcceptableOrUnknown(data['corrects_id']!, _correctsIdMeta),
+      );
+    }
+    if (data.containsKey('is_reversal')) {
+      context.handle(
+        _isReversalMeta,
+        isReversal.isAcceptableOrUnknown(data['is_reversal']!, _isReversalMeta),
+      );
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('reject_reason')) {
+      context.handle(
+        _rejectReasonMeta,
+        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalHarvestLoad map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalHarvestLoad(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      harvestedOn: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}harvested_on'],
+      )!,
+      season: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season'],
+      )!,
+      netKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}net_kg'],
+      )!,
+      grossKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}gross_kg'],
+      ),
+      tareKg: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}tare_kg'],
+      ),
+      parts: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parts'],
+      )!,
+      split: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}split'],
+      )!,
+      oechsle: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}oechsle'],
+      ),
+      moisturePct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}moisture_pct'],
+      ),
+      proteinPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}protein_pct'],
+      ),
+      sugarPct: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}sugar_pct'],
+      ),
+      buyer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}buyer'],
+      ),
+      ticketNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}ticket_number'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      correctsId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}corrects_id'],
+      ),
+      isReversal: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_reversal'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      syncState: $LocalHarvestLoadsTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      rejectReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reject_reason'],
+      ),
+    );
+  }
+
+  @override
+  $LocalHarvestLoadsTable createAlias(String alias) {
+    return $LocalHarvestLoadsTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<RowSyncState, String, String> $convertersyncState =
+      const EnumNameConverter<RowSyncState>(RowSyncState.values);
+}
+
+class LocalHarvestLoad extends DataClass implements Insertable<LocalHarvestLoad> {
+  final String id;
+  final DateTime harvestedOn;
+  final int season;
+  final double netKg;
+  final double? grossKg;
+  final double? tareKg;
+  final String parts;
+  final String split;
+  final double? oechsle;
+  final double? moisturePct;
+  final double? proteinPct;
+  final double? sugarPct;
+  final String? buyer;
+  final String? ticketNumber;
+  final String? notes;
+  final DateTime createdAt;
+  final String createdBy;
+  final String? correctsId;
+  final bool isReversal;
+  final int? serverSeq;
+  final RowSyncState syncState;
+  final String? rejectReason;
+  const LocalHarvestLoad({
+    required this.id,
+    required this.harvestedOn,
+    required this.season,
+    required this.netKg,
+    this.grossKg,
+    this.tareKg,
+    required this.parts,
+    required this.split,
+    this.oechsle,
+    this.moisturePct,
+    this.proteinPct,
+    this.sugarPct,
+    this.buyer,
+    this.ticketNumber,
+    this.notes,
+    required this.createdAt,
+    required this.createdBy,
+    this.correctsId,
+    required this.isReversal,
+    this.serverSeq,
+    required this.syncState,
+    this.rejectReason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['harvested_on'] = Variable<DateTime>(harvestedOn);
+    map['season'] = Variable<int>(season);
+    map['net_kg'] = Variable<double>(netKg);
+    if (!nullToAbsent || grossKg != null) {
+      map['gross_kg'] = Variable<double>(grossKg);
+    }
+    if (!nullToAbsent || tareKg != null) {
+      map['tare_kg'] = Variable<double>(tareKg);
+    }
+    map['parts'] = Variable<String>(parts);
+    map['split'] = Variable<String>(split);
+    if (!nullToAbsent || oechsle != null) {
+      map['oechsle'] = Variable<double>(oechsle);
+    }
+    if (!nullToAbsent || moisturePct != null) {
+      map['moisture_pct'] = Variable<double>(moisturePct);
+    }
+    if (!nullToAbsent || proteinPct != null) {
+      map['protein_pct'] = Variable<double>(proteinPct);
+    }
+    if (!nullToAbsent || sugarPct != null) {
+      map['sugar_pct'] = Variable<double>(sugarPct);
+    }
+    if (!nullToAbsent || buyer != null) {
+      map['buyer'] = Variable<String>(buyer);
+    }
+    if (!nullToAbsent || ticketNumber != null) {
+      map['ticket_number'] = Variable<String>(ticketNumber);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || correctsId != null) {
+      map['corrects_id'] = Variable<String>(correctsId);
+    }
+    map['is_reversal'] = Variable<bool>(isReversal);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $LocalHarvestLoadsTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    if (!nullToAbsent || rejectReason != null) {
+      map['reject_reason'] = Variable<String>(rejectReason);
+    }
+    return map;
+  }
+
+  LocalHarvestLoadsCompanion toCompanion(bool nullToAbsent) {
+    return LocalHarvestLoadsCompanion(
+      id: Value(id),
+      harvestedOn: Value(harvestedOn),
+      season: Value(season),
+      netKg: Value(netKg),
+      grossKg: grossKg == null && nullToAbsent ? const Value.absent() : Value(grossKg),
+      tareKg: tareKg == null && nullToAbsent ? const Value.absent() : Value(tareKg),
+      parts: Value(parts),
+      split: Value(split),
+      oechsle: oechsle == null && nullToAbsent ? const Value.absent() : Value(oechsle),
+      moisturePct: moisturePct == null && nullToAbsent ? const Value.absent() : Value(moisturePct),
+      proteinPct: proteinPct == null && nullToAbsent ? const Value.absent() : Value(proteinPct),
+      sugarPct: sugarPct == null && nullToAbsent ? const Value.absent() : Value(sugarPct),
+      buyer: buyer == null && nullToAbsent ? const Value.absent() : Value(buyer),
+      ticketNumber: ticketNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ticketNumber),
+      notes: notes == null && nullToAbsent ? const Value.absent() : Value(notes),
+      createdAt: Value(createdAt),
+      createdBy: Value(createdBy),
+      correctsId: correctsId == null && nullToAbsent ? const Value.absent() : Value(correctsId),
+      isReversal: Value(isReversal),
+      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      syncState: Value(syncState),
+      rejectReason: rejectReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectReason),
+    );
+  }
+
+  factory LocalHarvestLoad.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalHarvestLoad(
+      id: serializer.fromJson<String>(json['id']),
+      harvestedOn: serializer.fromJson<DateTime>(json['harvestedOn']),
+      season: serializer.fromJson<int>(json['season']),
+      netKg: serializer.fromJson<double>(json['netKg']),
+      grossKg: serializer.fromJson<double?>(json['grossKg']),
+      tareKg: serializer.fromJson<double?>(json['tareKg']),
+      parts: serializer.fromJson<String>(json['parts']),
+      split: serializer.fromJson<String>(json['split']),
+      oechsle: serializer.fromJson<double?>(json['oechsle']),
+      moisturePct: serializer.fromJson<double?>(json['moisturePct']),
+      proteinPct: serializer.fromJson<double?>(json['proteinPct']),
+      sugarPct: serializer.fromJson<double?>(json['sugarPct']),
+      buyer: serializer.fromJson<String?>(json['buyer']),
+      ticketNumber: serializer.fromJson<String?>(json['ticketNumber']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      correctsId: serializer.fromJson<String?>(json['correctsId']),
+      isReversal: serializer.fromJson<bool>(json['isReversal']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      syncState: $LocalHarvestLoadsTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      rejectReason: serializer.fromJson<String?>(json['rejectReason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'harvestedOn': serializer.toJson<DateTime>(harvestedOn),
+      'season': serializer.toJson<int>(season),
+      'netKg': serializer.toJson<double>(netKg),
+      'grossKg': serializer.toJson<double?>(grossKg),
+      'tareKg': serializer.toJson<double?>(tareKg),
+      'parts': serializer.toJson<String>(parts),
+      'split': serializer.toJson<String>(split),
+      'oechsle': serializer.toJson<double?>(oechsle),
+      'moisturePct': serializer.toJson<double?>(moisturePct),
+      'proteinPct': serializer.toJson<double?>(proteinPct),
+      'sugarPct': serializer.toJson<double?>(sugarPct),
+      'buyer': serializer.toJson<String?>(buyer),
+      'ticketNumber': serializer.toJson<String?>(ticketNumber),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'correctsId': serializer.toJson<String?>(correctsId),
+      'isReversal': serializer.toJson<bool>(isReversal),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'syncState': serializer.toJson<String>(
+        $LocalHarvestLoadsTable.$convertersyncState.toJson(syncState),
+      ),
+      'rejectReason': serializer.toJson<String?>(rejectReason),
+    };
+  }
+
+  LocalHarvestLoad copyWith({
+    String? id,
+    DateTime? harvestedOn,
+    int? season,
+    double? netKg,
+    Value<double?> grossKg = const Value.absent(),
+    Value<double?> tareKg = const Value.absent(),
+    String? parts,
+    String? split,
+    Value<double?> oechsle = const Value.absent(),
+    Value<double?> moisturePct = const Value.absent(),
+    Value<double?> proteinPct = const Value.absent(),
+    Value<double?> sugarPct = const Value.absent(),
+    Value<String?> buyer = const Value.absent(),
+    Value<String?> ticketNumber = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+    String? createdBy,
+    Value<String?> correctsId = const Value.absent(),
+    bool? isReversal,
+    Value<int?> serverSeq = const Value.absent(),
+    RowSyncState? syncState,
+    Value<String?> rejectReason = const Value.absent(),
+  }) => LocalHarvestLoad(
+    id: id ?? this.id,
+    harvestedOn: harvestedOn ?? this.harvestedOn,
+    season: season ?? this.season,
+    netKg: netKg ?? this.netKg,
+    grossKg: grossKg.present ? grossKg.value : this.grossKg,
+    tareKg: tareKg.present ? tareKg.value : this.tareKg,
+    parts: parts ?? this.parts,
+    split: split ?? this.split,
+    oechsle: oechsle.present ? oechsle.value : this.oechsle,
+    moisturePct: moisturePct.present ? moisturePct.value : this.moisturePct,
+    proteinPct: proteinPct.present ? proteinPct.value : this.proteinPct,
+    sugarPct: sugarPct.present ? sugarPct.value : this.sugarPct,
+    buyer: buyer.present ? buyer.value : this.buyer,
+    ticketNumber: ticketNumber.present ? ticketNumber.value : this.ticketNumber,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy ?? this.createdBy,
+    correctsId: correctsId.present ? correctsId.value : this.correctsId,
+    isReversal: isReversal ?? this.isReversal,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    syncState: syncState ?? this.syncState,
+    rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
+  );
+  LocalHarvestLoad copyWithCompanion(LocalHarvestLoadsCompanion data) {
+    return LocalHarvestLoad(
+      id: data.id.present ? data.id.value : this.id,
+      harvestedOn: data.harvestedOn.present ? data.harvestedOn.value : this.harvestedOn,
+      season: data.season.present ? data.season.value : this.season,
+      netKg: data.netKg.present ? data.netKg.value : this.netKg,
+      grossKg: data.grossKg.present ? data.grossKg.value : this.grossKg,
+      tareKg: data.tareKg.present ? data.tareKg.value : this.tareKg,
+      parts: data.parts.present ? data.parts.value : this.parts,
+      split: data.split.present ? data.split.value : this.split,
+      oechsle: data.oechsle.present ? data.oechsle.value : this.oechsle,
+      moisturePct: data.moisturePct.present ? data.moisturePct.value : this.moisturePct,
+      proteinPct: data.proteinPct.present ? data.proteinPct.value : this.proteinPct,
+      sugarPct: data.sugarPct.present ? data.sugarPct.value : this.sugarPct,
+      buyer: data.buyer.present ? data.buyer.value : this.buyer,
+      ticketNumber: data.ticketNumber.present ? data.ticketNumber.value : this.ticketNumber,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      correctsId: data.correctsId.present ? data.correctsId.value : this.correctsId,
+      isReversal: data.isReversal.present ? data.isReversal.value : this.isReversal,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalHarvestLoad(')
+          ..write('id: $id, ')
+          ..write('harvestedOn: $harvestedOn, ')
+          ..write('season: $season, ')
+          ..write('netKg: $netKg, ')
+          ..write('grossKg: $grossKg, ')
+          ..write('tareKg: $tareKg, ')
+          ..write('parts: $parts, ')
+          ..write('split: $split, ')
+          ..write('oechsle: $oechsle, ')
+          ..write('moisturePct: $moisturePct, ')
+          ..write('proteinPct: $proteinPct, ')
+          ..write('sugarPct: $sugarPct, ')
+          ..write('buyer: $buyer, ')
+          ..write('ticketNumber: $ticketNumber, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hashAll([
+    id,
+    harvestedOn,
+    season,
+    netKg,
+    grossKg,
+    tareKg,
+    parts,
+    split,
+    oechsle,
+    moisturePct,
+    proteinPct,
+    sugarPct,
+    buyer,
+    ticketNumber,
+    notes,
+    createdAt,
+    createdBy,
+    correctsId,
+    isReversal,
+    serverSeq,
+    syncState,
+    rejectReason,
+  ]);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalHarvestLoad &&
+          other.id == this.id &&
+          other.harvestedOn == this.harvestedOn &&
+          other.season == this.season &&
+          other.netKg == this.netKg &&
+          other.grossKg == this.grossKg &&
+          other.tareKg == this.tareKg &&
+          other.parts == this.parts &&
+          other.split == this.split &&
+          other.oechsle == this.oechsle &&
+          other.moisturePct == this.moisturePct &&
+          other.proteinPct == this.proteinPct &&
+          other.sugarPct == this.sugarPct &&
+          other.buyer == this.buyer &&
+          other.ticketNumber == this.ticketNumber &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.correctsId == this.correctsId &&
+          other.isReversal == this.isReversal &&
+          other.serverSeq == this.serverSeq &&
+          other.syncState == this.syncState &&
+          other.rejectReason == this.rejectReason);
+}
+
+class LocalHarvestLoadsCompanion extends UpdateCompanion<LocalHarvestLoad> {
+  final Value<String> id;
+  final Value<DateTime> harvestedOn;
+  final Value<int> season;
+  final Value<double> netKg;
+  final Value<double?> grossKg;
+  final Value<double?> tareKg;
+  final Value<String> parts;
+  final Value<String> split;
+  final Value<double?> oechsle;
+  final Value<double?> moisturePct;
+  final Value<double?> proteinPct;
+  final Value<double?> sugarPct;
+  final Value<String?> buyer;
+  final Value<String?> ticketNumber;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  final Value<String> createdBy;
+  final Value<String?> correctsId;
+  final Value<bool> isReversal;
+  final Value<int?> serverSeq;
+  final Value<RowSyncState> syncState;
+  final Value<String?> rejectReason;
+  final Value<int> rowid;
+  const LocalHarvestLoadsCompanion({
+    this.id = const Value.absent(),
+    this.harvestedOn = const Value.absent(),
+    this.season = const Value.absent(),
+    this.netKg = const Value.absent(),
+    this.grossKg = const Value.absent(),
+    this.tareKg = const Value.absent(),
+    this.parts = const Value.absent(),
+    this.split = const Value.absent(),
+    this.oechsle = const Value.absent(),
+    this.moisturePct = const Value.absent(),
+    this.proteinPct = const Value.absent(),
+    this.sugarPct = const Value.absent(),
+    this.buyer = const Value.absent(),
+    this.ticketNumber = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalHarvestLoadsCompanion.insert({
+    required String id,
+    required DateTime harvestedOn,
+    required int season,
+    required double netKg,
+    this.grossKg = const Value.absent(),
+    this.tareKg = const Value.absent(),
+    required String parts,
+    required String split,
+    this.oechsle = const Value.absent(),
+    this.moisturePct = const Value.absent(),
+    this.proteinPct = const Value.absent(),
+    this.sugarPct = const Value.absent(),
+    this.buyer = const Value.absent(),
+    this.ticketNumber = const Value.absent(),
+    this.notes = const Value.absent(),
+    required DateTime createdAt,
+    required String createdBy,
+    this.correctsId = const Value.absent(),
+    this.isReversal = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    required RowSyncState syncState,
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       harvestedOn = Value(harvestedOn),
+       season = Value(season),
+       netKg = Value(netKg),
+       parts = Value(parts),
+       split = Value(split),
+       createdAt = Value(createdAt),
+       createdBy = Value(createdBy),
+       syncState = Value(syncState);
+  static Insertable<LocalHarvestLoad> custom({
+    Expression<String>? id,
+    Expression<DateTime>? harvestedOn,
+    Expression<int>? season,
+    Expression<double>? netKg,
+    Expression<double>? grossKg,
+    Expression<double>? tareKg,
+    Expression<String>? parts,
+    Expression<String>? split,
+    Expression<double>? oechsle,
+    Expression<double>? moisturePct,
+    Expression<double>? proteinPct,
+    Expression<double>? sugarPct,
+    Expression<String>? buyer,
+    Expression<String>? ticketNumber,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<String>? correctsId,
+    Expression<bool>? isReversal,
+    Expression<int>? serverSeq,
+    Expression<String>? syncState,
+    Expression<String>? rejectReason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (harvestedOn != null) 'harvested_on': harvestedOn,
+      if (season != null) 'season': season,
+      if (netKg != null) 'net_kg': netKg,
+      if (grossKg != null) 'gross_kg': grossKg,
+      if (tareKg != null) 'tare_kg': tareKg,
+      if (parts != null) 'parts': parts,
+      if (split != null) 'split': split,
+      if (oechsle != null) 'oechsle': oechsle,
+      if (moisturePct != null) 'moisture_pct': moisturePct,
+      if (proteinPct != null) 'protein_pct': proteinPct,
+      if (sugarPct != null) 'sugar_pct': sugarPct,
+      if (buyer != null) 'buyer': buyer,
+      if (ticketNumber != null) 'ticket_number': ticketNumber,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (correctsId != null) 'corrects_id': correctsId,
+      if (isReversal != null) 'is_reversal': isReversal,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (syncState != null) 'sync_state': syncState,
+      if (rejectReason != null) 'reject_reason': rejectReason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalHarvestLoadsCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? harvestedOn,
+    Value<int>? season,
+    Value<double>? netKg,
+    Value<double?>? grossKg,
+    Value<double?>? tareKg,
+    Value<String>? parts,
+    Value<String>? split,
+    Value<double?>? oechsle,
+    Value<double?>? moisturePct,
+    Value<double?>? proteinPct,
+    Value<double?>? sugarPct,
+    Value<String?>? buyer,
+    Value<String?>? ticketNumber,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+    Value<String>? createdBy,
+    Value<String?>? correctsId,
+    Value<bool>? isReversal,
+    Value<int?>? serverSeq,
+    Value<RowSyncState>? syncState,
+    Value<String?>? rejectReason,
+    Value<int>? rowid,
+  }) {
+    return LocalHarvestLoadsCompanion(
+      id: id ?? this.id,
+      harvestedOn: harvestedOn ?? this.harvestedOn,
+      season: season ?? this.season,
+      netKg: netKg ?? this.netKg,
+      grossKg: grossKg ?? this.grossKg,
+      tareKg: tareKg ?? this.tareKg,
+      parts: parts ?? this.parts,
+      split: split ?? this.split,
+      oechsle: oechsle ?? this.oechsle,
+      moisturePct: moisturePct ?? this.moisturePct,
+      proteinPct: proteinPct ?? this.proteinPct,
+      sugarPct: sugarPct ?? this.sugarPct,
+      buyer: buyer ?? this.buyer,
+      ticketNumber: ticketNumber ?? this.ticketNumber,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      correctsId: correctsId ?? this.correctsId,
+      isReversal: isReversal ?? this.isReversal,
+      serverSeq: serverSeq ?? this.serverSeq,
+      syncState: syncState ?? this.syncState,
+      rejectReason: rejectReason ?? this.rejectReason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (harvestedOn.present) {
+      map['harvested_on'] = Variable<DateTime>(harvestedOn.value);
+    }
+    if (season.present) {
+      map['season'] = Variable<int>(season.value);
+    }
+    if (netKg.present) {
+      map['net_kg'] = Variable<double>(netKg.value);
+    }
+    if (grossKg.present) {
+      map['gross_kg'] = Variable<double>(grossKg.value);
+    }
+    if (tareKg.present) {
+      map['tare_kg'] = Variable<double>(tareKg.value);
+    }
+    if (parts.present) {
+      map['parts'] = Variable<String>(parts.value);
+    }
+    if (split.present) {
+      map['split'] = Variable<String>(split.value);
+    }
+    if (oechsle.present) {
+      map['oechsle'] = Variable<double>(oechsle.value);
+    }
+    if (moisturePct.present) {
+      map['moisture_pct'] = Variable<double>(moisturePct.value);
+    }
+    if (proteinPct.present) {
+      map['protein_pct'] = Variable<double>(proteinPct.value);
+    }
+    if (sugarPct.present) {
+      map['sugar_pct'] = Variable<double>(sugarPct.value);
+    }
+    if (buyer.present) {
+      map['buyer'] = Variable<String>(buyer.value);
+    }
+    if (ticketNumber.present) {
+      map['ticket_number'] = Variable<String>(ticketNumber.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (correctsId.present) {
+      map['corrects_id'] = Variable<String>(correctsId.value);
+    }
+    if (isReversal.present) {
+      map['is_reversal'] = Variable<bool>(isReversal.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $LocalHarvestLoadsTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (rejectReason.present) {
+      map['reject_reason'] = Variable<String>(rejectReason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalHarvestLoadsCompanion(')
+          ..write('id: $id, ')
+          ..write('harvestedOn: $harvestedOn, ')
+          ..write('season: $season, ')
+          ..write('netKg: $netKg, ')
+          ..write('grossKg: $grossKg, ')
+          ..write('tareKg: $tareKg, ')
+          ..write('parts: $parts, ')
+          ..write('split: $split, ')
+          ..write('oechsle: $oechsle, ')
+          ..write('moisturePct: $moisturePct, ')
+          ..write('proteinPct: $proteinPct, ')
+          ..write('sugarPct: $sugarPct, ')
+          ..write('buyer: $buyer, ')
+          ..write('ticketNumber: $ticketNumber, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('correctsId: $correctsId, ')
+          ..write('isReversal: $isReversal, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalHarvestMarksTable extends LocalHarvestMarks
+    with TableInfo<$LocalHarvestMarksTable, LocalHarvestMark> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalHarvestMarksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _plotIdMeta = const VerificationMeta('plotId');
+  @override
+  late final GeneratedColumn<String> plotId = GeneratedColumn<String>(
+    'plot_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _seasonMeta = const VerificationMeta('season');
+  @override
+  late final GeneratedColumn<int> season = GeneratedColumn<int>(
+    'season',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _finishedMeta = const VerificationMeta('finished');
+  @override
+  late final GeneratedColumn<bool> finished = GeneratedColumn<bool>(
+    'finished',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('CHECK ("finished" IN (0, 1))'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdByMeta = const VerificationMeta('createdBy');
+  @override
+  late final GeneratedColumn<String> createdBy = GeneratedColumn<String>(
+    'created_by',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _serverSeqMeta = const VerificationMeta('serverSeq');
+  @override
+  late final GeneratedColumn<int> serverSeq = GeneratedColumn<int>(
+    'server_seq',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<RowSyncState, String> syncState =
+      GeneratedColumn<String>(
+        'sync_state',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<RowSyncState>($LocalHarvestMarksTable.$convertersyncState);
+  static const VerificationMeta _rejectReasonMeta = const VerificationMeta('rejectReason');
+  @override
+  late final GeneratedColumn<String> rejectReason = GeneratedColumn<String>(
+    'reject_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    plotId,
+    season,
+    finished,
+    createdAt,
+    createdBy,
+    serverSeq,
+    syncState,
+    rejectReason,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_harvest_marks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalHarvestMark> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('plot_id')) {
+      context.handle(_plotIdMeta, plotId.isAcceptableOrUnknown(data['plot_id']!, _plotIdMeta));
+    } else if (isInserting) {
+      context.missing(_plotIdMeta);
+    }
+    if (data.containsKey('season')) {
+      context.handle(_seasonMeta, season.isAcceptableOrUnknown(data['season']!, _seasonMeta));
+    } else if (isInserting) {
+      context.missing(_seasonMeta);
+    }
+    if (data.containsKey('finished')) {
+      context.handle(
+        _finishedMeta,
+        finished.isAcceptableOrUnknown(data['finished']!, _finishedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_finishedMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('created_by')) {
+      context.handle(
+        _createdByMeta,
+        createdBy.isAcceptableOrUnknown(data['created_by']!, _createdByMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdByMeta);
+    }
+    if (data.containsKey('server_seq')) {
+      context.handle(
+        _serverSeqMeta,
+        serverSeq.isAcceptableOrUnknown(data['server_seq']!, _serverSeqMeta),
+      );
+    }
+    if (data.containsKey('reject_reason')) {
+      context.handle(
+        _rejectReasonMeta,
+        rejectReason.isAcceptableOrUnknown(data['reject_reason']!, _rejectReasonMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  LocalHarvestMark map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalHarvestMark(
+      id: attachedDatabase.typeMapping.read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      plotId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}plot_id'],
+      )!,
+      season: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}season'],
+      )!,
+      finished: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}finished'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      createdBy: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by'],
+      )!,
+      serverSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}server_seq'],
+      ),
+      syncState: $LocalHarvestMarksTable.$convertersyncState.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}sync_state'],
+        )!,
+      ),
+      rejectReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reject_reason'],
+      ),
+    );
+  }
+
+  @override
+  $LocalHarvestMarksTable createAlias(String alias) {
+    return $LocalHarvestMarksTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<RowSyncState, String, String> $convertersyncState =
+      const EnumNameConverter<RowSyncState>(RowSyncState.values);
+}
+
+class LocalHarvestMark extends DataClass implements Insertable<LocalHarvestMark> {
+  final String id;
+  final String plotId;
+  final int season;
+  final bool finished;
+  final DateTime createdAt;
+  final String createdBy;
+  final int? serverSeq;
+  final RowSyncState syncState;
+  final String? rejectReason;
+  const LocalHarvestMark({
+    required this.id,
+    required this.plotId,
+    required this.season,
+    required this.finished,
+    required this.createdAt,
+    required this.createdBy,
+    this.serverSeq,
+    required this.syncState,
+    this.rejectReason,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['plot_id'] = Variable<String>(plotId);
+    map['season'] = Variable<int>(season);
+    map['finished'] = Variable<bool>(finished);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['created_by'] = Variable<String>(createdBy);
+    if (!nullToAbsent || serverSeq != null) {
+      map['server_seq'] = Variable<int>(serverSeq);
+    }
+    {
+      map['sync_state'] = Variable<String>(
+        $LocalHarvestMarksTable.$convertersyncState.toSql(syncState),
+      );
+    }
+    if (!nullToAbsent || rejectReason != null) {
+      map['reject_reason'] = Variable<String>(rejectReason);
+    }
+    return map;
+  }
+
+  LocalHarvestMarksCompanion toCompanion(bool nullToAbsent) {
+    return LocalHarvestMarksCompanion(
+      id: Value(id),
+      plotId: Value(plotId),
+      season: Value(season),
+      finished: Value(finished),
+      createdAt: Value(createdAt),
+      createdBy: Value(createdBy),
+      serverSeq: serverSeq == null && nullToAbsent ? const Value.absent() : Value(serverSeq),
+      syncState: Value(syncState),
+      rejectReason: rejectReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rejectReason),
+    );
+  }
+
+  factory LocalHarvestMark.fromJson(Map<String, dynamic> json, {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalHarvestMark(
+      id: serializer.fromJson<String>(json['id']),
+      plotId: serializer.fromJson<String>(json['plotId']),
+      season: serializer.fromJson<int>(json['season']),
+      finished: serializer.fromJson<bool>(json['finished']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      createdBy: serializer.fromJson<String>(json['createdBy']),
+      serverSeq: serializer.fromJson<int?>(json['serverSeq']),
+      syncState: $LocalHarvestMarksTable.$convertersyncState.fromJson(
+        serializer.fromJson<String>(json['syncState']),
+      ),
+      rejectReason: serializer.fromJson<String?>(json['rejectReason']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'plotId': serializer.toJson<String>(plotId),
+      'season': serializer.toJson<int>(season),
+      'finished': serializer.toJson<bool>(finished),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'createdBy': serializer.toJson<String>(createdBy),
+      'serverSeq': serializer.toJson<int?>(serverSeq),
+      'syncState': serializer.toJson<String>(
+        $LocalHarvestMarksTable.$convertersyncState.toJson(syncState),
+      ),
+      'rejectReason': serializer.toJson<String?>(rejectReason),
+    };
+  }
+
+  LocalHarvestMark copyWith({
+    String? id,
+    String? plotId,
+    int? season,
+    bool? finished,
+    DateTime? createdAt,
+    String? createdBy,
+    Value<int?> serverSeq = const Value.absent(),
+    RowSyncState? syncState,
+    Value<String?> rejectReason = const Value.absent(),
+  }) => LocalHarvestMark(
+    id: id ?? this.id,
+    plotId: plotId ?? this.plotId,
+    season: season ?? this.season,
+    finished: finished ?? this.finished,
+    createdAt: createdAt ?? this.createdAt,
+    createdBy: createdBy ?? this.createdBy,
+    serverSeq: serverSeq.present ? serverSeq.value : this.serverSeq,
+    syncState: syncState ?? this.syncState,
+    rejectReason: rejectReason.present ? rejectReason.value : this.rejectReason,
+  );
+  LocalHarvestMark copyWithCompanion(LocalHarvestMarksCompanion data) {
+    return LocalHarvestMark(
+      id: data.id.present ? data.id.value : this.id,
+      plotId: data.plotId.present ? data.plotId.value : this.plotId,
+      season: data.season.present ? data.season.value : this.season,
+      finished: data.finished.present ? data.finished.value : this.finished,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      createdBy: data.createdBy.present ? data.createdBy.value : this.createdBy,
+      serverSeq: data.serverSeq.present ? data.serverSeq.value : this.serverSeq,
+      syncState: data.syncState.present ? data.syncState.value : this.syncState,
+      rejectReason: data.rejectReason.present ? data.rejectReason.value : this.rejectReason,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalHarvestMark(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('season: $season, ')
+          ..write('finished: $finished, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    plotId,
+    season,
+    finished,
+    createdAt,
+    createdBy,
+    serverSeq,
+    syncState,
+    rejectReason,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalHarvestMark &&
+          other.id == this.id &&
+          other.plotId == this.plotId &&
+          other.season == this.season &&
+          other.finished == this.finished &&
+          other.createdAt == this.createdAt &&
+          other.createdBy == this.createdBy &&
+          other.serverSeq == this.serverSeq &&
+          other.syncState == this.syncState &&
+          other.rejectReason == this.rejectReason);
+}
+
+class LocalHarvestMarksCompanion extends UpdateCompanion<LocalHarvestMark> {
+  final Value<String> id;
+  final Value<String> plotId;
+  final Value<int> season;
+  final Value<bool> finished;
+  final Value<DateTime> createdAt;
+  final Value<String> createdBy;
+  final Value<int?> serverSeq;
+  final Value<RowSyncState> syncState;
+  final Value<String?> rejectReason;
+  final Value<int> rowid;
+  const LocalHarvestMarksCompanion({
+    this.id = const Value.absent(),
+    this.plotId = const Value.absent(),
+    this.season = const Value.absent(),
+    this.finished = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.createdBy = const Value.absent(),
+    this.serverSeq = const Value.absent(),
+    this.syncState = const Value.absent(),
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalHarvestMarksCompanion.insert({
+    required String id,
+    required String plotId,
+    required int season,
+    required bool finished,
+    required DateTime createdAt,
+    required String createdBy,
+    this.serverSeq = const Value.absent(),
+    required RowSyncState syncState,
+    this.rejectReason = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       plotId = Value(plotId),
+       season = Value(season),
+       finished = Value(finished),
+       createdAt = Value(createdAt),
+       createdBy = Value(createdBy),
+       syncState = Value(syncState);
+  static Insertable<LocalHarvestMark> custom({
+    Expression<String>? id,
+    Expression<String>? plotId,
+    Expression<int>? season,
+    Expression<bool>? finished,
+    Expression<DateTime>? createdAt,
+    Expression<String>? createdBy,
+    Expression<int>? serverSeq,
+    Expression<String>? syncState,
+    Expression<String>? rejectReason,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (plotId != null) 'plot_id': plotId,
+      if (season != null) 'season': season,
+      if (finished != null) 'finished': finished,
+      if (createdAt != null) 'created_at': createdAt,
+      if (createdBy != null) 'created_by': createdBy,
+      if (serverSeq != null) 'server_seq': serverSeq,
+      if (syncState != null) 'sync_state': syncState,
+      if (rejectReason != null) 'reject_reason': rejectReason,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalHarvestMarksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? plotId,
+    Value<int>? season,
+    Value<bool>? finished,
+    Value<DateTime>? createdAt,
+    Value<String>? createdBy,
+    Value<int?>? serverSeq,
+    Value<RowSyncState>? syncState,
+    Value<String?>? rejectReason,
+    Value<int>? rowid,
+  }) {
+    return LocalHarvestMarksCompanion(
+      id: id ?? this.id,
+      plotId: plotId ?? this.plotId,
+      season: season ?? this.season,
+      finished: finished ?? this.finished,
+      createdAt: createdAt ?? this.createdAt,
+      createdBy: createdBy ?? this.createdBy,
+      serverSeq: serverSeq ?? this.serverSeq,
+      syncState: syncState ?? this.syncState,
+      rejectReason: rejectReason ?? this.rejectReason,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (plotId.present) {
+      map['plot_id'] = Variable<String>(plotId.value);
+    }
+    if (season.present) {
+      map['season'] = Variable<int>(season.value);
+    }
+    if (finished.present) {
+      map['finished'] = Variable<bool>(finished.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (createdBy.present) {
+      map['created_by'] = Variable<String>(createdBy.value);
+    }
+    if (serverSeq.present) {
+      map['server_seq'] = Variable<int>(serverSeq.value);
+    }
+    if (syncState.present) {
+      map['sync_state'] = Variable<String>(
+        $LocalHarvestMarksTable.$convertersyncState.toSql(syncState.value),
+      );
+    }
+    if (rejectReason.present) {
+      map['reject_reason'] = Variable<String>(rejectReason.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalHarvestMarksCompanion(')
+          ..write('id: $id, ')
+          ..write('plotId: $plotId, ')
+          ..write('season: $season, ')
+          ..write('finished: $finished, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('createdBy: $createdBy, ')
+          ..write('serverSeq: $serverSeq, ')
+          ..write('syncState: $syncState, ')
+          ..write('rejectReason: $rejectReason, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $OutboxTable extends Outbox with TableInfo<$OutboxTable, OutboxData> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -22312,6 +23959,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $LocalFertiliserRecordsTable localFertiliserRecords = $LocalFertiliserRecordsTable(
     this,
   );
+  late final $LocalHarvestLoadsTable localHarvestLoads = $LocalHarvestLoadsTable(this);
+  late final $LocalHarvestMarksTable localHarvestMarks = $LocalHarvestMarksTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
   late final $SyncKeyValuesTable syncKeyValues = $SyncKeyValuesTable(this);
   @override
@@ -22350,6 +23999,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     localMachineEventPhotos,
     localFertiliserPlans,
     localFertiliserRecords,
+    localHarvestLoads,
+    localHarvestMarks,
     outbox,
     syncKeyValues,
   ];
@@ -31733,6 +33384,695 @@ typedef $$LocalFertiliserRecordsTableProcessedTableManager =
       LocalFertiliserRecord,
       PrefetchHooks Function()
     >;
+typedef $$LocalHarvestLoadsTableCreateCompanionBuilder = LocalHarvestLoadsCompanion Function({
+  required String id,
+  required DateTime harvestedOn,
+  required int season,
+  required double netKg,
+  Value<double?> grossKg,
+  Value<double?> tareKg,
+  required String parts,
+  required String split,
+  Value<double?> oechsle,
+  Value<double?> moisturePct,
+  Value<double?> proteinPct,
+  Value<double?> sugarPct,
+  Value<String?> buyer,
+  Value<String?> ticketNumber,
+  Value<String?> notes,
+  required DateTime createdAt,
+  required String createdBy,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  required RowSyncState syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+typedef $$LocalHarvestLoadsTableUpdateCompanionBuilder = LocalHarvestLoadsCompanion Function({
+  Value<String> id,
+  Value<DateTime> harvestedOn,
+  Value<int> season,
+  Value<double> netKg,
+  Value<double?> grossKg,
+  Value<double?> tareKg,
+  Value<String> parts,
+  Value<String> split,
+  Value<double?> oechsle,
+  Value<double?> moisturePct,
+  Value<double?> proteinPct,
+  Value<double?> sugarPct,
+  Value<String?> buyer,
+  Value<String?> ticketNumber,
+  Value<String?> notes,
+  Value<DateTime> createdAt,
+  Value<String> createdBy,
+  Value<String?> correctsId,
+  Value<bool> isReversal,
+  Value<int?> serverSeq,
+  Value<RowSyncState> syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+
+class $$LocalHarvestLoadsTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalHarvestLoadsTable> {
+  $$LocalHarvestLoadsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get harvestedOn =>
+      $composableBuilder(column: $table.harvestedOn, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get netKg =>
+      $composableBuilder(column: $table.netKg, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get grossKg =>
+      $composableBuilder(column: $table.grossKg, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get tareKg =>
+      $composableBuilder(column: $table.tareKg, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get parts =>
+      $composableBuilder(column: $table.parts, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get split =>
+      $composableBuilder(column: $table.split, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get oechsle =>
+      $composableBuilder(column: $table.oechsle, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get moisturePct =>
+      $composableBuilder(column: $table.moisturePct, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get proteinPct =>
+      $composableBuilder(column: $table.proteinPct, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<double> get sugarPct =>
+      $composableBuilder(column: $table.sugarPct, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get buyer =>
+      $composableBuilder(column: $table.buyer, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get ticketNumber =>
+      $composableBuilder(column: $table.ticketNumber, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalHarvestLoadsTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalHarvestLoadsTable> {
+  $$LocalHarvestLoadsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get harvestedOn =>
+      $composableBuilder(column: $table.harvestedOn, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get netKg =>
+      $composableBuilder(column: $table.netKg, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get grossKg =>
+      $composableBuilder(column: $table.grossKg, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get tareKg =>
+      $composableBuilder(column: $table.tareKg, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get parts =>
+      $composableBuilder(column: $table.parts, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get split =>
+      $composableBuilder(column: $table.split, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get oechsle =>
+      $composableBuilder(column: $table.oechsle, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get moisturePct =>
+      $composableBuilder(column: $table.moisturePct, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get proteinPct =>
+      $composableBuilder(column: $table.proteinPct, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<double> get sugarPct =>
+      $composableBuilder(column: $table.sugarPct, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get buyer =>
+      $composableBuilder(column: $table.buyer, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get ticketNumber =>
+      $composableBuilder(column: $table.ticketNumber, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalHarvestLoadsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalHarvestLoadsTable> {
+  $$LocalHarvestLoadsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get harvestedOn =>
+      $composableBuilder(column: $table.harvestedOn, builder: (column) => column);
+
+  GeneratedColumn<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => column);
+
+  GeneratedColumn<double> get netKg =>
+      $composableBuilder(column: $table.netKg, builder: (column) => column);
+
+  GeneratedColumn<double> get grossKg =>
+      $composableBuilder(column: $table.grossKg, builder: (column) => column);
+
+  GeneratedColumn<double> get tareKg =>
+      $composableBuilder(column: $table.tareKg, builder: (column) => column);
+
+  GeneratedColumn<String> get parts =>
+      $composableBuilder(column: $table.parts, builder: (column) => column);
+
+  GeneratedColumn<String> get split =>
+      $composableBuilder(column: $table.split, builder: (column) => column);
+
+  GeneratedColumn<double> get oechsle =>
+      $composableBuilder(column: $table.oechsle, builder: (column) => column);
+
+  GeneratedColumn<double> get moisturePct =>
+      $composableBuilder(column: $table.moisturePct, builder: (column) => column);
+
+  GeneratedColumn<double> get proteinPct =>
+      $composableBuilder(column: $table.proteinPct, builder: (column) => column);
+
+  GeneratedColumn<double> get sugarPct =>
+      $composableBuilder(column: $table.sugarPct, builder: (column) => column);
+
+  GeneratedColumn<String> get buyer =>
+      $composableBuilder(column: $table.buyer, builder: (column) => column);
+
+  GeneratedColumn<String> get ticketNumber =>
+      $composableBuilder(column: $table.ticketNumber, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<String> get correctsId =>
+      $composableBuilder(column: $table.correctsId, builder: (column) => column);
+
+  GeneratedColumn<bool> get isReversal =>
+      $composableBuilder(column: $table.isReversal, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+}
+
+class $$LocalHarvestLoadsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalHarvestLoadsTable,
+          LocalHarvestLoad,
+          $$LocalHarvestLoadsTableFilterComposer,
+          $$LocalHarvestLoadsTableOrderingComposer,
+          $$LocalHarvestLoadsTableAnnotationComposer,
+          $$LocalHarvestLoadsTableCreateCompanionBuilder,
+          $$LocalHarvestLoadsTableUpdateCompanionBuilder,
+          (
+            LocalHarvestLoad,
+            BaseReferences<_$AppDatabase, $LocalHarvestLoadsTable, LocalHarvestLoad>,
+          ),
+          LocalHarvestLoad,
+          PrefetchHooks Function()
+        > {
+  $$LocalHarvestLoadsTableTableManager(_$AppDatabase db, $LocalHarvestLoadsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalHarvestLoadsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalHarvestLoadsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalHarvestLoadsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<DateTime> harvestedOn = const Value.absent(),
+                Value<int> season = const Value.absent(),
+                Value<double> netKg = const Value.absent(),
+                Value<double?> grossKg = const Value.absent(),
+                Value<double?> tareKg = const Value.absent(),
+                Value<String> parts = const Value.absent(),
+                Value<String> split = const Value.absent(),
+                Value<double?> oechsle = const Value.absent(),
+                Value<double?> moisturePct = const Value.absent(),
+                Value<double?> proteinPct = const Value.absent(),
+                Value<double?> sugarPct = const Value.absent(),
+                Value<String?> buyer = const Value.absent(),
+                Value<String?> ticketNumber = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<RowSyncState> syncState = const Value.absent(),
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalHarvestLoadsCompanion(
+                id: id,
+                harvestedOn: harvestedOn,
+                season: season,
+                netKg: netKg,
+                grossKg: grossKg,
+                tareKg: tareKg,
+                parts: parts,
+                split: split,
+                oechsle: oechsle,
+                moisturePct: moisturePct,
+                proteinPct: proteinPct,
+                sugarPct: sugarPct,
+                buyer: buyer,
+                ticketNumber: ticketNumber,
+                notes: notes,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required DateTime harvestedOn,
+                required int season,
+                required double netKg,
+                Value<double?> grossKg = const Value.absent(),
+                Value<double?> tareKg = const Value.absent(),
+                required String parts,
+                required String split,
+                Value<double?> oechsle = const Value.absent(),
+                Value<double?> moisturePct = const Value.absent(),
+                Value<double?> proteinPct = const Value.absent(),
+                Value<double?> sugarPct = const Value.absent(),
+                Value<String?> buyer = const Value.absent(),
+                Value<String?> ticketNumber = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                required DateTime createdAt,
+                required String createdBy,
+                Value<String?> correctsId = const Value.absent(),
+                Value<bool> isReversal = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                required RowSyncState syncState,
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalHarvestLoadsCompanion.insert(
+                id: id,
+                harvestedOn: harvestedOn,
+                season: season,
+                netKg: netKg,
+                grossKg: grossKg,
+                tareKg: tareKg,
+                parts: parts,
+                split: split,
+                oechsle: oechsle,
+                moisturePct: moisturePct,
+                proteinPct: proteinPct,
+                sugarPct: sugarPct,
+                buyer: buyer,
+                ticketNumber: ticketNumber,
+                notes: notes,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                correctsId: correctsId,
+                isReversal: isReversal,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalHarvestLoadsTable, LocalHarvestLoad>(table),
+                  BaseReferences<_$AppDatabase, $LocalHarvestLoadsTable, LocalHarvestLoad>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalHarvestLoadsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalHarvestLoadsTable,
+      LocalHarvestLoad,
+      $$LocalHarvestLoadsTableFilterComposer,
+      $$LocalHarvestLoadsTableOrderingComposer,
+      $$LocalHarvestLoadsTableAnnotationComposer,
+      $$LocalHarvestLoadsTableCreateCompanionBuilder,
+      $$LocalHarvestLoadsTableUpdateCompanionBuilder,
+      (LocalHarvestLoad, BaseReferences<_$AppDatabase, $LocalHarvestLoadsTable, LocalHarvestLoad>),
+      LocalHarvestLoad,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalHarvestMarksTableCreateCompanionBuilder = LocalHarvestMarksCompanion Function({
+  required String id,
+  required String plotId,
+  required int season,
+  required bool finished,
+  required DateTime createdAt,
+  required String createdBy,
+  Value<int?> serverSeq,
+  required RowSyncState syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+typedef $$LocalHarvestMarksTableUpdateCompanionBuilder = LocalHarvestMarksCompanion Function({
+  Value<String> id,
+  Value<String> plotId,
+  Value<int> season,
+  Value<bool> finished,
+  Value<DateTime> createdAt,
+  Value<String> createdBy,
+  Value<int?> serverSeq,
+  Value<RowSyncState> syncState,
+  Value<String?> rejectReason,
+  Value<int> rowid,
+});
+
+class $$LocalHarvestMarksTableFilterComposer
+    extends Composer<_$AppDatabase, $LocalHarvestMarksTable> {
+  $$LocalHarvestMarksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<bool> get finished =>
+      $composableBuilder(column: $table.finished, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnFilters(column));
+
+  ColumnWithTypeConverterFilters<RowSyncState, RowSyncState, String> get syncState =>
+      $composableBuilder(
+        column: $table.syncState,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnFilters(column));
+}
+
+class $$LocalHarvestMarksTableOrderingComposer
+    extends Composer<_$AppDatabase, $LocalHarvestMarksTable> {
+  $$LocalHarvestMarksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<bool> get finished =>
+      $composableBuilder(column: $table.finished, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => ColumnOrderings(column));
+}
+
+class $$LocalHarvestMarksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $LocalHarvestMarksTable> {
+  $$LocalHarvestMarksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get plotId =>
+      $composableBuilder(column: $table.plotId, builder: (column) => column);
+
+  GeneratedColumn<int> get season =>
+      $composableBuilder(column: $table.season, builder: (column) => column);
+
+  GeneratedColumn<bool> get finished =>
+      $composableBuilder(column: $table.finished, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get createdBy =>
+      $composableBuilder(column: $table.createdBy, builder: (column) => column);
+
+  GeneratedColumn<int> get serverSeq =>
+      $composableBuilder(column: $table.serverSeq, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<RowSyncState, String> get syncState =>
+      $composableBuilder(column: $table.syncState, builder: (column) => column);
+
+  GeneratedColumn<String> get rejectReason =>
+      $composableBuilder(column: $table.rejectReason, builder: (column) => column);
+}
+
+class $$LocalHarvestMarksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $LocalHarvestMarksTable,
+          LocalHarvestMark,
+          $$LocalHarvestMarksTableFilterComposer,
+          $$LocalHarvestMarksTableOrderingComposer,
+          $$LocalHarvestMarksTableAnnotationComposer,
+          $$LocalHarvestMarksTableCreateCompanionBuilder,
+          $$LocalHarvestMarksTableUpdateCompanionBuilder,
+          (
+            LocalHarvestMark,
+            BaseReferences<_$AppDatabase, $LocalHarvestMarksTable, LocalHarvestMark>,
+          ),
+          LocalHarvestMark,
+          PrefetchHooks Function()
+        > {
+  $$LocalHarvestMarksTableTableManager(_$AppDatabase db, $LocalHarvestMarksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalHarvestMarksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalHarvestMarksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalHarvestMarksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> plotId = const Value.absent(),
+                Value<int> season = const Value.absent(),
+                Value<bool> finished = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String> createdBy = const Value.absent(),
+                Value<int?> serverSeq = const Value.absent(),
+                Value<RowSyncState> syncState = const Value.absent(),
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalHarvestMarksCompanion(
+                id: id,
+                plotId: plotId,
+                season: season,
+                finished: finished,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String plotId,
+                required int season,
+                required bool finished,
+                required DateTime createdAt,
+                required String createdBy,
+                Value<int?> serverSeq = const Value.absent(),
+                required RowSyncState syncState,
+                Value<String?> rejectReason = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalHarvestMarksCompanion.insert(
+                id: id,
+                plotId: plotId,
+                season: season,
+                finished: finished,
+                createdAt: createdAt,
+                createdBy: createdBy,
+                serverSeq: serverSeq,
+                syncState: syncState,
+                rejectReason: rejectReason,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalHarvestMarksTable, LocalHarvestMark>(table),
+                  BaseReferences<_$AppDatabase, $LocalHarvestMarksTable, LocalHarvestMark>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalHarvestMarksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $LocalHarvestMarksTable,
+      LocalHarvestMark,
+      $$LocalHarvestMarksTableFilterComposer,
+      $$LocalHarvestMarksTableOrderingComposer,
+      $$LocalHarvestMarksTableAnnotationComposer,
+      $$LocalHarvestMarksTableCreateCompanionBuilder,
+      $$LocalHarvestMarksTableUpdateCompanionBuilder,
+      (LocalHarvestMark, BaseReferences<_$AppDatabase, $LocalHarvestMarksTable, LocalHarvestMark>),
+      LocalHarvestMark,
+      PrefetchHooks Function()
+    >;
 typedef $$OutboxTableCreateCompanionBuilder = OutboxCompanion Function({
   Value<int> id,
   required String targetTable,
@@ -32130,6 +34470,10 @@ class $AppDatabaseManager {
       $$LocalFertiliserPlansTableTableManager(_db, _db.localFertiliserPlans);
   $$LocalFertiliserRecordsTableTableManager get localFertiliserRecords =>
       $$LocalFertiliserRecordsTableTableManager(_db, _db.localFertiliserRecords);
+  $$LocalHarvestLoadsTableTableManager get localHarvestLoads =>
+      $$LocalHarvestLoadsTableTableManager(_db, _db.localHarvestLoads);
+  $$LocalHarvestMarksTableTableManager get localHarvestMarks =>
+      $$LocalHarvestMarksTableTableManager(_db, _db.localHarvestMarks);
   $$OutboxTableTableManager get outbox => $$OutboxTableTableManager(_db, _db.outbox);
   $$SyncKeyValuesTableTableManager get syncKeyValues =>
       $$SyncKeyValuesTableTableManager(_db, _db.syncKeyValues);

@@ -7244,4 +7244,245 @@ class AppLocalizationsEn extends AppLocalizations {
   String workTaskOf(String title) {
     return 'Task: $title';
   }
+
+  @override
+  String get harvestTitle => 'Harvest';
+
+  @override
+  String get harvestModuleHint => 'Record loads with their weight and see what each plot gave';
+
+  @override
+  String get harvestAdd => 'Record load';
+
+  @override
+  String get harvestEdit => 'Change load';
+
+  @override
+  String get harvestEditHint => 'The old load is kept as a reversal.';
+
+  @override
+  String get harvestGone => 'This load has already been changed or deleted.';
+
+  @override
+  String get harvestDelete => 'Delete load';
+
+  @override
+  String get harvestDeleteHint => 'The load is reversed and no longer counts.';
+
+  @override
+  String get harvestLoads => 'Loads';
+
+  @override
+  String harvestLoadsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loads',
+      one: '1 load',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String harvestLoadNumber(int number) {
+    return 'Load $number';
+  }
+
+  @override
+  String get harvestEmpty => 'No load recorded for this harvest year yet.';
+
+  @override
+  String get harvestFrom => 'From which plots';
+
+  @override
+  String harvestSameAsLast(String plots) {
+    return 'As for the last load: $plots';
+  }
+
+  @override
+  String get harvestWhole => 'All';
+
+  @override
+  String get harvestPercent => 'Percent';
+
+  @override
+  String get harvestRows => 'Rows';
+
+  @override
+  String get harvestPercentOfPlot => 'Share of the plot';
+
+  @override
+  String get harvestRowsCount => 'Rows harvested';
+
+  @override
+  String get harvestRowsTotal => 'Rows in total';
+
+  @override
+  String get harvestPercentInvalid => 'More than 0, up to 100';
+
+  @override
+  String get harvestRowsInvalid => 'More than 0, at most all rows';
+
+  @override
+  String get harvestRowsTotalInvalid => 'Enter a whole number';
+
+  @override
+  String harvestPartArea(String area) {
+    return 'Harvested: $area';
+  }
+
+  @override
+  String get harvestFinished => 'Harvest finished';
+
+  @override
+  String get harvestFinishedHint =>
+      'Only then does the yield per hectare count for the whole plot.';
+
+  @override
+  String get harvestWeight => 'Weight';
+
+  @override
+  String get harvestNetOnly => 'Net only';
+
+  @override
+  String get harvestFullEmpty => 'Full and empty';
+
+  @override
+  String get harvestNet => 'Net weight';
+
+  @override
+  String get harvestGross => 'Weighed full';
+
+  @override
+  String get harvestTare => 'Weighed empty';
+
+  @override
+  String harvestNetIs(String weight) {
+    return 'Net: $weight';
+  }
+
+  @override
+  String get harvestWeightInvalid => 'Enter the weight in kg';
+
+  @override
+  String get harvestTareInvalid => 'Must be less than weighed full';
+
+  @override
+  String get harvestMoreLoads => 'Another load from the same plots';
+
+  @override
+  String get harvestMoreLoadsHint => 'All loads here come together from the plots and parts above.';
+
+  @override
+  String harvestLoadRemove(int number) {
+    return 'Remove load $number';
+  }
+
+  @override
+  String harvestTotal(String weight) {
+    return 'Together: $weight';
+  }
+
+  @override
+  String get harvestOechsle => 'Oechsle';
+
+  @override
+  String get harvestMoisture => 'Moisture';
+
+  @override
+  String get harvestProtein => 'Protein';
+
+  @override
+  String get harvestSugar => 'Sugar content';
+
+  @override
+  String get harvestValueInvalid => 'Check the number';
+
+  @override
+  String get harvestSplit => 'Split between the plots';
+
+  @override
+  String get harvestSplitArea => 'By area';
+
+  @override
+  String get harvestSplitManual => 'Enter myself';
+
+  @override
+  String get harvestSplitAreaHint =>
+      'Estimated by the harvested area. What each plot really gave may differ.';
+
+  @override
+  String harvestSplitLeft(String weight) {
+    return 'Left to share out: $weight';
+  }
+
+  @override
+  String harvestSplitOver(String weight) {
+    return 'Shared out too much: $weight';
+  }
+
+  @override
+  String get harvestDay => 'Day of harvest';
+
+  @override
+  String get harvestWhen => 'When';
+
+  @override
+  String get harvestBuyer => 'Buyer';
+
+  @override
+  String get harvestTicket => 'Delivery note no.';
+
+  @override
+  String get harvestMoreContents => 'Buyer, note';
+
+  @override
+  String get harvestSaveNext => 'Save and next load';
+
+  @override
+  String harvestSavedNext(String weight) {
+    return 'Saved: $weight. Enter the next load.';
+  }
+
+  @override
+  String get harvestYield => 'Yield';
+
+  @override
+  String get harvestAmount => 'Amount';
+
+  @override
+  String get harvestArea => 'Harvested area';
+
+  @override
+  String get harvestProvisional => 'provisional';
+
+  @override
+  String get harvestEstimated => 'estimated';
+
+  @override
+  String get harvestLegend =>
+      'Provisional: the plot is not marked as finished yet. Estimated: a load came from several plots and was split by area.';
+
+  @override
+  String get harvestVineyards => 'Vineyards';
+
+  @override
+  String get harvestFields => 'Arable';
+
+  @override
+  String get harvestNoVariety => 'No variety';
+
+  @override
+  String get harvestNoCrop => 'No crop';
+
+  @override
+  String get harvestAllYears => 'All years';
+
+  @override
+  String harvestSeasonHeader(String year) {
+    return 'Harvest $year';
+  }
+
+  @override
+  String get harvestOpen => 'All about the harvest';
 }

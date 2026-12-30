@@ -12,6 +12,7 @@ import 'package:schlagkartei/auth/session.dart';
 import 'package:schlagkartei/data/database.dart';
 import 'package:schlagkartei/farm/farm_type.dart';
 import 'package:schlagkartei/farm/modules.dart';
+import 'package:schlagkartei/harvest/harvest.dart';
 import 'package:schlagkartei/l10n/gen/app_localizations.dart';
 import 'package:schlagkartei/machines/machine_upkeep.dart';
 import 'package:schlagkartei/plots/plot.dart';
@@ -22,6 +23,7 @@ import 'package:schlagkartei/sync/server_features.dart';
 import 'package:schlagkartei/tasks/task.dart';
 import 'package:schlagkartei/ui/alerts/alert_texts.dart';
 import 'package:schlagkartei/ui/fertilising/fert_texts.dart';
+import 'package:schlagkartei/ui/harvest/harvest_parts.dart';
 import 'package:schlagkartei/ui/machines/machine_texts.dart';
 import 'package:schlagkartei/ui/overview/backup_notice.dart';
 import 'package:schlagkartei/ui/overview/overview_screen.dart';
@@ -60,6 +62,7 @@ class OverviewFarm {
     this.products = const [],
     this.stock = const {},
     this.applications = const [],
+    this.harvest = const [],
     this.live,
     this.backup,
     this.checklist,
@@ -85,6 +88,7 @@ class OverviewFarm {
   final List<ProductInfo> products;
   final Map<String, double> stock;
   final List<SprayApplicationInfo> applications;
+  final List<HarvestLoad> harvest;
   final LiveWork? live;
   final BackupTrouble? backup;
   final SetupChecklist? checklist;
@@ -139,6 +143,9 @@ class OverviewFarm {
       productsProvider.overrideWith((ref) => Stream.value(products)),
       stockProvider.overrideWith((ref) => stockStream?.call() ?? Stream.value(stock)),
       sprayApplicationsProvider.overrideWith((ref) => Stream.value(applications)),
+      harvestProvider.overrideWith(
+        (ref) => Stream.value(HarvestData(loads: harvest, marks: const [])),
+      ),
       fertRecordedPlotsProvider.overrideWith((ref) => Stream.value(const {})),
       fertRecordsProvider.overrideWith((ref, season) => Stream.value(const [])),
       backupTroubleProvider.overrideWith((ref) async => role == Role.admin ? backup : null),

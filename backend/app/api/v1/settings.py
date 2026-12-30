@@ -168,6 +168,7 @@ class ModulesUpdate(BaseModel):
     research: bool | None = None
     weingut: bool | None = None
     assistant: bool | None = None
+    harvest: bool | None = None
 
 
 def _out(modules: Modules, version: int | None) -> ModulesOut:

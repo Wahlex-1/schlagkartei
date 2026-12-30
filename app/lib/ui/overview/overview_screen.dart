@@ -13,6 +13,7 @@ import '../../overview/overview.dart';
 import '../../reports/report.dart';
 import '../../tasks/task.dart';
 import '../assistant/assistant_chat.dart';
+import '../harvest/harvest_parts.dart';
 import '../products/product_texts.dart';
 import '../reports/reports_screen.dart';
 import '../shell/farm_switcher.dart';
@@ -99,6 +100,9 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
     final other = !state.loading && state.other.isNotEmpty ? const _OtherTasksBlock() : null;
     final drafts = !state.loading && state.drafts.isNotEmpty ? const _DraftsBlock() : null;
     final provisional = !state.loading && admin ? const _ProvisionalBlock() : null;
+    final harvest = !state.loading && modules.harvest && role != Role.seasonal
+        ? const HarvestBlock()
+        : null;
     final season = !state.loading && admin ? const _SeasonBlock() : null;
 
     return LayoutBuilder(
@@ -118,13 +122,14 @@ class _OverviewScreenState extends ConsumerState<OverviewScreen> {
                 ?other,
                 ?drafts,
                 ?provisional,
+                ?harvest,
                 ?season,
               ],
             ),
           );
         }
         // Only `admin` has more for the right column; for others it takes the other tasks.
-        final side = [...notices, ?drafts, ?provisional, ?season];
+        final side = [...notices, ?drafts, ?provisional, ?harvest, ?season];
         return _WidePage(
           title: title,
           actions: actions,

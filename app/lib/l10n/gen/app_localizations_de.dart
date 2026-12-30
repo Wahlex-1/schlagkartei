@@ -7267,4 +7267,246 @@ class AppLocalizationsDe extends AppLocalizations {
   String workTaskOf(String title) {
     return 'Aufgabe: $title';
   }
+
+  @override
+  String get harvestTitle => 'Ernte';
+
+  @override
+  String get harvestModuleHint =>
+      'Fuhren mit Gewicht erfassen und sehen, was jeder Schlag gebracht hat';
+
+  @override
+  String get harvestAdd => 'Fuhre eintragen';
+
+  @override
+  String get harvestEdit => 'Fuhre ändern';
+
+  @override
+  String get harvestEditHint => 'Die alte Fuhre bleibt als Storno erhalten.';
+
+  @override
+  String get harvestGone => 'Diese Fuhre wurde schon geändert oder gelöscht.';
+
+  @override
+  String get harvestDelete => 'Fuhre löschen';
+
+  @override
+  String get harvestDeleteHint => 'Die Fuhre wird storniert und zählt nicht mehr mit.';
+
+  @override
+  String get harvestLoads => 'Fuhren';
+
+  @override
+  String harvestLoadsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fuhren',
+      one: '1 Fuhre',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String harvestLoadNumber(int number) {
+    return 'Fuhre $number';
+  }
+
+  @override
+  String get harvestEmpty => 'Für dieses Erntejahr ist noch keine Fuhre eingetragen.';
+
+  @override
+  String get harvestFrom => 'Von welchen Schlägen';
+
+  @override
+  String harvestSameAsLast(String plots) {
+    return 'Wie bei der letzten Fuhre: $plots';
+  }
+
+  @override
+  String get harvestWhole => 'Ganz';
+
+  @override
+  String get harvestPercent => 'Prozent';
+
+  @override
+  String get harvestRows => 'Zeilen';
+
+  @override
+  String get harvestPercentOfPlot => 'Anteil vom Schlag';
+
+  @override
+  String get harvestRowsCount => 'Zeilen geerntet';
+
+  @override
+  String get harvestRowsTotal => 'Zeilen insgesamt';
+
+  @override
+  String get harvestPercentInvalid => 'Mehr als 0 bis 100';
+
+  @override
+  String get harvestRowsInvalid => 'Mehr als 0, höchstens alle Zeilen';
+
+  @override
+  String get harvestRowsTotalInvalid => 'Ganze Zahl eintragen';
+
+  @override
+  String harvestPartArea(String area) {
+    return 'Geerntet: $area';
+  }
+
+  @override
+  String get harvestFinished => 'Fertig abgeerntet';
+
+  @override
+  String get harvestFinishedHint => 'Erst dann zählt der Ertrag je Hektar für den ganzen Schlag.';
+
+  @override
+  String get harvestWeight => 'Gewicht';
+
+  @override
+  String get harvestNetOnly => 'Nur netto';
+
+  @override
+  String get harvestFullEmpty => 'Voll und leer';
+
+  @override
+  String get harvestNet => 'Gewicht netto';
+
+  @override
+  String get harvestGross => 'Voll gewogen';
+
+  @override
+  String get harvestTare => 'Leer gewogen';
+
+  @override
+  String harvestNetIs(String weight) {
+    return 'Netto: $weight';
+  }
+
+  @override
+  String get harvestWeightInvalid => 'Gewicht in kg eintragen';
+
+  @override
+  String get harvestTareInvalid => 'Muss kleiner sein als voll gewogen';
+
+  @override
+  String get harvestMoreLoads => 'Weitere Fuhre von denselben Schlägen';
+
+  @override
+  String get harvestMoreLoadsHint =>
+      'Alle Fuhren hier kommen zusammen von den Schlägen und Teilen oben.';
+
+  @override
+  String harvestLoadRemove(int number) {
+    return 'Fuhre $number entfernen';
+  }
+
+  @override
+  String harvestTotal(String weight) {
+    return 'Zusammen: $weight';
+  }
+
+  @override
+  String get harvestOechsle => 'Oechsle';
+
+  @override
+  String get harvestMoisture => 'Feuchte';
+
+  @override
+  String get harvestProtein => 'Eiweiß';
+
+  @override
+  String get harvestSugar => 'Zuckergehalt';
+
+  @override
+  String get harvestValueInvalid => 'Zahl prüfen';
+
+  @override
+  String get harvestSplit => 'Aufteilung auf die Schläge';
+
+  @override
+  String get harvestSplitArea => 'Nach Fläche';
+
+  @override
+  String get harvestSplitManual => 'Selbst eintragen';
+
+  @override
+  String get harvestSplitAreaHint =>
+      'Geschätzt nach der geernteten Fläche. Der wirkliche Ertrag je Schlag kann abweichen.';
+
+  @override
+  String harvestSplitLeft(String weight) {
+    return 'Noch zu verteilen: $weight';
+  }
+
+  @override
+  String harvestSplitOver(String weight) {
+    return 'Zu viel verteilt: $weight';
+  }
+
+  @override
+  String get harvestDay => 'Tag der Ernte';
+
+  @override
+  String get harvestWhen => 'Wann';
+
+  @override
+  String get harvestBuyer => 'Abnehmer';
+
+  @override
+  String get harvestTicket => 'Lieferschein-Nr.';
+
+  @override
+  String get harvestMoreContents => 'Abnehmer, Notiz';
+
+  @override
+  String get harvestSaveNext => 'Speichern und nächste Fuhre';
+
+  @override
+  String harvestSavedNext(String weight) {
+    return 'Gespeichert: $weight. Nächste Fuhre eintragen.';
+  }
+
+  @override
+  String get harvestYield => 'Ertrag';
+
+  @override
+  String get harvestAmount => 'Menge';
+
+  @override
+  String get harvestArea => 'Geerntete Fläche';
+
+  @override
+  String get harvestProvisional => 'vorläufig';
+
+  @override
+  String get harvestEstimated => 'geschätzt';
+
+  @override
+  String get harvestLegend =>
+      'Vorläufig: Der Schlag ist noch nicht als abgeerntet vermerkt. Geschätzt: Eine Fuhre kam von mehreren Schlägen und wurde nach Fläche aufgeteilt.';
+
+  @override
+  String get harvestVineyards => 'Weinberge';
+
+  @override
+  String get harvestFields => 'Ackerbau';
+
+  @override
+  String get harvestNoVariety => 'Ohne Rebsorte';
+
+  @override
+  String get harvestNoCrop => 'Ohne Kultur';
+
+  @override
+  String get harvestAllYears => 'Alle Jahre';
+
+  @override
+  String harvestSeasonHeader(String year) {
+    return 'Ernte $year';
+  }
+
+  @override
+  String get harvestOpen => 'Alles zur Ernte';
 }

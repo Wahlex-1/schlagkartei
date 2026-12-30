@@ -79,6 +79,8 @@ class Modules(BaseModel):
     # Plot description: rootstock, rows, estimated row lengths and the yearly
     # training and soil management per wine year (ADR-099).
     plot_description: bool = False
+    # Harvest: loads with their weight per plot (ADR-131).
+    harvest: bool = True
 
 
 async def load_modules(session: AsyncSession) -> tuple[Modules, int | None]:

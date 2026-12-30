@@ -128,21 +128,29 @@ void main() {
       bool create = true,
       bool done = true,
       bool working = false,
-    }) =>
-        quickActionsFor(modules: modules, live: live, create: create, done: done, working: working);
+      bool harvest = true,
+    }) => quickActionsFor(
+      modules: modules,
+      live: live,
+      create: create,
+      done: done,
+      working: working,
+      harvest: harvest,
+    );
 
     test('fit role, modules and device', () {
       expect(of(), QuickAction.values);
       // An older server takes no finished tasks.
       expect(of(done: false), QuickAction.values.where((a) => a != QuickAction.addDone));
-      expect(of(create: false), [
+      // Seasonal workers record no harvest (ADR-131).
+      expect(of(create: false, harvest: false), [
         QuickAction.startWork,
         QuickAction.addWork,
         QuickAction.reportAlert,
       ]);
       expect(of(live: false), isNot(contains(QuickAction.startWork)));
       expect(of(working: true), isNot(contains(QuickAction.startWork)));
-      expect(of(modules: const FarmModules(alerts: false)), [
+      expect(of(modules: const FarmModules(alerts: false, harvest: false)), [
         QuickAction.startWork,
         QuickAction.addWork,
         QuickAction.addDone,

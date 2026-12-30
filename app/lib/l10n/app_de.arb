@@ -4829,5 +4829,152 @@
         "type": "String"
       }
     }
-  }
+  },
+  "harvestTitle": "Ernte",
+  "harvestModuleHint": "Fuhren mit Gewicht erfassen und sehen, was jeder Schlag gebracht hat",
+  "harvestAdd": "Fuhre eintragen",
+  "harvestEdit": "Fuhre ändern",
+  "harvestEditHint": "Die alte Fuhre bleibt als Storno erhalten.",
+  "harvestGone": "Diese Fuhre wurde schon geändert oder gelöscht.",
+  "harvestDelete": "Fuhre löschen",
+  "harvestDeleteHint": "Die Fuhre wird storniert und zählt nicht mehr mit.",
+  "harvestLoads": "Fuhren",
+  "harvestLoadsCount": "{count, plural, =1{1 Fuhre} other{{count} Fuhren}}",
+  "@harvestLoadsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "harvestLoadNumber": "Fuhre {number}",
+  "@harvestLoadNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "harvestEmpty": "Für dieses Erntejahr ist noch keine Fuhre eingetragen.",
+  "harvestFrom": "Von welchen Schlägen",
+  "harvestSameAsLast": "Wie bei der letzten Fuhre: {plots}",
+  "@harvestSameAsLast": {
+    "placeholders": {
+      "plots": {
+        "type": "String"
+      }
+    }
+  },
+  "harvestWhole": "Ganz",
+  "harvestPercent": "Prozent",
+  "harvestRows": "Zeilen",
+  "harvestPercentOfPlot": "Anteil vom Schlag",
+  "harvestRowsCount": "Zeilen geerntet",
+  "harvestRowsTotal": "Zeilen insgesamt",
+  "harvestPercentInvalid": "Mehr als 0 bis 100",
+  "harvestRowsInvalid": "Mehr als 0, höchstens alle Zeilen",
+  "harvestRowsTotalInvalid": "Ganze Zahl eintragen",
+  "harvestPartArea": "Geerntet: {area}",
+  "@harvestPartArea": {
+    "placeholders": {
+      "area": {
+        "type": "String"
+      }
+    }
+  },
+  "harvestFinished": "Fertig abgeerntet",
+  "harvestFinishedHint": "Erst dann zählt der Ertrag je Hektar für den ganzen Schlag.",
+  "harvestWeight": "Gewicht",
+  "harvestNetOnly": "Nur netto",
+  "harvestFullEmpty": "Voll und leer",
+  "harvestNet": "Gewicht netto",
+  "harvestGross": "Voll gewogen",
+  "harvestTare": "Leer gewogen",
+  "harvestNetIs": "Netto: {weight}",
+  "@harvestNetIs": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "harvestWeightInvalid": "Gewicht in kg eintragen",
+  "harvestTareInvalid": "Muss kleiner sein als voll gewogen",
+  "harvestMoreLoads": "Weitere Fuhre von denselben Schlägen",
+  "harvestMoreLoadsHint": "Alle Fuhren hier kommen zusammen von den Schlägen und Teilen oben.",
+  "harvestLoadRemove": "Fuhre {number} entfernen",
+  "@harvestLoadRemove": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "harvestTotal": "Zusammen: {weight}",
+  "@harvestTotal": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "harvestOechsle": "Oechsle",
+  "harvestMoisture": "Feuchte",
+  "harvestProtein": "Eiweiß",
+  "harvestSugar": "Zuckergehalt",
+  "harvestValueInvalid": "Zahl prüfen",
+  "harvestSplit": "Aufteilung auf die Schläge",
+  "harvestSplitArea": "Nach Fläche",
+  "harvestSplitManual": "Selbst eintragen",
+  "harvestSplitAreaHint": "Geschätzt nach der geernteten Fläche. Der wirkliche Ertrag je Schlag kann abweichen.",
+  "harvestSplitLeft": "Noch zu verteilen: {weight}",
+  "@harvestSplitLeft": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "harvestSplitOver": "Zu viel verteilt: {weight}",
+  "@harvestSplitOver": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "harvestDay": "Tag der Ernte",
+  "harvestWhen": "Wann",
+  "harvestBuyer": "Abnehmer",
+  "harvestTicket": "Lieferschein-Nr.",
+  "harvestMoreContents": "Abnehmer, Notiz",
+  "harvestSaveNext": "Speichern und nächste Fuhre",
+  "harvestSavedNext": "Gespeichert: {weight}. Nächste Fuhre eintragen.",
+  "@harvestSavedNext": {
+    "placeholders": {
+      "weight": {
+        "type": "String"
+      }
+    }
+  },
+  "harvestYield": "Ertrag",
+  "harvestAmount": "Menge",
+  "harvestArea": "Geerntete Fläche",
+  "harvestProvisional": "vorläufig",
+  "harvestEstimated": "geschätzt",
+  "harvestLegend": "Vorläufig: Der Schlag ist noch nicht als abgeerntet vermerkt. Geschätzt: Eine Fuhre kam von mehreren Schlägen und wurde nach Fläche aufgeteilt.",
+  "harvestVineyards": "Weinberge",
+  "harvestFields": "Ackerbau",
+  "harvestNoVariety": "Ohne Rebsorte",
+  "harvestNoCrop": "Ohne Kultur",
+  "harvestAllYears": "Alle Jahre",
+  "harvestSeasonHeader": "Ernte {year}",
+  "@harvestSeasonHeader": {
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "harvestOpen": "Alles zur Ernte"
 }

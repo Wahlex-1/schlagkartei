@@ -24,6 +24,7 @@ class FarmModules {
     this.weingut = false,
     this.assistant = false,
     this.plotDescription = false,
+    this.harvest = true,
     this.version,
   });
 
@@ -44,6 +45,8 @@ class FarmModules {
       weingut: get('weingut', d.weingut),
       assistant: get('assistant', d.assistant),
       plotDescription: get('plot_description', d.plotDescription),
+      // An older server cannot take a harvest.
+      harvest: get('harvest', false),
       version: j['version'] as int?,
     );
   }
@@ -87,6 +90,9 @@ class FarmModules {
   /// soil management per wine year (ADR-099).
   final bool plotDescription;
 
+  /// Harvest: loads with their weight per plot (ADR-131).
+  final bool harvest;
+
   /// Null while nothing is stored.
   final int? version;
 
@@ -104,6 +110,7 @@ class FarmModules {
     'weingut': weingut,
     'assistant': assistant,
     'plot_description': plotDescription,
+    'harvest': harvest,
   };
 
   FarmModules copyWith(Map<String, bool> changes) =>

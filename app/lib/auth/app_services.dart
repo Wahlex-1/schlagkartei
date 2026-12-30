@@ -17,6 +17,7 @@ import '../data/database.dart';
 import '../data/database_files.dart';
 import '../data/probe_repository.dart';
 import '../fertilising/fertilising_repository.dart';
+import '../harvest/harvest_repository.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../machines/machine_repository.dart';
 import '../plots/plot_group_repository.dart';
@@ -63,6 +64,7 @@ class AppServices {
     required this.alerts,
     required this.machineUpkeep,
     required this.fertilising,
+    required this.harvest,
     this.liveWork,
     this.tracks,
     this.gpsRecorder,
@@ -101,6 +103,9 @@ class AppServices {
 
   /// Fertiliser records (ADR-091).
   final FertilisingRepository fertilising;
+
+  /// Loads and finished plots of the harvest (ADR-131).
+  final HarvestRepository harvest;
 
   /// Live work runs only on mobile, where it survives restarts (ADR-032).
   final LiveWorkStore? liveWork;
@@ -170,6 +175,7 @@ class AppServices {
           isAdmin: session.isAdmin,
         ),
         fertilising: RemoteFertilisingRepository(api, enabled: session.isAdmin),
+        harvest: RemoteHarvestRepository(api),
       );
     }
 
@@ -269,6 +275,7 @@ class AppServices {
         deviceId: session.deviceId,
         onWritten: scheduler.requestSoon,
       ),
+      harvest: LocalHarvestRepository(db: db, onWritten: scheduler.requestSoon),
       liveWork: liveWork,
       tracks: tracks,
       gpsRecorder: gpsRecorder,
@@ -312,6 +319,7 @@ class AppServices {
     alerts.dispose();
     machineUpkeep.dispose();
     fertilising.dispose();
+    harvest.dispose();
     await sync?.dispose();
     if (db case final db?) await closeDatabase(db);
     api.close();

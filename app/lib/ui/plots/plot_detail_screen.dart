@@ -17,6 +17,7 @@ import '../../plots/crop_purpose.dart';
 import '../../plots/plot.dart';
 import '../../sync/server_features.dart';
 import '../assistant/assistant_chat.dart';
+import '../harvest/harvest_parts.dart';
 import '../messages.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
@@ -194,6 +195,7 @@ class _PlotBodyState extends ConsumerState<_PlotBody> {
         _Facts(plot: plot),
         if (ref.watch(farmModulesProvider).value?.plotDescription ?? false)
           PlotDescriptionSection(plot: plot, isAdmin: widget.isAdmin),
+        if (ref.watch(mayRecordHarvestProvider)) PlotHarvestSection(plot: plot),
         _Parcels(plot: plot),
         if (plot.kind == PlotKind.arable) _Crops(plot: plot, isAdmin: widget.isAdmin),
         SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),

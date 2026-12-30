@@ -58,6 +58,13 @@ List<Widget> moduleSwitches(
       modules.fertilising,
     ),
     (
+      'harvest',
+      Icons.local_shipping_outlined,
+      l10n.harvestTitle,
+      l10n.harvestModuleHint,
+      modules.harvest,
+    ),
+    (
       'plot_description',
       Icons.straighten_outlined,
       l10n.moduleDescription,

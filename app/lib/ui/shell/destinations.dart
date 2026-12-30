@@ -20,6 +20,7 @@ enum Area {
   machines,
   land,
   fertilising,
+  harvest,
   reports,
   settings,
   probes,
@@ -49,6 +50,7 @@ enum Area {
     machines => l10n.machinesTitle,
     land => l10n.landTitle,
     fertilising => l10n.fertTitle,
+    harvest => l10n.harvestTitle,
     reports => l10n.reportsTitle,
     costRates => l10n.costRatesTitle,
     users => l10n.adminUsersTitle,
@@ -99,6 +101,7 @@ enum Area {
     machines => Icons.agriculture_outlined,
     land => Icons.handshake_outlined,
     fertilising => Icons.grass_outlined,
+    harvest => Icons.local_shipping_outlined,
     reports => Icons.bar_chart_outlined,
     costRates => Icons.euro_outlined,
     users => Icons.people_outline,
@@ -128,6 +131,7 @@ enum Area {
     machines => Icons.agriculture,
     land => Icons.handshake,
     fertilising => Icons.grass,
+    harvest => Icons.local_shipping,
     reports => Icons.bar_chart,
     settings => Icons.settings,
     probes => Icons.science,
@@ -144,6 +148,7 @@ enum Area {
     machines => '/machines',
     land => '/admin/land',
     fertilising => '/fertilising',
+    harvest => '/harvest',
     reports => '/reports',
     costRates => '/admin/cost-rates',
     users => '/admin',
@@ -165,7 +170,7 @@ enum Area {
 
   bool visibleTo(Role role) => switch (this) {
     // Admin and staff record fertilising; seasonal workers do not (ADR-091).
-    spray || products || fertilising => role != Role.seasonal,
+    spray || products || fertilising || harvest => role != Role.seasonal,
     land ||
     reports ||
     costRates ||
@@ -200,6 +205,7 @@ enum Area {
     if (under('/reports')) return reports;
     if (under('/admin/land')) return land;
     if (under('/fertilising')) return fertilising;
+    if (under('/harvest')) return harvest;
     // Everything set up once, whichever address it has (ADR-116).
     if (under('/settings') ||
         under('/admin') ||
@@ -229,6 +235,7 @@ List<Area> tabsFor(Role role, {FarmModules modules = FarmModules.defaults}) => [
 bool _switchedOn(Area a, FarmModules m) => switch (a) {
   Area.land => m.leases,
   Area.fertilising => m.fertilising,
+  Area.harvest => m.harvest,
   Area.spray => m.spray,
   Area.products => !m.spray && m.stock,
   Area.alerts || Area.alertSubtypes => m.alerts,
@@ -250,6 +257,7 @@ const tabRoots = {
   '/spray-applications',
   '/products',
   '/fertilising',
+  '/harvest',
   '/alerts',
   '/more',
 };
@@ -269,6 +277,7 @@ List<List<Area>> groupsFor(
       Area.spray,
       Area.products,
       Area.fertilising,
+      Area.harvest,
       Area.alerts,
       Area.machines,
       Area.land,

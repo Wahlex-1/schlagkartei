@@ -26,6 +26,8 @@ RECORD_TABLES = (
     "spray_application_plots",
     "spray_applications",
     "fertiliser_records",
+    "harvest_marks",
+    "harvest_loads",
     "live_tracks",
     "track_chunks",
     "work_records",

@@ -85,6 +85,7 @@ async def test_module_is_off_until_switched_on_and_devices_receive_it(
         "weingut": False,
         "assistant": False,
         "plot_description": False,
+        "harvest": True,
         "version": None,
     }
     off = await client.get(LAND, headers=admin.headers)

@@ -30,6 +30,7 @@ Nicht im Umfang: digitale Stempeluhr (arbeitsrechtliche Arbeitszeiterfassung), T
 | Arbeitsgänge aller Personen sehen | ✔ | ✔ | – |
 | Pflanzenschutz-Anwendung erfassen | ✔ | ✔ | – |
 | Mittel in Aufgaben festlegen, Lager buchen | ✔ | – | – |
+| Ernte erfassen und ansehen (ADR-131) | ✔ | ✔ | – |
 | Meldungen (Alerts) erfassen | ✔ | ✔ | ✔ |
 | Auswertungen und Kosten | ✔ | – | – |
 | GPS-Rohspuren einsehen | ✔ | – | – |
@@ -144,7 +145,7 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 
 **Schläge auf der Karte (ADR-127):** Umrandungen von Schlägen und Flurstücken tragen auf allen Karten einen hellen oder dunklen Gegenrand, damit sie auf Karte und Luftbild erkennbar sind.
 
-**Eine Liste (ADR-125):** Der Bereich „Arbeit“ hat zwei Hälften. „Offen“ zeigt Aufgaben nach Dringlichkeit, Entwürfe und fehlende Aufzeichnungen. „Erledigt“ zeigt nach Tagen, was gemacht wurde: Arbeitseinträge sowie erledigte Aufgaben ohne Arbeitseintrag und abgebrochene Aufgaben. Eine Aufgabe mit Arbeit steht dort nur mit ihren Einträgen, Eintrag und Aufgabe verweisen aufeinander. Das „+“ ist in beiden Hälften gleich: Aufgabe anlegen (`admin`, in der App auch `staff`), Arbeit starten (App), Arbeit nachtragen.
+**Eine Liste (ADR-125):** Der Bereich „Arbeit“ hat zwei Hälften. „Offen“ zeigt Aufgaben nach Dringlichkeit, Entwürfe und fehlende Aufzeichnungen. „Erledigt“ zeigt nach Tagen, was gemacht wurde: Arbeitseinträge sowie erledigte Aufgaben ohne Arbeitseintrag und abgebrochene Aufgaben. Eine Aufgabe mit Arbeit steht dort nur mit ihren Einträgen, Eintrag und Aufgabe verweisen aufeinander. Das „+“ ist in beiden Hälften gleich: Aufgabe anlegen (`admin`, in der App auch `staff`), Fuhre eintragen (`admin` und `staff`, Modul Ernte), Arbeit starten (App), Arbeit nachtragen.
 
 ### Pflanzenschutz und Lager
 
@@ -156,6 +157,18 @@ Der Aufgabenstatus wird aus `task_events` abgeleitet und nicht direkt gespeicher
 | `spray_application_plots` | `application_id`, `plot_id`, `treated_area_m2`, `crop_eppo_code`, `crop_purpose` (Kopie des Verwendungszwecks, leer wenn unbekannt, ADR-113); IDs vom Client |
 | `spray_application_items` | `application_id`, `product_id`, `dose_per_ha`, `total_quantity`, `product_name` und `registration_number` (Stand bei der Aufzeichnung, vom Server); IDs vom Client |
 | `stock_movements` | `product_id`, `kind` (`purchase`/`consumption`/`inventory_correction`/`return` = Rückgabe an den Händler/`disposal`), `quantity` (mit Vorzeichen, in der Einheit des Mittels), `package_count` und `package_size` (Eingabe als Gebinde × Größe), `unit_price` (€ je Einheit, optional), `counted_quantity` (bei Inventur), `ts`, `notes`, `spray_application_id` (Verbrauch einer Anwendung, ADR-028), `fertiliser_record_id` (Verbrauch einer Düngeaufzeichnung, bucht nur der Server, ADR-110) (ADR-025) |
+
+### Ernte
+
+| Tabelle | Wichtige Felder |
+|---|---|
+| `harvest_loads` | Eine Fuhre: `harvested_on`, `season` (Erntejahr), `net_kg`, `gross_kg` und `tare_kg` (voll und leer, optional), `parts` (JSON-Liste je Schlag: `plot_id`, `share` 0–1, `rows` von `rows_total`, `area_m2`, `kg`), `split` (`area` nach Fläche/`manual` selbst eingetragen), `oechsle`, `moisture_pct`, `protein_pct`, `sugar_pct`, `buyer`, `ticket_number`, `notes` (ADR-131) |
+| `harvest_marks` | „Fertig abgeerntet“: `plot_id`, `season`, `finished`; es gilt der neueste Eintrag je Schlag und Erntejahr |
+
+**Regeln (ADR-131):** Modul `harvest`, ab Werk an, für `admin` und `staff`, auch offline. Eine Fuhre kommt von einem oder mehreren Schlägen, je Schlag ganz, zu einem Anteil in % oder mit einer Zahl von Zeilen. Das Gewicht wird nach geernteter Fläche verteilt (dann gilt der Ertrag je Schlag als geschätzt) oder von Hand; die Summe der Teile ist immer genau das Gewicht der Fuhre. Mehrere Fuhren lassen sich auf einmal eintragen: Teilflächen verteilen sich dann nach Gewicht auf die Fuhren.
+- Ertrag je Schlag = Σ kg ÷ geerntete Fläche (kg/ha im Weinbau, dt/ha im Ackerbau). Bis zum Vermerk „Fertig abgeerntet“ zählen die geernteten Teilflächen, höchstens der ganze Schlag, und der Wert gilt als vorläufig; danach zählt der ganze Schlag.
+- Oechsle, Feuchte, Eiweiß und Zucker werden nach Menge gemittelt. Die Feuchte wird nur gespeichert, nicht umgerechnet.
+- Erntejahr: Kalenderjahr des Erntetags, im Januar und Februar das Jahr davor (Eiswein, späte Rüben); änderbar.
 
 ### Meldungen und Maschinen
 
@@ -336,7 +349,8 @@ Es gibt keine Auswertung je Person (§12).
 1. **Schnellzugriffe:** Arbeit starten (nur in der App; läuft schon Arbeit, steht sie hier), Arbeit nachtragen, erledigte Aufgabe erfassen und Aufgabe anlegen (`admin`, in der App auch `staff`), Hinweis melden. Was Rolle, Module oder Gerät nicht erlauben, fehlt.
 2. **Das steht an**, das Dringendste zuerst, je Zeile mit dem Grund in Worten: überfällige Aufgaben, gescheiterte Sicherung (`admin`, Web), Hinweise ab Stufe 4, heute fällige Aufgaben, übrige offene Hinweise, fehlende Aufzeichnungen, Mängel und fällige Wartungen, zu wenig im Lager (Bedarf aller offenen Aufgaben mit Mitteln), Aufgaben der nächsten sechs Tage, bald fällige Wartungen, gesehene Hinweise. Ist nichts fällig, steht das da, mit dem, was geprüft wurde. Was noch lädt, nicht geladen werden konnte oder auf dem Gerät noch nie ankam, gilt nie als erledigt.
 3. **Jahresabfrage** (`admin`), bis sie vollständig ist, und **Einrichtung** (`admin`, Web) mit Fortschritt und nächstem Schritt.
-4. **Weitere Aufgaben** ohne oder mit späterem Datum und für `admin` die Kennzahlen der laufenden Saison bis heute (Arbeitsstunden, Fläche, Wegzeitanteil, mit dem Modul Kosten auch Kosten gesamt und je ha).
+4. **Ernte** des laufenden Erntejahres nach Sorte und Kultur (`admin` und `staff`), sobald es eine Fuhre gibt (ADR-131).
+5. **Weitere Aufgaben** ohne oder mit späterem Datum und für `admin` die Kennzahlen der laufenden Saison bis heute (Arbeitsstunden, Fläche, Wegzeitanteil, mit dem Modul Kosten auch Kosten gesamt und je ha).
 
 Lager und Maschinen sehen `admin` und in der App `staff`; Saisonkräfte sehen ihre Aufgaben und die Hinweise. Ab 900 Punkten Seitenbreite neben der Seitenleiste zweispaltig. Alles außer den Kennzahlen funktioniert offline.
 

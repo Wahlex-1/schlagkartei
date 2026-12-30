@@ -26,6 +26,7 @@ from app.alerts.service import (
 from app.auth.deps import Principal
 from app.farm import FARM_TYPE_KEY, MODULES_KEY
 from app.fertilising.service import check_record, store_record
+from app.harvest.service import check_load, check_mark, store_load
 from app.json_sql import as_text, json_object
 from app.machines.service import check_machine_event, check_machine_event_photo
 from app.models import (
@@ -39,6 +40,9 @@ from app.models import (
     FarmSetting,
     FertiliserPlan,
     FertiliserRecord,
+    HarvestLoad,
+    HarvestMark,
+    HarvestSplit,
     Machine,
     MachineEvent,
     MachineEventKind,
@@ -242,6 +246,73 @@ class FertiliserRecordPayload(MovementPayload):
     task_id: uuid.UUID | None = None
     applicator_user_id: uuid.UUID
     notes: str | None = Field(default=None, max_length=2000)
+
+
+Kg = Annotated[Decimal, Field(ge=0, max_digits=10, decimal_places=1)]
+Percent = Annotated[Decimal, Field(ge=0, le=100, max_digits=4, decimal_places=1)]
+
+
+class HarvestPartPayload(PushPayload):
+    """What of a plot is in a load: all of it, a share, or some of its rows."""
+
+    plot_id: uuid.UUID
+    share: Decimal = Field(gt=0, le=1, max_digits=7, decimal_places=6)
+    rows: Decimal | None = Field(default=None, gt=0, max_digits=6, decimal_places=1)
+    rows_total: int | None = Field(default=None, gt=0, le=10_000)
+    area_m2: Decimal = Field(gt=0, max_digits=12, decimal_places=1)
+    kg: Kg
+
+    @model_validator(mode="after")
+    def _rows_of_total(self) -> "HarvestPartPayload":
+        if (self.rows is None) != (self.rows_total is None):
+            raise ValueError("rows and rows_total belong together")
+        if self.rows is not None and self.rows_total is not None and self.rows > self.rows_total:
+            raise ValueError("more rows than the plot has")
+        return self
+
+
+class HarvestLoadPayload(MovementPayload):
+    """One weighed load and the plots it came from (ADR-131)."""
+
+    harvested_on: date
+    season: int = Field(ge=2000, le=2100)
+    net_kg: Kg = Field(gt=0)
+    gross_kg: Kg | None = None
+    tare_kg: Kg | None = None
+    parts: list[HarvestPartPayload] = Field(min_length=1, max_length=200)
+    split: HarvestSplit
+    oechsle: Decimal | None = Field(default=None, ge=0, le=400, max_digits=4, decimal_places=1)
+    moisture_pct: Percent | None = None
+    protein_pct: Percent | None = None
+    sugar_pct: Percent | None = None
+    buyer: str | None = Field(default=None, max_length=200)
+    ticket_number: str | None = Field(default=None, max_length=100)
+    notes: str | None = Field(default=None, max_length=2000)
+
+    @model_validator(mode="after")
+    def _adds_up(self) -> "HarvestLoadPayload":
+        if len({p.plot_id for p in self.parts}) != len(self.parts):
+            raise ValueError("plots must be unique")
+        if sum(p.kg for p in self.parts) != self.net_kg:
+            raise ValueError("parts must add up to net_kg")
+        if (self.gross_kg is None) != (self.tare_kg is None):
+            raise ValueError("gross_kg and tare_kg belong together")
+        if (
+            self.gross_kg is not None
+            and self.tare_kg is not None
+            and self.gross_kg - self.tare_kg != self.net_kg
+        ):
+            raise ValueError("net_kg must be gross_kg minus tare_kg")
+        # Late crops and ice wine are harvested after the turn of the year.
+        if self.season not in (self.harvested_on.year, self.harvested_on.year - 1):
+            raise ValueError("season must be the year of the harvest or the one before")
+        return self
+
+
+class HarvestMarkPayload(MovementPayload):
+    plot_id: uuid.UUID
+    season: int = Field(ge=2000, le=2100)
+    finished: bool
 
 
 class SprayApplicationPayload(MovementPayload):
@@ -784,6 +855,42 @@ SYNC_TABLES: dict[str, SyncTable] = {
             push_roles=frozenset({UserRole.admin, UserRole.staff}),
             push_check=check_record,
             push_store=store_record,
+        ),
+        # Loads and finished plots of the harvest (ADR-131); not for seasonal workers.
+        SyncTable(
+            name="harvest_loads",
+            model=HarvestLoad,
+            pull_fields=(
+                *MOVEMENT_FIELDS,
+                "harvested_on",
+                "season",
+                "net_kg",
+                "gross_kg",
+                "tare_kg",
+                "parts",
+                "split",
+                "oechsle",
+                "moisture_pct",
+                "protein_pct",
+                "sugar_pct",
+                "buyer",
+                "ticket_number",
+                "notes",
+            ),
+            visible=_not_for_seasonal,
+            push_payload=HarvestLoadPayload,
+            push_roles=frozenset({UserRole.admin, UserRole.staff}),
+            push_check=check_load,
+            push_store=store_load,
+        ),
+        SyncTable(
+            name="harvest_marks",
+            model=HarvestMark,
+            pull_fields=(*MOVEMENT_FIELDS, "plot_id", "season", "finished"),
+            visible=_not_for_seasonal,
+            push_payload=HarvestMarkPayload,
+            push_roles=frozenset({UserRole.admin, UserRole.staff}),
+            push_check=check_mark,
         ),
         SyncTable(
             name="spray_plans",

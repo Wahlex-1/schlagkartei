@@ -61,7 +61,19 @@ void main() {
     });
     // Alerts move to "More" where plant protection takes their tab.
     final staff = groupsFor(Role.staff, withTabs: false).expand((g) => g).toSet();
-    expect(staff, {Area.alerts, Area.machines, Area.probes});
+    expect(staff, {Area.harvest, Area.alerts, Area.machines, Area.probes});
+  });
+
+  test('the harvest shows for admin and staff unless switched off (ADR-131)', () {
+    bool shown(Role role, FarmModules modules) =>
+        groupsFor(role, withTabs: true, modules: modules).expand((g) => g).contains(Area.harvest);
+    expect(shown(Role.admin, FarmModules.defaults), isTrue);
+    expect(shown(Role.staff, FarmModules.defaults), isTrue);
+    expect(shown(Role.seasonal, FarmModules.defaults), isFalse);
+    expect(shown(Role.admin, const FarmModules(harvest: false)), isFalse);
+    // An older server knows no harvest.
+    expect(FarmModules.fromJson({'spray': true, 'version': 4}).harvest, isFalse);
+    expect(Area.of('/harvest/loads/new'), Area.harvest);
   });
 
   test('leases show for the farm manager only where switched on (ADR-089)', () {

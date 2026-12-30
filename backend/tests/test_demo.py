@@ -14,7 +14,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from app import demo, demo_fields, demo_tracks
+from app import demo, demo_fields, demo_harvest, demo_tracks
 from app.config import Settings
 from app.db import create_engine, create_sessionmaker
 from app.fertilising.evaluation import evaluate
@@ -24,6 +24,7 @@ from app.models import (
     FarmSetting,
     FertiliserNeed,
     FertiliserRecord,
+    HarvestLoad,
     LandParcel,
     MaintenanceItem,
     Plot,
@@ -44,6 +45,7 @@ from app.models import (
     WorkType,
 )
 from app.reports.service import season_of
+from app.sync.registry import HarvestLoadPayload
 from app.work.task_tracks import task_lines
 from tests.conftest import BACKEND_DIR
 
@@ -274,6 +276,7 @@ async def test_extras_bring_an_older_demo_up_to_date(
             m.setattr(demo, "_descriptions", nothing)
             m.setattr(demo, "DEMO_MODULES", {})
             m.setattr(demo_fields, "add", nothing)
+            m.setattr(demo_harvest, "add", nothing)
             # Silage maize was combined in July.
             m.setattr(demo, "MAIZE_WORK", demo.ARABLE_WORK)
             await demo.seed(session, demo_settings, "demo-passwort-123")
@@ -281,6 +284,7 @@ async def test_extras_bring_an_older_demo_up_to_date(
 
         summary = await demo.extras(session, demo_settings, httpx.MockTransport(offline))
         assert summary.startswith("Module an, Pacht, Düngung, Kosten, Schlagbeschreibung, 5 Acker")
+        assert summary.endswith("Fuhren angelegt.")
         assert await session.scalar(select(func.count()).select_from(LandParcel)) == 14
         assert await session.scalar(select(func.count()).select_from(FertiliserNeed)) == 16
         maize = await session.scalars(
@@ -349,6 +353,27 @@ async def test_arable_plots_show_every_module(demo_settings: Settings) -> None:
                 assert balance >= 0, key
         with pytest.raises(demo.NotDemo):
             await demo_fields.add(session, today)
+    await engine.dispose()
+
+
+async def test_harvest_of_the_demo_is_what_the_app_could_have_sent(
+    demo_settings: Settings,
+) -> None:
+    """ADR-131: every load passes the check of a pushed one, all plots gave something."""
+    engine = create_engine(demo_settings.database_url)
+    async with create_sessionmaker(engine)() as session:
+        await demo.seed(session, demo_settings, "demo-passwort-123")
+        last = season_of(datetime.now(demo.BERLIN).date()) - 1
+        harvested = set()
+        loads = (await session.scalars(select(HarvestLoad))).all()
+        for load in loads:
+            HarvestLoadPayload.model_validate(load, from_attributes=True)
+            if load.season == last:
+                harvested |= {p["plot_id"] for p in load.parts}
+        plots = (await session.scalars(select(Plot).where(Plot.active))).all()
+        assert harvested == {str(p.id) for p in plots}
+        assert any(len(x.parts) > 1 for x in loads)
+        assert any(p["rows"] for x in loads for p in x.parts)
     await engine.dispose()
 
 

@@ -82,7 +82,13 @@ from app.tasks.materials import TaskTreatmentIn, material_row, treatment_row
 BERLIN = ZoneInfo("Europe/Berlin")
 DEMO_ADMIN = "demo"
 # The demo shows every module a farm might use (ADR-093), except the private Weingut one.
-DEMO_MODULES = {"leases": True, "fertilising": True, "costs": True, "plot_description": True}
+DEMO_MODULES = {
+    "leases": True,
+    "fertilising": True,
+    "costs": True,
+    "plot_description": True,
+    "harvest": True,
+}
 # The person the demo codes sign in; staff sees work, plant protection and alerts.
 DEMO_STAFF = "Max Muster"
 
@@ -240,7 +246,7 @@ def _season_date(month: int, day: int, today: date) -> date:
 
 async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
     """Fills an empty demo database; returns a summary."""
-    from app import demo_fields  # builds on this module
+    from app import demo_fields, demo_harvest  # build on this module
 
     _check(settings)
     if await session.scalar(select(func.count()).select_from(Plot)):
@@ -412,6 +418,7 @@ async def seed(session: AsyncSession, settings: Settings, password: str) -> str:
     await _costs(session)
     await _fixed_prices(session)
     fields = await demo_fields.add(session, today)
+    await demo_harvest.add(session, today, staff)
     await session.commit()
     return (
         f"{len(plots)} Schläge, {len(people) + 1} Personen, {entries} Arbeitseinträge, "
@@ -584,7 +591,7 @@ async def extras(
 ) -> str:
     """Brings a demo farm seeded earlier up to date: modules on, leases, fertilising
     and the arable plots added where missing. Safe to run again."""
-    from app import demo_fields  # builds on this module
+    from app import demo_fields, demo_harvest  # build on this module
 
     _check(settings)
     by_name = {p.name: p for p in await session.scalars(select(Plot).where(Plot.active))}
@@ -619,6 +626,10 @@ async def extras(
         done.append(await demo_fields.add(session, today))
         with contextlib.suppress(zones.ZonesUnavailable):
             await zones.refresh(session, transport)
+    if not await demo_harvest.present(session):
+        staff = await session.scalar(select(User).where(User.display_name == DEMO_STAFF))
+        if staff is not None:
+            done.append(await demo_harvest.add(session, today, staff))
     await session.commit()
     return ", ".join(done) + " angelegt."
 

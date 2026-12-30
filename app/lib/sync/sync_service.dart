@@ -6,6 +6,8 @@ import 'package:drift/drift.dart';
 import '../api/api_exception.dart';
 import '../core/time.dart';
 import '../data/database.dart';
+import '../harvest/harvest.dart';
+import '../harvest/harvest_repository.dart';
 import 'sync_api.dart';
 
 enum SyncOutcome { done, offline, failed }
@@ -162,6 +164,14 @@ class SyncService {
         await (db.update(
           db.localTasks,
         )..where((t) => t.id.equals(id))).write(LocalTasksCompanion(rejectReason: Value(reason)));
+      case 'harvest_loads':
+        await (db.update(db.localHarvestLoads)..where((r) => r.id.equals(id))).write(
+          LocalHarvestLoadsCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
+      case 'harvest_marks':
+        await (db.update(db.localHarvestMarks)..where((r) => r.id.equals(id))).write(
+          LocalHarvestMarksCompanion(syncState: Value(state), rejectReason: Value(reason)),
+        );
       case 'fertiliser_records':
         await (db.update(db.localFertiliserRecords)..where((r) => r.id.equals(id))).write(
           LocalFertiliserRecordsCompanion(syncState: Value(state), rejectReason: Value(reason)),
@@ -735,6 +745,24 @@ class SyncService {
             serverSeq: Value(change.serverSeq),
             syncState: RowSyncState.synced,
             rejectReason: const Value(null),
+          ),
+        ]);
+      case 'harvest_loads':
+        batch.insertAllOnConflictUpdate(db.localHarvestLoads, [
+          harvestLoadRow(
+            HarvestLoad.fromJson(change.id, d),
+            createdAt: DateTime.parse(d['created_at'] as String),
+            syncState: RowSyncState.synced,
+            serverSeq: change.serverSeq,
+          ),
+        ]);
+      case 'harvest_marks':
+        batch.insertAllOnConflictUpdate(db.localHarvestMarks, [
+          harvestMarkRow(
+            HarvestMark.fromJson(change.id, d),
+            createdAt: DateTime.parse(d['created_at'] as String),
+            syncState: RowSyncState.synced,
+            serverSeq: change.serverSeq,
           ),
         ]);
       case 'farm_settings':

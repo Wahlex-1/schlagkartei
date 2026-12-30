@@ -34,6 +34,9 @@ import 'ui/fertilising/fert_record_screen.dart';
 import 'ui/fertilising/fert_settings_screens.dart';
 import 'ui/fertilising/fert_texts.dart';
 import 'ui/fertilising/fertilising_screen.dart';
+import 'ui/harvest/harvest_load_screen.dart';
+import 'ui/harvest/harvest_plot_screen.dart';
+import 'ui/harvest/harvest_screen.dart';
 import 'ui/home_screen.dart';
 import 'ui/land/land_detail_screens.dart';
 import 'ui/land/land_forms.dart';
@@ -230,6 +233,28 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(path: 'fertilisers', builder: (_, _) => const FertilisersScreen()),
               GoRoute(path: 'zones', builder: (_, _) => const FertZonesScreen()),
               GoRoute(path: 'rules', builder: (_, _) => const FertRulesScreen()),
+            ],
+          ),
+          // Loads of the harvest and what each plot gave (ADR-131).
+          GoRoute(
+            path: '/harvest',
+            builder: (_, _) => const HarvestScreen(),
+            routes: [
+              GoRoute(
+                path: 'loads/new',
+                builder: (_, state) => HarvestLoadScreen(plotId: state.uri.queryParameters['plot']),
+              ),
+              GoRoute(
+                path: 'loads/:id',
+                builder: (_, state) => HarvestLoadScreen(loadId: state.pathParameters['id']),
+              ),
+              GoRoute(
+                path: 'plots/:id',
+                builder: (_, state) => HarvestPlotScreen(
+                  plotId: state.pathParameters['id']!,
+                  season: int.tryParse(state.uri.queryParameters['season'] ?? ''),
+                ),
+              ),
             ],
           ),
           // Plans are tasks since ADR-124; their old addresses still lead somewhere.

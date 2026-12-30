@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
+import '../../auth/session.dart';
 import '../../farm/modules.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../sync/server_features.dart';
@@ -20,6 +21,7 @@ enum QuickAction {
   addWork('/work/new', Icons.edit_calendar_outlined),
   addDone('/tasks/new', Icons.task_alt),
   addTask('/tasks/new', Icons.add_task),
+  addLoad('/harvest/loads/new', Icons.local_shipping_outlined),
   reportAlert('/alerts/new', Icons.report_outlined);
 
   const QuickAction(this.path, this.icon);
@@ -30,6 +32,7 @@ enum QuickAction {
   String label(AppLocalizations l10n) => switch (this) {
     startWork => l10n.liveStart,
     addWork => l10n.workAdd,
+    addLoad => l10n.harvestAdd,
     addDone => l10n.taskAddDone,
     addTask => l10n.taskAdd,
     reportAlert => l10n.overviewReportAlert,
@@ -47,12 +50,14 @@ List<QuickAction> quickActionsFor({
   required bool create,
   required bool done,
   bool working = false,
+  bool harvest = false,
 }) => [
   // While work runs, that work stands above instead.
   if (live && !working) QuickAction.startWork,
   QuickAction.addWork,
   if (create && done) QuickAction.addDone,
   if (create) QuickAction.addTask,
+  if (harvest && modules.harvest) QuickAction.addLoad,
   if (modules.alerts) QuickAction.reportAlert,
 ];
 
@@ -86,6 +91,8 @@ class QuickActions extends ConsumerWidget {
       create: ref.watch(mayCreateTasksProvider),
       done: features.value?.contains(ServerFeature.doneTasks) ?? false,
       working: work.value != null,
+      // Seasonal workers record no harvest (ADR-131).
+      harvest: (services?.session.user.role ?? Role.seasonal) != Role.seasonal,
     );
     final style = Theme.of(context).textTheme.labelLarge!
         .copyWith(fontSize: 13, height: 1.2, letterSpacing: 0, fontWeight: FontWeight.w600);

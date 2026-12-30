@@ -7297,4 +7297,248 @@ class AppLocalizationsRo extends AppLocalizations {
   String workTaskOf(String title) {
     return 'Sarcină: $title';
   }
+
+  @override
+  String get harvestTitle => 'Recoltă';
+
+  @override
+  String get harvestModuleHint =>
+      'Înregistrarea transporturilor cu greutate și recolta fiecărei parcele';
+
+  @override
+  String get harvestAdd => 'Înregistrează transport';
+
+  @override
+  String get harvestEdit => 'Modifică transportul';
+
+  @override
+  String get harvestEditHint => 'Transportul vechi rămâne ca stornare.';
+
+  @override
+  String get harvestGone => 'Acest transport a fost deja modificat sau șters.';
+
+  @override
+  String get harvestDelete => 'Șterge transportul';
+
+  @override
+  String get harvestDeleteHint => 'Transportul este stornat și nu mai contează.';
+
+  @override
+  String get harvestLoads => 'Transporturi';
+
+  @override
+  String harvestLoadsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de transporturi',
+      few: '$count transporturi',
+      one: '1 transport',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String harvestLoadNumber(int number) {
+    return 'Transportul $number';
+  }
+
+  @override
+  String get harvestEmpty => 'Nu există încă transporturi pentru acest an de recoltă.';
+
+  @override
+  String get harvestFrom => 'De pe care parcele';
+
+  @override
+  String harvestSameAsLast(String plots) {
+    return 'Ca la ultimul transport: $plots';
+  }
+
+  @override
+  String get harvestWhole => 'Toată';
+
+  @override
+  String get harvestPercent => 'Procent';
+
+  @override
+  String get harvestRows => 'Rânduri';
+
+  @override
+  String get harvestPercentOfPlot => 'Parte din parcelă';
+
+  @override
+  String get harvestRowsCount => 'Rânduri recoltate';
+
+  @override
+  String get harvestRowsTotal => 'Rânduri în total';
+
+  @override
+  String get harvestPercentInvalid => 'Peste 0, până la 100';
+
+  @override
+  String get harvestRowsInvalid => 'Peste 0, cel mult toate rândurile';
+
+  @override
+  String get harvestRowsTotalInvalid => 'Introdu un număr întreg';
+
+  @override
+  String harvestPartArea(String area) {
+    return 'Recoltat: $area';
+  }
+
+  @override
+  String get harvestFinished => 'Recoltare încheiată';
+
+  @override
+  String get harvestFinishedHint =>
+      'Abia atunci producția la hectar se calculează pentru toată parcela.';
+
+  @override
+  String get harvestWeight => 'Greutate';
+
+  @override
+  String get harvestNetOnly => 'Doar net';
+
+  @override
+  String get harvestFullEmpty => 'Plin și gol';
+
+  @override
+  String get harvestNet => 'Greutate netă';
+
+  @override
+  String get harvestGross => 'Cântărit plin';
+
+  @override
+  String get harvestTare => 'Cântărit gol';
+
+  @override
+  String harvestNetIs(String weight) {
+    return 'Net: $weight';
+  }
+
+  @override
+  String get harvestWeightInvalid => 'Introdu greutatea în kg';
+
+  @override
+  String get harvestTareInvalid => 'Trebuie să fie mai mică decât cântărit plin';
+
+  @override
+  String get harvestMoreLoads => 'Alt transport de pe aceleași parcele';
+
+  @override
+  String get harvestMoreLoadsHint =>
+      'Toate transporturile de aici provin împreună de pe parcelele și părțile de mai sus.';
+
+  @override
+  String harvestLoadRemove(int number) {
+    return 'Elimină transportul $number';
+  }
+
+  @override
+  String harvestTotal(String weight) {
+    return 'Împreună: $weight';
+  }
+
+  @override
+  String get harvestOechsle => 'Oechsle';
+
+  @override
+  String get harvestMoisture => 'Umiditate';
+
+  @override
+  String get harvestProtein => 'Proteine';
+
+  @override
+  String get harvestSugar => 'Conținut de zahăr';
+
+  @override
+  String get harvestValueInvalid => 'Verifică numărul';
+
+  @override
+  String get harvestSplit => 'Împărțirea pe parcele';
+
+  @override
+  String get harvestSplitArea => 'După suprafață';
+
+  @override
+  String get harvestSplitManual => 'Introduc eu';
+
+  @override
+  String get harvestSplitAreaHint =>
+      'Estimat după suprafața recoltată. Producția reală a fiecărei parcele poate diferi.';
+
+  @override
+  String harvestSplitLeft(String weight) {
+    return 'Rămas de împărțit: $weight';
+  }
+
+  @override
+  String harvestSplitOver(String weight) {
+    return 'Împărțit prea mult: $weight';
+  }
+
+  @override
+  String get harvestDay => 'Ziua recoltării';
+
+  @override
+  String get harvestWhen => 'Când';
+
+  @override
+  String get harvestBuyer => 'Cumpărător';
+
+  @override
+  String get harvestTicket => 'Nr. aviz de livrare';
+
+  @override
+  String get harvestMoreContents => 'Cumpărător, notă';
+
+  @override
+  String get harvestSaveNext => 'Salvează și următorul transport';
+
+  @override
+  String harvestSavedNext(String weight) {
+    return 'Salvat: $weight. Introdu următorul transport.';
+  }
+
+  @override
+  String get harvestYield => 'Producție';
+
+  @override
+  String get harvestAmount => 'Cantitate';
+
+  @override
+  String get harvestArea => 'Suprafață recoltată';
+
+  @override
+  String get harvestProvisional => 'provizoriu';
+
+  @override
+  String get harvestEstimated => 'estimat';
+
+  @override
+  String get harvestLegend =>
+      'Provizoriu: parcela nu este încă marcată ca recoltată. Estimat: un transport a venit de pe mai multe parcele și a fost împărțit după suprafață.';
+
+  @override
+  String get harvestVineyards => 'Vii';
+
+  @override
+  String get harvestFields => 'Culturi arabile';
+
+  @override
+  String get harvestNoVariety => 'Fără soi';
+
+  @override
+  String get harvestNoCrop => 'Fără cultură';
+
+  @override
+  String get harvestAllYears => 'Toți anii';
+
+  @override
+  String harvestSeasonHeader(String year) {
+    return 'Recolta $year';
+  }
+
+  @override
+  String get harvestOpen => 'Totul despre recoltă';
 }

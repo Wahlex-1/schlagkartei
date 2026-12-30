@@ -7311,4 +7311,247 @@ class AppLocalizationsPl extends AppLocalizations {
   String workTaskOf(String title) {
     return 'Zadanie: $title';
   }
+
+  @override
+  String get harvestTitle => 'Zbiory';
+
+  @override
+  String get harvestModuleHint => 'Zapisywanie ładunków z wagą i plon każdego pola';
+
+  @override
+  String get harvestAdd => 'Zapisz ładunek';
+
+  @override
+  String get harvestEdit => 'Zmień ładunek';
+
+  @override
+  String get harvestEditHint => 'Stary ładunek pozostaje jako storno.';
+
+  @override
+  String get harvestGone => 'Ten ładunek został już zmieniony lub usunięty.';
+
+  @override
+  String get harvestDelete => 'Usuń ładunek';
+
+  @override
+  String get harvestDeleteHint => 'Ładunek zostanie stornowany i nie będzie już liczony.';
+
+  @override
+  String get harvestLoads => 'Ładunki';
+
+  @override
+  String harvestLoadsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ładunku',
+      many: '$count ładunków',
+      few: '$count ładunki',
+      one: '1 ładunek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String harvestLoadNumber(int number) {
+    return 'Ładunek $number';
+  }
+
+  @override
+  String get harvestEmpty => 'Brak zapisanych ładunków w tym roku zbiorów.';
+
+  @override
+  String get harvestFrom => 'Z których pól';
+
+  @override
+  String harvestSameAsLast(String plots) {
+    return 'Jak przy ostatnim ładunku: $plots';
+  }
+
+  @override
+  String get harvestWhole => 'Całe';
+
+  @override
+  String get harvestPercent => 'Procent';
+
+  @override
+  String get harvestRows => 'Rzędy';
+
+  @override
+  String get harvestPercentOfPlot => 'Część pola';
+
+  @override
+  String get harvestRowsCount => 'Zebrane rzędy';
+
+  @override
+  String get harvestRowsTotal => 'Rzędy łącznie';
+
+  @override
+  String get harvestPercentInvalid => 'Więcej niż 0, do 100';
+
+  @override
+  String get harvestRowsInvalid => 'Więcej niż 0, najwyżej wszystkie rzędy';
+
+  @override
+  String get harvestRowsTotalInvalid => 'Wpisz liczbę całkowitą';
+
+  @override
+  String harvestPartArea(String area) {
+    return 'Zebrano: $area';
+  }
+
+  @override
+  String get harvestFinished => 'Zbiór zakończony';
+
+  @override
+  String get harvestFinishedHint => 'Dopiero wtedy plon z hektara liczy się dla całego pola.';
+
+  @override
+  String get harvestWeight => 'Waga';
+
+  @override
+  String get harvestNetOnly => 'Tylko netto';
+
+  @override
+  String get harvestFullEmpty => 'Pełny i pusty';
+
+  @override
+  String get harvestNet => 'Waga netto';
+
+  @override
+  String get harvestGross => 'Waga pełna';
+
+  @override
+  String get harvestTare => 'Waga pusta';
+
+  @override
+  String harvestNetIs(String weight) {
+    return 'Netto: $weight';
+  }
+
+  @override
+  String get harvestWeightInvalid => 'Wpisz wagę w kg';
+
+  @override
+  String get harvestTareInvalid => 'Musi być mniejsza niż waga pełna';
+
+  @override
+  String get harvestMoreLoads => 'Kolejny ładunek z tych samych pól';
+
+  @override
+  String get harvestMoreLoadsHint =>
+      'Wszystkie ładunki tutaj pochodzą razem z pól i części podanych wyżej.';
+
+  @override
+  String harvestLoadRemove(int number) {
+    return 'Usuń ładunek $number';
+  }
+
+  @override
+  String harvestTotal(String weight) {
+    return 'Razem: $weight';
+  }
+
+  @override
+  String get harvestOechsle => 'Oechsle';
+
+  @override
+  String get harvestMoisture => 'Wilgotność';
+
+  @override
+  String get harvestProtein => 'Białko';
+
+  @override
+  String get harvestSugar => 'Zawartość cukru';
+
+  @override
+  String get harvestValueInvalid => 'Sprawdź liczbę';
+
+  @override
+  String get harvestSplit => 'Podział na pola';
+
+  @override
+  String get harvestSplitArea => 'Według powierzchni';
+
+  @override
+  String get harvestSplitManual => 'Wpisz samodzielnie';
+
+  @override
+  String get harvestSplitAreaHint =>
+      'Szacunek według zebranej powierzchni. Rzeczywisty plon pola może się różnić.';
+
+  @override
+  String harvestSplitLeft(String weight) {
+    return 'Pozostało do podziału: $weight';
+  }
+
+  @override
+  String harvestSplitOver(String weight) {
+    return 'Rozdzielono za dużo: $weight';
+  }
+
+  @override
+  String get harvestDay => 'Dzień zbioru';
+
+  @override
+  String get harvestWhen => 'Kiedy';
+
+  @override
+  String get harvestBuyer => 'Odbiorca';
+
+  @override
+  String get harvestTicket => 'Nr dokumentu dostawy';
+
+  @override
+  String get harvestMoreContents => 'Odbiorca, notatka';
+
+  @override
+  String get harvestSaveNext => 'Zapisz i następny ładunek';
+
+  @override
+  String harvestSavedNext(String weight) {
+    return 'Zapisano: $weight. Wpisz następny ładunek.';
+  }
+
+  @override
+  String get harvestYield => 'Plon';
+
+  @override
+  String get harvestAmount => 'Ilość';
+
+  @override
+  String get harvestArea => 'Zebrana powierzchnia';
+
+  @override
+  String get harvestProvisional => 'tymczasowo';
+
+  @override
+  String get harvestEstimated => 'szacunek';
+
+  @override
+  String get harvestLegend =>
+      'Tymczasowo: pole nie jest jeszcze oznaczone jako zebrane. Szacunek: ładunek pochodził z kilku pól i podzielono go według powierzchni.';
+
+  @override
+  String get harvestVineyards => 'Winnice';
+
+  @override
+  String get harvestFields => 'Pola uprawne';
+
+  @override
+  String get harvestNoVariety => 'Bez odmiany';
+
+  @override
+  String get harvestNoCrop => 'Bez uprawy';
+
+  @override
+  String get harvestAllYears => 'Wszystkie lata';
+
+  @override
+  String harvestSeasonHeader(String year) {
+    return 'Zbiory $year';
+  }
+
+  @override
+  String get harvestOpen => 'Wszystko o zbiorach';
 }

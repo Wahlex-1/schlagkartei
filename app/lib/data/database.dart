@@ -438,6 +438,51 @@ class LocalFertiliserRecords extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// A weighed load of the harvest (movement data, ADR-131); [parts] as a JSON list.
+class LocalHarvestLoads extends Table {
+  TextColumn get id => text()();
+  DateTimeColumn get harvestedOn => dateTime()();
+  IntColumn get season => integer()();
+  RealColumn get netKg => real()();
+  RealColumn get grossKg => real().nullable()();
+  RealColumn get tareKg => real().nullable()();
+  TextColumn get parts => text()();
+  TextColumn get split => text()();
+  RealColumn get oechsle => real().nullable()();
+  RealColumn get moisturePct => real().nullable()();
+  RealColumn get proteinPct => real().nullable()();
+  RealColumn get sugarPct => real().nullable()();
+  TextColumn get buyer => text().nullable()();
+  TextColumn get ticketNumber => text().nullable()();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  TextColumn get correctsId => text().nullable()();
+  BoolColumn get isReversal => boolean().withDefault(const Constant(false))();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Whether a plot is harvested completely; the latest one counts (ADR-131).
+class LocalHarvestMarks extends Table {
+  TextColumn get id => text()();
+  TextColumn get plotId => text()();
+  IntColumn get season => integer()();
+  BoolColumn get finished => boolean()();
+  DateTimeColumn get createdAt => dateTime()();
+  TextColumn get createdBy => text()();
+  IntColumn get serverSeq => integer().nullable()();
+  TextColumn get syncState => textEnum<RowSyncState>()();
+  TextColumn get rejectReason => text().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Task (planning data, read-only on the client, ADR-032). Plot and person ids
 /// as JSON lists.
 class LocalTasks extends Table {
@@ -695,6 +740,8 @@ class SyncKeyValues extends Table {
     LocalMachineEventPhotos,
     LocalFertiliserPlans,
     LocalFertiliserRecords,
+    LocalHarvestLoads,
+    LocalHarvestMarks,
     Outbox,
     SyncKeyValues,
   ],
@@ -704,7 +751,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Increase on every schema change and add a migration step (CLAUDE.md).
   @override
-  int get schemaVersion => 28;
+  int get schemaVersion => 29;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -836,6 +883,11 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(localTasks, localTasks.createdBy);
         await m.addColumn(localTasks, localTasks.provisionalUntil);
         await m.addColumn(localTasks, localTasks.rejectReason);
+      }
+      // Harvest (ADR-131).
+      if (from < 29) {
+        await m.createTable(localHarvestLoads);
+        await m.createTable(localHarvestMarks);
       }
       if (from < 7) {
         await m.createTable(localSprayApplications);
