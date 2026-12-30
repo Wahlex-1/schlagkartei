@@ -6522,6 +6522,16 @@ class AppLocalizationsRo extends AppLocalizations {
   String get errorModuleOff => 'Această funcție este dezactivată (Setări → Module).';
 
   @override
+  String get errorDemoLocked => 'Această funcție este blocată în versiunea demo publică.';
+
+  @override
+  String get errorDemoFull => 'Demo-ul nu mai primește date astăzi. Încercați din nou mâine.';
+
+  @override
+  String get demoNotice =>
+      'Demo public: nu introduceți date reale. Toți vizitatorii le văd, iar noaptea totul se resetează.';
+
+  @override
   String get discardTitle => 'Renunțați la date?';
 
   @override

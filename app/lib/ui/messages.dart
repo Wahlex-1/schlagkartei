@@ -13,6 +13,8 @@ String errorText(AppLocalizations l10n, Object error) => switch (error) {
   // ours ran; its raw code helps nobody on the phone.
   ApiException(code: 'http_422') => l10n.errorInvalidInput,
   ApiException(code: 'module_off') => l10n.errorModuleOff,
+  ApiException(code: 'demo_locked') => l10n.errorDemoLocked,
+  ApiException(code: 'demo_full') => l10n.errorDemoFull,
   ApiException(:final code) => l10n.errorGeneric(code),
   _ => l10n.errorGeneric('$error'),
 };

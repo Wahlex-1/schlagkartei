@@ -6474,6 +6474,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorModuleOff => 'This feature is switched off (Settings → Modules).';
 
   @override
+  String get errorDemoLocked => 'This is locked in the public demo.';
+
+  @override
+  String get errorDemoFull => 'The demo takes no more entries today. Please try again tomorrow.';
+
+  @override
+  String get demoNotice =>
+      'Public demo: please do not enter real data. All visitors can see it, and everything is reset at night.';
+
+  @override
   String get discardTitle => 'Discard input?';
 
   @override

@@ -10924,6 +10924,24 @@ abstract class AppLocalizations {
   /// **'Dieser Bereich ist ausgeschaltet (Einstellungen → Module).'**
   String get errorModuleOff;
 
+  /// No description provided for @errorDemoLocked.
+  ///
+  /// In de, this message translates to:
+  /// **'In der öffentlichen Demo ist das gesperrt.'**
+  String get errorDemoLocked;
+
+  /// No description provided for @errorDemoFull.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Demo nimmt heute nichts mehr an. Morgen geht es weiter.'**
+  String get errorDemoFull;
+
+  /// No description provided for @demoNotice.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffentliche Demo: Bitte keine echten Daten eintragen. Alle Besucher sehen sie, nachts wird alles zurückgesetzt.'**
+  String get demoNotice;
+
   /// No description provided for @discardTitle.
   ///
   /// In de, this message translates to:

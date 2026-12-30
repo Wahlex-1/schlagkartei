@@ -199,6 +199,8 @@ Ein getrennter Musterbetrieb zum Vorführen und für Apples Prüfung der App, oh
    ```
    In der App unter **Link einfügen** einfügen oder als QR-Code zeigen.
 
+Im Demo-Modus sind Benutzer, Passwörter, Geräte, KI-Assistent und Datei-Importe gesperrt (ADR-130). Alles andere können Besucher ändern. Wer den Zugang an Fremde gibt, sollte die Datenbank regelmäßig zurücksetzen und Arbeitsspeicher und Rechenleistung der Demo-Container begrenzen.
+
 Neu anfangen: `docker compose -f infra/docker-compose.prod.yml rm -sf demo-api demo-db && docker volume rm schlagkartei-prod_demo-db-data schlagkartei-prod_demo-photos`, danach ab Schritt 2.
 
 

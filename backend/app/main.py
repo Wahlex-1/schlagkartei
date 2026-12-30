@@ -24,6 +24,7 @@ from app.auth.rate_limit import RateLimiter
 from app.bvl.scheduler import run_nightly
 from app.config import Settings, get_settings
 from app.db import create_engine, create_sessionmaker
+from app.demo_guard import DemoGuard
 from app.errors import register_error_handlers
 from app.research.service import inbox_for, run_loop
 from app.security_headers import SecurityHeaders
@@ -115,6 +116,9 @@ def _settle_memory() -> None:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    if settings.demo_mode:
+        # Visitors must not have the state's WFS queried from here (ADR-130).
+        settings = settings.model_copy(update={"cadastre_auto_fetch": False})
     logging.basicConfig(level=settings.log_level.upper())
 
     @asynccontextmanager
@@ -176,6 +180,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Tests put a fake model provider here (ADR-095).
     app.state.assistant_factory = make_provider
     app.state.auth_rate_limiter = RateLimiter(settings.auth_rate_limit_per_minute)
+    if settings.demo_mode:
+        app.add_middleware(DemoGuard)
     app.add_middleware(SecurityHeaders)
     # The home upload is the bottleneck behind the tunnel; compress web build and sync JSON.
     # Level 6 instead of 9: a third of the time for some 5 % more bytes (ADR-123).
@@ -184,7 +190,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(v1_router)
     # Connector for Claude and ChatGPT (ADR-098); off until switched on in the module.
     app.include_router(connect_page.router)
-    app.state.connector = mcp_server.mount(app, settings.public_base_url)
+    # Not on the demo: strangers would register connections there (ADR-130).
+    app.state.connector = (
+        None if settings.demo_mode else mcp_server.mount(app, settings.public_base_url)
+    )
     if settings.web_dir and Path(settings.web_dir).is_dir():
         # Mounted last, so /api/* keeps precedence.
         app.mount("/", WebFiles(directory=settings.web_dir, html=True), name="web")

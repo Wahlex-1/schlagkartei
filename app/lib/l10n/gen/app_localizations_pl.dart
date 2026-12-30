@@ -6543,6 +6543,16 @@ class AppLocalizationsPl extends AppLocalizations {
   String get errorModuleOff => 'Ta funkcja jest wyłączona (Ustawienia → Moduły).';
 
   @override
+  String get errorDemoLocked => 'W publicznej wersji demo ta funkcja jest zablokowana.';
+
+  @override
+  String get errorDemoFull => 'Demo nie przyjmuje dziś więcej wpisów. Spróbuj ponownie jutro.';
+
+  @override
+  String get demoNotice =>
+      'Publiczne demo: nie wpisuj prawdziwych danych. Widzą je wszyscy odwiedzający, a w nocy wszystko jest resetowane.';
+
+  @override
   String get discardTitle => 'Odrzucić wprowadzone dane?';
 
   @override

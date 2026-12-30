@@ -6493,6 +6493,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errorModuleOff => 'Dieser Bereich ist ausgeschaltet (Einstellungen → Module).';
 
   @override
+  String get errorDemoLocked => 'In der öffentlichen Demo ist das gesperrt.';
+
+  @override
+  String get errorDemoFull => 'Die Demo nimmt heute nichts mehr an. Morgen geht es weiter.';
+
+  @override
+  String get demoNotice =>
+      'Öffentliche Demo: Bitte keine echten Daten eintragen. Alle Besucher sehen sie, nachts wird alles zurückgesetzt.';
+
+  @override
   String get discardTitle => 'Eingaben verwerfen?';
 
   @override

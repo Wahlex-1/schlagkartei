@@ -2035,3 +2035,16 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Silomais wird im Musterbetrieb im September gehäckselt statt im Juli gedroschen. In einer bestehenden Demo geschieht das als Storno mit Neueintrag (Regel 2).
 
 **Folgen:** Nur Server mit `DEMO_MODE=true` sind betroffen.
+
+## ADR-130 · Öffentliche Demo: gesperrte Verwaltung, Grenzen, Hinweis (30.12.2026)
+
+**Kontext:** Andere Betriebe sollen den Zugang `demo` mit den Rechten der Betriebsleitung bekommen. Damit konnte man bisher Passwörter ändern, andere aussperren, einen fremden KI-Schlüssel mitbenutzen und mit präparierten oder vielen Dateien Arbeitsspeicher und Platte des Servers füllen.
+
+**Entscheidung** (gilt nur mit `DEMO_MODE=true`, ergänzt ADR-062):
+- `app/demo_guard.py` lehnt vor jeder Verarbeitung Schreibzugriffe ab auf Benutzer, Passwörter, Anmelde-Links, Geräte, KI-Assistent, Datei-Importe, Vertragsdateien, Kataster-Abruf, Server-Verwaltung und Datenspende (`demo_locked`). Lesen und alle Arbeiten des Betriebs bleiben offen.
+- Die KI-Verbindung (ADR-098) ist dort ganz aus, der automatische Kataster-Abruf (ADR-071) auch.
+- Eine Anfrage darf 5 MB groß sein, ein Foto 10 MB. Alle Besucher zusammen dürfen bis zum nächsten Neustart 500 MB senden. Danach antwortet der Server mit 503 (`demo_full`); Handys behalten ihre Einträge und senden sie später. Anmelden geht weiter.
+- `/api/v1/health` meldet `demo`. Die App zeigt dann über jeder Seite den Hinweis, keine echten Daten einzutragen.
+- Der Betreiber der Demo setzt die Datenbank jede Nacht zurück und begrenzt Arbeitsspeicher und Rechenleistung der Container.
+
+**Folgen:** Neue Endpunkte, die Konten, Schlüssel, Dateien oder fremde Dienste betreffen, gehören in die Liste `LOCKED`. Wer in der Demo ein Handy verbinden will, braucht einen Link vom Betreiber (`demo-codes`).

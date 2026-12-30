@@ -15,6 +15,7 @@ import '../research/research_consent.dart';
 import '../widgets/glass.dart';
 import '../widgets/readable.dart';
 import 'account_actions.dart';
+import 'demo_notice.dart';
 import 'destinations.dart';
 import 'farm_switcher.dart';
 
@@ -54,8 +55,28 @@ class AppShell extends ConsumerWidget {
       });
     }
     final role = ref.watch(currentUserProvider)?.role;
+    if (role == null) return Readable(child: child);
+    return DemoFrame(
+      child: _Pages(location: location, role: role, child: child),
+    );
+  }
+}
+
+/// The page with its navigation; inside [DemoFrame], so it measures the room left there.
+class _Pages extends ConsumerWidget {
+  const _Pages({required this.location, required this.role, required this.child});
+
+  final String location;
+  final Role role;
+  final Widget child;
+
+  static const sidebarWidth = AppShell.sidebarWidth;
+  static const barHeight = AppShell.barHeight;
+  static const barGap = AppShell.barGap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final readable = Readable(child: this.child);
-    if (role == null) return readable;
     final farmState = ref.watch(farmTypeProvider);
     // Wait for the answer, so no question of the shell pops up over the setup.
     if (role == Role.admin && !farmState.hasValue && !farmState.hasError) {
