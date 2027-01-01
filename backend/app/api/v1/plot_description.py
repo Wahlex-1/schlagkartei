@@ -20,8 +20,9 @@ from app.auth.deps import AdminDep, Principal, SessionDep
 from app.bvl.service import farm_crops, refresh_for_new_crops
 from app.errors import ApiError
 from app.farm import load_modules
-from app.models import Plot, PlotCrop, PlotKind, PlotSeason
+from app.models import Plot, PlotCrop, PlotKind, PlotSeason, User
 from app.models.plots import CANE_TRAININGS, SOIL_KEYS, TILLAGE_KEYS, TRAINING_KEYS
+from app.plots.naming import plot_label
 from app.plots.purposes import PURPOSE_PATTERN
 from app.plots.shape import plot_shape
 from app.reports.service import season_of
@@ -253,11 +254,11 @@ class SurveyOut(BaseModel):
     own_tillage: list[str]
 
 
-async def _survey(session: SessionDep, season: int) -> SurveyOut:
-    plots = list(
-        await session.scalars(
-            select(Plot).where(Plot.active, Plot.valid_to.is_(None)).order_by(Plot.name)
-        )
+async def _survey(session: SessionDep, season: int, user: User) -> SurveyOut:
+    """The plots carry the names `user` chose to see (ADR-052)."""
+    plots = sorted(
+        await session.scalars(select(Plot).where(Plot.active, Plot.valid_to.is_(None))),
+        key=lambda p: plot_label(p, user).lower(),
     )
     predecessor = {
         p.id: p.predecessor_id
@@ -294,7 +295,7 @@ async def _survey(session: SessionDep, season: int) -> SurveyOut:
         out.append(
             SurveyPlot(
                 plot_id=p.id,
-                name=p.name,
+                name=plot_label(p, user),
                 kind=p.kind,
                 entry=SeasonOut.of(entry) if entry else None,
                 previous=SeasonOut.of(before) if before else None,
@@ -329,11 +330,11 @@ async def _survey(session: SessionDep, season: int) -> SurveyOut:
 
 @router.get("/plot-seasons")
 async def get_survey(
-    _: DescriptionDep,
+    principal: DescriptionDep,
     session: SessionDep,
     season: Annotated[int | None, Query(ge=1900, le=2100)] = None,
 ) -> SurveyOut:
-    return await _survey(session, season or current_season(_today()))
+    return await _survey(session, season or current_season(_today()), principal.user)
 
 
 class DueOut(BaseModel):
@@ -343,10 +344,10 @@ class DueOut(BaseModel):
 
 
 @router.get("/plot-seasons/due")
-async def get_due(_: DescriptionDep, session: SessionDep) -> DueOut:
+async def get_due(principal: DescriptionDep, session: SessionDep) -> DueOut:
     """For the card on the overview: from 1 November until every plot is answered."""
     season = current_season(_today())
-    survey = await _survey(session, season)
+    survey = await _survey(session, season, principal.user)
     return DueOut(season=season, open=survey.open, due=survey.due)
 
 
@@ -363,9 +364,9 @@ class BulkIn(BaseModel):
 
 
 @router.post("/plot-seasons/bulk")
-async def bulk(body: BulkIn, _: DescriptionDep, session: SessionDep) -> SurveyOut:
+async def bulk(body: BulkIn, principal: DescriptionDep, session: SessionDep) -> SurveyOut:
     crops_before = await farm_crops(session)
-    survey = await _survey(session, body.season)
+    survey = await _survey(session, body.season, principal.user)
     wanted = set(body.plot_ids)
     given = body.values.model_dump(exclude_unset=True)
     plots = {p.id: p for p in await session.scalars(select(Plot).where(Plot.id.in_(wanted)))}
@@ -396,7 +397,7 @@ async def bulk(body: BulkIn, _: DescriptionDep, session: SessionDep) -> SurveyOu
         if given:
             _apply(row, item.kind, given)
     await _commit(session)
-    out = await _survey(session, body.season)
+    out = await _survey(session, body.season, principal.user)
     if body.crop is not None:
         await refresh_for_new_crops(session, crops_before)
     return out

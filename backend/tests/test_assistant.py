@@ -454,7 +454,7 @@ async def test_list_plots_names_the_crop_of_the_farm_year(
     async def crop(today: date) -> str:
         monkeypatch.setattr(tools, "_today", lambda: today)
         async with sessionmaker() as session:
-            context = cast(tools.ToolContext, SimpleNamespace(session=session))
+            context = cast(tools.ToolContext, SimpleNamespace(session=session, user=User()))
             result = await tools.list_plots(context, {})
         return str(next(r for r in result["rows"] if r["id"] == field["id"])["crop_this_season"])
 

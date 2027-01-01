@@ -16,7 +16,8 @@ from sqlalchemy import and_, case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import geo
-from app.models import CadastralParcel, Plot, PlotParcel
+from app.models import CadastralParcel, Plot, PlotParcel, User
+from app.plots.naming import plot_label
 
 
 class Problem:
@@ -92,16 +93,19 @@ async def _unions(
 
 
 async def boundaries(
-    session: AsyncSession, plot_ids: list[uuid.UUID] | None = None
+    session: AsyncSession, user: User, plot_ids: list[uuid.UUID] | None = None
 ) -> list[Boundary]:
-    """Boundaries of the current plots, or of the given ones, ordered by name."""
-    query = select(Plot).where(Plot.active, Plot.valid_to.is_(None)).order_by(Plot.name)
+    """Boundaries of the current plots, or of the given ones, ordered by the name
+    `user` chose to see (ADR-052)."""
+    query = select(Plot).where(Plot.active, Plot.valid_to.is_(None))
     if plot_ids is not None:
         query = query.where(Plot.id.in_(plot_ids))
-    plots = list(await session.scalars(query))
+    plots = sorted(await session.scalars(query), key=lambda p: plot_label(p, user).lower())
     ids = [p.id for p in plots]
     result = {
-        p.id: Boundary(plot_id=p.id, name=p.name, field_name=p.field_name, outline=p.geometry)
+        p.id: Boundary(
+            plot_id=p.id, name=plot_label(p, user), field_name=p.field_name, outline=p.geometry
+        )
         for p in plots
     }
     if not ids:

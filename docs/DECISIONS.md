@@ -586,6 +586,8 @@ Vor dem Echtbetrieb sollen alle Buchungen und Testpersonen weg.
 
 **Folgen:** Die Namensregeln gibt es nur auf dem Server. Offline geänderte Stammdaten gibt es nicht (Regel 4), darum ist der Name auf dem Gerät nie veraltet, außer bis zum nächsten Sync.
 
+**Nachtrag 01.01.2027:** Schlagbeschreibung, Pacht, Düngung (samt PDF/Excel), Lenksystem-Export und KI-Assistent zeigten weiter den Einheitsnamen. Der Server nimmt jetzt überall `plot_label`. `tests/test_plot_names_everywhere.py` ruft alle Lese-Endpunkte auf und meldet jeden, der die Wahl übergeht. Ausgenommen sind der Weingut-Abgleich und die Rohdaten der Studie.
+
 ---
 
 ## ADR-053 · Schläge überall auf Karte oder Liste wählen (27.11.2026)

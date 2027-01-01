@@ -18,7 +18,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.fertilising import rules as r
 from app.fertilising import zones
 from app.fertilising.need import InvalidInputs, NeedKind, NeedResult, compute
-from app.models import FertiliserNeed, FertiliserRecord, Plot, Product
+from app.models import FertiliserNeed, FertiliserRecord, Plot, Product, User
+from app.plots.naming import plot_label
 
 TOLERANCE = 0.5  # kg/ha, rounding of the sheet
 
@@ -201,9 +202,13 @@ class Evaluation:
     farm: dict[str, Any]
     by_kind: list[dict[str, Any]]
     record_warnings: dict[uuid.UUID, list[Warning]]
+    plot_names: dict[uuid.UUID, str]
 
 
-async def evaluate(session: AsyncSession, season: int, today: date | None = None) -> Evaluation:
+async def evaluate(
+    session: AsyncSession, season: int, today: date | None = None, user: User | None = None
+) -> Evaluation:
+    """The plots carry the names `user` chose to see (ADR-052)."""
     rules, _, _ = await r.load(session, season)
     today = today or date.today()
     needs = list(
@@ -221,6 +226,7 @@ async def evaluate(session: AsyncSession, season: int, today: date | None = None
     if missing:
         for p in await session.scalars(select(Plot).where(Plot.id.in_(missing))):
             plots[p.id] = p
+    names = {p.id: plot_label(p, user) if user else p.name for p in plots.values()}
     zone = await zones.load(session, plots.keys())
     unit_of: dict[uuid.UUID, FertiliserNeed] = {}
     warnings: list[Warning] = []
@@ -230,7 +236,7 @@ async def evaluate(session: AsyncSession, season: int, today: date | None = None
                 warnings.append(
                     Warning(
                         "plot_in_two_units",
-                        {"plot": plots[plot_id].name, "units": [unit_of[plot_id].name, need.name]},
+                        {"plot": names[plot_id], "units": [unit_of[plot_id].name, need.name]},
                     )
                 )
             else:
@@ -296,7 +302,7 @@ async def evaluate(session: AsyncSession, season: int, today: date | None = None
                         Warning(
                             "organic_plot_exceeded",
                             {
-                                "plot": plots[plot_id].name,
+                                "plot": names[plot_id],
                                 "applied": round(organic, 1),
                                 "limit": rules.organic_n_max,
                             },
@@ -324,12 +330,10 @@ async def evaluate(session: AsyncSession, season: int, today: date | None = None
             )
         if owner is None:
             record_warnings[record.id].append(Warning("no_need"))
-    plots_without_need = sorted(
-        {plots[x.plot_id].name for x in records if x.plot_id not in unit_of}
-    )
+    plots_without_need = sorted({names[x.plot_id] for x in records if x.plot_id not in unit_of})
     if plots_without_need:
         warnings.append(Warning("records_without_need", {"plots": plots_without_need}))
-    unassigned = sorted(p.name for p in current if p.id not in unit_of)
+    unassigned = sorted(names[p.id] for p in current if p.id not in unit_of)
     if unassigned and needs:
         warnings.append(Warning("plots_without_need", {"plots": unassigned}))
     unchecked = [p.name for p in current if p.id not in zone]
@@ -426,6 +430,7 @@ async def evaluate(session: AsyncSession, season: int, today: date | None = None
         farm,
         by_kind,
         dict(record_warnings),
+        names,
     )
 
 

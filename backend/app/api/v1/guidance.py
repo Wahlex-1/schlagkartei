@@ -46,7 +46,7 @@ def _geojson(shape: Any) -> dict[str, Any] | None:
 
 
 @router.get("/plots")
-async def list_boundaries(_: AdminDep, session: SessionDep) -> list[BoundaryOut]:
+async def list_boundaries(principal: AdminDep, session: SessionDep) -> list[BoundaryOut]:
     """Every current plot with the boundary from its cadastral parcels."""
     return [
         BoundaryOut(
@@ -62,7 +62,7 @@ async def list_boundaries(_: AdminDep, session: SessionDep) -> list[BoundaryOut]
             part_geometry=_geojson(b.part) if b.partial else None,
             outline=geo.geojson_of(b.outline) if b.whole is None else None,
         )
-        for b in await boundaries(session)
+        for b in await boundaries(session, principal.user)
     ]
 
 
@@ -82,7 +82,7 @@ def _field(b: Boundary, part: bool) -> Field:
 
 @router.get("/export")
 async def export_boundaries(
-    _: AdminDep,
+    principal: AdminDep,
     session: SessionDep,
     settings: SettingsDep,
     plot_ids: Annotated[list[uuid.UUID], Query(min_length=1, max_length=1000)],
@@ -92,7 +92,7 @@ async def export_boundaries(
     """ZIP for a USB stick. Plots without cadastral parcels stop the export: the
     message names them. Partly held parcels go out whole unless the plot is in
     `part_plot_ids`."""
-    found = await boundaries(session, plot_ids)
+    found = await boundaries(session, principal.user, plot_ids)
     if len(found) != len(set(plot_ids)):
         raise ApiError(status.HTTP_404_NOT_FOUND, "plot_not_found")
     blocked = [b for b in found if b.problem is not None or b.whole is None]

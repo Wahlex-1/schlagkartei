@@ -41,8 +41,10 @@ from app.models import (
     PlotParcel,
     PloughSwap,
     Tenure,
+    User,
 )
 from app.plots import service as plots
+from app.plots.naming import plot_label
 
 BERLIN = ZoneInfo("Europe/Berlin")
 PREFIX = "/admin/land"
@@ -195,21 +197,22 @@ def _swap_out(swap: PloughSwap, today: date) -> SwapOut:
     )
 
 
-async def _plot_names(session: AsyncSession) -> dict[tuple[str, str], list[str]]:
-    """Current plots by parcel, keyed by Kennzeichen and by district and number."""
+async def _plot_names(session: AsyncSession, user: User) -> dict[tuple[str, str], list[str]]:
+    """Current plots by parcel, keyed by Kennzeichen and by district and number, with
+    the names `user` chose to see (ADR-052)."""
     rows = await session.execute(
         select(
             PlotParcel.cadastral_parcel_id,
             PlotParcel.district_number,
             PlotParcel.parcel_number,
-            Plot.name,
+            Plot,
         )
         .join(Plot, Plot.id == PlotParcel.plot_id)
         .where(PlotParcel.active, Plot.active, Plot.valid_to.is_(None))
-        .order_by(Plot.name)
     )
     names: dict[tuple[str, str], list[str]] = defaultdict(list)
-    for kennzeichen, district, number, name in rows:
+    labelled = [(k, d, n, plot_label(plot, user)) for k, d, n, plot in rows]
+    for kennzeichen, district, number, name in sorted(labelled, key=lambda x: x[3].lower()):
         keys = [("id", kennzeichen)] if kennzeichen else []
         keys.append((district, number))
         for key in keys:
@@ -230,12 +233,12 @@ async def _active(session: AsyncSession, model: type[Any]) -> list[Any]:
 
 
 @router.get("")
-async def overview(_: LandDep, session: SessionDep) -> LandOut:
+async def overview(principal: LandDep, session: SessionDep) -> LandOut:
     """Everything for map and lists in one answer; a farm has a few hundred parcels."""
     today = _today()
     parcels = await _active(session, LandParcel)
     areas = {p.id: p.area_m2 for p in parcels}
-    names = await _plot_names(session)
+    names = await _plot_names(session, principal.user)
     files_by: dict[uuid.UUID, list[FileOut]] = defaultdict(list)
     for f in await session.scalars(
         select(AgreementFile).where(AgreementFile.active).order_by(AgreementFile.created_at)
@@ -359,7 +362,7 @@ async def _cadastral(
 
 @router.post("/parcels", status_code=status.HTTP_201_CREATED)
 async def create_parcel(
-    body: ParcelCreate, _: LandDep, session: SessionDep, request: Request
+    body: ParcelCreate, principal: LandDep, session: SessionDep, request: Request
 ) -> ParcelOut:
     await _new_id(session, LandParcel, body.id)
     cadastral = await _cadastral(session, request, body)
@@ -401,12 +404,12 @@ async def create_parcel(
     row.tenure = body.tenure
     row.note = (body.note or "").strip() or None
     row = await _save(session, row)
-    return _parcel_out(row, await _plot_names(session))
+    return _parcel_out(row, await _plot_names(session, principal.user))
 
 
 @router.patch("/parcels/{row_id}")
 async def update_parcel(
-    row_id: uuid.UUID, body: ParcelUpdate, _: LandDep, session: SessionDep
+    row_id: uuid.UUID, body: ParcelUpdate, principal: LandDep, session: SessionDep
 ) -> ParcelOut:
     row = await _get(session, LandParcel, row_id)
     await _check_version(row, body.version)
@@ -415,7 +418,7 @@ async def update_parcel(
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "tenure_required")
     _apply(row, changes)
     row = await _save(session, row)
-    return _parcel_out(row, await _plot_names(session))
+    return _parcel_out(row, await _plot_names(session, principal.user))
 
 
 @router.delete("/parcels/{row_id}", status_code=status.HTTP_204_NO_CONTENT)

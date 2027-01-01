@@ -63,6 +63,7 @@ from app.models import (
     Task,
     User,
 )
+from app.plots.naming import plot_label
 from app.reports.service import season_of
 from app.sync.registry import FertiliserRecordPayload
 
@@ -337,8 +338,9 @@ async def _current_plots(session: SessionDep) -> list[Plot]:
 
 
 @router.get("/zones")
-async def list_zones(_: FertDep, session: SessionDep) -> list[ZoneOut]:
+async def list_zones(principal: FertDep, session: SessionDep) -> list[ZoneOut]:
     plots = await _current_plots(session)
+    plots.sort(key=lambda p: plot_label(p, principal.user).lower())
     status_of = await zones.load(session, [p.id for p in plots])
     out = []
     for p in plots:
@@ -346,7 +348,7 @@ async def list_zones(_: FertDep, session: SessionDep) -> list[ZoneOut]:
         out.append(
             ZoneOut(
                 plot_id=p.id,
-                plot_name=p.name,
+                plot_name=plot_label(p, principal.user),
                 nitrate_share=z.nitrate_share,
                 phosphate_share=z.phosphate_share,
                 nitrate_override=z.nitrate_override,
@@ -360,13 +362,13 @@ async def list_zones(_: FertDep, session: SessionDep) -> list[ZoneOut]:
 
 
 @router.post("/zones/refresh")
-async def refresh_zones(request: Request, _: FertDep, session: SessionDep) -> list[ZoneOut]:
+async def refresh_zones(request: Request, principal: FertDep, session: SessionDep) -> list[ZoneOut]:
     try:
         await zones.refresh(session, getattr(request.app.state, "zones_transport", None))
     except zones.ZonesUnavailable as exc:
         raise ApiError(status.HTTP_502_BAD_GATEWAY, "zones_unavailable") from exc
     await session.commit()
-    return await list_zones(_, session)
+    return await list_zones(principal, session)
 
 
 class ZoneOverride(BaseModel):
@@ -377,7 +379,7 @@ class ZoneOverride(BaseModel):
 
 @router.put("/zones/{plot_id}")
 async def override_zone(
-    plot_id: uuid.UUID, body: ZoneOverride, _: FertDep, session: SessionDep
+    plot_id: uuid.UUID, body: ZoneOverride, principal: FertDep, session: SessionDep
 ) -> list[ZoneOut]:
     await _plots(session, [plot_id])
     zone = await session.get(FertiliserZone, plot_id)
@@ -387,7 +389,7 @@ async def override_zone(
     zone.nitrate_override = body.nitrate_override
     zone.phosphate_override = body.phosphate_override
     await session.commit()
-    return await list_zones(_, session)
+    return await list_zones(principal, session)
 
 
 # Düngebedarfsermittlung
@@ -767,6 +769,7 @@ async def _check_product(session: SessionDep, product_id: uuid.UUID) -> Product:
 
 async def _plan_plots(
     session: SessionDep,
+    user: User,
     planned_date: date,
     plot_ids: list[uuid.UUID],
     materials: list[tuple[Product, Decimal]],
@@ -834,7 +837,7 @@ async def _plan_plots(
         out.append(
             PlanPlot(
                 plot_id=plot_id,
-                plot_name=plot.name,
+                plot_name=plot_label(plot, user),
                 area_m2=area,
                 amount_kg=round(total_amount * area / 10_000, 1),
                 need_name=need.name if need else None,
@@ -855,10 +858,11 @@ async def _plan_plots(
     return out
 
 
-async def _plan_out(session: SessionDep, plan: FertiliserPlan) -> PlanOut:
+async def _plan_out(session: SessionDep, user: User, plan: FertiliserPlan) -> PlanOut:
     product = await _check_product(session, plan.product_id)
     plots = await _plan_plots(
         session,
+        user,
         plan.planned_date,
         plan.plot_ids,
         [(product, plan.amount_kg_per_ha)],
@@ -880,7 +884,7 @@ async def _plan_out(session: SessionDep, plan: FertiliserPlan) -> PlanOut:
 
 
 @router.post("/preview")
-async def preview(body: PreviewIn, _: FertDep, session: SessionDep) -> list[PlanPlot]:
+async def preview(body: PreviewIn, principal: FertDep, session: SessionDep) -> list[PlanPlot]:
     """What the fertilisers of a task bring per plot, for its form (ADR-124)."""
     products = {
         p.id: p
@@ -894,13 +898,16 @@ async def preview(body: PreviewIn, _: FertDep, session: SessionDep) -> list[Plan
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "product_not_fertiliser")
     materials = [(products[m.product_id], m.amount_per_ha) for m in body.materials]
     if body.task_id is None:
-        return await _plan_plots(session, body.planned_date, body.plot_ids, materials)
+        return await _plan_plots(
+            session, principal.user, body.planned_date, body.plot_ids, materials
+        )
     task = await session.get(Task, body.task_id)
     if task is None:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "task_not_found")
     plan_id = task.fertiliser_plan_id
     return await _plan_plots(
         session,
+        principal.user,
         body.planned_date,
         body.plot_ids,
         materials,
@@ -910,21 +917,25 @@ async def preview(body: PreviewIn, _: FertDep, session: SessionDep) -> list[Plan
 
 
 @router.post("/plans/preview")
-async def preview_plan(body: PlanIn, _: FertDep, session: SessionDep) -> list[PlanPlot]:
+async def preview_plan(body: PlanIn, principal: FertDep, session: SessionDep) -> list[PlanPlot]:
     product = await _check_product(session, body.product_id)
     return await _plan_plots(
-        session, body.planned_date, body.plot_ids, [(product, body.amount_kg_per_ha)]
+        session,
+        principal.user,
+        body.planned_date,
+        body.plot_ids,
+        [(product, body.amount_kg_per_ha)],
     )
 
 
 @router.get("/plans")
-async def list_plans(_: FertDep, session: SessionDep) -> list[PlanOut]:
+async def list_plans(principal: FertDep, session: SessionDep) -> list[PlanOut]:
     rows = await session.scalars(
         select(FertiliserPlan)
         .where(FertiliserPlan.active)
         .order_by(FertiliserPlan.planned_date.desc())
     )
-    return [await _plan_out(session, p) for p in rows]
+    return [await _plan_out(session, principal.user, p) for p in rows]
 
 
 @router.post("/plans")
@@ -1018,18 +1029,17 @@ async def _store(
     await store_record(session, principal, body.id, payload)
 
 
-async def _records_out(session: SessionDep, season: int) -> list[RecordOut]:
-    ev = await evaluate(session, season, _today())
+async def _records_out(session: SessionDep, season: int, user: User) -> list[RecordOut]:
+    ev = await evaluate(session, season, _today(), user)
     users = {u.id: u.display_name for u in await session.scalars(select(User))}
     out = []
     for x in reversed(ev.records):
         warnings = ev.record_warnings.get(x.id, [])
-        plot = ev.plots.get(x.plot_id)
         out.append(
             RecordOut(
                 id=x.id,
                 plot_id=x.plot_id,
-                plot_name=plot.name if plot else "",
+                plot_name=ev.plot_names.get(x.plot_id, ""),
                 product_id=x.product_id,
                 product_name=x.product_name,
                 applied_on=x.applied_on,
@@ -1053,15 +1063,17 @@ async def _records_out(session: SessionDep, season: int) -> list[RecordOut]:
 
 
 @router.get("/records")
-async def list_records(season: Season, _: FertDep, session: SessionDep) -> list[RecordOut]:
-    return await _records_out(session, season)
+async def list_records(season: Season, principal: FertDep, session: SessionDep) -> list[RecordOut]:
+    return await _records_out(session, season, principal.user)
 
 
 @router.post("/records", status_code=status.HTTP_201_CREATED)
 async def create_record(body: RecordIn, principal: FertDep, session: SessionDep) -> RecordOut:
     await _store(session, principal, body, task_id=body.task_id)
     await session.commit()
-    return next(x for x in await _records_out(session, body.season) if x.id == body.id)
+    return next(
+        x for x in await _records_out(session, body.season, principal.user) if x.id == body.id
+    )
 
 
 async def _reverse(
@@ -1109,7 +1121,9 @@ async def correct_record(
     if original.plan_id is not None and original.plan_id != body.plan_id:
         await update_plan_status(session, original.plan_id)
     await session.commit()
-    return next(x for x in await _records_out(session, body.season) if x.id == body.id)
+    return next(
+        x for x in await _records_out(session, body.season, principal.user) if x.id == body.id
+    )
 
 
 @router.post("/records/{record_id}/reverse", status_code=status.HTTP_204_NO_CONTENT)
@@ -1124,8 +1138,8 @@ async def reverse_record(
 
 
 @router.get("/evaluation")
-async def get_evaluation(season: Season, _: FertDep, session: SessionDep) -> dict[str, Any]:
-    ev = await evaluate(session, season, _today())
+async def get_evaluation(season: Season, principal: FertDep, session: SessionDep) -> dict[str, Any]:
+    ev = await evaluate(session, season, _today(), principal.user)
     return {
         "season": season,
         "rules": ev.rules.model_dump(),
@@ -1166,12 +1180,12 @@ MEDIA_TYPES = {
 @router.get("/export")
 async def export(
     season: Season,
-    _: FertDep,
+    principal: FertDep,
     session: SessionDep,
     settings: SettingsDep,
     format: ExportFormat = ExportFormat.pdf,
 ) -> Response:
-    ev = await evaluate(session, season, _today())
+    ev = await evaluate(session, season, _today(), principal.user)
     farm, _version = await load_farm(session, settings.farm_name)
     users = {u.id: u.display_name for u in await session.scalars(select(User))}
     created = datetime.now(UTC)

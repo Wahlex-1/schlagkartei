@@ -435,3 +435,30 @@ async def test_crops_are_set_in_the_question_and_stay_in_plot_crops(
 
 def test_modules_default_off() -> None:
     assert Modules().plot_description is False
+
+
+@pytest.mark.usefixtures("module_on")
+async def test_survey_shows_the_names_the_person_chose(
+    client: AsyncClient, admin: AdminLogin
+) -> None:
+    plot = await _plot(client, admin, "Abfrage Name", field_name="Im Abfragegrund")
+    h = admin.headers
+
+    async def names() -> list[str]:
+        survey = (await client.get("/api/v1/admin/plot-seasons", headers=h)).json()
+        return [p["name"] for p in survey["plots"]]
+
+    assert "Abfrage Name" in await names()
+    await client.put("/api/v1/auth/me/plot-naming", json={"plot_naming": "field"}, headers=h)
+    by_field = await names()
+    bulk = await client.post(
+        "/api/v1/admin/plot-seasons/bulk",
+        json={"season": 2029, "plot_ids": [plot["id"]], "values": {"soil": "alternate_green"}},
+        headers=h,
+    )
+
+    assert "Abfragegrund" in by_field
+    assert "Abfrage Name" not in by_field
+    assert by_field == sorted(by_field, key=str.lower)
+    answered = {p["plot_id"]: p["name"] for p in bulk.json()["plots"]}
+    assert answered[plot["id"]] == "Abfragegrund"

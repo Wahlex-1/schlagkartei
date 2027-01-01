@@ -41,6 +41,7 @@ from app.models import (
     WorkSession,
     WorkType,
 )
+from app.plots.naming import plot_label
 from app.plots.purposes import crop_text, purpose_of
 from app.reports.service import season_of
 from app.stock.service import balances
@@ -185,10 +186,10 @@ def _today() -> date:
 
 
 async def list_plots(ctx: ToolContext, args: dict[str, Any]) -> Any:
-    query = select(Plot).where(Plot.active).order_by(Plot.name)
+    query = select(Plot).where(Plot.active)
     if not args.get("include_cleared"):
         query = query.where(Plot.status == PlotStatus.active)
-    plots = list(await ctx.session.scalars(query))
+    plots = sorted(await ctx.session.scalars(query), key=lambda p: plot_label(p, ctx.user).lower())
     varieties = {v.id: v.name for v in await ctx.session.scalars(select(Variety))}
     season = season_of(_today())
     crops = {
@@ -201,7 +202,7 @@ async def list_plots(ctx: ToolContext, args: dict[str, Any]) -> Any:
         [
             {
                 "id": str(p.id),
-                "name": p.name,
+                "name": plot_label(p, ctx.user),
                 "gewann": p.field_name,
                 "kind": p.kind.value,
                 "variety": varieties.get(p.variety_id) if p.variety_id else None,
@@ -277,7 +278,7 @@ async def work_history(ctx: ToolContext, args: dict[str, Any]) -> Any:
         [
             {
                 "start": _berlin(r.started_at),
-                "plot": plots[r.plot_id].name if r.plot_id in plots else None,
+                "plot": plot_label(plots[r.plot_id], ctx.user) if r.plot_id in plots else None,
                 "work_type": _name(ctx, types[r.work_type_id].name_l10n),
                 "person": ctx.people.ref(r.user_id),
                 "field_hours": _hours(r.field_time_s),
@@ -332,7 +333,7 @@ async def open_tasks(ctx: ToolContext, _: dict[str, Any]) -> Any:
                 "id": str(t.id),
                 "title": t.title,
                 "work_type": _name(ctx, types[t.work_type_id].name_l10n),
-                "plots": [plots[p].name for p in t.plot_ids if p in plots],
+                "plots": [plot_label(plots[p], ctx.user) for p in t.plot_ids if p in plots],
                 "due": t.due_date.isoformat() if t.due_date else None,
                 "priority": t.priority.value,
                 "assigned": [ctx.people.ref(u) for u in t.assigned_user_ids],
@@ -365,7 +366,9 @@ async def spray_history(ctx: ToolContext, args: dict[str, Any]) -> Any:
         [
             {
                 "start": _berlin(a.started_at),
-                "plots": [plots[p.plot_id].name for p in a.plots if p.plot_id in plots],
+                "plots": [
+                    plot_label(plots[p.plot_id], ctx.user) for p in a.plots if p.plot_id in plots
+                ],
                 "products": [
                     {
                         "name": i.product_name,
@@ -429,7 +432,7 @@ async def recent_alerts(ctx: ToolContext, args: dict[str, Any]) -> Any:
         [
             {
                 "ts": _berlin(a.ts),
-                "plot": plots[a.plot_id].name if a.plot_id in plots else None,
+                "plot": plot_label(plots[a.plot_id], ctx.user) if a.plot_id in plots else None,
                 "category": a.category.value,
                 "what": a.subtype_text,
                 "severity": a.severity,
@@ -472,8 +475,8 @@ def _check_people(ctx: ToolContext, refs: Any) -> list[uuid.UUID]:
     return ids
 
 
-def _plot_refs(plots: list[Plot]) -> list[dict[str, str]]:
-    return [{"id": str(p.id), "name": p.name} for p in plots]
+def _plot_refs(ctx: ToolContext, plots: list[Plot]) -> list[dict[str, str]]:
+    return [{"id": str(p.id), "name": plot_label(p, ctx.user)} for p in plots]
 
 
 def _people_refs(ctx: ToolContext, ids: list[uuid.UUID]) -> list[dict[str, str]]:
@@ -508,7 +511,7 @@ async def propose_work_entry(ctx: ToolContext, args: dict[str, Any]) -> Any:
             "work_entry",
             {
                 "work_type": {"id": str(wt.id), "name": _name(ctx, wt.name_l10n)},
-                "plots": _plot_refs(plots),
+                "plots": _plot_refs(ctx, plots),
                 "date": day.isoformat(),
                 "start_time": start,
                 "hours": float(hours) if hours is not None else None,
@@ -538,7 +541,7 @@ async def propose_task(ctx: ToolContext, args: dict[str, Any]) -> Any:
             {
                 "work_type": {"id": str(wt.id), "name": _name(ctx, wt.name_l10n)},
                 "title": ctx.people.reveal(str(args.get("title") or "")) or None,
-                "plots": _plot_refs(plots),
+                "plots": _plot_refs(ctx, plots),
                 "due_date": due.isoformat() if due else None,
                 "priority": priority,
                 "assigned": _people_refs(ctx, assigned),
@@ -565,7 +568,7 @@ async def propose_alert(ctx: ToolContext, args: dict[str, Any]) -> Any:
             "alert",
             {
                 "category": category,
-                "plot": _plot_refs(plots)[0] if plots else None,
+                "plot": _plot_refs(ctx, plots)[0] if plots else None,
                 "severity": int(severity) if severity is not None else None,
                 "description": ctx.people.reveal(str(args.get("description") or "")) or None,
             },

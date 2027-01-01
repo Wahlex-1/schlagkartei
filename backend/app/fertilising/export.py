@@ -126,7 +126,7 @@ def _red(ev: Evaluation, unit: Any) -> str:
 
 
 def _plot_names(ev: Evaluation, ids: Any) -> str:
-    return ", ".join(sorted(ev.plots[p].name for p in ids if p in ev.plots))
+    return ", ".join(sorted(ev.plot_names[p] for p in ids if p in ev.plot_names))
 
 
 def need_rows(ev: Evaluation) -> list[list[Any]]:
@@ -200,7 +200,6 @@ def record_rows(ev: Evaluation, users: dict[Any, str]) -> list[list[Any]]:
         n = per_ha(x)
         ha = float(x.area_m2) / 10_000
         unit = ev.unit_of.get(x.plot_id)
-        plot = ev.plots.get(x.plot_id)
         notes = [warning_text(w) for w in ev.record_warnings.get(x.id, [])]
         if x.notes:
             notes.append(x.notes)
@@ -209,7 +208,7 @@ def record_rows(ev: Evaluation, users: dict[Any, str]) -> list[list[Any]]:
                 x.applied_on,
                 x.season,
                 unit.name if unit else "",
-                plot.name if plot else "",
+                ev.plot_names.get(x.plot_id, ""),
                 round(ha, 4),
                 x.product_name,
                 float(x.amount_kg_per_ha),

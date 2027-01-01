@@ -777,3 +777,40 @@ async def test_catch_crop_and_changed_kind_are_entered_anew(fields: Fields) -> N
     crop = next(iter(catalog.CATCH_CROPS)).label
     reasons = (await _copied(fields, "catch_crop", {"crop": crop}, plot))[1]
     assert reasons == ["catch_crop_yearly"]
+
+
+@pytest.mark.usefixtures("cadastre", "module")
+async def test_plots_carry_the_names_the_person_chose(
+    client: AsyncClient, admin: AdminLogin
+) -> None:
+    short = f"Düngegrund{uuid.uuid4().hex[:4]}"
+    plot = await create_plot(
+        client, admin, "101", name=f"Berg {uuid.uuid4().hex[:4]}", field_name=f"Im {short}"
+    )
+    kas = await _post(client, admin, "fertilisers", {"name": f"K {short}", "n_per_dt": 27})
+    record = {
+        "id": str(uuid7()),
+        "plot_id": plot["id"],
+        "product_id": kas["id"],
+        "applied_on": "2026-04-10",
+        "season": 2026,
+        "amount_kg_per_ha": 100,
+        "applicator_user_id": str(admin.user_id),
+    }
+    assert (await _post(client, admin, "records", record))["plot_name"] == plot["name"]
+
+    await client.put(
+        "/api/v1/auth/me/plot-naming", json={"plot_naming": "field"}, headers=admin.headers
+    )
+
+    zones = {z["plot_id"]: z["plot_name"] for z in await _get(client, admin, "zones")}
+    assert zones[plot["id"]] == short
+    wanted = {
+        "planned_date": "2026-04-10",
+        "plot_ids": [plot["id"]],
+        "materials": [{"product_id": kas["id"], "amount_per_ha": 100}],
+    }
+    [row] = await _post(client, admin, "preview", wanted, 200)
+    assert row["plot_name"] == short
+    records = {x["id"]: x["plot_name"] for x in await _get(client, admin, "records", season=2026)}
+    assert records[record["id"]] == short
