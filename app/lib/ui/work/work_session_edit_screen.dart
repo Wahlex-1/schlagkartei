@@ -21,6 +21,7 @@ import '../messages.dart';
 import '../plots/plot_map_picker.dart';
 import '../plots/plots_screen.dart';
 import '../spray/spray_texts.dart';
+import '../tasks/finish_task.dart' show manyPlots;
 import '../tasks/record_flow.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
@@ -405,6 +406,23 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
     });
   }
 
+  /// Out of many open plots of the task only the ones worked on; a few come at once.
+  Future<void> _addTaskPlots(List<PlotInfo> open) async {
+    var chosen = open;
+    if (open.length > manyPlots) {
+      final ids = await showPlotMapPicker(
+        context,
+        plots: open,
+        selected: const [],
+        title: AppLocalizations.of(context).finishPlotsPick,
+        fertiliserAreas: _type?.fertilising ?? false,
+      );
+      if (ids == null || !mounted) return;
+      chosen = [for (final id in ids) ?_plotById[id]];
+    }
+    setState(() => _addPlots(chosen));
+  }
+
   void _addTimeSpan() => setState(() {
     final start = _nextStart;
     _segments.add(_Segment(start: start, end: _plusMinutes(start, 60)));
@@ -666,8 +684,12 @@ class _WorkFormState extends ConsumerState<_WorkForm> {
                     if (openTaskPlots.isNotEmpty)
                       TextButton.icon(
                         icon: const Icon(Icons.playlist_add),
-                        label: Text(l10n.workTaskPlots(openTaskPlots.length)),
-                        onPressed: () => setState(() => _addPlots(openTaskPlots)),
+                        label: Text(
+                          openTaskPlots.length > manyPlots
+                              ? l10n.workTaskPlotsPick(openTaskPlots.length)
+                              : l10n.workTaskPlots(openTaskPlots.length),
+                        ),
+                        onPressed: () => _addTaskPlots(openTaskPlots),
                       ),
                     if (type != null && !type.countsArea && !_check && !_hoursOnly)
                       TextButton.icon(

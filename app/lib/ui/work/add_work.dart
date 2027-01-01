@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../assistant/prefill.dart';
 import '../../auth/auth_controller.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../sync/server_features.dart';
 import '../tasks/task_texts.dart';
 import '../widgets/app_page.dart';
 
@@ -17,6 +19,7 @@ class AddWorkAction extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final services = ref.watch(servicesProvider);
     final running = ref.watch(liveWorkProvider).value != null;
+    final mayCreate = ref.watch(mayCreateTasksProvider);
     void later() => context.push('/work/new');
     final choices = [
       if (services?.liveWork != null)
@@ -29,7 +32,17 @@ class AddWorkAction extends ConsumerWidget {
           },
         ),
       (icon: Icons.edit_calendar_outlined, label: l10n.workAdd, onPressed: later),
-      if (ref.watch(mayCreateTasksProvider))
+      // What was done without being planned (ADR-112).
+      if (mayCreate &&
+          (ref.watch(serverFeaturesProvider).value?.contains(ServerFeature.doneTasks) ?? false))
+        (
+          icon: Icons.task_alt,
+          label: l10n.taskAddDone,
+          onPressed: () {
+            context.push('/tasks/new', extra: const TaskPrefill(done: true));
+          },
+        ),
+      if (mayCreate)
         (
           icon: Icons.add_task,
           label: l10n.taskAdd,

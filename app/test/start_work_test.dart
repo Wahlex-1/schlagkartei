@@ -341,6 +341,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
     expect(find.text(l10n.liveStart), findsNothing);
+    // Planned, done without being planned, or entered afterwards (ADR-132).
+    for (final label in [l10n.workAdd, l10n.taskAddDone, l10n.taskAdd]) {
+      expect(find.text(label), findsOneWidget);
+    }
     await tap(tester, l10n.liveOpen);
     expect(find.text('Läuft'), findsOneWidget);
     await close(tester);

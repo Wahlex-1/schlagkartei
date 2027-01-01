@@ -7245,6 +7245,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskFinish => 'Erledigt';
 
   @override
+  String get finishPlotsPick => 'Fertige Schläge wählen';
+
+  @override
+  String finishPlotsNone(int count) {
+    return 'Welche der $count offenen Schläge sind fertig?';
+  }
+
+  @override
+  String finishPlotsAll(int count) {
+    return 'Alle $count offenen Schläge';
+  }
+
+  @override
+  String workTaskPlotsPick(int count) {
+    return 'Aus $count offenen Schlägen der Aufgabe wählen';
+  }
+
+  @override
   String get finishTimesPerPlot => 'Zeiten je Schlag eintragen';
 
   @override

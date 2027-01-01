@@ -4816,6 +4816,31 @@
   },
   "reportSeasonLabel": "Saison",
   "taskFinish": "Erledigt",
+  "finishPlotsPick": "Fertige Schläge wählen",
+  "finishPlotsNone": "Welche der {count} offenen Schläge sind fertig?",
+  "@finishPlotsNone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finishPlotsAll": "Alle {count} offenen Schläge",
+  "@finishPlotsAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "workTaskPlotsPick": "Aus {count} offenen Schlägen der Aufgabe wählen",
+  "@workTaskPlotsPick": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "finishTimesPerPlot": "Zeiten je Schlag eintragen",
   "finishWithoutRecord": "Ohne Aufzeichnung speichern",
   "finishNextSpray": "Als Nächstes folgt die Aufzeichnung: BBCH, Beginn und was sonst noch fehlt.",

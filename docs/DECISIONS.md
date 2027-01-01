@@ -2064,3 +2064,15 @@ Außerdem nahm der Server Arbeit in jedem beliebigen Jahr an, etwa 2030 oder 000
 - Eigenes Modul `harvest`, ab Werk an. Ein älterer Server meldet es nicht; die App zeigt den Bereich dann nicht.
 
 **Folgen:** Noch nicht enthalten sind die Übernahme alter Ernten, Auswertungen über mehrere Jahre, Kosten je Tonne und die Umrechnung auf eine Standardfeuchte.
+
+## ADR-132 · Bei vielen Schlägen die fertigen wählen statt abwählen (01.01.2027)
+
+**Kontext:** Aufgaben wie Rebschnitt oder Holz rausmachen laufen über alle Weinberge, im eigenen Betrieb über 100 Schläge. „Erledigt“ hakte sie alle schon an. Wer drei fertige eintragen wollte, musste 99 abwählen. „Arbeit nachtragen“ übernahm ebenso alle offenen Schläge der Aufgabe auf einmal.
+
+**Entscheidung** (ändert ADR-122 und ADR-125):
+- Ab mehr als acht Schlägen ist im Blatt „Erledigt“ keiner vorgewählt. „Fertige Schläge wählen“ öffnet die Auswahl auf Karte oder Liste (ADR-053) mit den offenen Schlägen der Aufgabe, „Alle offenen Schläge“ nimmt alle. Bis acht bleibt die Liste mit Haken, alle vorgewählt.
+- Fehlt nur die Aufzeichnung zu schon gespeicherter Arbeit, bleiben die Schläge vorgewählt.
+- „Arbeit nachtragen“ öffnet bei mehr als acht offenen Schlägen der Aufgabe dieselbe Auswahl.
+- „Erledigte Aufgabe erfassen“ steht auch im „+“ von „Arbeit“, nicht nur auf der Startseite.
+
+**Folgen:** Nur die App ändert sich, im Browser und auf dem Handy gleich.

@@ -12202,6 +12202,30 @@ abstract class AppLocalizations {
   /// **'Erledigt'**
   String get taskFinish;
 
+  /// No description provided for @finishPlotsPick.
+  ///
+  /// In de, this message translates to:
+  /// **'Fertige Schläge wählen'**
+  String get finishPlotsPick;
+
+  /// No description provided for @finishPlotsNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Welche der {count} offenen Schläge sind fertig?'**
+  String finishPlotsNone(int count);
+
+  /// No description provided for @finishPlotsAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle {count} offenen Schläge'**
+  String finishPlotsAll(int count);
+
+  /// No description provided for @workTaskPlotsPick.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus {count} offenen Schlägen der Aufgabe wählen'**
+  String workTaskPlotsPick(int count);
+
   /// No description provided for @finishTimesPerPlot.
   ///
   /// In de, this message translates to:

@@ -7289,6 +7289,24 @@ class AppLocalizationsPl extends AppLocalizations {
   String get taskFinish => 'Wykonane';
 
   @override
+  String get finishPlotsPick => 'Wybierz gotowe działki';
+
+  @override
+  String finishPlotsNone(int count) {
+    return 'Które z otwartych działek ($count) są gotowe?';
+  }
+
+  @override
+  String finishPlotsAll(int count) {
+    return 'Wszystkie otwarte działki ($count)';
+  }
+
+  @override
+  String workTaskPlotsPick(int count) {
+    return 'Wybierz z otwartych działek zadania ($count)';
+  }
+
+  @override
   String get finishTimesPerPlot => 'Wpisz czas dla każdej działki';
 
   @override

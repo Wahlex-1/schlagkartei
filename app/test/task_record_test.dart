@@ -69,6 +69,9 @@ class _Server {
   /// Replanted: its period has ended, a new plot follows (ADR-003).
   var replanted = false;
 
+  /// Further plots, "Lage 1" and so on.
+  var further = 0;
+
   /// Changes of this table are not taken.
   String? failing;
   final rows = <String, List<Json>>{};
@@ -152,6 +155,7 @@ class _Server {
           else if (url.queryParameters['include_closed'] == 'true')
             {..._plot('p1', 'Kirchberg', 20000), 'valid_to': '2026-11-30'},
           _plot('p2', 'Sonnenhang', 10000),
+          for (var i = 1; i <= further; i++) _plot('x$i', 'Lage $i', 10000),
         ];
       case '/api/v1/work-types' || '/api/v1/admin/work-types':
         return [
@@ -701,6 +705,60 @@ void main() {
       expect((work['source'], row['plot_id'], row['field_time_s']), (hoursSource, 'p1', 5400));
       expect(find.textContaining(l10n.taskDoneOnDay('')), findsNothing);
       expect(find.text(l10n.taskFinish), findsOneWidget);
+    });
+
+    testWidgets('of many plots the finished ones are picked, none is ticked before', (
+      tester,
+    ) async {
+      server
+        ..further = 20
+        ..tasks = [
+          {
+            ..._task('t1', 'pruning'),
+            'plot_ids': ['p1', 'p2', for (var i = 1; i <= 20; i++) 'x$i'],
+          },
+        ];
+      await open(tester);
+      await menuDone(tester);
+      expect(find.text(l10n.finishPlotsNone(22)), findsOneWidget);
+      await tap(tester, l10n.save);
+      expect(server.pushed, isEmpty);
+
+      // All at once and, after looking again, only two of them.
+      await tap(tester, l10n.finishPlotsAll(22));
+      expect(find.text(l10n.plotPickSummary(22, '23,00 ha')), findsOneWidget);
+      expect(find.textContaining(l10n.workPlotsMore(14)), findsOneWidget);
+      await tap(tester, l10n.finishPlotsPick);
+      for (final box in [
+        for (final b in tester.widgetList<CheckboxListTile>(find.byType(CheckboxListTile))) b.value,
+      ]) {
+        expect(box, isTrue);
+      }
+      await tester.tap(find.byTooltip(l10n.cancel));
+      await tester.pumpAndSettle();
+      await tap(tester, l10n.cancel);
+      expect(server.pushed, isEmpty);
+
+      await menuDone(tester);
+      await tap(tester, l10n.finishPlotsPick);
+      await tester.enterText(find.widgetWithText(TextField, l10n.sprayPlotsSearch), 'lage 1');
+      await tester.pumpAndSettle();
+      await tap(tester, 'Lage 13');
+      await tap(tester, 'Lage 17');
+      await tap(tester, '${l10n.sprayDone} (2)');
+      expect(find.text('Lage 13, Lage 17'), findsOneWidget);
+      await pickYesterday(tester);
+      await tap(tester, l10n.save);
+
+      final [work] = server.pushedTo('work_sessions');
+      final rows = (work['records']! as List).cast<Map<String, Object?>>();
+      expect([for (final r in rows) r['plot_id']], ['x13', 'x17']);
+      expect((work['source'], work['task_id']), (checkSource, 't1'));
+      final day = berlinDay(AppTime.nowUtc()).subtract(const Duration(days: 1));
+      expect(berlinDay(DateTime.parse(work['started_at']! as String)), day);
+      // The other plots stay open and are all that is offered next.
+      await menuDone(tester);
+      expect(find.text(l10n.finishPlotsNone(20)), findsOneWidget);
     });
 
     testWidgets('a failed attempt sends the same entry again, not a second one', (tester) async {

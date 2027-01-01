@@ -70,6 +70,14 @@ const _ploughing = TaskInfo(
   active: true,
   version: 1,
 );
+final _everywhere = TaskInfo(
+  id: 't5',
+  title: 'Schnitt überall',
+  workTypeId: 'pruning',
+  plotIds: ['v2', 'v3', for (var i = 1; i <= 10; i++) 'x$i'],
+  active: true,
+  version: 1,
+);
 const _finished = TaskInfo(
   id: 't3',
   title: 'Längst fertig',
@@ -147,6 +155,7 @@ void main() {
               _plot('v2', 'Kirchberg', PlotKind.vineyard),
               _plot('v3', 'Sonnenhang', PlotKind.vineyard),
               _plot('a1', 'Langer Acker', PlotKind.arable),
+              for (var i = 1; i <= 10; i++) _plot('x$i', 'Lage $i', PlotKind.vineyard),
             ]),
           ),
           machinesProvider.overrideWith((_) => Stream.value(const <MachineInfo>[])),
@@ -213,6 +222,20 @@ void main() {
     expect(taskField('Schnitt Süd'), findsNothing);
     expect(find.text('Rebschnitt'), findsOneWidget);
     expect(find.textContaining('Kirchberg · '), findsOneWidget);
+  });
+
+  testWidgets('of many open plots of the task some are picked', (tester) async {
+    await open(tester, taskId: 't5', tasks: [_everywhere]);
+    expect(find.text(l10n.workPlotsNone), findsOneWidget);
+    await tap(tester, find.text(l10n.workTaskPlotsPick(12)));
+    expect(find.text('Lotte'), findsNothing);
+    await tap(tester, find.text('Sonnenhang'));
+    await tap(tester, find.text('Lage 2'));
+    await tap(tester, find.text('${l10n.sprayDone} (2)'));
+    expect(find.textContaining('Sonnenhang · '), findsOneWidget);
+    expect(find.textContaining('Lage 2 · '), findsOneWidget);
+    expect(find.textContaining('Kirchberg · '), findsNothing);
+    expect(find.text(l10n.workTaskPlotsPick(10)), findsOneWidget);
   });
 
   testWidgets('the branch narrows tasks and takes back what does not fit', (tester) async {

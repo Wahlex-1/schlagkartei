@@ -7276,6 +7276,24 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskFinish => 'Efectuat';
 
   @override
+  String get finishPlotsPick => 'Alegeți parcelele terminate';
+
+  @override
+  String finishPlotsNone(int count) {
+    return 'Care dintre parcelele deschise ($count) sunt terminate?';
+  }
+
+  @override
+  String finishPlotsAll(int count) {
+    return 'Toate parcelele deschise ($count)';
+  }
+
+  @override
+  String workTaskPlotsPick(int count) {
+    return 'Alegeți din parcelele deschise ale sarcinii ($count)';
+  }
+
+  @override
   String get finishTimesPerPlot => 'Introduceți orele pe parcelă';
 
   @override

@@ -16,6 +16,8 @@ import '../../work/work_session.dart';
 import '../../work/work_session_repository.dart';
 import '../fertilising/fert_texts.dart';
 import '../messages.dart';
+import '../plots/plot_groups_screen.dart';
+import '../plots/plot_picker_dialog.dart';
 import '../plots/plots_screen.dart';
 import '../products/product_texts.dart';
 import '../spray/application_texts.dart';
@@ -35,6 +37,10 @@ import 'task_texts.dart';
 typedef FinishAnswer = ({List<String> recordFor, TaskWork? work, bool times});
 
 const FinishAnswer _finished = (recordFor: [], work: null, times: false);
+
+/// With more plots than this a list of ticks is no help: most of the time only some are
+/// done, so they are picked on the map instead of taking the others out again.
+const manyPlots = 8;
 
 /// The one sheet that finishes a task of any kind (ADR-125): plots, day, people and,
 /// where wanted, the time. A fertilising with known products is recorded here at
@@ -102,9 +108,11 @@ class _FinishSheetState extends ConsumerState<_FinishSheet> {
         (material: m, kg: TextEditingController(text: plainNumber(m.amountPerHa, digits: 2))),
   ];
   late final _checked = {
-    for (final id in widget.plotIds)
-      // Plots of another day need a record of their own.
-      if (!(_work?.otherDays.contains(id) ?? false)) id,
+    // Out of many the finished ones are picked, unless their work is stored already.
+    if (widget.worked || widget.plotIds.length <= manyPlots)
+      for (final id in widget.plotIds)
+        // Plots of another day need a record of their own.
+        if (!(_work?.otherDays.contains(id) ?? false)) id,
   };
   var _busy = false;
 
@@ -147,6 +155,64 @@ class _FinishSheetState extends ConsumerState<_FinishSheet> {
   }
 
   void _changed() => setState(() {});
+
+  Future<void> _pickPlots(List<PlotInfo> plots) async {
+    final chosen = await showPlotPicker(
+      context,
+      plots: plots,
+      selected: [
+        for (final p in plots)
+          if (_checked.contains(p.id)) p.id,
+      ],
+      groups: ref.read(allPlotGroupsProvider),
+      title: AppLocalizations.of(context).finishPlotsPick,
+      fertiliserAreas: widget.kind == RecordKind.fertiliser,
+    );
+    if (chosen == null || !mounted) return;
+    setState(
+      () => _checked
+        ..clear()
+        ..addAll(chosen),
+    );
+  }
+
+  /// Many plots: picked on the map or in a list with search, only the chosen ones are
+  /// named here.
+  List<Widget> _plotChoice(AppLocalizations l10n, List<PlotInfo> plots, List<PlotInfo> chosen) {
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final area = chosen.fold<double>(0, (sum, p) => sum + plotAreaM2(p));
+    final more = chosen.length - manyPlots;
+    return [
+      if (chosen.isEmpty)
+        FieldNote(l10n.finishPlotsNone(plots.length))
+      else ...[
+        Text(
+          l10n.plotPickSummary(chosen.length, Units.hectares(area, locale)),
+          style: Theme.of(context).textTheme.titleSmall,
+        ),
+        Text(
+          [
+            for (final p in chosen.take(manyPlots)) p.name,
+            if (more > 0) l10n.workPlotsMore(more),
+          ].join(', '),
+        ),
+      ],
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        icon: const Icon(Icons.add_location_alt_outlined),
+        label: Text(l10n.finishPlotsPick),
+        onPressed: _busy ? null : () => _pickPlots(plots),
+      ),
+      if (chosen.length < plots.length)
+        TextButton.icon(
+          icon: const Icon(Icons.done_all),
+          label: Text(l10n.finishPlotsAll(plots.length)),
+          onPressed: _busy
+              ? null
+              : () => setState(() => _checked.addAll([for (final p in plots) p.id])),
+        ),
+    ];
+  }
 
   WorkSessionInfo? _newWork(List<PlotInfo> plots, {required bool hasRecord}) => widget.worked
       ? null
@@ -337,6 +403,8 @@ class _FinishSheetState extends ConsumerState<_FinishSheet> {
             ], _input.day),
           };
     final people = ref.watch(crewCandidatesProvider).value ?? const <CrewMember>[];
+    // Loaded by the time the plots are picked.
+    ref.watch(allPlotGroupsProvider);
     final blocked = _busy || chosen.isEmpty || me == null;
     void save({bool record = true}) => _save(chosen, other?.id ?? me!.id, record: record);
 
@@ -358,18 +426,21 @@ class _FinishSheetState extends ConsumerState<_FinishSheet> {
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final p in plots)
-                    CheckboxListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      value: _checked.contains(p.id),
-                      title: Text(p.name),
-                      subtitle: Text(
-                        spread.isEmpty ? Units.area(plotAreaM2(p), locale) : amounts([p]),
+                  if (plots.length > manyPlots)
+                    ..._plotChoice(l10n, plots, chosen)
+                  else
+                    for (final p in plots)
+                      CheckboxListTile(
+                        contentPadding: EdgeInsets.zero,
+                        dense: true,
+                        value: _checked.contains(p.id),
+                        title: Text(p.name),
+                        subtitle: Text(
+                          spread.isEmpty ? Units.area(plotAreaM2(p), locale) : amounts([p]),
+                        ),
+                        onChanged: (v) =>
+                            setState(() => v! ? _checked.add(p.id) : _checked.remove(p.id)),
                       ),
-                      onChanged: (v) =>
-                          setState(() => v! ? _checked.add(p.id) : _checked.remove(p.id)),
-                    ),
                   if (maybe.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),

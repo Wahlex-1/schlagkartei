@@ -7223,6 +7223,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskFinish => 'Done';
 
   @override
+  String get finishPlotsPick => 'Choose finished plots';
+
+  @override
+  String finishPlotsNone(int count) {
+    return 'Which of the $count open plots are finished?';
+  }
+
+  @override
+  String finishPlotsAll(int count) {
+    return 'All $count open plots';
+  }
+
+  @override
+  String workTaskPlotsPick(int count) {
+    return 'Choose from $count open plots of the task';
+  }
+
+  @override
   String get finishTimesPerPlot => 'Enter times per plot';
 
   @override
